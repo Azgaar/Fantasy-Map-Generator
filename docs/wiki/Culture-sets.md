@@ -4,12 +4,12 @@ A culture set is the pool of cultures a map can draw from. It is picked in the _
 
 | Set          | Cultures defined     | Maximum used |
 | ------------ | -------------------- | ------------ |
-| All-world    | 48                   | 32           |
+| All-world    | 59                   | 32           |
 | European     | 21                   | 21           |
-| Oriental     | 17                   | 17           |
+| Oriental     | 21                   | 21           |
 | English      | 10                   | 10           |
-| Antique      | 18                   | 10           |
-| High Fantasy | 20                   | 20           |
+| Antique      | 19                   | 10           |
+| High Fantasy | 21                   | 21           |
 | Dark Fantasy | 37                   | 18           |
 | Random       | generated on the fly | 100          |
 
@@ -67,6 +67,17 @@ The culture set also sets the world's [development](https://github.com/Azgaar/Fa
 - Batavan: Represents the Dutch and Flemish of the [Low Countries](https://en.wikipedia.org/wiki/Low_Countries). Namesbase: Dutch. [More info about Dutch culture](https://en.wikipedia.org/wiki/Culture_of_the_Netherlands).
 - Vlahian: Inspired by the [Romanians](https://en.wikipedia.org/wiki/Romanians) of Wallachia, Moldavia and Transylvania. Namesbase: Romanian. [More info about Romanian culture](https://en.wikipedia.org/wiki/Culture_of_Romania).
 - Raskan: Represents the [South Slavs](https://en.wikipedia.org/wiki/South_Slavs). Namesbase: Serbian. [More info about Serbian culture](https://en.wikipedia.org/wiki/Culture_of_Serbia).
+- Kwazul: Inspired by the [Zulu people](https://en.wikipedia.org/wiki/Zulu_people) and other Nguni of southern Africa. Namesbase: Zulu. [More info about the Zulu Kingdom](https://en.wikipedia.org/wiki/Zulu_Kingdom).
+- Gaoan: Inspired by the [Songhai people](https://en.wikipedia.org/wiki/Songhai_people) of the middle Niger, named after Gao. Namesbase: Songhai. [More info about the Songhai Empire](https://en.wikipedia.org/wiki/Songhai_Empire).
+- Haudenos: Inspired by the [Haudenosaunee](https://en.wikipedia.org/wiki/Iroquois) and the Wyandot. Namesbase: Iroquoian. [More info about the Iroquois Confederacy](https://en.wikipedia.org/wiki/Iroquois#Haudenosaunee_Confederacy).
+- Ocetin: Inspired by the Lakota, Dakota and Nakota of the [Oceti Sakowin](https://en.wikipedia.org/wiki/Sioux). Namesbase: Siouan. [More info about the Sioux](https://en.wikipedia.org/wiki/Sioux).
+- Dinetan: Inspired by the [Navajo](https://en.wikipedia.org/wiki/Navajo) of Dinétah. Namesbase: Navajo. [More info about Navajo culture](https://en.wikipedia.org/wiki/Navajo#Culture).
+- Aotean: Inspired by the [Māori](https://en.wikipedia.org/wiki/M%C4%81ori_people) of Aotearoa. Namesbase: Maori. [More info about Māori culture](https://en.wikipedia.org/wiki/M%C4%81ori_culture).
+- Maynilan: Inspired by the [Tagalog people](https://en.wikipedia.org/wiki/Tagalog_people) of Luzon, named after Maynila. Namesbase: Tagalog. [More info about the Tagalog people](https://en.wikipedia.org/wiki/Tagalog_people).
+- Kambujan: Inspired by the [Khmer](https://en.wikipedia.org/wiki/Khmer_people) of Kambuja and Angkor. Namesbase: Khmer. [More info about the Khmer Empire](https://en.wikipedia.org/wiki/Khmer_Empire).
+- Vedan: Inspired by classical India and its [Sanskrit](https://en.wikipedia.org/wiki/Sanskrit) kingdoms. Namesbase: Sanskrit. [More info about the Mahajanapadas](https://en.wikipedia.org/wiki/Mahajanapadas).
+- Kypchan: Inspired by the [Kipchaks](https://en.wikipedia.org/wiki/Kipchaks) and other Turkic peoples of the steppe and Turkestan. Namesbase: Turkic. [More info about Turkic peoples](https://en.wikipedia.org/wiki/Turkic_peoples).
+- Haykan: Inspired by the [Armenians](https://en.wikipedia.org/wiki/Armenians), named after their forefather Hayk. Namesbase: Armenian. [More info about Armenian culture](https://en.wikipedia.org/wiki/Culture_of_Armenia).
 
 ### European
 
@@ -111,6 +122,10 @@ The culture set also sets the world's [development](https://github.com/Azgaar/Fa
 - Siyam
 - Nusantar
 - Bodan
+- Kambujan
+- Maynilan
+- Kypchan
+- Haykan
 
 ### English
 
@@ -118,7 +133,7 @@ Ten cultures that all use the English namesbase, with randomly generated names a
 
 ### Antique
 
-Eighteen cultures are defined, but at most 10 are placed on a map, so the selection differs between maps.
+Nineteen cultures are defined, but at most 10 are placed on a map, so the selection differs between maps.
 
 - Roman (×4 entries, so Roman culture is likely to appear several times). Namesbase: Roman.
 - Hellenic (×2 entries). Namesbase: Greek.
@@ -134,10 +149,11 @@ Eighteen cultures are defined, but at most 10 are placed on a map, so the select
 - Mesopotamian. Namesbase: Mesopotamian.
 - Egyptian. Namesbase: Egyptian.
 - Colchian. Namesbase: Georgian.
+- Magadhan. Namesbase: Sanskrit.
 
 ### High Fantasy
 
-Fifteen fictional races plus five human cultures.
+Sixteen fictional races plus five human cultures.
 
 **Fantasy races**
 
@@ -156,6 +172,7 @@ Fifteen fictional races plus five human cultures.
 - Aj'Snaga (Serpents): Loves rainforest and tropical seasonal forests.
 - Madrian (Angelic): Rare angels of cool heights. Namesbase: Celestial.
 - Cottan (Halfling): Small folk of mild farmland.
+- Tinkan (Gnomish): Tinkering gnomes of wooded hills. Namesbase: Gnome.
 
 **Fantasy humans**
 

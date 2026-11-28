@@ -148,13 +148,13 @@ Every draw is seeded by the base, the pattern, the tokens and the salt. The same
 
 ### Appropriation
 
-A people takes a foreign name over whole and bends it until it sounds like a name of its own, the ending with the rest: Lipsko is Lipzku in German, Kraków Kracau, Dreždany Drestan, Warszawa Warsau. What the parts of the name mean plays no role. `Appropriation.adapt` does it, word by word:
+A people takes a foreign name over whole and bends it until it sounds like a name of its own, the ending with the rest: Lipsko is Lipsku in German, Kraków Kracau, Dreždany Dresdan, Wrocław Wroclau. What the parts of the name mean plays no role. `Appropriation.adapt` does it, word by word:
 
 1. **The base's `foreign` rules** run: Ruthenian `th => f`.
 2. **The word is respelled** to the closest word that sounds native. Every change has a cost (`COSTS`): a letter for its nearest one (`NEAREST_LETTERS`), a vowel added, a letter dropped. So has every letter that comes strangely after the two before it, by the base's place names and, to a lesser part, its people and waters. The cheapest spelling is taken. The first letter is dear to change, the ending cheap, and a strange ending costs most: that is how an ending turns native.
 3. **The base's word rules** run.
 
-A name that already sounds native stays: Barton in German. There is no chance in it, and a word is worked out once per base. It is used for:
+A name that already sounds native stays: Linden in German. There is no chance in it, and a word is worked out once per base. It is used for:
 
 - a burg's or state's name when its culture changes, and the burgs' of a culture that takes another base (`Toponyms.nameIn`). Back in the base it was coined in, a name is what it was (`meaning.own`), even where it differs from what its meaning renders to;
 - a river, a lake or another burg of another base, as the root of a burg's name (`Toponyms.borrow`);
@@ -173,7 +173,7 @@ A base can render any concept. `Lexicon.formsOf` takes the first source that has
 
 The rules the forms were written for come with them. A base that extends another takes, for each purpose it writes no rules for, the rules of the nearest base that does (`NameBases.rulesOf`): word rules, join rules (with those that have a chance and those for long names), counting rules and rules for foreign names. A new base keeps its own doubled letters and joins parts as the base it extends does.
 
-English and Ruthenian are written in full, against counts of their historical place names. Human Generic extends English and rewrites what makes it high fantasy, see [below](#human-generic). Every other real-world base writes its real place-name words and, where describing words agree, a grammar, for every place and describing word that names often draw: `new, town` is Neuenheim in German, Neuville in French, Castiglione Nuovo in Italian, Nowabad in Persian, Mji Mpya in Swahili. Halfling extends English the same way. The other fourteen fantasy bases write an invented tongue for the same concepts. Some are written after published word lists: Sindarin and Quenya (Eldamo), Valyrian and Dothraki (the Language Creation wiki of Peterson's languages), Dovahzul (UESP), Orc (the Black Speech, with fan-made words) and Celestial (Dee's Enochian). A base says in its `description` what it is made of. A Sindarin describing word is softened after its noun, Caras Galen; a Valyrian one agrees with it, Zobrior Blenon; Dothraki puts the noun first, Vaes Sash. Dwarven takes Tolkien's words where he left them. The famous places and persons of the tales are left out. What a base leaves out is coined from its place names: the commonest endings of the corpus for a settlement, a word off its Markov chain for the rest. A base the user adds starts with no words, so its names sound native but mean nothing a speaker would know until its Lexicon tab is written. A base that writes two thirds of the places is a real language: generation draws only concepts it writes (`Lexicon.spoken`), so that no coined word stands among real ones. Its coined forms serve names translated from other bases alone. Those seven, Dwarven, Giant and Goblin are over that share too; the other fantasy bases stay under it on purpose, since a coined word fits an invented tongue. No word is coined that the base has written or coined already, as far as its corpus has short words to spare. A coined form is stable: the same concept always gets the same form in a base.
+English, Ruthenian, German, French, Dutch and Nordic are written in full, against counts of their historical place names. Human Generic extends English and rewrites what makes it high fantasy, see [below](#human-generic). Every other real-world base writes its real place-name words and, where describing words agree, a grammar, for every place and describing word that names often draw: `new, town` is Neuhausen in German, Neuvy in French, Castiglione Nuovo in Italian, Nowabad in Persian, Mji Mpya in Swahili. Halfling extends English the same way. The other fourteen fantasy bases write an invented tongue for the same concepts. Some are written after published word lists: Sindarin and Quenya (Eldamo), Valyrian and Dothraki (the Language Creation wiki of Peterson's languages), Dovahzul (UESP), Orc (the Black Speech, with fan-made words) and Celestial (Dee's Enochian). A base says in its `description` what it is made of. A Sindarin describing word is softened after its noun, Caras Galen; a Valyrian one agrees with it, Zobrior Blenon; Dothraki puts the noun first, Vaes Sash. Dwarven takes Tolkien's words where he left them. The famous places and persons of the tales are left out. What a base leaves out is coined from its place names: the commonest endings of the corpus for a settlement, a word off its Markov chain for the rest. A base the user adds starts with no words, so its names sound native but mean nothing a speaker would know until its Lexicon tab is written. A base that writes two thirds of the places is a real language: generation draws only concepts it writes (`Lexicon.spoken`), so that no coined word stands among real ones. Its coined forms serve names translated from other bases alone. Those seven, Dwarven, Giant and Goblin are over that share too; the other fantasy bases stay under it on purpose, since a coined word fits an invented tongue. No word is coined that the base has written or coined already, as far as its corpus has short words to spare. A coined form is stable: the same concept always gets the same form in a base.
 
 ## Name and meaning are independent
 
@@ -229,7 +229,7 @@ Toponyms.nameIn(burg, cultureId, origin); // its name in a culture's base and th
 
 ## Preparing a name base
 
-A base with real words is prepared against how the language really forms its place names. Ruthenian ([ruthenian.ts](../../src/data/name-bases/ruthenian.ts)) was prepared this way, against a count of Old Rus' place names of the 10th to 14th centuries by word-formation model, and is the example below. English ([english.ts](../../src/data/name-bases/english.ts)) followed, against counts of medieval English place names; where it taught something more, the step says so.
+A base with real words is prepared against how the language really forms its place names. Ruthenian ([ruthenian.ts](../../src/data/name-bases/ruthenian.ts)) was prepared this way, against a count of Old Rus' place names of the 10th to 14th centuries by word-formation model, and is the example below. English ([english.ts](../../src/data/name-bases/english.ts)) followed, against counts of medieval English place names; where it taught something more, the step says so. German, French, Dutch and Nordic were then set against counted lists of period place names, see [step 1](#1-collect-the-statistics).
 
 ```mermaid
 flowchart LR
@@ -248,6 +248,15 @@ Find a study that counts the language's place names of the period by how they ar
 Without the numbers a base gets the models its author remembers, not the ones the language uses.
 
 Where no study counts the models, count them: a list of the places of the period, sorted by ending, gives the shares of the endings, the commonest whole names and the share of one-word names. English was set against such a count of the 14,300 places of Domesday Book in their modern spelling, with published figures for what a list cannot show: how many names hold a person's name, and how many of those a woman's.
+
+| Base   | List counted                                                                                                                                   |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| French | CTHS Dictionnaire topographique, nine Loire and Berry départements: 6,000 places with a form dated by 1500                                     |
+| Dutch  | Gysseling, Toponymisch woordenboek: 3,100 Dutch and Flemish places attested before 1226                                                        |
+| Nordic | Rygh's Norske Gaardnavne (farms in medieval registers), Icelandic farms, Danish and Swedish parishes older than the Reformation: 22,000 places |
+| German | Wikidata villages and towns of south-western Germany, cross-checked against those with a record before 1500: 17,000 places                    |
+
+Before counting, take out what the language did not make in the period: names of another language it never absorbed (Walloon, Slavic, Sami, Finnish), later founded places (Frederiks-, polders, colonies) and later additions to an old name (French -sur-Loire, Norwegian nordre, merged A-B communes). Count the old head, not the addition.
 
 ### 2. Say each model with a pattern
 

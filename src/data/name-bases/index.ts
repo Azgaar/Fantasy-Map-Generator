@@ -74,7 +74,20 @@ const IDS = [
   "quenya",
   "valyrian",
   "dothraki",
-  "celestial"
+  "celestial",
+  // added 2026-11-28
+  "zulu",
+  "songhai",
+  "iroquoian",
+  "siouan",
+  "navajo",
+  "maori",
+  "tagalog",
+  "khmer",
+  "sanskrit",
+  "turkic",
+  "armenian",
+  "gnome"
 ];
 
 /** A shipped base is called by its id: `dark-elven` is Dark Elven */

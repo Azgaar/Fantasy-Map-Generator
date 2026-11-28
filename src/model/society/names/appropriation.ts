@@ -1,5 +1,5 @@
 // Takes a name over from another name base as its people would say it: the whole word, its ending with it, bent
-// until it sounds like the base's own place names. Lipsko is Lipzku in German, as it is Leipzig on the map
+// until it sounds like the base's own place names. Lipsko is Lipsku in German, as it is Leipzig on the map
 
 import { NEAREST_LETTERS } from "@/data/name-rules";
 import type { NameBase } from "@/types/names";

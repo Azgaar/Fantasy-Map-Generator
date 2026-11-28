@@ -1,260 +1,261 @@
 import type { WrittenNameBase } from "@/types/names";
 
 export const nordic: WrittenNameBase = {
-  description: "Places of Norway, Iceland and the rest of Scandinavia, in plain letters",
+  description: "Medieval farms and parishes of Norway, Iceland, Denmark and Sweden, in plain letters",
   length: [6, 10],
 
   places: {
     names: [
-      "Akureyri",
-      "Aldra",
-      "Alftanes",
-      "Andenes",
-      "Austbo",
-      "Auvog",
-      "Bakkafjordur",
-      "Ballangen",
-      "Bardal",
-      "Beisfjord",
-      "Bifrost",
-      "Bildudalur",
-      "Bjerka",
-      "Bjerkvik",
-      "Bjorkosen",
-      "Bliksvaer",
-      "Blokken",
-      "Blonduos",
-      "Bolga",
-      "Bolungarvik",
-      "Borg",
-      "Borgarnes",
-      "Bosmoen",
-      "Bostad",
-      "Bostrand",
-      "Botsvika",
-      "Brautarholt",
-      "Breiddalsvik",
-      "Bringsli",
-      "Brunahlid",
-      "Budardalur",
-      "Byggdakjarni",
-      "Dalvik",
-      "Djupivogur",
-      "Donnes",
-      "Drageid",
-      "Drangsnes",
-      "Egilsstadir",
-      "Eiteroga",
-      "Elvenes",
-      "Engavogen",
-      "Ertenvog",
-      "Eskifjordur",
-      "Evenes",
-      "Eyrarbakki",
-      "Fagernes",
-      "Fallmoen",
-      "Fellabaer",
-      "Fenes",
-      "Finnoya",
-      "Fjaer",
-      "Fjelldal",
-      "Flakstad",
-      "Flateyri",
-      "Flostrand",
-      "Fludir",
-      "Gardaber",
-      "Gardur",
-      "Gimstad",
-      "Givaer",
-      "Gjeroy",
-      "Gladstad",
-      "Godoya",
-      "Godoynes",
-      "Granmoen",
-      "Gravdal",
-      "Grenivik",
-      "Grimsey",
-      "Grindavik",
-      "Grytting",
-      "Hafnir",
-      "Halsa",
-      "Hauganes",
-      "Haugland",
-      "Hauknes",
-      "Hella",
-      "Helland",
-      "Hellissandur",
-      "Hestad",
-      "Higrav",
-      "Hnifsdalur",
-      "Hofn",
-      "Hofsos",
-      "Holand",
-      "Holar",
-      "Holen",
-      "Holkestad",
-      "Holmavik",
-      "Hopen",
-      "Hovden",
-      "Hrafnagil",
-      "Hrisey",
+      "Abenra",
+      "Akurprydi",
+      "Angelstad",
+      "Arbakki",
+      "Arteigur",
+      "Austreng",
+      "Badal",
+      "Bandeberg",
+      "Barhaug",
+      "Barsrud",
+      "Bergsjo",
+      "Bergsund",
+      "Berstad",
+      "Beskeland",
+      "Billingstad",
+      "Birkje",
+      "Bjerreby",
+      "Bjork",
+      "Bjorkeset",
+      "Bjorndal",
+      "Bjorntvet",
+      "Bjorstad",
+      "Bjurum",
+      "Blaere",
+      "Blesastadir",
+      "Blinde",
+      "Bolla",
+      "Bondholl",
+      "Borgstena",
+      "Borje",
+      "Bornes",
+      "Borup",
+      "Brakensrud",
+      "Brande",
+      "Braskerud",
+      "Braten",
+      "Bredaryd",
+      "Breivold",
+      "Brenna",
+      "Bringubakki",
+      "Brudalen",
+      "Brunnby",
+      "Digernes",
+      "Dilkestad",
+      "Dottetorp",
+      "Edasa",
+      "Eftra",
+      "Egedal",
+      "Ejby",
+      "Ejlby",
+      "Ekeberga",
+      "Ellestad",
+      "Emmerlev",
+      "Ensrud",
+      "Enviken",
+      "Erisvik",
+      "Erpsstadir",
+      "Fausing",
+      "Ferjubakki",
+      "Ferkingstad",
+      "Flate",
+      "Flater",
+      "Fljotsbakki",
+      "Flugsrud",
+      "Freerslev",
+      "Fridlevstad",
+      "Froisnes",
+      "Galland",
+      "Gardar",
+      "Gardbaer",
+      "Gate",
+      "Gautestad",
+      "Gershoj",
+      "Gislabaer",
+      "Glama",
+      "Glenne",
+      "Golvaker",
+      "Grafargil",
+      "Granhult",
+      "Grav",
+      "Grindsted",
+      "Grjotgardur",
+      "Grytnas",
+      "Gulsvik",
+      "Halvardsrud",
+      "Hammel",
+      "Hamre",
+      "Hasjo",
+      "Haugeland",
+      "Hauger",
+      "Heddeland",
+      "Heistad",
+      "Hekseberg",
+      "Helluland",
+      "Herlo",
+      "Hladir",
+      "Hlemmiskeid",
+      "Hlidarbaer",
+      "Hogsaeter",
+      "Hogsjo",
+      "Hoine",
+      "Holabrekka",
+      "Holaker",
+      "Holmedal",
+      "Holter",
+      "Hovland",
+      "Hraunflot",
+      "Hunakot",
+      "Hundastapi",
+      "Hunnestad",
+      "Hunstad",
+      "Hurva",
       "Husavik",
-      "Husvik",
-      "Hvammstangi",
-      "Hvanneyri",
-      "Hveragerdi",
-      "Hvolsvollur",
-      "Igeroy",
-      "Indre",
-      "Inndyr",
-      "Innhavet",
-      "Innes",
-      "Isafjordur",
-      "Jarklaustur",
-      "Jarnsreykir",
-      "Junkerdal",
-      "Kaldvog",
-      "Kanstad",
-      "Karlsoy",
-      "Kavosen",
+      "Hvammeyri",
+      "Hvassahraun",
+      "Hylen",
+      "Jader",
+      "Kabberud",
+      "Kalhagen",
       "Keflavik",
-      "Kjelde",
-      "Kjerstad",
-      "Klakk",
-      "Kopasker",
-      "Kopavogur",
-      "Korgen",
-      "Kristnes",
-      "Krutoga",
-      "Krystad",
-      "Kvina",
-      "Lande",
-      "Laugar",
-      "Laugaras",
-      "Laugarbakki",
-      "Laugarvatn",
-      "Laupstad",
-      "Leines",
-      "Leira",
-      "Leiren",
-      "Leland",
-      "Lenvika",
-      "Loding",
-      "Lodingen",
-      "Lonsbakki",
-      "Lopsmarka",
-      "Lovund",
-      "Luroy",
-      "Maela",
-      "Melahverfi",
-      "Meloy",
-      "Mevik",
-      "Misvaer",
-      "Mornes",
-      "Mosfellsber",
-      "Moskenes",
-      "Myken",
-      "Naurstad",
-      "Nesberg",
-      "Nesjahverfi",
-      "Nesset",
-      "Nevernes",
-      "Obygda",
-      "Ofoten",
-      "Ogskardet",
-      "Okervika",
-      "Oknes",
-      "Olafsfjordur",
-      "Oldervika",
-      "Olstad",
-      "Onstad",
-      "Oppeid",
-      "Oresvika",
-      "Orsnes",
-      "Orsvog",
-      "Osmyra",
-      "Overdal",
-      "Prestoya",
-      "Raudalaekur",
-      "Raufarhofn",
-      "Reipo",
-      "Reykholar",
-      "Reykholt",
-      "Reykjahlid",
-      "Rif",
-      "Rinoya",
-      "Rodoy",
-      "Rognan",
-      "Rosvika",
-      "Rovika",
-      "Salhus",
-      "Sanden",
-      "Sandgerdi",
-      "Sandoker",
-      "Sandset",
-      "Sandvika",
-      "Saudarkrokur",
-      "Selfoss",
-      "Selsoya",
-      "Sennesvik",
-      "Setso",
-      "Siglufjordur",
-      "Silvalen",
-      "Skagastrond",
-      "Skjerstad",
-      "Skonland",
-      "Skorvogen",
-      "Skrova",
-      "Sleneset",
-      "Snubba",
-      "Softing",
-      "Solheim",
-      "Solheimar",
-      "Sorarnoy",
-      "Sorfugloy",
-      "Sorland",
-      "Sormela",
-      "Sorvaer",
-      "Sovika",
-      "Stamsund",
-      "Stamsvika",
-      "Stave",
-      "Stokka",
-      "Stokkseyri",
-      "Storjord",
-      "Storo",
-      "Storvika",
-      "Strand",
-      "Straumen",
-      "Strendene",
-      "Sudavik",
-      "Sudureyri",
-      "Sundoya",
-      "Sydalen",
-      "Thingeyri",
-      "Thorlakshofn",
-      "Thorshofn",
-      "Tjarnabyggd",
-      "Tjotta",
-      "Tosbotn",
-      "Traelnes",
-      "Trofors",
-      "Trones",
-      "Tverro",
-      "Ulvsvog",
-      "Unnstad",
-      "Utskor",
-      "Valla",
-      "Vandved",
-      "Varmahlid",
-      "Vassos",
-      "Vevelstad",
-      "Vidrek",
-      "Vik",
-      "Vikholmen",
-      "Vogar",
-      "Vogehamn",
-      "Vopnafjordur"
+      "Ketting",
+      "Kjelleberg",
+      "Kjelset",
+      "Kjersem",
+      "Kjonset",
+      "Klauvstad",
+      "Klundby",
+      "Krakvik",
+      "Kronge",
+      "Krosseng",
+      "Kuvas",
+      "Kviarholl",
+      "Kykle",
+      "Laekur",
+      "Landakot",
+      "Langhus",
+      "Levide",
+      "Lilleberge",
+      "Lirhus",
+      "Litlaflot",
+      "Litslena",
+      "Ljakle",
+      "Ljastad",
+      "Ljushult",
+      "Locketorp",
+      "Lojsta",
+      "Lomatjorn",
+      "Loshult",
+      "Louns",
+      "Lundberg",
+      "Lyngjorden",
+      "Maelivellir",
+      "Meidavellir",
+      "Melas",
+      "Melstadur",
+      "Mindnes",
+      "Mjolden",
+      "Modal",
+      "Modruvellir",
+      "Mollerup",
+      "Monset",
+      "Muserud",
+      "Mygdal",
+      "Myster",
+      "Naesbjerg",
+      "Naestelso",
+      "Natra",
+      "Nauen",
+      "Nebbe",
+      "Nerland",
+      "Nodal",
+      "Nolstad",
+      "Nordurbaer",
+      "Norstebo",
+      "Norstevold",
+      "Novik",
+      "Nyre",
+      "Oddense",
+      "Ofstgarden",
+      "Oisteso",
+      "Okserud",
+      "Okstad",
+      "Oksum",
+      "Olveng",
+      "Orsund",
+      "Otting",
+      "Petursholmi",
+      "Prangerod",
+      "Rakered",
+      "Raudaberg",
+      "Raum",
+      "Regna",
+      "Remmarlov",
+      "Reppen",
+      "Resen",
+      "Rifshalakot",
+      "Rinde",
+      "Rogstad",
+      "Roskeland",
+      "Rudskoga",
+      "Saerslev",
+      "Sandbrekke",
+      "Sesas",
+      "Sigstad",
+      "Sjonaras",
+      "Skardaborg",
+      "Skarrebol",
+      "Skavogg",
+      "Skeidhaholt",
+      "Skivholme",
+      "Skjervrak",
+      "Slang",
+      "Slatthog",
+      "Snoldelev",
+      "Spjelkvag",
+      "Stavlum",
+      "Stilling",
+      "Stotterud",
+      "Strengen",
+      "Stryno",
+      "Stubbekobing",
+      "Sundskjor",
+      "Svalvogar",
+      "Svansholl",
+      "Svasand",
+      "Svennevad",
+      "Svenum",
+      "Tassjo",
+      "Tjarnarland",
+      "Tjellog",
+      "Todnes",
+      "Tollevsrud",
+      "Tolstrup",
+      "Torget",
+      "Tranderup",
+      "Tronsrud",
+      "Tversted",
+      "Unastadir",
+      "Undelstad",
+      "Uvelse",
+      "Vanga",
+      "Varhus",
+      "Varland",
+      "Vastervala",
+      "Vejstrup",
+      "Vesturhlid",
+      "Vindinge",
+      "Visnum",
+      "Vissing",
+      "Vorbasse"
     ]
   },
 
@@ -275,13 +276,11 @@ export const nordic: WrittenNameBase = {
       "Helge",
       "Hvítá",
       "Jökulsá",
-      "Kalix",
       "Kongeå",
       "Lagan",
       "Laxá",
       "Ljusnan",
       "Lågen",
-      "Lule",
       "Mjøsa",
       "Motala",
       "Namsen",
@@ -291,7 +290,6 @@ export const nordic: WrittenNameBase = {
       "Orkla",
       "Otra",
       "Otta",
-      "Pite",
       "Ranelva",
       "Rauma",
       "Siljan",
@@ -300,9 +298,7 @@ export const nordic: WrittenNameBase = {
       "Sog",
       "Storå",
       "Suså",
-      "Tana",
       "Thjórsá",
-      "Torne",
       "Ume",
       "Varde",
       "Vefsna",
@@ -427,85 +423,85 @@ i\+s\+ => a+ | join
 (?<=^[a-zæøå]{2,})stein(?:s(?!t|und|and|et|kog|jø))?(?=[a-zæøå]{2,}$) => sten | long
 ^gunnbjorns? => gunnars | long
 ^thorfinns? => finns | long
-(?<=^[a-zæøå]{3,}[^s])s(?!(?:t(?:er|ed|ad|a|ein|en|ø|ue|ig)|e(?:t|ter|l)|and|und|kog|jø|trand|kard|kjær|mie)$)(?=[a-zæøå]{2,6}$) =>  | long
+(?<=^[a-zæøå]{3,}[^s])s(?!(?:t(?:er|ed|adir|ad|a|ein|en|ø|ue|ig)|e(?:t|ter|l)|and|und|kog[a-zæøå]{0,3}|jø|trand|kard|kjær|mie)$)(?=[a-zæøå]{2,6}$) =>  | long
 ([a-z])\1\1 => $1$1 | long`
   ],
   lexicon: `
 # settlements
-city: +borg 5, +by 4, +stad 4, +køping 3, +havn 2, +heim 2, +holm, +vik
-town: +by 6, +stad 6, +heim 3, +vik 2, +dal 2, +borg 2, +køping 2, +sted 2, +lev, +inge, +hamn
-village: +by 8, +torp 7, +stad 5, +set 3, +rud 3, +dal 2, +ås 2, +berg 2, +rup 2, +heim 2, +bø 2, +lev 2, +inge 2, +vin, +sta, +hem
-hamlet: +torp 4, +rud 4, +gard 4, +set 3, +tun 3, +seter 2, +haug 2, +ås 2, +hult 2, +ryd 2, +bø 2, +bu 2, +stad
+city: +køping 3, +stad 3, +borg, +by 2, +heim 2, +havn 2, +vin, +berg, +os, +holm, +vik
+town: +stad 8, +by 3, +heim 3, +sted 3, +køping 2, +lev 2, +inge 3, +um, +rud 2, +sta, +hem, +vik
+village: +stad 7, +rud 5, +by 2, +heim 2, +torp 4, +rup 4, +trup 2, +inge 4, +set 3, +sted 2, +lev 2, +um, +vin, +rød 2, +tveit 2, +dal, +kot, +gard, +sta, +hem, +løse, +tuna, +bø
+hamlet: +rud 5, +torp 3, +set 4, +gard 3, +tveit 2, +rød 2, +ryd, +tun 2, +bøl 2, +kot 2, +toft 2, +hus 2, +stad 2, +seter, +bø
 
 # places
-home: +heim 5, +hem 2, heim+
-farm: +gard 4, +bø 3, +tun 2, +bol, Garden, gard+
+home: +heim 3, +hem 2, +hus 2, heim+
+farm: +gard 4, +bø 3, +tun 2, +bøl, +hus, Garden, Bø, gard+
 hall: +sal 3, +hall 2, sal+
-field: +vang 3, +voll 3, +åker 2, Vangen, Vollen
-wood: +skog 4, +lund 3, +hult 2, +mork, Skogen, skog+ 2
-hill: +haug 4, +ås 3, +bakke 2, +berg 2, +høj, Haugen 3, Bakken 3, haug+
-ford: +vad 4, vad+ 2
-fort: +borg 5, +virke 2, Borgen, borg+ 2
+field: +land 6, +vang, +voll 2, +åker 2, +ager, Vang, Vangen, Vollen, Land
+wood: +holt 2, +skog 2, +hult, +mork, Holt 2, Skogen, skog+ 2
+hill: +berg 5, +haug 3, +li 4, +ås 2, +bakke 2, +høj, +brekke, Berg 2, Haug, Haugen 2, Bakken 2, Lien, Brekke, haug+
+ford: +vad 3, Vad, vad+ 2
+fort: +borg 3, +hus 3, +holm, +virke, Borg, Borgen, borg+ 2
 bridge: +bro 4, Broen, bro+ 2
-harbour: +havn 4, +hamn 3, +våg 2, havn+
-valley: +dal 6, Dalen, dal+ 2
+harbour: +havn 4, +vik 3, +hamn 2, +våg 2, havn+
+valley: +dal 6, Dal, Dalen, dal+ 2
 market: +køping 4, +kaupang 2, kaup+
-castle: +borg 4, +hus 3, Borgen
-mouth: +os 5, +minne 2
+castle: +borg 2, +hus 3, Borgen
+mouth: +os 5, +minne 2, Os 2
 mount: +fjell 4, +berg 3, +tind 2, fjell+
-shore: +strand 5, Strand, strand+ 2
-island: +øy 5, +ø 3, +holm 3, +ey 2, Holmen 2, holm+, øy+
-lake: +vatn 4, +sjø 3, +vann 2, +tjern, sjø+
+shore: +strand 4, +nes 3, +vik 2, Strand, strand+ 2
+island: +øy 5, +ø 3, +holm 3, +ey 2, Holm, Holmen 2, holm+, øy+
+lake: +sjø 4, +vatn 3, +vann 2, +tjern, sjø+
 haven: +vik 4, +våg 3, +fjord 2, +havn 2
 marsh: +myr 4, +mose 2, +kjær, Myren, myr+
-spring: +kilde 4, +brunn 2, Kilden, kilde+
-meadow: +eng 4, +vin 2, +vang 2, +voll 2, Engen, eng+
-grove: +lund 5, Lunden, lund+ 2
-bank: +bakke 3, +kant, Bakken
+spring: +kilde 2, +brunn 2, +kelda, Kilden, Keldur, kilde+
+meadow: +eng 4, +vin 2, +vang, +voll, +vellir, Engen, Vellir, eng+
+grove: +lund 3, +holt, Lund 2, Lunden, lund+ 2
+bank: +bakke 3, +bakki 2, +kant, Bakken, Bakki
 mill: +kvern 3, +mølle 2, kvern+ 2
-bay: +vik 6, +fjord 4, +vika 2, Viken
-cape: +nes 6, +odde 3, Nesset 2, nes+ 2
+bay: +vik 6, +fjord 3, +vika 2, +våg, Vik 3, Viken
+cape: +nes 8, +odde 2, Nes 3, Nesset 2, nes+ 2
 cliff: +hamar 3, +klett 2, +stup
 tower: +tårn 2, tårn+ 3
-ridge: +ås 5, +rygg 2, Åsen
-pass: +skard 4, +eid 2, Skardet
+ridge: +ås 5, +rygg 2, Ås 2, Åsen
+pass: +skard 4, +eid 3, Eid 2, Skardet
 heath: +hede 4, +mo 3, +lyng 2, Moen, hede+
 pool: +tjern 3, +hol 2, +kulp
 well: +brønd 3, +kilde, brønd+ 2
 camp: +leir 3, leir+
 mine: +gruve 3, +berg 2
 quarry: +brudd 2
-temple: +hov 4, +vi 2, +kirke 2, hov+ 2, kirke+ 2
+temple: +hov 4, +vi 2, +kirke 2, Hov 2, hov+ 2, kirke+ 2
 abbey: +kloster 3, kloster+ 2
 river: +elv 3, +å 3, elv+ 2
-brook: +bekk 5, +å 2, bekk+
+brook: +bekk 4, +bæk 2, +å 2, +lækur, bekk+
 water: +vatn 4, +vann 2, +sjø 2
-keep: +borg 3, +hus 2
+keep: +borg 2, +hus 2
 hold: +virke 2, +borg
 watch: +vakt 2, +vard 2
 end: +ende 2, Enden
 landing: +brygge 3, +stø 2, Bryggen 2
 gate: +grind 3, +port, grind+ 2
 wall: +vold 2, +mur
-rock: +stein 4, +sten 2, stein+ 3
+rock: +berg 4, +stein 2, +sten, Berg, stein+ 3
 crag: +hamar 3, +nut 2, +kamb
-fell: +fjell 4, +fell 2, fjell+ 2
+fell: +fjell 3, +fell 3, Fell, fjell+ 2
 run: +bekk 2, +elv
-falls: +foss 6, Fossen 2, foss+ 2
-garden: +hage 3, +have 2, +gard
+falls: +foss 6, Foss 2, Fossen 2, foss+ 2
+garden: +hage 3, +have 2, +gard, Hagen
 den: +bol 2, +hiet
 court: +ting 3, ting+ 3
 horn: +horn 3, horn+ 2
-head: +hovd 3, Hovden 2
-point: +odde 4, +nes 3, +tange 2
+head: +nes 4, +hovd 2, Nes, Hovden
+point: +nes 4, +odde 3, +tange 2, Nes
 reef: +skjær 4, +grunn 2
-sands: +sand 5, Sanden 2, sand+ 2
+sands: +sand 5, Sand, Sanden 2, sand+ 2
 dune: +klit 3, +sand
 waste: +øde 2, øde+ 2
 fen: +myr 3, +mose 3, +kjær 2
-glade: +rud 4, +rød 3, +ryd 2
+glade: +rud 4, +tveit 3, +rød 3, +ryd 2, Rud, Tveit
 glen: +gil 3, +juv 2
-hollow: +hol 3, +botn 3, Botnen
+hollow: +hol 3, +botn 2, +hvammur, Hvammur 2, Botnen
 gorge: +gjel 3, +juv 3, +gil 2
 peak: +tind 4, +nut 2, Tinden
 cave: +heller 3, +hule 2
@@ -514,11 +510,11 @@ barrow: +haug 4, +høj 3, Haugen
 shrine: +horg 3, +vi 2
 crossing: +vad 3, +eid 2
 ferry: +ferje 3, ferje+ 2
-fork: +grein 2, +kvisl 2
+fork: +tunga 2, +grein 2, +kvisl 2, Tunga 2
 bend: +krok 3, +bugt 2
 beacon: +varde 3, +vete 2
 vineyard: +vingard
-pasture: +seter 3, +sel 2, +hage
+pasture: +seter 3, +sel 2, +hage, Seter, Sel
 lodge: +bu 3, +bod 2, +stue 2
 tarn: +tjern 4, +tjørn 2
 tree: +tre 2, +lund
@@ -551,7 +547,7 @@ hedge: +gjerde
 square: +torg
 
 # modifiers
-new: ny 6
+new: ny+ 6
 old: gamle 3, gammel 2
 great: stor+ 5, store 2
 little: lille 5, litle+
@@ -860,14 +856,14 @@ march: +mark
 country: +bygd 2, +fylke
 isles: +øyar
 `,
-  settled: 0.6, // as many names are what stands at the place: -vik, -nes, -dal, -øy
+  settled: 0.45, // over half of the names are what stands at the place: -nes, -berg, -dal, -vik
   patterns: {
-    feature: { weight: 10 },
+    feature: { weight: 90 },
     "modifier-generic": { templates: "{modifier}{generic}" },
     "owner-generic": { weight: 25, female: 0.05, templates: "{root}s{generic} 6, {root}{generic} 3" },
     "generic-of": { weight: 12, templates: "{root}{generic} 5, {root}" },
-    compound: { weight: 6, templates: "{modifier}{generic} 6, {modifier}{generic}{settlement}" },
-    relative: { weight: 8, templates: "{modifier} {root}" },
+    compound: { weight: 4, templates: "{modifier}{generic} 6, {modifier}{generic}{settlement}" },
+    relative: { weight: 6, templates: "{modifier} {root}" },
     "root-land": { templates: "{root}{generic} 9, {root}ia" }
   }
 };

@@ -1,288 +1,289 @@
 import type { WrittenNameBase } from "@/types/names";
 
 export const french: WrittenNameBase = {
-  description: "Places of France, mostly the Loire valley",
+  description: "Places of the Loire valley and Berry, after medieval attestations",
   length: [5, 13],
   joining: ["de", "du", "des", "la", "le", "les", "en", "d'", "l'", "-sur-", "-sous-", "-lès-"], // stay lowercase between other words
 
   places: {
     names: [
-      "Adon",
-      "Aillant",
+      "Abondant",
+      "Aillieres",
       "Amilly",
-      "Andonville",
-      "Ardon",
-      "Artenay",
-      "Ascheres",
-      "Ascoux",
-      "Attray",
-      "Aubin",
-      "Audeville",
-      "Aulnay",
-      "Autruy",
-      "Auvilliers",
-      "Auxy",
-      "Aveyron",
-      "Baccon",
-      "Bardon",
-      "Barville",
-      "Batilly",
-      "Baule",
-      "Bazoches",
-      "Beauchamps",
-      "Beaugency",
-      "Beaulieu",
-      "Beaune",
-      "Bellegarde",
-      "Boesses",
-      "Boigny",
-      "Boiscommun",
-      "Boismorand",
-      "Boisseaux",
-      "Bondaroy",
-      "Bonnee",
-      "Bonny",
-      "Bordes",
-      "Bou",
-      "Bougy",
-      "Bouilly",
-      "Boulay",
-      "Bouzonville",
-      "Bouzy",
-      "Boynes",
-      "Bray",
-      "Breteau",
-      "Briare",
-      "Briarres",
-      "Bricy",
-      "Bromeilles",
-      "Bucy",
-      "Cepoy",
-      "Cercottes",
-      "Cerdon",
-      "Cernoy",
-      "Cesarville",
-      "Chailly",
-      "Chaingy",
-      "Chalette",
+      "Arces",
+      "Ardenais",
+      "Artins",
+      "Asnieres",
+      "Auger",
+      "Autels",
+      "Authon",
+      "Auzouer",
+      "Avesse",
+      "Avise",
+      "Avord",
+      "Bagneux",
+      "Baignolet",
+      "Bailleau",
+      "Bailleul",
+      "Balesmes",
+      "Balleray",
+      "Ballon",
+      "Bannay",
+      "Barlieu",
+      "Baudres",
+      "Bazaiges",
+      "Bazoge",
+      "Bazolles",
+      "Beauchene",
+      "Beaufay",
+      "Belabre",
+      "Bernay",
+      "Berthenay",
+      "Bessais",
+      "Biches",
+      "Blannay",
+      "Blevy",
+      "Bligny",
+      "Boissy",
+      "Bonnetable",
+      "Bonneveau",
+      "Bossay",
+      "Bosse",
+      "Bourg",
+      "Bourgeray",
+      "Boutillon",
+      "Branches",
+      "Braslou",
+      "Brezolles",
+      "Brienon",
+      "Brioux",
+      "Brizay",
+      "Bue",
+      "Buxeuil",
+      "Cernay",
+      "Cesy",
+      "Chadet",
+      "Challet",
+      "Challuy",
       "Chambon",
-      "Champoulet",
-      "Chanteau",
-      "Chantecoq",
-      "Chapell",
-      "Charme",
-      "Charmont",
-      "Charsonville",
-      "Chateau",
+      "Champaigne",
+      "Champvallon",
+      "Change",
+      "Chaon",
+      "Charbuy",
+      "Chartres",
+      "Chastellux",
+      "Chataincourt",
       "Chateauneuf",
-      "Chatel",
-      "Chatenoy",
-      "Chatillon",
-      "Chaussy",
-      "Checy",
-      "Chevannes",
-      "Chevillon",
-      "Chevilly",
-      "Chevry",
-      "Chilleurs",
-      "Choux",
-      "Chuelles",
-      "Clery",
-      "Coinces",
-      "Coligny",
-      "Combleux",
-      "Combreux",
-      "Conflans",
-      "Corbeilles",
-      "Corquilleroy",
-      "Cortrat",
-      "Coudroy",
-      "Coullons",
-      "Coulmiers",
-      "Courcelles",
-      "Courcy",
-      "Courtemaux",
-      "Courtempierre",
-      "Courtenay",
-      "Cravant",
-      "Crottes",
-      "Dadonville",
+      "Chatulay",
+      "Chaudon",
+      "Chaumot",
+      "Chavernay",
+      "Chazot",
+      "Chevroches",
+      "Chinon",
+      "Chou",
+      "Chouzy",
+      "Civry",
+      "Clion",
+      "Cofrene",
+      "Coings",
+      "Concriers",
+      "Conge",
+      "Conlie",
+      "Corvees",
+      "Coudrecieux",
+      "Coulours",
+      "Cour",
+      "Couy",
+      "Croix",
+      "Crossay",
+      "Cures",
+      "Cussay",
+      "Dallonville",
       "Dammarie",
-      "Dampierre",
-      "Darvoy",
-      "Desmonts",
-      "Dimancheville",
-      "Donnery",
-      "Dordives",
-      "Dossainville",
-      "Douchy",
-      "Dry",
-      "Echilleuses",
-      "Egry",
-      "Engenville",
-      "Epieds",
-      "Erceville",
-      "Ervauville",
-      "Escrennes",
-      "Escrignelles",
-      "Estouy",
-      "Faverelles",
-      "Fay",
-      "Feins",
-      "Ferolles",
-      "Ferrieres",
-      "Fleury",
-      "Fontenay",
-      "Foret",
-      "Foucherolles",
-      "Freville",
-      "Gatinais",
-      "Gaubertin",
-      "Gemigny",
-      "Germigny",
-      "Gidy",
-      "Gien",
-      "Girolles",
-      "Givraines",
-      "Gondreville",
-      "Grangermont",
-      "Greneville",
-      "Griselles",
-      "Guigneville",
-      "Guilly",
-      "Gyleslonains",
-      "Huetre",
+      "Dangeul",
+      "Denonville",
+      "Deols",
+      "Dhere",
+      "Diennes",
+      "Donjon",
+      "Donnemain",
+      "Donzy",
+      "Dye",
+      "Ecommoy",
+      "Epeautrolles",
+      "Epeigne",
+      "Escamps",
+      "Etang",
+      "Eteauville",
+      "Etilleux",
+      "Faucillette",
+      "Flety",
+      "Flez",
+      "Foissy",
+      "Fontenille",
+      "Fontenoy",
+      "Fouronnes",
+      "Fresnaye",
+      "Froidfont",
+      "Fulvy",
+      "Garancieres",
+      "Gargilesse",
+      "Gastines",
+      "Gautrie",
+      "Genouilly",
+      "Gerainville",
+      "Goussainville",
+      "Groises",
+      "Guerigny",
+      "Guillon",
+      "Gurgy",
+      "Hanches",
+      "Herry",
+      "Heugnes",
+      "Hiry",
+      "Hommes",
+      "Houville",
       "Huisseau",
-      "Ingrannes",
-      "Ingre",
-      "Intville",
-      "Isdes",
-      "Ivre",
-      "Jargeau",
-      "Jouy",
-      "Juranville",
-      "Bussiere",
-      "Laas",
-      "Ladon",
-      "Lailly",
-      "Langesse",
-      "Leouville",
-      "Ligny",
-      "Lombreuil",
-      "Lorcy",
-      "Lorris",
-      "Loury",
-      "Louzouer",
-      "Malesherbois",
-      "Marcilly",
-      "Mardie",
-      "Mareau",
-      "Marigny",
-      "Marsainvilliers",
-      "Melleroy",
-      "Menestreau",
-      "Merinville",
-      "Messas",
-      "Meung",
-      "Mezieres",
-      "Migneres",
-      "Mignerette",
-      "Mirabeau",
-      "Montargis",
-      "Montbarrois",
-      "Montbouy",
-      "Montcresson",
-      "Montereau",
-      "Montigny",
-      "Montliard",
-      "Mormant",
-      "Morville",
-      "Moulinet",
-      "Moulon",
-      "Nancray",
-      "Nargis",
-      "Nesploy",
-      "Neuville",
+      "Joran",
+      "Joux",
+      "Jupilles",
+      "Lache",
+      "Lainsecq",
+      "Lancome",
+      "Langeron",
+      "Larcay",
+      "Lavernat",
+      "Lhomme",
+      "Libois",
+      "Limeray",
+      "Livry",
+      "Longnes",
+      "Louailles",
+      "Louans",
+      "Louville",
+      "Lucay",
+      "Lutz",
+      "Machy",
+      "Mainvilliers",
+      "Maladrerie",
+      "Maligny",
+      "Marcais",
+      "Maresche",
+      "Margon",
+      "Marmagne",
+      "Marmeaux",
+      "Maubois",
+      "Maulou",
+      "Mazeres",
+      "Mehun",
+      "Menetreol",
+      "Mere",
+      "Michaugues",
+      "Migaudry",
+      "Molay",
+      "Molosme",
+      "Mondonville",
+      "Mondoubleau",
+      "Montambert",
+      "Montierchaume",
+      "Montireau",
+      "Montlandon",
+      "Montlivault",
+      "Monts",
+      "Montuel",
+      "Moraches",
+      "Moree",
+      "Morlac",
+      "Mottereau",
+      "Mouhet",
+      "Moulhard",
+      "Moulins",
+      "Mur",
+      "Nancay",
+      "Nauvay",
+      "Nerondes",
+      "Neuffontaines",
+      "Neung",
       "Neuvy",
-      "Nevoy",
-      "Nibelle",
-      "Nogent",
-      "Noyers",
-      "Ocre",
-      "Oison",
-      "Olivet",
-      "Ondreville",
-      "Onzerain",
-      "Orleans",
-      "Ormes",
-      "Orville",
-      "Oussoy",
-      "Outarville",
-      "Ouzouer",
-      "Pannecieres",
-      "Pannes",
-      "Patay",
-      "Paucourt",
-      "Pers",
-      "Pierrefitte",
-      "Pithiverais",
-      "Pithiviers",
-      "Poilly",
-      "Potier",
-      "Prefontaines",
-      "Presnoy",
-      "Pressigny",
-      "Puiseaux",
-      "Quiers",
-      "Ramoulu",
-      "Rebrechien",
-      "Rouvray",
-      "Rozieres",
-      "Rozoy",
-      "Ruan",
-      "Sandillon",
-      "Santeau",
-      "Saran",
+      "Niherne",
+      "Noizay",
+      "Nourray",
+      "Oinville",
+      "Ormoy",
+      "Ourouer",
+      "Ouroux",
+      "Pacy",
+      "Parassy",
+      "Paron",
+      "Passy",
+      "Piace",
+      "Pinthieres",
+      "Poil",
+      "Pommeraye",
+      "Pommiers",
+      "Poupry",
+      "Poussoir",
+      "Precy",
+      "Pressoir",
+      "Preval",
+      "Prinquete",
+      "Pruille",
+      "Quemonville",
+      "Quinte",
+      "Rampanne",
+      "Reculee",
+      "Reigny",
+      "Remilly",
+      "Roce",
+      "Rochere",
+      "Romilly",
+      "Rouez",
+      "Rougeou",
+      "Roullee",
+      "Sable",
+      "Sainville",
+      "Salair",
+      "Sambin",
+      "Sancheville",
+      "Sanizy",
+      "Santigny",
+      "Sarnay",
+      "Sasnieres",
       "Sceaux",
-      "Seichebrieres",
-      "Semoy",
-      "Sennely",
-      "Sermaises",
-      "Sigloy",
-      "Solterre",
-      "Sougy",
-      "Sully",
-      "Sury",
-      "Tavers",
-      "Thignonville",
-      "Thimory",
-      "Thorailles",
-      "Thou",
-      "Tigy",
-      "Tivernon",
-      "Tournoisis",
-      "Trainou",
-      "Treilles",
-      "Trigueres",
-      "Trinay",
-      "Vannes",
-      "Varennes",
-      "Vennecy",
-      "Vieilles",
-      "Vienne",
-      "Viglain",
-      "Vignes",
-      "Villamblain",
-      "Villemandeur",
-      "Villemoutiers",
-      "Villemurlin",
-      "Villeneuve",
-      "Villereau",
-      "Villevoques",
-      "Villorceau",
-      "Vimory",
-      "Vitry",
-      "Vrigny"
+      "Sementron",
+      "Senechot",
+      "Sevestreville",
+      "Sidiailles",
+      "Soings",
+      "Soulaires",
+      "Soulitre",
+      "Tabuere",
+      "Talays",
+      "Tennie",
+      "Theuville",
+      "Thivars",
+      "Torce",
+      "Toury",
+      "Trouy",
+      "Vacheresses",
+      "Vallan",
+      "Valleres",
+      "Vernelle",
+      "Vernouillet",
+      "Veron",
+      "Vesdun",
+      "Veuves",
+      "Vievy",
+      "Villars",
+      "Villefranche",
+      "Villeray",
+      "Vinneuf",
+      "Vinon",
+      "Volgre",
+      "Ymonville",
+      "Yrouere"
     ]
   },
   waters: {
@@ -463,6 +464,14 @@ export const french: WrittenNameBase = {
     String.raw`
 ^(nord|sud|est|ouest|(?:noir|vert|gris|bleu|doré|clair|froid|chaud)\+?e?s?|blanc(?:he)?s?|rouges?|franc(?:he)?|s(?:ec|èche)|creu(?:x|se)|large) (\S+)$ => $2 $1 | join
 ^(\S+) (deux|trois|cinq|sept|dix|cent|mille)$ => $2 $1 | join
+^louis(?=\+(?:igny|illy|igné)$) => louv | join
+^jean(?:ne)?(?=\+(?:igny|illy|igné)$) => juv | join
+^pierre(?=\+(?:igny|illy|igné)$) => perr | join
+^raoul(?=\+(?:igny|illy|igné)$) => rav | join
+^blaise(?=\+(?:igny|illy|igné)$) => bles | join
+^([^aeiouy+ ]*[aeiouy]+(?:qu|gu|ch|[lnr][bcdfgkmtv]|[^aeiouy+ ]))[^+ ]*\+(?=igny$|illy$|igné$) => $1+ | join
+(?<=[lgnu])\+illy$ => +igny | join
+^neu\+lieu$ => neuv+y | join
 ^terre (nord|sud)$ => terres du $1 | join
 ^terre (est|ouest)$ => terres de l'$1 | join
 c\+ie$ => qu+ie | join
@@ -472,6 +481,7 @@ c\+ie$ => qu+ie | join
 ^l[ae] (?=[aeiouyhéèêîôâ]) =>  | join
 (?<=[^aeiou])es\+(?=ville|court) => e+ | join
 (?<=[^aeiou])es\+(?=[aeiouyé]) => + | join
+(?<=qu|gu)es\+(?=[aeiouyé]) => + | join
 (?<=[^aeiou])in\+(?=y$|ac$|ay$) => ign+ | join
 rry\+(?=ville|court) => r+ | join
 y\+(?=[aeiouyé]) => + | join
@@ -523,20 +533,20 @@ m:
 *ieux: m ieux, f ieille, pl ieux, fpl ieilles`,
   lexicon: `
 # settlements
-city: +ville 5, +bourg 3, ^ac 2, ^y 2, ^ay 2, +court, ville+ 4, bourg+ 2, Bourg 2
-town: +ville 5, ^y 5, ^ac 4, ^ay 3, ^é 2, ^ieu 2, +court 2, +bourg, ville+ 4, bourg+, Bourg 2
-village: ^y 5, +ville 4, +court/f 3, +villiers 2, ^ay 3, ^ac 3, ^é 2, ^ières 3, ville+ 3, Villiers 2, Mesnil
-hamlet: ^ière 4, ^erie 3, ^ay 2, +court/f 2, +mesnil, Mesnil 2, Bordes/fpl 2, Maisons/fpl
+city: ^y 5, ^ay 3, ^é 2, +ville, ^euil, ^eau, +bourg
+town: ^y 6, ^ay 7, ^oy 2, ^é 2, +ville 2, +lieu, ^euil 2, ^elles/fpl 2, ^eau 2
+village: ^y 5, ^ay 7, ^oy 2, ^é 2, +ville, +villiers, ^ières 2, ^elles/fpl 2, ^eau 2, ^olles/fpl, ^euil, +court/f, ville+
+hamlet: ^ière 5, ^erie 2, ^eau 2, ^ay 2, ^y, +ville, Mesnil, Bordes/fpl 2, Maisons/fpl
 
 # places
-home: Mesnil 3, Mas 2, Maisons/fpl 2, Maison, mais^, mesnil+
-farm: Grange 3, Granges/fpl 2, Borde 2, Bordes/fpl 2, Métairie, Mas, grange+
-hall: Salle 3, Cour/f 2
+home: Maisons/fpl 2, Maison 2, Mesnil, mais^, mesnil+
+farm: Granges/fpl 3, Grange 2, Bordes/fpl 3, Borde, Métairie, grange+
+hall: Salle 3, Cour/f 2, Courcelles/fpl 2
 field: Champ 3, Champs/pl 2, champ+ 3, +champ 2
 wood: Bois/m 4, Breuil 3, Forêt/f 2, Bosc, Sauve, bois+ 2, +bois 2, boiss^ 2
 hill: Mont 3, Motte 2, Puy 2, Tertre/m, Butte, mont+ 5, +mont 5
 ford: Gué 3, +gué
-fort: Ferté/f 3, Bastide 3, Châtel 2, Fort, châtel+ 2, +fort 4, +châtel 2
+fort: Ferté/f 3, Châtel 2, Bastide, Dun, Fort, châtel+ 2, +fort 4, +châtel 2
 bridge: Pont 4, pont+ 3, +pont 2
 harbour: Port 3, port+ 2, +port 2
 valley: Val 3, Vaux/pl, Combe 2, val+/f 3, +val/f 3, +vaux 2
@@ -548,25 +558,25 @@ shore: Rive 2, Côte 2, Grève, +rive 2
 island: Isle 3, Île 2, isle+
 lake: Lac 2, Étang 3
 haven: Havre/m 3, Port
-marsh: Marais 3, Palud/f 2, Mare
-spring: Fontaine 4, Fontaines/fpl 2, fontaine+ 2, font+/f 3, +fontaine 3, fonten^ 3
+marsh: Marais 3, Palud/f, Mare, mar^ 2
+spring: Fontaine 3, Fontaines/fpl 3, fontaine+ 2, font+/f 3, +fontaine 3, fonten^ 3
 meadow: Pré 3, Prés/pl, +pré 3
-grove: Plessis 3, Breuil 2, Bosquet, +bois
+grove: Plessis 3, Aulnay 2, Fresnay 2, Chesnay 2, Coudray 2, Rouvray, Boulay, Saussay, Épinay, Vernay, Ormoy, Charmoy, Houssay, Breuil 2, Touche/f 2, Touches/fpl 2, Bosquet, +bois
 bank: Rive 3, +rive 2
-mill: Moulin 3, Moulins/pl 2, +moulin
+mill: Moulins/pl 3, Moulin 2, +moulin
 bay: Anse 2, Baie
 cape: Cap 3, Bec 2
 cliff: Falaise 3, Roche 2
 tower: Tour/f 3, tour+/f, +tour/f
 ridge: Côte 3, Crête 2
 pass: Col 2, Pas 2
-heath: Lande 3, Landes/fpl 2, Gâtine 2, Brande
+heath: Lande 3, Landes/fpl 2, Varennes/fpl 2, Gâtine 2, Chaumes/fpl, Brande
 pool: Mare 3, Étang 2
 well: Puits 3
 camp: Camp 3, Camps/pl
 mine: Minières/fpl 2, Mines/fpl
 quarry: Carrières/fpl 3, Carrière
-temple: Église 2, Temple/m 2
+temple: Église 2, Bazoches/fpl 2, Temple/m
 abbey: Abbaye 2, Moutiers/pl 2, Prieuré, +moutier 3
 river: aigue+ 3, /f 3, Rivière
 brook: Ru 3, Ruisseau
@@ -600,7 +610,7 @@ sands: Sables/pl 3, Sablons/pl 2
 dune: Dune 3, Dunes/fpl
 waste: Gâtine 3, Désert 2
 fen: Palud/f 3, Marais 2
-glade: Essarts/pl 3, Essart 2, Sart
+glade: Essarts/pl 4, Essart, Sart
 glen: Combe 3, Vallon 2
 hollow: Fond 2, Creux 2, +fonds 3
 gorge: Cluse 3, Gorges/fpl 2
@@ -610,8 +620,8 @@ cave: Baume 3, Balme 2, Grotte
 forge: Forges/fpl 3, Forge 2
 barrow: Tombe 2, Motte 2
 grave: Tombe
-shrine: Chapelle 4, Oratoire/m
-hermitage: Ermitage/m 3, Celle 2
+shrine: Chapelle 4, Ouzouer/m 2, Oratoire/m
+hermitage: Celle 3, Celles/fpl, Ermitage/m 2
 crossing: Passage/m 2, Gué
 ferry: Bac 3
 fork: Fourche 2
@@ -622,7 +632,7 @@ inn: Auberge 2, Hôtel
 barn: Grange 3
 vineyard: Vignes/fpl 3, Vigne 2, Clos
 pasture: Pâtis 2, Pâquis 2
-lodge: Loges/fpl 3, Loge 2
+lodge: Loges/fpl 4, Loge
 tarn: Lac
 tree: Arbre/m, Orme
 way: Chemin 3, Voie
@@ -630,7 +640,7 @@ dike: Digue 3, Levée 2
 guard: Garde 3, +garde 3
 
 # modifiers
-new: +neu*f 5, neu+ 3, neu*f+, Neu*f 2
+new: +neu*f 5, neu+ 3, neuv^ 2, neu*f+, Neu*f 2
 old: +v*ieux 3, V*ieux 3
 great: grand+ 4, Grand* 3
 little: petit*+ 2, Petit* 3
@@ -647,8 +657,8 @@ south: -Sud
 east: -Est
 west: -Ouest
 black: noir*+ 2, +noir* 3, Noir*
-white: blan*c+ 2, +blan*c 3, Blan*c
-red: rouge+ 3, +rouge 3, Rouge
+white: blan*c+ 2, +blan*c 3, blanz^ 2, Blan*c
+red: rouge+ 3, +rouge 3, roug^ 2, Rouge
 green: +vert* 3, Vert*
 golden: +doré*e 2, Doré*e
 grey: +gris* 2, Gris*
@@ -812,20 +822,20 @@ country: Pays/m
 coast: Côte 2
 isles: Îles/fpl
 `,
-  settled: 0.7,
+  settled: 0.85,
   patterns: {
-    feature: { weight: 30, templates: "{generic} 3, *art {generic} 4" },
+    feature: { weight: 36, templates: "{generic} 3, *art {generic} 4" },
     "modifier-generic": {
-      weight: 35,
-      templates: "{modifier}{generic} 8, {generic}{modifier} 7, {generic} {modifier} 2, {modifier} {generic} 2"
+      weight: 40,
+      templates: "{modifier}{generic} 8, {generic}{modifier} 3, {generic} {modifier} 2, {modifier} {generic} 2"
     },
     "owner-generic": {
-      weight: 40,
+      weight: 34,
       female: 0.1,
       templates:
-        "{root}y 5, {root}ac 4, {root}ay 3, {root}é, {root}ieu, {root}ville 5, {root}court 2, {root}ière, *st {root} 12, {generic} {root} 4, {generic}{root} 2"
+        "{root}igny 4, {root}illy 2, {root}igné, {root}ville, {root}ière 2, *st {root} 8, {generic} {root} 6, {generic}{root} 2"
     },
-    "generic-of": { weight: 14, templates: "{generic} {root} 4, {generic}-sur-{root} 3, {generic}{root}, {root} 2" },
+    "generic-of": { weight: 9, templates: "{generic} {root} 3, {generic}-sur-{root} 2, {generic}{root}, {root} 2" },
     compound: {
       weight: 6,
       templates: "{modifier}{generic} 5, {generic}{modifier} 5, {generic} {modifier}, {modifier} {generic}"

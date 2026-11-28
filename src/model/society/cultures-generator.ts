@@ -406,6 +406,38 @@ class CulturesGenerator {
           odd: 0.3,
           sort: (i: number) => h[i] / td(i, 2) / bd(i, [2, 4, 10]),
           shield: "banner"
+        },
+        {
+          name: "Kambujan",
+          development: 30,
+          base: "khmer",
+          odd: 0.4,
+          sort: (i: number) => n(i) / td(i, 27) / bd(i, [5, 7, 12]),
+          shield: "vesicaPiscis"
+        },
+        {
+          name: "Maynilan",
+          development: 26,
+          base: "tagalog",
+          odd: 0.4,
+          sort: (i: number) => n(i) / td(i, 27) / bd(i, [5, 7]) / sf(i),
+          shield: "oval"
+        },
+        {
+          name: "Kypchan",
+          development: 24,
+          base: "turkic",
+          odd: 0.6,
+          sort: (i: number) => n(i) / td(i, 9) / bd(i, [2, 4]),
+          shield: "banner"
+        },
+        {
+          name: "Haykan",
+          development: 32,
+          base: "armenian",
+          odd: 0.3,
+          sort: (i: number) => (n(i) / td(i, 12)) * h[i],
+          shield: "round"
         }
       ];
     }
@@ -571,6 +603,14 @@ class CulturesGenerator {
           odd: 0.3,
           sort: (i: number) => (n(i) / td(i, 13)) * h[i],
           shield: "round"
+        },
+        {
+          name: "Magadhan",
+          development: 24,
+          base: "sanskrit",
+          odd: 0.3,
+          sort: (i: number) => n(i) / td(i, 26) / bd(i, [3, 5]),
+          shield: "vesicaPiscis"
         }
       ];
     }
@@ -713,6 +753,15 @@ class CulturesGenerator {
           sort: (i: number) => n(i) / td(i, 13) / bd(i, [4, 6], 10),
           shield: "oldFrench"
         }, // Halfling
+        {
+          name: "Tinkan",
+          development: 44,
+          ancestry: "Gnomish",
+          base: "gnome",
+          odd: 0.7,
+          sort: (i: number) => (n(i) * h[i]) / td(i, 11) / bd(i, [6, 8, 9], 5),
+          shield: "renaissance"
+        }, // Gnome
         // fantasy human
         {
           name: "Anor",
@@ -1470,6 +1519,94 @@ class CulturesGenerator {
         development: 31,
         base: "serbian",
         odd: 0.2,
+        sort: (i: number) => (n(i) / td(i, 12)) * h[i],
+        shield: "round"
+      },
+      {
+        name: "Kwazul",
+        development: 20,
+        base: "zulu",
+        odd: 0.1,
+        sort: (i: number) => n(i) / td(i, 20) / bd(i, [3, 4]),
+        shield: "oval"
+      },
+      {
+        name: "Gaoan",
+        development: 26,
+        base: "songhai",
+        odd: 0.1,
+        sort: (i: number) => n(i) / td(i, 28) / bd(i, [1, 3]),
+        shield: "round"
+      },
+      {
+        name: "Haudenos",
+        development: 14,
+        base: "iroquoian",
+        odd: 0.1,
+        sort: (i: number) => n(i) / td(i, 8) / bd(i, [6, 8]),
+        shield: "round"
+      },
+      {
+        name: "Ocetin",
+        development: 12,
+        base: "siouan",
+        odd: 0.1,
+        sort: (i: number) => n(i) / td(i, 10) / bd(i, [4]),
+        shield: "round"
+      },
+      {
+        name: "Dinetan",
+        development: 12,
+        base: "navajo",
+        odd: 0.1,
+        sort: (i: number) => (n(i) / td(i, 14) / bd(i, [1, 2])) * h[i],
+        shield: "round"
+      },
+      {
+        name: "Aotean",
+        development: 16,
+        base: "maori",
+        odd: 0.1,
+        sort: (i: number) => n(i) / td(i, 13) / bd(i, [6, 8]) / sf(i),
+        shield: "oval"
+      },
+      {
+        name: "Maynilan",
+        development: 26,
+        base: "tagalog",
+        odd: 0.1,
+        sort: (i: number) => n(i) / td(i, 27) / bd(i, [5, 7]) / sf(i),
+        shield: "oval"
+      },
+      {
+        name: "Kambujan",
+        development: 30,
+        base: "khmer",
+        odd: 0.1,
+        sort: (i: number) => n(i) / td(i, 27) / bd(i, [5, 7, 12]),
+        shield: "vesicaPiscis"
+      },
+      {
+        name: "Vedan",
+        development: 32,
+        base: "sanskrit",
+        odd: 0.1,
+        sort: (i: number) => n(i) / td(i, 26) / bd(i, [3, 5]),
+        shield: "vesicaPiscis"
+      },
+      {
+        name: "Kypchan",
+        development: 24,
+        base: "turkic",
+        odd: 0.2,
+        sort: (i: number) => n(i) / td(i, 9) / bd(i, [2, 4]),
+        shield: "banner"
+      },
+      {
+        name: "Haykan",
+        development: 32,
+        base: "armenian",
+        odd: 0.1,
         sort: (i: number) => (n(i) / td(i, 12)) * h[i],
         shield: "round"
       }
