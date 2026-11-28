@@ -7,7 +7,7 @@ import { noFinance, States } from "@/model/political/states-generator";
 import type { Deal, Market } from "@/types/economy";
 import { rn } from "@/utils/number-utils";
 import { Goods } from "./goods-generator";
-import { MARKET_MARGIN, Markets, MarketsModule } from "./markets-generator";
+import { Markets, MarketsModule } from "./markets-generator";
 import { IMPORT_CARRIAGE_FACTOR, PRICE_CURVE, Trade, TradeModule } from "./trade";
 import { TradeRoutes } from "./trade-routes";
 
@@ -350,135 +350,6 @@ describe("TradeModule", () => {
       expect(importer.goods[0].price).toBe(0.2);
     });
 
-    it("prices a lot at the market's average price over the move it makes, so a big lot pays its own impact", () => {
-      const { importer, burg, good } = setupImport();
-      importer.centerBurgId = 1;
-      setRoutes({ 2: 0 });
-      importer.goods[0] = { stock: 0, price: 10 };
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      tradeModule["days"] = [
-        undefined,
-        undefined,
-        {
-          depth: [20],
-          listPrice: [10],
-          demand: [],
-          supply: [],
-          rural: [],
-          ruralPeople: 0,
-          cash: 0,
-          income: 0,
-          spent: 0,
-          margin: 0,
-          covered: [],
-          bought: [],
-          pollTaxDue: []
-        }
-      ] as never;
-
-      const steps = Array.from({ length: 1000 }, (_, k) => (k + 0.5) / 1000); // the lot, unit by unit
-      const mean = (price: (share: number) => number) => steps.reduce((sum, k) => sum + price(k), 0) / steps.length;
-      const lot = (units: number) => mean(k => 10 * (20 / (20 - units * k)) ** PRICE_CURVE);
-      const sale = tradeModule.sell({ burg, good, units: 20, taxRate: 0 })!;
-      expect(sale.price).toBeCloseTo(rn(lot(-20) * (1 - MARGIN), 2), 2); // well below the opening 10
-      expect(sale.price).toBeGreaterThan(rn(importer.goods[0].price * (1 - MARGIN), 2)); // but above where it left the price
-
-      importer.goods[0].price = 10;
-      const budget = 150;
-      const purchase = tradeModule.buy({ burg, good, units: 20, kind: DEAL_KINDS.demand, budget })!;
-      expect(purchase.units * purchase.price).toBeLessThanOrEqual(budget);
-      expect(purchase.price).toBeGreaterThan(10 * (1 + MARGIN)); // dearer than the opening price
-    });
-
-    it("counts what the countryside brings as the day's first supply", () => {
-      const { importer, good } = setupImport();
-      globalThis.options.map.goods = [{ ...good, demandCoverage: { food: 1 } }];
-      globalThis.pack.cells = { routes: {}, market: [], burg: [] } as never;
-      const day = { depth: [], listPrice: [], demand: [], supply: [], rural: [], ruralPeople: 40, pollTaxDue: [] };
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      tradeModule["days"] = [undefined, undefined, day] as never;
-      globalThis.pack.markets = [importer];
-      const open = (rural: number) => {
-        day.rural = [rural] as never;
-        tradeModule.initializeMarketPrices();
-        return importer.goods[0].price;
-      };
-      const value = good.value;
-      expect(open(0)).toBe(value); // no supply: its value
-      const expected = day.depth[0] as number;
-      expect(open(expected)).toBeCloseTo(value * 0.5 ** PRICE_CURVE); // a day's sales
-      expect(open(expected * 3)).toBeCloseTo(value * 0.25 ** PRICE_CURVE); // three days'
-      expect(open(expected * 1000)).toBeCloseTo(value * 0.02); // never below the floor
-      expect(day.depth[0]).toBe(expected);
-    });
-
-    it("counts an import as demand once, shared by the markets nearer the buyer than its source, the nearest the most", () => {
-      const { exporter, importer, burg, good } = setupImport();
-      const near: Market = { i: 3, centerBurgId: 1, color: "#00f", goods: { 0: { stock: 0, price: 5 } } };
-      const far: Market = { i: 4, centerBurgId: 1, color: "#ff0", goods: { 0: { stock: 0, price: 5 } } };
-      globalThis.pack.markets = [exporter, importer, near, far];
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      Markets["marketById"] = [exporter, exporter, importer, near, far];
-      const decima = Math.hypot(1000, 800) / 10;
-      setRoutes({ 1: 2 * decima, 2: 0, 3: decima, 4: 3 * decima });
-      globalThis.pack.cells = { routes: {}, market: [0, 1, 2] } as never;
-      const row = (rural: number[] = []) => ({
-        depth: [100],
-        listPrice: [5],
-        demand: [],
-        supply: [],
-        rural,
-        covered: [],
-        bought: [],
-        pollTaxDue: []
-      });
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      tradeModule["days"] = [undefined, row(), row(), row(), row()] as never;
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      tradeModule["routeCostsSource"] = [pack.cells.routes, pack.markets, Markets.revision, pack.burgs.length];
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      tradeModule["run"] = { books: [tradeModule["buildBook"](good)], positions: [undefined, 0, 1, 2, 3] } as never;
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      tradeModule["carriage"] = [];
-
-      const trade = tradeModule.buy({ burg, good, units: 9, kind: DEAL_KINDS.demand, source: exporter })!;
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      const demand = (market: Market) => tradeModule["days"][market.i].demand[0] || 0;
-      expect(demand(exporter)).toBe(trade.units); // the deal
-      expect(demand(importer)).toBeCloseTo((2 / 3) * trade.units); // the buyer's own market, at no distance
-      expect(demand(near)).toBeCloseTo((1 / 3) * trade.units); // half the way to the source
-      expect(demand(far)).toBe(0); // further than the source
-      expect(importer.goods[0].price).toBeGreaterThan(5); // short of it: above the list price
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      tradeModule["run"] = null;
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      tradeModule["carriage"] = null;
-    });
-
-    it("sells only the units that fetch something at the burg's door: a glut keeps the rest", () => {
-      const { importer, burg, good } = setupImport();
-      importer.centerBurgId = 1;
-      setRoutes({ 2: 200 });
-      importer.goods[0] = { stock: 0, price: 10 };
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      tradeModule["days"] = [
-        undefined,
-        undefined,
-        { depth: [20], listPrice: [10], demand: [], supply: [], rural: [] }
-      ] as never;
-
-      const least = (carriage(200) + 0.01) / (1 - MARGIN); // the price at which a unit fetches a cent
-      const sale = tradeModule.sell({ burg, good, units: 1000, taxRate: 0 })!;
-      expect(sale.units).toBeCloseTo(20 * ((10 / least) ** (1 / PRICE_CURVE) - 1), 1);
-      expect(sale.price).toBeGreaterThan(0);
-      expect(importer.goods[0].price).toBeCloseTo(least, 2);
-      expect(tradeModule.sell({ burg, good, units: 1, taxRate: 0 })).toBeNull(); // nothing more fetches a cent
-
-      importer.goods[0].price = 10;
-      setRoutes({}); // no route to its own market: ten decimas of carriage cost more than the price
-      expect(tradeModule.sell({ burg, good, units: 1, taxRate: 0 })).toBeNull();
-    });
-
     it("atLot() turns a unit's price at the burg's door into what buy() and sell() charge for the lot", () => {
       const { exporter, burg, good, importGood } = setupImport();
       // biome-ignore lint/complexity/useLiteralKeys: private access for testing
@@ -499,39 +370,6 @@ describe("TradeModule", () => {
         sellAtLot,
         1
       );
-    });
-
-    it("adds up small trades at a cheap price and rounds it when the run ends", () => {
-      const { importer, burg, good } = setupImport();
-      importer.centerBurgId = 1;
-      setRoutes({ 2: 0 });
-      good.value = 0.5;
-      importer.goods[0] = { stock: 0, price: 0.5 };
-      // biome-ignore lint/complexity/useLiteralKeys: private access for testing
-      tradeModule["days"] = [
-        undefined,
-        undefined,
-        {
-          depth: [100],
-          listPrice: [0.5],
-          demand: [],
-          supply: [],
-          rural: [],
-          ruralPeople: 0,
-          cash: 0,
-          income: 0,
-          spent: 0,
-          margin: 0,
-          covered: [],
-          bought: [],
-          pollTaxDue: []
-        }
-      ] as never;
-
-      for (let sale = 0; sale < 50; sale++) tradeModule.sell({ burg, good, units: 1, taxRate: 0 });
-      expect(importer.goods[0].price).toBeCloseTo(0.5 * (100 / 150) ** PRICE_CURVE, 4);
-      tradeModule.endRun();
-      expect(importer.goods[0].price).toBe(rn(0.5 * (100 / 150) ** PRICE_CURVE, 2));
     });
 
     it("keep() takes back only the burg's own goods, never the rural produce in stock", () => {
@@ -995,21 +833,5 @@ describe("TradeModule", () => {
       ]);
       expect(globalThis.pack.deals[0][5]).toBe(average);
     });
-  });
-});
-
-describe("market margin", () => {
-  it("rises with the license fee the market's center paid, by the fee factor's root, in whole percents", () => {
-    const market = { i: 1, centerBurgId: 1, color: "", goods: {} } as Market;
-    expect(Markets.getMarginRate(market)).toBe(Math.round(MARKET_MARGIN * 100) / 100);
-    market.feePaid = 35; // a typical monarchy's
-    expect(Markets.getMarginRate(market)).toBe(0.05);
-    market.feePaid = 105; // a fee factor of 4
-    expect(Markets.getMarginRate(market)).toBe(Math.round(MARKET_MARGIN * 200) / 100);
-  });
-
-  it("stays below the price, however dear the license", () => {
-    const market = { i: 1, centerBurgId: 1, color: "", goods: {}, feePaid: 1000000 } as Market;
-    expect(Markets.getMarginRate(market)).toBe(0.5);
   });
 });

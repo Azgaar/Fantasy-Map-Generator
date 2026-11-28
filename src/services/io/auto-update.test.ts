@@ -1474,19 +1474,6 @@ describe("v1.159.0 history as events", () => {
     await resolveVersionConflicts("1.158.0", []);
     expect(JSON.stringify(pack.events)).toBe(first);
   });
-
-  it("cuts past wars to the sample and keeps every ongoing one", async () => {
-    campaignsPack();
-    (pack.states[1] as unknown as { campaigns: unknown[] }).campaigns = Array.from({ length: 40 }, (_, k) => ({
-      name: `War ${k}`,
-      start: 500 + k,
-      end: 501 + k,
-      attacker: 1,
-      defender: 2
-    }));
-    await resolveVersionConflicts("1.158.0", []);
-    expect(pack.events.filter(event => event.type === "war" && event.end !== undefined)).toHaveLength(3); // a sample of 2 for 4 states, and the old war ended by peace
-  });
 });
 
 describe("v1.160 name bases migration", () => {

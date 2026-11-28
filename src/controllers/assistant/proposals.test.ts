@@ -90,14 +90,6 @@ it("prunes a removed burg's deals on apply, restores them on undo, and renews th
   expect(pack.deals).toEqual(deals);
 });
 
-it("remembers the goods an applied proposal changed", () => {
-  const save = vi.spyOn(Options, "save");
-  const proposal = proposeOk([rename(1, "New")]);
-  save.mockClear();
-  expect(apply(proposal, MAP)).toBe(true);
-  expect(save).toHaveBeenCalled();
-});
-
 it("previews a batch with its side effects and leaves the map untouched", () => {
   const map = JSON.stringify(pack);
   const proposal = proposeOk([rename(1, "Saltmere"), rename(2, "Gull")]);

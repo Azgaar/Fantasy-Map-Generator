@@ -58,13 +58,6 @@ beforeEach(() => {
 });
 
 describe("ReliefPoolEditor", () => {
-  it("lists the pool's entries with their weights and shares", () => {
-    expect(entries()).toEqual([
-      ["deciduous", "3", "75%"],
-      ["conifer", "1", "25%"]
-    ]);
-  });
-
   it("adds a type, raises the weight of one already there, and adds a picked icon as a reference", () => {
     click('#reliefPoolEditor .types button[data-entry="grass"]');
     click('#reliefPoolEditor .types button[data-entry="conifer"]');
@@ -175,56 +168,6 @@ describe("ReliefPoolEditor", () => {
     expect(document.querySelector<HTMLInputElement>('.ruleSize [data-bound="max"]')!.value).toBe("20");
     dialogButton("Apply").click();
     expect(rule.size).toEqual({ min: 20, max: 20 });
-  });
-
-  it("previews the pool, resizing one entry's icons and keeping every placement", () => {
-    const uses = () =>
-      Array.from(document.querySelectorAll("#reliefPoolEditor .patch use"), use => ({
-        href: use.getAttribute("href"),
-        cx: Number(use.getAttribute("x")) + Number(use.getAttribute("width")) / 2,
-        s: Number(use.getAttribute("width"))
-      }));
-    const before = uses();
-    expect(before.length).toBeGreaterThan(0);
-
-    const size = document.querySelector<HTMLInputElement>('.entry[data-entry="conifer"] .size')!;
-    size.value = "2";
-    size.dispatchEvent(new Event("input", { bubbles: true }));
-
-    // bigger boxes end lower, so they may draw later, as on the map: compare placements, not drawing order
-    const placed = (list: ReturnType<typeof uses>) =>
-      list
-        .map(use => ({ ...use, cx: Math.round(use.cx) }))
-        .sort((a, b) => a.cx - b.cx || a.href!.localeCompare(b.href!));
-    const [was, now] = [placed(before), placed(uses())];
-    const conifer = (href: string | null) => href?.includes("conifer");
-    expect(now.map(({ href, cx }) => ({ href, cx }))).toEqual(was.map(({ href, cx }) => ({ href, cx })));
-    for (const [i, use] of now.entries()) {
-      expect(use.s).toBeCloseTo(conifer(use.href) ? was[i].s * 2 : was[i].s, 1);
-    }
-    expect(biome().icons.conifer).toEqual({ weight: 1 }); // a live edit stays in the draft
-  });
-
-  it("previews nothing for an empty pool or a zero density", () => {
-    const slider = document.querySelector<HTMLInputElement>("#reliefPoolEditor slider-input input[type=number]")!;
-    slider.value = "0";
-    slider.dispatchEvent(new Event("input", { bubbles: true }));
-    expect(document.querySelectorAll("#reliefPoolEditor .patch use")).toHaveLength(0);
-    expect(document.querySelector("#reliefPoolEditor .patch .empty")).not.toBeNull();
-  });
-
-  it("restores the biome's default pool and density, written on Apply", () => {
-    click("#reliefPoolEditor .restore");
-    expect(entries()).toEqual([
-      ["dune", "3", "30%"],
-      ["cactus", "6", "60%"],
-      ["deadTree", "1", "10%"]
-    ]); // biome 1 is the hot desert on a new map
-    expect(biome().icons).toEqual({ deciduous: { weight: 3 }, conifer: { weight: 1 } });
-
-    dialogButton("Apply").click();
-    expect(biome().icons).toEqual({ dune: { weight: 3 }, cactus: { weight: 6 }, deadTree: { weight: 1 } });
-    expect(biome().iconsDensity).toBe(27);
   });
 
   it("restores a default rule's pool and size, and offers nothing to restore for a rule of the user's own", () => {

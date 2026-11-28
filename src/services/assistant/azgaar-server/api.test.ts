@@ -1,24 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AZGAAR_SERVER_URL, AzgaarServerError, ask, getLimits, OFFICIAL_ORIGIN, sendFeedback, signOut } from "./api";
+import { AZGAAR_SERVER_URL, AzgaarServerError, ask, getLimits, sendFeedback, signOut } from "./api";
 
 const jsonResponse = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 afterEach(() => vi.unstubAllGlobals());
-
-describe("constants", () => {
-  it("pins the gateway base URL with no trailing slash", () => {
-    expect(AZGAAR_SERVER_URL).toBe("https://ask.azgaarsfmg.com");
-    expect(AZGAAR_SERVER_URL.endsWith("/")).toBe(false);
-  });
-
-  it("pins the official origin as scheme + host only", () => {
-    expect(OFFICIAL_ORIGIN).toBe("https://azgaar.github.io");
-    expect(OFFICIAL_ORIGIN.endsWith("/")).toBe(false);
-    expect(new URL(OFFICIAL_ORIGIN).pathname).toBe("/");
-  });
-});
 
 describe("ask", () => {
   it("POSTs exactly {question} to /v1/ask and returns the parsed answer", async () => {

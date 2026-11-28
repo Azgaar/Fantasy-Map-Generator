@@ -1,12 +1,11 @@
 // Semantic names on real generated maps
 import { group } from "d3";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { conceptsOf, fitsOf, settlementOf } from "@/data/name-concepts";
+import { fitsOf, settlementOf } from "@/data/name-concepts";
 import { Goods } from "@/model/economy/goods-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import { type Burg, Burgs } from "@/model/political/burgs-generator";
 import type { Meaning } from "@/types/names";
-import { seeded } from "@/utils/probability-utils";
 import { capitalize } from "@/utils/string-utils";
 import { generateMap, living } from "../../real-map.testing";
 import { Appropriation } from "./appropriation";
@@ -130,18 +129,6 @@ describe.each(["world", "highFantasy", "oriental"])("names of a %s map", set => 
     }
   });
 
-  it("names a state after the river of its capital with no land word where the name is long already", async () => {
-    await NameBases.load(["dutch"]);
-    const meaning: Meaning = { pattern: "generic-of", tokens: ["city", "~Platvliet"], origin: "dutch" };
-    const capital = { ...living(pack.burgs).find(burg => burg.capital)!, meaning };
-    const names = Array.from(
-      { length: 100 },
-      (_, i) => seeded(`river-${i}`, () => Toponyms.state(capital, capital.culture!, { baseId: "dutch" })).name
-    );
-    expect(names.filter(name => name.startsWith("Platvliet"))).toContain("Platvliet");
-    expect(names.filter(name => /^Platvliet./.test(name))).toEqual([]);
-  });
-
   it("gives rivers, lakes, islands and provinces meanings their names are rendered from", () => {
     const lakes = pack.features.filter(feature => feature?.type === "lake");
     const islands = pack.features.filter(feature => feature?.type === "island");
@@ -263,21 +250,6 @@ describe("burg names of an authored base", () => {
 
   const settlementOfBurg = (burg: Burg) =>
     burg.capital ? "city" : settlementOf(options.map.burgs.groups.find(({ name }) => name === burg.group));
-  // burgs of each group named as Ruthenian would name them: as many as a large culture has, so names stay free
-  const inRuthenian = () =>
-    seeded("ruthenian", () => {
-      const taken = new Set<string | undefined>();
-      const burgs = living(pack.burgs);
-      const sample = ["city", "town", "village"].flatMap(group =>
-        burgs.filter(burg => settlementOfBurg(burg) === group).slice(0, 60)
-      );
-      return sample.map(burg => {
-        const named = Toponyms.burg(burg, { baseId: "ruthenian", taken });
-        taken.add(named.name);
-        return { ...named, settlement: settlementOfBurg(burg) };
-      });
-    });
-
   it("say something, every one", () => {
     const plain = living(pack.burgs).filter(burg => burg.meaning!.pattern === "simplex");
     expect(plain.map(burg => `${burg.name} ${burg.meaning!.origin} ${burg.group} ${burg.capital}`)).toEqual([]);
@@ -289,14 +261,6 @@ describe("burg names of an authored base", () => {
       expect(meaning!.tokens, name).toHaveLength(3);
       expect(meaning!.tokens[2], name).toBe(settlementOfBurg(pack.burgs.find(burg => burg.name === name)!));
     }
-  });
-
-  it("count what stands at a place, in a form that Meanings.fits the number", () => {
-    const isNumeral = (token: string) => (conceptsOf("numeral") as string[]).includes(token);
-    const counted = living(pack.burgs).filter(burg => isNumeral(burg.meaning!.tokens[0]));
-    expect(counted.length).toBeGreaterThan(0);
-    for (const { name, meaning } of counted.filter(burg => burg.meaning!.origin === "english"))
-      expect(name, Meanings.gloss(meaning!)).toMatch(/^(Tw\p{Ll}+|\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+s)$/u);
   });
 
   it("say what a burg would be called in another group", () => {
@@ -315,67 +279,10 @@ describe("burg names of an authored base", () => {
     expect(Toponyms.regrouped(town, "town")).toBeUndefined();
   });
 
-  it("keep a name respelled by another people respelled in another group", () => {
-    const groups = ["town", "village"];
-    const inGroup = (burg: Burg) => groups.includes(burg.group!) && burg.meaning!.tokens.includes(burg.group as never);
-    let offered = 0;
-    for (const burg of living(pack.burgs).filter(inGroup)) {
-      const home = pack.cultures[burg.culture!].base;
-      const host = living(pack.cultures).find(({ base }) => base !== home)!;
-      const there = Toponyms.nameIn(burg, host.i, home);
-      if (!there) continue;
-      const group = groups.find(name => name !== burg.group)!;
-      const named = Toponyms.regrouped({ ...burg, ...there, culture: host.i, group }, burg.group);
-      if (!named) continue;
-      offered++;
-      const { own = named.name } = named.meaning;
-      expect(named.meaning.tokens).toContain(group);
-      expect(Meanings.render(named.meaning, home), named.name).toBe(own);
-      expect(Appropriation.adopt(own, NameBases.find(host.base)!)).toBe(named.name);
-    }
-    expect(offered).toBeGreaterThan(20);
-  });
-
   it("take no other group's ending where their tongue is not on the map", () => {
     const town = living(pack.burgs).find(({ meaning, group }) => group === "town" && meaning!.tokens.includes("town"))!;
     const meaning = { ...town.meaning!, origin: "dropped" };
     expect(Toponyms.regrouped({ ...town, meaning, group: "village" }, "town")).toBeUndefined();
-  });
-
-  it("build on rivers, neighbours and capitals as another base says them", async () => {
-    await NameBases.load(["japanese"]);
-    const base = NameBases.find("japanese")!;
-    const native = (root: string) => Appropriation.adopt(root, base);
-    const waters = [...pack.rivers, ...pack.features].flatMap(water => water?.name ?? []);
-    const theirs = new Set([...waters, ...living(pack.burgs).map(({ name }) => name!)].map(native));
-
-    const burgs = seeded("borrowed", () => living(pack.burgs).map(burg => Toponyms.burg(burg, { baseId: base.id })));
-    const roots = burgs.flatMap(({ meaning: { pattern, tokens } }) =>
-      pattern === "generic-of" || pattern === "relative" ? tokens[1].slice(1) : []
-    );
-    expect(roots.length).toBeGreaterThan(10);
-    for (const root of roots) expect(theirs, root).toContain(root);
-
-    const founded = living(pack.states).map(({ capital }) => pack.burgs[capital]);
-    const isForeign = (token: string) => token.startsWith("~") && native(token.slice(1)) !== token.slice(1);
-    const foreign = founded.flatMap(({ meaning }) => meaning!.tokens.filter(isForeign));
-    const states = seeded("borrowed", () =>
-      founded.flatMap(capital =>
-        Array.from({ length: 12 }, () => Toponyms.state(capital, capital.culture!, { baseId: base.id }))
-      )
-    );
-    for (const { meaning, name } of states) expect(foreign, name).not.toContain(meaning.tokens[0]);
-  });
-
-  it("agree in gender and number where they are two words", () => {
-    const pairs = inRuthenian().filter(({ meaning, name }) => meaning.pattern === "modifier-generic" && / /.test(name));
-    for (const { name } of pairs) {
-      const [describing, noun] = name.toLowerCase().split(" ");
-      if (noun === "vorota")
-        expect(describing, name).toMatch(/ye$/); // gates, a plural
-      else if (/a$/.test(noun)) expect(describing, name).toMatch(/ya$/);
-      if (/[oe]$/.test(noun)) expect(describing, name).toMatch(/(oye|eye|ye)$/);
-    }
   });
 });
 

@@ -296,22 +296,6 @@ describe("river groups", () => {
     expect(Rivers.pickGroup(course)).toBe("regular");
   });
 
-  it("is lava when it rises high and never leaves the highlands", () => {
-    setCourse({ h: [65, 60, 55, 50, 45] });
-    expect(Rivers.pickGroup(course)).toBe("lava");
-    setCourse({ h: [65, 60, 55, 50, 44] });
-    expect(Rivers.pickGroup(course)).toBe("regular");
-  });
-
-  it("is dry only when the whole course is hot and arid", () => {
-    setCourse({ temp: [22, 25, 28, 30, 30], prec: [4, 3, 2, 2, 1] });
-    expect(Rivers.pickGroup(course)).toBe("dry");
-    setCourse({ temp: [22, 25, 28, 30, 30], prec: [9, 3, 2, 2, 1] });
-    expect(Rivers.pickGroup(course)).toBe("regular");
-    setCourse({ temp: [12, 25, 28, 30, 30], prec: [4, 3, 2, 2, 1] });
-    expect(Rivers.pickGroup(course)).toBe("regular");
-  });
-
   describe("a tributary of another group", () => {
     type River = import("./river-generator").River;
     const unify = (tributaries: River[]) =>

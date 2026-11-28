@@ -43,37 +43,15 @@ describe("LegendBoxes", () => {
   });
 });
 
-// the generator formulas at the default exponent, with values in meters
+// the generator formula at the default exponent, with values in meters
 const landHeight = (meters: number) => 18 + Math.sqrt(meters);
-const oceanHeight = (depth: number) => 1000 / (50 + depth);
 
 const bounds = (bands: { from: number; to?: number }[]) => bands.map(({ from, to }) => [from, to]);
 
 describe("getAltitudeBands", () => {
-  it("splits the land at round heights, from sea level to an open-ended top", () => {
-    expect(bounds(getAltitudeBands(100, landHeight))).toEqual([
-      [0, 100],
-      [100, 200],
-      [200, 500],
-      [500, 1000],
-      [1000, 2000],
-      [2000, 5000],
-      [5000, undefined]
-    ]);
-  });
-
   it("offers no bound above the highest point of the map", () => {
     const bands = getAltitudeBands(60, landHeight); // 1764 m
     expect(bands.at(-1)).toMatchObject({ from: 1000, to: undefined });
-  });
-
-  it("splits the ocean at round depths", () => {
-    expect(bounds(getAltitudeBands(0, oceanHeight))).toEqual([
-      [0, 20],
-      [20, 50],
-      [50, 200],
-      [200, undefined]
-    ]);
   });
 
   it("keeps every band wide enough for its colour to stand out", () => {

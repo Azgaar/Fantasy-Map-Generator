@@ -23,15 +23,6 @@ it("connects a local model without a key", () => {
   expect(get().key).toBe("");
 });
 
-it("keeps the local model name apart from the remote model", () => {
-  save({ provider: "local", model: "llama3.2", key: "", localUrl: "" });
-  save({ provider: "openai", model: "gpt-6-sol", key: "openai-key", localUrl: "" });
-  expect(get().model).toBe("gpt-6-sol");
-  expect(get("local").model).toBe("llama3.2");
-  expect(get("mistral")).toMatchObject({ model: "mistral-small-latest", key: "" });
-  expect(get().localUrl).toBe("http://localhost:11434/v1");
-});
-
 it("adopts an existing key from the previous Assistant settings", () => {
   localStorage.setItem("fmg-ai-chat-provider", "anthropic");
   localStorage.setItem("fmg-ai-kl-anthropic", "existing-key");

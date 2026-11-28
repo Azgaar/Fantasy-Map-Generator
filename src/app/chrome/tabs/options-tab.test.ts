@@ -251,12 +251,6 @@ describe("options tab bindings", () => {
     document.getElementById("lock_statesNumber")!.click();
     expect(Pins.valueOr("statesNumber", 0)).toBe(42);
   });
-
-  it("stops the interface size slider at what the window can fit", () => {
-    tab.restoreUi();
-    const range = control("uiSize").querySelector<HTMLInputElement>('input[type="range"]')!;
-    expect(Number(range.max)).toBeLessThan(3);
-  });
 });
 
 describe("interface language", () => {

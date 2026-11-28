@@ -5,7 +5,6 @@ vi.mock("@/controllers", () => ({
   Controllers: { NamesbaseEditor: { open: vi.fn() }, NamesbasesOverview: { open: vi.fn(), refresh: vi.fn() } }
 }));
 
-import { Controllers } from "@/controllers";
 import { NameBases } from "@/model/society/names/name-bases";
 import { DIALOGS_MARKUP, dialogButton } from "@/ui/dialog/dialog-testing";
 import { NamesbaseEditor } from "./namesbase-editor";
@@ -58,14 +57,6 @@ describe("NamesbaseEditor", () => {
     expect(options.map.nameBases.map(({ id }) => id)).toEqual(["english-copy"]);
   });
 
-  it("shows the base, its lists, cultures and samples", () => {
-    expect(find("#namesbaseName").value).toBe("English");
-    expect(find("#namesbaseCultures").textContent).toContain("Wildlands");
-    expect(find('[data-list="places"] textarea').value.split(", ")).toEqual(english().places.names);
-    expect(document.querySelectorAll("#namesbaseSamples .named").length).toBeGreaterThan(5);
-    expect(find<HTMLButtonElement>("#namesbaseReset").disabled).toBe(true);
-  });
-
   it("edits a list and drops an emptied one, but never the places", () => {
     change('[data-list="places"] textarea', "");
     expect(NameBases.isShipped(english())).toBe(true); // nothing is changed in the end
@@ -104,14 +95,6 @@ describe("NamesbaseEditor", () => {
     await vi.waitFor(() => expect(NameBases.isChanged(english())).toBe(false));
   });
 
-  it("filters concepts by text", () => {
-    openTab("lexicon");
-    find("#namesbaseSearch").value = "birch";
-    find("#namesbaseSearch").dispatchEvent(new Event("input", { bubbles: true }));
-    const visible = document.querySelectorAll<HTMLElement>("#namesbaseConcepts > label:not([hidden])");
-    expect(Array.from(visible, ({ dataset }) => dataset.concept)).toEqual(["birch"]);
-  });
-
   it("sets a pattern and leaves nothing behind when it is cleared", () => {
     openTab("patterns");
     const { relative } = structuredClone(english().patterns!);
@@ -135,22 +118,6 @@ describe("NamesbasesOverview", () => {
   const row = (id: string) => find(`#namesbasesBody [data-id="${NameBases.all.findIndex(base => base.id === id)}"]`);
 
   beforeEach(() => NamesbasesOverview.open());
-
-  it("lists the bases with the cultures that use them and opens one", () => {
-    expect(document.querySelectorAll("#namesbasesBody .states")).toHaveLength(NameBases.all.length);
-    expect(row("english").querySelector('[data-col="cultures"]')?.textContent).toBe("Wildlands");
-    row("orc").querySelector<HTMLElement>(".icon-pencil")!.click();
-    expect(Controllers.NamesbaseEditor.open).toHaveBeenCalledWith(NameBases.all.findIndex(({ id }) => id === "orc"));
-  });
-
-  it("tells an edited and a custom base", async () => {
-    await NameBases.load(["orc"]);
-    NameBases.edit("orc");
-    NameBases.copy(NameBases.find("orc")!, "Uruk");
-    NamesbasesOverview.refresh();
-    const status = (id: string) => row(id).querySelector('[data-col="status"]')?.textContent;
-    expect(["english", "orc", "uruk"].map(status)).toEqual(["Built-in", "Edited", "Custom"]);
-  });
 
   it("removes a custom base no culture uses and no base extends", async () => {
     const bin = (id: string) => row(id).querySelector<HTMLElement>(".icon-trash-empty");

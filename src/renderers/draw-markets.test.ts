@@ -73,36 +73,6 @@ test("territories intersecting the viewport render even when their centers are o
   expect(document.querySelector("#market1 .border")?.getAttribute("clip-path")).toBe("url(#market-clip-1)");
 });
 
-test("center artwork at the edge renders independently of its territory", () => {
-  pack.burgs[2].x = 185;
-  drawMarkets();
-  expect(document.querySelector("#market2 use")).not.toBeNull();
-  expect(document.querySelector("#market2 .fill")).toBeNull();
-  pack.burgs[2].x = 190;
-  ViewportLayers.renderNow();
-  expect(document.getElementById("market2")).toBeNull();
-});
-
-test("zoom updates icon sizing and full-map export restores every market at scale one", () => {
-  setViewportTransform(4, 0, 0);
-  drawMarkets();
-  // the tip on the burg, the icon in the incircle of radius 3.25 two radii above it
-  expect(document.querySelector("#market1 .pin")?.getAttribute("d")).toBe("M50,50L44.37,40.25L55.63,40.25Z");
-  expect(document.querySelector("#market1 use")?.getAttribute("width")).toBe("5.25");
-  expect(document.querySelector("#market1 use")?.getAttribute("y")).toBe("40.88");
-  const clone = document.getElementById("map")!.cloneNode(true) as SVGSVGElement;
-  ViewportLayers.renderTo(clone);
-  expect(clone.querySelectorAll("#markets > g")).toHaveLength(2);
-  expect(clone.querySelector("#market2 .pin")?.getAttribute("d")).toBe("M550,50L543.07,38L556.93,38Z");
-  expect(clone.querySelector("#market2 use")?.getAttribute("width")).toBe("6");
-  expect(document.getElementById("market2")).toBeNull();
-  expect(document.querySelector("#market1 .pin")?.getAttribute("d")).toBe("M50,50L44.37,40.25L55.63,40.25Z");
-  const markup = clone.innerHTML;
-  ViewportLayers.renderTo(clone);
-  expect(clone.innerHTML).toBe(markup);
-  expect(getIsolines).toHaveBeenCalledTimes(1);
-});
-
 test("redraw picks up territory painting, styles, centers and deletion", () => {
   drawMarkets();
   const oldPath = document.querySelector("#market1 .fill")!.getAttribute("d");

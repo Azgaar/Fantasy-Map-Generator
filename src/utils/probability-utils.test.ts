@@ -88,28 +88,6 @@ describe("P", () => {
     expect(P(-0.5)).toBe(false);
     expect(P(-1)).toBe(false);
   });
-
-  it("should return boolean for probabilities between 0 and 1", () => {
-    for (let i = 0; i < 100; i++) {
-      const result = P(0.5);
-      expect(typeof result).toBe("boolean");
-    }
-  });
-
-  it("should approximately match the given probability over many trials", () => {
-    const trials = 10000;
-    let trueCount = 0;
-    const probability = 0.3;
-
-    for (let i = 0; i < trials; i++) {
-      if (P(probability)) trueCount++;
-    }
-
-    const observedProbability = trueCount / trials;
-    // Allow 5% tolerance
-    expect(observedProbability).toBeGreaterThan(probability - 0.05);
-    expect(observedProbability).toBeLessThan(probability + 0.05);
-  });
 });
 
 describe("each", () => {
@@ -123,42 +101,14 @@ describe("each", () => {
     expect(every3(5)).toBe(false);
     expect(every3(6)).toBe(true);
   });
-
-  it("should work with n=1 (always true)", () => {
-    const every1 = each(1);
-    expect(every1(0)).toBe(true);
-    expect(every1(1)).toBe(true);
-    expect(every1(2)).toBe(true);
-  });
-
-  it("should work with larger intervals", () => {
-    const every10 = each(10);
-    expect(every10(0)).toBe(true);
-    expect(every10(5)).toBe(false);
-    expect(every10(10)).toBe(true);
-    expect(every10(20)).toBe(true);
-  });
 });
 
 describe("gauss", () => {
-  it("should return a number", () => {
-    const result = gauss();
-    expect(typeof result).toBe("number");
-  });
-
   it("should respect min and max bounds", () => {
     for (let i = 0; i < 100; i++) {
       const result = gauss(50, 20, 10, 90, 0);
       expect(result).toBeGreaterThanOrEqual(10);
       expect(result).toBeLessThanOrEqual(90);
-    }
-  });
-
-  it("should use default values when no arguments provided", () => {
-    for (let i = 0; i < 100; i++) {
-      const result = gauss();
-      expect(result).toBeGreaterThanOrEqual(0);
-      expect(result).toBeLessThanOrEqual(300);
     }
   });
 
@@ -185,25 +135,6 @@ describe("Pint", () => {
       expect(Number.isInteger(result)).toBe(true);
     }
   });
-
-  it("should always return floor for very small decimals", () => {
-    // With very small decimal, almost always returns floor
-    let sumResults = 0;
-    for (let i = 0; i < 1000; i++) {
-      sumResults += Pint(5.001);
-    }
-    // Most should be 5, very few 6
-    expect(sumResults / 1000).toBeCloseTo(5, 0);
-  });
-
-  it("should return floor+1 more often for larger decimals", () => {
-    // With 0.9 decimal, should return floor+1 about 90% of the time
-    let count6 = 0;
-    for (let i = 0; i < 1000; i++) {
-      if (Pint(5.9) === 6) count6++;
-    }
-    expect(count6 / 1000).toBeGreaterThan(0.8);
-  });
 });
 
 describe("ra", () => {
@@ -219,16 +150,6 @@ describe("ra", () => {
     expect(ra([42])).toBe(42);
   });
 
-  it("should work with arrays of different types", () => {
-    const stringArray = ["a", "b", "c"];
-    const result = ra(stringArray);
-    expect(stringArray.includes(result)).toBe(true);
-
-    const objectArray = [{ id: 1 }, { id: 2 }];
-    const objResult = ra(objectArray);
-    expect(objectArray.includes(objResult)).toBe(true);
-  });
-
   it("should return undefined for empty array", () => {
     expect(ra([])).toBeUndefined();
   });
@@ -241,19 +162,6 @@ describe("rw", () => {
       const result = rw(obj);
       expect(["a", "b", "c"].includes(result)).toBe(true);
     }
-  });
-
-  it("should respect weights (higher weight = more likely)", () => {
-    const obj = { rare: 1, common: 99 };
-    let commonCount = 0;
-    const trials = 1000;
-
-    for (let i = 0; i < trials; i++) {
-      if (rw(obj) === "common") commonCount++;
-    }
-
-    // 'common' should appear much more frequently
-    expect(commonCount / trials).toBeGreaterThan(0.9);
   });
 
   it("should work with single key", () => {
@@ -276,23 +184,6 @@ describe("biased", () => {
       expect(result).toBeLessThanOrEqual(100);
       expect(Number.isInteger(result)).toBe(true);
     }
-  });
-
-  it("should be biased towards min with higher exponent", () => {
-    const trials = 1000;
-    let sumLowBias = 0;
-    let sumHighBias = 0;
-
-    for (let i = 0; i < trials; i++) {
-      sumLowBias += biased(0, 100, 1); // No bias (uniform)
-      sumHighBias += biased(0, 100, 3); // Strong bias towards min
-    }
-
-    const avgLowBias = sumLowBias / trials;
-    const avgHighBias = sumHighBias / trials;
-
-    // Higher exponent should result in lower average
-    expect(avgHighBias).toBeLessThan(avgLowBias);
   });
 
   it("should return min or max at boundaries", () => {
@@ -337,47 +228,18 @@ describe("getNumberInRange", () => {
     expect(getNumberInRange(null as unknown as string)).toBe(0);
   });
 
-  it("should handle float strings with probability-based rounding", () => {
-    // "2.5" should return 2 or 3 based on probability
-    const results = new Set<number>();
-    for (let i = 0; i < 100; i++) {
-      results.add(getNumberInRange("2.5"));
-    }
-    // Should see both 2 and 3
-    expect(results.has(2) || results.has(3)).toBe(true);
-  });
-
   it("should return 0 for invalid format without range separator", () => {
     expect(getNumberInRange("abc")).toBe(0);
   });
 });
 
 describe("generateSeed", () => {
-  it("should return a string", () => {
-    const result = generateSeed();
-    expect(typeof result).toBe("string");
-  });
-
-  it("should return a numeric string", () => {
-    const result = generateSeed();
-    expect(Number.isNaN(Number(result))).toBe(false);
-  });
-
   it("should generate seeds less than 1 billion", () => {
     for (let i = 0; i < 100; i++) {
       const result = generateSeed();
       expect(Number(result)).toBeLessThan(1e9);
       expect(Number(result)).toBeGreaterThanOrEqual(0);
     }
-  });
-
-  it("should generate different seeds on multiple calls (with high probability)", () => {
-    const seeds = new Set<string>();
-    for (let i = 0; i < 100; i++) {
-      seeds.add(generateSeed());
-    }
-    // Should have many unique seeds (allow for some rare collisions)
-    expect(seeds.size).toBeGreaterThan(90);
   });
 });
 

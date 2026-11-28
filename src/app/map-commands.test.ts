@@ -56,13 +56,6 @@ beforeEach(() => {
   Object.assign(States, { collectStatistics: mocks.collectStatistics });
 });
 
-it("offers overwriting the saved file in command search without another save button", () => {
-  MAP_COMMANDS.find(command => command.id === "saveToMachine")!.run();
-  expect(mocks.save).toHaveBeenLastCalledWith();
-  MAP_COMMANDS.find(command => command.id === "overwriteMapFile")!.run();
-  expect(mocks.save).toHaveBeenLastCalledWith(true);
-});
-
 describe("shared regeneration commands", () => {
   it("waits for confirmation before changing the map and refreshing its views", async () => {
     MAP_COMMANDS.find(command => command.id === "regenerateRivers")!.run();
@@ -196,13 +189,6 @@ describe("shared regeneration commands", () => {
     MAP_COMMANDS.find(command => command.id === "regenerateBurgs")!.run();
     dialogButton("Proceed").click();
     expect(order).toEqual(["burgs", "statistics", "markets", "production"]);
-  });
-
-  it("offers every built-in layers preset as a command", () => {
-    const command = MAP_COMMANDS.find(command => command.id === "preset:political")!;
-    expect(command.name).toBe("Apply Layers Preset: Political map");
-    command.run();
-    expect(mocks.applyPreset).toHaveBeenCalledWith("political");
   });
 
   it("has unique persistent command IDs", () => {

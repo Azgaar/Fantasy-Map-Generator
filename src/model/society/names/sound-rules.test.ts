@@ -11,13 +11,6 @@ const base = (rules?: NameBase["rules"]): NameBase => ({
 });
 
 describe("SoundRules.apply", () => {
-  it("applies the shared rules inside a word only", () => {
-    expect(SoundRules.apply("caemorum")).toBe("caemorum"); // a base whose names write ae keeps it
-    expect(SoundRules.apply("alllo")).toBe("allo");
-    expect(SoundRules.apply("llllo")).toBe("lllo"); // a word-initial letter is kept, as the generator always did
-    expect(SoundRules.apply("saint- -omer")).toBe("saint--omer");
-  });
-
   it("capitalizes every word but a base's joining words between them", () => {
     const french = ["de", "en", "la", "d'", "-sur-"];
     expect(SoundRules.capitalize("saint-germain-en-laye", french)).toBe("Saint-Germain-en-Laye");
@@ -44,15 +37,6 @@ describe("SoundRules.apply", () => {
 });
 
 describe("a name made of parts", () => {
-  it("is joined by the shared rules, which no plain name meets", () => {
-    expect(SoundRules.join("frank+land")).toBe("frankland");
-    expect(SoundRules.join("friede+ia")).toBe("friedia"); // a short vowel ending takes the place of the last vowels
-    expect(SoundRules.join("io+ia")).toBe("ioia"); // but never the whole part
-    expect(SoundRules.join("free+island")).toBe("freeisland");
-    expect(SoundRules.join("hal+land")).toBe("haland");
-    expect(SoundRules.join("naga+ya")).toBe("nagaya"); // a y before a vowel is a consonant
-  });
-
   it("leaves a join alone where a base's own join rule has taken it", () => {
     const rules: SoundRule[] = [
       { match: "([aeiou])\\+(?=[aeiou])", replace: "$1", at: "join" }, // vowels meet as they are

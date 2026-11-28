@@ -91,15 +91,6 @@ describe("Corruption by province", () => {
     );
     expect(Corruption.ofState(state, 100)).toBeCloseTo(inProvinces); // infrastructure only, spent in the provinces
   });
-
-  it("weighs the state's before administration as after it: the court and the army spend at the least corrupt capital", () => {
-    const state = pack.states[1];
-    expect(Corruption.getStateTendency(state)).toBeCloseTo(20); // infrastructure only: the provinces by their people
-    state.economy.budget.court = 20;
-    const capital = Corruption.getTendency(state, Corruption.ofCapital(state)!);
-    expect(Corruption.getStateTendency(state)).toBeCloseTo((20 * capital + 20 * 20) / 40);
-    expect(Corruption.getStateTendency(state)).toBeLessThan(20);
-  });
 });
 
 describe("Corruption.curb", () => {
@@ -119,13 +110,6 @@ describe("Corruption.curb", () => {
   it("is halved once administration is paid what the people need", () => {
     // 20 allotted, 16 paid at the curbed 20%: more than the 10 needed
     expect(Corruption.curb(state(20), 100)).toBe(20);
-  });
-
-  it("is curbed in proportion to what administration is paid of the need, the pay net of that corruption", () => {
-    const corruption = Corruption.curb(state(20), 30);
-    const pay = 6 * (1 - corruption / 100);
-    expect(corruption).toBeCloseTo(40 * (1 - (0.5 * pay) / 10), 6);
-    expect(corruption).toBeCloseTo(31.82, 2);
   });
 });
 

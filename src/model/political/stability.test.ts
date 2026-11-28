@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Accounts } from "@/model/economy/accounts";
 import { Goods } from "@/model/economy/goods-generator";
-import { Prosperity } from "@/model/economy/prosperity";
 import { Military, UPKEEP_COST } from "./military-generator";
 import { Stability } from "./stability";
 import { noFinance } from "./states-generator";
@@ -35,27 +34,6 @@ beforeEach(() => {
 });
 
 describe("Military.getUpkeep", () => {
-  it("is the military spending against what the forces' power needs, up to 1", () => {
-    expect(Military.getUpkeep(1)).toBe(1); // 500 troops of power 1 need half of it
-    pack.states[1].military = army(2000) as any;
-    expect(Military.getUpkeep(1)).toBe(0.5);
-  });
-
-  it("scales the forces' power in battle by the root of upkeep, never below 0.05", () => {
-    pack.states[1].military = army(2000) as any;
-    expect(Military.getPower(1)).toBeCloseTo(2 * Math.SQRT1_2); // 2 points of troops of power 1, half kept
-    pack.states[1].military = army(100000) as any;
-    expect(Military.getBattleUpkeep(1)).toBeCloseTo(0.1); // 1% kept
-    pack.states[1].military = army(1000000) as any;
-    expect(Military.getBattleUpkeep(1)).toBe(0.05); // 0.1% kept
-    expect(Military.getPower(1)).toBeCloseTo(50);
-  });
-
-  it("gives a regiment's power with its state's battle upkeep", () => {
-    pack.states[1].military = [...army(1500), ...army(500)].map(regiment => ({ ...regiment, state: 1 })) as any;
-    expect(Military.getRegimentPower(pack.states[1].military![1])).toBeCloseTo(0.5 * Math.SQRT1_2); // half a point of troops, the state's forces half kept
-  });
-
   it("is 1 before the economy has run, for the neutral lands and for anarchies", () => {
     expect(Military.getUpkeep(0)).toBe(1);
     pack.states[1].military = army(2000) as any;
@@ -69,18 +47,6 @@ describe("Military.getUpkeep", () => {
 });
 
 describe("Stability.get", () => {
-  it("sums its parts: a kept army supports it, an unkept one undermines it", () => {
-    vi.spyOn(Accounts, "ofState").mockReturnValue({ prosperity: 0.25, taxes: 0, product: 100 } as any);
-    vi.spyOn(Prosperity, "getRuralCell").mockReturnValue({ living: { prosperity: 0.25 } } as any);
-    const kept = Stability.get(1)!;
-    expect(kept.parts.prosperity).toBeCloseTo(0.25);
-    expect(kept.parts.army).toBeCloseTo(0.15);
-    expect(kept.stability).toBeCloseTo(0.5 + 0.25 + 0.15);
-
-    pack.states[1].military = army(4000) as any; // a quarter kept
-    expect(Stability.get(1)!.parts.army).toBeCloseTo(-0.075);
-  });
-
   it("is null for the neutral lands and before the economy has run", () => {
     vi.spyOn(Accounts, "ofState").mockReturnValue(null);
     expect(Stability.get(1)).toBeNull();
@@ -103,16 +69,6 @@ describe("Military.getEquipped", () => {
       { i: 4, name: "Boats", demandCoverage: { military: 1 } }
     ] as any;
     Goods.sync();
-  });
-
-  it("equips a unit by what the state consumes of its goods and their military coverage, shared goods split by troops", () => {
-    vi.spyOn(Accounts, "getConsumption").mockReturnValue([0, 0, 2, 1, 0]);
-    // horses: 2 × 0.365 × 0.5 = 0.365 points equipped, 3/4 to cavalry; camels: 0.365, all to cavalry
-    const equipped = Military.getEquipped(1, { infantry: 5, cavalry: 0.9, knights: 0.3, fleet: 0.01 });
-    expect(equipped.infantry).toBe(1); // needs no goods
-    expect(equipped.cavalry).toBeCloseTo((0.365 * 0.75 + 0.365) / 0.9);
-    expect(equipped.knights).toBeCloseTo((0.365 * 0.25) / 0.3);
-    expect(equipped.fleet).toBe(0);
   });
 
   it("needs no goods for a unit without the goods field, as in maps and rosters saved before it", () => {

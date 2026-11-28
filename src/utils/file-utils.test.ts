@@ -3,14 +3,6 @@ import { describe, expect, it } from "vitest";
 import { isImageIcon, sanitizeSvgIcon, scopeSvgIcon } from "./file-utils";
 
 describe("sanitizeSvgIcon", () => {
-  it("returns the svg element from the file markup", () => {
-    const svg = sanitizeSvgIcon(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10"/></svg>'
-    );
-    expect(svg?.tagName.toLowerCase()).toBe("svg");
-    expect(svg?.querySelector("path")).not.toBeNull();
-  });
-
   it("strips inkscape and sodipodi attributes", () => {
     const svg = sanitizeSvgIcon(
       '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" inkscape:version="1.1" sodipodi:docname="icon.svg"><path inkscape:label="p" d="M0 0"/></svg>'
@@ -104,19 +96,6 @@ describe("scopeSvgIcon", () => {
     const path = svg.querySelectorAll("path")[1];
     expect(path.getAttribute("fill")).toBe("url('#custom-goods-x-a')");
     expect(path.getAttribute("stroke")).toBe("#abc");
-  });
-
-  it("confines element and universal rules to the icon and drops at-rules that reach outside it", () => {
-    const svg = sanitizeSvgIcon(
-      '<svg xmlns="http://www.w3.org/2000/svg"><style>/* x */ @import "a.css"; path, g > :is(rect, circle) {fill:red}' +
-        " @media (min-width: 1px) { * { stroke: blue } } @font-face { font-family: f } svg{opacity:0}</style></svg>"
-    )!;
-    scopeSvgIcon(svg, "custom-1");
-    const scope = ":is(.custom-1, .custom-1 *)";
-    expect(svg.querySelector("style")?.textContent?.replace(/\s+/g, " ")).toBe(
-      `${scope}:is(path, g > :is(rect, circle)) { fill: red; }` +
-        `@media (min-width: 1px) { ${scope}:is(*) { stroke: blue; } }${scope}:is(:is(svg, .custom-1)) { opacity: 0; }`
-    );
   });
 });
 

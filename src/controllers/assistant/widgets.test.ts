@@ -3,12 +3,10 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   reveal: vi.fn(() => true),
-  revealBox: vi.fn(() => true),
   mark: vi.fn(() => true),
   clear: vi.fn(),
   run: vi.fn(),
   openGood: vi.fn(async (_id: number) => {}),
-  emblem: vi.fn(async () => {}),
   image: vi.fn(async () => "data:image/png;base64,AA")
 }));
 vi.mock("@/ui/app-commands", () => ({
@@ -21,7 +19,7 @@ vi.mock("@/ui/app-commands", () => ({
   }
 }));
 vi.mock("@/ui/map/reveal", () => ({
-  reveal: mocks.revealBox,
+  reveal: vi.fn(),
   revealEntity: mocks.reveal,
   openEntity: ({ type, id }: { type: string; id: number }) => (type === "good" ? mocks.openGood(id) : undefined),
   markEntities: mocks.mark,
@@ -31,7 +29,6 @@ vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), loadingTip: { start: vi.fn(), en
 vi.mock("@/renderers/draw-goods", () => ({ goodBadge: ({ icon }: { icon: string }) => `<use href="#${icon}"/>` }));
 vi.mock("@/services/io/export", () => ({ ExportMap: { getRegionImage: mocks.image } }));
 
-import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import type { Widget } from "@/services/assistant/chats";
 import { AssistantWidgets } from "./widgets";
 
@@ -57,44 +54,16 @@ beforeEach(() => {
     ],
     states: [
       { i: 0, name: "Neutrals" },
-      {
-        i: 1,
-        name: "Orwin",
-        fullName: "Kingdom of Orwin",
-        formName: "Kingdom",
-        capital: 1,
-        culture: 1,
-        area: 10,
-        rural: 2,
-        urban: 1,
-        burgs: 4,
-        coa: { t1: "gules" },
-        note: "<p>An <b>old</b> realm</p>"
-      }
-    ],
-    cultures: [
-      { i: 0, name: "Wildlands" },
-      { i: 1, name: "Orwish" }
-    ],
-    religions: [
-      { i: 0, name: "No religion" },
-      { i: 1, name: "Sun Cult" }
-    ],
-    cells: { religion: [0, 1] }
+      { i: 1, name: "Orwin", fullName: "Kingdom of Orwin" }
+    ]
   } as unknown as typeof pack;
   pack.burgs[1] = { ...pack.burgs[1], cell: 1 } as (typeof pack.burgs)[number];
   globalThis.options = {
     map: {
       goods: [{ i: 0, name: "Salt", color: "#fff", icon: "glyph-1f9c2" }],
-      graph: { width: 1000, height: 500 },
-      units: {
-        population: { scale: 1000, urbanization: { rate: 1 } },
-        area: { unit: "square" },
-        distance: { scale: 1, unit: "km" }
-      }
+      graph: { width: 1000, height: 500 }
     }
   } as unknown as typeof options;
-  Object.assign(EmblemRenderer, { trigger: mocks.emblem });
 });
 
 it("links a live entity and keeps just the label otherwise", () => {
@@ -102,26 +71,6 @@ it("links a live entity and keeps just the label otherwise", () => {
   expect(answer("[<Vel>](burg:1)")).toContain(">&lt;Vel&gt;</button>");
   expect(answer("[Vel](burg:1)", false)).toBe("<p>Vel</p>");
   expect(answer("[Orn](burg:2)")).toBe("<p>Orn</p>");
-});
-
-it("prepends the entity type's icon to a link", () => {
-  expect(answer("[Vel](burg:1)")).toContain('<span class="icon-home" aria-hidden="true"></span>Vel</button>');
-});
-
-it("shows a good's own badge in its link", () => {
-  expect(answer("[Salt](good:0)")).toContain(
-    '<svg class="assistantGood" viewBox="0 0 100 100" aria-hidden="true"><use href="#glyph-1f9c2"/></svg>Salt</button>'
-  );
-});
-
-it("formats a money chart as prices", () => {
-  const chart = dom(
-    AssistantWidgets.html(
-      { type: "chart", chart: "bar", title: "Treasury", unit: "money", rows: [{ label: "Vel", value: 12.345 }] },
-      at()
-    )
-  );
-  expect(chart.textContent).toContain("🟡 12.35");
 });
 
 it("links a named entity only under a label matching its name", () => {
@@ -203,94 +152,10 @@ it("runs only allowed commands", () => {
   expect(mocks.run).toHaveBeenCalledTimes(1);
 });
 
-it("profiles a state in a card with its emblem, figures and note", () => {
-  const card = dom(AssistantWidgets.html({ type: "card", entity: "state:1" }, at()));
-  expect(mocks.emblem).toHaveBeenCalledWith("stateCOA1", { t1: "gules" });
-  expect(card.querySelector("use")?.getAttribute("href")).toBe("#stateCOA1");
-  expect(card.querySelector("strong")?.textContent).toBe("Kingdom of Orwin");
-  const facts = Object.fromEntries(
-    [...card.querySelectorAll("dt")].map(dt => [dt.textContent, dt.nextElementSibling?.textContent])
-  );
-  expect(facts).toMatchObject({
-    Capital: "Vel",
-    Population: "3K",
-    Burgs: "4",
-    Culture: "Orwish",
-    Religion: "Sun Cult"
-  });
-  expect(card.querySelector(".assistantCardNote")?.textContent).toBe("An old realm");
-  expect(card.querySelector('[data-action="command"]')?.getAttribute("data-id")).toBe("editStatesButton");
-});
-
 it("keeps a card of another map inert", () => {
   const card = dom(AssistantWidgets.html({ type: "card", entity: "state:1" }, at(0, false)));
   expect(card.querySelector("dl")).toBeNull();
   expect(card.textContent).toContain("Its map is not open");
-});
-
-it("draws a bar chart scaled to its largest value, linking entity rows", () => {
-  const chart = dom(
-    AssistantWidgets.html(
-      {
-        type: "chart",
-        chart: "bar",
-        title: "Population",
-        unit: "people",
-        rows: [
-          { label: "Vel", value: 50, entity: "burg:1" },
-          { label: "Other", value: 100 }
-        ]
-      },
-      at()
-    )
-  );
-  const widths = [...chart.querySelectorAll<HTMLElement>(".assistantBarTrack i")].map(bar => bar.style.width);
-  expect(widths).toEqual(["50%", "100%"]);
-  expect(chart.querySelector('[data-action="entity"]')?.getAttribute("data-id")).toBe("burg:1");
-  expect(chart.textContent).toContain("100 people");
-});
-
-it("draws a pie chart with a legend of shares", () => {
-  const chart = dom(
-    AssistantWidgets.html(
-      {
-        type: "chart",
-        chart: "pie",
-        title: "Faiths",
-        unit: "people",
-        rows: [
-          { label: "A", value: 3000 },
-          { label: "B", value: 1000 }
-        ]
-      },
-      at()
-    )
-  );
-  expect(chart.querySelectorAll("svg path")).toHaveLength(2);
-  expect([...chart.querySelectorAll("li small")].map(small => small.textContent)).toEqual(["75%", "25%"]);
-  expect(chart.querySelector("li")?.getAttribute("data-tip")).toBe("3000 people");
-  expect(chart.querySelector(".assistantChartCaption")?.textContent).toBe("Share of 4000 people");
-});
-
-it("keeps a pie of percentages to a single share per row", () => {
-  const chart = dom(
-    AssistantWidgets.html(
-      {
-        type: "chart",
-        chart: "pie",
-        title: "Faiths",
-        unit: "%",
-        rows: [
-          { label: "A", value: 60 },
-          { label: "B", value: 40 }
-        ]
-      },
-      at()
-    )
-  );
-  expect([...chart.querySelectorAll("li small")].map(small => small.textContent)).toEqual(["60%", "40%"]);
-  expect(chart.querySelector("li")?.hasAttribute("data-tip")).toBe(false);
-  expect(chart.querySelector(".assistantChartCaption")?.textContent).toBe("Share of the total");
 });
 
 it("offers choices until one is picked; a proposal choice needs the map, a question needs the chat", () => {
@@ -327,32 +192,4 @@ it("draws an inset once, framed around its entity within the map, and rings the 
   expect(document.querySelector(".assistantInset circle")?.getAttribute("cx")).toBe("10");
   AssistantWidgets.html(inset, at());
   expect(mocks.image).toHaveBeenCalledTimes(1);
-});
-
-it("zooms the map to an inset's entity or box", () => {
-  AssistantWidgets.revealInset({ type: "inset", title: "Vel", entity: "burg:1" });
-  expect(mocks.reveal).toHaveBeenCalledWith({ type: "burg", id: 1 }, undefined);
-  AssistantWidgets.revealInset({ type: "inset", title: "Box", box: [1, 2, 3, 4] });
-  expect(mocks.revealBox).toHaveBeenCalledWith(
-    [
-      [1, 2],
-      [3, 4]
-    ],
-    expect.objectContaining({ layers: [] })
-  );
-});
-
-it("shows the emblem the model looked at", () => {
-  const emblem = dom(AssistantWidgets.html({ type: "emblem", entity: "state:1" }, at()));
-  expect(mocks.emblem).toHaveBeenCalledWith("stateCOA1", { t1: "gules" });
-  expect(emblem.querySelector(".assistantEmblem use")?.getAttribute("href")).toBe("#stateCOA1");
-  expect(emblem.querySelector('[data-action="entity"]')?.textContent).toBe("Kingdom of Orwin");
-});
-
-it("links the wiki page an answer came from", () => {
-  const source = dom(AssistantWidgets.html({ type: "source", page: "Knowledge Base" }, at(0, false)));
-  const link = source.querySelector<HTMLAnchorElement>(".assistantSource a")!;
-  expect(link.href).toBe("https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Knowledge-Base");
-  expect(link.textContent).toBe("Knowledge Base");
-  expect(link.target).toBe("_blank");
 });

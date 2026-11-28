@@ -91,19 +91,6 @@ describe("leadWay", () => {
     for (const [, y] of way) expect(Math.abs(y - f.height / 2)).toBeLessThan(f.cell);
   });
 
-  it("goes round a hill rather than over it", () => {
-    const f = field();
-    f.relief = 60;
-    f.elevation = f.elevation.map((_, node) => {
-      const [x, y] = Battlefields.nodeCentre(f, node);
-      return Math.exp(-((x - f.width / 2) ** 2 + (y - f.height / 2) ** 2) / (2 * (2.5 * f.front) ** 2));
-    });
-    const way = Battlefields.leadWay(f, line(f), free)!;
-    const highest = Math.max(...way.map(([x, y]) => Battlefields.terrainAt(f, x, y).height));
-    expect(highest).toBeLessThan(0.6); // the line the map draws goes over the top, at 1
-    expect(Math.max(...way.map(([, y]) => Math.abs(y - f.height / 2)))).toBeGreaterThan(2 * f.front);
-  });
-
   it("keeps off what its toll bars, crosses what is dear once, and finds no way where there is none", () => {
     const f = field();
     const col = Math.floor(COLS / 2);

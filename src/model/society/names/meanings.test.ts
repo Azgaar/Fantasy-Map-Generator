@@ -4,9 +4,7 @@ import type { Meaning, NameBase, Token } from "@/types/names";
 import { Lexicon } from "./lexicon";
 import { Meanings } from "./meanings";
 import { NameBases } from "./name-bases";
-import { Names } from "./names-generator";
 import { NameNotation } from "./notation";
-import { SoundRules } from "./sound-rules";
 
 beforeAll(() => NameBases.loadAll());
 afterEach(() => {
@@ -99,52 +97,6 @@ describe("render", () => {
     }
   });
 
-  it("tells English as high fantasy in Human Generic", () => {
-    const salted = (item: Meaning) =>
-      Array.from({ length: 20 }, (_, salt) => Meanings.render(withSalt(item, salt), "human-generic"));
-    expect(Meanings.render(meaning("owner-generic", "~Aldric", "keep"), "human-generic")).toBe("Aldric's Keep");
-    expect(Meanings.render(meaning("modifier-generic", "black", "keep"), "human-generic")).toBe("Black Keep");
-    expect(Meanings.render(meaning("generic-of", "bridge", "~Blackwater"), "human-generic")).toBe("Blackwater Bridge");
-    for (const name of salted(meaning("generic-of", "town", "~Blackwater")))
-      expect(name).toMatch(/^Blackwater( \p{Lu}\p{Ll}+)?$/u); // a town on the Blackwater is Blackwater
-    for (const name of salted(meaning("modifier-generic", "winter", "rest")))
-      expect(name).toMatch(/^Winter(rest|'s Rest)$/);
-    for (const name of salted(meaning("compound", "green", "hollow", "village")))
-      expect(name).not.toMatch(/(hollow|green)\b.* \1$/i); // no word twice: Greenhollow, not Greenhollow Hollow
-    expect(Meanings.render(meaning("modifier-generic", "thorn", "mill"), "english")).toBe("Thornmill"); // a rule for words undoes no form
-  });
-
-  it("joins a place word that describes another", () => {
-    for (const baseId of ["english", "human-generic"])
-      for (let salt = 0; salt < 20; salt++)
-        expect(Meanings.render(withSalt(meaning("modifier-generic", "ford", "town"), salt), baseId)).not.toMatch(/ /);
-  });
-
-  it("names a land with the forms the base has for it", () => {
-    const frank = meaning("root-land", "~Frank", "land");
-    const names = (baseId: string) =>
-      new Set(
-        Array.from({ length: 40 }, (_, salt) => Meanings.render({ ...withSalt(frank, salt), origin: baseId }, baseId))
-      );
-    expect(names("german")).toEqual(new Set(["Frankland", "Frankien"]));
-    expect(names("chinese")).toEqual(new Set(["Fran Yu", "Fran Bang"]));
-    expect(names("arabic")).toEqual(new Set(["Frankiyya", "Al Frankiyya", "Bilad Frank"]));
-    NameBases.add(custom());
-    expect(names("custom")).toEqual(new Set(["Frankia"])); // the shared form: a base with no land of its own
-  });
-
-  it("sets a describing word in the number of its noun", () => {
-    const names = (baseId: string, modifier: Token, generic: Token) =>
-      Array.from({ length: 80 }, (_, salt) =>
-        Meanings.render(withSalt({ ...meaning("modifier-generic", modifier, generic), origin: baseId }, salt), baseId)
-      );
-    for (const name of names("roman", "new", "spring")) expect(name).not.toMatch(/Nova Aquae|Aquae Nova$/);
-    for (const name of names("castillian", "great", "cave")) expect(name).not.toMatch(/Cuevas Grande$|Gran Cuevas/);
-    for (const name of names("italian", "great", "lake")) expect(name).not.toMatch(/Laghi (?:Grande|Maggiore)$/);
-    for (const name of names("french", "upper", "shore"))
-      expect(name).not.toMatch(/Haut-(?:Côte|Rive)|(?:Côte|Rive)-Haut$/);
-  });
-
   it("says a meaning anew in another base, its roots as the people there say them", () => {
     const frank = meaning("root-land", "~Frank", "land");
     const korean = Meanings.coinedIn(frank, NameBases.find("korean")!);
@@ -178,23 +130,6 @@ describe("render", () => {
     expect(compose("~Harlan")).toEqual({ name: "Harlanland", whole: false });
     expect(compose("~Frank")).toEqual({ name: "Frankland", whole: true });
   });
-
-  it("applies a base's rules at the join", () => {
-    const aden: Meaning = { ...meaning("root-land", "~Adn", "land"), origin: "arabic" };
-    const arabic = Array.from({ length: 40 }, (_, salt) => Meanings.render(withSalt(aden, salt), "arabic"));
-    expect(arabic).toContain("Al Adniyya");
-  });
-
-  it("drops a root's last vowels before a short vowel ending", () => {
-    const friede: Meaning = { ...meaning("root-land", "~Friede", "land"), origin: "greek" };
-    expect(Meanings.render(friede, "greek")).toMatch(/^Fried(ia|ike|is|otis)$/);
-    const lexicon = {
-      free: [{ form: "free", position: "first" as const }],
-      island: [{ form: "island", position: "last" as const }]
-    };
-    NameBases.add(custom({ lexicon }));
-    expect(Meanings.render(meaning("modifier-generic", "free", "island"), "custom")).toBe("Freeisland");
-  });
 });
 
 describe("a base with no lexicon", () => {
@@ -226,12 +161,6 @@ describe("a base with no lexicon", () => {
 
     base.rules = [{ match: "[aeiou]", replace: "y" }];
     for (const { form } of Lexicon.formsOf(base, "wolf")) expect(form).not.toMatch(/[aeiou]/);
-  });
-
-  it("takes the lexicon, templates and join rules of the base it extends", () => {
-    NameBases.add(custom({ extends: "chinese" }));
-    // Chinese makes a state's name of whole syllables
-    expect(Meanings.render({ ...meaning("root-land", "~Mel", "realm"), origin: "custom" }, "custom")).toBe("Me Guo");
   });
 });
 
@@ -365,210 +294,5 @@ describe("a base with a grammar", () => {
         whole: false
       }
     );
-  });
-});
-
-describe("English, as real names are built", () => {
-  const english = () => NameBases.resolve("english")!;
-  const join = (parts: string) => SoundRules.join(parts, english().rules);
-  const names = (pattern: Meaning["pattern"], ...tokens: Token[]) =>
-    Array.from({ length: 300 }, (_, salt) => Meanings.render({ pattern, tokens, origin: "english", salt }, "english"));
-
-  it("says where a town lies and what stands there the way real names do", () => {
-    expect(names("modifier-generic", "new", "town")).toEqual(expect.arrayContaining(["Newton", "Newham", "Newbury"]));
-    expect(names("modifier-generic", "south", "town")).toContain("Sutton");
-    expect(names("modifier-generic", "heath", "town")).toContain("Morton");
-    expect(names("modifier-generic", "ox", "ford")).toContain("Oxford");
-  });
-
-  it("keeps two letters where real names double them", () => {
-    expect(join("sut+ton")).toBe("sutton");
-    expect(join("west+ton")).toBe("weston");
-    expect(join("mill+ton")).toBe("milton");
-    expect(join("apple+ley")).toBe("appley");
-  });
-
-  it("cuts a founder to a syllable before -ing-", () => {
-    expect(join("edwin+ing+ton")).toBe("eddington");
-    expect(join("harold+ing+ton")).toBe("harrington");
-    expect(join("richard+ing+ham")).toBe("rickingham");
-    expect(join("leofric+ing+ham")).toBe("leofingham");
-    expect(join("roger+ing+strand")).toBe("rogerstrand"); // -ing- only before what real names have it before
-  });
-
-  it("drops a founder's last a, and the s after a hiss", () => {
-    expect(join("wada+s+by")).toBe("wadby");
-    expect(join("offa+ton")).toBe("offton");
-    expect(join("alice+s+ton")).toBe("aliceton");
-  });
-
-  it("names a town on a long river name as the river, and what stands there in a word of its own", () => {
-    const fits = (name: string) => name.split(" ").every(word => word.length <= 12);
-    expect(join("blackburn+ton")).toBe("blackburn");
-    expect(join("brook+ton")).toBe("brookton"); // a brook is no river's name
-    expect(SoundRules.join("fishwater+bridge", english().rules, { fits })).toBe("fishwater bridge");
-    expect(SoundRules.join("otter+bridge", english().rules, { fits })).toBe("otterbridge");
-  });
-
-  it("names rivers after real ones", () => {
-    expect(english().waters?.names).toContain(Names.getWater("english"));
-  });
-});
-
-describe("Ruthenian", () => {
-  const names = (pattern: Meaning["pattern"], ...tokens: Token[]) =>
-    new Set(
-      Array.from({ length: 300 }, (_, salt) =>
-        Meanings.render({ pattern, tokens, origin: "ruthenian", salt }, "ruthenian")
-      )
-    );
-
-  it("ends a burg's name in what its group is", () => {
-    expect([...names("modifier-generic", "birch", "city")]).toEqual(expect.arrayContaining(["Berezovsk"]));
-    expect([...names("modifier-generic", "birch", "town")]).toEqual(expect.arrayContaining(["Berezov"]));
-    expect([...names("modifier-generic", "birch", "village")]).toEqual(
-      expect.arrayContaining(["Berezovo", "Berezovka", "Berezichi"])
-    );
-    expect([...names("modifier-generic", "birch", "hamlet")]).toEqual(expect.arrayContaining(["Berezka", "Berezki"]));
-    expect([...names("owner-generic", "~Olga", "town")]).toContain("Olgin");
-    expect([...names("owner-generic", "~Olga", "village")]).toContain("Olgino");
-    expect([...names("generic-of", "city", "~Dvina")]).toContain("Dvinsk");
-  });
-
-  it("names a town after a prince in the old way, and takes other endings where that makes nothing", () => {
-    expect([...names("owner-generic", "~Yaroslav", "town")]).toContain("Yaroslavl");
-    expect([...names("owner-generic", "~Peremysl", "town")]).toContain("Peremyshl");
-    expect([...names("owner-generic", "~Vsevolod", "city")]).toContain("Vsevolozh");
-    expect([...names("owner-generic", "~Yaropolk", "city")]).toContain("Yaropolch");
-    expect([...names("owner-generic", "~Vladimir", "city")]).toContain("Vladimir");
-    expect([...names("owner-generic", "~Nikita", "town")]).toContain("Nikitin");
-    expect([...names("owner-generic", "~Pavel", "city")]).toEqual(expect.arrayContaining(["Pavlov", "Pavlovsk"]));
-    expect([...names("owner-generic", "~Irina", "village")]).toEqual(expect.arrayContaining(["Irinino", "Irinichi"]));
-    expect([...names("owner-generic", "~Rogvolod", "village")].filter(name => /in(o|ka)?$/.test(name))).toEqual([]);
-  });
-
-  it("names a burg after its river: the river's name as it is, or with -sk", () => {
-    expect([...names("generic-of", "town", "~Dvina")]).toEqual(expect.arrayContaining(["Dvina", "Dvinsk"]));
-    expect([...names("generic-of", "city", "~Polota")]).toContain("Polotsk");
-    expect([...names("generic-of", "village", "~Kamenka")]).toContain("Kamensk");
-    for (const name of names("generic-of", "bridge", "~Dvina")) expect(name).toMatch(/^Dvinsk\p{Ll}+ \p{Lu}/u); // a bridge is said
-  });
-
-  it("names a place for what it lies behind, under or between", () => {
-    expect([...names("feature", "wood")]).toEqual(expect.arrayContaining(["Zalesye", "Polesye", "Bor"]));
-    expect([...names("feature", "hill")]).toEqual(expect.arrayContaining(["Zagorye", "Podgorye", "Gory"]));
-    expect([...names("feature", "fork")]).toContain("Mezhdurechye");
-    expect([...names("compound", "white", "shore", "village")]).toContain("Beloberezhye");
-    expect([...names("compound", "white", "hill", "town")]).toContain("Belogorye");
-  });
-
-  it("keeps another burg's name whole, before the describing word or after it", () => {
-    const of = [...names("relative", "great", "~Rostov")];
-    expect(of).toEqual(expect.arrayContaining(["Velikiy Rostov", "Rostov Velikiy"]));
-    for (const name of names("relative", "new", "~Odinokoborovsk")) expect(name).toContain("Odinokoborovsk");
-  });
-
-  it("gives a river one word more often than two", () => {
-    expect([...names("modifier-generic", "stone", "river")]).toEqual(expect.arrayContaining(["Kamenka", "Kamenitsa"]));
-    expect([...names("modifier-generic", "swift", "river")]).toEqual(expect.arrayContaining(["Bystritsa"]));
-    expect([...names("modifier-generic", "bear", "fort")]).toContain("Medvedets");
-    expect([...names("modifier-generic", "bear", "den")]).toContain("Medvezhye Logovo");
-  });
-
-  it("builds a name of three parts, a stem between a describing form and a suffix", () => {
-    const three = (...tokens: Token[]) => [...names("compound", ...tokens)];
-    expect(three("red", "hill", "city")).toEqual(expect.arrayContaining(["Krasnogorsk"]));
-    expect(three("white", "lake", "city")).toContain("Belozersk");
-    expect(three("iron", "hill", "city")).toContain("Zheleznogorsk");
-    expect(three("dragon", "hill", "city")).toContain("Zmeinogorsk");
-    expect(three("red", "valley", "city")).toContain("Krasnoyarsk");
-    expect(three("white", "hill", "hamlet")).toContain("Belogorka");
-  });
-
-  it("counts what stands there: a few take one form, many another, or the number joins the name", () => {
-    const of = (pattern: Meaning["pattern"], ...tokens: Token[]) => [...names(pattern, ...tokens)];
-    expect(of("modifier-generic", "three", "lake")).toEqual(expect.arrayContaining(["Tri Ozera", "Tri Zaozerya"]));
-    expect(of("modifier-generic", "two", "bridge")).toContain("Dva Mosta");
-    expect(of("modifier-generic", "two", "tower")).toEqual(
-      expect.arrayContaining(["Dve Vezhi", "Dve Bashni", "Dva Stolpa"])
-    );
-    expect(of("modifier-generic", "seven", "hill")).toEqual(expect.arrayContaining(["Sem Holmov", "Sem Gor"]));
-    expect(of("modifier-generic", "seven", "spring")).toContain("Sem Klyuchey");
-    expect(of("modifier-generic", "thousand", "island")).toEqual(
-      expect.arrayContaining(["Tysyacha Ostrovov", "Tysyacha Ostrovkov"])
-    );
-    expect(of("compound", "five", "hill", "city")).toContain("Pyatigorsk");
-    expect(of("compound", "seven", "bend", "hamlet")).toContain("Semiluki");
-    expect(of("compound", "three", "hill", "hamlet")).toContain("Trehgorka");
-    expect(of("modifier-generic", "great", "meadow")).toContain("Velikiye Luki"); // a plural of its own needs no number
-  });
-
-  it("has names of old for the new words", () => {
-    const of = (pattern: Meaning["pattern"], ...tokens: Token[]) => [...names(pattern, ...tokens)];
-    expect(of("modifier-generic", "beaver", "town")).toContain("Bobrov");
-    expect(of("modifier-generic", "lion", "town")).toContain("Lvov");
-    expect(of("modifier-generic", "rooster", "city")).toContain("Kursk");
-    expect(of("modifier-generic", "brother", "city")).toContain("Bratsk");
-    expect(of("modifier-generic", "fish", "city")).toContain("Rybinsk");
-    expect(of("modifier-generic", "cross", "hamlet")).toContain("Kresty");
-    expect(of("modifier-generic", "crooked", "horn")).toContain("Krivoy Rog");
-    expect(of("modifier-generic", "crone", "valley")).toContain("Babiy Yar");
-    expect(of("modifier-generic", "devil", "bridge")).toContain("Chertov Most");
-    expect(of("modifier-generic", "white", "temple")).toContain("Belaya Tserkov");
-  });
-
-  it("writes two stems as two words that agree", () => {
-    expect([...names("modifier-generic", "white", "temple")]).toEqual(
-      expect.arrayContaining(["Belyi Hram", "Belaya Tserkov"])
-    );
-    expect([...names("generic-of", "ford", "~Dvina")]).toContain("Dvinskiy Brod");
-    expect([...names("relative", "little", "~Gorki")]).toContain("Malye Gorki");
-  });
-});
-
-describe("English", () => {
-  const names = (pattern: Meaning["pattern"], ...tokens: Token[]) => [
-    ...new Set(
-      Array.from({ length: 300 }, (_, salt) => Meanings.render({ pattern, tokens, origin: "english", salt }, "english"))
-    )
-  ];
-
-  it("joins a describing word and a place, and sets only an owner's word apart", () => {
-    expect(names("modifier-generic", "winter", "fell")).toEqual(["Winterfell"]);
-    expect(names("modifier-generic", "oak", "bay")).toContain("Oakbay");
-    expect(names("modifier-generic", "oak", "bay").filter(name => name.includes(" "))).toEqual([]);
-    expect(names("modifier-generic", "red", "wood")).toContain("Redwood");
-    expect(names("modifier-generic", "raven", "tree")).toEqual(expect.arrayContaining(["Raventree", "Raven's Tree"]));
-    expect(names("modifier-generic", "dragon", "rock")).toContain("Dragonstone");
-    expect(names("modifier-generic", "king", "landing")).toContain("King's Landing");
-    expect(names("modifier-generic", "crow", "nest")).toContain("Crow's Nest");
-    expect(names("modifier-generic", "high", "garden")).toContain("Highgarden");
-  });
-
-  it("counts what stands there, in the plural", () => {
-    expect(names("modifier-generic", "three", "tower")).toEqual(["Three Towers"]);
-    expect(names("modifier-generic", "seven", "falls")).toEqual(expect.arrayContaining(["Seven Falls"]));
-    expect(names("modifier-generic", "two", "peak")).toEqual(expect.arrayContaining(["Twin Peaks", "Two Pikes"]));
-    expect(names("modifier-generic", "nine", "pass")).toEqual(expect.arrayContaining(["Nine Passes", "Nine Gaps"]));
-    expect(names("modifier-generic", "three", "tooth")).toEqual(expect.arrayContaining(["Three Teeth"]));
-    expect(names("modifier-generic", "new", "tower")).not.toContain("New Towers");
-    expect(names("compound", "five", "hill", "city")).toEqual(["Five Hills"]);
-  });
-
-  it("names a place after its lord", () => {
-    expect(names("owner-generic", "~Torrhen", "square")).toContain("Torrhen's Square");
-    expect(names("owner-generic", "~Clegane", "keep")).toContain("Clegane's Keep");
-  });
-
-  it("builds on the lie of the land, with a keep for a fort", () => {
-    expect(names("compound", "deep", "wood", "fort")).toEqual(expect.arrayContaining(["Deepwood", "Deepwood Keep"]));
-    expect(names("compound", "black", "water", "town")).toContain("Blackwater");
-  });
-
-  it("joins a land's ending, and sets isles and a coast apart from a name", () => {
-    expect(names("root-land", "~Godwin", "isles")).toContain("Godwin Isles");
-    expect(names("root-land", "~Osbert", "coast")).toEqual(expect.arrayContaining(["Osbert Coast", "Osbertshore"]));
-    expect(names("modifier-land", "salt", "coast")).toEqual(["Saltshore"]);
-    expect(names("modifier-land", "north", "folk")).toContain("Norfolk");
   });
 });

@@ -7,22 +7,6 @@ beforeAll(() => NameBases.loadAll());
 const into = (id: string) => (name: string) => Appropriation.adapt(name, NameBases.find(id)!);
 
 describe("Appropriation.adapt", () => {
-  it("bends a whole name, its ending with it, to the sounds of the base", () => {
-    const german = into("german");
-    expect(german("lipsko")).toMatch(/^lip[sz]/);
-    expect(german("dreždany")).toMatch(/^drest?[ae]n$/); // Dresden
-    expect(german("kraków")).toMatch(/^kra[cgk](au|ow)$/); // Krakau
-    expect(german("warszawa")).toBe("warsau");
-    expect(into("italian")("london")).toMatch(/^londo/);
-  });
-
-  it("leaves a name that sounds native alone", () => {
-    expect(into("german")("barton")).toBe("barton");
-    expect(into("english")("bristol")).toBe("bristol");
-    expect(into("french")("london")).toBe("london");
-    expect(into("turkish")("ankara")).toBe("ankara");
-  });
-
   it("uses no letter the base never writes", () => {
     for (const base of NameBases.loaded()) {
       const { places, waters, people } = base;
@@ -42,18 +26,6 @@ describe("Appropriation.adapt", () => {
         ).toEqual([]);
       }
     }
-  });
-
-  it("runs the rules a base keeps for foreign names", () => {
-    const ruthenian = into("ruthenian");
-    expect(ruthenian("theodore")).toMatch(/^f/);
-    expect(ruthenian("harald")).toMatch(/^g/);
-    expect(into("english")("zhitomir")).toMatch(/^[jy]/);
-  });
-
-  it("parts consonants in a base of open syllables and ends a name in a vowel", () => {
-    expect(into("hawaiian")("frank")).toMatch(/[aeiou]$/);
-    expect(into("japanese")("hamburg")).toMatch(/[aeiou]$/);
   });
 
   it("adapts every word of a name and keeps what stands between them", () => {

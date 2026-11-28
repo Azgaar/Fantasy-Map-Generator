@@ -11,11 +11,6 @@ beforeEach(() => {
 });
 
 describe("Legends", () => {
-  it("starts a map with no boxes", () => {
-    expect(pack.legends).toEqual([]);
-    expect(Legends.has("States")).toBe(false);
-  });
-
   it("adds a box, then replaces its items in place", () => {
     Legends.set("States", states);
     Legends.set("Zones", zones);

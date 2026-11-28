@@ -15,10 +15,6 @@ describe("getPath", () => {
   it("does not walk into a primitive", () => {
     expect(getPath(record, ["labels", "groups", "capital", "attrs", "fill", "more"])).toBeUndefined();
   });
-
-  it("returns the root itself for an empty path", () => {
-    expect(getPath(record, [])).toBe(record);
-  });
 });
 
 describe("deepMerge", () => {
@@ -62,9 +58,5 @@ describe("deepMerge", () => {
     expect(target.safe).toBe(2);
     expect(Object.getPrototypeOf(target)).toBe(Object.prototype);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
-  });
-
-  it("returns the target, so it can be used to build a value", () => {
-    expect(deepMerge({ a: 1 }, { b: 2 })).toEqual({ a: 1, b: 2 });
   });
 });

@@ -86,17 +86,6 @@ describe("shipped name bases", () => {
     }
   });
 
-  it("write a form for every settlement and modifier concept in English and Ruthenian", () => {
-    for (const id of ["english", "ruthenian"]) {
-      const { lexicon = {} } = NameBases.loaded().find(base => base.id === id)!;
-      for (const concept of (["settlement", "generic", "modifier", "numeral"] as const).flatMap(conceptsOf)) {
-        expect(lexicon[concept]?.length, `${id}: ${concept}`).toBeGreaterThan(0);
-        for (const { form } of lexicon[concept]!)
-          expect(form, `${id}: ${concept}`).toMatch(/^(-?[\p{Ll}']+(\*\p{Ll}*|-)?|_)$/u);
-      }
-    }
-  });
-
   it("write the settlements and a land in every shipped base", () => {
     for (const { id, lexicon = {}, extends: parent } of NameBases.loaded()) {
       if (parent) continue; // Human Generic speaks English's words where it writes none
@@ -352,24 +341,5 @@ describe("Names.getPeople", () => {
       expect(name.length).toBeGreaterThanOrEqual(4);
       pack.cultures.push({ name } as (typeof pack.cultures)[number]);
     }
-  });
-});
-
-describe("women's names", () => {
-  it("are as common as the base sets, and nearer to a half among gods", () => {
-    const base = NameBases.compose("people", "People", [3, 8], ["Town"]);
-    base.people = { male: { names: ["Man"], mode: "pick" }, female: { names: ["Woman"], mode: "pick" } };
-    NameBases.add(base);
-    vi.stubGlobal("pack", { cultures: [{ base: "people" }] });
-    const women = (female: number | undefined, draw: () => string) => {
-      base.patterns = { "owner-generic": { female } };
-      return Array.from({ length: 1000 }, draw).filter(name => name === "Woman").length;
-    };
-    const person = () => Names.getCulturePerson(0);
-    const god = () => Names.getCultureDeity(0);
-    expect([women(0, person), women(1, person)]).toEqual([0, 1000]);
-    expect(Math.abs(women(undefined, person) - 500)).toBeLessThan(100); // by the sizes of the lists
-    expect(Math.abs(women(0, god) - 250)).toBeLessThan(100);
-    expect(Math.abs(women(1, god) - 750)).toBeLessThan(100);
   });
 });

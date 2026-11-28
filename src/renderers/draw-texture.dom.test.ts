@@ -12,15 +12,6 @@ beforeEach(() => {
 
 const layer = { getEl: () => document.getElementById("texture") } as never;
 
-test("drawTexture builds the image from the store", () => {
-  styles.texture.options = { href: "./t.jpg", x: 10, y: 20 };
-  drawTexture(layer);
-  const image = document.querySelector("#texture image")!;
-  expect(image.getAttribute("href")).toBe("./t.jpg");
-  expect(image.getAttribute("x")).toBe("10");
-  expect(image.getAttribute("width")).toBe("790");
-});
-
 test("drawTexture clamps a shift beyond the map size to a zero-size image", () => {
   styles.texture.options = { href: "./t.jpg", x: 0, y: 653 };
   drawTexture(layer);

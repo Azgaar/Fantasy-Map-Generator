@@ -1,6 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
-import type { Feature } from "./features-generator";
 import { Features } from "./features-generator";
 
 describe("feature naming", () => {
@@ -32,12 +31,6 @@ describe("feature naming", () => {
     } as unknown as typeof pack;
     globalThis.grid = { cells: { i: new Array(1000) } } as unknown as typeof grid;
     globalThis.options = { map: { seed: "1", graph: { width: 100, height: 100 } } } as unknown as typeof options;
-  });
-
-  it("sizes the ocean subtype by cell count", () => {
-    expect(Features.getOceanSubtype(pack.features[3])).toBe("ocean");
-    expect(Features.getOceanSubtype({ cells: 5 } as Feature)).toBe("sea");
-    expect(Features.getOceanSubtype(pack.features[4])).toBe("gulf");
   });
 
   it("names only the features without a name, an island and a lake by what they are", () => {

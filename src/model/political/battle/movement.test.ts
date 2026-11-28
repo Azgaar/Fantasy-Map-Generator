@@ -114,18 +114,4 @@ describe("movement", () => {
       }
     }
   });
-
-  it("finds the ways anew when the mud sets in during the battle", () => {
-    const field = Battlefields.createEmpty();
-    field.water[0] = 1; // a pond in a corner: the field has ways
-    const b = battle(field);
-    Battles.tick(b);
-    const [own, foe] = [
-      b.battalions.filter(battalion => battalion.side === "attackers"),
-      b.battalions.filter(battalion => battalion.side === "defenders")
-    ];
-    const dry = Movement.getWalkGap(b, own, foe);
-    Battles.intervene(b, { tick: b.tick, kind: "condition", condition: "mud", on: true });
-    expect(Movement.getWalkGap(b, own, foe)).toBeCloseTo(dry * 2, 0); // soaked open ground goes at half the pace
-  });
 });

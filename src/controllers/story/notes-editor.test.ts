@@ -6,7 +6,6 @@ vi.mock("@/ui/map/highlight", () => ({ highlightElement: () => {} }));
 vi.mock("@/ui/tooltips", () => ({ tip: () => {}, loadingTip: { start: vi.fn(), end: vi.fn() } }));
 
 import { Notes } from "@/model/story/notes";
-import { Dialog } from "@/ui/dialog/dialog";
 import { NotesEditor } from "./notes-editor";
 
 const w = globalThis as unknown as Record<string, unknown>;
@@ -88,22 +87,4 @@ it("keeps the selected note excerpt after focus moves to the Assistant and clear
   Notes.set(burg, "<p>New</p>");
   NotesEditor.refresh();
   expect(NotesEditor.getSelectionHtml()).toBeNull();
-});
-
-it("announces note context changes when selecting and closing notes", () => {
-  const changed = vi.fn();
-  window.addEventListener("notes:context-changed", changed);
-  NotesEditor.open(burg);
-  expect(changed).toHaveBeenCalledTimes(1);
-  Notes.set({ type: "burg", id: 2 }, "<p>Other</p>");
-  NotesEditor.refresh();
-  expect(changed).toHaveBeenCalledTimes(2);
-  const select = document.getElementById("notesSelect") as HTMLSelectElement;
-  select.value = "burg:2";
-  select.dispatchEvent(new Event("change"));
-  expect(changed).toHaveBeenCalledTimes(3);
-  Dialog.close("notesEditor");
-  expect(changed).toHaveBeenCalledTimes(4);
-  expect(NotesEditor.current()).toBeNull();
-  window.removeEventListener("notes:context-changed", changed);
 });

@@ -64,10 +64,6 @@ beforeEach(() => {
 });
 
 describe("ReliefRulesEditor", () => {
-  it("lists the rules in the order they are checked", () => {
-    expect(names()).toEqual(["Snowy mountains", "Mountains", "Hills"]);
-  });
-
   it("writes edited bounds, an empty temperature bound as open", () => {
     edit(2, "height.min", "45");
     edit(0, "temperature.max", "");

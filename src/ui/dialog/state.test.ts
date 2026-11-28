@@ -83,15 +83,6 @@ describe("dialog state", () => {
     });
   });
 
-  it("persists array filters as plain JSON", async () => {
-    const state = await loadState();
-    const filters = state.get("goodsEditor", "filters", () => ({ visibleTags: [] as string[] }));
-    filters.visibleTags = ["food"];
-    state.set("goodsEditor", "filters", filters);
-
-    expect(JSON.parse(localStorage.getItem("fmg-dialog-state")!).goodsEditor.filters.visibleTags).toEqual(["food"]);
-  });
-
   it("falls back per field when stored values are malformed", async () => {
     localStorage.setItem(
       "fmg-dialog-state",

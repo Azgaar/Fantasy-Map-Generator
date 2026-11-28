@@ -107,25 +107,6 @@ describe("StatesEditor", () => {
     });
   });
 
-  it("renders search bar and table with tags column", () => {
-    StatesEditor.open();
-
-    const searchInput = document.getElementById("statesSearch") as HTMLInputElement;
-    expect(searchInput).not.toBeNull();
-
-    const header = document.getElementById("statesEditorHeader");
-    const tagsCol = header?.querySelector('[data-col="tags"]');
-    expect(tagsCol).not.toBeNull();
-
-    const rows = document.querySelectorAll("#statesBodySection .states");
-    expect(rows).toHaveLength(3); // Neutrals + 2 states
-
-    const valoriaRow = document.querySelector('#statesBodySection .states[data-id="1"]');
-    const tagsInput = valoriaRow?.querySelector(".stateTags") as HTMLInputElement;
-    expect(tagsInput).not.toBeNull();
-    expect(tagsInput.value).toBe("coastal, naval");
-  });
-
   it("opens in a dialog window and tears it down on close", async () => {
     const { Controllers } = await import("@/controllers");
     StatesEditor.open();

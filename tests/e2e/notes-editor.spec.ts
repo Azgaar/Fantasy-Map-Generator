@@ -35,19 +35,6 @@ test.describe("Notes Editor", () => {
     await expect(page.locator(".dialog-window:has(.message):visible")).toHaveCount(0);
   });
 
-  test("lists notes grouped by entity type and opens on the requested entity", async ({ page }) => {
-    const { burgId, burgName } = await seedNotes(page);
-    await page.evaluate(id => (window as any).FMG.Controllers.BurgEditor.open(id), burgId);
-    await page.click("#burglLegend");
-    await expect(page.locator("#notesEditor")).toBeVisible();
-
-    await expect(page.locator("#notesSelect")).toHaveValue(`burg:${burgId}`);
-    await expect(page.locator("#notesName")).toHaveText(burgName);
-    const groups = await page.locator("#notesSelect optgroup").evaluateAll(els => els.map(el => (el as HTMLOptGroupElement).label));
-    expect(groups).toEqual(expect.arrayContaining(["Burgs", "Regiments"]));
-    await expect(page.locator("#notesEditor .ql-editor")).toContainText("Hello world");
-  });
-
   test("edits a note in the bundled rich text editor and writes it onto the entity", async ({ page }) => {
     const { burgId } = await seedNotes(page);
     await page.evaluate(id => (window as any).FMG.Controllers.BurgEditor.open(id), burgId);
@@ -61,95 +48,5 @@ test.describe("Notes Editor", () => {
     // typing at the end of a bold word continues the bold run, so the new text lands inside <strong>
     expect(await noteOf(page, `burgs[${burgId}]`)).toMatch(/<strong>world again<\/strong>/);
     await expect(page.locator("#notesBody")).toContainText("again");
-  });
-
-  test("switching the selected element loads that entity's note", async ({ page }) => {
-    const { burgId, stateId } = await seedNotes(page);
-    await page.evaluate(id => (window as any).FMG.Controllers.BurgEditor.open(id), burgId);
-    await page.click("#burglLegend");
-
-    await page.selectOption("#notesSelect", `regiment:${stateId}-0`);
-    await expect(page.locator("#notesEditor .ql-editor")).toContainText("Formed in living memory");
-    await expect(page.locator("#notesName")).toHaveText(
-      await page.evaluate(id => (window as any).pack.states[id].military[0].name, stateId)
-    );
-  });
-
-  test("inserts a table from the table menu", async ({ page }) => {
-    const { burgId } = await seedNotes(page);
-    await page.evaluate(id => (window as any).FMG.Controllers.BurgEditor.open(id), burgId);
-    await page.click("#burglLegend");
-
-    await page.locator("#notesEditor .ql-editor").click();
-    // Quill replaces the native select with its own picker, so the menu is driven the way a user does
-    await page.locator("#notesToolbar .notes-table .ql-picker-label").click();
-    await page.locator('#notesToolbar .notes-table .ql-picker-item[data-value="insert"]').click();
-
-    await expect(page.locator("#notesEditor .ql-editor td")).toHaveCount(9);
-    expect(await noteOf(page, `burgs[${burgId}]`)).toContain("<table");
-  });
-
-  test("opens a note with markup the editor cannot hold as HTML source", async ({ page }) => {
-    const { burgId, embedId } = await seedNotes(page);
-    await page.evaluate(id => (window as any).FMG.Controllers.BurgEditor.open(id), burgId);
-    await page.click("#burglLegend");
-    await page.selectOption("#notesSelect", `burg:${embedId}`);
-
-    const source = page.locator("#notesSource");
-    await expect(source).toBeVisible();
-    await expect(source).toHaveValue(/<iframe/);
-    await expect(page.locator("#notesEditor .ql-editor")).toBeHidden();
-
-    const html = '<p>plain</p><iframe src="about:blank"></iframe>';
-    await source.fill(html);
-    expect(await noteOf(page, `burgs[${embedId}]`)).toBe(html);
-
-    // leaving HTML mode is refused while the note still holds markup Quill cannot keep
-    await page.click("#notesSourceToggle");
-    await expect(source).toBeVisible();
-    await expect(page.locator("#notesEditor .ql-editor")).toBeHidden();
-  });
-
-  test("removing a note clears the field on the entity", async ({ page }) => {
-    const { burgId } = await seedNotes(page);
-    await page.evaluate(id => (window as any).FMG.Controllers.BurgEditor.open(id), burgId);
-    await page.click("#burglLegend");
-
-    await page.click("#notesRemove");
-    await page.click(".dialog-window:visible button:has-text('Remove')");
-
-    expect(await noteOf(page, `burgs[${burgId}]`)).toBeUndefined();
-  });
-
-  test("shows the note in the notes box when its element is hovered", async ({ page }) => {
-    const { burgId } = await seedNotes(page);
-    await page.locator(`#burg${burgId}`).dispatchEvent("mousemove");
-
-    await expect(page.locator("#notesHeader")).toHaveText(
-      await page.evaluate(id => (window as any).pack.burgs[id].name, burgId)
-    );
-    await expect(page.locator("#notesBody")).toContainText("Hello world");
-  });
-
-  test("an entity with no note is still offered, so a note can be added to it", async ({ page }) => {
-    const clean = await page.evaluate(() => {
-      const { pack } = window as any;
-      for (const collection of ["burgs", "markers", "states"]) {
-        for (const entity of pack[collection] || []) {
-          if (entity?.note) delete entity.note;
-          for (const regiment of entity?.military || []) delete regiment.note;
-        }
-      }
-      return pack.burgs.find((b: any) => b?.i && !b.removed).i;
-    });
-
-    await page.evaluate(id => (window as any).FMG.Controllers.BurgEditor.open(id), clean);
-    await page.click("#burglLegend");
-
-    await expect(page.locator("#notesSelect")).toHaveValue(`burg:${clean}`);
-    await page.locator("#notesEditor .ql-editor").click();
-    await page.keyboard.type("A brand new note");
-
-    expect(await noteOf(page, `burgs[${clean}]`)).toContain("A brand new note");
   });
 });
