@@ -60,6 +60,7 @@ export const NAME_BASE_SCHEMA = z.object({
   joining: z.array(z.string()).optional(),
   grammar: grammar.optional(),
   settled: share,
+  caps: z.boolean().optional(),
   lexicon: z.record(z.string(), z.array(formant)).optional(),
   patterns: z.record(z.string(), pattern).optional()
 } satisfies Fields<NameBase>);

@@ -720,7 +720,7 @@ function tryRules(): void {
   const rules = NameBases.rulesOf(base); // inherited ones too
   const rolls = rules.map(() => 0); // every rule with a chance fires, to show what it does
   const result = name.includes("+") ? SoundRules.join(name, rules, { rolls, fits }) : SoundRules.apply(name, rules);
-  ensureEl("namesbaseTried").textContent = SoundRules.capitalize(result, NameBases.joiningOf(base));
+  ensureEl("namesbaseTried").textContent = NameBases.capitalize(result, base);
 }
 
 // ACTIONS

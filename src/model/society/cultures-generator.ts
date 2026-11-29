@@ -762,6 +762,15 @@ class CulturesGenerator {
           sort: (i: number) => (n(i) * h[i]) / td(i, 11) / bd(i, [6, 8, 9], 5),
           shield: "renaissance"
         }, // Gnome
+        {
+          name: "Robotic",
+          development: 50,
+          ancestry: "Construct",
+          base: "robotic",
+          odd: 0.1,
+          sort: (i: number) => (n(i) * h[i]) / td(i, 8) / bd(i, [2, 10, 11], 6),
+          shield: "square"
+        }, // Robotic
         // fantasy human
         {
           name: "Anor",

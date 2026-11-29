@@ -31,6 +31,7 @@ export const trimVowels = (string: string, minLength: number = 3) => {
  */
 export const getAdjective = (nounToBeAdjective: string) => {
   if (/[ -]/.test(nounToBeAdjective) && !/ Guo$/.test(nounToBeAdjective)) return nounToBeAdjective; // Martin's Castle Flood
+  if (/^[\p{Lu}\d]{2,}$/u.test(nounToBeAdjective)) return nounToBeAdjective; // a code takes no ending: SDC Flood
   const adjectivizationRules = [
     {
       name: "guo",

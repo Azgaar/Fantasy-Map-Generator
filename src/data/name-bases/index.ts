@@ -1,9 +1,8 @@
 import type { NameBaseEntry, ShippedNameBase, WrittenNameBase } from "@/types/names";
 import { capitalize } from "@/utils/string-utils";
 
-/** The shipped bases in their order: the id is the name of the base's file */
+/** The shipped bases: the id is the name of the base's file */
 const IDS = [
-  // real-world bases by Azgaar
   "german",
   "english",
   "french",
@@ -36,7 +35,6 @@ const IDS = [
   "vietnamese",
   "cantonese",
   "mongolian",
-  // fantasy bases by Dopu
   "human-generic",
   "sindarin",
   "dark-elven",
@@ -47,9 +45,7 @@ const IDS = [
   "dovahzul",
   "arachnid",
   "serpents",
-  // additional by Avengium
   "levantine",
-  // real-world bases by Azgaar, added later: an old map finds its bases by their places, so new ones go last
   "egyptian",
   "polish",
   "hindustani",
@@ -68,14 +64,12 @@ const IDS = [
   "dutch",
   "romanian",
   "serbian",
-  // fantasy bases, added later
   "halfling",
   "infernal",
   "quenya",
   "valyrian",
   "dothraki",
   "celestial",
-  // added 2026-11-28
   "zulu",
   "songhai",
   "iroquoian",
@@ -87,7 +81,8 @@ const IDS = [
   "sanskrit",
   "turkic",
   "armenian",
-  "gnome"
+  "gnome",
+  "robotic"
 ];
 
 /** A shipped base is called by its id: `dark-elven` is Dark Elven */

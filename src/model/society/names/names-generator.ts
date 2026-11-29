@@ -3,7 +3,6 @@ import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { notify } from "@/utils/notices";
 import { ra, seeded } from "@/utils/probability-utils";
-import { capitalize } from "@/utils/string-utils";
 import { Corpora, MIN_CUT } from "./corpora";
 import { NameBases } from "./name-bases";
 import { SoundRules } from "./sound-rules";
@@ -60,7 +59,7 @@ class NamesGenerator {
   // a new name off a corpus's chain, by the base's rules
   private coin(corpus: Corpus, base: NameBase, [min, max]: [number, number]): string {
     const walked = Corpora.draw(corpus.names, min, max);
-    const name = SoundRules.capitalize(SoundRules.apply(walked, NameBases.rulesOf(base)), NameBases.joiningOf(base));
+    const name = NameBases.capitalize(SoundRules.apply(walked, NameBases.rulesOf(base)), base);
     return name.length < 2 ? ra(corpus.names) : name;
   }
 
@@ -97,7 +96,7 @@ class NamesGenerator {
     const [shortest, longest] = NameBases.placeLength(base);
     const w = Corpora.draw(base.places.names, min || shortest, max || longest);
 
-    let name = SoundRules.capitalize(SoundRules.apply(w, NameBases.rulesOf(base), single), NameBases.joiningOf(base));
+    let name = NameBases.capitalize(SoundRules.apply(w, NameBases.rulesOf(base), single), base);
 
     // join the word if any part has only 1 letter
     if (name.split(" ").some(part => part.length < 2))
@@ -143,7 +142,7 @@ class NamesGenerator {
       if (Corpora.isSyllabic(word)) return stem || word;
       stem = Corpora.close(stem.toLowerCase(), NameBases.resolve(id).places.names);
       if (stem.replace(/[aeiouy]+$/, "").length > 2 || attempt > 8)
-        return capitalize(stem.length < MIN_CUT ? word : stem);
+        return NameBases.capitalize((stem.length < MIN_CUT ? word : stem).toLowerCase(), NameBases.resolve(id));
     }
   }
 

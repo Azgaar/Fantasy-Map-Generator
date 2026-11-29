@@ -9,7 +9,7 @@ A culture set is the pool of cultures a map can draw from. It is picked in the _
 | Oriental     | 21                   | 21           |
 | English      | 10                   | 10           |
 | Antique      | 19                   | 10           |
-| High Fantasy | 21                   | 21           |
+| High Fantasy | 22                   | 21           |
 | Dark Fantasy | 37                   | 18           |
 | Random       | generated on the fly | 100          |
 
@@ -153,7 +153,7 @@ Nineteen cultures are defined, but at most 10 are placed on a map, so the select
 
 ### High Fantasy
 
-Sixteen fictional races plus five human cultures.
+Seventeen fictional races plus five human cultures.
 
 **Fantasy races**
 
@@ -173,6 +173,7 @@ Sixteen fictional races plus five human cultures.
 - Madrian (Angelic): Rare angels of cool heights. Namesbase: Celestial.
 - Cottan (Halfling): Small folk of mild farmland.
 - Gnomkin (Gnomish): Tinkering gnomes of wooded hills. Namesbase: Gnome.
+- Robotica (Construct): Constructs and automatons of cold heights, their places named with codes such as SDC-23-L. Namesbase: Robotic.
 
 **Fantasy humans**
 

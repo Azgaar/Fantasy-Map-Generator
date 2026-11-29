@@ -168,7 +168,6 @@ class Composition {
     const { layouts } = pick(fitting, random);
     const drawn = pick(layouts, random);
     const rolls = Array.from(SoundRules.sort(rules).chances, () => random());
-    const joining = NameBases.joiningOf(base);
     const fits = (name: string) => fitsBase(name, base);
 
     // a name too long is made again with more effort: its shortest forms, then clipped roots, then no modifier
@@ -179,7 +178,7 @@ class Composition {
     for (const effort of [0, 1, 2, 3]) {
       for (const kept of effort < 2 ? [Infinity] : effort === 2 ? [3, 2, 1] : [Infinity, 3, 2, 1]) {
         const parts = this.join(effort ? shortestLayout() : drawn, effort, kept);
-        const name = SoundRules.capitalize(SoundRules.join(parts, rules, { rolls, fits }), joining);
+        const name = NameBases.capitalize(SoundRules.join(parts, rules, { rolls, fits }), base);
         if (isTold(name)) spare = name;
         else spare ||= name;
         if (isTold(name) && fits(name)) {

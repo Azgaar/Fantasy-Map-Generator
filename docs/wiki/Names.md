@@ -63,7 +63,7 @@ A number may stand where a describing word does: Three Towers, Tri Vezhi.
 
 ## Name bases
 
-A name base is one language. 79 are built in: 62 real-world languages, a generic human base and 16 fantasy ones. Every culture uses one, and several cultures may share one.
+A name base is one language. 80 are built in: 62 real-world languages, a generic human base and 17 fantasy ones. Every culture uses one, and several cultures may share one.
 
 The built-in bases come with the app and get better with its updates. The bases you add or edit are saved with the map, and new maps start with them too. Opening another map brings its own.
 

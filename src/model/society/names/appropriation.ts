@@ -72,13 +72,16 @@ class AppropriationModule {
 
   /** A name as it stands on the map, as a base's people say it. Its joining words stay lowercase, as do the base's own */
   adopt(name: string, base: NameBase, open = false): string {
+    if (!/\p{Ll}/u.test(name)) return name; // a code in capitals is no word to respell: SDC-23-L
+    const adapted = this.adapt(name.toLowerCase(), base, open);
+    if (NameBases.inherited(base, ({ caps }) => caps)) return NameBases.capitalize(adapted, base);
     const kept = name
       .split(/[ -]/)
       .slice(1, -1)
       .filter(word => /^\p{Ll}/u.test(word))
       .map(word => (/^\p{L}+'/u.test(word) ? word.slice(0, word.indexOf("'") + 1) : this.adapt(word, base)));
     const joining = kept.length ? [...NameBases.joiningOf(base), ...kept] : NameBases.joiningOf(base);
-    return SoundRules.capitalize(this.adapt(name.toLowerCase(), base, open), joining);
+    return SoundRules.capitalize(adapted, joining);
   }
 
   /** Whether a base's names have every letter of a name, marks aside */

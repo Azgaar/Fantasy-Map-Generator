@@ -147,6 +147,12 @@ class NameBasesCatalog {
     return this.inherited(base, ({ joining }) => (joining?.length ? joining : undefined)) ?? NO_WORDS;
   }
 
+  /** A lowercase name as a base writes it: in capitals, or each word capitalized but for its joining words */
+  capitalize(name: string, base: NameBase): string {
+    if (this.inherited(base, ({ caps }) => caps)) return name.toUpperCase();
+    return SoundRules.capitalize(name, this.joiningOf(base));
+  }
+
   /** The rules a base names by: for each purpose its own, or those of the nearest base it extends that has some */
   rulesOf(base: NameBase): readonly SoundRule[] {
     const line = this.lineage(base);
