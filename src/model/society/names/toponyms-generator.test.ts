@@ -47,13 +47,13 @@ describe("a base that picks its places", () => {
     base().places = { names: ["Alpha", "Beta", "Gamma"], mode: "pick" };
     expect(named()).toEqual({
       name: "Gamma",
-      meaning: { pattern: "simplex", tokens: ["~Gamma"], origin: "english" }
+      meaning: { pattern: "proper", tokens: ["~Gamma"], origin: "english" }
     });
   });
 
   it("coins a name like the listed ones when all are taken", () => {
     base().places = { names: ["Alpha", "Beta"], mode: "pick" };
-    expect(named().meaning.pattern).toBe("simplex");
+    expect(named().meaning.pattern).toBe("proper");
   });
 
   it("coins one that is not taken either", () => {

@@ -77,7 +77,7 @@ The pattern set is small and fixed, because every name base must be able to rend
 
 | Pattern            | Slots                                                | Gloss                    | Used for    |
 | ------------------ | ---------------------------------------------------- | ------------------------ | ----------- |
-| `simplex`          | root                                                 | Aitern                   | burg, state |
+| `proper`          | root                                                 | Aitern                   | burg, state |
 | `feature`          | generic                                              | The Ford                 | burg        |
 | `modifier-generic` | modifier, generic                                    | New Town                 | burg        |
 | `owner-generic`    | person root, generic                                 | Eadric's Farm            | burg        |
@@ -86,7 +86,7 @@ The pattern set is small and fixed, because every name base must be able to rend
 | `root-land`        | people, capital, founder or river root, land generic | Land of the Franks       | state       |
 | `modifier-land`    | modifier, land generic                               | East Realm               | state       |
 
-`simplex` is the opaque name the generator makes today. Its weight sets how many names on the map carry no readable meaning.
+`proper` is the opaque name the generator makes today. Its weight sets how many names on the map carry no readable meaning.
 
 ### Picking a burg meaning
 
@@ -124,7 +124,7 @@ Proper roots come from a corpus of personal names per name base, separate from t
 
 ### Two corpora per base
 
-- `places` is today's list of town names. It keeps feeding `simplex` names and every generator that has not moved to meanings (rivers, lakes, markers).
+- `places` is today's list of town names. It keeps feeding `proper` names and every generator that has not moved to meanings (rivers, lakes, markers).
 - `people` is new: about 150 historical given names per base, kept as separate male and female lists. Toponym roots draw from both lists; the split is there for later consumers such as ruler names. It fills the person slot of `owner-generic` and the founder or people slot of `root-land`.
 
 A base without a `people` corpus falls back to short Markov output from `places`, as `getBaseShort` does today.
@@ -176,7 +176,7 @@ A template is a string with slots named by role: `{modifier}`, `{generic}`, `{ro
 
 | Pattern            | Built-in default      | Examples a base can define                    |
 | ------------------ | --------------------- | --------------------------------------------- |
-| `simplex`          | `{root}`              |                                               |
+| `proper`          | `{root}`              |                                               |
 | `feature`          | `{generic}`           | `al-{generic}`                                |
 | `modifier-generic` | `{modifier}{generic}` | `{generic} {modifier}`                        |
 | `owner-generic`    | `{root}{generic}`     | `{root}s{generic}`, `{root}ingen`, `{root}ov` |
@@ -321,7 +321,7 @@ One structure describes a name base in `src` and in saved maps. Field names are 
 
 ```ts
 type Pattern =
-  | "simplex"
+  | "proper"
   | "feature"
   | "modifier-generic"
   | "owner-generic"
@@ -437,7 +437,7 @@ The conversion lives in `src/services/io/auto-update.ts` and nowhere else.
 4. Each culture's numeric `base` is replaced by the id at that index.
 5. Burgs and states get no meaning. Their names are untouched.
 
-A name without a meaning, from an old map or typed by hand, is treated as `simplex` with the whole name as its root and the culture's base as origin. It can be shown in other bases through appropriation straight away.
+A name without a meaning, from an old map or typed by hand, is treated as `proper` with the whole name as its root and the culture's base as origin. It can be shown in other bases through appropriation straight away.
 
 ### Code that reads a base by index
 
@@ -526,7 +526,7 @@ The examples panel shows meanings with their gloss and rendered name instead of 
 
 | Option           | Values                  | Effect                                                    |
 | ---------------- | ----------------------- | --------------------------------------------------------- |
-| Meaningful names | 0 to 100%               | scales the weight of `simplex` against the other patterns |
+| Meaningful names | 0 to 100%               | scales the weight of `proper` against the other patterns |
 | Proper names     | by base, generate, pick | overrides each corpus `mode`                              |
 
 ### Later
@@ -622,7 +622,7 @@ The largest risk is data volume and quality, not code.
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | Authoring thousands of formants and names takes long         | Fallbacks make every base work from day one; data ships in waves; one file per base invites contributions        |
 | A native speaker finds a rendering wrong                     | The bar is "sounds right"; coverage is shown per base; snapshot tests make corrections easy to review            |
-| Names become more repetitive than Markov output              | `simplex` weight, person roots, weighted variants and the salt; the Meaningful names option                      |
+| Names become more repetitive than Markov output              | `proper` weight, person roots, weighted variants and the salt; the Meaningful names option                      |
 | Fallback morphemes look like real words with another meaning | Authored generics first on real-world bases; fallback renderings marked in the Translations view                 |
 | A rule in an imported base is invalid or slow                | Rules compile inside a guard and are skipped on error; rule count and pattern length are capped; names are short |
 | Old seeds give different maps                                | One-time, stated in the release notes                                                                            |
@@ -691,7 +691,7 @@ All four phases are done, with the differences listed below. The sections after 
 
 The maintainer tested Ruthenian names and asked for four changes. They replace parts of the design above.
 
-- **No bare proper names for burgs.** Every burg has a meaning. The simplex pattern stays for states and waters only, and the "meaningful names" option is removed.
+- **No bare proper names for burgs.** Every burg has a meaning. The `proper` pattern stays for states and waters only, and the "meaningful names" option is removed.
 - **The burg group sets the ending.** Most burg names are one stem plus a settlement concept taken from the burg's group: `city`, `town`, `village`, `hamlet`, or `fort`, `abbey`, `market` and `camp`. In Ruthenian `birch` gives Berezovsk for a city, Berezov for a town, Berezovka for a village and Berezki for a hamlet. About 85% of burg names end this way.
 - **Naming order.** A burg is named in `Burgs.specify`, once its group is known. Capitals are still named first, because states are named after them. Route names moved to a new `routeNames` step after the burgs. A religion that needs the name of a burg not yet named gets one on the spot, and that name says nothing of the burg's size.
 - **Two stems make two words.** A formant may be a suffix (`-sk`), a stem (`berez@stem`) or a free word (`gorod@word`). The renderer draws the template and the forms together and keeps only combinations that may stand, so a suffix joins a stem or a proper name, and two free words stand apart.

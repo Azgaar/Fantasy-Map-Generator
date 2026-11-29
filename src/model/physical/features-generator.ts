@@ -329,7 +329,8 @@ class FeatureModule {
 
   /** Rename a geographical feature: an island, lake or ocean */
   rename(featureId: number, name: string): void {
-    this.setName(featureId, { name });
+    this.living(featureId); // before its culture is read
+    this.setName(featureId, { name, meaning: Toponyms.properOf({ type: "feature", id: featureId }, name) });
   }
 
   /** Rename a feature and set what the name says: with no meaning it is a proper name, whatever the old one said */

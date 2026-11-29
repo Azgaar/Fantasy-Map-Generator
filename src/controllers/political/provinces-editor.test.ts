@@ -66,7 +66,7 @@ describe("ProvincesEditor name regeneration", () => {
   beforeEach(() => {
     vi.spyOn(Toponyms, "land").mockImplementation(culture => {
       const name = `Culture${culture}`;
-      return { name, meaning: Meanings.simplex(name, "english") };
+      return { name, meaning: Meanings.proper(name, "english") };
     });
   });
 
@@ -81,7 +81,7 @@ describe("ProvincesEditor name regeneration", () => {
       label: { text: "Culture2|County", dx: 5 }
     });
     expect(pack.provinces[2].name).toBe("Culture0");
-    expect(pack.provinces[2].meaning).toEqual(Meanings.simplex("Culture0", "english"));
+    expect(pack.provinces[2].meaning).toEqual(Meanings.proper("Culture0", "english"));
     expect(document.querySelector<HTMLInputElement>('[data-id="1"] .name')!.value).toBe("Culture2");
     expect(Layers.draw).toHaveBeenCalledExactlyOnceWith("labels");
   });

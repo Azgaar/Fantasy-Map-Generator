@@ -45,8 +45,9 @@ interface Site {
 type Standing = "text" | "concept" | "name";
 
 class MeaningsModule {
-  /** The English reading of a meaning */
-  gloss({ pattern, tokens }: Meaning): string {
+  /** The English reading of a meaning: the user's own, else what its pattern says */
+  gloss({ pattern, tokens, gloss: own }: Meaning): string {
+    if (own) return own;
     const words = tokens.map(token => (isRoot(token) ? token.slice(1) : capitalize(token)));
     const counts = tokens.length > 1 && !isRoot(tokens[0]) && kindOf(tokens[0]) === "numeral";
     if (counts) words[1] = plural(words[1]);
@@ -58,18 +59,20 @@ class MeaningsModule {
     });
   }
 
-  /** A meaning as a table keeps it, such as "owner-generic: ~Eadric, town" */
-  write({ pattern, tokens }: Meaning): string {
-    return `${pattern}: ${tokens.join(", ")}`;
+  /** A meaning as a table keeps it, such as "owner-generic: ~Eadric, town", and its own reading after "=" */
+  write({ pattern, tokens, gloss }: Meaning): string {
+    return `${pattern}: ${tokens.join(", ")}${gloss ? ` = ${gloss}` : ""}`;
   }
 
   /** The meaning a text written that way stands for, coined in a base */
   read(text: string, origin: string): Meaning {
     const base = NameBases.find(origin);
-    const [, name = "", words = ""] = /^([^:]*):(.*)$/s.exec(text) ?? [];
+    const [, name = "", words = "", gloss = ""] = /^([^:]*):([^=]*)(?:=(.*))?$/s.exec(text) ?? [];
     const pattern = name.trim().toLowerCase();
     if (!isPattern(pattern))
       throw new Error(`A meaning starts with a pattern and a colon. Patterns: ${Object.keys(PATTERNS).join(", ")}`);
+    if (gloss.trim() && pattern !== "proper")
+      throw new Error('A meaning in own words is a proper name\'s: "proper: ~Drakmor = Where the dragon fell"');
     const { slots } = PATTERNS[pattern];
     const parts = words.split(",").map(word => word.trim());
     if (parts.length !== slots.length || parts.some(word => !word.replace(/^~+/, "").trim()))
@@ -87,17 +90,19 @@ class MeaningsModule {
         throw new Error(`"${word}" cannot stand as the ${slot} of ${pattern}, which is a word of: ${kinds.join(", ")}`);
       return concept;
     });
-    return { pattern, tokens, origin };
+    const meaning: Meaning = { pattern, tokens, origin };
+    if (gloss.trim()) meaning.gloss = gloss.trim();
+    return meaning;
   }
 
   /** The meaning of a name that has none: the whole name as one root */
-  simplex(name: string, origin: string): Meaning {
-    return { pattern: "simplex", tokens: [`~${name}`], origin };
+  proper(name: string, origin: string): Meaning {
+    return { pattern: "proper", tokens: [`~${name}`], origin };
   }
 
   /** What a name says; one with no meaning stands as a proper name of a culture's base */
   of({ name = "", meaning }: { name?: string; meaning?: Meaning }, culture = 0): Meaning {
-    return meaning ?? this.simplex(name, pack.cultures[culture]?.base ?? NameBases.all[0].id);
+    return meaning ?? this.proper(name, pack.cultures[culture]?.base ?? NameBases.all[0].id);
   }
 
   /** A proper name typed as a root of a meaning coined in a base: one in letters the base writes stands as typed,
@@ -173,7 +178,7 @@ class Composition {
     // a name too long is made again with more effort: its shortest forms, then clipped roots, then no modifier
     let shortest: Layout | undefined;
     const shortestLayout = () => (shortest ??= layouts.reduce((a, b) => (lengthOf(b) < lengthOf(a) ? b : a), drawn));
-    const isTold = (name: string) => name.length >= MIN_NAME || meaning.pattern === "simplex"; // not an ending alone: Ni
+    const isTold = (name: string) => name.length >= MIN_NAME || meaning.pattern === "proper"; // not an ending alone: Ni
     let spare = "";
     for (const effort of [0, 1, 2, 3]) {
       for (const kept of effort < 2 ? [Infinity] : effort === 2 ? [3, 2, 1] : [Infinity, 3, 2, 1]) {

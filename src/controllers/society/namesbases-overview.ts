@@ -17,7 +17,7 @@ import {
 } from "@/ui/dialog/table";
 import { tip } from "@/ui/tooltips";
 import { wiki } from "@/utils/common-utils";
-import { createFileInput, downloadFile, uploadFile } from "@/utils/file-utils";
+import { createFileInput, downloadFile, formatFileSize, uploadFile } from "@/utils/file-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
@@ -89,6 +89,10 @@ function renderDialog(): void {
       </div>
       <div id="namesbasesFooter" class="totalLine">
         <div>${t("Namesbases")}: <span id="namesbasesNumber"></span></div>
+        <div id="namesbasesUnused" style="margin-left: 12px" data-tip="${t("Custom namesbases no culture uses. They take space in the browser storage and in the map file")}">
+          ${t("Unused")}: <span id="namesbasesUnusedNumber"></span>
+          <span id="namesbasesRemoveUnused" data-tip="${t("Remove unused namesbases")}" class="icon-trash-empty pointer"></span>
+        </div>
       </div>
       <div class="editorToolbar">
         <button id="namesbasesAdd" data-tip="${t("Add")}" class="icon-plus"></button>
@@ -109,6 +113,7 @@ function renderDialog(): void {
   ensureEl("namesbasesDownload").addEventListener("click", downloadAll);
   ensureEl("namesbasesUpload").addEventListener("click", pickFile);
   ensureEl("namesbasesRestore").addEventListener("click", restoreDefault);
+  ensureEl("namesbasesRemoveUnused").addEventListener("click", removeUnused);
   ensureEl("namesbasesWiki").addEventListener("click", () => wiki("Names"));
 }
 
@@ -140,6 +145,10 @@ function renderRows(view: TableView<Row>): void {
   });
   ensureEl("namesbasesBody").innerHTML = lines.join("");
   ensureEl("namesbasesNumber").textContent = String(view.total);
+  const unused = unusedBases();
+  ensureEl("namesbasesUnused").style.display = unused.length ? "" : "none";
+  ensureEl("namesbasesUnusedNumber").textContent =
+    `${unused.length} (${formatFileSize(JSON.stringify(unused).length)})`;
   renderEditorPagination(ensureEl("namesbasesFooter"), view, table.goto);
 }
 
@@ -167,6 +176,30 @@ async function triggerRemove(i: number): Promise<void> {
     onConfirm: () => {
       Dialog.close("namesbaseEditor");
       NameBases.remove(id);
+      Options.save();
+      table.refresh();
+    }
+  });
+}
+
+/** Custom bases no culture uses and no base extends: they could go, yet are stored */
+function unusedBases(): NameBase[] {
+  const cultures = pack.cultures.filter(({ removed }) => !removed).map(({ base }) => base);
+  const used = new Set([...cultures, ...options.map.nameBases.flatMap(base => base.extends ?? [])]);
+  return options.map.nameBases.filter(({ id }) => !NameBases.isBuiltIn(id) && !used.has(id));
+}
+
+function removeUnused(): void {
+  const unused = unusedBases();
+  Dialog.confirm({
+    title: t("Remove unused namesbases"),
+    message: t("Remove the custom namesbases no culture uses: {{- names}}?", {
+      names: escapeHtml(unused.map(({ name }) => name).join(", "))
+    }),
+    confirm: t("Remove"),
+    onConfirm: () => {
+      Dialog.close("namesbaseEditor");
+      for (const { id } of unused) NameBases.remove(id);
       Options.save();
       table.refresh();
     }
@@ -202,8 +235,7 @@ function pickFile(): void {
 async function offerUpload(data: string): Promise<void> {
   const parsed = NamesbaseFile.parse(data);
   if (!parsed.length) return;
-  await NameBases.loadAll(); // the file may hold built-in bases as they are
-  const bases = NamesbaseFile.withoutShipped(parsed);
+  const bases = await NamesbaseFile.withoutShipped(parsed);
   if (!bases.length) {
     tip(t("The file holds only built-in namesbases"), false, "warn");
     return;
@@ -212,10 +244,10 @@ async function offerUpload(data: string): Promise<void> {
     title: t("Upload"),
     message: sentences(
       t("Namesbases in the file: {{- names}}", { names: escapeHtml(bases.map(({ name }) => name).join(", ")) }),
-      t("Add them or replace all custom and edited namesbases with them?")
+      t("Add them or replace all custom namesbases with them?")
     ),
     buttons: [
-      { label: t("Add"), onClick: () => void take(NamesbaseFile.withOwnIds(bases, NameBases.ids()), false) },
+      { label: t("Add"), onClick: () => void take(bases, false) },
       { label: t("Replace"), onClick: () => void take(bases, true) },
       { label: t("Cancel") }
     ]
@@ -224,7 +256,7 @@ async function offerUpload(data: string): Promise<void> {
 
 async function take(bases: NameBase[], replace: boolean): Promise<void> {
   Dialog.close("namesbaseEditor");
-  NameBases.replace(replace ? bases : [...options.map.nameBases, ...bases]);
+  NameBases.replace(NamesbaseFile.merge(bases, replace));
   Options.save();
   await NameBases.loadUsed();
   refresh();

@@ -23,7 +23,7 @@ export interface Corpus {
 
 /** The shape of a meaning: which slots a name has */
 export type Pattern =
-  | "simplex"
+  | "proper"
   | "feature"
   | "modifier-generic"
   | "owner-generic"
@@ -127,6 +127,7 @@ export interface Meaning {
   salt?: number; // re-rolls the choice between a concept's forms
   own?: string; // the name before another people respelled it
   after?: PlaceRef; // the place whose name its root is: the river, lake or burg a burg is named by, a colony's land
+  gloss?: string; // of a proper name: what it says in the user's own words
 }
 
 /** A name and what it says */

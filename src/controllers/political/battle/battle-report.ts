@@ -7,7 +7,7 @@ import { BattleCamera } from "@/renderers/battle/battle-camera";
 import { BattleOverlayView, OVERLAY_HEIGHT, OVERLAY_WIDTH } from "@/renderers/battle/draw-battle-overlay";
 import { BattleSceneView, MOVING_LAYERS, type Trails } from "@/renderers/battle/draw-battle-scene";
 import type { Point } from "@/types/global";
-import { downloadFile } from "@/utils/file-utils";
+import { downloadFile, formatFileSize } from "@/utils/file-utils";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { escapeHtml } from "@/utils/string-utils";
@@ -80,7 +80,7 @@ class BattleReportExport {
       const page = this.writeReport(source, text, text.summary(probe.battle), frames, shared, probe.battle.hour);
       const file = new Blob([page], { type: "text/html" });
       downloadFile(file, `${source.fileName}-report.html`, file.type);
-      onProgress(1, t("Saved: {{size}}", { size: BattleAnimation.formatSize(file.size) }));
+      onProgress(1, t("Saved: {{size}}", { size: formatFileSize(file.size) }));
       return true;
     } catch (error) {
       log.error(error);

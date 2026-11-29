@@ -13,7 +13,7 @@ interface PatternData {
 
 /** The shapes of a meaning */
 export const PATTERNS: Record<Pattern, PatternData> = {
-  simplex: { slots: ["root"], gloss: "{root}", templates: "{root}", weight: 0 }, // drawn by share alone
+  proper: { slots: ["root"], gloss: "{root}", templates: "{root}", weight: 0 }, // drawn by share alone
   feature: { slots: ["generic"], gloss: "The {generic}", templates: "{generic}", weight: 3 },
   "modifier-generic": {
     slots: ["modifier", "generic"],

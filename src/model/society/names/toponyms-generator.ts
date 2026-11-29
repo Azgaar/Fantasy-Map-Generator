@@ -423,7 +423,7 @@ class ToponymsGenerator {
       if (named && !isLongLand(named.name)) return named;
       // a water's name is a land's as it is, as Congo; a person's or a people's is not
       const bare =
-        named && first === water && this.accept({ ...meaning, pattern: "simplex", tokens: [first] }, base, taken);
+        named && first === water && this.accept({ ...meaning, pattern: "proper", tokens: [first] }, base, taken);
       if (bare) return bare;
       if (named && (!shortest || named.name.length < shortest.name.length)) shortest = named;
       if (shortest && attempt >= LAND_REDRAWS) return shortest;
@@ -438,7 +438,7 @@ class ToponymsGenerator {
   nameIn(named: Partial<Named>, cultureId: number, saidIn: string): Coined | undefined {
     const baseId = pack.cultures[cultureId]?.base;
     if (!baseId || baseId === saidIn || !named.name) return undefined; // a people of the same tongue says it as it is
-    const { own = named.name, ...meaning } = named.meaning ?? Meanings.simplex(named.name, saidIn);
+    const { own = named.name, ...meaning } = named.meaning ?? Meanings.proper(named.name, saidIn);
     if (baseId === meaning.origin) return own === named.name ? undefined : { name: own, meaning };
     const name = Appropriation.adopt(named.name, NameBases.resolve(baseId));
     return !name || name === named.name ? undefined : { name, meaning: { ...meaning, own } };
@@ -535,7 +535,7 @@ class ToponymsGenerator {
     return whole ? { name, meaning } : undefined;
   }
 
-  /** Say what a name means in notation, such as "owner-generic: ~Eadric, town"; the name itself stays. Empty text clears it. The key is a burg's, state's, province's, river's or feature's. A rename clears it, so set it after */
+  /** Say what a name means in notation, such as "owner-generic: ~Eadric, town", or a proper name with its meaning in own words: "proper: ~Drakmor = Where the dragon fell"; the name itself stays. Empty text clears it. The key is a burg's, state's, province's, river's or feature's. A rename makes it a proper name, so set it after */
   setMeaning(key: string, text: string): void {
     const ref = MapEntities.resolveKey(key);
     if (!ref) throw new Error(`Entity ${key} does not exist`);
@@ -545,6 +545,12 @@ class ToponymsGenerator {
     if (typeof text !== "string") throw new Error("The meaning must be text");
     if (text.trim()) named.meaning = Meanings.read(text, baseId);
     else delete named.meaning;
+  }
+
+  /** A name as a proper name of the place, in the base it is named in; nothing where its names have no meaning */
+  properOf(ref: PlaceRef, name: string): Meaning | undefined {
+    const baseId = this.baseOf(ref);
+    return baseId === undefined ? undefined : Meanings.proper(name.trim(), baseId);
   }
 
   /** Set what a place's name says, or clear it; the name itself stays as it is */
@@ -598,8 +604,8 @@ class ToponymsGenerator {
     );
 
     const named = this.coin(base, taken, () => {
-      const pattern = this.pickPattern(base, ["simplex", "modifier-generic"], WATER_SHARE);
-      if (pattern === "simplex") return [pattern, [`~${Names.getWater(base.id)}`]];
+      const pattern = this.pickPattern(base, ["proper", "modifier-generic"], WATER_SHARE);
+      if (pattern === "proper") return [pattern, [`~${Names.getWater(base.id)}`]];
       return [pattern, [Sites.pickConcept("modifier", site, base)!, ra(waters)]];
     });
     return named ?? proper(() => Names.getWater(base.id), base, taken);
@@ -622,10 +628,10 @@ class ToponymsGenerator {
     );
 
     const named = this.coin(base, taken, () => {
-      const pattern = this.pickPattern(base, ["simplex", "modifier-generic", "owner-generic"], WATER_SHARE);
+      const pattern = this.pickPattern(base, ["proper", "modifier-generic", "owner-generic"], WATER_SHARE);
       const first: Token =
         pattern === "owner-generic" ? `~${Names.getPerson(base.id)}` : Sites.pickConcept("modifier", site, base)!;
-      return [pattern, pattern === "simplex" ? [`~${Names.getWater(base.id)}`] : [first, ra(waters)]];
+      return [pattern, pattern === "proper" ? [`~${Names.getWater(base.id)}`] : [first, ra(waters)]];
     });
     return named ?? proper(() => Names.getWater(base.id), base, taken);
   }
@@ -656,7 +662,7 @@ class ToponymsGenerator {
   private coin(base: NameBase, taken: Taken, draw: () => [Pattern, Token[]]): Coined | undefined {
     for (let attempt = 0; attempt < TRIES; attempt++) {
       const [pattern, tokens] = draw();
-      const min = pattern === "simplex" ? 0 : undefined; // a water's own name is never too short: Exe, Oka
+      const min = pattern === "proper" ? 0 : undefined; // a water's own name is never too short: Exe, Oka
       const named = this.accept({ pattern, tokens, origin: base.id }, base, taken, min);
       if (named) return named;
     }
@@ -783,7 +789,7 @@ class ToponymsGenerator {
 
   /** Draw a pattern by the base's weights; with a share, proper names take what the share leaves */
   private pickPattern(base: NameBase, patterns: Pattern[], share?: number): Pattern {
-    if (share !== undefined) return P(share) ? this.pickPattern(base, without(patterns, "simplex")) : "simplex";
+    if (share !== undefined) return P(share) ? this.pickPattern(base, without(patterns, "proper")) : "proper";
     return pickBy(patterns, pattern => Lexicon.patternWeight(base, pattern));
   }
 
@@ -815,7 +821,7 @@ class ToponymsGenerator {
     const land = () => (concept && kind === "land" ? concept : any("land"));
 
     const fill: Record<Pattern, () => Token[]> = {
-      simplex: () => [`~${Names.getWater(base.id)}`],
+      proper: () => [`~${Names.getWater(base.id)}`],
       feature: () => [place()],
       "modifier-generic": () => [modifier(), generic()],
       "owner-generic": () => [`~${Names.getPerson(base.id)}`, generic()],
@@ -853,7 +859,7 @@ const pickBy = <T>(items: T[], weigh: (item: T) => number): T => pickWeighted(it
 function proper(draw: () => string, base: NameBase, taken: Taken): Coined {
   let name = draw();
   for (let attempt = 1; attempt < TRIES && taken.has(name); attempt++) name = draw();
-  return { name, meaning: Meanings.simplex(name, base.id) };
+  return { name, meaning: Meanings.proper(name, base.id) };
 }
 
 const without = <T>(items: T[], item: T) => items.filter(other => other !== item);

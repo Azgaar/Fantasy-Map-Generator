@@ -101,7 +101,7 @@ describe("CsvUpload.update", () => {
     expect(lastAlert()).not.toContain("Bad name");
   });
 
-  it("takes a new meaning with a name, and clears the old one of a name that comes with none", async () => {
+  it("takes a new meaning with a name, and makes one that comes with none a proper name of its base", async () => {
     const meaning: Meaning = { pattern: "feature", tokens: ["ford"], origin: "english" };
     const named = ["A", "B", "C", "D", "E"].map((name, i): Meant => ({ i: i + 1, name, meaning, culture: 0 }));
     globalThis.pack = { burgs: [{ i: 0 }, ...named], cultures: [{ base: "german" }] } as unknown as typeof pack;
@@ -114,8 +114,9 @@ describe("CsvUpload.update", () => {
     dialog().onConfirm!();
     await done;
     const hill = { pattern: "feature", tokens: ["hill"], origin: "german" };
+    const proper = (name: string) => ({ pattern: "proper", tokens: [`~${name}`], origin: "german" });
     expect(list().map(({ name }) => name)).toEqual(["Z", "Y", "C", "D", "X"]);
-    expect(list().map(item => item.meaning)).toEqual([hill, undefined, hill, meaning, undefined]);
+    expect(list().map(item => item.meaning)).toEqual([hill, proper("Y"), hill, meaning, proper("X")]);
   });
 
   it("splits a changed total by the current ratio and ignores rounding", async () => {

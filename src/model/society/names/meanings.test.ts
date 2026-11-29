@@ -30,6 +30,13 @@ describe("notation", () => {
     expect(Meanings.read(Meanings.write(said), "english")).toEqual(said);
   });
 
+  it("keeps a gloss of the user's, commas and colons too", () => {
+    const said = { ...meaning("proper", "~Drakmor"), gloss: "Where the dragon fell: east, by the hill" };
+    expect(Meanings.read(Meanings.write(said), "english")).toEqual(said);
+    expect(Meanings.gloss(said)).toBe(said.gloss);
+    expect(() => Meanings.read("feature: ford = Where the dragon fell", "english")).toThrow("proper name");
+  });
+
   it("takes spaces, capitals and a name slot with no mark", () => {
     const said = meaning("owner-generic", "~Eadric", "town");
     expect(Meanings.read(" Owner-Generic :Eadric,  Town ", "english")).toEqual(said);
@@ -51,7 +58,7 @@ describe("gloss", () => {
   });
 
   it("reads each pattern in English", () => {
-    expect(Meanings.gloss(meaning("simplex", "~Aitern"))).toBe("Aitern");
+    expect(Meanings.gloss(meaning("proper", "~Aitern"))).toBe("Aitern");
     expect(Meanings.gloss(meaning("feature", "ford"))).toBe("The Ford");
     expect(Meanings.gloss(meaning("modifier-generic", "new", "town"))).toBe("New Town");
     expect(Meanings.gloss(meaning("owner-generic", "~Eadric", "farm"))).toBe("Eadric's Farm");
@@ -64,7 +71,7 @@ describe("gloss", () => {
     expect(Meanings.gloss(meaning("compound", "five", "hill", "city"))).toBe("Five Hills City");
     expect(Meanings.gloss(meaning("root-land", "~Frank", "land"))).toBe("Land of Frank");
     expect(Meanings.gloss(meaning("modifier-land", "east", "realm"))).toBe("East Realm");
-    expect(Meanings.gloss(Meanings.simplex("Aitern", "german"))).toBe("Aitern");
+    expect(Meanings.gloss(Meanings.proper("Aitern", "german"))).toBe("Aitern");
   });
 });
 
@@ -78,7 +85,7 @@ describe("render", () => {
 
   it("renders every pattern in every shipped base", () => {
     const meanings = [
-      meaning("simplex", "~Aitern"),
+      meaning("proper", "~Aitern"),
       meaning("feature", "harbour"),
       meaning("modifier-generic", "new", "town"),
       meaning("owner-generic", "~Eadric", "farm"),
@@ -172,7 +179,7 @@ describe("a name too long for its base", () => {
     expect(long).toEqual({ name: "Kordorf", whole: false }); // a stub of the root: generation draws another
     const short = Meanings.compose(own("~Korbame"), "custom");
     expect(short).toEqual({ name: "Korbadorf", whole: true }); // the root kept as far as the ending leaves room
-    expect(Meanings.render(meaning("simplex", "~Korbachmelheim"), "custom")).toBe("Korbachmelheim"); // a name of its own is left whole
+    expect(Meanings.render(meaning("proper", "~Korbachmelheim"), "custom")).toBe("Korbachmelheim"); // a name of its own is left whole
 
     NameBases.add({ ...custom({ length: [4, 9] }), id: "plain", extends: "human-generic" });
     const harbour = Meanings.compose(meaning("modifier-generic", "shepherd", "harbour"), "plain");

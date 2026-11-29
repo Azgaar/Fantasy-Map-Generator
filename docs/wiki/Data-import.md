@@ -57,11 +57,11 @@ Tags are separated by `;`. Colors are HEX like `#a1b2c3`; a hatched fill is kept
 
 ## Meanings
 
-The `Meaning` column says [what a name means](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Names): a pattern, a colon and its words, separated by commas. A word is one of the list the Name Editor offers, in English as the downloaded file writes it; a proper name starts with `~`.
+The `Meaning` column says [what a name means](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Names): a pattern, a colon and its words, separated by commas. A word is one of the list the Name Editor offers, in English as the downloaded file writes it; a proper name starts with `~`. A meaning in your own words goes after `=` on a proper name, such as `proper: ~Drakmor = Where the dragon fell`.
 
 | Pattern | Words | Example | Says |
 | --- | --- | --- | --- |
-| `simplex` | name | `simplex: ~Aldwick` | Aldwick |
+| `proper` | name | `proper: ~Aldwick` | Aldwick |
 | `feature` | place | `feature: ford` | The Ford |
 | `modifier-generic` | description, place | `modifier-generic: three, tower` | Three Towers |
 | `owner-generic` | owner, place | `owner-generic: ~Eadric, town` | Eadric's Town |
@@ -79,7 +79,7 @@ The last two are for states, provinces and continents. The name and the meaning 
 | What | Where | Format |
 | --- | --- | --- |
 | Notes (legends) | _Tools_ → _Notes_ → _Upload notes from PC_ | `.csv` with a `type,id,note` header, as downloaded by _Download notes to PC_. Each row sets the note of an object on the map; rows for objects that are not on the map are skipped |
-| Namesbases | _Tools_ → _Namesbase_ → upload, either adding to or replacing the custom and edited bases | `.json`, a list of namesbases as downloaded by the editor. The older `.txt` still loads: one namesbase per line, `name\|min length\|max length\|doubled letters\|multi-word rate\|names separated by commas` |
+| Namesbases | _Tools_ → _Namesbase_ → upload, either adding to or replacing the custom bases; built-in bases are never changed | `.json`, a list of namesbases as downloaded by the editor. The older `.txt` still loads: one namesbase per line, `name\|min length\|max length\|doubled letters\|multi-word rate\|names separated by commas` |
 | Heightmap templates | _Tools_ → _Heightmap_ → _Erase_ → _Template editor_ → upload | `.txt`, one step per line with 5 values separated by spaces, e.g. `Hill 1 90-99 44-56 40-60`. See the [Heightmap template editor](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Heightmap-template-editor) |
 | Style presets | _Style_ → the plus button next to the style preset → _Style Saver_ → _Open previously downloaded style file_ | `.json` saved by the same dialog |
 

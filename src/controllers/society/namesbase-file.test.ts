@@ -32,7 +32,34 @@ it("reads an older file a line a base and tells which lines are broken", () => {
   Dialog.closeAll();
 });
 
-it("gives a base whose id is taken an id of its own", () => {
-  const base = NameBases.compose("one", "One", [4, 8], names);
-  expect(NamesbaseFile.withOwnIds([base, base], ["one"]).map(({ id }) => id)).toEqual(["one-2", "one-3"]);
+it("uploads bases as custom ones, never in place of a built-in one", () => {
+  const [builtIn] = NameBases.ids();
+  const { name } = NameBases.entry(builtIn);
+  options.map.nameBases = [
+    NameBases.compose(builtIn, name, [4, 8], names),
+    NameBases.compose("mine", "Mine", [4, 8], names)
+  ];
+  const file = [NameBases.compose(builtIn, name, [5, 9], names), NameBases.compose("mine", "Mine", [5, 9], names)];
+  const ids = (replace: boolean) => NamesbaseFile.merge(file, replace).map(({ id, length }) => [id, length[0]]);
+  expect(ids(true)).toEqual([
+    [builtIn, 4],
+    [`${builtIn}-2`, 5],
+    ["mine", 5]
+  ]);
+  expect(ids(false)).toEqual([
+    [builtIn, 4],
+    ["mine", 4],
+    [`${builtIn}-2`, 5],
+    ["mine-2", 5]
+  ]);
+  options.map.nameBases = [];
+});
+
+it("leaves out built-in bases as they ship, even where they are edited", async () => {
+  const [id] = NameBases.ids();
+  await NameBases.load([id]);
+  const shipped = structuredClone(NameBases.find(id)!);
+  NameBases.edit(id).length = [1, 2];
+  expect(await NamesbaseFile.withoutShipped([shipped, NameBases.find(id)!])).toEqual([NameBases.find(id)]);
+  options.map.nameBases = [];
 });

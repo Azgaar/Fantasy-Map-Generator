@@ -54,7 +54,7 @@ describe.each(["world", "highFantasy", "oriental"])("names of a %s map", set => 
 
   it("keeps names within what their base allows", () => {
     for (const { name, meaning } of living(pack.burgs)) {
-      if (meaning!.pattern !== "simplex")
+      if (meaning!.pattern !== "proper")
         expect(Meanings.fits(name!, NameBases.find(meaning!.origin)!), name).toBe(true);
     }
   });
@@ -122,7 +122,7 @@ describe.each(["world", "highFantasy", "oriental"])("names of a %s map", set => 
   });
 
   it("names states as lands and islands as islands, not as towns", () => {
-    for (const { name, meaning } of living(pack.states)) expect(meaning!.pattern, name).toMatch(/-land$|simplex/);
+    for (const { name, meaning } of living(pack.states)) expect(meaning!.pattern, name).toMatch(/-land$|proper/);
     for (const { name, meaning, subtype, type } of pack.features.filter(Boolean)) {
       if (type !== "island" || subtype === "continent") continue;
       if (meaning!.tokens[1] !== "island") expect(meaning!.pattern, name).toBe("root-land");
@@ -138,7 +138,7 @@ describe.each(["world", "highFantasy", "oriental"])("names of a %s map", set => 
       expect(meaning, name).toBeDefined();
       expect(Meanings.render(meaning!, meaning!.origin)).toBe(name);
     }
-    const waters = [...pack.rivers, ...lakes].filter(({ meaning }) => meaning!.pattern !== "simplex");
+    const waters = [...pack.rivers, ...lakes].filter(({ meaning }) => meaning!.pattern !== "proper");
     expect(waters.length).toBeGreaterThan(0);
     const kinds = ["river", "brook", "water", "run", "lake", "pool", "tarn", "eye"];
     for (const { meaning } of waters) expect(kinds).toContain(meaning!.tokens[1]);
@@ -166,7 +166,7 @@ describe.each(["world", "highFantasy", "oriental"])("names of a %s map", set => 
       const named = Toponyms.nameIn(typed, away.i, home.base)!;
       expect(named.meaning.own).toBe("Qwyxxa");
       const back = Toponyms.nameIn(named, home.i, away.base)!;
-      expect(back).toEqual({ name: "Qwyxxa", meaning: typed.meaning ?? Meanings.simplex("Qwyxxa", home.base) });
+      expect(back).toEqual({ name: "Qwyxxa", meaning: typed.meaning ?? Meanings.proper("Qwyxxa", home.base) });
     }
   });
 
@@ -251,7 +251,7 @@ describe("burg names of an authored base", () => {
   const settlementOfBurg = (burg: Burg) =>
     burg.capital ? "city" : settlementOf(options.map.burgs.groups.find(({ name }) => name === burg.group));
   it("say something, every one", () => {
-    const plain = living(pack.burgs).filter(burg => burg.meaning!.pattern === "simplex");
+    const plain = living(pack.burgs).filter(burg => burg.meaning!.pattern === "proper");
     expect(plain.map(burg => `${burg.name} ${burg.meaning!.origin} ${burg.group} ${burg.capital}`)).toEqual([]);
   });
 

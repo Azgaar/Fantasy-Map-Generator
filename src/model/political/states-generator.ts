@@ -1173,7 +1173,8 @@ class StatesModule {
 
   /** Rename a state; a custom full name or label keeps its pattern when the old name stands in it as a whole word */
   rename(stateId: number, name: string): void {
-    this.setName(stateId, { name });
+    this.living(stateId); // before its culture is read
+    this.setName(stateId, { name, meaning: Toponyms.properOf({ type: "state", id: stateId }, name) });
   }
 
   /** Rename a state and set what the name says: with no meaning it is a proper name, whatever the old one said */

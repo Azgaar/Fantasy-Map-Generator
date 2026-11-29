@@ -13,7 +13,7 @@ import { P } from "@/utils/probability-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
 interface NamedModel {
-  rename(id: number, name: string): void; // a proper name: the meaning is cleared
+  rename(id: number, name: string): void; // a proper name: what the old one said is gone
   setName(id: number, named: Named): void;
 }
 

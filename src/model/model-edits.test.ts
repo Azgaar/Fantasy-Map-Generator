@@ -259,7 +259,12 @@ describe("Zones", () => {
 
 describe("Routes and Features", () => {
   it("rename by id and reject missing ones", () => {
-    vi.stubGlobal("pack", { events: [], routes: [{ i: 3, group: "roads" }], features: [{}, { i: 1, name: "Old" }] });
+    vi.stubGlobal("pack", {
+      events: [],
+      cells: { culture: [] },
+      routes: [{ i: 3, group: "roads" }],
+      features: [{}, { i: 1, name: "Old" }]
+    });
     Routes.rename(3, "King's Road");
     const meaning: Meaning = { pattern: "feature", tokens: ["island"], origin: "english" };
     Features.setName(1, { name: "Eyot", meaning });
@@ -773,7 +778,7 @@ describe("States: chronicle, painting and merging as provinces", () => {
     vi.spyOn(Burgs, "getType").mockReturnValue("Generic");
     vi.spyOn(Emblems, "generate").mockReturnValue({ t1: "or" });
     vi.spyOn(Emblems, "getShield").mockReturnValue("heater");
-    vi.spyOn(Toponyms, "land").mockReturnValue({ name: "Marca", meaning: Meanings.simplex("Marca", "english") });
+    vi.spyOn(Toponyms, "land").mockReturnValue({ name: "Marca", meaning: Meanings.proper("Marca", "english") });
     States.setCells(2, [2]);
     expect([...pack.cells.state]).toEqual([0, 1, 2, 2, 2]);
     expect(pack.provinces[2]).toMatchObject({ i: 2, state: 2, center: 2, name: "Marca" }); // the split-off part of Vel takes a name of its own

@@ -108,7 +108,7 @@ function meaningVocabulary(
 ): string {
   const kinds = ["settlement", "generic", "modifier", "numeral", "land"] as const;
   return [
-    'A meaning is a pattern, a colon and its words: "owner-generic: ~Eadric, town" (Eadric\'s Town), "modifier-generic: three, tower" (Three Towers), "generic-of: mouth, ~Exe" (Mouth of Exe), "simplex: ~Aldwick" (a proper name). A word is one of the lists below; a proper name starts with ~. A root is always a proper name. No other word is accepted.',
+    'A meaning is a pattern, a colon and its words: "owner-generic: ~Eadric, town" (Eadric\'s Town), "modifier-generic: three, tower" (Three Towers), "generic-of: mouth, ~Exe" (Mouth of Exe), "proper: ~Aldwick" (a proper name). A word is one of the lists below; a proper name starts with ~. A root is always a proper name. No other word is accepted. A proper name may say what it means in other words after "=": "proper: ~Drakmor = Where the dragon fell".',
     "Patterns and their slots (root-land and modifier-land are for states, provinces and continents; their generic is a land):",
     ...Object.entries(PATTERNS).map(([pattern, { slots }]) => `- ${pattern}: ${slots.join(", ")}`),
     ...(["modifier", "generic", "settlement"] as const).map(

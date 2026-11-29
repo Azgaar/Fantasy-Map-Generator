@@ -40,6 +40,7 @@ interface NameEditorOptions extends Owner {
 type Draft = Omit<Meaning, "tokens"> & { tokens: (Token | "")[] }; // a slot not filled yet holds ""
 
 const dialogId = "nameEditor";
+const CUSTOM = "custom"; // a meaning in the user's own words: a proper name with a gloss
 const REROLLS = 12;
 
 const STYLES = /* html */ `<style>
@@ -107,19 +108,24 @@ async function open(options: NameEditorOptions): Promise<void> {
 
   close();
   Dialog.destroy(dialogId);
-  const draft = structuredClone(options.meaning ?? Meanings.simplex(options.name, baseId));
+  const draft = structuredClone(options.meaning ?? Meanings.proper(options.name, baseId));
   editing = { options, draft };
 
+  const option = ([value, label]: [string, string]) => `<option value="${value}">${label}</option>`;
   const patterns = PATTERN_LABELS.map(
     ([group, list]) =>
-      `<optgroup label="${group}">${list.map(([pattern, label]) => `<option value="${pattern}">${label}</option>`).join("")}</optgroup>`
+      `<optgroup label="${group}">${list
+        .filter(([pattern]) => pattern !== "proper")
+        .map(option)
+        .join("")}</optgroup>`
   );
+  const choices = [option(["proper", t("Proper (no meaning)")]), option([CUSTOM, t("Custom")]), ...patterns];
   const bases = NameBases.sorted(NameBases.all).map(
     ({ id, name }) => `<option value="${id}" ${id === baseId ? "selected" : ""}>${escapeHtml(name)}</option>`
   );
 
   const meaningRows = /* html */ `<label for="nameEditorPattern">${t("Meaning")}</label>
-      <select id="nameEditorPattern">${patterns.join("")}</select>
+      <select id="nameEditorPattern">${choices.join("")}</select>
       <span id="nameEditorGenerate" data-tip="${t("Generate a new meaning and its name")}" class="icon-arrows-cw pointer"></span>
       <div id="nameEditorSlots"></div>`;
   const fullRow = /* html */ `<span>${t("Full name")}</span>
@@ -148,7 +154,6 @@ async function open(options: NameEditorOptions): Promise<void> {
   ensureEl("dialogs").insertAdjacentHTML("beforeend", html);
 
   if (options.generate) {
-    getPattern().value = draft.pattern;
     renderSlots();
     getPattern().addEventListener("change", changePattern);
     ensureEl("nameEditorSlots").addEventListener("input", changeWord);
@@ -187,11 +192,15 @@ const getName = () => ensureEl<HTMLInputElement>("nameEditorName");
 const getPattern = () => ensureEl<HTMLSelectElement>("nameEditorPattern");
 const getBase = () => ensureEl<HTMLSelectElement>("nameEditorBase");
 
-/** The fields of the meaning's words, in the order the pattern names them */
+/** The fields of the meaning's words, in the order the pattern names them, or the field of the user's own words */
 function renderSlots(): void {
-  const { pattern } = editing!.draft;
-  const fields = pattern === "simplex" ? [] : PATTERNS[pattern].slots;
-  ensureEl("nameEditorSlots").innerHTML = fields.map((_, order) => fieldOf(order)).join("");
+  const { pattern, gloss } = editing!.draft;
+  getPattern().value = gloss === undefined ? pattern : CUSTOM;
+  const fields = pattern === "proper" ? [] : PATTERNS[pattern].slots;
+  ensureEl("nameEditorSlots").innerHTML =
+    gloss === undefined
+      ? fields.map((_, order) => fieldOf(order)).join("")
+      : `<input id="nameEditorGloss" value="${escapeHtml(gloss)}" placeholder="${t("Meaning")}" data-tip="${t("Type what the name means")}" />`;
 }
 
 /** A word's field: a proper name is typed, a concept is selected from the words of its slot */
@@ -228,8 +237,8 @@ function showVariant(): void {
 // a proper name says itself: its meaning follows what is typed
 function changeName(): void {
   const { draft } = editing!;
-  if (draft.pattern === "simplex") {
-    Object.assign(draft, Meanings.simplex(getName().value.trim(), getBase().value));
+  if (draft.pattern === "proper") {
+    Object.assign(draft, Meanings.proper(getName().value.trim(), getBase().value));
     delete draft.after; // the name typed is no other place's
   }
   showVariant();
@@ -248,15 +257,18 @@ function recoin(): void {
 function changePattern(): void {
   const { draft } = editing!;
   recoin();
-  const pattern = getPattern().value as Pattern;
+  const choice = getPattern().value;
+  const pattern = (choice === CUSTOM ? "proper" : choice) as Pattern;
   const name = getName().value.trim();
   const words = new Map(PATTERNS[draft.pattern].slots.map((slot, order) => [slot, draft.tokens[order]]));
-  if (draft.pattern === "simplex" || pattern === "simplex") {
+  if (draft.pattern === "proper" || pattern === "proper") {
     words.set("root", name ? `~${name}` : "");
     delete draft.after;
   }
   Object.assign(draft, { pattern, tokens: PATTERNS[pattern].slots.map(slot => words.get(slot) ?? "") });
-  if (pattern === "simplex") draft.origin = getBase().value;
+  if (pattern === "proper") draft.origin = getBase().value;
+  if (choice === CUSTOM) draft.gloss ??= "";
+  else delete draft.gloss;
   renderSlots();
   showVariant();
 }
@@ -264,6 +276,10 @@ function changePattern(): void {
 function changeWord(event: Event): void {
   const field = event.target as HTMLInputElement | HTMLSelectElement;
   const { draft } = editing!;
+  if (field.id === "nameEditorGloss") {
+    draft.gloss = field.value;
+    return;
+  }
   const order = Number(field.dataset.order);
   const word = field.value.trim();
   recoin();
@@ -297,7 +313,7 @@ function rerollName(): void {
   const base = NameBases.find(getBase().value);
   if (!base) return;
 
-  if (draft.pattern === "simplex") {
+  if (draft.pattern === "proper") {
     getName().value = options.proper(base.id);
     changeName();
     return;
@@ -330,9 +346,8 @@ function generate(): void {
   const { options } = editing!;
   if (!NameBases.find(getBase().value)) return;
   const { name, meaning } = options.generate!(getBase().value);
-  editing!.draft = structuredClone(meaning ?? Meanings.simplex(name, getBase().value));
+  editing!.draft = structuredClone(meaning ?? Meanings.proper(name, getBase().value));
   getName().value = name;
-  getPattern().value = editing!.draft.pattern;
   renderSlots();
   showVariant();
 }
@@ -341,14 +356,16 @@ function generate(): void {
 function apply(): boolean {
   const { options, draft } = editing!;
   const name = getName().value.trim();
+  const gloss = draft.gloss?.trim();
   const problem = !name
     ? t("Name cannot be empty")
-    : !isWhole(draft) && t("Fill in the meaning or select a proper name");
+    : (!isWhole(draft) || gloss === "") && t("Fill in the meaning or select a proper name");
   if (problem) {
     tip(problem, false, "error");
     return false;
   }
   if (name !== options.name) delete draft.own; // the own name of the old one
+  if (gloss) draft.gloss = gloss;
   options.onApply({ name, meaning: structuredClone(draft) as Meaning });
   Dialog.close(dialogId);
   return true;

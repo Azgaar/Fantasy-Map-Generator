@@ -215,6 +215,18 @@ class NameBasesCatalog {
     return this.shipped.has(id) && !this.own(id);
   }
 
+  /** Whether an id is a shipped base's, edited or not */
+  isBuiltIn(id: string): boolean {
+    return this.shipped.has(id);
+  }
+
+  /** A shipped base as it ships, loaded; none where no base ships under the id or it fails to load */
+  async asShipped(id: string): Promise<NameBase | undefined> {
+    const shipped = this.shipped.get(id);
+    if (shipped) await this.loadLineage(shipped);
+    return shipped?.places && shipped;
+  }
+
   /** Whether a base is a shipped one the user has changed */
   isChanged({ id }: NameBaseEntry): boolean {
     return this.shipped.has(id) && Boolean(this.own(id));
@@ -238,9 +250,7 @@ class NameBasesCatalog {
 
   /** Put an edited base back as it ships; it stays edited where the shipped one does not load */
   async reset(id: string): Promise<void> {
-    const shipped = this.shipped.get(id)!;
-    await this.loadLineage(shipped);
-    if (shipped.places) this.remove(id);
+    if (await this.asShipped(id)) this.remove(id);
   }
 
   /** Forget the copy of a shipped base that was not changed in the end */

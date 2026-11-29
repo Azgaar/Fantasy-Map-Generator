@@ -966,7 +966,8 @@ class BurgModule {
 
   /** Rename a burg; its label text follows the name */
   rename(burgId: number, name: string): void {
-    this.setName(burgId, { name });
+    this.living(burgId); // before its culture is read
+    this.setName(burgId, { name, meaning: Toponyms.properOf({ type: "burg", id: burgId }, name) });
   }
 
   /** Rename a burg and set what the name says: with no meaning it is a proper name, whatever the old one said */

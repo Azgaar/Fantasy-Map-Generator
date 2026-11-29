@@ -791,7 +791,8 @@ class RiverModule {
 
   /** Rename a river; a custom label keeps its pattern when the old name stands in it as a whole word */
   rename(riverId: number, name: string): void {
-    this.setName(riverId, { name });
+    this.living(riverId); // before its culture is read
+    this.setName(riverId, { name, meaning: Toponyms.properOf({ type: "river", id: riverId }, name) });
   }
 
   /** Rename a river and set what the name says: with no meaning it is a proper name, whatever the old one said */

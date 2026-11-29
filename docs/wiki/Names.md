@@ -34,7 +34,7 @@ Every name has one of ten shapes, called patterns. The Patterns tab of the Names
 
 | Pattern            | A name made of                                  | Meaning       | English     | Ruthenian      | Used for                         |
 | ------------------ | ----------------------------------------------- | ------------- | ----------- | -------------- | -------------------------------- |
-| `simplex`          | a proper name with no meaning                   | Aldwick       | Aldwick     | Aldvik         | rivers, lakes                    |
+| `proper`          | a proper name with no meaning                   | Aldwick       | Aldwick     | Aldvik         | rivers, lakes                    |
 | `feature`          | what stands at the place                        | The Ford      | Ford        | Brod           | burgs                            |
 | `modifier-generic` | what the place is like, and what it is          | New Town      | Newton      | Novgorod       | burgs, rivers, lakes, islands    |
 | `owner-generic`    | a founder, and what the place is                | Eadric's Farm | Eadricworth | Eadrikov Hutor | burgs, lakes, islands            |
@@ -51,7 +51,7 @@ A number may stand where a describing word does: Three Towers, Tri Vezhi.
 
 - **Name Editor**: names are changed in one dialog. Open it with the pencil beside the name in a burg, river, lake or route editor, or with a click on the name of a state, a province or a feature in its table. The Burg Editor shows the meaning in small print under the name.
   - **Name**: type any name. Hover the field for the speaker, which reads it out loud; the crossed arrows say the same meaning another way.
-  - **Meaning**: what the name says, as a pattern and its words, such as _Description + place_: birch, town. Select each word from its list; a founder's or another place's name is typed. _Proper name_ is a name that says nothing. The round arrows coin a new meaning that fits the place, and its name.
+  - **Meaning**: what the name says, as a pattern and its words, such as _Description + place_: birch, town. Select each word from its list; a founder's or another place's name is typed. _Proper (no meaning)_ is a name that says nothing. The round arrows coin a new meaning that fits the place, and its name. _Custom_ is a proper name with a meaning in your own words, such as _Where the dragon fell_: it is shown under the name and never changes it.
   - **Name base**: select a base to see how its people would say the name: Lipsko is Lipsku in German. Press the check mark to take it. New names are generated in the selected base too, so the crossed arrows say the meaning in its own words: a name of "new" and "town" may become Novgorod in Ruthenian.
   - **Full name**, for a state or province, is shown as it is; its pencil stores the name and opens the form dialog.
   - Nothing changes on the map until you press _Apply_.
@@ -73,7 +73,7 @@ Change a built-in base only with a good reason: your version stays as it is and 
 
 Open _Tools_ → _Namesbase_, press `Shift + N`, or open it from the Cultures editor. The table lists every base, whether it is built-in, edited or custom, and the cultures that use it. Search finds a base by its name or culture.
 
-Click a base's name or its pencil to edit it. The bin removes a base of yours that no culture uses and no other base extends; a built-in base cannot be removed. The buttons at the bottom add a base, download all bases, upload bases and restore the built-in ones, which drops your own and edited bases. A culture that used a dropped base takes German.
+Click a base's name or its pencil to edit it. The bin removes a base of yours that no culture uses and no other base extends; a built-in base cannot be removed. The buttons at the bottom add a base, download all bases, upload bases and restore the built-in ones, which drops your own and edited bases. A culture that used a dropped base takes German. Your own bases are kept in the browser and in the map file even when no culture uses them; the footer counts such unused bases and their size, and its bin removes them all.
 
 ### The Namesbase Editor
 
@@ -111,7 +111,7 @@ To make a variant of a base that is already written, copy it and change the copy
 
 ### Sharing a base
 
-Download one base from its editor, or all bases from the overview, as `.json` to share or back them up; the same file uploads back. Upload asks whether to add the bases of the file or to replace all your custom and edited ones with them. Built-in bases in the file that are as they ship are left out.
+Download one base from its editor, or all bases from the overview, as `.json` to share or back them up; the same file uploads back. Upload asks whether to add the bases of the file or to replace all your custom ones with them. Built-in bases in the file that are as they ship are left out; an upload never changes a built-in base, so an edited one in the file comes in as a custom base of its own.
 
 ## Teaching a base its words
 

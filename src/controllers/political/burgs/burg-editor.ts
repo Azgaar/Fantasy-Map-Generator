@@ -346,10 +346,10 @@ function updateBurgValues(): void {
   updateBurgPreview(b);
 }
 
-/** Show the burg's name and under it what the name says; a proper name says nothing */
+/** Show the burg's name and under it what the name says; a proper name says nothing but a gloss of the user's */
 function showName(burg: Burg): void {
   ensureEl("burgName").textContent = burg.name!;
-  const says = burg.meaning && burg.meaning.pattern !== "simplex";
+  const says = burg.meaning && (burg.meaning.pattern !== "proper" || burg.meaning.gloss);
   ensureEl("burgMeaning").textContent = says ? Meanings.gloss(burg.meaning!) : "";
 }
 

@@ -39,13 +39,18 @@ function withOwnIds(bases: NameBase[], taken: string[]): NameBase[] {
   });
 }
 
-/** The bases that differ from the loaded built-in ones */
-function withoutShipped(bases: NameBase[]): NameBase[] {
+/** The custom and edited bases with the uploaded ones added as custom; Replace drops the custom ones only */
+function merge(bases: NameBase[], replace: boolean): NameBase[] {
+  const kept = replace ? options.map.nameBases.filter(base => NameBases.isChanged(base)) : options.map.nameBases;
+  const taken = NameBases.ids().filter(id => !replace || NameBases.isBuiltIn(id)); // never a built-in's place
+  return [...kept, ...withOwnIds(bases, taken)];
+}
+
+/** The bases that differ from the built-in ones as they ship */
+async function withoutShipped(bases: NameBase[]): Promise<NameBase[]> {
   const asFiled = (base: NameBase) => JSON.stringify(NAME_BASE_SCHEMA.parse(base)); // its fields in one order
-  return bases.filter(base => {
-    const listed = NameBases.find(base.id);
-    return !listed || !NameBases.isShipped(listed) || asFiled(listed) !== asFiled(base);
-  });
+  const shipped = await Promise.all(bases.map(({ id }) => NameBases.asShipped(id)));
+  return bases.filter((base, index) => !shipped[index] || asFiled(shipped[index]) !== asFiled(base));
 }
 
 /** A JSON file holds one base or a list */
@@ -125,4 +130,4 @@ function showParseErrors(errors: ParseError[], added: number): void {
   });
 }
 
-export const NamesbaseFile = { format, parse, withOwnIds, withoutShipped };
+export const NamesbaseFile = { format, parse, merge, withoutShipped };

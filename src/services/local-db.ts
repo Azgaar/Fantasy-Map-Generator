@@ -31,12 +31,14 @@ async function get<T = Blob>(key: string): Promise<T | null> {
   });
 }
 
+/** Settles once the write is committed: a full storage aborts the transaction after the request has passed */
 async function set(key: string, value: unknown): Promise<void> {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
-    const request = db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put({ key, value });
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
+    const transaction = db.transaction(STORE_NAME, "readwrite");
+    transaction.objectStore(STORE_NAME).put({ key, value });
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = transaction.onerror = () => reject(transaction.error ?? new Error("IndexedDB write aborted"));
   });
 }
 

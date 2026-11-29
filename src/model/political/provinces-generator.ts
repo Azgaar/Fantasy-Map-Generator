@@ -366,7 +366,8 @@ class ProvinceModule {
 
   /** Rename a province; a custom full name or label keeps its pattern when the old name stands in it as a whole word */
   rename(provinceId: number, name: string): void {
-    this.setName(provinceId, { name });
+    this.living(provinceId); // before its culture is read
+    this.setName(provinceId, { name, meaning: Toponyms.properOf({ type: "province", id: provinceId }, name) });
   }
 
   /** Give provinces new names, each a land's in the culture's base at its center */

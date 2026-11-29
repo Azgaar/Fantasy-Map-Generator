@@ -71,7 +71,7 @@ Ten patterns, fixed, because every name base must be able to render every one. T
 
 | Pattern            | Slots                         | Gloss         | English     | Ruthenian       | Used for                     |
 | ------------------ | ----------------------------- | ------------- | ----------- | --------------- | ---------------------------- |
-| `simplex`          | root                          | Aldwick       | Aldwick     | Aldvik          | river, lake                  |
+| `proper`          | root                          | Aldwick       | Aldwick     | Aldvik          | river, lake                  |
 | `feature`          | generic                       | The Ford      | Ford        | Brod            | burg                         |
 | `modifier-generic` | modifier, generic             | New Town      | Newton      | Novgorod        | burg, river, lake, island    |
 | `owner-generic`    | root, generic                 | Eadric's Town | Eadricswick | Eadrikov        | burg, lake, island           |
@@ -194,13 +194,13 @@ Many burgs are renamed at once by `Burgs.regenerateNames`, which takes all the o
 
 A meaning records why the name was given and is not checked again: a town keeps "harbour" in its name after its port is removed.
 
-A model's `setName` stores a name with its meaning. A rename that comes with no meaning (`rename`), from a CSV upload or the Assistant, clears the old one: nobody sees it there to keep it true. Changing a culture or a group the same way renames nothing. A CSV may carry a meaning in its `Meaning` column, written as `owner-generic: ~Eadric, town` (`Meanings.write` and `read`): a changed cell is stored, coined in the base of the place's culture, and an untouched one counts as no meaning where the name changes. The Assistant sets one in the same notation, after the rename (`Toponyms.setMeaning`); both go through `Toponyms.setMeaningOf`, the one place a meaning is set without a name. A name that takes a foreign form is kept in `own` of its meaning, a proper name if it had none, until it comes back or the place is renamed.
+A model's `setName` stores a name with its meaning. A rename that comes with no meaning (`rename`), from a CSV upload or the Assistant, stores a `proper` meaning in the base of the place (`Toponyms.properOf`): nobody sees the old one there to keep it true, and the name keeps the base it belongs to. Changing a culture or a group the same way renames nothing. A CSV may carry a meaning in its `Meaning` column, written as `owner-generic: ~Eadric, town` (`Meanings.write` and `read`): a changed cell is stored, coined in the base of the place's culture, and an untouched one counts as no meaning where the name changes. The Assistant sets one in the same notation, after the rename (`Toponyms.setMeaning`); both go through `Toponyms.setMeaningOf`, the one place a meaning is set without a name. A name that takes a foreign form is kept in `own` of its meaning, a proper name if it had none, until it comes back or the place is renamed.
 
-A name with no meaning, from an old map or such a rename, is treated as a proper name of its culture's base (`Meanings.simplex`). It can still be shown in other bases, where it is [appropriated](#appropriation).
+A name with no meaning, from an old map or a place of no culture, is treated as a proper name of its culture's base (`Meanings.proper`). It can still be shown in other bases, where it is [appropriated](#appropriation).
 
 ## Where the user sees it
 
-- **Name Editor**: the one place a name is typed. It renames a burg, state, province, river, lake or island, opened by the pencil beside the name or a click on the name in a table; the editors themselves show the name read-only, the Burg Editor with its gloss under it. The dialog edits the name, speaks it (the speaker shows inside the field on hover) and edits the meaning as a pattern and its words: a concept is selected from the words of its slot, a proper name is typed. A name base picked there shows the name there, loaded then and not before, with one click to take it: the meaning's own name in its `origin`, the whole name [appropriated](#appropriation) in any other. One button says the same meaning another way (another `salt`), another coins a new meaning that fits the place, both in the picked base; with the first, or with an edit of the meaning, the name is coined anew there. Nothing is stored until Apply.
+- **Name Editor**: the one place a name is typed. It renames a burg, state, province, river, lake or island, opened by the pencil beside the name or a click on the name in a table; the editors themselves show the name read-only, the Burg Editor with its gloss under it. The dialog edits the name, speaks it (the speaker shows inside the field on hover) and edits the meaning as a pattern and its words: a concept is selected from the words of its slot, a proper name is typed. _Custom_ is a `proper` meaning with a `gloss`, the meaning in the user's own words: `Meanings.gloss` reads it, and it is never rendered. Coining a new meaning or picking a pattern clears it. A name base picked there shows the name there, loaded then and not before, with one click to take it: the meaning's own name in its `origin`, the whole name [appropriated](#appropriation) in any other. One button says the same meaning another way (another `salt`), another coins a new meaning that fits the place, both in the picked base; with the first, or with an edit of the meaning, the name is coined anew there. Nothing is stored until Apply.
 - **Names with no meaning** use the same dialog without the Meaning row: a route's or the neutral lands' name and a label's text.
 - **Form and full name** of a state or province have a dialog of their own, opened from the Form column. It shows the name and the Name Editor shows the full name, each read-only with a pencil that stores the open dialog and opens the other.
 - **Tools → Namesbase**: the Namesbases Overview lists the bases; the Namesbase Editor edits one on the tabs Names, Lexicon, Patterns and Rules, beside examples seeded so that an edit shows on them (`Toponyms.sample`).
@@ -213,7 +213,7 @@ Meanings.render(Meanings.coinedIn(meaning, base), base.id); // the same meaning 
 Appropriation.adopt(name, base); // the name as another base's people say it
 Meanings.gloss(meaning); // "Birch Town"
 Meanings.read("feature: ford", baseId); // a meaning as a CSV writes it
-Meanings.simplex(burg.name, baseId); // a meaning for a name that has none
+Meanings.proper(burg.name, baseId); // a meaning for a name that has none
 Toponyms.nameIn(burg, cultureId, origin); // its name in a culture's base and the meaning that keeps its own; undefined when it would not change
 ```
 

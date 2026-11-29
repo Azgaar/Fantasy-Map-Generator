@@ -263,9 +263,9 @@ export const SAMPLING_LABELS: Record<Sampling, string> = {
 /** What a name of a pattern is made of. The words themselves stay in English, as a Meanings.gloss is */
 export const PATTERN_LABELS: [group: string, patterns: [Pattern, string][]][] = [
   [
-    t("Burgs, rivers, lakes, islands and seas"),
+    t("Places"),
     [
-      ["simplex", t("Proper name")],
+      ["proper", t("Proper (no meaning)")],
       ["feature", t("Place")],
       ["modifier-generic", t("Description + place")],
       ["owner-generic", t("Owner + place")],
@@ -276,7 +276,7 @@ export const PATTERN_LABELS: [group: string, patterns: [Pattern, string][]][] = 
     ]
   ],
   [
-    t("States, provinces and continents"),
+    t("Lands"),
     [
       ["root-land", t("Name + land")],
       ["modifier-land", t("Description + land")]
