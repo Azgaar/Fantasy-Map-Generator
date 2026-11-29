@@ -14,14 +14,11 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 
 **[1.160.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.160.0) - 2026-11-29**:
 
-- Names: built of meaning, such as Blackwater, Raven's Rest or Krasnoye Selo
-- Names: places can be named after founders
-- Names: 20 new namesbases with cultures of their own, from Egyptian and Polish to Halfling and Infernal
-- Names: Celtic namesbase is now Welsh; Slovan culture is now Rucian
-- Editors: see what a name means and how other namesbases render it
+- Names: built of meaning, such as Blackwater or Raven's Rest
+- Names: 37 new namesbases with cultures of their own
 - Namesbases Overview: all namesbases and cultures that use them
-- Namesbases: custom and edited ones are kept for new maps; built-in ones are locked, edit a copy
-- Namesbase Editor: edit personal names, lexicon, name patterns and sound rules, with live examples
+- Editors: see what a name means and how other namesbases render it
+- Namesbase Editor: edit names, lexicon, patterns and sound rules, with live examples
 - Namesbase Editor: JSON download and upload; older TXT still loads
 
 **[1.159.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.159.0) - 2026-11-23**:

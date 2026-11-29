@@ -56,14 +56,14 @@ The culture set also sets the world's [development](https://github.com/Azgaar/Fa
 - Gaelan: Represents the [Gaels](https://en.wikipedia.org/wiki/Gaels) of Ireland and Scotland. Namesbase: Gaelic. [More info about Gaelic Ireland](https://en.wikipedia.org/wiki/Gaelic_Ireland).
 - Bharati: Represents the peoples of [North India](https://en.wikipedia.org/wiki/North_India). Namesbase: Hindustani. [More info about culture of India](https://en.wikipedia.org/wiki/Culture_of_India).
 - Siyam: Inspired by the [Thai people](https://en.wikipedia.org/wiki/Thai_people) and their kingdoms. Namesbase: Thai. [More info about Thai culture](https://en.wikipedia.org/wiki/Culture_of_Thailand).
-- Habeshan: Inspired by the [Habesha peoples](https://en.wikipedia.org/wiki/Habesha_peoples) of the Ethiopian highlands. Namesbase: Ethiopic. [More info about Ethiopian culture](https://en.wikipedia.org/wiki/Culture_of_Ethiopia).
+- Abyssini: Inspired by the [Habesha peoples](https://en.wikipedia.org/wiki/Habesha_peoples) of the Ethiopian highlands. Namesbase: Ethiopic. [More info about Ethiopian culture](https://en.wikipedia.org/wiki/Culture_of_Ethiopia).
 - Kemeti: Inspired by [ancient Egypt](https://en.wikipedia.org/wiki/Ancient_Egypt). Namesbase: Egyptian. [More info about culture of ancient Egypt](https://en.wikipedia.org/wiki/Ancient_Egypt#Culture).
-- Nusantar: Inspired by the peoples of the [Malay Archipelago](https://en.wikipedia.org/wiki/Malay_Archipelago). Namesbase: Malay. [More info about Malay culture](https://en.wikipedia.org/wiki/Malay_culture).
+- Malakka: Inspired by the peoples of the [Malay Archipelago](https://en.wikipedia.org/wiki/Malay_Archipelago). Namesbase: Malay. [More info about Malay culture](https://en.wikipedia.org/wiki/Malay_culture).
 - Kartlian: Inspired by the [Georgians](https://en.wikipedia.org/wiki/Georgians) of the Caucasus. Namesbase: Georgian. [More info about culture of Georgia](https://en.wikipedia.org/wiki/Culture_of_Georgia_(country)).
 - Litvan: Represents the [Balts](https://en.wikipedia.org/wiki/Balts). Namesbase: Lithuanian. [More info about Lithuanian culture](https://en.wikipedia.org/wiki/Culture_of_Lithuania).
 - Mayab: Inspired by the [Maya peoples](https://en.wikipedia.org/wiki/Maya_peoples). Namesbase: Maya. [More info about Maya civilization](https://en.wikipedia.org/wiki/Maya_civilization).
-- Bodan: Inspired by the [Tibetan people](https://en.wikipedia.org/wiki/Tibetan_people) of the high plateau. Namesbase: Tibetan. [More info about Tibetan culture](https://en.wikipedia.org/wiki/Tibetan_culture).
-- Anishin: Inspired by the [Anishinaabe](https://en.wikipedia.org/wiki/Anishinaabe) of the Great Lakes. Namesbase: Ojibwe. [More info about the Ojibwe](https://en.wikipedia.org/wiki/Ojibwe).
+- Tibalaya: Inspired by the [Tibetan people](https://en.wikipedia.org/wiki/Tibetan_people) of the high plateau. Namesbase: Tibetan. [More info about Tibetan culture](https://en.wikipedia.org/wiki/Tibetan_culture).
+- Ojibwata: Inspired by the [Anishinaabe](https://en.wikipedia.org/wiki/Anishinaabe) of the Great Lakes. Namesbase: Ojibwe. [More info about the Ojibwe](https://en.wikipedia.org/wiki/Ojibwe).
 - Batavan: Represents the Dutch and Flemish of the [Low Countries](https://en.wikipedia.org/wiki/Low_Countries). Namesbase: Dutch. [More info about Dutch culture](https://en.wikipedia.org/wiki/Culture_of_the_Netherlands).
 - Vlahian: Inspired by the [Romanians](https://en.wikipedia.org/wiki/Romanians) of Wallachia, Moldavia and Transylvania. Namesbase: Romanian. [More info about Romanian culture](https://en.wikipedia.org/wiki/Culture_of_Romania).
 - Raskan: Represents the [South Slavs](https://en.wikipedia.org/wiki/South_Slavs). Namesbase: Serbian. [More info about Serbian culture](https://en.wikipedia.org/wiki/Culture_of_Serbia).
@@ -120,8 +120,8 @@ The culture set also sets the world's [development](https://github.com/Azgaar/Fa
 - Ulus
 - Bharati
 - Siyam
-- Nusantar
-- Bodan
+- Malakka
+- Tibalaya
 - Angkora
 - Tagaluz
 - Turhan
@@ -170,7 +170,7 @@ Seventeen fictional races plus five human cultures.
 - Rake (Drakonic): Draconic creatures. Namesbase: Dovahzul.
 - Arago (Arachnid): Big spiders.
 - Aj'Snaga (Serpents): Loves rainforest and tropical seasonal forests.
-- Madrian (Angelic): Rare angels of cool heights. Namesbase: Celestial.
+- Seraphel (Angelic): Rare angels of cool heights. Namesbase: Celestial.
 - Cottan (Halfling): Small folk of mild farmland.
 - Gnomkin (Gnomish): Tinkering gnomes of wooded hills. Namesbase: Gnome.
 - Robotica (Construct): Constructs and automatons of cold heights, their places named with codes such as SDC-23-L. Namesbase: Robotic.
@@ -236,8 +236,8 @@ Thirty-seven cultures are defined, but at most 18 are placed on a map. Real-worl
 - Drake (Drakonic)
 - Rakhnid (Arachnid)
 - Aj'Snaga (Serpents)
-- Madrian (Angelic): Rare angels of cool heights.
-- Gehennan (Infernal): Likes hot highlands.
+- Seraphel (Angelic): Rare angels of cool heights.
+- Infernum (Infernal): Likes hot highlands.
 
 ### Random
 

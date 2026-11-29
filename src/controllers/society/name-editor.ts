@@ -56,7 +56,6 @@ const STYLES = /* html */ `<style>
   #nameEditorSlots option { color: initial; }
   #nameEditorIn { display: flex; align-items: center; gap: 0.6em; }
   #nameEditorIn > select { flex: 0 0 8.5em; }
-  #nameEditorVariant { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>`;
 
 let editing: { options: NameEditorOptions; draft: Draft } | undefined;

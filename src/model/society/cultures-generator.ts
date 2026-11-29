@@ -392,7 +392,7 @@ class CulturesGenerator {
           shield: "vesicaPiscis"
         },
         {
-          name: "Nusantar",
+          name: "Malakka",
           development: 33,
           base: "malay",
           odd: 0.5,
@@ -400,7 +400,7 @@ class CulturesGenerator {
           shield: "oval"
         },
         {
-          name: "Bodan",
+          name: "Tibalaya",
           development: 28,
           base: "tibetan",
           odd: 0.3,
@@ -736,7 +736,7 @@ class CulturesGenerator {
           shield: "fantasy1"
         }, // Serpents
         {
-          name: "Madrian",
+          name: "Seraphel",
           development: 48,
           ancestry: "Angelic",
           base: "celestial",
@@ -1118,7 +1118,7 @@ class CulturesGenerator {
           shield: "fantasy1"
         }, // Serpents
         {
-          name: "Madrian",
+          name: "Seraphel",
           development: 48,
           ancestry: "Angelic",
           base: "celestial",
@@ -1127,7 +1127,7 @@ class CulturesGenerator {
           shield: "renaissance"
         }, // Angels
         {
-          name: "Gehennan",
+          name: "Infernum",
           development: 30,
           ancestry: "Infernal",
           base: "infernal",
@@ -1444,7 +1444,7 @@ class CulturesGenerator {
         shield: "vesicaPiscis"
       },
       {
-        name: "Habeshan",
+        name: "Abyssini",
         development: 28,
         base: "ethiopic",
         odd: 0.1,
@@ -1460,7 +1460,7 @@ class CulturesGenerator {
         shield: "oval"
       },
       {
-        name: "Nusantar",
+        name: "Malakka",
         development: 33,
         base: "malay",
         odd: 0.1,
@@ -1492,7 +1492,7 @@ class CulturesGenerator {
         shield: "square"
       },
       {
-        name: "Bodan",
+        name: "Tibalaya",
         development: 28,
         base: "tibetan",
         odd: 0.1,
@@ -1500,7 +1500,7 @@ class CulturesGenerator {
         shield: "banner"
       },
       {
-        name: "Anishin",
+        name: "Ojibwata",
         development: 12,
         base: "ojibwe",
         odd: 0.1,
