@@ -1,983 +1,862 @@
 import type { WrittenNameBase } from "@/types/names";
 
-// Malay words that head a name and stand apart, then Javanese and Sundanese ones that join what follows
-const SPACED =
-  "pesanggrahan|padepokan|pangkalan|pelabuhan|kepulauan|kadipaten|pertapan|seberang|jembatan|tambangan|benteng|labuhan|keramat|lembah|kampung|pesisir|tanjung|babakan|barisan|simpang|lumbung|tanggul|kedaton|pantai|benua|negeri|nagari|gunung|sungai|bengawan|bukit|gosong|beting|puncak|ngarai|jurang|tebing|genting|kincir|kilang|menara|pondok|dangau|warung|cabang|perigi|telaga|tasik|danau|pulau|teluk|kuala|muara|labuan|lubuk|kolam|padang|ladang|sawah|kebun|hutan|rimba|taman|candi|pasar|pekan|bandar|rantau|pasir|ujung|titi|desa|dusun|dukuh|lembur|talang|rumah|balai|rawa|paya|sumur|lurah|curug|coban|lata|batang|medan|sarang|tanduk|tangga|istana|kraton|gapura|pintu|tembok|pagar|gurun|gumuk|punden|makam|kubur|kepala|hulu|mata|kelok|tungku|pandean|galian|pangonan|banjar|kayu|pohon|jalan|kubu|kuta|kota|batu|situ|ranu|gili|nusa|tanah|bumi|tatar|ranah|alas|biara|mandala|pura|gua|goa|air|aik|way|tambang";
-const FUSED =
-  "karang|kedung|banyu|wana|kali|sumber|sendang|tegal|tirta|marga|arga|watu|umbul|kebon|tambak|pager|lebak|leuwi|lawang|bale|cadas|ci";
-const ENDINGS =
-  "pura|puri|karta|kerta|rejo|harjo|sari|mulya|mukti|jaya|agung|asri|mekar|wangi|negara|nagara|loka|buana|dwipa|mandala";
+// what stands at a place, a settlement or a land: a noun after it goes after the head, linked: Sapang Bato, Bayang Hari
+const HEADS =
+  "bahay|tahanan|bukid|sakahan|bulwagan|parang|kapatagan|palayan|lupa|gubat|kakahuyan|burol|gulod|bundok|tawiran|kuta|moog|tulay|daungan|pantalan|lambak|pamilihan|wawa|baybay|pulo|lawa|latian|putikan|bukal|damuhan|pampang|gilingan|tangos|bangin|bantayan|tagaytay|lagusan|balon|himpilan|minahan|hukay|tibagan|dambana|simbahan|ilog|sapa|batis|tubig|pahingahan|dulo|pintuan|tarangkahan|bakod|bato|agos|talon|halamanan|lungga|pugad|dapugan|luklukan|sungay|ulo|buhanginan|ilang|libis|tuktok|yungib|pandayan|punso|libingan|sangandaan|sanga|liko|liwasan|tuluyan|kamalig|bangan|kubo|puno|kahoy|daan|pilapil|bantay|awit|pag-asa|hagdan|puso|mata|sibat|kalasag|bayan|nayon|lungsod|pook|lupain|kaharian|kapuluan|baybayin";
+// describing words and numerals: they lead, linked: Bagong Bayan, Mataas na Kahoy
+const LEADS =
+  "bago|luma|matanda|malaki|munti|maliit|mahaba|malapad|malalim|mataas|mababa|ilaya|itaas|ibaba|gitna|hilaga|timog|silangan|kanluran|itim|puti|pula|lunti|dilaw|ginto|abo|bughaw|madilim|maliwanag|maputla|malamig|mainit|tuyo|basa|tahimik|maganda|marikit|banal|malaya|malayo|bugtong|sunog|matamis|masaya|baluktot|masagana|mayaman|makitid|matarik|patag|bilog|mabilis|malinaw|sira|mapait|matigas|malakas|matalim|patay|tapat|mapalad|tigang|huli|mailap|tago|tulog|gala|dukha|pinagpala|lunod|dalawa|tatlo|lima|pito|siyam|sampu|sandaan|sanlibo";
 
 export const tagalog: WrittenNameBase = {
-  description: "STUB (copy of malay) Places of Malaya and the Indies, in Malay and Javanese words",
-  length: [4, 13],
+  description: "Places of the Tagalog lands of Luzon, in modern Filipino spelling",
+  length: [4, 16],
+  joining: ["na", "ng", "ni"], // stay lowercase between other words
 
   places: {
     names: [
-      "Surabaya",
-      "Surakarta",
-      "Yogyakarta",
-      "Semarang",
-      "Salatiga",
-      "Magelang",
-      "Purworejo",
-      "Purwokerto",
-      "Purbalingga",
-      "Banjarnegara",
-      "Wonosobo",
-      "Wonogiri",
-      "Kebumen",
-      "Cilacap",
-      "Banyumas",
-      "Tegal",
-      "Brebes",
-      "Pemalang",
-      "Pekalongan",
-      "Batang",
-      "Kendal",
-      "Demak",
-      "Kudus",
-      "Jepara",
-      "Pati",
-      "Rembang",
-      "Blora",
-      "Grobogan",
-      "Purwodadi",
-      "Sragen",
-      "Karanganyar",
-      "Sukoharjo",
-      "Klaten",
-      "Boyolali",
-      "Temanggung",
-      "Wonosari",
-      "Bantul",
-      "Sleman",
-      "Wates",
-      "Imogiri",
-      "Kartasura",
-      "Madiun",
-      "Magetan",
-      "Ngawi",
-      "Ponorogo",
-      "Pacitan",
-      "Trenggalek",
-      "Tulungagung",
-      "Blitar",
-      "Kediri",
-      "Nganjuk",
-      "Jombang",
-      "Mojokerto",
-      "Sidoarjo",
-      "Gresik",
-      "Lamongan",
-      "Tuban",
-      "Bojonegoro",
-      "Malang",
-      "Pasuruan",
-      "Probolinggo",
-      "Lumajang",
-      "Jember",
-      "Bondowoso",
-      "Situbondo",
-      "Banyuwangi",
-      "Bangkalan",
-      "Sampang",
-      "Pamekasan",
-      "Sumenep",
-      "Singasari",
-      "Majapahit",
-      "Trowulan",
-      "Kepanjen",
-      "Lawang",
-      "Tumapel",
-      "Blambangan",
-      "Daha",
-      "Jenggala",
-      "Panjalu",
-      "Pajang",
-      "Mataram",
-      "Medang",
-      "Pakuan",
-      "Pajajaran",
-      "Bogor",
-      "Cianjur",
-      "Sukabumi",
-      "Bandung",
-      "Garut",
-      "Tasikmalaya",
-      "Ciamis",
-      "Banjar",
-      "Kuningan",
-      "Cirebon",
-      "Indramayu",
-      "Majalengka",
-      "Sumedang",
-      "Subang",
-      "Purwakarta",
-      "Karawang",
-      "Bekasi",
-      "Depok",
-      "Cimahi",
-      "Lembang",
-      "Cipanas",
-      "Cisarua",
-      "Cibadak",
-      "Cikajang",
-      "Cibatu",
-      "Ciwidey",
-      "Banten",
-      "Serang",
-      "Pandeglang",
-      "Rangkasbitung",
-      "Lebak",
-      "Tangerang",
-      "Cilegon",
-      "Jayakarta",
-      "Kalapa",
-      "Denpasar",
-      "Singaraja",
-      "Tabanan",
-      "Gianyar",
-      "Klungkung",
-      "Bangli",
-      "Karangasem",
-      "Negara",
-      "Ubud",
-      "Gelgel",
-      "Sanur",
+      "Maynila",
+      "Tondo",
+      "Sampalok",
+      "Pandakan",
+      "Malate",
+      "Binondo",
+      "Kiyapo",
+      "Bagumbayan",
+      "Namayan",
+      "Kalookan",
+      "Malabon",
+      "Nabotas",
+      "Pasig",
+      "Taguig",
+      "Tagig",
+      "Makati",
+      "Mandaluyong",
+      "Muntinlupa",
+      "Palanyag",
+      "Pasay",
+      "Tambo",
+      "Baklaran",
+      "Dongalo",
+      "Longos",
+      "Tugatog",
+      "Hulong Duhat",
+      "Niyugan",
+      "Bagbagin",
+      "Malinta",
+      "Dalandanan",
+      "Lawang Bato",
+      "Bignay",
+      "Ugong",
+      "Mapulang Lupa",
+      "Wawang Pulo",
+      "Kapasigan",
+      "Bagong Ilog",
+      "Bambang",
+      "Kaniyugan",
+      "Kalawaan",
+      "Malinaw",
+      "Manggahan",
+      "Maybunga",
+      "Palatiw",
+      "Pinagbuhatan",
+      "Santolan",
+      "Napindan",
+      "Tipas",
+      "Tuktukan",
+      "Wawa",
+      "Bangkal",
+      "Hulo",
+      "Hagdang Bato",
+      "Daang Bakal",
+      "Malamig",
+      "Pag-asa",
+      "Bagong Silangan",
+      "Bagong Silang",
+      "Bagong Pag-asa",
+      "Balong Bato",
+      "Batasan",
+      "Kamuning",
+      "Libis",
+      "Matandang Balara",
+      "Pansol",
+      "Kaingin",
+      "Malaya",
+      "Mangga",
+      "Sangandaan",
+      "Bagbag",
+      "Antipolo",
+      "Angono",
+      "Baras",
+      "Binangonan",
+      "Kainta",
+      "Halahala",
+      "Morong",
+      "Tanay",
+      "Taytay",
+      "Kalawis",
+      "Pantok",
+      "Mambog",
+      "Bumbong",
+      "Dalig",
+      "Mayamot",
+      "Munting Dilaw",
+      "Bagong Nayon",
+      "Bulakan",
+      "Malolos",
+      "Baliwag",
+      "Hagonoy",
+      "Pulilan",
+      "Kalumpit",
+      "Paombong",
+      "Giginto",
+      "Bokawe",
+      "Marilaw",
+      "Meykawayan",
+      "Pandi",
+      "Angat",
+      "Kingwa",
+      "Bigaa",
+      "Atlag",
+      "Babatnin",
+      "Balite",
+      "Bulihan",
+      "Katmon",
+      "Dakila",
+      "Ginhawa",
+      "Ligas",
+      "Mabolo",
+      "Tabe",
+      "Iba",
+      "Pugad",
+      "Hinukay",
+      "Matang Tubig",
+      "Sabang",
+      "Tangos",
+      "Tibag",
+      "Lumbak",
+      "Tabon",
+      "Taal",
+      "Bulusan",
+      "Kalumpang",
+      "Sapang Bayan",
+      "Sulipan",
+      "Patubig",
+      "Tabing Ilog",
+      "Ibayo",
+      "Batia",
+      "Bundukan",
+      "Bunlo",
+      "Duhat",
+      "Wakas",
+      "Pulong Gubat",
+      "Banga",
+      "Kamalig",
+      "Langka",
+      "Lawa",
+      "Pandayan",
+      "Baybay",
+      "Pulong Yantok",
+      "Sapang Palay",
+      "Tungkong Mangga",
+      "Pulong Buhangin",
+      "Binakod",
+      "Tawiran",
+      "Maysantol",
+      "Tibig",
+      "Kawit",
+      "Imus",
+      "Bakoor",
+      "Indang",
+      "Silang",
+      "Naik",
+      "Maragondon",
+      "Tagaytay",
+      "Kabite",
+      "Bayan Luma",
+      "Pasong Buwaya",
+      "Niyog",
+      "Talaba",
+      "Dulong Bayan",
+      "Tabing Dagat",
+      "Digman",
+      "Biga",
+      "Kaong",
+      "Munting Ilog",
+      "Pook",
+      "Puting Kahoy",
+      "Tubuan",
+      "Pasong Langka",
+      "Batas",
+      "Batong Dalig",
+      "Banaba",
+      "Bankod",
+      "Mataas na Lupa",
+      "Balsahan",
+      "Bukana",
+      "Halang",
+      "Labak",
+      "Bukal",
+      "Mabato",
+      "Tulay",
+      "Kaybagal",
+      "Sungay",
+      "Dapdap",
+      "Sambong",
+      "Bai",
+      "Binyan",
+      "Kabuyaw",
+      "Kalamba",
+      "Kalawan",
+      "Kabinti",
+      "Liliw",
+      "Lumban",
+      "Mabitak",
+      "Mahayhay",
+      "Paete",
+      "Pagsanhan",
+      "Pakil",
+      "Pangil",
+      "Pila",
+      "Siniloan",
+      "Batong Malake",
+      "Maahas",
+      "Timugan",
+      "Burol",
+      "Makiling",
+      "Masili",
+      "Parian",
+      "Puting Lupa",
+      "Sirang Lupa",
+      "Tulo",
+      "Ulango",
+      "Bubuyan",
+      "Banay-banay",
+      "Butong",
+      "Gulod",
+      "Mamatid",
+      "Pulo",
+      "Sala",
+      "Soro-soro",
+      "Tubigan",
+      "Lipa",
+      "Batangas",
+      "Balayan",
+      "Nasugbu",
+      "Tanawan",
+      "Kalatagan",
+      "Lian",
+      "Tuy",
+      "Kalaka",
+      "Bauan",
+      "Ibaan",
+      "Taysan",
+      "Alitagtag",
+      "Tingloy",
+      "Balete",
+      "Mataasnakahoy",
+      "Talisay",
+      "Bagong Pook",
+      "Banaybanay",
+      "Bugtong na Pulo",
+      "Bulaklakan",
+      "Dagatan",
+      "Duhatan",
+      "Kayumanggi",
+      "Latag",
+      "Lumbang",
+      "Munting Pulo",
+      "Sampaga",
+      "Alangilan",
+      "Kumintang",
       "Kuta",
-      "Selong",
-      "Praya",
-      "Narmada",
-      "Ampenan",
-      "Sumbawa",
-      "Bima",
-      "Dompu",
-      "Palembang",
-      "Jambi",
-      "Padang",
-      "Bukittinggi",
-      "Payakumbuh",
-      "Pariaman",
-      "Solok",
-      "Sawahlunto",
-      "Pagaruyung",
-      "Batusangkar",
-      "Medan",
-      "Binjai",
-      "Langkat",
-      "Siantar",
-      "Sibolga",
-      "Barus",
-      "Tarutung",
-      "Balige",
-      "Samosir",
-      "Siak",
-      "Bengkalis",
-      "Pekanbaru",
-      "Kampar",
-      "Rengat",
-      "Tembilahan",
-      "Bangkinang",
-      "Bengkulu",
-      "Curup",
-      "Manna",
-      "Lahat",
-      "Pagaralam",
-      "Prabumulih",
-      "Baturaja",
-      "Kayuagung",
-      "Sekayu",
-      "Kotabumi",
-      "Kalianda",
-      "Liwa",
-      "Krui",
-      "Pangkalpinang",
-      "Mentok",
-      "Sungailiat",
-      "Tanjungpinang",
-      "Takengon",
-      "Singkil",
-      "Pontianak",
-      "Sambas",
-      "Singkawang",
-      "Mempawah",
-      "Sanggau",
-      "Sintang",
-      "Ketapang",
-      "Sukadana",
-      "Banjarmasin",
-      "Martapura",
-      "Amuntai",
-      "Kandangan",
-      "Rantau",
-      "Barabai",
-      "Pelaihari",
-      "Sampit",
-      "Kumai",
-      "Tenggarong",
-      "Samarinda",
-      "Balikpapan",
-      "Kutai",
-      "Berau",
-      "Bulungan",
-      "Tarakan",
-      "Paser",
-      "Kuching",
-      "Sarikei",
-      "Sibu",
-      "Mukah",
-      "Miri",
-      "Bintulu",
-      "Brunei",
-      "Sandakan",
-      "Tawau",
-      "Papar",
-      "Keningau",
-      "Kudat",
-      "Melaka",
-      "Johor",
-      "Muar",
-      "Pagoh",
-      "Kluang",
-      "Segamat",
-      "Pekan",
-      "Kuantan",
-      "Temerloh",
-      "Jerantut",
-      "Raub",
-      "Bentong",
-      "Kelantan",
-      "Kedah",
-      "Perlis",
-      "Kangar",
-      "Arau",
-      "Langkawi",
-      "Perak",
-      "Gopeng",
-      "Lumut",
-      "Manjung",
-      "Selangor",
-      "Klang",
-      "Langat",
-      "Kajang",
-      "Seremban",
-      "Rembau",
-      "Jelebu",
-      "Jempol",
-      "Terengganu",
-      "Marang",
-      "Dungun",
-      "Besut",
-      "Kemaman",
-      "Temasik",
-      "Singapura",
-      "Makassar",
-      "Gowa",
-      "Tallo",
-      "Bone",
-      "Wajo",
-      "Soppeng",
-      "Sidenreng",
-      "Luwu",
-      "Palopo",
-      "Pinrang",
-      "Enrekang",
-      "Maros",
-      "Bulukumba",
-      "Bantaeng",
-      "Jeneponto",
-      "Takalar",
-      "Sinjai",
-      "Majene",
-      "Mamuju",
-      "Kendari",
-      "Buton",
-      "Kolaka",
-      "Palu",
-      "Donggala",
-      "Poso",
-      "Gorontalo",
-      "Manado"
+      "Mahabang Dahilig",
+      "Mahabang Parang",
+      "Talahib",
+      "Tingga",
+      "Ambulong",
+      "Bilog-bilog",
+      "Malaking Pulo",
+      "Pantay Matanda",
+      "Sambat",
+      "Santol",
+      "Talaga",
+      "Balisong",
+      "Kambingan",
+      "Ilog",
+      "Ipil",
+      "Mahabang Lodlod",
+      "Dilaw",
+      "Lagnas",
+      "Lukban",
+      "Malalay",
+      "Munting Tubig",
+      "Taktak",
+      "Banilad",
+      "Kugunan",
+      "Lumbangan",
+      "Malapad na Bato",
+      "Mataas na Pulo",
+      "Pantalan",
+      "Tayabas",
+      "Mauban",
+      "Sariaya",
+      "Tiaong",
+      "Pagbilaw",
+      "Atimonan",
+      "Gumaka",
+      "Kalawag",
+      "Unisan",
+      "Makalelon",
+      "Mulanay",
+      "Katanawan",
+      "Ginayangan",
+      "Tagkawayan",
+      "Agdangan",
+      "Dingalan",
+      "Baler",
+      "Kasiguran",
+      "Dipakulaw",
+      "Ibabang Dupay",
+      "Ilayang Dupay",
+      "Ibabang Iyam",
+      "Ilayang Iyam",
+      "Ibabang Talim",
+      "Ilayang Talim",
+      "Boak",
+      "Gasan",
+      "Mogpog",
+      "Kalapan",
+      "Pinamalayan",
+      "Bongabong",
+      "Bansud",
+      "Mansalay",
+      "Bulalakaw",
+      "Pola",
+      "Mamburaw",
+      "Sablayan",
+      "Paluan",
+      "Lubang",
+      "Abukay",
+      "Bagak",
+      "Balanga",
+      "Dinalupihan",
+      "Limay",
+      "Orani",
+      "Samal",
+      "Kabanatuan",
+      "Gapan",
+      "Palayan"
     ]
   },
+
   waters: {
     mode: "pick",
     names: [
-      "Musi",
-      "Kapuas",
-      "Barito",
-      "Mahakam",
-      "Rokan",
-      "Siak",
-      "Kampar",
-      "Indragiri",
-      "Asahan",
-      "Serayu",
-      "Citarum",
-      "Brantas",
-      "Progo",
-      "Opak",
-      "Oyo",
-      "Cimanuk",
-      "Ciliwung",
-      "Cisadane",
-      "Cimandiri",
-      "Citanduy",
-      "Lematang",
-      "Ogan",
-      "Komering",
-      "Rawas",
-      "Lakitan",
-      "Pahang",
-      "Perak",
-      "Kelantan",
-      "Muar",
-      "Rajang",
-      "Baram",
-      "Lupar",
-      "Kayan",
-      "Sesayap",
-      "Kahayan",
-      "Katingan",
-      "Mentaya",
-      "Sampit",
-      "Seruyan",
-      "Melawi",
-      "Sambas",
-      "Walanae",
-      "Saddang",
-      "Poso",
-      "Toba",
-      "Maninjau",
-      "Singkarak",
-      "Kerinci",
-      "Matano",
-      "Towuti",
-      "Tempe",
-      "Ranau",
-      "Tondano",
-      "Bratan",
-      "Buyan",
-      "Limboto",
-      "Tuntang",
-      "Lusi",
-      "Semangka",
-      "Mesuji",
-      "Batanghari",
-      "Pemali",
-      "Comal",
-      "Bogowonto",
-      "Elo",
-      "Langat",
-      "Selangor",
-      "Segama",
-      "Padas",
-      "Barumun",
-      "Tamiang"
+      "Pasig",
+      "Angat",
+      "Pampanga",
+      "Pansipit",
+      "Pagsanhan",
+      "Kaliraya",
+      "Lumot",
+      "Bunot",
+      "Palakpakin",
+      "Pandin",
+      "Yambo",
+      "Kalibato",
+      "Mohikap",
+      "Tikub",
+      "Sampalok",
+      "Taal",
+      "Bai",
+      "Tullahan",
+      "Napindan",
+      "Malabon",
+      "Marilaw",
+      "Bokawe",
+      "Pantabangan",
+      "Umiray",
+      "Agos",
+      "Kanan",
+      "Iyam",
+      "Lagnas",
+      "Kawayan",
+      "Tibig",
+      "Maragondon",
+      "Kanas",
+      "Imus",
+      "Bakoor",
+      "Talisay",
+      "Kalumpang",
+      "Labak",
+      "Dalig",
+      "Tanay",
+      "Morong",
+      "Hagonoy",
+      "Balanga",
+      "Sapang Bato",
+      "Bukal",
+      "Malaking Ilog",
+      "Munting Ilog"
     ]
   },
+
   people: {
     male: {
       mode: "pick",
       names: [
-        "Hayam",
-        "Gajah",
-        "Arok",
-        "Wijaya",
-        "Kertanegara",
-        "Ametung",
-        "Tohjaya",
-        "Ranggawuni",
-        "Jayanegara",
-        "Jayakatwang",
-        "Airlangga",
-        "Sindok",
-        "Dharmawangsa",
-        "Jayabaya",
-        "Kertajaya",
-        "Raden",
-        "Patah",
-        "Unus",
-        "Trenggana",
-        "Hadiwijaya",
-        "Senapati",
-        "Amangkurat",
-        "Mangkubumi",
-        "Diponegoro",
-        "Trunojoyo",
-        "Surapati",
-        "Sanjaya",
-        "Panangkaran",
-        "Balaputra",
-        "Samaratungga",
-        "Balitung",
-        "Daksa",
-        "Purnawarman",
-        "Mulawarman",
-        "Kudungga",
-        "Aswawarman",
-        "Siliwangi",
-        "Wastukancana",
-        "Linggabuana",
-        "Hasanuddin",
-        "Fatahillah",
-        "Parameswara",
-        "Iskandar",
-        "Mansur",
-        "Mahmud",
-        "Muzaffar",
-        "Alauddin",
-        "Tuah",
-        "Jebat",
-        "Kasturi",
-        "Lekir",
-        "Adityawarman",
-        "Perpatih",
-        "Badang",
-        "Palakka",
-        "Bonang",
-        "Kalijaga",
-        "Muria",
-        "Panji",
-        "Damarwulan",
-        "Jaka",
-        "Bandung",
-        "Mahesa",
-        "Rangga",
-        "Lawe",
-        "Nambi",
-        "Sora",
-        "Imam",
-        "Megat"
+        "Lakandula",
+        "Sulayman",
+        "Ache",
+        "Lakantagkan",
+        "Kalamayin",
+        "Salalila",
+        "Gatmaitan",
+        "Gatdula",
+        "Gatbonton",
+        "Gatpandan",
+        "Gatlontok",
+        "Gatsalian",
+        "Dimasalang",
+        "Dimagiba",
+        "Dimakulangan",
+        "Dimayuga",
+        "Dimaano",
+        "Dimalanta",
+        "Dimatulak",
+        "Dimalibot",
+        "Dimaandal",
+        "Dimapilis",
+        "Makaraeg",
+        "Makapagal",
+        "Makalintal",
+        "Makaraig",
+        "Makaspak",
+        "Mangubat",
+        "Manalo",
+        "Manalastas",
+        "Manansala",
+        "Mangahas",
+        "Mangalindan",
+        "Magtanggol",
+        "Maglaya",
+        "Magat",
+        "Malakas",
+        "Makisig",
+        "Magiting",
+        "Matapang",
+        "Bayani",
+        "Dakila",
+        "Lakan",
+        "Kidlat",
+        "Kulog",
+        "Bagwis",
+        "Banaag",
+        "Sinag",
+        "Agos",
+        "Panday",
+        "Dalisay",
+        "Tagumpay"
       ]
     },
     female: {
       mode: "pick",
       names: [
-        "Tribhuwana",
-        "Gayatri",
-        "Dedes",
-        "Suhita",
-        "Pramodawardhani",
-        "Sima",
-        "Kalinyamat",
+        "Kalangitan",
         "Dayang",
-        "Purbasari",
-        "Purbararang",
-        "Citraresmi",
-        "Pitaloka",
-        "Saraswati",
-        "Ratna",
-        "Larasati",
-        "Srikandi",
+        "Lakambini",
+        "Ligaya",
+        "Dalisay",
+        "Mayumi",
+        "Tala",
+        "Amihan",
+        "Luningning",
+        "Malaya",
+        "Liwayway",
+        "Hiraya",
+        "Maganda",
+        "Marilag",
+        "Marikit",
+        "Diwa",
+        "Bituin",
+        "Mutya",
+        "Hiyas",
+        "Lualhati",
+        "Liwanag",
+        "Ningning",
+        "Kislap",
         "Sinta",
-        "Arimbi",
-        "Anjasmara",
-        "Candrakirana",
-        "Kilisuci",
-        "Sekartaji",
-        "Jonggrang",
-        "Mendut",
-        "Malahayati",
-        "Safiatuddin",
-        "Saadong",
-        "Siti",
-        "Zubaidah",
-        "Fatimah",
-        "Wulan",
-        "Kemuning",
-        "Kenanga",
-        "Cempaka",
-        "Intan",
-        "Nilam",
-        "Sulastri",
-        "Retno",
-        "Rukmini",
-        "Ningrum",
-        "Dewi"
+        "Liyag",
+        "Irog",
+        "Dangal",
+        "Paraluman",
+        "Ilaw",
+        "Sampaga",
+        "Ganda",
+        "Mahal",
+        "Tanglaw",
+        "Bulaklak",
+        "Hamog",
+        "Ulan",
+        "Bahaghari"
       ]
     }
   },
+
   rules: [
-    { match: "([^g])\\1+", replace: "$1" },
-    { match: `^(?=[^ ]{15,}$)(${FUSED})\\+`, replace: "$1 ", at: "join" },
-    // what stands at the place leads: Bukit Kencana, Gunung Wijaya
-    { match: `^(?!(?:${SPACED}|${FUSED})\\+)([a-z]+)\\+(${SPACED}|${FUSED})$`, replace: "$2+$1", at: "join" },
-    // a Javanese or Sundanese head takes the describing word of its own tongue: Banyuireng, Cibeureum
-    String.raw`
-\+maha$ => +raya | join
-\+purwa$ => +lama | join
-\+(?:sri|suka)$ => +indah | join
-\+sida$ => +rahayu | join
-\+candra$ => +bulan | join
-\+(?:sekar|kusuma)$ => +bunga | join
-\+prabu$ => +raja | join
-\+sela$ => +batu | join
-\+dwi$ => +dua | join
-\+tri$ => +tiga | join
-\+panca$ => +lima | join
-\+sapta$ => +tujuh | join
-\+dasa$ => +sepuluh | join
-^ci\+hitam$ => ci+hideung | join
-^ci\+putih$ => ci+bodas | join
-^ci\+merah$ => ci+beureum | join
-^ci\+besar$ => ci+gede | join
-^ci\+kecil$ => ci+leutik | join
-^ci\+baru$ => ci+anyar | join
-^ci\+manis$ => ci+amis | join
-^ci\+dingin$ => ci+tiis | join
-^ci\+hijau$ => ci+hejo | join
-^ci\+jernih$ => ci+herang | join
-^ci\+ikan$ => ci+lauk | join
-^ci\+dalam$ => ci+jero | join`,
-    ...Object.entries({
-      hitam: "ireng",
-      merah: "abang",
-      besar: "gede",
-      kecil: "cilik",
-      baru: "anyar",
-      tua: "lawas",
-      lama: "lawas",
-      tinggi: "luhur",
-      utara: "lor",
-      selatan: "kidul",
-      timur: "wetan",
-      barat: "kulon",
-      hijau: "ijo",
-      dalam: "jero",
-      garam: "uyah",
-      api: "geni",
-      manis: "legi"
-    }).map(([malay, javanese]) => ({
-      match: `^((?!ci)(?:${FUSED}))\\+${malay}$`,
-      replace: `$1+${javanese}`,
-      at: "join" as const
-    })),
-    { match: `(?<=(?:${SPACED}|${FUSED})\\+)kerta$`, replace: "makmur", at: "join" },
-    // Javanese o for a: Purworejo, but Purwakarta
+    // a place word or a person is no "place of": Bayang Hari, not Mayhari
     {
-      match: "(purw|kert|tirt|wan|marg|arg|jay|raj|sid|wijay)a\\+(?=(?:rejo|harjo|mulya)$)",
-      replace: "$1o+",
+      match: `^may?\\+(?=(?:mang[a-z]+|dalaga|dayang|hari|lakan|datu|katalonan|panday|bathala|anito|matanda)$|(?:${HEADS})$(?<=(?:an|in)))`,
+      replace: "bayang ",
       at: "join"
     },
-    { match: "(?<=o\\+)mulya$", replace: "mulyo", at: "join" },
-    { match: `(?<=^|\\+)(${SPACED})\\+(?!(?:${ENDINGS})$)`, replace: "$1 ", at: "join" }, // Bukit Tinggi, but Bukitsari
-    { match: "([aeiou])\\+\\1", replace: "$1", at: "join" },
-    { match: "^(?!ci\\+|banyu\\+a)([a-z]+[aeiou])\\+(?=[aeiou])", replace: "$1 ", at: "join" },
-    { match: "(?<=[aeiou])\\+(?=[aeiou])", replace: "", at: "join" },
-    { match: "^((?!desa|dusun|pulau)[a-z]{4,6}) (?=[^aeiou][a-z]{3,5}$)", replace: "$1", chance: 0.45 } // Pekanbaru, Bukittinggi
+    String.raw`
+^(ma|may|ka)\+ => $1 | join
+o([^aeiou+ ]*)\+(an|in)$ => u$1+$2 | join
+(?<=[aeiou])\+(an|in)$ => h$1 | join
+\+(an|in)$ => $1 | join`,
+    { match: `^(?!(?:${LEADS})\\+)([a-z-]+)\\+(${HEADS})$`, replace: "$2+$1", at: "join" },
+    // the linker: -ng after a vowel or for a final n, na after another consonant
+    { match: "([aeiou])\\+", replace: "$1ng ", at: "join" },
+    { match: "n\\+", replace: "ng ", at: "join" },
+    { match: "\\+", replace: " na ", at: "join" },
+    { match: "^(?:bayan|nayon|pook) n[gi] ", replace: "", at: "join" }, // a town of a river or a founder is called by it
+    { match: "^bagong (?=b)", replace: "bagum", chance: 0.3 }, // Bagumbayan
+    { match: "^lumang (?=bayan$)", replace: "lumang", chance: 0.3 } // Lumangbayan
   ],
 
-  // two layers: a Malay noun with what describes it after, mostly apart (bukit, +tinggi: Bukit Tinggi), and a Javanese
-  // or Sanskrit compound in one word, its describing word first (suka+, +rejo: Sukarejo)
+  // what stands at a place leads and what describes it follows, linked by -ng or na: Sapang Palay, Pulong Buhangin; a
+  // describing word leads: Bagong Bayan; a place of something takes -an or ma-, may-: Bulakan, Mabato, Maynila
+  grammar: "stem: ^(?![a-z-]*(?:an|in)$) =>",
   lexicon: `
 # settlements
-city: +pura 7, +karta 7, +puri, kota+ 8, bandar+ 5, kuta+ 2
-town: +harjo 4, +agung 3, +sari 3, +jaya 3, +mulya 2, pekan+ 5, kota+ 3, bandar+ 3, pasar+ 2, banjar+ 2
-village: +rejo 5, +sari 5, +mulya 3, +mukti 2, +mekar 2, +asri 2, +wangi 1, kampung+ 9, desa+ 4, nagari+ 2, banjar+ 2
-hamlet: +rejo 3, +sari 3, +asri 2, dusun+ 6, dukuh+ 5, kampung+ 3, talang+ 3, lembur+ 2, babakan+ 2
+city: ^an 7, may+ 2, bayan 2
+town: ^an 8, may+ 3, ma+ 3, bayan 1
+village: ^an 7, ^in 1, may+ 3, ma+ 3, nayon 1
+hamlet: ^an 5, ^in 1, ma+ 3, nayon 1, pook 1
 
 # places
-home: rumah 2, pondok 4
-farm: ladang 4, kebun 4, tegal 3
-hall: balai 4, bale 3
-field: sawah 5, ladang 4, tegal 5
-wood: hutan 4, rimba 4, alas 3, wana 4
-hill: bukit 8, gunung 2, +giri 3
-ford: seberang 5, +sabrang 2
-fort: benteng 4, kubu 4, kuta 3, Benteng
-bridge: titi 4, jembatan 4, +kreteg 2
-harbour: labuhan 5, labuan 4, pelabuhan 3
-valley: lembah 5, lebak 5
-market: pasar 8, pekan 4
-castle: kuta 4, benteng 2, istana 2, kraton 2, kedaton 2, Kedaton
-mouth: muara 8, kuala 8
-mount: gunung 8, arga 3, +giri 3
-shore: pantai 6
-island: pulau 10, nusa 4, gili 2
-lake: danau 6, telaga 4, situ 3, tasik 3, ranu 2
-haven: teluk 4, labuan 4, labuhan 2
-marsh: rawa 6, paya 4
-spring: sumber 6, sendang 3, umbul 3, Pancuran 2
-meadow: padang 6, tegal 2, +ombo
-grove: kebon 4, kayu 2, kebun 2
-bank: tebing 3, rantau 3
-mill: kilang 3, kincir 3
-bay: teluk 8
-cape: tanjung 9, ujung 3
-cliff: tebing 5, cadas 2
-tower: menara 5
-ridge: bukit 4, barisan 1
-pass: genting 5
-heath: tegal 4, padang 3
-pool: lubuk 6, kedung 6, kolam 3, leuwi 2
-well: sumur 5, perigi 4
-camp: kubu 4, pondok 3
-mine: tambang 3, Tambangan
-quarry: galian 3, cadas 2
-temple: candi 8, pura+ 3, Candi 2
-abbey: padepokan 3, biara 4, mandala+ 2, Pesantren 2, Padepokan 2
-river: sungai 8, kali 5, batang 4, ci+ 4, air 3, way 2, bengawan
-brook: kali 5, ci+ 6, air 4, sungai 3, aik 2
-water: air 6, banyu 5, ci+ 4, tirta 3, aik 2, way 2
-keep: kuta 3, kubu 3, benteng 2
-hold: kubu 3, benteng 3
-watch: menara 2, Paninjauan 2, Peninjauan 2, Panenjoan
-rest: pesanggrahan 3, Pesanggrahan 2, Persinggahan
-end: ujung 5
-landing: pangkalan 5, Pangkalan 2
-gate: lawang 4, gapura 3, pintu 2
-wall: pagar 4, kuta 2, tembok 2
-rock: batu 8, karang 4, watu 4
-crag: karang 4, batu 3, cadas 2
-fell: gunung 3, bukit 2
-run: kali 4, air 3, ci+ 3
-falls: curug 5, coban 3, lata 2
-garden: taman 6, kebun 2
-hedge: pagar 4, pager 3
-den: sarang 3
-nest: sarang 4
-hearth: tungku 2
-court: kraton 3, kedaton 3, istana 2, Keraton 2
-horn: tanduk 3
-head: hulu 5, kepala 2
-eye: mata 3
-point: ujung 5, tanjung 3
-reef: karang 5, gosong 3
-sands: pasir 8, gosong 2
-dune: gumuk 4, beting 2
-waste: gurun 3, padang
-fen: rawa 4, paya 4
-glade: tegal 2, padang 2
-glen: lembah 3, lebak 4
-hollow: lebak 3, lurah 3
-gorge: ngarai 4, jurang 4
-peak: puncak 6
-spire: puncak
-cave: gua 5, goa 3
-forge: pandean 3, Pandaan
-barrow: gumuk 3, punden 2
-grave: makam 2, kubur 2, Pasarean
-shrine: keramat 4, punden 3, pura+ 2
-hermitage: pertapan 4, Pertapan
-crossing: simpang 5, seberang 3
-ferry: tambangan 4, Tambangan 2, Penyeberangan
-fork: simpang 5, cabang 4
-bend: rantau 5, kelok 3
-beacon: menara
-square: medan 4, Alun-Alun
-inn: pesanggrahan 2, warung 3
-barn: lumbung 5
-pasture: pangonan 3, padang 3
-lodge: pondok 5, dangau 3
-tarn: telaga 4, ranu 3, situ 3
-tree: kayu 4, pohon 3
-way: marga 4, jalan 2
-dike: tambak 4, tanggul 4
-stair: tangga 3
+home: bahay 4, tahanan 2
+farm: bukid 5, sakahan 2
+hall: bulwagan 3
+field: parang 5, bukid 3, palayan 3, kapatagan 2, lupa 2
+wood: gubat 7, kakahuyan 1
+hill: burol 6, gulod 6, bundok 1
+ford: tawiran 6
+fort: kuta 7, moog 2
+bridge: tulay 8
+harbour: daungan 5, pantalan 4
+valley: lambak 6
+market: pamilihan 5
+castle: kuta 4, moog 3
+mouth: wawa 9
+mount: bundok 9
+shore: baybay 5, baybayin 2
+island: pulo 9
+lake: lawa 9
+haven: daungan 4, pantalan 2
+marsh: latian 5, putikan 3
+spring: bukal 8
+meadow: parang 4, damuhan 4
+grove: kakahuyan 2
+bank: pampang 6
+mill: gilingan 5
+cape: tangos 6
+cliff: bangin 6
+tower: bantayan 4
+ridge: gulod 5, tagaytay 4
+pass: lagusan 4
+heath: parang 3
+pool: lawa 4
+well: balon 7
+camp: himpilan 3
+mine: minahan 3, hukay 2
+quarry: tibagan 5
+temple: dambana 5
+abbey: simbahan 4
+river: ilog 9
+brook: sapa 8, batis 4
+water: tubig 7
+keep: kuta 4
+hold: kuta 3, moog 2
+watch: bantayan 5
+rest: pahingahan 3
+end: dulo 6
+landing: daungan 4, pantalan 3
+gate: pintuan 3, tarangkahan 3
+wall: bakod 3, kuta 2
+rock: bato 9
+crag: bato 3, bangin 2
+fell: bundok 4
+run: sapa 4, agos 2
+falls: talon 7
+garden: halamanan 5
+hedge: bakod 4
+den: lungga 4
+nest: pugad 6
+roost: pugad 2
+hearth: dapugan 3
+seat: luklukan 2
+horn: sungay 4
+head: ulo 4
+point: tangos 4, dulo 2
+sands: buhanginan 6
+dune: buhanginan 3
+waste: ilang 3
+fen: latian 4
+glade: parang 3
+glen: lambak 3
+hollow: libis 4
+gorge: bangin 4
+peak: tuktok 7
+spire: tuktok 2
+cave: yungib 6
+forge: pandayan 6
+barrow: punso 4
+grave: libingan 4
+shrine: dambana 6
+crossing: tawiran 6
+ferry: tawiran 4
+fork: sangandaan 4, sanga 3
+bend: liko 4
+square: liwasan 4
+inn: tuluyan 3, pahingahan 2
+barn: kamalig 6, bangan 2
+pasture: damuhan 4
+lodge: kubo 5
+tarn: lawa 4
+tree: puno 4, kahoy 4
+way: daan 6
+dike: pilapil 5
+guard: bantay 4
+song: awit 2
+stair: hagdan 3
 
 # modifiers
-new: +baru 10, +anyar 5, Baru 6, Anyar 2
-old: +lama 6, +tua 5, purwa+ 6, Lama 4, Tua 3
-great: +besar 4, +gede 3, +agung 4, +raya 4, maha+ 2, Besar 3, Agung 2, Raya 2
-little: +kecil 6, +cilik 3, +kecik 2, Kecil 4, Cilik 2
-long: +panjang 7, +dawa 2
-broad: +lebar 4, +luas 2
-deep: +dalam 5
-high: +tinggi 8, +luhur 3
-low: +rendah 4, +lebak 2
-upper: +hulu 5, +girang 3, +atas 2, Hulu 4, Atas 2, Girang 2
-lower: +hilir 5, +ilir 2, +bawah 2, Hilir 4, Bawah 2
-middle: +tengah 7, Tengah 4
-north: +utara 5, +lor 4, +kaler 2, Utara 5, Lor 3
-south: +selatan 5, +kidul 5, Selatan 5, Kidul 4
-east: +timur 5, +wetan 4, Timur 5, Wetan 3
-west: +barat 5, +kulon 4, Barat 5, Kulon 3
-black: +hitam 8, +ireng 2
-white: +putih 9
-red: +merah 8, +abang 2
-green: +hijau 5, +ijo 2, +hejo
-golden: +emas 4, kencana 5, +mas 2
-grey: +kelabu 4
-blue: +biru 6
-dark: +gelap 4, +peteng 2
-bright: +terang 5, +caya 2, surya+
-yellow: +kuning 5
-pale: +pucat 2
-crimson: +merah 3
-oak: jati 7, meranti 2
-pine: cemara 5
-birch: randu 5, kapuk 2
-ash: bungur 3, ketapang 3
-elm: angsana 3, sengon 2
-willow: waru 4, dadap 3
-thorn: +duri 5
-reed: pandan 5, gelagah 3
-rose: mawar 4
-apple: jambu 4, mangga 3, maja 4
-pear: langsat 3, duku 2
-cherry: duku 2, manggis 3
-hazel: kemiri 5
-alder: +bakau 3, +nipah 3
-beech: meranti 4
-rowan: kenari 4
-maple: surian 3
-linden: beringin 4, waringin 4
-poplar: randu 3
-aspen: kapuk 2
-spruce: cemara
-cedar: gaharu 3, suren 2
-yew: ulin 3
-holly: soka 2
-ivy: +sirih 4
-heather: +lalang 3
-nettle: +jelatang 2
-flower: bunga 4, kembang 4, sekar+ 5, kusuma+ 3, melati 2, cempaka 3
-leaf: daun 3
-grass: +rumput 3, +lalang 2
-mushroom: +jamur 3
-berry: buni 3
-wolf: +serigala 3
-bear: +beruang 5
-eagle: elang 4, rajawali 2, garuda 2
-griffin: garuda 5
-hawk: elang 4
-deer: rusa 5, kijang 4, kidang 2, menjangan 2
-horse: kuda 6, jaran 3
-ox: +kerbau 4, lembu 3, kebo 3, +sapi 2
-bison: banteng 5
-sheep: domba 3
-ram: domba 2
-goat: +kambing 5, +wedus
-fox: +musang 4
-boar: +celeng 3, +bagong 2, +babi 2
-raven: +gagak 5
-crow: +gagak 5
-swan: angsa 5
-goose: angsa 3
-crane: bangau 4
-stork: bangau 5
-heron: +kuntul 4
-duck: +itik 5, +bebek 3
-dove: merpati 5, dara 2
-gull: +camar 5
-lark: murai 2
-nightingale: murai 4
-owl: +pungguk 3
-rooster: +ayam 4, +jago 3
-fish: ikan 5
-eel: +belut 3
-pike: +gabus 3
-salmon: +semah 2
-crab: +ketam 4, +kepiting 2
-whale: +paus 3
-seal: +duyung 3
-otter: +berang 3
-toad: +kodok 3, +katak 3
-lizard: +biawak 4
-serpent: ular 6
-dragon: naga 7
-lion: singa 7
-lynx: macan 4
-cat: macan 4, kucing 2
-hound: +anjing 4
-hare: kancil 4, pelanduk 2
-badger: +landak 3
-rat: +tikus 3
-bat: +kalong 4
-bee: lebah 3, tawon 3
-kraken: +gurita 2
-camel: +unta 2
-stone: +batu 10, +watu 2, sela+ 3
-iron: +besi 5, wesi+
-copper: +tembaga 3
-bronze: +perunggu 2
-silver: perak 4
-gold: +emas 5, kencana 5, +mas 2
-salt: +garam 5
-sand: +pasir 6
-clay: +lempung 3, +liat 2
-chalk: +kapur 5
-mud: +lumpur 5
-coal: +arang 3
-tin: +timah 5
-steel: +waja 2
-marble: +pualam 3
-crystal: intan 4
-glass: +kaca 2
-amber: +ambar 2
-pearl: mutiara 5
-cold: +dingin 5
-warm: +panas 4, +hangat 2
-dry: +kering 5, +asat 2
-wet: +basah 3
-wind: +angin 5, bayu 3
-mist: +kabut 4, +pedut
-snow: +salju 2
-frost: +embun 3
-storm: +badai 3, +ribut 2
-thunder: guntur 5, +petir
-rain: +hujan 4
-cloud: +awan 3, mega 3
-sky: +langit 4
-quiet: +sunyi 3, +sepi 3
-wild: +liar 3
-fair: +indah 5, +permai 4, sri+ 4, suka+ 6
-holy: +suci 4, +keramat 3, sri+ 2
-free: +merdeka 2
-king: +raja 8, raja+ 4, prabu+ 2
-queen: +ratu 5, +putri 2
-lord: +tuan 3, +gusti 2, +adipati 2
-priest: +resi 3, +pendeta 3, +imam 2
-monk: +wiku 3, +biksu 2
-merchant: +saudagar 4
-hunter: +pemburu 3
-fisher: +nelayan 4
-smith: +pandai 3, +empu 3
-shepherd: +gembala 4
-weaver: +tenun 2
-archer: +pemanah 2
-carpenter: +tukang 2
-summer: +kemarau 2
-dusk: +senja 4
-dawn: +fajar 5
-night: +malam 3
-sun: surya 5, +matahari 2
-moon: +bulan 5, candra+ 4, wulan 2
-star: +bintang 5, kartika 2, lintang 2
-shadow: +bayang 3
-fire: +api 5
-ember: +bara 4
-cinder: +abu 3
-smoke: +asap 3
-blood: +darah 3
-bone: +tulang 3
-skull: +tengkorak 2
-dust: +debu 2
-honey: madu 5
-milk: +susu
-wine: +tuak 3
-wheat: padi 6
-barley: jelai 3
-rye: jali 2
-hay: +jerami 3
-flax: rami 3
-pea: +kacang 3
-last: +akhir 2
-far: +jauh 4
-lone: +tunggal 6
-lost: +hilang 4
-hidden: +sembunyi 3
-broken: +pecah 4, +patah 3, +belah 2
-burnt: +bakar 4, +hangus 3
-drowned: +karam 4, +tenggelam 2
-bitter: +pahit 4
-sweet: +manis 6, wangi+ 2
-hard: +keras 3
-strong: +kuat 3, +sakti 2
-sharp: +tajam 3
-dread: +ngeri 2
-grim: +seram 2
-merry: suka+ 8, +riang 2
-weeping: +tangis 3
-whispering: +bisik 2
-haunted: +angker 3
-sleeping: +tidur 3
-wandering: +kelana 3
-singing: +tembang 3
-crooked: +bengkok 4
-barren: +gundul 4, +tandus 2
-bleak: +gersang 2
-proud: +megah 3
-rich: +makmur 3, +subur 3, kerta+ 4
-poor: +miskin 2
-cursed: +kutuk
-blessed: +rahayu 4, +berkah 2, sida+ 4
-narrow: +sempit 4
-steep: +curam 3, +terjal 2
-flat: +datar 5, +rata 4
-round: +bulat 3, +bunder 3
-swift: +deras 4
-clear: +jernih 4, +bening 4
-true: +setia 3
-dead: +mati 5
-lucky: +untung 4, sida+ 4
-dun: +sawo
-lady: +nyai 2, +dayang 3
-maiden: +putri 4, +gadis 2, +perawan
-widow: +janda 3
-knight: satria 4
-warrior: satria 3, +hulubalang 2
-warden: +penjaga 2
-hermit: +pertapa 4
-pilgrim: +musafir 3
-witch: +dukun 3
-giant: +raksasa 4
-ghost: +hantu 4
-god: dewa 4, dewata 4, batara 3
-devil: +setan 3, +iblis
-thief: +maling 4
-robber: +penyamun 3, +rampok 2
-raider: +lanun 3
-sailor: +pelaut 2
-elder: +datuk 4, +penghulu 3
-orphan: +yatim 2
-friend: +kawan 2
-sword: +keris 4, +pedang 3
-axe: +kapak 3
-hammer: +palu 2
-arrow: +panah 4
-bell: +genta 4
-harp: +kecapi 2
-cup: +cawan 2
-wheel: +roda 2
-ring: +cincin 2
-candle: +pelita 3
-anchor: +sauh 3
-sail: +layar 4
-boat: +perahu 4, +sampan 2
-ship: +kapal 3, +jung 3
-feast: +kenduri 2
-treasure: +mustika 4, +permata 3
-feather: +bulu 2
-wing: +sayap 2
-peace: +damai 3, +sentosa 3
-glory: jaya+ 5, +mulia 3
-love: +kasih 3, +asih 2
-victory: jaya+ 4, wijaya+ 4
-wonder: +ajaib 2
+new: bago+ 10
+old: luma+ 8, matanda+ 3
+great: malaki+ 9
+little: munti+ 8, maliit+ 3
+long: mahaba+ 7, mahaba*x 2
+broad: malapad+ 6, malapad*x 2
+deep: malalim+ 6, malalim*x 2
+high: mataas+ 8, mataas*x 2
+low: mababa+ 6
+upper: ilaya+ 7, itaas+ 3
+lower: ibaba+ 8
+middle: gitna+ 6
+north: hilaga+ 6
+south: timog+ 6
+east: silangan+ 6
+west: kanluran+ 6
+black: itim+ 6
+white: puti+ 8
+red: pula+ 8
+green: lunti+ 5
+golden: ginto+ 5
+grey: abo+ 3
+blue: bughaw+ 4
+dark: madilim+ 4, madilim*x 2
+bright: maliwanag+ 4, maliwanag*x 2
+yellow: dilaw+ 5
+pale: maputla+ 3
+crimson: pula+ 2
+cold: malamig+ 5, malamig*x 2
+warm: mainit+ 4, mainit*x 2
+dry: tuyo+ 4
+wet: basa+ 3
+quiet: tahimik+ 4
+fair: maganda+ 5, marikit+ 2, maganda*x 2
+holy: banal+ 5
+free: malaya+ 5, malaya*x 2
+far: malayo+ 4, malayo*x 2
+lone: bugtong+ 5
+burnt: sunog+ 4
+sweet: matamis+ 4, matamis*x 2
+merry: masaya+ 3, masaya*x 2
+crooked: baluktot+ 3
+rich: masagana+ 4, mayaman+ 2, masagana*x 2
+narrow: makitid+ 4, makitid*x 2
+steep: matarik+ 4, matarik*x 2
+flat: patag+ 4
+round: bilog+ 4
+swift: mabilis+ 4, mabilis*x 2
+clear: malinaw+ 5, malinaw*x 2
+broken: sira+ 4
+bitter: mapait+ 3, mapait*x 2
+hard: matigas+ 3, matigas*x 2
+strong: malakas+ 4, malakas*x 2
+sharp: matalim+ 3, matalim*x 2
+dead: patay+ 2
+true: tapat+ 2
+lucky: mapalad+ 3, mapalad*x 2
+barren: tigang+ 3
+last: huli+ 2
+wild: mailap+ 3
+hidden: tago+ 3
+sleeping: tulog+ 2
+wandering: gala+ 2
+poor: dukha+ 2
+blessed: pinagpala+ 2
+drowned: lunod+ 2
+stone: bato 9
+iron: bakal 5
+copper: tanso 4
+silver: pilak 5
+gold: ginto 6
+salt: asin 6
+sand: buhangin 6
+clay: luwad 4
+chalk: apog 4
+mud: putik 5
+coal: uling 4
+moss: lumot 4
+wind: hangin 5, amihan 3, habagat 2
+mist: ulap 4
+storm: bagyo 4
+thunder: kulog 3, kidlat 2
+cloud: ulap 3
+rain: ulan 4
+sun: araw 5
+moon: buwan 5
+star: bituin 4, tala 3
+shadow: anino 3
+fire: apoy 4
+honey: pulot 4
+wine: alak 3
+wheat: palay 7
+hay: dayami 3
+king: hari 7, lakan 3
+lord: datu 5
+lady: dayang 5
+maiden: dalaga 4
+elder: matanda 3
+priest: katalonan 3
+smith: panday 5
+fisher: mangingisda 3
+hunter: mangangaso 3
+merchant: mangangalakal 2
+god: bathala 3, anito 3
+oak: molawin 4
+ash: ipil 5
+elm: balete 6
+willow: talisay 6
+birch: kawayan 7
+thorn: tinik 4
+reed: tambo 6, talahib 4, kugon 3
+heather: kugon 3
+rose: sampaga 3
+flower: bulaklak 5
+apple: mangga 6
+pear: santol 5
+cherry: duhat 5
+linden: lumbang 5
+beech: bangkal 5
+maple: katmon 3
+hazel: niyog 6, pili 2
+cedar: kalantas 3
+berry: bignay 4
+grass: damo 4
+leaf: dahon 3
+mushroom: kabute 2
+eagle: banoy 4, haribon 2
+hawk: lawin 6
+deer: usa 5
+ox: kalabaw 6
+sheep: tupa 3
+goat: kambing 5
+boar: baboy 5
+raven: uwak 4
+crow: uwak 5
+heron: tagak 5
+crane: tagak 3
+duck: itik 4
+dove: kalapati 4
+owl: kuwago 3
+fish: isda 5
+hound: aso 4
+bee: bubuyog 3
+serpent: ahas 5, sawa 2
+dragon: bakunawa 3
+horse: kabayo 3
+gull: kanaway 2
+pike: dalag 3
+eel: igat 2
+crab: talangka 3
+toad: palaka 3
+lizard: butiki 2
+spider: gagamba 2
+cat: pusa 2
+rat: daga 2
+bat: paniki 3
+rooster: tandang 3
+nettle: lipa 4
+pea: patani 2
+milk: gatas 2
+glass: salamin 2
+flint: pingkian 2
+night: gabi 3
+dusk: takipsilim 2
+dawn: liwayway 3
+sky: langit 4
+ember: baga 2
+smoke: usok 2
+blood: dugo 2
+bone: buto 2
+dust: alikabok 2
+pearl: mutya 3
+winter: taglamig 2
+widow: balo 2
+witch: mangkukulam 2
+thief: magnanakaw 2
+robber: tulisan 3
+sailor: mandaragat 2
+warrior: mandirigma 3
+orphan: ulila 2
+friend: kaibigan 2
+miller: manggigiling 2
+sword: tabak 3
+axe: palakol 2
+arrow: palaso 3
+boat: bangka 4
+sail: layag 2
+ring: singsing 2
+feast: piging 2
+treasure: kayamanan 2
+feather: balahibo 2
+wing: pakpak 2
+skull: bungo 2
+wheel: gulong 2
+peace: kapayapaan 2
+glory: luwalhati 2
+victory: tagumpay 3
 
 # numerals
-two: +dua 5, dwi+
-three: +tiga 5, tri+ 2
-five: +lima 5, panca+
-seven: +tujuh 5, +pitu 2, sapta+
-nine: +sembilan 4, +sanga 2
-ten: +sepuluh 3, dasa+
-hundred: +seratus 3, +satus 2
-thousand: +seribu 5, +sewu 3
+two: dalawa+ 4
+three: tatlo+ 5
+five: lima+ 4
+seven: pito+ 5
+nine: siyam+ 2
+ten: sampu+ 2
+hundred: sandaan+ 2
+thousand: sanlibo+ 2
 
 # lands
-land: tanah+ 6, bumi+ 4, +negara 6, +buana 2, ranah+ 2, tatar+ 2
-country: negeri+ 5, +nagara 2
-realm: +loka 2, benua+ 2
-domain: kadipaten+ 2
-coast: pesisir+ 4, pantai+
-isles: nusa+ 6, +dwipa 4, kepulauan+
+land: lupain 6, lupa 2
+realm: kaharian 5
+country: lupain 3
+coast: baybayin 4
+isles: kapuluan 5
 `,
-  settled: 0.72,
+  settled: 0.85,
   patterns: {
-    feature: { weight: 10 },
-    "modifier-generic": { weight: 45, templates: "{generic}{modifier} 5, {modifier}{generic} 7" },
-    "owner-generic": { weight: 20, female: 0.12, templates: "{root}{generic} 4, {generic}{root} 4" },
-    "generic-of": {
-      weight: 14,
-      templates: "{generic}{root} 3, kuala {root} 2, muara {root} 2, hulu {root}, {root}{generic}"
-    },
-    compound: { weight: 10, templates: "{generic}{modifier} 5, {settlement}{generic}{modifier}, {modifier}{generic}" },
-    relative: { weight: 6, templates: "{root} {modifier}" },
-    "root-land": { templates: "{root}{generic} 5, {generic}{root} 4" },
-    "modifier-land": { templates: "{generic}{modifier} 5, {modifier}{generic} 4" }
+    feature: { weight: 24, templates: "{generic} 4, ka{generic}an" },
+    "modifier-generic": { weight: 44, templates: "{modifier}{generic} 6, {generic}{modifier} 4, {modifier} 3" },
+    "owner-generic": { weight: 8, female: 0.25, templates: "{root} 8, {generic} ni {root}" },
+    "generic-of": { weight: 12, templates: "{root} 4, {root}an 2, {generic} ng {root} 2" },
+    compound: { weight: 2, templates: "{modifier}{generic} 4, {generic}{modifier} 4" },
+    relative: { weight: 6, templates: "{modifier}{root}" },
+    "root-land": { templates: "ka{root}an 4, {generic} ng {root} 3" },
+    "modifier-land": { templates: "{modifier}{generic}" }
   }
 };

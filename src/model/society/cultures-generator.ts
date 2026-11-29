@@ -408,7 +408,7 @@ class CulturesGenerator {
           shield: "banner"
         },
         {
-          name: "Kambujan",
+          name: "Angkora",
           development: 30,
           base: "khmer",
           odd: 0.4,
@@ -416,7 +416,7 @@ class CulturesGenerator {
           shield: "vesicaPiscis"
         },
         {
-          name: "Maynilan",
+          name: "Tagaluz",
           development: 26,
           base: "tagalog",
           odd: 0.4,
@@ -424,7 +424,7 @@ class CulturesGenerator {
           shield: "oval"
         },
         {
-          name: "Kypchan",
+          name: "Turhan",
           development: 24,
           base: "turkic",
           odd: 0.6,
@@ -432,7 +432,7 @@ class CulturesGenerator {
           shield: "banner"
         },
         {
-          name: "Haykan",
+          name: "Ararati",
           development: 32,
           base: "armenian",
           odd: 0.3,
@@ -605,7 +605,7 @@ class CulturesGenerator {
           shield: "round"
         },
         {
-          name: "Magadhan",
+          name: "Vedic",
           development: 24,
           base: "sanskrit",
           odd: 0.3,
@@ -754,7 +754,7 @@ class CulturesGenerator {
           shield: "oldFrench"
         }, // Halfling
         {
-          name: "Tinkan",
+          name: "Gnomkin",
           development: 44,
           ancestry: "Gnomish",
           base: "gnome",
@@ -1523,7 +1523,7 @@ class CulturesGenerator {
         shield: "round"
       },
       {
-        name: "Kwazul",
+        name: "Zulandi",
         development: 20,
         base: "zulu",
         odd: 0.1,
@@ -1531,7 +1531,7 @@ class CulturesGenerator {
         shield: "oval"
       },
       {
-        name: "Gaoan",
+        name: "Songhara",
         development: 26,
         base: "songhai",
         odd: 0.1,
@@ -1539,7 +1539,7 @@ class CulturesGenerator {
         shield: "round"
       },
       {
-        name: "Haudenos",
+        name: "Iroqana",
         development: 14,
         base: "iroquoian",
         odd: 0.1,
@@ -1547,7 +1547,7 @@ class CulturesGenerator {
         shield: "round"
       },
       {
-        name: "Ocetin",
+        name: "Lakoti",
         development: 12,
         base: "siouan",
         odd: 0.1,
@@ -1555,7 +1555,7 @@ class CulturesGenerator {
         shield: "round"
       },
       {
-        name: "Dinetan",
+        name: "Navahan",
         development: 12,
         base: "navajo",
         odd: 0.1,
@@ -1563,7 +1563,7 @@ class CulturesGenerator {
         shield: "round"
       },
       {
-        name: "Aotean",
+        name: "Maorua",
         development: 16,
         base: "maori",
         odd: 0.1,
@@ -1571,7 +1571,7 @@ class CulturesGenerator {
         shield: "oval"
       },
       {
-        name: "Maynilan",
+        name: "Tagaluz",
         development: 26,
         base: "tagalog",
         odd: 0.1,
@@ -1579,7 +1579,7 @@ class CulturesGenerator {
         shield: "oval"
       },
       {
-        name: "Kambujan",
+        name: "Angkora",
         development: 30,
         base: "khmer",
         odd: 0.1,
@@ -1587,7 +1587,7 @@ class CulturesGenerator {
         shield: "vesicaPiscis"
       },
       {
-        name: "Vedan",
+        name: "Sanskara",
         development: 32,
         base: "sanskrit",
         odd: 0.1,
@@ -1595,7 +1595,7 @@ class CulturesGenerator {
         shield: "vesicaPiscis"
       },
       {
-        name: "Kypchan",
+        name: "Turhan",
         development: 24,
         base: "turkic",
         odd: 0.2,
@@ -1603,7 +1603,7 @@ class CulturesGenerator {
         shield: "banner"
       },
       {
-        name: "Haykan",
+        name: "Ararati",
         development: 32,
         base: "armenian",
         odd: 0.1,

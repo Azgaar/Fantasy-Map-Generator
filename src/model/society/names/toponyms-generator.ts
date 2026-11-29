@@ -770,7 +770,7 @@ class ToponymsGenerator {
     const overseas = burg.feature !== nearest.feature;
     const level: Concept | undefined =
       Math.abs(climb) >= LEVEL_CLIMB ? (heights[burg.cell] > heights[nearest.cell] ? "upper" : "lower") : undefined;
-    const modifier = overseas ? "new" : ra<Concept>([direction, direction, level ?? "new", "little"]);
+    const modifier = overseas ? "new" : ra(Lexicon.spoken(base, [direction, direction, level ?? "new", "little"]));
     const akin = OPPOSITES.find(group => group.includes(modifier))!;
     if (nearest.meaning?.tokens.some(token => (akin as Token[]).includes(token))) return undefined; // no Little Littlestead or West Southby
     return { root: this.borrow(nearest.name!, burg.culture!, base), modifier, after: { type: "burg", id: nearest.i } };

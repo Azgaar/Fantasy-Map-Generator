@@ -1,328 +1,485 @@
 import type { WrittenNameBase } from "@/types/names";
 
 export const turkic: WrittenNameBase = {
-  description: "STUB (copy of turkish) Places of Anatolia",
-  length: [4, 10],
+  description: "Places of the Turkic steppe and Turkestan, in Kazakh, Kyrgyz, Uzbek, Uyghur and Turkmen words",
+  length: [4, 11],
 
   places: {
     names: [
-      "Yelkaya",
-      "Buyrukkaya",
-      "Erdemtepe",
-      "Alakesen",
-      "Baharbeyli",
-      "Bozbay",
-      "Karaoklu",
-      "Altunbey",
-      "Yalkale",
-      "Yalkut",
-      "Akardere",
-      "Altayburnu",
-      "Esentepe",
-      "Okbelen",
-      "Derinsu",
-      "Alaoba",
-      "Yamanbeyli",
-      "Aykor",
-      "Ekinova",
-      "Saztepe",
-      "Baharkale",
-      "Devrekdibi",
-      "Alpseki",
-      "Ormanseki",
-      "Erkale",
-      "Yalbelen",
-      "Aytay",
-      "Yamanyaka",
-      "Altaydelen",
-      "Esen",
-      "Yedieli",
-      "Alpkor",
-      "Demirkor",
-      "Yediyol",
-      "Erdemkaya",
-      "Yayburnu",
-      "Ganiler",
-      "Bayatyurt",
-      "Kopuzteke",
-      "Aytepe",
-      "Deniz",
-      "Ayan",
-      "Ayazdere",
-      "Tepe",
-      "Kayra",
-      "Ayyaka",
-      "Deren",
-      "Adatepe",
-      "Kalkaneli",
-      "Bozkale",
-      "Yedidelen",
-      "Kocayolu",
-      "Sazdere",
-      "Bozkesen",
-      "Oğuzeli",
-      "Yayladibi",
-      "Uluyol",
+      "Agadyr",
+      "Akbulak",
+      "Akdepe",
+      "Akjaiyk",
+      "Akjar",
+      "Akkol",
+      "Akkuduk",
+      "Akkuly",
+      "Akkum",
+      "Akkurgan",
+      "Akkystau",
+      "Akmechet",
+      "Akmola",
+      "Aksai",
+      "Akshatau",
+      "Akshi",
+      "Akshukyr",
+      "Akshyirak",
+      "Aksu",
+      "Aksuat",
+      "Aksuu",
+      "Aktalaa",
+      "Aktas",
+      "Aktau",
+      "Akterek",
+      "Aktobe",
+      "Aktogai",
+      "Alabuka",
+      "Alakol",
+      "Alatau",
+      "Almaly",
+      "Almalyk",
+      "Almaty",
       "Altay",
-      "Ayvar",
-      "Alazyaka",
-      "Yaloba",
-      "Suyaka",
-      "Baltaberi",
-      "Poyrazdelen",
-      "Eymir",
-      "Yediyuva",
-      "Kurt",
-      "Yeltepe",
-      "Oktar",
-      "Kara Ok",
-      "Ekinberi",
-      "Er Yurdu",
-      "Eren",
-      "Erenler",
-      "Ser",
-      "Oğuz",
-      "Asay",
-      "Bozokeli",
-      "Aykut",
-      "Ormanyol",
-      "Yazkaya",
-      "Kalkanova",
-      "Yazbeyli",
-      "Dokuz Teke",
-      "Bilge",
-      "Ertensuyu",
-      "Kopuzyuva",
-      "Buyrukkut",
-      "Akardiken",
-      "Aybaray",
-      "Aslanbeyli",
-      "Altun Kaynak",
-      "Atikobasi",
-      "Yayla Eli",
-      "Kor Tepe",
-      "Salureli",
-      "Kor Kaya",
-      "Aybarberi",
-      "Kemerev",
-      "Yanaray",
-      "Beydileli",
-      "Buyrukoba",
-      "Yolduman",
-      "Tengri Tepe",
-      "Dokuzsu",
-      "Uzunkor",
-      "Erdem Yurdu",
-      "Kemer",
-      "Korteke",
-      "Bozokev",
-      "Bozoba",
-      "Ormankale",
-      "Askale",
-      "Oğuztoprak",
-      "Yolberi",
-      "Kumseki",
-      "Esenobasi",
-      "Türkbelen",
-      "Ayazseki",
-      "Cereneli",
-      "Taykut",
-      "Bayramdelen",
-      "Beydilyaka",
-      "Boztepe",
-      "Uluoba",
-      "Yelyaka",
-      "Ulgardiken",
-      "Esensu",
-      "Baykale",
-      "Cerenkor",
-      "Bozyol",
-      "Duranoba",
-      "Aladuman",
-      "Denizli",
-      "Bahar",
-      "Yarkesen",
-      "Dokuzer",
-      "Yamankaya",
-      "Kocatarla",
-      "Alayaka",
-      "Toprakeli",
-      "Sarptarla",
-      "Sarpköy",
-      "Serkaynak",
-      "Adayaka",
-      "Ayazkaynak",
-      "Kopuz",
-      "Türk",
-      "Kart",
-      "Kum",
-      "Erten",
-      "Buyruk",
-      "Yel",
-      "Ada",
-      "Alazova",
-      "Ayvarduman",
-      "Buyrukok",
-      "Ayvartoprak",
-      "Uzuntepe",
-      "Binseki",
-      "Yedibey",
-      "Durankale",
-      "Alaztoprak",
-      "Sarp Ok",
-      "Yaparobasi",
-      "Yaytepe",
-      "Asberi",
-      "Kalkankor",
-      "Beydiltepe",
-      "Adaberi",
-      "Bilgeyolu",
-      "Ganiyurt",
-      "Alkanteke",
-      "Esenerler",
-      "Asbey",
-      "Erdemkale",
-      "Erenkaynak",
-      "Oğuzköyü",
-      "Ayazoba",
-      "Boynuztoprak",
-      "Okova",
-      "Yaloklu",
-      "Sivriberi",
-      "Yuladiken",
-      "Sazbey",
-      "Karakaynak",
-      "Kopuzköyü",
-      "Buyrukay",
-      "Kocakaya",
-      "Tepeduman",
-      "Yanarseki",
-      "Atikyurt",
-      "Esenev",
-      "Akarbeyli",
-      "Yayteke",
-      "Devreksungur",
-      "Akseki",
-      "Baykut",
-      "Kalkandere",
-      "Ulgarova",
-      "Devrekev",
-      "Yulabey",
-      "Bayatev",
-      "Yazsu",
-      "Vuraleli",
-      "Sivribeyli",
-      "Alaova",
-      "Alpobasi",
-      "Yalyurt",
-      "Elmatoprak",
-      "Alazkaynak",
-      "Esenay",
-      "Ertenev",
-      "Salurkor",
-      "Ekinok",
-      "Yalbey",
-      "Yeldere",
-      "Ganibay",
-      "Altaykut",
-      "Baltaboy",
-      "Ereli",
-      "Ayvarsu",
-      "Uzunsaz",
-      "Bayeli",
-      "Erenyol",
-      "Kocabay",
-      "Derintay",
-      "Ayazyol",
-      "Aslanoba",
-      "Esenkaynak",
-      "Ekinlik",
-      "Alpyolu",
-      "Alayunt",
-      "Bozeski",
-      "Erkil",
-      "Duransuyu",
-      "Yulak",
-      "Kut",
-      "Dodurga",
-      "Kutlubey",
-      "Kutluyurt",
-      "Boynuz",
-      "Alayol",
-      "Aybar",
-      "Aslaneli",
-      "Kemerseki",
-      "Baltasuyu",
-      "Akarer",
-      "Ayvarburnu",
-      "Boynuzbeyli",
-      "Adasungur",
-      "Esenkor",
-      "Yamanoba",
-      "Toprakkor",
-      "Uzunyurt",
-      "Sungur",
-      "Bozok",
-      "Kemerli",
-      "Alaz",
-      "Demirci",
-      "Kartepe"
+      "Altyaryk",
+      "Altynemel",
+      "Andijan",
+      "Aral",
+      "Arasan",
+      "Aravan",
+      "Arkalyk",
+      "Arnasai",
+      "Arshaly",
+      "Arys",
+      "Asaka",
+      "Asykata",
+      "Atasu",
+      "Atbasar",
+      "Atbashy",
+      "Atush",
+      "Atyrau",
+      "Awat",
+      "Ayagoz",
+      "Babaikorgan",
+      "Baiganin",
+      "Baikonyr",
+      "Bakanas",
+      "Bakhty",
+      "Balasagun",
+      "Balkhash",
+      "Balykchy",
+      "Balykty",
+      "Barshatas",
+      "Barskhan",
+      "Barskoon",
+      "Batken",
+      "Bazarkorgon",
+      "Beineu",
+      "Besharyk",
+      "Beshbalyk",
+      "Beskaragai",
+      "Besoba",
+      "Bestobe",
+      "Bishkek",
+      "Boldumsaz",
+      "Borli",
+      "Botakara",
+      "Bozoi",
+      "Bugur",
+      "Burabai",
+      "Chaek",
+      "Chapchal",
+      "Charklik",
+      "Charshanga",
+      "Chatkal",
+      "Cherchen",
+      "Chimbay",
+      "Chinaz",
+      "Chirakchi",
+      "Chirchik",
+      "Chongtash",
+      "Chonkemin",
+      "Chust",
+      "Darganata",
+      "Dossor",
+      "Dostyk",
+      "Egindybulak",
+      "Ekibastuz",
+      "Ellikkala",
+      "Emba",
+      "Enilchek",
+      "Ereimentau",
+      "Ertis",
+      "Esenguly",
+      "Esik",
+      "Esil",
+      "Etrek",
+      "Ghulja",
+      "Gokdepe",
+      "Gulcha",
+      "Gumdag",
+      "Gurlen",
+      "Guzar",
+      "Irgiz",
+      "Jairem",
+      "Jaksy",
+      "Jalagash",
+      "Jalanash",
+      "Jalpaktal",
+      "Jaltyr",
+      "Janaarka",
+      "Janakala",
+      "Janakorgan",
+      "Janaozen",
+      "Janatas",
+      "Jangala",
+      "Janyjol",
+      "Jarkent",
+      "Jarkurgan",
+      "Jarma",
+      "Jetibai",
+      "Jetioguz",
+      "Jetisai",
+      "Jezdy",
+      "Jezkazgan",
+      "Jizzakh",
+      "Jolymbet",
+      "Josaly",
+      "Jumgal",
+      "Jusaly",
+      "Jympity",
+      "Kadamjai",
+      "Kainar",
+      "Kajisai",
+      "Kaka",
+      "Kalbatau",
+      "Kamashi",
+      "Kandyagash",
+      "Kant",
+      "Kapshagai",
+      "Karabalta",
+      "Karabulak",
+      "Karabutak",
+      "Karabuura",
+      "Karaganda",
+      "Karajal",
+      "Karajygach",
+      "Karakash",
+      "Karakol",
+      "Karakuduk",
+      "Karakul",
+      "Karakulja",
+      "Karamay",
+      "Karaoi",
+      "Karasai",
+      "Karasaz",
+      "Karaspan",
+      "Karasuu",
+      "Karatau",
+      "Karatobe",
+      "Karaul",
+      "Karaulbazar",
+      "Karauzyak",
+      "Kargilik",
+      "Karkaraly",
+      "Karshi",
+      "Kasansai",
+      "Kashgar",
+      "Kaskelen",
+      "Katonkaragai",
+      "Kattakurgan",
+      "Kayalyk",
+      "Kazaly",
+      "Kazarman",
+      "Kazygurt",
+      "Kegen",
+      "Kelpin",
+      "Kemin",
+      "Kenkiyak",
+      "Kentau",
+      "Kerben",
+      "Kerbulak",
+      "Keriya",
+      "Kerki",
+      "Khanka",
+      "Khiva",
+      "Khojeyli",
+      "Kichikemin",
+      "Kishkenekol",
+      "Kizilsu",
+      "Kobda",
+      "Kochkor",
+      "Kocho",
+      "Kogaly",
+      "Kokand",
+      "Kokjangak",
+      "Kokpek",
+      "Kokpekty",
+      "Kokshetau",
+      "Koksu",
+      "Koktal",
+      "Kokterek",
+      "Koktobe",
+      "Koktokay",
+      "Koktuma",
+      "Kordai",
+      "Korgas",
+      "Korla",
+      "Koshkarata",
+      "Koshkopir",
+      "Kosshagyl",
+      "Koytendag",
+      "Kucha",
+      "Kulan",
+      "Kulsary",
+      "Kumkol",
+      "Kumkurgan",
+      "Kumtor",
+      "Kumul",
+      "Kunes",
+      "Kungrad",
+      "Kurgaljyn",
+      "Kurshab",
+      "Kurshim",
+      "Kurty",
+      "Kuryk",
+      "Kushka",
+      "Kuva",
+      "Kuvasai",
+      "Kyzyladyr",
+      "Kyzyljar",
+      "Kyzylkiya",
+      "Kyzylkoga",
+      "Kyzylkum",
+      "Kyzylorda",
+      "Kyzylsuu",
+      "Kyzyltepa",
+      "Kyzyltu",
+      "Lepsy",
+      "Magdanly",
+      "Maikain",
+      "Mailuusuu",
+      "Makanshi",
+      "Makat",
+      "Mangystau",
+      "Maralbeshi",
+      "Massy",
+      "Merke",
+      "Merv",
+      "Mingbulak",
+      "Moiynkum",
+      "Mukur",
+      "Munaily",
+      "Murgap",
+      "Muynak",
+      "Myrzakent",
+      "Namangan",
+      "Naryn",
+      "Narynkol",
+      "Nookat",
+      "Nura",
+      "Olot",
+      "Ordabasy",
+      "Ordubalyk",
+      "Ortau",
+      "Ortotokoi",
+      "Otrar",
+      "Ottuk",
+      "Pichan",
+      "Sagyz",
+      "Sairam",
+      "Saran",
+      "Sariasiya",
+      "Sarkand",
+      "Saryagash",
+      "Sarybulak",
+      "Saryjaz",
+      "Sarykemer",
+      "Saryozek",
+      "Saryshagan",
+      "Sarysu",
+      "Sarytash",
+      "Saty",
+      "Saumalkol",
+      "Sauran",
+      "Sayat",
+      "Senek",
+      "Shalkar",
+      "Shar",
+      "Sharbakty",
+      "Shardara",
+      "Shaulder",
+      "Shavat",
+      "Shayar",
+      "Shelek",
+      "Shengeldi",
+      "Shet",
+      "Shetpe",
+      "Shieli",
+      "Shilik",
+      "Sholakkorgan",
+      "Shonji",
+      "Shornak",
+      "Shortandy",
+      "Shubarkol",
+      "Shubarkuduk",
+      "Shubarshi",
+      "Shumanai",
+      "Shurchi",
+      "Shyganak",
+      "Shymkent",
+      "Shyngyrlau",
+      "Songkol",
+      "Sopukorgon",
+      "Sozak",
+      "Sulukta",
+      "Suzak",
+      "Sygnak",
+      "Tagta",
+      "Taipak",
+      "Taiynsha",
+      "Takhtakupir",
+      "Talas",
+      "Taldykorgan",
+      "Talgar",
+      "Tamchy",
+      "Tamdybulak",
+      "Tamga",
+      "Taraz",
+      "Tasbuget",
+      "Tashkent",
+      "Tashkumyr",
+      "Tashkurgan",
+      "Tashlak",
+      "Tashtobe",
+      "Taskala",
+      "Taskesken",
+      "Tejen",
+      "Tekeli",
+      "Tekes",
+      "Temir",
+      "Temirtau",
+      "Terekti",
+      "Terenozek",
+      "Termez",
+      "Tobyl",
+      "Tokmok",
+      "Toksu",
+      "Toksun",
+      "Toretam",
+      "Torgai",
+      "Toytepa",
+      "Tulkibas",
+      "Tumshuk",
+      "Turbat",
+      "Turpan",
+      "Turtkul",
+      "Tyup",
+      "Uchkorgon",
+      "Uchkuduk",
+      "Uchkuprik",
+      "Uchkurgan",
+      "Uchturpan",
+      "Ugut",
+      "Uil",
+      "Ulytau",
+      "Upal",
+      "Urgench",
+      "Urgut",
+      "Urjar",
+      "Usharal",
+      "Ushtobe",
+      "Uzgen",
+      "Uzynagash",
+      "Uzynkol",
+      "Yaipan",
+      "Yangikent",
+      "Yangiyer",
+      "Yangiyul",
+      "Yarkand",
+      "Yassy",
+      "Yengisar",
+      "Yoloten",
+      "Yylanly"
     ]
   },
 
   waters: {
     mode: "pick",
     names: [
-      "Kızılırmak",
-      "Yeşilırmak",
-      "Sakarya",
-      "Gediz",
-      "Menderes",
-      "Seyhan",
-      "Ceyhan",
-      "Çoruh",
-      "Aras",
-      "Fırat",
-      "Dicle",
-      "Porsuk",
-      "Bakırçay",
-      "Susurluk",
-      "Simav",
-      "Göksu",
+      "Ili",
+      "Shu",
+      "Talas",
+      "Naryn",
+      "Esil",
+      "Ertis",
+      "Tobyl",
+      "Jaiyk",
+      "Emba",
+      "Jem",
+      "Sagyz",
+      "Uil",
+      "Torgai",
+      "Irgiz",
+      "Nura",
+      "Sarysu",
+      "Kengir",
+      "Karatal",
       "Aksu",
-      "Karasu",
-      "Ergene",
-      "Meriç",
-      "Filyos",
-      "Bartın",
-      "Yeşilçay",
-      "Kocaçay",
-      "Delice",
-      "Zamantı",
-      "Murat",
-      "Munzur",
-      "Kelkit",
-      "Tohma",
-      "Dalaman",
-      "Eşen",
-      "Asi",
-      "Berdan",
-      "Tunca",
-      "Arpaçay",
-      "Akçay",
-      "Sarıçay",
-      "Van",
-      "Tuz",
-      "Beyşehir",
-      "Eğirdir",
-      "Sapanca",
-      "Iznik",
-      "Manyas",
-      "Burdur",
-      "Salda",
-      "Uluabat",
-      "Hazar",
-      "Çıldır"
+      "Lepsy",
+      "Tentek",
+      "Koksu",
+      "Shilik",
+      "Sharyn",
+      "Shelek",
+      "Turgen",
+      "Talgar",
+      "Kaskelen",
+      "Kurty",
+      "Tekes",
+      "Kegen",
+      "Arys",
+      "Bugun",
+      "Keles",
+      "Chirchik",
+      "Karadarya",
+      "Kurshab",
+      "Akbura",
+      "Kokemeren",
+      "Chatkal",
+      "Kemin",
+      "Atbashy",
+      "Arpa",
+      "Jumgal",
+      "Suusamyr",
+      "Saryjaz",
+      "Tarim",
+      "Karakash",
+      "Kizilsu",
+      "Konche",
+      "Tejen",
+      "Atrek",
+      "Sumbar",
+      "Uzboy",
+      "Ilek",
+      "Kobda",
+      "Ayagoz",
+      "Bakanas",
+      "Tokrau",
+      "Shiderty",
+      "Silety",
+      "Olenty",
+      "Alakol",
+      "Balkhash",
+      "Songkol",
+      "Chatyrkol",
+      "Sasykkol",
+      "Tengiz",
+      "Karakul",
+      "Aidarkul",
+      "Markakol",
+      "Bilikol",
+      "Issykkul",
+      "Kapshagai"
     ]
   },
 
@@ -330,486 +487,498 @@ export const turkic: WrittenNameBase = {
     male: {
       mode: "pick",
       names: [
-        "Osman",
-        "Orhan",
-        "Murat",
-        "Bayezid",
-        "Mehmed",
-        "Selim",
-        "Süleyman",
-        "Ahmed",
-        "Mustafa",
-        "Ibrahim",
-        "Mahmud",
-        "Abdulhamid",
-        "Ertuğrul",
-        "Alparslan",
-        "Kılıçarslan",
-        "Tuğrul",
-        "Çağrı",
-        "Melikşah",
-        "Sencer",
-        "Timur",
-        "Babur",
-        "Attila",
-        "Bumin",
+        "Bumyn",
         "Istemi",
-        "Kültegin",
+        "Mukan",
+        "Tardu",
+        "Ilterish",
+        "Kapagan",
         "Bilge",
+        "Kultegin",
         "Tonyukuk",
+        "Ozmysh",
         "Kutlug",
-        "Oğuz",
-        "Kaan",
-        "Tarkan",
-        "Batur",
-        "Baybars",
-        "Aybek",
-        "Kutuz",
+        "Moyun",
+        "Bogu",
+        "Satuk",
+        "Bugra",
         "Arslan",
-        "Buğra",
-        "Kara",
-        "Yavuz",
-        "Cem",
-        "Korkut",
-        "Emir",
-        "Hamza",
-        "Hasan",
-        "Hüseyin",
         "Yusuf",
-        "Yakup",
-        "Ismail",
-        "Ishak",
-        "Davud",
-        "Halil",
-        "Kasım",
-        "Ömer",
-        "Ali",
-        "Bekir",
-        "Burak",
-        "Cengiz",
-        "Demir",
-        "Erdem",
-        "Gökhan",
-        "Kemal"
+        "Mahmud",
+        "Kadyr",
+        "Ilig",
+        "Tegin",
+        "Konchak",
+        "Bonyak",
+        "Kotyan",
+        "Sharukan",
+        "Tugorkan",
+        "Kobyak",
+        "Uzbek",
+        "Janibek",
+        "Tokhtamysh",
+        "Edige",
+        "Nogai",
+        "Mamai",
+        "Tokhta",
+        "Kuchum",
+        "Urus",
+        "Barak",
+        "Temur",
+        "Ulugbek",
+        "Babur",
+        "Alisher",
+        "Husayn",
+        "Shaybani",
+        "Abulkhair",
+        "Kasym",
+        "Khaknazar",
+        "Tauekel",
+        "Esim",
+        "Tauke",
+        "Abylai",
+        "Kenesary",
+        "Jangir",
+        "Bukei",
+        "Kabanbai",
+        "Bogenbai",
+        "Raiymbek",
+        "Jambyl",
+        "Abai",
+        "Shokan",
+        "Makhambet",
+        "Isatai",
+        "Syrym",
+        "Bukhar",
+        "Kazybek",
+        "Tole",
+        "Aiteke",
+        "Koblandy",
+        "Alpamys",
+        "Targyn",
+        "Kambar",
+        "Manas",
+        "Semetei",
+        "Seitek",
+        "Almambet",
+        "Bakai",
+        "Shabdan",
+        "Ormon",
+        "Toktogul",
+        "Jantai",
+        "Tailak",
+        "Alymbek",
+        "Magtymguly",
+        "Gorogly",
+        "Oguz",
+        "Kerey",
+        "Asan",
+        "Kaigy",
+        "Bakhyt",
+        "Nurlan",
+        "Serik",
+        "Aidar",
+        "Ermek",
+        "Bolat",
+        "Askar",
+        "Kairat",
+        "Erjan",
+        "Erbol",
+        "Kanat",
+        "Sultan",
+        "Mukhtar",
+        "Daulet",
+        "Ilyas",
+        "Akhmet",
+        "Saken"
       ]
     },
     female: {
       mode: "pick",
       names: [
-        "Hürrem",
-        "Mihrimah",
-        "Kösem",
-        "Nurbanu",
-        "Safiye",
-        "Turhan",
-        "Hafsa",
-        "Gülbahar",
-        "Mahidevran",
-        "Nilüfer",
-        "Halime",
-        "Fatma",
-        "Ayşe",
-        "Hatice",
-        "Zeynep",
-        "Emine",
-        "Elif",
-        "Meryem",
-        "Selcan",
-        "Banu",
-        "Aylin",
-        "Defne",
-        "Esra",
-        "Gül",
-        "Leyla",
-        "Melek",
-        "Nur",
-        "Selin",
-        "Sevda",
-        "Yasemin"
+        "Aisha",
+        "Aigerim",
+        "Altynai",
+        "Ainur",
+        "Gulnara",
+        "Saule",
+        "Janar",
+        "Bibi",
+        "Kurmanjan",
+        "Tumar",
+        "Nazugum",
+        "Gulshat",
+        "Aisulu",
+        "Akmaral",
+        "Kanykei",
+        "Jibek",
+        "Bayan",
+        "Domalak",
+        "Raushan",
+        "Ulpan",
+        "Aigul",
+        "Gulsim",
+        "Saltanat",
+        "Dinara",
+        "Asel",
+        "Aliya",
+        "Moldir",
+        "Kamshat",
+        "Botagoz",
+        "Arujan",
+        "Bibigul",
+        "Kunsulu",
+        "Ainagul",
+        "Nodira",
+        "Uvaysi",
+        "Khanzada",
+        "Taidula",
+        "Aiganym",
+        "Bopai",
+        "Akbilek",
+        "Karlygash",
+        "Gaukhar",
+        "Zere",
+        "Uljan",
+        "Togjan",
+        "Enlik",
+        "Aiman",
+        "Sholpan",
+        "Nazym",
+        "Aichurek",
+        "Saikal",
+        "Burul",
+        "Chinara",
+        "Begimai",
+        "Cholpon",
+        "Aizada",
+        "Kanyshai",
+        "Barchin",
+        "Zulfiya",
+        "Iparkhan",
+        "Amannisa",
+        "Rabiya",
+        "Gulnisa",
+        "Patigul",
+        "Dilnoza",
+        "Malika",
+        "Saodat",
+        "Gulbahor",
+        "Ulbolsyn",
+        "Balym",
+        "Kalamkas",
+        "Sara"
       ]
     }
   },
+
+  // compounds keep their letters as they meet, Akkol and Karaoi; -ly, having, follows the last consonant and vowel:
+  // Taldy, Balykty, Terekti; Kyrgyz forms follow a dash: Kara-Suu
   rules: [
-    { match: "(.)\\1+", replace: "$1" },
-    // a describing word, marked ', takes no possessive: Karadağ, but Elmadağı; suffixes follow the last vowel
+    "(.)\\1\\1+ => $1$1",
     String.raw`
-[ıi]'?\+(?=istan$|iye$) =>  | join
-(?<=[aeoöuü])'?\+i(?=stan$) =>  | join
-(?<=[aeoöuü])'?\+i(?=ye$) =>  | join
-e'?\+(?=eli$) =>  | join
-'\+([^+ -]+)\+ı(?=$|[ -]) => '+$1 | join
-burun\+ı(?=$|[ -]) => burn+ı | join
-ağız\+ı(?=$|[ -]) => ağz+ı | join
-yurt\+ı(?=$|[ -]) => yurd+ı | join
-su\+ı(?=$|[ -]) => suy+ı | join
-ç\+ı(?=$|[ -]) => c+ı | join
-(?<=[aeıioöuü][^aeıioöuü+ -]*[aeıioöuü])k\+ı(?=$|[ -]) => ğ+ı | join
-(?<=[aeıioöuü])\+ı(?=$|[ -]) => +sı | join
-(?<=[çfhkpsşt])\+c(?=ık(?:$|[ -])) => +ç | join
-(?<=[öü][^aeıioöuü+ -]*\+[slcç]?)ı(?=k?(?:$|[ -])) => ü | join
-(?<=[ei][^aeıioöuü+ -]*\+[slcç]?)ı(?=k?(?:$|[ -])) => i | join
-(?<=[ou][^aeıioöuü+ -]*\+[slcç]?)ı(?=k?(?:$|[ -])) => u | join
-(?<=[eiöü][^aeıioöuü+ -]*\+l)a(?=r(?:$|[ -])) => e | join
-' =>  | join
-\+ =>  | join
-ğ[ıiuü]$ => k | long
-c[ıiuü]$ => ç | long
-(?<=[aeıioöuü])s[ıiuü]$ =>  | long`
+(?<=[lmnzj])\+ly(?=$|[ -]) => +dy | join
+(?<=[kpqtsfh])\+ly(?=$|[ -]) => +ty | join
+(?<=(?:^|[ -])[^aouy +-]*)\+([ldt])y(?=$|[ -]) => +$1i | join
+a\+a => a | join
+(?<=[^aeiouy])[eiouy]\+(?=(?:aul|oi|oipat|otau|uy|uya)(?:$|[ -])) => + | join
+\+ =>  | join`
   ],
+  grammar: `
+n:
+*: n ly
+`,
   lexicon: `
 # settlements
-city: +şehir 5, +hisar 3, +kent 2, +kale
-town: +hisar 3, +pazar 3, +köy 2, +kent, +şehir
-village: +köy 10, +oba 2, +ova
-hamlet: +oba 4, +köy 3, +mezra 2, +ağıl 2, +yayla 2, +çiftlik 2
+city: +kent 8, +balyk 2, +orda 2, +kala 2
+town: +kent 4, +kala 3, +korgan 3, +kurgan 2, +bazar 2
+village: +aul 6, +kishlak 3, +jailau 2, +kystau 2, /n 6
+hamlet: +aul 4, +kystau 3, +jailau 3, /n 8
 
 # places
-home: +yurt 3, +ev 2, +konak 2, yurt^
-farm: +çiftlik 4, Çiftlik 2, çiftlik+, +mezra 2
-hall: +konak 3, +saray 3, saray^ 2, Saray, +köşk 2
-field: +ova 4, ova^ 2, Ovacık 2, ova+, +tarla 2, +alan 2
-wood: +ağaç 3, +koru 3, +orman 2, Ormanlı 2, Korucuk, koru^, orman^
-hill: +tepe 6, tepe^ 3, Tepecik 3, tepe+ 2, +bayır 2, +sırt
-ford: +geçit 4, Geçitli 2, geçit^
-bridge: +köprü 6, köprü^ 3, Köprübaşı 3, Köprülü 2, köprü+
-harbour: +liman 4, +iskele 3, Iskele 2
-valley: +dere 5, dere^ 3, Dereköy 2, dere+ 2, +bucak 2, Bucak
-market: +pazar 6, Pazarcık 2, Pazaryeri, Çarşamba 2, Perşembe, pazar^ 2, +çarşı
-fort: +kale 5, +hisar 5, Kalecik 2, Hisarcık 2, kale^, kale+
-castle: +kale 4, +hisar 4, +saray 2, kale^, Kalecik 2, Hisarcık 2
-mouth: +ağız 2, ağız^ 3, Çayağzı 2, Dereağzı 2
-mount: +dağ 6, dağ^ 3, dağ+
-shore: +kıyı 3, +yalı 3, yalı+ 2
-island: +ada 6, ada^ 4, ada+ 2, Adacık
-lake: +göl 6, göl^ 3, Gölcük 3, göl+ 2, Gölbaşı 2
-haven: +liman 3, +koy 3
-marsh: +sazlık 3, Sazlıca 2, +bataklık
-spring: +pınar 6, pınar^ 3, Pınarbaşı 3, Pınarcık 2, pınar+ 2, +bulak, +çeşme 2, Çeşme, Ilıca
-meadow: +çayır 5, çayır^ 2, Çayırlı 2, +yazı 2
-grove: +koru 4, Korucuk 2, koru^
-bank: +kıyı 4, +yaka 3, Karşıyaka 2
-mill: +değirmen
-bay: +koy 4, +körfez 2, Körfez
-cape: +burun 5, burun^ 3
-cliff: +kaya 5, kaya^ 2, Kayalı 2, kaya+ 2, +yar 2
-tower: +kule 4, kule^, Kuleli 2
-ridge: +bel 4, bel^ 2, +belen 3, +sırt 3, Belen
-pass: +bel 4, +geçit 3, +boğaz 4, boğaz^ 2, Boğazköy 2, +derbent 2, Derbent
-heath: +kır 3, kır+ 2, +bozkır 2
-pool: +gölet 2, +göl 2, +havuz 2, Havuzlu
-well: +kuyu 6, kuyu^ 2, Kuyucak 3, Kuyulu 2, kuyu+
-camp: +han 5, han^ 3, +oba 3, +konak 2, Konak
-mine: +maden 5, maden^ 2, Maden 2, maden+, +ocak 2
-quarry: +ocak 3, Taşlık
-temple: +cami 3, +mescit 2, +kilise 2, Camili
-abbey: +tekke 4, Tekke 2, +zaviye 2, +manastır 2
-river: +ırmak 4, +çay 5, +su 4
-brook: +dere 5, +çay 4, +su 2, +ark
-water: +su 6, su^ 2, Subaşı 2, su+
-keep: +kale 3, +hisar 3, +burç
-hold: +kale 3, +hisar 3
-watch: +karakol 3, Karakol 2, +kule
-end: +uç 3, uç+ 2
-landing: +iskele 5, Iskele 2, +liman
-gate: +kapı 5, kapı^ 2
-wall: +sur 4, +kemer 2, Kemer
-rock: +kaya 5, +taş 3, Kayalı 2, Kayacık
-crag: +kaya 4, kaya^, +sivri
-fell: +dağ 4, +yayla 4, Yayla 2, yayla+
-run: +dere 3, +ark 2, +çay 2
-falls: +çağlayan 3, Çağlayan 2
-garden: +bahçe 5, Bahçe 2, bahçe^ 2, bahçe+ 2, Bahçecik, Bahçeli
-den: +in 3, +yuva 2
-court: +saray 4, Saray 2, +konak 2
-horn: +boynuz
-head: +baş 5, baş^ 4
-point: +burun 5, burun^ 2, +uç 2
-reef: +kayalık 3, +sığ 2
-sands: +kum 4, kum+ 2, Kumlu 2, Kumluca 2
-dune: +kum 3, Kumlu
-waste: +ören 4, Ören 2, ören+, +çöl 3
-fen: +sazlık 3, Sazlı 2, +bataklık 2
-glade: +alan 4, +yazı 2
-glen: +dere 4, +koyak 2
-hollow: +çukur 4, çukur+ 2, Çukurca 2
-gorge: +boğaz 4, boğaz^, +kısık 2
-peak: +doruk 3, +tepe 2
-cave: +mağara 3, +in 3
-forge: +ocak 4, Ocaklı 2
-barrow: +höyük 5, Höyük 2, +kurgan 2
-shrine: +türbe 3, +ziyaret 3, Ziyaret, +dede 2
-crossing: +geçit 4, Geçit
-ferry: +iskele 3, +geçit 2
-fork: +çatal 4, Çatalca 2, çatal+ 2
-bend: +dirsek 3, +büklüm 2
-beacon: +fener 4, Fener 2, fener+, fener^
-vineyard: +bağ 5, Bağlar 2, bağ^ 2, Bağcılar
-pasture: +yayla 5, Yayla 2, yayla^ 2, +otlak 2, +ağıl 2
-lodge: +konak 3, +oba 2
-tarn: +göl 4, Gölcük 2, +gölet
-tree: +ağaç 4, ağaç^ 2, Ağaçlı 2
-way: +yol 4, Yolüstü 2, yol^
-dike: +bent 4, +set 2
-guard: +karakol 3, +bekçi
-inn: +han 4, Hanlı
-hermitage: +tekke 3, Tekke
-square: +meydan 3, Meydan
-barn: +ağıl 3, +ambar 2
-grave: +mezar 2, +türbe
-nest: +yuva
-hearth: +ocak
-eye: +göz
-shield: +kalkan 2, Kalkan
-spire: +sivri
+home: +jurt 3, +uy 2, +otau 2, Jurt
+farm: +kystau 3, +jailau 2, +kishlak 2, Kystau
+hall: +orda 4, +saray 2, Orda, Saray
+field: +dala 4, +alan 3, Dala, dala+
+wood: +togai 4, +agash 4, +orman 2, Togai
+hill: +tobe 6, +tepe 3, +depe, +adyr 2, Tobe 2, -Tobe, tobe+ 2
+ford: +otkel 4, Otkel
+fort: +korgan 5, +kurgan 3, +kala 4, Kala, Korgan, -Korgon
+bridge: +kopir 4, Kopir
+valley: +sai 4, +ozek 3, +oi 2, +jylga, -Sai, sai+
+market: +bazar 6, Bazar 2, bazar+ 2
+castle: +kala 4, +korgan 3, +orda 2, Kala
+mouth: +saga 3, Saga
+mount: +tau 8, +tag 3, +dag 2, -Too, tau+ 2
+shore: +jaga 3, +jar 2
+island: +aral 6, Aral 2, aral+
+lake: +kol 8, +kul 3, Kol, -Kol, kol+ 2
+haven: +shyganak 2
+marsh: +batpak 3, +saz 3, Batpak
+spring: +bulak 8, +bastau 2, +kainar 2, +arasan, Bulak 2, Bulakty, Kainar, Arasan, -Bulak, bulak+ 2
+meadow: +jailau 4, +shalgyn 2, Jailau, -Jailoo
+grove: +togai 4, +agash 2
+bank: +jar 4, +jaga 2, Jar, -Jar
+mill: +tegirmen 2
+bay: +shyganak 3, Shyganak
+cape: +tumsyk 3, Tumsyk
+cliff: +jar 5, +kiya 2, +jartas 2, Jartas, -Kiya
+tower: +munara 2
+ridge: +bel 3, +kyr 3, +arka 2
+pass: +ashu 4, +bel 3, Ashu, -Bel
+heath: +dala 3, +kyr 3, Dala
+pool: +kol 3
+well: +kuduk 8, Kuduk 2, kuduk+
+camp: +orda 4, +konys 3, +aul 2, Konys
+mine: +kazgan 4, +ken 2
+quarry: +kazgan 2
+temple: +mechit 2, +mazar 2
+abbey: +mazar 3, -Ata 3, Mazar
+river: +ozen 4, +su 4, +darya 2, -Suu
+brook: +sai 3, +bulak 2, +su 3, +ozek 2
+water: +su 6, -Suu, su+
+keep: +korgan 3, +kala 2
+hold: +korgan 2, +kala 2
+watch: +karaul 3, Karaul
+end: +shet 3, Shet
+landing: +otkel 2
+gate: +kakpa 3
+rock: +tas 5, +tash 4, Tash, Tasty, -Tash, tas+
+crag: +jartas 2, +kiya 2
+fell: +tau 3, +jailau 3
+run: +sai 2, +ozek 2
+falls: +sarkyrama 2
+garden: +bak 2
+court: +orda 4, Orda 2, +saray
+head: +bas 4, +bash 2, bas+
+point: +tumsyk 2
+sands: +kum 6, Kum, Kumdy, kum+
+dune: +kum 3, +barkhan 2
+waste: +shol 3, +takyr 3, Takyr
+fen: +batpak 2, +saz 2
+glade: +alan 3
+glen: +sai 3, +oi 2
+hollow: +oi 4, +oipat 2
+gorge: +shatkal 3, +sai 2
+peak: +shyn 2, +tobe 2
+cave: +ungir 2
+barrow: +oba 4, +mola 3, +tobe 2, Mola
+grave: +mola 2, +beyit
+shrine: +mazar 4, -Ata 3, Mazar
+hermitage: +mazar 2
+crossing: +otkel 4, Otkel
+ferry: +otkel 3
+beacon: +munara
+square: +alan 2
+inn: +saray 2, +beket
+rest: +beket 2
+barn: +kora 2
+pasture: +jailau 5, +kystau 2, Jailau 2, -Jailoo
+lodge: +otau 2, +konys 2
+tarn: +kol 3
+tree: +agash 5, Agash
+way: +jol 4, Jol
+dike: +boget 2
+guard: +karaul 3
+nest: +uya
+eye: +koz
+seat: +orda 3, +tor
+hearth: +oshak
 
 # modifiers
-new: yeni'+ 6, Yenice 2
-old: eski'+
-great: büyük'+ 4, ulu'+ 2, koca'+ 2
-little: küçük'+
-long: uzun'+
-broad: geniş'+
-deep: derin'+
-high: yüce'+ 2, yüksek'+ 2
-low: alçak'+
-upper: yukarı'+ 5, üst'+
-lower: aşağı'+ 5, alt'+
-middle: orta'+ 5, Ortaca 2
-north: kuzey'+
-south: güney'+
-east: doğu'+
-west: batı'+
-black: kara'+ 8, karaca'+ 2, Karaca
-white: ak'+ 6, akça'+ 2, Akça
-red: kızıl'+ 5, kızılca'+ 2, al'+, Kızılca
-green: yeşil'+
-golden: altın'+
-grey: boz'+ 4, bozca'+
-blue: gök'+ 4, gökçe'+ 2
-dark: kara'+
-bright: aydın'+ 2, parlak'+
-oak: meşe+ 4, Meşeli 2
-pine: çam+ 5, Çamlı 2, Çamlıca 2
-birch: huş+ 3, Huşlu
-ash: dişbudak+ 2, kayacık+
-elm: Karaağaç 3, karaağaç+
-willow: söğüt+ 4, Söğütlü 3, Söğüt 2
-thorn: diken+ 3, Dikenli 2
-reed: saz+ 3, kamış+ 2, Kamışlı 2, Sazlı
-rose: gül+ 4, Güllü 2
-apple: elma+ 4, Elmalı 3
-wolf: kurt+ 4, Kurtlu
-bear: ayı+
-eagle: kartal+ 4, Kartal 2
-deer: geyik+ 4, Geyikli 3
-horse: at+ 3, Atlı
-ox: öküz+ 3, Öküzlü
-sheep: koyun+ 3, Koyunlu 2
-goat: keçi+ 3, Keçili 2
-fox: tilki+ 3, Tilkili
-boar: domuz+ 3, Domuzlu
-raven: kuzgun+
-hawk: doğan+ 4, Doğancı 2
-swan: kuğu+
-crane: turna+ 3, Turnalı 2
-gull: martı+
-seal: fok+
-fish: balık+ 4, Balıklı 3
-otter: susamuru+
-stone: taş'+ 5, Taşlı 2, Taşlık
-iron: demir'+ 4, Demirci 2
-copper: bakır'+
-silver: gümüş'+
-gold: altın'+
-salt: tuz'+ 4, Tuzla 3, Tuzlu
-sand: kum'+ 3, Kumlu
-clay: kil'+ 2, balçık+
-chalk: kireç+ 3, Kireçli
-cold: soğuk'+
-warm: ılık'+ 2, sıcak'+ 2, Ilıca 2
-dry: kuru'+ 4, kuruca'+
-wet: yaş'+
-wind: yel+ 4, Yelli
-mist: sis+ 3, Sisli
-snow: kar+ 3, Karlı 2
-storm: fırtına+
-quiet: sessiz'+
-wild: yaban'+
-fair: güzel'+
-holy: eren+ 3, Erenler 2
-free: hür'+
-king: han+ 3, sultan+ 3
-queen: hatun+
-lord: bey+ 5, ağa+ 2, Beyli
-priest: hoca+ 3, imam+ 2, Hocalı 2
-merchant: bezirgan+ 3, tüccar+
-hunter: avcı+ 3, Avcılar 2
-fisher: balıkçı+
-smith: demirci+ 3, Demirci 3
-shepherd: çoban+ 4, Çobanlar 2
-winter: kış+ 3, Kışla 3, Kışlak
-summer: yaz+ 3, Yazlık
-sun: güneş+ 3, Güneşli 2
-moon: ay+
-star: yıldız+ 3, Yıldızlı
-frost: ayaz+
-ice: buz+ 3, Buzlu
-shadow: gölge+ 3, Gölgeli 2
-fire: od+ 2, ateş+ 2
-mud: çamur+ 3, Çamurlu 2
-moss: yosun+
-coal: kömür+ 3, Kömürlü
-flint: çakmak+
-slate: kayağan+
-honey: bal+ 3, Ballı 3
-wine: üzüm+ 3, Üzümlü 3
-wheat: buğday+ 3, Buğdaylı 2
-barley: arpa+ 3, Arpalı 2
-rye: çavdar+
-hay: saman+ 3, Samanlı 2
-far: ırak'+ 2, uzak'+
-lone: tek'+
-burnt: yanık'+
-sweet: tatlı'+
-merry: şen'+
-crooked: eğri'+
-rich: bay'+
-narrow: dar'+
-steep: dik'+
-flat: düz'+ 3, Düzce 2
-round: yuvarlak'+
-swift: hızlı'+
-clear: duru'+
-dragon: ejder+
-lion: aslan+ 3, arslan+ 2, Aslanlı
-ram: koç+
-hound: tazı+
-hare: tavşan+ 3, Tavşanlı 3
-badger: porsuk+
-beaver: kunduz+
-owl: baykuş+
-crow: karga+ 3, Kargalı 2
-heron: balıkçıl+
-goose: kaz+ 3, Kazlı
-duck: ördek+ 3, Ördekli
-dove: güvercin+ 3, Güvercinlik
-lark: toygar+
-stork: leylek+ 3, Leylekli
-salmon: somon+
-bee: arı+ 3, Arılı
-holly: çobanpüskülü+
-yew: porsuk+
-alder: kızılağaç+, Kızılağaç 3
-hazel: fındık+ 3, Fındıklı 3
-rowan: üvez+
-linden: ıhlamur+
-beech: kayın+ 4, Kayınlı 2
-maple: Akçaağaç 2, akçaağaç+
-aspen: kavak+
-poplar: kavak+ 4, Kavaklı 3
-spruce: ladin+
-cedar: sedir+ 3, Sedirli
-heather: funda+ 2, Fundalı
-cherry: kiraz+ 3, Kirazlı 3
-pear: armut+ 3, Armutlu 3
-berry: dut+ 3, Dutlu 2
-grass: ot+ 3, Otlu
-lady: hanım+ 2, hatun+ 2
-maiden: kız+ 4, Kızlar
-knight: alp+ 3, yiğit+ 2
-monk: keşiş+ 3, derviş+ 2
-god: tanrı+
-miller: değirmenci+
-elder: koca'+
-warrior: gazi+ 3, Gazili
-pilgrim: hacı+ 4, Hacılar 3
-raider: akıncı+ 2, Akıncılar
-archer: okçu+ 2, Okçular
-robber: harami+
-devil: şeytan+
-serpent: yılan+ 3, Yılanlı 2
-camel: deve+ 3, Develi 2
-rooster: horoz+ 2, Horozlu
-cat: kedi+
-sable: samur+
-lynx: vaşak+
-pearl: inci+
-crystal: billur+
-steel: çelik'+
-bronze: tunç'+
-amber: kehribar+
-blood: kan+ 2, Kanlıca
-smoke: duman+ 2, Dumanlı
-cloud: bulut+
-rain: yağmur+
-thunder: yıldırım+
-dawn: tan+
-night: gece+
-broken: kırık'+
-hidden: gizli'+
-bitter: acı'+
-sharp: sivri'+ 3, Sivrice 2
-dead: ölü'+
-lucky: uğurlu'+
-blessed: kutlu'+
-cursed: uğursuz'+
-wandering: göçer+
-barren: çorak'+
-true: doğru'+
-yellow: sarı'+ 5, sarıca'+, Sarıca
-crimson: al'+
-pale: soluk'+
-dun: kır'+
-sword: kılıç+
-axe: balta+ 2, Baltalı
-bell: çan+
-cup: çanak+
-ship: gemi+
-boat: kayık+
-ring: halka+ 2, Halkalı
-candle: mum+
-cross: haç+
-arrow: ok+
-wheel: çark+
-treasure: hazine+
-peace: barış+
-glory: şan+ 2, Şanlı
-flower: çiçek+ 2, Çiçekli
-nettle: ısırgan+
-mushroom: mantar+
-leaf: yaprak+
-acorn: palamut+
-flax: keten+
-wool: yün+
+new: jana+ 6, yangi+ 3, jany+, Jana 2, Yangi
+old: eski+ 4, kone+ 2, Eski 2, Kone
+great: uly+ 4, ulken+ 2, ulug+ 2, katta+ 2, Ulken 2, Chong
+little: kishi+ 3, kishkene+ 2, Kishi 2, Kichi
+long: uzyn+ 4, uzun+
+broad: ken+ 3
+deep: teren+ 4
+high: biik+
+low: alasa+
+upper: jogargy+, Jogargy 3
+lower: tomengi+, Tomengi 3
+middle: orta+ 4, Orta 2
+north: terskei+ 2, kara+, Terskei
+south: kungei+ 2, kyzyl+, Kungei
+east: shygys+, kok+, Shygys, Kok
+west: batys+, ak+, Batys, Ak
+black: kara+ 8, Kara 2
+white: ak+ 8, Ak 2
+red: kyzyl+ 7, Kyzyl 2
+green: jasyl+ 3, kok+ 2
+golden: altyn+ 5, Altyn 2
+grey: boz+ 4, sur+, Boz
+blue: kok+ 6, Kok 2
+dark: kara+ 3, kongyr+
+bright: jaryk+ 2, ala+, Ala
+yellow: sary+ 6, Sary 2
+oak: emen+ 3
+pine: karagai+ 4, karagaily+ 2, karagai* 2
+birch: kain+ 4, kaindy+ 2, kain* 2
+ash: shagan+ 2
+elm: karagash+ 3
+willow: tal+ 4, taldy+ 3, tal* 3
+thorn: tiken+ 3, tikendi+
+reed: kamys+ 4, kamysty+ 2, kamys* 3
+rose: gul+ 3
+apple: alma+ 5, almaly+ 2, alma* 3
+wolf: kaskyr+ 3, bori+ 3
+bear: ayu+ 3
+eagle: burkit+ 4, kyran+
+deer: bugu+ 4, maral+ 3, maraldy+, maral* 2
+horse: at+ 3, jylky+ 2
+ox: ogiz+ 3
+sheep: koi+ 3
+goat: teke+ 3, tekeli+, teke* 2, eshki+
+fox: tulki+ 3
+boar: kaban+ 3
+raven: kuzgyn+ 3
+hawk: karshyga+ 3, lashyn+ 2
+swan: akku+ 4
+crane: tyrna+ 3
+gull: shagala+ 3
+seal: itbalyk+
+fish: balyk+ 4, balykty+ 2, balyk* 3
+otter: kamshat+
+stone: tas+ 7, tash+ 4, tasty+, tas* 2, Tash
+iron: temir+ 5, temirli+, temir* 2
+copper: jez+ 3, jezdy+, jez* 2, mys+
+silver: kumis+ 4, kumush+, kumisty+, kumis* 2
+gold: altyn+ 5
+salt: tuz+ 5, tuzdy+, tuz* 2
+sand: kum+ 4, kumdy+, kum* 2
+clay: saz+ 2, balshyk+
+chalk: bor+ 3
+cold: suyk+ 3
+warm: jyly+ 3, issyk+ 2
+dry: kurgak+ 3
+wet: ylgaly+
+wind: jel+ 4
+mist: tuman+ 3
+snow: kar+ 4
+storm: boran+ 3
+quiet: tynysh+ 3
+wild: jabaiy+
+fair: sulu+ 3
+holy: aulie+ 4
+free: erkin+ 3
+king: khan+ 4, kagan+ 2
+queen: khanym+ 3, khatun+
+lord: bek+ 4, bi+
+priest: khoja+ 4, molda+ 2
+merchant: saudager+ 2
+hunter: anshy+ 3, mergen+ 2
+fisher: balykshy+ 3
+smith: usta+ 3, temirshi+
+shepherd: shopan+ 4, koishy+
+winter: kys+ 3
+summer: jaz+ 3
+sun: kun+ 3
+moon: ai+ 3
+star: juldyz+ 3
+frost: ayaz+ 3
+ice: muz+ 3
+shadow: kolenke+
+fire: ot+ 3
+mud: balshyk+ 3
+moss: muk+
+coal: komir+ 3, kumyr+ 2
+flint: shakpak+ 3
+slate: taktatas+
+honey: bal+ 3
+wine: juzim+ 2
+wheat: biday+ 3
+barley: arpa+ 3
+rye: karabiday+
+hay: pishen+ 3
+far: alys+ 3
+lone: jalgyz+ 3
+burnt: kuigen+
+sweet: tatty+ 3
+merry: kongildi+
+crooked: kisyk+ 3
+rich: bai+ 4
+narrow: tar+ 3
+steep: tik+ 3
+flat: tegis+ 3
+round: domalak+ 3
+swift: jyldam+
+clear: moldir+ 3
+dragon: aidakhar+ 3
+lion: arystan+ 3
+ram: koshkar+ 3
+hound: tazy+ 3
+hare: koyan+ 3, koyandy+, koyan* 2
+badger: borsyk+ 3
+beaver: kunduz+ 3
+owl: uki+
+crow: karga+ 4, kargaly+ 2, karga* 3
+heron: kokkutan+
+goose: kaz+ 3
+duck: uirek+ 3
+dove: kogershin+ 3
+lark: torgai+ 2, boztorgai+
+stork: leilek+ 3
+salmon: albyrt+
+bee: ara+ 3
+alder: kandyagash+ 2
+hazel: jangak+ 3
+rowan: sheten+
+aspen: kokterek+
+poplar: terek+ 4, terekti+ 2, terek* 3
+spruce: shyrsha+ 3
+cedar: samyrsyn+
+cherry: shie+, shieli+, shie* 2
+pear: almurt+
+berry: jidek+ 3, jideli+, jide* 2
+grass: shop+ 3
+lady: bibi+ 3
+maiden: kyz+ 4
+knight: batyr+ 4
+monk: sopy+
+god: tengri+ 4
+miller: tegirmenshi+
+elder: aksakal+ 3
+camel: tuie+ 2
+serpent: jylan+ 2, jylandy+, jylan*
+bitter: ashy+ 3
+blood: kan+
+bone: suiek+
+treasure: kazyna+
+sky: aspan+
+warrior: batyr+ 2
+wandering: koshpeli+
+sharp: otkir+
+strong: kushti+
 
 # numerals
-two: iki'+
-three: üç'+
-five: beş'+
-seven: yedi'+
-nine: dokuz'+
-ten: on'+
-hundred: yüz'+
-thousand: bin'+
+two: eki+, Eki
+three: ush+ 3, uch+ 2, Uch
+five: bes+ 2, besh+, Besh
+seven: jeti+, Jeti
+nine: togyz+
+ten: on+
+hundred: jus+
+thousand: myn+ 2, ming+
 
 # lands
-land: +eli 5, +istan 3, +iye 2, +yurdu 2
-domain: +beylik
-country: +diyar 2, +ülke
-coast: +kıyı 2, +yalı
-isles: +adalar
+land: Eli 4, Jurt 2, Orda 2, +eli
+realm: Orda 3, Ulus 2
+country: Dala 2, +dala
+coast: Jaga
 `,
-  settled: 0.45,
+  settled: 0.3,
   patterns: {
-    feature: { weight: 15 },
-    "modifier-generic": { weight: 40, templates: "{modifier}{generic} 8, {modifier}{generic}ı 3, {modifier} 3" },
-    "owner-generic": {
-      weight: 30,
-      female: 0.03,
-      templates: "{root}{generic} 6, {root}{generic}ı 4, {root}lı 4, {root}lar 3, {root}bey 2, {root}cık, {root}dede"
+    feature: { weight: 12 },
+    "modifier-generic": {
+      weight: 50,
+      templates: "{modifier}{generic} 10, {modifier}-{generic}, {modifier} {generic} 2"
     },
-    "generic-of": { weight: 12, templates: "{root} 4, {root}{generic}ı 3, {root}{generic} 3" },
-    compound: { weight: 6, templates: "{modifier}{generic} 5, {modifier}{generic}{settlement}" },
-    relative: { weight: 20, templates: "{modifier}{root}" }
+    "owner-generic": { weight: 15, female: 0.04, templates: "{root} 3, {root}{generic} 3, {root}-Ata" },
+    "generic-of": { weight: 10, templates: "{root} 4, {root}{generic} 2" },
+    compound: { weight: 5, templates: "{modifier}{generic} 5" },
+    relative: { weight: 10, templates: "{modifier} {root} 3, {modifier}{root} 2" },
+    "root-land": { templates: "{root} {generic} 4, {root}{generic} 2" },
+    "modifier-land": { templates: "{modifier} {generic} 4" }
   }
 };

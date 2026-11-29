@@ -1,260 +1,487 @@
 import type { WrittenNameBase } from "@/types/names";
 
 export const maori: WrittenNameBase = {
-  description: "STUB (copy of hawaiian) Places of Hawaii",
-  length: [5, 10],
+  description: "Places of Aotearoa, in Māori words",
+  length: [4, 13],
 
   places: {
     names: [
-      "Aapueo",
-      "Ahoa",
-      "Ahuakaio",
-      "Ahupau",
-      "Alaakua",
-      "Alae",
-      "Alaeloa",
-      "Alamihi",
-      "Aleamai",
-      "Alena",
-      "Alio",
-      "Aupokopoko",
-      "Halakaa",
-      "Haleu",
-      "Haliimaile",
-      "Hamoa",
-      "Hanakaoo",
-      "Hanaulu",
-      "Hanawana",
-      "Hanehoi",
-      "Haou",
-      "Hikiaupea",
-      "Hokuula",
-      "Honohina",
-      "Honokahua",
-      "Honokeana",
-      "Honokohau",
-      "Honolulu",
-      "Honomaele",
-      "Hononana",
-      "Honopou",
-      "Hoolawa",
-      "Huelo",
-      "Kaalaea",
-      "Kaapahu",
+      "Ahipara",
+      "Ahuriri",
+      "Akaroa",
+      "Akitio",
+      "Aoraki",
+      "Aotea",
+      "Aparima",
+      "Arahura",
+      "Aramoana",
+      "Aranga",
+      "Arapuni",
+      "Aratapu",
+      "Atiamuri",
+      "Awakeri",
+      "Awakino",
+      "Awanui",
+      "Awaroa",
+      "Awarua",
+      "Awatere",
+      "Hakataramea",
+      "Hamurana",
+      "Harihari",
+      "Hauhungaroa",
+      "Haumoana",
+      "Hauraki",
+      "Hawea",
+      "Heretaunga",
+      "Hikuai",
+      "Hikurangi",
+      "Hokianga",
+      "Hokitika",
+      "Horowhenua",
+      "Houhora",
+      "Huiarau",
+      "Hukanui",
+      "Hunua",
+      "Inangahua",
       "Kaeo",
-      "Kahalehili",
-      "Kahana",
-      "Kahuai",
-      "Kailua",
-      "Kainehe",
-      "Kakalahale",
-      "Kakanoni",
-      "Kalenanui",
-      "Kaleoaihe",
-      "Kalialinui",
-      "Kalihi",
-      "Kalimaohe",
-      "Kaloi",
-      "Kamani",
-      "Kamehame",
-      "Kanahena",
-      "Kaniaula",
-      "Kaonoulu",
-      "Kapaloa",
-      "Kapohue",
-      "Kapuaikini",
-      "Kapunakea",
-      "Kauau",
-      "Kaulalo",
-      "Kaulanamoa",
-      "Kauluohana",
-      "Kaumakani",
-      "Kaumanu",
-      "Kaunauhane",
-      "Kaupakulua",
-      "Kawaloa",
-      "Keaa",
-      "Keaaula",
-      "Keahua",
-      "Keahuapono",
-      "Kealahou",
-      "Keanae",
-      "Keauhou",
-      "Kelawea",
-      "Keokea",
-      "Keopuka",
-      "Kikoo",
-      "Kipapa",
-      "Koakupuna",
-      "Koali",
-      "Kolokolo",
-      "Kopili",
-      "Kou",
-      "Kualapa",
-      "Kuhiwa",
-      "Kuholilea",
-      "Kuhua",
-      "Kuia",
-      "Kuikui",
-      "Kukoae",
-      "Kukohia",
-      "Kukuiaeo",
-      "Kukuipuka",
-      "Kukuiula",
-      "Kulahuhu",
-      "Lapakea",
-      "Lapueo",
-      "Launiupoko",
-      "Lole",
-      "Maalo",
-      "Mahinahina",
-      "Mailepai",
-      "Makaakini",
-      "Makaalae",
-      "Makaehu",
-      "Makaiwa",
-      "Makaliua",
-      "Makapipi",
-      "Makapuu",
-      "Maluaka",
-      "Manawainui",
-      "Mehamenui",
-      "Moalii",
-      "Moanui",
-      "Mohopili",
-      "Mokae",
-      "Mokuia",
-      "Mokupapa",
-      "Mooiki",
-      "Mooloa",
-      "Moomuku",
-      "Muolea",
-      "Nakaaha",
-      "Nakalepo",
-      "Nakaohu",
-      "Nakapehu",
-      "Nakula",
-      "Napili",
-      "Niniau",
-      "Nuu",
-      "Oloewa",
-      "Olowalu",
-      "Omaopio",
-      "Onau",
-      "Onouli",
-      "Opaeula",
-      "Opana",
-      "Opikoula",
-      "Paakea",
-      "Paeahu",
-      "Paehala",
-      "Paeohi",
-      "Pahoa",
-      "Paia",
-      "Pakakia",
-      "Palauea",
-      "Palemo",
-      "Paniau",
-      "Papaaea",
-      "Papaanui",
-      "Papaauhau",
-      "Papaka",
-      "Papauluana",
-      "Pauku",
-      "Paunau",
-      "Pauwalu",
-      "Pauwela",
-      "Pohakanele",
-      "Polaiki",
-      "Polanui",
-      "Polapola",
-      "Poopoo",
-      "Poponui",
-      "Poupouwela",
-      "Puahoowali",
-      "Puakea",
-      "Puako",
-      "Pualaea",
-      "Puehuehu",
-      "Pueokauiki",
-      "Pukaauhuhu",
-      "Pukuilua",
-      "Pulehu",
-      "Puolua",
-      "Puou",
-      "Puuhaehae",
-      "Puuiki",
-      "Puuki",
-      "Puulani",
-      "Puunau",
-      "Puuomaile",
-      "Uaoa",
-      "Uhao",
-      "Ukumehame",
-      "Ulaino",
-      "Ulumalu",
-      "Wahikuli",
-      "Waianae",
-      "Waianu",
-      "Waiawa",
-      "Waiehu",
-      "Waieli",
-      "Waikapu",
-      "Wailamoa",
-      "Wailaulau",
-      "Wainee",
-      "Waiohole",
-      "Waiohonu",
-      "Waiohuli",
-      "Waiokama",
-      "Waiokila",
-      "Waiopai",
-      "Waiopua",
-      "Waipao",
-      "Waipionui",
-      "Waipouli"
+      "Kahutara",
+      "Kaiapoi",
+      "Kaiaua",
+      "Kaikohe",
+      "Kaikoura",
+      "Kaimai",
+      "Kaimanawa",
+      "Kaingaroa",
+      "Kaipara",
+      "Kairakau",
+      "Kaitaia",
+      "Kaitangata",
+      "Kaiteriteri",
+      "Kaiwaka",
+      "Kaiwhaiki",
+      "Kaniere",
+      "Kapiti",
+      "Kaponga",
+      "Karamea",
+      "Karioi",
+      "Karitane",
+      "Karoro",
+      "Katikati",
+      "Kawakawa",
+      "Kaweka",
+      "Kawerau",
+      "Kawhia",
+      "Kekerengu",
+      "Kerikeri",
+      "Kohukohu",
+      "Kokatahi",
+      "Kokonga",
+      "Kopu",
+      "Kowhitirangi",
+      "Kuaotunu",
+      "Kumara",
+      "Kuratau",
+      "Mahia",
+      "Makara",
+      "Makarora",
+      "Mamaku",
+      "Mana",
+      "Manaia",
+      "Manakau",
+      "Manapouri",
+      "Mangakino",
+      "Mangamuka",
+      "Mangatainoka",
+      "Mangaweka",
+      "Mangawhai",
+      "Mangere",
+      "Mangonui",
+      "Manukau",
+      "Manurewa",
+      "Maraenui",
+      "Maraetai",
+      "Marokopa",
+      "Mataikona",
+      "Matakana",
+      "Matakohe",
+      "Matamata",
+      "Matapouri",
+      "Matata",
+      "Mataura",
+      "Matauri",
+      "Matawai",
+      "Matiere",
+      "Maungakiekie",
+      "Maungapohatu",
+      "Maungatapu",
+      "Maungatautari",
+      "Maungati",
+      "Maungaturoto",
+      "Meremere",
+      "Moana",
+      "Moawhango",
+      "Moeraki",
+      "Moerewa",
+      "Mohaka",
+      "Mokau",
+      "Mokohinau",
+      "Motueka",
+      "Motunau",
+      "Motunui",
+      "Motuoapa",
+      "Motupipi",
+      "Motutapu",
+      "Moutere",
+      "Muriwai",
+      "Murupara",
+      "Ngakawau",
+      "Ngapara",
+      "Ngaroto",
+      "Ngaruawahia",
+      "Ngatea",
+      "Ngauruhoe",
+      "Ngawi",
+      "Ngongotaha",
+      "Ngunguru",
+      "Nuhaka",
+      "Oakura",
+      "Oamaru",
+      "Ohaeawai",
+      "Ohakune",
+      "Ohau",
+      "Ohinemutu",
+      "Ohope",
+      "Ohura",
+      "Okaihau",
+      "Okarito",
+      "Okato",
+      "Okere",
+      "Okiato",
+      "Okuru",
+      "Omaio",
+      "Omapere",
+      "Omarama",
+      "Omokoroa",
+      "Onehunga",
+      "Onekaka",
+      "Onepoto",
+      "Onepu",
+      "Oneroa",
+      "Ongaonga",
+      "Opiki",
+      "Opononi",
+      "Opotiki",
+      "Opoutere",
+      "Opua",
+      "Opunake",
+      "Oraka",
+      "Orakei",
+      "Orewa",
+      "Oruru",
+      "Otahuhu",
+      "Otaki",
+      "Otane",
+      "Otara",
+      "Otautahi",
+      "Otekaieke",
+      "Otematata",
+      "Otepoti",
+      "Otorohanga",
+      "Owaka",
+      "Owhango",
+      "Paekakariki",
+      "Paengaroa",
+      "Paeroa",
+      "Pahiatua",
+      "Paihia",
+      "Pakuranga",
+      "Papakura",
+      "Papamoa",
+      "Paparoa",
+      "Papatoetoe",
+      "Papatowai",
+      "Paraparaumu",
+      "Parikino",
+      "Paringa",
+      "Patea",
+      "Patearoa",
+      "Patutahi",
+      "Pauanui",
+      "Pihanga",
+      "Piopio",
+      "Pipiriki",
+      "Pirinoa",
+      "Pirongia",
+      "Pongaroa",
+      "Porangahau",
+      "Porirua",
+      "Pourerere",
+      "Puhoi",
+      "Pukehina",
+      "Pukekohe",
+      "Pukenui",
+      "Pukerau",
+      "Pukerua",
+      "Puketapu",
+      "Puketeraki",
+      "Punakaiki",
+      "Puponga",
+      "Purakaunui",
+      "Pureora",
+      "Putaruru",
+      "Putorino",
+      "Raetihi",
+      "Rakaia",
+      "Rakiura",
+      "Rangataua",
+      "Rangiora",
+      "Rangiriri",
+      "Rangitaiki",
+      "Rangitikei",
+      "Rangitoto",
+      "Rangiwhakaoma",
+      "Rarangi",
+      "Raukumara",
+      "Raupunga",
+      "Raurimu",
+      "Rawene",
+      "Reporoa",
+      "Rerewhakaaitu",
+      "Rimutaka",
+      "Riwaka",
+      "Rotoehu",
+      "Rotoiti",
+      "Rotokakahi",
+      "Rotoma",
+      "Rotorua",
+      "Ruahine",
+      "Ruakaka",
+      "Ruapehu",
+      "Ruatahuna",
+      "Ruatapu",
+      "Ruatoki",
+      "Ruatoria",
+      "Ruawai",
+      "Runanga",
+      "Tahora",
+      "Tahuna",
+      "Tahunanui",
+      "Taieri",
+      "Taihape",
+      "Taipa",
+      "Tairua",
+      "Takaka",
+      "Takanini",
+      "Takapau",
+      "Takapuna",
+      "Takitimu",
+      "Tamaki",
+      "Taneatua",
+      "Tangoio",
+      "Tapanui",
+      "Tapawera",
+      "Taranaki",
+      "Tararua",
+      "Tarawera",
+      "Tauhara",
+      "Taumarunui",
+      "Taupiri",
+      "Taupo",
+      "Tauranga",
+      "Tauwhare",
+      "Tawa",
+      "Te Anau",
+      "Te Araroa",
+      "Te Aroha",
+      "Te Awamutu",
+      "Te Awanga",
+      "Te Hapua",
+      "Te Horo",
+      "Te Kaha",
+      "Te Kao",
+      "Te Karaka",
+      "Te Kauwhata",
+      "Te Kopuru",
+      "Te Kuiti",
+      "Te Mata",
+      "Te Puke",
+      "Te Puna",
+      "Te Rapa",
+      "Te Teko",
+      "Te Uku",
+      "Te Whaiti",
+      "Temuka",
+      "Tikitiki",
+      "Tikokino",
+      "Timaru",
+      "Tiniroto",
+      "Tinui",
+      "Tirau",
+      "Titahi",
+      "Tokaanu",
+      "Tokanui",
+      "Tokatoka",
+      "Tokomaru",
+      "Tokoroa",
+      "Tongariro",
+      "Torere",
+      "Tuahiwi",
+      "Tuai",
+      "Tuakau",
+      "Tuamarina",
+      "Tuatapere",
+      "Turakina",
+      "Turangi",
+      "Tutukaka",
+      "Tuturau",
+      "Urenui",
+      "Uruti",
+      "Utiku",
+      "Waharoa",
+      "Waihao",
+      "Waiheke",
+      "Waihi",
+      "Waikanae",
+      "Waikaremoana",
+      "Waikari",
+      "Waikato",
+      "Waikawa",
+      "Waikouaiti",
+      "Waimakariri",
+      "Waimamaku",
+      "Waimana",
+      "Waimangaroa",
+      "Waimarama",
+      "Waimate",
+      "Waimea",
+      "Waiohiki",
+      "Waiotahe",
+      "Waiouru",
+      "Waipapa",
+      "Waipara",
+      "Waipatiki",
+      "Waipawa",
+      "Waipiro",
+      "Waipori",
+      "Waipoua",
+      "Waipu",
+      "Waipukurau",
+      "Wairakei",
+      "Wairarapa",
+      "Wairau",
+      "Wairoa",
+      "Waitahanui",
+      "Waitahuna",
+      "Waitakere",
+      "Waitaki",
+      "Waitangi",
+      "Waitara",
+      "Waitemata",
+      "Waitomo",
+      "Waitotara",
+      "Waiuku",
+      "Waiwera",
+      "Waiwhetu",
+      "Wakapuaka",
+      "Wakatipu",
+      "Wanaka",
+      "Whakamaru",
+      "Whakarewarewa",
+      "Whakatane",
+      "Whakatu",
+      "Whananaki",
+      "Whangamata",
+      "Whanganui",
+      "Whangaparaoa",
+      "Whangarei",
+      "Whangaroa",
+      "Whangaruru",
+      "Whareama",
+      "Wharekahika",
+      "Wharepapa",
+      "Whataroa",
+      "Whatatutu",
+      "Whenuakite",
+      "Whenuakura",
+      "Whitianga"
     ]
   },
 
   waters: {
-    mode: "pick",
     names: [
-      "Wailuku",
-      "Waimea",
-      "Wailua",
-      "Waipio",
-      "Waikolu",
-      "Waihee",
-      "Waiehu",
-      "Waikapu",
-      "Kahana",
-      "Honolii",
-      "Hanalei",
-      "Hanapepe",
-      "Makaweli",
-      "Waialua",
-      "Kaukonahua",
-      "Anahulu",
-      "Manoa",
-      "Palolo",
-      "Kalihi",
-      "Nuuanu",
-      "Waiakea",
-      "Wailoa",
-      "Honokohau",
-      "Iao",
-      "Kipahulu",
-      "Hilea",
-      "Ninole",
-      "Kawa",
-      "Halawa",
-      "Pelekunu",
-      "Waikele",
-      "Kaluanui",
-      "Punaluu",
-      "Waiahole",
-      "Kaneohe",
-      "Waianae"
+      "Waikato",
+      "Whanganui",
+      "Rangitikei",
+      "Manawatu",
+      "Ruamahanga",
+      "Mohaka",
+      "Ngaruroro",
+      "Tukituki",
+      "Waipaoa",
+      "Waiapu",
+      "Motu",
+      "Rangitaiki",
+      "Whirinaki",
+      "Tarawera",
+      "Kaituna",
+      "Waihou",
+      "Piako",
+      "Waipa",
+      "Mokau",
+      "Waitara",
+      "Patea",
+      "Whangaehu",
+      "Turakina",
+      "Otaki",
+      "Wairau",
+      "Waimakariri",
+      "Rakaia",
+      "Rangitata",
+      "Waitaki",
+      "Mataura",
+      "Aparima",
+      "Waiau",
+      "Oreti",
+      "Taieri",
+      "Kawarau",
+      "Kawatiri",
+      "Arahura",
+      "Hokitika",
+      "Waitaha",
+      "Karamea",
+      "Motueka",
+      "Takaka",
+      "Aorere",
+      "Awatere",
+      "Hurunui",
+      "Waipara",
+      "Opihi",
+      "Pareora",
+      "Waihao",
+      "Kakanui",
+      "Taupo",
+      "Rotorua",
+      "Rotoiti",
+      "Rotoma",
+      "Rotoehu",
+      "Okataina",
+      "Rotokakahi",
+      "Okareka",
+      "Rotomahana",
+      "Waikaremoana",
+      "Rotoroa",
+      "Wanaka",
+      "Hawea",
+      "Wakatipu",
+      "Hauroko",
+      "Pukaki",
+      "Takapo",
+      "Ohau",
+      "Waihora",
+      "Rotoaira",
+      "Rotokawa",
+      "Ngaroto",
+      "Whangape"
     ]
   },
 
@@ -262,431 +489,425 @@ export const maori: WrittenNameBase = {
     male: {
       mode: "pick",
       names: [
-        "Kamehameha",
-        "Kalakaua",
-        "Liholiho",
-        "Kauikeaouli",
-        "Lunalilo",
-        "Kalani",
-        "Keawe",
-        "Kekoa",
-        "Kaleo",
-        "Keoni",
-        "Kimo",
-        "Ikaika",
-        "Kainoa",
-        "Kanoa",
-        "Makoa",
-        "Nainoa",
-        "Keanu",
-        "Kawika",
-        "Lopaka",
-        "Pekelo",
-        "Keola",
-        "Kahiau",
-        "Kaimana",
-        "Kapono",
-        "Kealoha",
-        "Koa",
-        "Mana",
-        "Makani",
-        "Nalu",
-        "Noa",
-        "Palani",
-        "Pono",
-        "Kalama",
-        "Keahi",
-        "Kekai",
-        "Keoki",
-        "Laka",
+        "Hongi Hika",
+        "Te Rauparaha",
+        "Te Rangihaeata",
+        "Te Kooti",
+        "Tawhiao",
+        "Potatau",
+        "Te Wherowhero",
+        "Rewi Maniapoto",
+        "Hone Heke",
+        "Kawiti",
+        "Te Whiti",
+        "Tohu Kakahi",
+        "Tamati Waka Nene",
+        "Patuone",
+        "Wiremu Tamihana",
+        "Te Waharoa",
+        "Titokowaru",
+        "Te Heuheu",
+        "Tukino",
+        "Te Ua Haumene",
+        "Te Hapuku",
+        "Pomare",
+        "Titore",
+        "Te Morenga",
+        "Tareha",
+        "Hikairo",
+        "Ruatara",
+        "Te Pahi",
+        "Apihai Te Kawau",
+        "Te Whatanui",
+        "Tuhawaiki",
+        "Taiaroa",
+        "Karetai",
+        "Te Puoho",
+        "Te Maiharanui",
+        "Mahuta",
+        "Iwikau",
+        "Pehi Turoa",
+        "Topia Turoa",
+        "Paora Tuhaere",
+        "Wiremu Kingi",
+        "Te Puni",
+        "Te Wharepouri",
+        "Te Awaitaia",
+        "Taraia",
+        "Tomoana",
+        "Renata Kawepo",
+        "Te Moananui",
+        "Ropata Wahawaha",
+        "Mokena Kohere",
+        "Rawiri Puhirake",
         "Maui",
-        "Kane",
-        "Ku",
-        "Lono",
-        "Kanaloa",
-        "Umi",
-        "Liloa",
-        "Kiha",
-        "Kalaniopuu",
-        "Kiwalao",
-        "Keoua",
-        "Kahekili",
-        "Kaumualii",
-        "Kaeo",
-        "Peleioholani",
-        "Kualii",
-        "Alapai",
-        "Kekaulike",
-        "Kamalalawalu",
-        "Lonoikamakahiki",
-        "Hoapili",
-        "Boki",
-        "Kalanimoku"
+        "Kupe",
+        "Toi",
+        "Whatonga",
+        "Tara",
+        "Hoturoa",
+        "Tamatekapua",
+        "Ngatoroirangi",
+        "Paikea",
+        "Uenuku",
+        "Tutanekai",
+        "Tahu Potiki",
+        "Porourangi",
+        "Kahungunu",
+        "Ruatapu",
+        "Rakaihautu",
+        "Tamatea",
+        "Turi",
+        "Manaia",
+        "Ihenga",
+        "Rangitihi",
+        "Tuwharetoa",
+        "Raukawa",
+        "Maniapoto",
+        "Rata",
+        "Tawhaki",
+        "Whakaue",
+        "Hatupatu",
+        "Tia",
+        "Tautahi",
+        "Rahiri",
+        "Puhi",
+        "Toroa"
       ]
     },
     female: {
       mode: "pick",
       names: [
-        "Liliuokalani",
-        "Kaahumanu",
-        "Keopuolani",
-        "Kapiolani",
-        "Kaiulani",
-        "Emma",
-        "Kinau",
-        "Kekauluohi",
-        "Nahienaena",
-        "Kamamalu",
-        "Leilani",
-        "Kalena",
-        "Kailani",
-        "Kiana",
-        "Mahina",
-        "Malia",
-        "Moana",
-        "Nani",
-        "Noelani",
-        "Pua",
-        "Iolana",
-        "Kalea",
-        "Kanani",
-        "Keala",
-        "Lani",
-        "Lokelani",
-        "Makana",
-        "Mele",
-        "Wailani",
-        "Hiiaka"
+        "Te Puea",
+        "Hinemoa",
+        "Topeora",
+        "Te Ao-kapurangi",
+        "Huria Matenga",
+        "Whina",
+        "Ngamihi",
+        "Mihi",
+        "Aroha",
+        "Ataahua",
+        "Muriwai",
+        "Wairaka",
+        "Kuramarotini",
+        "Hinemihi",
+        "Rongomaiwahine",
+        "Mahinarangi",
+        "Hineamaru",
+        "Reitu",
+        "Reipae",
+        "Hinematioro",
+        "Tarore",
+        "Te Pikinga",
+        "Hinerangi",
+        "Hinewai",
+        "Hinekura",
+        "Hinetu",
+        "Wainui",
+        "Kahe",
+        "Heni",
+        "Mere",
+        "Meri",
+        "Ani",
+        "Rawinia",
+        "Hariata",
+        "Erenora",
+        "Riria",
+        "Huhana",
+        "Pare",
+        "Parehuia",
+        "Pareraututu",
+        "Rangi",
+        "Kahurangi",
+        "Hinerupe",
+        "Ruataupare",
+        "Te Ataiti",
+        "Mataora",
+        "Kurangaituku"
       ]
     }
   },
+
   rules: [
-    { match: "([^auo])\\1+", replace: "$1" },
+    { match: "(([aeiou])\\2)\\2+", replace: "$1" },
+    { match: "([^aeiou])\\1+", replace: "$1" },
+    // the place of a founder takes one name of the founder's, the article joined as in Otepoti: Otemorenga, Omokena
     String.raw`
-^ka\+(?=[aeko]) => ke+ | join
-[aeiou]\+ia$ => ia | join
-\+ =>  | join`,
+^o\+te ([a-z]+)(?: .+)?$ => ote$1 | join
+^o\+([a-z]+) .+$ => o$1 | join`,
+    { match: "\\+", replace: "", at: "join" }, // vowels meet as they are: Motuiti, Waiau
     {
       match:
-        "^((?:k[ae])?(?:mauna|kahawai|muliwai|kahakai|kauhale|kulana|pohaku|punawai|wailele|kualapa|awawa|nahele|heiau|halau|kahua|loko|pali|moku|hale|puna|kula|kapa|lae|puu|wai|kai|hono|hana))(?!o)(?=[a-z]{3,}$)",
+        "^((?:te )?(?:whanga|maunga|kainga|marae|whare|puke|roto|motu|awa|wai|puna|pari|manga|toka|tauranga|rae|ara))(?=[a-z]{4,}$)",
       replace: "$1 ",
       when: "long"
     } // a name too long for one word takes two
   ],
-  // names are compounds, the noun first and what tells it apart after it: Waimea, Puuiki, Kawailoa
+  joining: ["o", "a", "-a-", "-o-"],
+
+  // names are compounds, what is there first and what it is like after it: wai, roa: Wairoa; roto, rua: Rotorua
   lexicon: `
 # settlements
-city: kauhale 3, kulana 2, hale 2
-town: kauhale 3, hale 3, kulana
-village: kauhale 4, hale 3, kahua 2
-hamlet: hale 4, kahua 3
+city: pa 4, kainga 2
+town: kainga 4, pa 2, marae 2
+village: kainga 5, marae 3, whare
+hamlet: kainga 3, whare 3
 
 # places
-home: hale
-farm: mala 3, loi 2, kula
-hall: hale 3, halau 2
-field: kula 4, mala
-wood: nahele 3, wao 2, ulu
-hill: puu
-ford: alawai 2, ala
-fort: papu 3, pa
-bridge: uapo
-harbour: awa 3, hono 3
-valley: awawa 3, hana 3
-market: kuai
-castle: papu
-mouth: muliwai 3, nuku
-mount: mauna 5, puu
-shore: kahakai 3, kapa 2, one 2
-island: moku
-lake: loko 3, wai 3
-haven: hono 3, awa 2
-marsh: kele 3, naele 2
-spring: puna 3, wai 2, waipuna
-meadow: kula
-grove: ulu 3, nahele
-bank: kapa
-mill: wili
-bay: hono 3, kai 2, hana
-cape: lae
-cliff: pali
-tower: kiai
-ridge: kualapa 3, kua 2
-pass: puka 2, ala
-heath: kula 2, mauu
-pool: loko 3, wai 2, kiowai 2
-well: punawai 3, puna, wai
-camp: kahua
-mine: lua
-quarry: lua
-temple: heiau
-abbey: heiau 2, halepule
-river: wai 5, kahawai 3
-brook: kahawai 3, wai 3, auwai 2
-water: wai
-keep: papu
-hold: pa
-watch: kiai
-end: hope
-landing: awa 2, uapo
-gate: ipuka 2, puka
-wall: pa
-rock: pohaku
-crag: pali 2, pohaku
-fell: kuahiwi 2, mauna
-run: auwai 2, kahawai
-falls: wailele
-garden: mala
-den: ana 2, lua
-nest: punana
-hearth: imu
-court: kahua
-seat: noho
-horn: kiwi
-head: poo
-point: lae 3, nuku
-reef: kohola
-sands: one
-dune: puuone
-waste: kaha
-fen: kele 2, naele
-glade: kula
-glen: awawa
-hollow: poho 3, lua
-gorge: awawa
-peak: piko 2, wekiu
-cave: ana
-barrow: ahu
-grave: ilina
-shrine: heiau 2, ahu
-crossing: ala
-fork: mana
-square: kahua
-pasture: kula
-lodge: halau
-tarn: loko
-tree: laau
-way: ala
-dike: kuapa
-guard: kiai
-eye: maka
-hand: lima
-tooth: niho
-spear: ihe
-song: mele
-beacon: lamaku
-ferry: awa
-bend: kee
-rest: maha
-inn: hookipa
+home: whare 4, kainga 2
+farm: mara 4
+hall: whare 3, wharenui
+field: mara 3, papa 3
+wood: ngahere 3, wao 2
+hill: puke 8, taumata 2
+ford: whiti 3
+fort: pa 6
+bridge: arawhata 2
+harbour: whanga 8
+valley: wharua 3, awaawa
+castle: pa 3
+mouth: wahapu 2
+mount: maunga 8
+shore: one 3, tai 3
+island: motu 8, moutere 2
+lake: roto 8
+haven: tauranga 4, whanga 3
+marsh: repo 4
+spring: puna 6, waipuna 2
+meadow: mania 2, papa 2
+bay: whanga 5
+cape: rae 4, kurae 2, mata 2
+cliff: pari 6
+ridge: tuahiwi 3, hiwi 2
+pass: apiti 2, kapiti 2
+heath: pakihi 3
+pool: kopua 4, hopua 2
+well: puna 3
+camp: puni 3
+temple: tuahu 3
+river: awa 8, wai 4
+brook: manga 6
+water: wai 8
+keep: pa 2
+hold: pa 2
+watch: tirohanga 3, taumata 2
+end: pito 3, hiku 2
+landing: tauranga 4
+gate: waharoa 3
+rock: toka 4, pohatu 3, kohatu 2
+crag: pari 2, toka 2
+fell: maunga 2
+run: manga 3
+falls: wairere 4, taheke 2
+garden: mara 5
+den: rua 3
+nest: kohanga 3
+hearth: umu 2
+court: marae 4
+seat: nohoanga 2
+tooth: niho 2
+heart: manawa 2
+head: upoko 4, mata 2
+eye: mata 2
+point: rae 3, matarae 2, kurae 2
+reef: toka 3, papa
+sands: one 4, onepu 2
+dune: tahuna 3
+waste: pakihi 2
+fen: repo 2
+glen: wharua 2
+hollow: kopua 2, rua 2
+gorge: apiti 3, kapiti 2
+peak: tihi 3
+spire: tihi
+cave: ana 5, rua 2
+grave: urupa 3
+shrine: tuahu 3
+crossing: whiti 4
+fork: manga 3
+square: marae 3
+barn: pataka 3
+lodge: whare 2
+tarn: roto 3
+tree: rakau 3
+way: ara 6
+stair: arawhata 2
+spear: tao
+hand: ringa
+guard: kaitiaki 2
+song: waiata
 
 # modifiers
-new: hou
-old: kahiko
-great: nui
-little: iki
-long: loa
-broad: akea 3, laula 2
-deep: hohonu
-high: kiekie 3, luna 2
-low: haahaa 2, lalo 3
-upper: luna 4, uka 2
-lower: lalo 4, kai
-middle: waena
-north: akau
-south: hema
-east: hikina
-west: komohana
-black: eleele 3, uli 2
-white: kea 5, keokeo
-red: ula
-green: omaomao 2, uliuli
-golden: melemele
-grey: hina 3, hinahina
-blue: polu 3, uli 2
-dark: uli 3, poeleele
-bright: lama 2, ao
-yellow: lena 2, melemele 2
-pale: hina
-oak: koa
-ash: kukui
-pine: iliahi
-birch: wiliwili
-elm: ohia
-willow: hau
-thorn: kiawe
-reed: neki
-rose: loke
-apple: ulu
-linden: hala
-beech: kamani
-cedar: milo
-alder: kou
-hazel: niu
-rowan: lehua
-heather: pukiawe
-berry: ohelo
-grass: mauu
-flower: pua
-leaf: lau
-wheat: kalo
-barley: uala
-hay: mauu
-honey: meli
-salt: paakai
-sand: one
-stone: pohaku
-iron: hao
-copper: keleawe
-silver: kala
-gold: kula
-clay: palolo
-coal: nanahu
-flint: pahoa
-cold: anu
-warm: mahana
-dry: maloo
-wet: pulu
-wind: makani
-mist: ohu
-snow: hau
-ice: hau
-frost: hau
-storm: ino
-rain: ua
-sun: la
-moon: mahina
-star: hoku
-sky: lani
-cloud: ao
-thunder: hekili
-shadow: aka
-fire: ahi
-smoke: uahi
-blood: koko
-bone: iwi
-dust: lepo
-mud: kele
-moss: limu
-pearl: momi
-quiet: malie
-wild: hihiu
-fair: nani 3, maikai
-holy: kapu 3, laa
-blessed: pomaikai
-free: kuokoa
-king: alii 3, moi
-queen: kuini
-lord: haku
-priest: kahuna
-merchant: kalepa
-fisher: lawaia
-winter: hooilo
-summer: kau
-dusk: ahiahi
-dawn: wanaao
-night: po
-sweet: momona
-bitter: awaawa
-hard: paa
-strong: ikaika
-sharp: oi
-merry: hauoli
-rich: waiwai
-poor: ilihune
-narrow: haiki
-steep: kunihi
-flat: papa
-round: poepoe
-swift: mama
-clear: maemae
-crooked: kekee
-far: mamao
-lone: mehameha
-lucky: laki
-true: oiaio
-dead: make
-burnt: wela
-last: hope
-sleeping: moe
-singing: mele
-weeping: uwe
-wolf: iliohae
-hound: ilio
-eagle: io
-hawk: io
-deer: kia
-horse: lio
-ox: pipi
-sheep: hipa
-goat: kao
-boar: puaa
-raven: alala
-crow: alala
-goose: nene
-heron: aukuu
-fish: ia
-owl: pueo
-duck: koloa
-dragon: moo
-lizard: moo
-kraken: hee
-whale: kohola
-crab: papai
-bee: meli
-cat: popoki
-rat: iole
-bat: opeapea
-rooster: moa
-lady: wahine
-warrior: koa
-knight: koa
-elder: kupuna
-god: akua
-ghost: lapu
-boat: waa
-ship: moku
-anchor: heleuma
-cross: kea
-feather: hulu
-peace: maluhia
-love: aloha
-glory: nani
-victory: lanakila
-treasure: waiwai
-ring: apo
-hunter: hahai
-crimson: ula
-wine: waina
+new: hou 6
+old: tawhito 4
+great: nui 10
+little: iti 8, riki 3
+long: roa 10
+broad: whanui 4
+deep: hohonu 3
+high: teitei 3
+low: raro 2
+upper: runga 5
+lower: raro 5
+middle: waenga 3, waenganui 2
+north: tokerau 4, raki 2
+south: tonga 5
+east: rawhiti 5
+west: uru 4, hauauru
+black: pango 5, mangu 3
+white: tea 6, ma 4
+red: whero 5, kura 4
+green: kakariki 3, matomato 2
+golden: kowhai 3
+yellow: kowhai 4
+grey: kiwikiwi 2, hina 2
+pale: ma 2
+blue: kikorangi 3, kahurangi 2
+dark: uri 3, pouri 2
+bright: marama 4, kanapa 2
+crimson: kura 2
+oak: totara 5
+pine: rimu 4, kahikatea 2
+spruce: matai 3
+beech: tawhai 4
+birch: tawhai 2
+ash: tawa 4
+elm: puriri 3
+cedar: kawaka 3
+yew: miro 3
+rowan: rata 3
+heather: manuka 3
+thorn: tataramoa 3
+reed: raupo 5
+flax: harakeke 3
+apple: karaka 3
+flower: pua 2
+leaf: rau 2
+eagle: hokioi 2
+hawk: kahu 5
+crow: kokako 3
+raven: kokako 2
+crane: kotuku 2
+heron: kotuku 3, matuku 2
+gull: karoro 3
+seal: kekeno 3, pakake 2
+fish: ika 5
+eel: tuna 4
+whale: tohora 3, paraoa 2
+crab: papaka 2
+owl: ruru 4
+duck: parera 3
+dove: kereru 4
+lark: pihoihoi 2
+salmon: kahawai 2
+rat: kiore 3
+hound: kuri 4
+lizard: moko 3
+dragon: taniwha 4
+kraken: wheke 2
+bat: pekapeka 2
+stone: kohatu 4, pohatu 4
+sand: one 4, onepu 2
+clay: uku 4
+mud: paru 4
+coal: waro 3
+flint: mata 3
+cold: makariri 4, matao 2
+warm: mahana 3, wera 2
+dry: maroke 3
+wet: makuku 2
+wind: hau 4, matangi 2
+mist: kohu 3
+snow: hukarere 2, huka 2
+frost: huka 2, hauhunga 2
+ice: hukapapa 2
+storm: awha 2
+quiet: marino 4
+fair: pai 3, ataahua 2
+holy: tapu 6
+king: ariki 4
+lord: rangatira 3
+priest: tohunga 4
+winter: takurua 3
+summer: raumati 3
+autumn: ngahuru 2
+sun: ra 4
+moon: marama 3
+star: whetu 4
+sky: rangi 5
+cloud: kapua 3, ao 2
+rain: ua 3
+shadow: atarangi 2
+fire: ahi 4
+smoke: auahi 2
+blood: toto 3
+bone: iwi 2
+dust: puehu 2
+moss: kohukohu 3
+dusk: ahiahi 2
+dawn: ata 2
+night: po 2
+sweet: reka 3
+bitter: kawa 3
+strong: kaha 3, toa 2
+weeping: tangi 3
+sleeping: moe 2
+far: mamao 3
+lost: ngaro 3
+hidden: huna 2
+broken: whati 2
+burnt: wera 3
+narrow: kuiti 4
+flat: papa 3
+round: porotaka 2
+swift: tere 3
+clear: marama 2
+dead: mate 3
+lady: hine 3, wahine 2
+maiden: hine 3, puhi 2
+widow: pouaru 2
+elder: kaumatua 3, koroua 2
+ghost: kehua 2
+god: atua 4
+warrior: toa 3
+raider: taua 2
+boat: waka 3
+ship: waka 2
+anchor: punga 3
+treasure: taonga 2
+peace: rongo 2
+love: aroha 2
 
 # numerals
-two: lua
-three: kolu
-five: lima
-seven: hiku
-nine: iwa
-ten: umi
-hundred: haneli
-thousand: mano
+two: rua 3
+three: toru 3
+five: rima 2
+seven: whitu 3
+nine: iwa 2
+ten: tekau
+hundred: rau 2
+thousand: mano 2
 
 # lands
-land: +nui 4, aina 3
-realm: Aupuni
-coast: kahakai
-isles: moku
+land: whenua 4, rohe 2
+coast: tai 4
+isles: motu 2
 `,
   settled: 0.2,
   patterns: {
-    feature: { weight: 35, templates: "{generic} 3, ka{generic} 4" },
+    feature: { weight: 30, templates: "te {generic} 4, {generic} 2, nga{generic}" },
     "modifier-generic": {
       weight: 50,
-      templates: "{generic}{modifier} 8, ka{generic}{modifier} 3, {generic} {modifier} 2"
+      templates: "{generic}{modifier} 10, te {generic}{modifier} 2, {generic} {modifier}"
     },
-    "owner-generic": { weight: 15, female: 0.2, templates: "{generic}o{root} 6, {generic}{root} 2" },
-    "generic-of": { weight: 6, templates: "{root} 4, {generic}o{root} 3" },
-    compound: { weight: 10, templates: "{generic}{modifier} 5, ka{generic}{modifier} 2" },
+    // O-, the place of: Otautahi, Oamaru; the harbour of Tara, Te Whanganui-a-Tara
+    "owner-generic": { weight: 15, female: 0.2, templates: "o{root} 10, {generic}-a-{root}, te {generic} o {root}" },
+    "generic-of": { weight: 6, templates: "{root} 4, {generic} o {root}" },
+    compound: { weight: 10, templates: "{generic}{modifier} 5, te {generic}{modifier} 1" },
     relative: { weight: 4, templates: "{root} {modifier}" },
-    "root-land": { templates: "{root}{generic} 4, {generic}o{root} 2" },
-    "modifier-land": { templates: "{generic}{modifier}" }
+    // a land is named after its people and their ancestor: Ngati Porou, Ngati Kahungunu
+    "root-land": { templates: "ngati {root} 4, te {generic} o {root} 2, {root}" },
+    "modifier-land": { templates: "te {generic} {modifier} 3, te {generic}{modifier}" }
   }
 };

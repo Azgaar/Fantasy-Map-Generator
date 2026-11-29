@@ -1,345 +1,352 @@
 import type { WrittenNameBase } from "@/types/names";
 
 export const zulu: WrittenNameBase = {
-  description: "STUB (copy of swahili) Places of the East African coast",
-  length: [4, 11],
-  joining: ["wa", "ya", "la", "cha", "vya", "za", "kwa"], // stay lowercase between other words
+  description: "Places of Zululand and Natal, in Zulu words",
+  length: [4, 14],
 
   places: {
-    length: [4, 9],
     names: [
-      "Amani",
-      "Babati",
-      "Bagamoyo",
-      "Bahi",
-      "Bamba",
-      "Bamburi",
-      "Bariadi",
-      "Biharamulo",
-      "Bububu",
-      "Bukoba",
-      "Bumbwini",
-      "Bunda",
-      "Bunju",
-      "Bwejuu",
-      "Bweni",
-      "Chalinze",
-      "Chambani",
-      "Chamwino",
-      "Changamwe",
-      "Chole",
-      "Chukwani",
-      "Chunya",
-      "Chwaka",
-      "Diani",
-      "Dimani",
-      "Dodoma",
-      "Domoni",
-      "Donge",
-      "Dunga",
-      "Faza",
-      "Fukuchani",
-      "Fumba",
-      "Funzi",
-      "Gairo",
-      "Galu",
-      "Gando",
-      "Ganze",
-      "Garashi",
-      "Gazi",
-      "Gede",
-      "Geita",
-      "Gongoni",
-      "Handeni",
-      "Horohoro",
-      "Ifakara",
-      "Igunga",
-      "Ikwiriri",
-      "Iringa",
-      "Itigi",
-      "Jambiani",
-      "Jibondo",
-      "Jomvu",
-      "Jozani",
-      "Juani",
-      "Jumba",
-      "Kahama",
-      "Kaliua",
-      "Kaloleni",
-      "Kangani",
-      "Kaole",
-      "Karagwe",
-      "Karatu",
-      "Kasulu",
-      "Kendwa",
-      "Kengeja",
-      "Kibaha",
-      "Kibiti",
-      "Kibondo",
-      "Kibweni",
-      "Kidatu",
-      "Kigamboni",
-      "Kigoma",
-      "Kikambala",
-      "Kilifi",
-      "Kilindini",
-      "Kilindoni",
-      "Kilosa",
-      "Kilwa",
-      "Kimbiji",
-      "Kinango",
-      "Kinyasini",
-      "Kipevu",
-      "Kipini",
-      "Kipungani",
-      "Kirongwe",
-      "Kisarawe",
-      "Kisauni",
-      "Kisiju",
-      "Kisimani",
-      "Kiswere",
-      "Kitangari",
-      "Kiunga",
-      "Kiuyu",
-      "Kivinje",
-      "Kiwengwa",
-      "Kizimkazi",
-      "Koani",
-      "Kojani",
-      "Konde",
-      "Kondoa",
-      "Kongowea",
-      "Kongwa",
-      "Korogwe",
-      "Kunduchi",
-      "Kwale",
-      "Kyela",
-      "Lamu",
-      "Likoni",
-      "Lindi",
-      "Liwale",
-      "Ludewa",
-      "Lulindi",
-      "Lushoto",
-      "Mafia",
-      "Mafinga",
-      "Magu",
-      "Mahenge",
-      "Mahonda",
-      "Mahuta",
-      "Makambako",
-      "Makangale",
-      "Makete",
-      "Makunduchi",
-      "Makupa",
-      "Malindi",
-      "Mambrui",
-      "Manda",
-      "Mangapwani",
-      "Manyoni",
-      "Marafa",
-      "Maramba",
-      "Marereni",
-      "Mariakani",
-      "Masasi",
-      "Masoko",
-      "Maswa",
-      "Matemwe",
-      "Matondoni",
-      "Mazeras",
-      "Mbeya",
-      "Mbezi",
-      "Mbinga",
-      "Mbulu",
-      "Mbweni",
-      "Mchinga",
-      "Michamvi",
-      "Micheweni",
-      "Mida",
-      "Mikindani",
-      "Mikumi",
-      "Mingoyo",
-      "Miono",
-      "Mjimwema",
-      "Mkanyageni",
-      "Mkinga",
-      "Mkoani",
-      "Mkokotoni",
-      "Mkunazini",
-      "Mkunumbi",
-      "Mkuranga",
-      "Mkwaja",
-      "Mlandizi",
-      "Mnarani",
-      "Mohoro",
-      "Mokowe",
-      "Mombasa",
-      "Mombo",
-      "Morogoro",
-      "Moshi",
-      "Mpanda",
-      "Mpeketoni",
-      "Mpwapwa",
-      "Msambweni",
-      "Msasani",
-      "Msata",
-      "Msimbati",
-      "Mtama",
-      "Mtambile",
-      "Mtongwe",
-      "Mtoni",
-      "Mtwapa",
-      "Mtwara",
-      "Mugumu",
-      "Muheza",
-      "Muleba",
-      "Musoma",
-      "Muyuni",
-      "Mvomero",
-      "Mwanda",
-      "Mwanga",
-      "Mwanza",
-      "Mwatate",
-      "Nachingwea",
-      "Naliendele",
-      "Namtumbo",
-      "Nanyumbu",
-      "Ndanda",
-      "Ndavaya",
-      "Ndijani",
-      "Newala",
-      "Ngambo",
-      "Ngao",
-      "Ngara",
-      "Ngomeni",
-      "Njombe",
-      "Nungwi",
-      "Nyali",
-      "Nyangao",
-      "Nzega",
-      "Paje",
-      "Pande",
-      "Pangani",
-      "Pate",
-      "Pemba",
-      "Pongwe",
-      "Pujini",
-      "Rabai",
-      "Ribe",
-      "Ruangwa",
-      "Saadani",
-      "Samanga",
-      "Sengerema",
-      "Shanga",
-      "Shangani",
-      "Shanzu",
-      "Shela",
-      "Shimoni",
-      "Shinyanga",
-      "Sikonge",
-      "Singida",
-      "Singino",
-      "Siyu",
-      "Somanga",
-      "Songea",
-      "Songo",
-      "Sumbawanga",
-      "Tabora",
-      "Takaungu",
-      "Takwa",
-      "Tandahimba",
-      "Tanga",
-      "Tarime",
-      "Taveta",
-      "Tiwi",
-      "Tongoni",
-      "Tukuyu",
-      "Tumbatu",
-      "Tumbe",
-      "Tunduma",
-      "Tunduru",
-      "Turiani",
-      "Ujiji",
-      "Ukerewe",
-      "Ukunda",
-      "Unguja",
-      "Ungwana",
-      "Ununio",
-      "Urambo",
-      "Uroa",
-      "Utende",
-      "Utete",
-      "Uvinza",
-      "Uzini",
-      "Vanga",
-      "Verani",
-      "Vitengeni",
-      "Vitongoji",
-      "Voi",
-      "Vwawa",
-      "Wasini",
-      "Watamu",
-      "Wesha",
-      "Wete",
-      "Winde",
-      "Wingwi",
-      "Witu",
-      "Wundanyi",
-      "Zanzibar",
-      "Ziwani"
+      "Amajuba",
+      "Amanzimtoti",
+      "Amaoti",
+      "Amatikulu",
+      "Babanango",
+      "Bhamshela",
+      "Bhekuzulu",
+      "Bhobhoyi",
+      "Bulawayo",
+      "Bulembu",
+      "Caluza",
+      "Ceza",
+      "Cofimvaba",
+      "Dube",
+      "Duduza",
+      "Dukuduku",
+      "Dukuza",
+      "Dumbe",
+      "Dutywa",
+      "Ebuhleni",
+      "Edumbe",
+      "Ehlanzeni",
+      "Ekombe",
+      "Ekukhanyeni",
+      "Ekuphakameni",
+      "Ekuphumuleni",
+      "Ekuthuleni",
+      "Ekuvukeni",
+      "Elangeni",
+      "Elukwatini",
+      "Emadlangeni",
+      "Emakhandeni",
+      "Emakhazeni",
+      "Emakhosini",
+      "Emalahleni",
+      "Emangusi",
+      "Embo",
+      "Emdeni",
+      "Emdoneni",
+      "Emfuleni",
+      "Emganwini",
+      "Emkhondo",
+      "Emnambithi",
+      "Emondlo",
+      "Empangeni",
+      "Emthonjeni",
+      "Emtshezi",
+      "Endumeni",
+      "Enqabeni",
+      "Enseleni",
+      "Entabeni",
+      "Entumbane",
+      "Entumeni",
+      "Eshowe",
+      "Esigodini",
+      "Esikhaleni",
+      "Esikhawini",
+      "Esiklebheni",
+      "Ethekwini",
+      "Ezakheni",
+      "Ezibayeni",
+      "Ezimbokodweni",
+      "Ezingolweni",
+      "Ezinqoleni",
+      "Ezulwini",
+      "Folweni",
+      "Gamalakhe",
+      "Gingindlovu",
+      "Gqokli",
+      "Hambanathi",
+      "Hlabisa",
+      "Hlane",
+      "Hlathikhulu",
+      "Hlobane",
+      "Hlokozi",
+      "Hluhluwe",
+      "Hluti",
+      "Ibisi",
+      "Ifafa",
+      "Ilovu",
+      "Imbali",
+      "Iminyela",
+      "Impendle",
+      "Inanda",
+      "Inchanga",
+      "Ingwavuma",
+      "Inhlazatshe",
+      "Insiza",
+      "Inyathi",
+      "Isandlwana",
+      "Isipingo",
+      "Isithebe",
+      "Ithala",
+      "Ixopo",
+      "Izotsha",
+      "Jabulani",
+      "Jozini",
+      "Kabokweni",
+      "Kanyamazane",
+      "Khambula",
+      "Khula",
+      "Kwabulawayo",
+      "Kwadabeka",
+      "Kwadlangezwa",
+      "Kwadukuza",
+      "Kwagqikazi",
+      "Kwamagwaza",
+      "Kwamakhutha",
+      "Kwamaphumulo",
+      "Kwamashu",
+      "Kwambonambi",
+      "Kwamsane",
+      "Kwandengezi",
+      "Kwangcolosi",
+      "Kwangwanase",
+      "Kwanyuswa",
+      "Kwathema",
+      "Kwaximba",
+      "Kwazulu",
+      "Lavumisa",
+      "Libode",
+      "Lindelani",
+      "Lobamba",
+      "Lupane",
+      "Lusikisiki",
+      "Mabibi",
+      "Mabuthweni",
+      "Madadeni",
+      "Magabeni",
+      "Magudu",
+      "Magwegwe",
+      "Mahamba",
+      "Mahhashini",
+      "Mahlabathini",
+      "Makhathini",
+      "Makokoba",
+      "Mananga",
+      "Mandeni",
+      "Mangete",
+      "Mangeni",
+      "Manguzi",
+      "Mankayane",
+      "Manzini",
+      "Maphumulo",
+      "Matsapha",
+      "Matsulu",
+      "Mbabane",
+      "Mbazwana",
+      "Mbizana",
+      "Mbombela",
+      "Mbongolwane",
+      "Mdloti",
+      "Mfume",
+      "Mgungundlovu",
+      "Mhlabuyalingana",
+      "Mhlahlandlela",
+      "Mhlali",
+      "Mhlume",
+      "Mkhambathini",
+      "Mkhondo",
+      "Mkhuze",
+      "Mnweni",
+      "Molweni",
+      "Mpembeni",
+      "Mpofana",
+      "Mpolweni",
+      "Mpophomeni",
+      "Mpopoma",
+      "Mpumalanga",
+      "Mqanduli",
+      "Mseleni",
+      "Msinga",
+      "Msukaligwa",
+      "Mthatha",
+      "Mthonjaneni",
+      "Mthwalume",
+      "Mtubatuba",
+      "Mtunzini",
+      "Mzamba",
+      "Mzimhlophe",
+      "Mzimkhulu",
+      "Mzingazi",
+      "Mzinyathi",
+      "Ncotshane",
+      "Ndaleni",
+      "Ndumo",
+      "Ndundulu",
+      "Ndwedwe",
+      "Ngcobo",
+      "Ngome",
+      "Ngwelezane",
+      "Ngwenya",
+      "Nhlangano",
+      "Njube",
+      "Nkandla",
+      "Nkayi",
+      "Nketa",
+      "Nkomazi",
+      "Nkonjeni",
+      "Nkulumane",
+      "Nkwalini",
+      "Nobamba",
+      "Nodwengu",
+      "Nondweni",
+      "Nongoma",
+      "Nonoti",
+      "Nquthu",
+      "Nsezi",
+      "Ntabamhlophe",
+      "Ntabankulu",
+      "Ntambanana",
+      "Ntendeka",
+      "Ntshongweni",
+      "Ntunjambili",
+      "Ntuzuma",
+      "Nyalazi",
+      "Nyamandlovu",
+      "Nyezane",
+      "Nyoni",
+      "Ofafa",
+      "Ogwini",
+      "Ohlange",
+      "Okhahlamba",
+      "Ondini",
+      "Ongoye",
+      "Ophathe",
+      "Osizweni",
+      "Ozwathini",
+      "Phezulu",
+      "Phongolo",
+      "Pumula",
+      "Qudeni",
+      "Qumbu",
+      "Sezela",
+      "Sibaya",
+      "Simunye",
+      "Siteki",
+      "Sizinda",
+      "Sobantu",
+      "Sodwana",
+      "Somkhele",
+      "Sundumbili",
+      "Swayimane",
+      "Tembe",
+      "Thembisa",
+      "Thokoza",
+      "Thongathi",
+      "Tsholotsho",
+      "Tsolo",
+      "Ulundi",
+      "Umbogintwini",
+      "Umbumbulu",
+      "Umdloti",
+      "Umgababa",
+      "Umhlali",
+      "Umhlanga",
+      "Umkhomazi",
+      "Umlazi",
+      "Umtamvuna",
+      "Umtentweni",
+      "Umvoti",
+      "Umzimkhulu",
+      "Umzingwane",
+      "Umzinto",
+      "Umzumbe",
+      "Uvongo",
+      "Vulindlela",
+      "Wembezi",
+      "Zinkwazi",
+      "Zola",
+      "Zondi",
+      "Zwelisha"
     ]
   },
 
   waters: {
     mode: "pick",
     names: [
-      "Rufiji",
-      "Pangani",
-      "Ruvu",
-      "Wami",
-      "Tana",
-      "Athi",
-      "Galana",
-      "Sabaki",
-      "Ruvuma",
-      "Mara",
-      "Kagera",
-      "Ruaha",
-      "Ugalla",
-      "Mligaji",
-      "Mwachema",
-      "Msangasi",
-      "Mkurumuji",
-      "Mvuha",
-      "Mkondoa",
-      "Umba",
-      "Lukuledi",
-      "Matandu",
-      "Simiyu",
-      "Mbwemkuru",
-      "Thika",
-      "Tsavo",
-      "Kiboko",
-      "Mbezi",
-      "Msimbazi",
-      "Zigi",
-      "Sigi",
-      "Mkomazi",
-      "Luengera",
-      "Kilombero",
-      "Luwegu",
-      "Mbarali",
-      "Rukwa",
-      "Voi",
-      "Mavuji",
-      "Manyara",
-      "Jipe",
-      "Chala",
-      "Ramisi",
-      "Magadi",
-      "Mkulumuzi",
-      "Nyasa",
-      "Mgeta"
+      "Bhangazi",
+      "Bivane",
+      "Cubhu",
+      "Fafa",
+      "Gwayi",
+      "Hluhluwe",
+      "Insiza",
+      "Lomati",
+      "Lovu",
+      "Matigulu",
+      "Mbashe",
+      "Mbilo",
+      "Mbokodweni",
+      "Mbuluzi",
+      "Mdloti",
+      "Mfolozi",
+      "Mgobezeleni",
+      "Mhlali",
+      "Mhlathuze",
+      "Mhlatuzana",
+      "Mkhomazi",
+      "Mkhondo",
+      "Mkhuze",
+      "Mlalazi",
+      "Mlambonja",
+      "Mlazi",
+      "Mnambithi",
+      "Mngeni",
+      "Mnweni",
+      "Mpenjati",
+      "Mpofana",
+      "Msunduzi",
+      "Mtamvuna",
+      "Mthatha",
+      "Mtshezi",
+      "Mtwalume",
+      "Mvoti",
+      "Mzamba",
+      "Mzimkhulu",
+      "Mzimvubu",
+      "Mzingazi",
+      "Mzingwane",
+      "Mzinto",
+      "Mzinyathi",
+      "Mzumbe",
+      "Ncome",
+      "Ngagane",
+      "Ngwavuma",
+      "Ngwempisi",
+      "Nhlabane",
+      "Nhlange",
+      "Nkomati",
+      "Nonoti",
+      "Nsezi",
+      "Ntombe",
+      "Nyalazi",
+      "Phongolo",
+      "Shangani",
+      "Sibaya",
+      "Siyaya",
+      "Thongathi",
+      "Thukela",
+      "Usuthu"
     ]
   },
 
@@ -347,479 +354,563 @@ export const zulu: WrittenNameBase = {
     male: {
       mode: "pick",
       names: [
-        "Juma",
-        "Hamisi",
-        "Bakari",
-        "Salim",
-        "Rashid",
-        "Abdallah",
-        "Hassan",
-        "Hussein",
-        "Ali",
-        "Omari",
-        "Athumani",
-        "Mwinyi",
-        "Khamis",
-        "Suleiman",
-        "Said",
-        "Seif",
-        "Shabani",
-        "Ramadhani",
-        "Haji",
-        "Kassim",
-        "Jabali",
-        "Simba",
-        "Chui",
-        "Tembo",
-        "Faru",
-        "Baraka",
-        "Amani",
-        "Imara",
-        "Jelani",
-        "Kito",
-        "Kwame",
-        "Maulidi",
-        "Mosi",
-        "Nuru",
-        "Rajabu",
-        "Sefu",
-        "Tumaini",
-        "Zuberi",
-        "Bwana",
-        "Fumo",
-        "Liongo",
-        "Mkwawa",
-        "Mirambo",
-        "Nyungu",
-        "Kimweri",
-        "Tippu",
-        "Majid",
-        "Barghash",
-        "Khalifa",
-        "Daudi",
-        "Yohana",
-        "Petro",
-        "Paulo"
+        "Bhambatha",
+        "Bheki",
+        "Bhekithemba",
+        "Bhekumuzi",
+        "Bongani",
+        "Bonginkosi",
+        "Cetshwayo",
+        "Dabulamanzi",
+        "Dambuza",
+        "Dingane",
+        "Dingiswayo",
+        "Dinuzulu",
+        "Dumisa",
+        "Dumisani",
+        "Gcina",
+        "Godide",
+        "Hamu",
+        "Jabu",
+        "Jabulani",
+        "Jama",
+        "Jobe",
+        "Khaya",
+        "Khulekani",
+        "Langa",
+        "Langalibalele",
+        "Lindani",
+        "Lobengula",
+        "Lungelo",
+        "Lwazi",
+        "Macingwane",
+        "Mageba",
+        "Malandela",
+        "Mandla",
+        "Mangosuthu",
+        "Maphitha",
+        "Masiphula",
+        "Matiwane",
+        "Matshana",
+        "Mavumengwana",
+        "Mbilini",
+        "Mbongeni",
+        "Mbopha",
+        "Mbuso",
+        "Mbuyazi",
+        "Mcebisi",
+        "Mdlaka",
+        "Mduduzi",
+        "Mehlokazulu",
+        "Mfanafuthi",
+        "Mfundo",
+        "Mhlangana",
+        "Mhlengi",
+        "Misuzulu",
+        "Mkhosana",
+        "Mkhungo",
+        "Mlondi",
+        "Mlungisi",
+        "Mnyamana",
+        "Mondli",
+        "Mpande",
+        "Mpangazitha",
+        "Mpumelelo",
+        "Msizi",
+        "Mswati",
+        "Mthokozisi",
+        "Mthunzi",
+        "Musa",
+        "Mxolisi",
+        "Mzilikazi",
+        "Mzwandile",
+        "Ndaba",
+        "Ndabuko",
+        "Ndlela",
+        "Ngqengelele",
+        "Ngwane",
+        "Nhlanhla",
+        "Njabulo",
+        "Nkosinathi",
+        "Nkululeko",
+        "Nongalaza",
+        "Nqetho",
+        "Ntshingwayo",
+        "Nxaba",
+        "Nzobo",
+        "Phakathwayo",
+        "Phila",
+        "Phumlani",
+        "Phunga",
+        "Phungashe",
+        "Qiniso",
+        "Sabelo",
+        "Sakhile",
+        "Sandile",
+        "Sanele",
+        "Sekethwayo",
+        "Senzangakhona",
+        "Shaka",
+        "Shingana",
+        "Sibonelo",
+        "Sibusiso",
+        "Sicelo",
+        "Sifiso",
+        "Sigananda",
+        "Sigujana",
+        "Sihayo",
+        "Simphiwe",
+        "Sipho",
+        "Siyabonga",
+        "Sizwe",
+        "Sobhuza",
+        "Somkhele",
+        "Somopho",
+        "Soshangane",
+        "Thamsanqa",
+        "Thando",
+        "Themba",
+        "Thembinkosi",
+        "Thokozani",
+        "Thulani",
+        "Velaphi",
+        "Vumandaba",
+        "Vusi",
+        "Vusumuzi",
+        "Wandile",
+        "Xolani",
+        "Zakhele",
+        "Zenzele",
+        "Zibhebhu",
+        "Ziwedu",
+        "Zwangendaba",
+        "Zwelakhe",
+        "Zwelibanzi",
+        "Zwelithini",
+        "Zwide"
       ]
     },
     female: {
       mode: "pick",
       names: [
-        "Asha",
-        "Amina",
-        "Fatuma",
-        "Halima",
-        "Mwanaisha",
-        "Mwanajuma",
-        "Zuhura",
-        "Zawadi",
-        "Neema",
-        "Rehema",
-        "Subira",
-        "Imani",
-        "Faraja",
-        "Furaha",
-        "Pendo",
-        "Upendo",
-        "Tumaini",
-        "Baraka",
-        "Saida",
-        "Salma",
-        "Mariamu",
-        "Rukia",
-        "Khadija",
-        "Zainabu",
-        "Kheri",
-        "Lulu",
-        "Mwajuma",
-        "Nasra",
-        "Rabia",
-        "Sauda"
+        "Akhona",
+        "Amahle",
+        "Ayanda",
+        "Bathabile",
+        "Bhibhi",
+        "Bongiwe",
+        "Buhle",
+        "Busisiwe",
+        "Cebisile",
+        "Duduzile",
+        "Dumazile",
+        "Fikile",
+        "Gcinile",
+        "Gugu",
+        "Hlengiwe",
+        "Hlobisile",
+        "Jabulile",
+        "Khanyisile",
+        "Khethiwe",
+        "Khulile",
+        "Labotsibeni",
+        "Langazana",
+        "Lindiwe",
+        "Londiwe",
+        "Lungile",
+        "Mandisa",
+        "Mawa",
+        "Mbali",
+        "Minenhle",
+        "Mkabayi",
+        "Mkabi",
+        "Mmama",
+        "Monase",
+        "Mpume",
+        "Mthaniya",
+        "Nandi",
+        "Nelisiwe",
+        "Ngqumbazi",
+        "Nkosazana",
+        "Nobuhle",
+        "Nokubonga",
+        "Nokukhanya",
+        "Nokuthula",
+        "Nokwanda",
+        "Nolwazi",
+        "Nomagugu",
+        "Nomakhosi",
+        "Nomalanga",
+        "Nombuso",
+        "Nomcoba",
+        "Nomkhosi",
+        "Nompumelelo",
+        "Nomsa",
+        "Nomthandazo",
+        "Nomvula",
+        "Nonhlanhla",
+        "Nonhle",
+        "Nonjabulo",
+        "Nontobeko",
+        "Nosipho",
+        "Nozipho",
+        "Nozizwe",
+        "Nqobile",
+        "Ntokozo",
+        "Ntombazi",
+        "Ntombenhle",
+        "Ntombi",
+        "Ntombifuthi",
+        "Phindile",
+        "Phumzile",
+        "Sanelisiwe",
+        "Senamile",
+        "Sibongile",
+        "Sindisiwe",
+        "Sinenhlanhla",
+        "Sinethemba",
+        "Siphesihle",
+        "Sizakele",
+        "Songiya",
+        "Thabisile",
+        "Thandeka",
+        "Thandi",
+        "Thembeka",
+        "Thembisile",
+        "Thobile",
+        "Thokozile",
+        "Thulisile",
+        "Zama",
+        "Zandile",
+        "Zanele",
+        "Zethu",
+        "Zibuyile",
+        "Zinhle",
+        "Zinzile",
+        "Zodwa",
+        "Zola"
       ]
     }
   },
-  rules: [
-    { match: "(.)\\1+", replace: "$1" },
-    { match: "\\b(wa|cha|la|ya)\\+", replace: "$1 ", at: "join" }, // the possessive stands apart: Mto wa Mbu
-    String.raw`
-^(u\+.*[^aeiou ])$ => $1a | join
-ni\+ni$ => ni | join
-\+ =>  | join
-^mw => mi | as plm
-^m(?=[^aeiou]) => mi | as plm
-^ki => vi | as plki
-^ch(?!emchemi) => vy | as plki`
-  ],
-  // a describing word agrees with its noun by the noun's class prefix: Mji Mpya, Kijiji Kipya, Ziwa Jipya, Bandari Mpya
-  grammar: `
-m: (?!)
-ki: (?!)
-ji: (?!)
-u: (?!)
-ma: (?!)
-plm: (?!)
-plki: (?!)
-n:
 
-*pya: m mpya, ki kipya, ji jipya, u mpya, ma mapya, plki vipya, n mpya
-*kongwe: m mkongwe, ki kikongwe, ji kongwe, u mkongwe, ma makongwe, plki vikongwe, n kongwe
-*kuu: m mkuu, ki kikuu, ji kuu, u mkuu, ma makuu, plki vikuu, n kuu
-*kubwa: m mkubwa, ki kikubwa, ji kubwa, u mkubwa, ma makubwa, plki vikubwa, n kubwa
-*dogo: m mdogo, ki kidogo, ji dogo, u mdogo, ma madogo, plki vidogo, n ndogo
-*refu: m mrefu, ki kirefu, ji refu, u mrefu, ma marefu, plki virefu, n ndefu
-*pana: m mpana, ki kipana, ji pana, u mpana, ma mapana, plki vipana, n pana
-*eusi: m mweusi, ki cheusi, ji jeusi, u mweusi, ma meusi, plki vyeusi, n nyeusi
-*eupe: m mweupe, ki cheupe, ji jeupe, u mweupe, ma meupe, plki vyeupe, n nyeupe
-*ekundu: m mwekundu, ki chekundu, ji jekundu, u mwekundu, ma mekundu, plki vyekundu, n nyekundu
-*ema: m mwema, ki chema, ji jema, u mwema, ma mema, plki vyema, n njema
-*zuri: m mzuri, ki kizuri, ji zuri, u mzuri, ma mazuri, plki vizuri, n nzuri
-*kavu: m mkavu, ki kikavu, ji kavu, u mkavu, ma makavu, plki vikavu, n kavu
-*tamu: m mtamu, ki kitamu, ji tamu, u mtamu, ma matamu, plki vitamu, n tamu
-*gumu: m mgumu, ki kigumu, ji gumu, u mgumu, ma magumu, plki vigumu, n ngumu
-*kali: m mkali, ki kikali, ji kali, u mkali, ma makali, plki vikali, n kali
-*finyu: m mfinyu, ki kifinyu, ji finyu, u mfinyu, ma mafinyu, plki vifinyu, n finyu
-*moja: m mmoja, ki kimoja, ji moja, u mmoja, n moja
-*wa: m wa, ki cha, ji la, u wa, ma ya, plki vya, n ya`,
-  // a noun is lowercase: it stands alone, before an adjective, or takes the locative -ni (Mtoni, Sokoni);
-  // a noun that describes another, marked /of, follows the possessive: Kisima cha Simba, or takes -ni: Mbuyuni
+  rules: [
+    String.raw`
+^(?:kwa|ka)\+(?=kwa) =>  | join
+^e\+(?=(?:gu|sebe|donga|lwandle|tshani|thando|ju|bulembu|busika)\+) => o+ | join
+mbo\+ini$ => njeni | join
+ndlu\+ini$ => ndlini | join
+(?<=[mbp])o\+ini$ => eni | join
+[ae]\+ini$ => eni | join
+i\+ini$ => ini | join
+o\+ini$ => weni | join
+u\+ini$ => wini | join
+^e\+u => o | join
+^e\+[aei] => e | join
+^e\+o => o | join
+a\+a => a | join
+a\+[ie] => e | join
+a\+[ou] => o | join
+e\+e => e | join
+e\+(?=[aiou]) =>  | join
+\+ =>  | join`
+  ],
+  // a noun is written without its first vowel, as in a name: ntaba, mfula. Its class prefix sets the concord of a
+  // describing word joined after it: Mzimkhulu, Ntabankulu, Hlathikhulu
+  grammar: `
+ma: ^ma
+si: ^si
+ku: ^ku
+lu: ^lw
+n: ^n
+m: ^m
+li:
+
+*khulu: m mkhulu, n nkulu, li khulu, si sikhulu, ma makhulu, ku khulu, lu lukhulu
+*ncane: m mncane, n ncane, li ncane, si sincane, ma mancane, ku ncane, lu luncane
+*sha: m musha, n ntsha, li sha, si sisha, ma masha, ku sha, lu lusha
+*dala: m mdala, n ndala, li dala, si sidala, ma madala, ku dala, lu ludala
+*de: m mude, n nde, li de, si side, ma made, ku de, lu lude
+*hle: m muhle, n nhle, li hle, si sihle, ma mahle, ku hle, lu luhle
+*dwa: m wodwa, n yodwa, li lodwa, si sodwa, ma odwa, ku kodwa, lu lodwa`,
   lexicon: `
 # settlements
-city: mji/m
-town: mji/m 6, mtaa/m
-village: kijiji/ki 6, majengo/ma, kaya
-hamlet: kitongoji/ki 5, kijiji/ki 2, mtaa/m 2
+city: mzi+/m 3, khanda+/li
+town: mzi+/m
+village: mzi+/m
+hamlet: mzi+/m
 
 # places
-home: nyumba 3, kaya
-farm: shamba/ji 4, konde/ji
-hall: baraza/ji 3, ukumbi/u
-field: uwanja/u 3, konde/ji 2, nyika
-wood: msitu/m 4, pori/ji 2, kichaka/ki
-hill: kilima/ki 4, mlima/m 2
-ford: kivuko/ki
-fort: ngome 4, boma/ji 3, gereza/ji
-bridge: daraja/ji
-harbour: bandari 3, gati/ji
-valley: bonde/ji 4, korongo/ji
-market: soko/ji 4, gulio/ji
-castle: ngome 3, gereza/ji 2
-mouth: mlango/m 2, hori
-mount: mlima/m
-shore: pwani 3, ufukwe/u
-island: kisiwa/ki
-lake: ziwa/ji
-haven: bandari 2, hori 2
-marsh: bwawa/ji 3, kinamasi/ki
-spring: chemchemi
-meadow: uwanda/u 2, malisho/ma
-grove: kichaka/ki 3, shamba/ji
-bank: ukingo/u
-mill: kinu/ki
-bay: ghuba
-cape: rasi
-cliff: jabali/ji 3, genge/ji
-tower: mnara/m
-ridge: mgongo/m 2, kilele/ki
-pass: mlango/m 2, njia
-heath: nyika 3, uwanda/u
-pool: bwawa/ji 3, dimbwi/ji 2
-well: kisima/ki
-camp: kambi 3, kituo/ki 2
-mine: mgodi/m 3, machimbo/ma
-quarry: machimbo/ma
-temple: msikiti/m 4, hekalu/ji 2
-abbey: zawiya 3, msikiti/m
-river: mto/m
-brook: kijito/ki
-water: maji/ma
-keep: ngome
-hold: boma/ji
-watch: lindo/ji
-end: mwisho/m
-landing: gati/ji 3, kivuko/ki
-gate: mlango/m 3, lango/ji
-wall: ukuta/u
-rock: mwamba/m 3, jiwe/ji 2, mawe/ma
-crag: jabali/ji
-fell: mlima/m
-run: mfereji/m
-falls: poromoko/ji
-garden: bustani
-den: pango/ji 2, shimo/ji
-nest: kiota/ki
-hearth: jiko/ji
-court: baraza/ji
-seat: kiti/ki
-horn: pembe
-head: kichwa/ki
-point: rasi
-reef: mwamba/m
-sands: mchanga/m
-dune: tuta/ji
-waste: jangwa/ji 3, nyika
-fen: kinamasi/ki 2, bwawa/ji
-glade: uwanja/u
-glen: bonde/ji
-hollow: shimo/ji
-gorge: korongo/ji
-peak: kilele/ki
-cave: pango/ji
-forge: tanuru
-barrow: kaburi/ji
-grave: kaburi/ji
-shrine: mzimu/m 3, kaya 2
-hermitage: zawiya
-crossing: kivuko/ki
-ferry: kivuko/ki
-fork: njiapanda
-bend: kona
-beacon: mnara/m
-square: uwanja/u
-barn: ghala
-vineyard: mizabibu
-pasture: malisho/ma 3, nyika
-lodge: banda/ji
-tarn: ziwa/ji 2, dimbwi/ji
-tree: mti/m
-way: njia 3, barabara
-dike: tuta/ji
-guard: lindo/ji
-inn: mkahawa/m
-rest: pumziko/ji
-hedge: uzio/u
-hand: mkono/m
-roost: kiota/ki
-hope: tumaini/ji
-table: meza
+home: mzi/m 3, ndlu/n
+farm: sibaya 2, nsimu 2, masimu
+hall: sigodlo 2, ndlunkulu
+field: thafa 3, nsimu
+wood: hlathi 4, mahlathi
+hill: gquma 3, ntaba 2, ntatshana
+ford: zibuko/li
+fort: nqaba 3, khanda
+bridge: bhuloho
+harbour: theku 2, chweba
+valley: sigodi 3
+market: makethe/n
+castle: nqaba 2, sigodlo
+mouth: mlomo
+mount: ntaba
+shore: gu/lu 2, lwandle
+island: siqhingi
+lake: chibi
+haven: theku
+marsh: xhaphozi
+spring: mthombo 3, mthonjana 2
+meadow: dlelo 2, thafa
+grove: hlahla
+bank: sebe/lu
+bay: theku
+cliff: mawa
+ridge: nkalo
+pass: nkalo
+heath: thafa
+pool: siziba 3, chibi
+well: mthombo
+mine: mgodi
+quarry: mgodi
+temple: sonto
+abbey: sonto
+river: mfula 4, mlambo 2, mzi/m 2
+brook: mfula 2, mfudlana
+water: manzi
+keep: nqaba
+hold: nqaba
+gate: sango
+wall: donga/lu
+rock: dwala 3, tshe 2
+crag: dwala
+fell: ntaba
+run: mfula
+falls: mpophoma/n
+garden: nsimu
+den: mhume
+nest: sidleke
+hearth: ziko
+court: nkundla
+seat: sihlalo
+head: khanda 2, nhloko
+sands: mahlabathi
+waste: hlane
+fen: xhaphozi
+glen: sigodi
+hollow: sigodi
+peak: siqongo
+cave: mhume 2, mgede
+grave: thuna
+barrow: thuna
+crossing: zibuko/li
+ferry: zibuko/li
+fork: mphambano/n
+pasture: dlelo
+tree: sihlahla
+way: ndlela
+barn: nqolobane
+rest: kuphumula
+hope: themba
+song: ngoma
+shield: hawu
+spear: mkhonto
+heart: nhliziyo
+hand: sandla
+eye: so
+tooth: zinyo
+horn: phondo
+finger: mnwe
+forge: sithando
+tarn: chibi
 
 # modifiers
-new: *pya
-old: *kongwe
-great: *kuu 2, *kubwa 3
-little: *dogo
-long: *refu
-broad: *pana
-deep: *refu
-high: Juu 2, *refu
-low: Chini
-upper: Juu
-lower: Chini
-middle: Kati
-north: Kaskazini
-south: Kusini
-east: Mashariki
-west: Magharibi
-black: *eusi
-white: *eupe
-red: *ekundu
-green: Kijani
-golden: dhahabu/of
-grey: Kijivu
-blue: Samawati
-dark: giza/of
-bright: mwanga/of
-yellow: Manjano
-oak: mwalo/of
-pine: msonobari/of
-birch: mvinje/of
-ash: mbuyu/of
-elm: mkuyu/of
-willow: mkoko/of
-thorn: mgunga/of 2, miiba/of
-reed: matete/of
-rose: waridi/of
-apple: mwembe/of
-alder: mpingo/of
-hazel: mkorosho/of
-linden: mlimau/of
-beech: mvule/of
-cedar: mwerezi/of
-poplar: mkaratusi/of
-spruce: msonobari/of
-cherry: mpera/of
-pear: mpera/of
-berry: matunda/of
-grass: nyasi/of
-flower: maua/of
-wolf: fisi/of
-bear: dubu/of
-eagle: tai/of
-deer: paa/of
-horse: farasi/of
-ox: ngombe/of
-sheep: kondoo/of
-goat: mbuzi/of
-fox: mbweha/of
-boar: ngiri/of
-raven: kunguru/of
-crow: kunguru/of
-hawk: mwewe/of
-swan: heroe/of
-crane: korongo/of
-stork: korongo/of
-heron: korongo/of
-gull: shakwe/of
-seal: nguva/of
-fish: samaki/of
-salmon: samaki/of
-otter: fisimaji/of
-lion: simba/of
-ram: kondoo/of
-hound: mbwa/of
-cat: paka/of
-hare: sungura/of
-badger: nyegere/of
-rat: panya/of
-owl: bundi/of
-goose: bukini/of
-duck: bata/of
-dove: njiwa/of
-bee: nyuki/of
-crab: kaa/of
-whale: nyangumi/of
-dragon: joka/of
-serpent: nyoka/of
-kraken: pweza/of
-stone: mawe/of
-iron: chuma/of
-copper: shaba/of
-silver: fedha/of
-gold: dhahabu/of
-salt: chumvi/of
-sand: mchanga/of
-clay: udongo/of
-chalk: chokaa/of
-coal: makaa/of
-cold: Baridi
-warm: Moto
-dry: *kavu
-wet: maji/of
-wind: upepo/of
-mist: ukungu/of
-snow: theluji/of
-storm: dhoruba/of
-rain: mvua/of
-sun: jua/of
-moon: mwezi/of
-star: nyota/of
-sky: mbingu/of
-cloud: mawingu/of
-thunder: radi/of
-shadow: kivuli/of
-fire: moto/of
-smoke: moshi/of
-mud: matope/of
-pearl: lulu/of
-honey: asali/of
-wine: divai/of
-wheat: ngano/of
-barley: shayiri/of
-hay: nyasi/of
-winter: kipupwe/of
-summer: kiangazi/of
-dusk: jioni/of
-dawn: alfajiri/of
-night: usiku/of
-ice: barafu/of
-frost: barafu/of
-quiet: Shwari
-wild: pori/of
-fair: *zuri 2, *ema 3
-holy: baraka/of
-blessed: baraka/of
-free: Huru
-lucky: bahati/of
-merry: furaha/of
-sweet: *tamu
-bitter: Chungu
-hard: *gumu
-strong: *kali
-sharp: *kali
-narrow: *finyu
-flat: Tambarare
-clear: Safi
-swift: kasi/of
-crooked: Kombo
-far: Mbali
-lone: *moja
-rich: Tajiri
-poor: Maskini
-burnt: majivu/of
-true: kweli/of
-king: mfalme/of
-queen: malkia/of
-lord: bwana/of
-priest: shehe/of
-merchant: biashara/of
-hunter: mwindaji/of
-fisher: wavuvi/of
-smith: mhunzi/of
-shepherd: mchungaji/of
-lady: bibi/of
-maiden: mwali/of
-knight: shujaa/of
-warrior: shujaa/of
-monk: sufi/of
-hermit: mtawa/of
-witch: mchawi/of
-giant: jitu/of
-god: mungu/of
-devil: shetani/of
-elder: mzee/of
-sailor: baharia/of
-raider: maharamia/of
-thief: mwizi/of
-robber: mwizi/of
-miller: kinu/of
-anchor: nanga/of
-boat: mashua/of
-ship: jahazi/of
-peace: amani/of
-love: upendo/of
-wonder: maajabu/of
-treasure: hazina/of
-friend: rafiki/of
-brother: ndugu/of
-feast: karamu/of
-warden: mlinzi/of
-cross: msalaba/of
-sleeping: usingizi/of
-singing: nyimbo/of
-crimson: *ekundu
-archer: mishale/of
-last: mwisho/of
-pilgrim: hujaji/of
-autumn: vuli/of
-dead: wafu/of
-widow: mjane/of
+new: +*sha 3, Omusha
+old: +*dala 3, Omdala
+great: +*khulu 3, Omkhulu
+little: +*ncane 3, Omncane
+long: +*de
+broad: +banzi
+deep: +julile
+high: +*de 2, +phezulu
+low: +phansi
+upper: +phezulu, Phezulu
+lower: +phansi, Phansi
+middle: +phakathi, Phakathi
+north: +nyakatho
+south: +ningizimu
+east: +mpumalanga
+west: +ntshonalanga
+black: +mnyama
+white: +mhlophe
+red: +bomvu
+green: +luhlaza
+blue: +luhlaza
+grey: +mpunga
+yellow: +phuzi
+dun: +nsundu
+golden: +golide
+dark: +mnyama
+bright: kukhanya
+fair: +*hle
+lone: +*dwa
+oak: mkhuhlu
+pine: msenge
+birch: mthombothi
+ash: msinsi
+elm: mkhiwane
+willow: mnyezane
+thorn: meva
+reed: mhlanga
+rose: mbali
+flower: mbali
+apple: mganu
+alder: mdoni
+hazel: mgwenya
+linden: mkhiwane
+beech: mkhuhlu
+maple: msinsi
+aspen: msenge
+poplar: mnyezane
+spruce: msenge
+cedar: mthombothi
+yew: mthombothi
+holly: mhlonhlo
+rowan: mgwenya
+cherry: mgwenya
+pear: mganu
+berry: majikijolo
+grass: tshani
+heather: tshani
+hay: tshani
+wolf: mpisi
+bear: bhere
+eagle: khozi 2, nkwazi
+hawk: khozi
+deer: mpunzi 2, nyamazane
+horse: mahhashi 2, hhashi
+ox: nkomo 2, nkunzi
+sheep: mvu
+goat: mbuzi
+fox: mpungushe
+boar: ngulube
+raven: gwababa
+crow: gwababa
+swan: dada
+goose: dada
+duck: dada
+crane: nohemu
+heron: nohemu
+stork: nohemu
+gull: nkwazi
+seal: mvubu
+fish: nhlanzi
+salmon: nhlanzi
+otter: ntini
+beaver: ntini
+lion: ngonyama 2, bhubesi
+ram: nqama
+hound: nja
+hare: mvundla
+badger: nsele
+owl: sikhova
+dove: juba 2, majuba
+lark: nyoni
+bee: nyosi
+dragon: nkanyamba
+serpent: nyoka
+stone: tshe
+flint: tshe
+slate: tshe
+iron: nsimbi
+copper: thusi
+silver: siliva
+gold: golide
+salt: tswayi
+sand: hlabathi 2, mahlabathi
+clay: bumba
+chalk: mcako
+coal: malahle
+cold: makhaza
+warm: +fudumele
+dry: somiso
+wet: manzi
+wind: moya
+mist: nkungu
+snow: qhwa
+ice: qhwa
+frost: qhwa
+storm: siphepho
+rain: mvula
+sky: zulu
+sun: langa
+moon: nyanga
+star: nkanyezi
+shadow: mthunzi
+fire: mlilo
+winter: busika
+summer: hlobo
+quiet: kuthula
+peace: kuthula
+wild: hlane
+holy: +ngcwele
+free: nkululeko
+sweet: +mtoti 2, +mnandi
+bitter: +baba
+merry: njabulo
+rich: +cebile
+far: +kude
+burnt: +shile
+steep: mqansa
+flat: thafa
+round: ndilinga
+clear: +cwebile
+swift: +shesha
+narrow: +*ncane
+crooked: gwegwe
+mud: daka
+moss: bulembu
+honey: ju
+wine: tshwala
+wheat: kolweni
+barley: mabele
+rye: mabele
+love: thando
+king: makhosi 2, nkosi 2
+queen: ndlovukazi
+lord: nkosi
+lady: nkosazana
+maiden: ntombi
+priest: nyanga 2, sangoma
+monk: mfundisi
+god: nkulunkulu
+elder: khehla
+knight: qhawe
+warrior: qhawe
+merchant: mthengisi
+hunter: mzingeli
+fisher: mdobi
+smith: mkhandi
+shepherd: malusi
+miller: sigayo
 
 # numerals
-two: Miwili/plm, Viwili/plki
-three: Mitatu/plm, Vitatu/plki
-five: Mitano/plm, Vitano/plki
-seven: Saba/plm, Saba/plki
-nine: Tisa/plm, Tisa/plki
-ten: Kumi/plm, Kumi/plki
-hundred: Mia/plm, Mia/plki
+two: +mbili
+three: +ntathu
+five: +nhlanu
 
 # lands
-land: u+ 6, Nchi
-realm: Ufalme/u
-coast: Pwani
-isles: Visiwa/plki
+land: kwa+ 8, zwe+/li 2, ka+
 `,
-  settled: 0.5,
+  settled: 0.85,
   patterns: {
-    feature: { weight: 45, templates: "{generic}ni 6, {generic} 3" },
-    "modifier-generic": {
-      weight: 35,
-      templates: "{generic} {modifier} 5, {generic} *wa{modifier} 2, {modifier}ni 6"
-    },
-    "owner-generic": { weight: 15, female: 0.1, templates: "kwa {root} 6, {generic} *wa {root} 3" },
-    "generic-of": { weight: 10, templates: "{root} 4, {generic} *wa {root} 3" },
-    compound: { weight: 5, templates: "{generic} {modifier} 3, {generic} *wa{modifier} 2" },
-    relative: { weight: 5, templates: "{root} {modifier}" },
-    "root-land": { templates: "{generic}{root}" },
-    "modifier-land": { templates: "{generic} {modifier}, {generic} *wa{modifier}" }
+    feature: { weight: 60, templates: "e{generic}ini 10, {generic}ini 2" },
+    "modifier-generic": { weight: 30, templates: "e{modifier}ini 10, {modifier}ini 2, {generic}{modifier} 2" },
+    "owner-generic": { weight: 15, female: 0.08, templates: "kwa{root} 12, {generic}ka{root} 1" },
+    "generic-of": { weight: 12, templates: "e{root} 4, {root} 4, {generic}{root}" },
+    compound: { weight: 2, templates: "{generic}{modifier}" },
+    relative: { weight: 1, templates: "{root} {modifier}" },
+    "root-land": { templates: "{generic}{root} 6, e{root}ini 2" },
+    "modifier-land": { templates: "{generic}{modifier}" }
   }
 };

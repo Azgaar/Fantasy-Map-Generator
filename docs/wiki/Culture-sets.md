@@ -67,17 +67,17 @@ The culture set also sets the world's [development](https://github.com/Azgaar/Fa
 - Batavan: Represents the Dutch and Flemish of the [Low Countries](https://en.wikipedia.org/wiki/Low_Countries). Namesbase: Dutch. [More info about Dutch culture](https://en.wikipedia.org/wiki/Culture_of_the_Netherlands).
 - Vlahian: Inspired by the [Romanians](https://en.wikipedia.org/wiki/Romanians) of Wallachia, Moldavia and Transylvania. Namesbase: Romanian. [More info about Romanian culture](https://en.wikipedia.org/wiki/Culture_of_Romania).
 - Raskan: Represents the [South Slavs](https://en.wikipedia.org/wiki/South_Slavs). Namesbase: Serbian. [More info about Serbian culture](https://en.wikipedia.org/wiki/Culture_of_Serbia).
-- Kwazul: Inspired by the [Zulu people](https://en.wikipedia.org/wiki/Zulu_people) and other Nguni of southern Africa. Namesbase: Zulu. [More info about the Zulu Kingdom](https://en.wikipedia.org/wiki/Zulu_Kingdom).
-- Gaoan: Inspired by the [Songhai people](https://en.wikipedia.org/wiki/Songhai_people) of the middle Niger, named after Gao. Namesbase: Songhai. [More info about the Songhai Empire](https://en.wikipedia.org/wiki/Songhai_Empire).
-- Haudenos: Inspired by the [Haudenosaunee](https://en.wikipedia.org/wiki/Iroquois) and the Wyandot. Namesbase: Iroquoian. [More info about the Iroquois Confederacy](https://en.wikipedia.org/wiki/Iroquois#Haudenosaunee_Confederacy).
-- Ocetin: Inspired by the Lakota, Dakota and Nakota of the [Oceti Sakowin](https://en.wikipedia.org/wiki/Sioux). Namesbase: Siouan. [More info about the Sioux](https://en.wikipedia.org/wiki/Sioux).
-- Dinetan: Inspired by the [Navajo](https://en.wikipedia.org/wiki/Navajo) of Dinétah. Namesbase: Navajo. [More info about Navajo culture](https://en.wikipedia.org/wiki/Navajo#Culture).
-- Aotean: Inspired by the [Māori](https://en.wikipedia.org/wiki/M%C4%81ori_people) of Aotearoa. Namesbase: Maori. [More info about Māori culture](https://en.wikipedia.org/wiki/M%C4%81ori_culture).
-- Maynilan: Inspired by the [Tagalog people](https://en.wikipedia.org/wiki/Tagalog_people) of Luzon, named after Maynila. Namesbase: Tagalog. [More info about the Tagalog people](https://en.wikipedia.org/wiki/Tagalog_people).
-- Kambujan: Inspired by the [Khmer](https://en.wikipedia.org/wiki/Khmer_people) of Kambuja and Angkor. Namesbase: Khmer. [More info about the Khmer Empire](https://en.wikipedia.org/wiki/Khmer_Empire).
-- Vedan: Inspired by classical India and its [Sanskrit](https://en.wikipedia.org/wiki/Sanskrit) kingdoms. Namesbase: Sanskrit. [More info about the Mahajanapadas](https://en.wikipedia.org/wiki/Mahajanapadas).
-- Kypchan: Inspired by the [Kipchaks](https://en.wikipedia.org/wiki/Kipchaks) and other Turkic peoples of the steppe and Turkestan. Namesbase: Turkic. [More info about Turkic peoples](https://en.wikipedia.org/wiki/Turkic_peoples).
-- Haykan: Inspired by the [Armenians](https://en.wikipedia.org/wiki/Armenians), named after their forefather Hayk. Namesbase: Armenian. [More info about Armenian culture](https://en.wikipedia.org/wiki/Culture_of_Armenia).
+- Zulandi: Inspired by the [Zulu people](https://en.wikipedia.org/wiki/Zulu_people) and other Nguni of southern Africa. Namesbase: Zulu. [More info about the Zulu Kingdom](https://en.wikipedia.org/wiki/Zulu_Kingdom).
+- Songhara: Inspired by the [Songhai people](https://en.wikipedia.org/wiki/Songhai_people) of the middle Niger. Namesbase: Songhai. [More info about the Songhai Empire](https://en.wikipedia.org/wiki/Songhai_Empire).
+- Iroqana: Inspired by the [Haudenosaunee](https://en.wikipedia.org/wiki/Iroquois) and the Wyandot. Namesbase: Iroquoian. [More info about the Iroquois Confederacy](https://en.wikipedia.org/wiki/Iroquois#Haudenosaunee_Confederacy).
+- Lakoti: Inspired by the Lakota, Dakota and Nakota of the [Oceti Sakowin](https://en.wikipedia.org/wiki/Sioux). Namesbase: Siouan. [More info about the Sioux](https://en.wikipedia.org/wiki/Sioux).
+- Navahan: Inspired by the [Navajo](https://en.wikipedia.org/wiki/Navajo) of Dinétah. Namesbase: Navajo. [More info about Navajo culture](https://en.wikipedia.org/wiki/Navajo#Culture).
+- Maorua: Inspired by the [Māori](https://en.wikipedia.org/wiki/M%C4%81ori_people) of Aotearoa. Namesbase: Maori. [More info about Māori culture](https://en.wikipedia.org/wiki/M%C4%81ori_culture).
+- Tagaluz: Inspired by the [Tagalog people](https://en.wikipedia.org/wiki/Tagalog_people) of Luzon. Namesbase: Tagalog. [More info about the Tagalog people](https://en.wikipedia.org/wiki/Tagalog_people).
+- Angkora: Inspired by the [Khmer](https://en.wikipedia.org/wiki/Khmer_people) of Cambodia and Angkor. Namesbase: Khmer. [More info about the Khmer Empire](https://en.wikipedia.org/wiki/Khmer_Empire).
+- Sanskara: Inspired by classical India and its [Sanskrit](https://en.wikipedia.org/wiki/Sanskrit) kingdoms. Namesbase: Sanskrit. [More info about the Mahajanapadas](https://en.wikipedia.org/wiki/Mahajanapadas).
+- Turhan: Inspired by the Kazakhs, Uzbeks, Kyrgyz, Uyghurs and other [Turkic peoples](https://en.wikipedia.org/wiki/Turkic_peoples) of the steppe and Turkestan. Namesbase: Turkic. [More info about Turkic peoples](https://en.wikipedia.org/wiki/Turkic_peoples).
+- Ararati: Inspired by the [Armenians](https://en.wikipedia.org/wiki/Armenians) of the Armenian Highlands. Namesbase: Armenian. [More info about Armenian culture](https://en.wikipedia.org/wiki/Culture_of_Armenia).
 
 ### European
 
@@ -122,10 +122,10 @@ The culture set also sets the world's [development](https://github.com/Azgaar/Fa
 - Siyam
 - Nusantar
 - Bodan
-- Kambujan
-- Maynilan
-- Kypchan
-- Haykan
+- Angkora
+- Tagaluz
+- Turhan
+- Ararati
 
 ### English
 
@@ -149,7 +149,7 @@ Nineteen cultures are defined, but at most 10 are placed on a map, so the select
 - Mesopotamian. Namesbase: Mesopotamian.
 - Egyptian. Namesbase: Egyptian.
 - Colchian. Namesbase: Georgian.
-- Magadhan. Namesbase: Sanskrit.
+- Vedic. Namesbase: Sanskrit.
 
 ### High Fantasy
 
@@ -172,7 +172,7 @@ Sixteen fictional races plus five human cultures.
 - Aj'Snaga (Serpents): Loves rainforest and tropical seasonal forests.
 - Madrian (Angelic): Rare angels of cool heights. Namesbase: Celestial.
 - Cottan (Halfling): Small folk of mild farmland.
-- Tinkan (Gnomish): Tinkering gnomes of wooded hills. Namesbase: Gnome.
+- Gnomkin (Gnomish): Tinkering gnomes of wooded hills. Namesbase: Gnome.
 
 **Fantasy humans**
 

@@ -1,764 +1,489 @@
 import type { WrittenNameBase } from "@/types/names";
 
+// what describes a noun follows it, Paha Sapa; another noun goes first, Mato Tipila
+const DESCRIBING =
+  "sapa|ska|luta|sha|to|zi|hota|gi|tanka|chikala|techa|ehanni|hanska|shma|wangkatuya|wangkal|kul|chokaya|waziyata|itokagata|wiyohinyanpata|wiyohpeyata|washte|wakan|luzahan|spaya|puza|sni|kata|tehan|wanzhila|skuya|washaka|unshika|blaska|mimela|omani|nunpa|yamni|zaptan|shakowin|napchiyunka|wikchemna|opawinge|kektopawinge";
+
 export const siouan: WrittenNameBase = {
-  description: "STUB (copy of ojibwe) Places in the Ojibwe language, in double-vowel spelling",
-  length: [5, 15],
+  description: "Places of the Lakota, Dakota and Nakota, in their own words",
+  length: [4, 12],
 
   places: {
     names: [
-      "Aabitibi",
-      "Aagimaakoons",
-      "Aamijiwanaang",
-      "Aandegominis",
-      "Aazhibikong",
-      "Aazhoganing",
-      "Aazhoomog",
-      "Adikameg",
-      "Adikoning",
-      "Agaaming",
-      "Agamiing",
-      "Agawaang",
-      "Akawaabi",
-      "Amikobaawitig",
-      "Amikozaagi",
-      "Anaamaki",
-      "Anamikong",
-      "Anibiminising",
-      "Animbiigong",
-      "Animikiiwajiw",
-      "Aniibikong",
-      "Apakwaang",
-      "Apaatawaang",
-      "Asabing",
-      "Asinaatig",
-      "Asiniiziibi",
-      "Asiniins",
-      "Asiniiwajiw",
-      "Azaadiikaang",
-      "Azhashkiing",
-      "Baagwaang",
-      "Baaskaandibe",
-      "Baawitigong",
-      "Badakadoon",
-      "Bagamagaa",
-      "Bagidaabaan",
-      "Bakegamaa",
-      "Bakejiwanong",
-      "Bakwewang",
-      "Basadinaang",
-      "Basaabikaa",
-      "Bawating",
-      "Bebaamaabik",
-      "Bemijigamaag",
-      "Benidaawang",
-      "Beshkising",
-      "Bidaasige",
-      "Biboonigamiing",
-      "Biidaawewe",
-      "Biiwaabikong",
-      "Biiwaanagoong",
-      "Bikoganaagan",
-      "Bikwaakanagan",
-      "Bikwadinaang",
-      "Binesiwajiw",
-      "Bizhiwiminis",
-      "Boodawaaning",
-      "Dagwaagin",
-      "Dakaagamiing",
-      "Dakibiing",
-      "Deshkaan",
-      "Dewagamiing",
-      "Dimiigami",
-      "Dimiskaming",
-      "Edawaagamaa",
-      "Eshkoniigan",
-      "Gaadagoshkaa",
-      "Gaagaagiwajiw",
-      "Gaajigamiing",
-      "Gaakaabikaang",
-      "Gaaniwaang",
-      "Gaawaabaanikaag",
-      "Gaawiikwedong",
-      "Gabekanaang",
-      "Gakaabikaang",
-      "Gakiiwewaang",
-      "Gegekwajiw",
-      "Getegitigaaning",
-      "Gibaakwaang",
-      "Gibaawaa",
-      "Gichigami",
-      "Gichionigam",
-      "Gichiwiikwed",
-      "Gichizaagaang",
-      "Giiwaanii",
-      "Giiwedin",
-      "Giizhigaatig",
-      "Ginebigong",
-      "Ginoogamaa",
-      "Ginoozhekaaning",
-      "Gitigaaning",
-      "Gitigaanziibi",
-      "Gojijiing",
-      "Ishkonigan",
-      "Ishpadinaa",
-      "Ishpiming",
-      "Jaagigamiing",
-      "Jiibayaki",
-      "Jiigibiig",
-      "Jiimaaning",
-      "Madaagami",
-      "Madaawaang",
-      "Madoodison",
-      "Maganetawan",
-      "Maiinganaki",
-      "Makadewaagami",
-      "Makobiminis",
-      "Makoning",
-      "Mamaangising",
-      "Manaadowaang",
-      "Manawaan",
-      "Manidoominising",
-      "Manidoowaki",
-      "Manidoowaabik",
-      "Manoominiing",
-      "Manoominikaaning",
-      "Mashkiigong",
-      "Mashkiiziibiing",
-      "Mashkodeng",
-      "Mashkosiing",
-      "Matawaagamiing",
-      "Miinaang",
-      "Miinikaaning",
-      "Mikinaakominis",
-      "Minawaang",
-      "Minisaabikong",
-      "Minising",
-      "Ministigweyaa",
-      "Minjikaning",
-      "Minowaking",
-      "Misaabe",
-      "Misaabikong",
-      "Mishibikwadin",
-      "Mishigami",
-      "Mishigaming",
-      "Mishimikinaak",
-      "Mishipagwaa",
-      "Misiasiniing",
-      "Misinaabi",
-      "Misizaagi",
-      "Misizaagaigan",
-      "Misiziibi",
-      "Miskwaabikaang",
-      "Miskwaagamiing",
-      "Miskwaakiing",
-      "Miskwaasiniing",
-      "Mitaawangaang",
-      "Mitigomizhkaang",
-      "Mitigwaaking",
-      "Mizhakwad",
-      "Mooningwanekaaning",
-      "Moozoning",
-      "Moozwaaganing",
-      "Nabagaashi",
-      "Naabogamiing",
-      "Naadowewaki",
-      "Naagaajiwanaang",
-      "Naawajiiwan",
-      "Nagwaanaang",
-      "Namebinikaang",
-      "Namegosibiing",
-      "Negawiing",
-      "Negaunii",
-      "Neyaashiing",
-      "Neyaashiinigamiing",
-      "Nibigong",
-      "Nibisiing",
-      "Nigigoonsiminikaaning",
-      "Niibinigamiing",
-      "Ningaabiian",
-      "Noopiming",
-      "Nookomis",
-      "Obaashiing",
-      "Obiigong",
-      "Obijiwan",
-      "Odaawaa",
-      "Odanaak",
-      "Odawaang",
-      "Odoopikaang",
-      "Okanaang",
-      "Omakakiing",
-      "Omashkiigoo",
-      "Omiimiikaang",
-      "Onaabanigamiing",
-      "Onigamiing",
-      "Ookwemin",
-      "Opwaaganasin",
-      "Oshkiigamiing",
-      "Oshkodewaang",
-      "Owaabogan",
-      "Ozaagiing",
-      "Ozaawaagamaa",
-      "Ozaawindibe",
-      "Ozhibiiganing",
-      "Waabaaboozwaang",
-      "Waabamong",
-      "Waabanaki",
-      "Waabaashiing",
-      "Waabashkikiing",
-      "Waabasiimong",
-      "Waabaziinong",
-      "Waabigan",
-      "Waabigooni",
-      "Waabikwaang",
-      "Waabishkaagami",
-      "Waabizheshiing",
-      "Waaboozwaang",
-      "Waagaakwaang",
-      "Waagoshing",
-      "Waakaaiganing",
-      "Waasa",
-      "Waasaagamiing",
-      "Waasaakising",
-      "Waaswaaganing",
-      "Waawiyaataanong",
-      "Waawiyegamaa",
-      "Wadoobikaang",
-      "Wanaaming",
-      "Wanamani",
-      "Wayekwaagamiing",
-      "Wazhashkonigam",
-      "Wemotaashi",
-      "Weshkigamiing",
-      "Wiigiwaaming",
-      "Wiigwaasing",
-      "Wiikwedong",
-      "Wiikwemikong",
-      "Wiimbaagami",
-      "Wiinibiigoong",
-      "Wiiniziibiing",
-      "Zaagaiganing",
-      "Zaagiing",
-      "Zaaginaang",
-      "Zaagiweyaa",
-      "Zagime",
-      "Zhaagawaamikong",
-      "Zhaaganaang",
-      "Zhaawanaga",
-      "Zhibaagan",
-      "Zhiibaaigan",
-      "Zhiibaaonaaning",
-      "Zhigaagong",
-      "Zhingobiing",
-      "Zhingwaakokaaning",
-      "Zhiishiibing",
-      "Zhooniyaang",
-      "Ziibiing",
-      "Ziibiinsing",
-      "Ziinzibaakwadong"
+      "Bde Maka Ska",
+      "Bde Unma",
+      "Bdote",
+      "Chahli Wakpa",
+      "Chankpe Opi",
+      "Chanshayapi",
+      "Chante Wakpa",
+      "Chaske",
+      "Chokata",
+      "Haha Wakpa",
+      "He Sapa",
+      "Hehaka Wakpa",
+      "Hemnicha",
+      "Heyata Otonwe",
+      "Hinhan Kaga",
+      "Hinhan Wakpa",
+      "Hunkpapa",
+      "Hunkpatila",
+      "Hunkpatina",
+      "Ihanktonwan",
+      "Ihanktonwanna",
+      "Imnizha Ska",
+      "Inyan Cheyaka Otonwe",
+      "Inyan Kara",
+      "Inyan Woslata",
+      "Isanyati",
+      "Itazipcho",
+      "Iteshicha",
+      "Iyota",
+      "Kadoka",
+      "Kampeska",
+      "Kandiyohi",
+      "Kapozha",
+      "Kasota",
+      "Keya Paha",
+      "Kiyaksa",
+      "Kiyuksa",
+      "Kul Wichasha",
+      "Mahkato",
+      "Maka Izita Wakpa",
+      "Makoshicha",
+      "Mato Paha",
+      "Mato Tipila",
+      "Mde Hdakinyan",
+      "Mde Iyedan",
+      "Mde Wakan",
+      "Mdewakantonwan",
+      "Mini Thni",
+      "Mni Luzahan",
+      "Mni Shoshe",
+      "Mni Ska",
+      "Mni Sota",
+      "Mni Sota Makoce",
+      "Mni Sota Wakpa",
+      "Mni Wakan",
+      "Mni Washte",
+      "Mnihaha",
+      "Mnikowoju",
+      "Oahe",
+      "Ocheyedan",
+      "Oglala",
+      "Oheyawahi",
+      "Okabena",
+      "Okoboji",
+      "Oohenunpa",
+      "Owamniyomni",
+      "Owangka",
+      "Owotanna",
+      "Oyuhpe",
+      "Pabaksa",
+      "Paha Sapa",
+      "Pahin Shinte",
+      "Pankeska Wakpa",
+      "Payabya",
+      "Pe Sla",
+      "Peji Shla Wakpa",
+      "Pezhuta Haka",
+      "Pezhuta Zizi",
+      "Shakpe",
+      "Sichangu",
+      "Sihasapa",
+      "Sisitonwan",
+      "Tapishlecha",
+      "Tinta",
+      "Tinta Otonwe",
+      "Wagluhe",
+      "Wahpekute",
+      "Wahpetonwan",
+      "Wakan Tipi",
+      "Wakonda",
+      "Wakpa Shicha",
+      "Wakpa Wakan",
+      "Wakpa Washte",
+      "Wakpala",
+      "Wakpamni",
+      "Wanbli",
+      "Wapasha",
+      "Wapta",
+      "Waputik",
+      "Wase Wakpa",
+      "Wasun Niya",
+      "Watonwan",
+      "Wazhazha",
+      "Wazi Ahanhan",
+      "Winona",
+      "Wita Tanka",
+      "Yamnuska"
     ]
   },
+
   waters: {
     mode: "pick",
     names: [
-      "Misiziibi",
-      "Gichigami",
-      "Mishigami",
-      "Waawiyegama",
-      "Dimiigami",
-      "Nibisiing",
-      "Madaawaa",
-      "Aabitibi",
-      "Animbiigoo",
-      "Wiinibiig",
-      "Biiwaabik",
-      "Miskwaagami",
-      "Waasaagami",
-      "Makadeziibi",
-      "Waabiziibi",
-      "Amikoziibi",
-      "Maiinganziibi",
-      "Giiwaanii",
-      "Madaagami",
-      "Ministigwe",
-      "Manoomin",
-      "Zaaginaa",
-      "Ozaagi",
-      "Waabash",
-      "Giikanaamaa",
-      "Magnetawaa",
-      "Misizaagi",
-      "Misinaabi",
-      "Adikaki",
-      "Namegosi",
-      "Bakegama",
-      "Odaawaa",
-      "Biidaawe",
-      "Wadoobi",
-      "Omiimii",
-      "Aazhibi",
-      "Gakaabika",
-      "Waabaashi",
-      "Wanamani",
-      "Migizi",
-      "Ozaawaa",
-      "Gitigami",
-      "Bemijigama",
-      "Obijiwan",
-      "Zhaagawaa",
-      "Nigigoo",
-      "Asabi",
-      "Waaswaa"
+      "Bde Unma",
+      "Chahli Wakpa",
+      "Chante Wakpa",
+      "Haha Wakpa",
+      "Hehaka Wakpa",
+      "Hinhan Wakpa",
+      "Kampeska",
+      "Mde Iyedan",
+      "Mde Wakan",
+      "Mni Luzahan",
+      "Mni Shoshe",
+      "Mni Ska",
+      "Mni Sota",
+      "Mni Wakan",
+      "Mni Washte",
+      "Mnihaha",
+      "Okabena",
+      "Okoboji",
+      "Pankeska Wakpa",
+      "Wakpa Shicha",
+      "Wakpa Wakan",
+      "Wakpa Washte",
+      "Wakpala",
+      "Wakpamni",
+      "Wapta",
+      "Wase Wakpa",
+      "Watonwan"
     ]
   },
+
   people: {
     male: {
       mode: "pick",
       names: [
-        "Obwandiyag",
-        "Giishkiman",
-        "Zhingwaak",
-        "Waabizheshi",
-        "Ojiig",
-        "Migizi",
-        "Shawan",
-        "Nanabozho",
-        "Waabojiig",
-        "Bizhiki",
-        "Maangozid",
-        "Asiginaak",
-        "Mikinaak",
-        "Eshkibagikoonzhe",
-        "Bagonegiizhig",
-        "Naaganab",
-        "Waabanang",
-        "Makoons",
-        "Maiingan",
-        "Gaagaagi",
-        "Gekek",
-        "Animikii",
-        "Biidaasige",
-        "Begowis",
-        "Waasegiizhig",
-        "Giizhigong",
-        "Ozaawindib",
-        "Niigaanwewidam",
-        "Zhaawanigiizhig",
-        "Giiwedinoo",
-        "Oshkosh",
-        "Aanakwad",
-        "Noodin",
-        "Waabigekek",
-        "Makadebines",
-        "Binesi",
-        "Waagosh",
-        "Waabooz",
-        "Ajijaak",
-        "Amikoons",
-        "Nigig",
-        "Moozoons",
-        "Adik",
-        "Wazhashk",
-        "Ginoozhe",
-        "Namegos",
-        "Gaagige",
-        "Asabi",
-        "Zhaabaashkang",
-        "Waabanakwad",
-        "Gichigiizhig",
-        "Ogimaabines",
-        "Waabimakwa",
-        "Gichiweshki",
-        "Ogimaans",
-        "Waasinode",
-        "Mide",
-        "Ogichidaa",
-        "Zaagajiwe",
-        "Aandeg",
-        "Omashkooz",
-        "Naawigiizhig",
-        "Maang"
+        "Akipa",
+        "Anpetu Tokecha",
+        "Chetan Wakuwa Mani",
+        "He Topa",
+        "Hehaka Sapa",
+        "Hushasha",
+        "Inkpaduta",
+        "Ite Omagazhu",
+        "Kangi Wiyaka",
+        "Kangi Yatapi",
+        "Mahkato",
+        "Mahpiya Iyapato",
+        "Mahpiya Luta",
+        "Mahpiya Wichasta",
+        "Mato He Ohlogeca",
+        "Mato Kuwapi",
+        "Mato Najin",
+        "Mato Wanahtaka",
+        "Mato Watakpe",
+        "Mazakutemani",
+        "Mazasha",
+        "Nomkahpa",
+        "Ohiyesa",
+        "Padaniapapi",
+        "Pizi",
+        "Shakpe",
+        "Shinte Gleshka",
+        "Shunka Bloka",
+        "Sitanka",
+        "Tahcha Ushte",
+        "Taoyateduta",
+        "Taopi Chikala",
+        "Tashunka Kokipapi",
+        "Tashunka Witko",
+        "Tashunke Ota",
+        "Tatanka Hunkeshne",
+        "Tatanka Iyotake",
+        "Tatanka Mani",
+        "Tatanka Ohitika",
+        "Tatanka Ptecela",
+        "Tatanka Ska",
+        "Tatankanazhin",
+        "Tatemima",
+        "Tatokainyanka",
+        "Unpan Gleshka",
+        "Wakute",
+        "Wamditanka",
+        "Wanatan",
+        "Wanbli Gleshka",
+        "Wanbli Ohitika",
+        "Wapasha",
+        "Wasichu Tashunka",
+        "Wi Sapa",
+        "Wowinape"
       ]
     },
     female: {
       mode: "pick",
       names: [
-        "Nookomis",
-        "Wiinona",
-        "Waabanangoon",
-        "Waawaate",
-        "Waabigwan",
-        "Miigwan",
-        "Anang",
-        "Anangoons",
-        "Giizis",
-        "Ikwe",
-        "Omiimii",
-        "Memengwaa",
-        "Odemin",
-        "Obabaamwewe",
-        "Wiigwaas",
-        "Nibi",
-        "Ziibiins",
-        "Waasinodekwe",
-        "Giizhigokwe",
-        "Waabanokwe",
-        "Miskwaadesi",
-        "Zhaawanokwe",
-        "Biidaaban",
-        "Aamoo",
-        "Nenookaasi",
-        "Waaseya",
-        "Migiziikwe",
-        "Noodinokwe",
-        "Bineshii",
-        "Ogimaakwe",
-        "Manoomin",
-        "Waabanikwe",
-        "Dagwaagin"
+        "Anpaowin",
+        "Anpetu Washte",
+        "Hanwi",
+        "Hapan",
+        "Hapstin",
+        "Hehakawin",
+        "Kangiwin",
+        "Mahpiyawin",
+        "Mazaokiyewin",
+        "Ptewin",
+        "Shunkawin",
+        "Tashina",
+        "Tashna Mani",
+        "Tatankawin",
+        "Tatewin",
+        "Wahchawin",
+        "Wanbliwin",
+        "Wanske",
+        "Wichahpi",
+        "Wichahpiwin",
+        "Wihake",
+        "Winona",
+        "Winyan",
+        "Wiyakawin",
+        "Zitkala Sha",
+        "Zitkalawin"
       ]
     }
   },
-  // names say "at the": a stem takes -ing, which the join rules fit to its last letter
+
   grammar: `
 stem: $ => `,
   rules: [
-    { match: "(([aio])\\2)\\2+", replace: "$1" },
-    { match: "([^aio])\\1+", replace: "$1" },
-    String.raw`
-(?<=[a-z]{3})wa\+ing$ => ong | join
-(?<=[aeo])w\+ing$ => wing | join
-iw\+ing$ => iing | join
-aa\+ing$ => aang | join
-a\+ing$ => aang | join
-ii?\+ing$ => iing | join
-oo?\+ing$ => oong | join
-e\+ing$ => eng | join
-(?<=[gkd])\+ing$ => ong | join
-(?<=[gkd])\+i(?=kaaning$) => o | join
-aa?\+i(?=kaaning$) => aa | join
-(?<=[eio])\+i(?=kaaning$) =>  | join
-(?<=[gkd])\+ensing$ => oonsing | join
-aa?\+ensing$ => aansing | join
-ii?\+ensing$ => iinsing | join
-oo?\+ensing$ => oonsing | join
-e\+ensing$ => ensing | join
-(?<=[gk])\+(?=aki|akamig) => w | join
-(?<=aa|ii|oo|e)\+(?=aki|akamig) => w | join
-(?<=[^aeiou][io])\+(?=aki|akamig) => w | join
-(?<=aa|ii|oo|e)\+(?=[aeio]) => y | join
-(?<=[^aeio])[aio]\+(?=[aeio]) =>  | join
-(?<=[gkd])\+(?=[^aeio]) => o | join
-(?<=[^aeio])\+(?=[^aeio]) => i | join`
+    { match: `^(${DESCRIBING})\\+? \\+?([a-z]+)`, replace: "$2 $1", at: "join" },
+    "(?<=[aeiou])\\+(?=[aeiou]) => | join"
   ],
+
+  // words stand apart, the noun first and what is said of it after: Paha Sapa, Wakpa Shicha; a village of its
+  // people takes -tonwan, Wahpetonwan
   lexicon: `
 # settlements
-city: ^ing 6, +odena 5, odena+, Odena
-town: ^ing 10, ^ikaaning 3, +odena 2, Odena
-village: ^ing 10, ^ikaaning 4, ^ensing 2, +odena, +gabeshi
-hamlet: ^ing 6, ^ensing 5, ^ikaaning 2, +wiigiwaam 2, +gabeshi 2
+city: Otunwahe 4, Otonwe 2, ^tonwan 3
+town: Otonwe 4, ^tonwan 4, Otunwahe
+village: ^tonwan 4, Otonwe 3, Wichoti 3
+hamlet: Wichoti 4, Tipi 3, ^tonwan
 
 # places
-home: wiigiwaam 4, Endaang 2
-farm: gitigaan 5
-hall: waakaaigan 2, midewigaan
-field: gitigaan 4, mashkode 3
-wood: +aakwaa 5, aakwaa^ 4, mitigwaak^ 2, Noopiming 4, Megwayaak, +mitigwaaki
-hill: ishpadinaa 4, wajiw 4, +adinaa 3
-ford: baagwaa 4
-fort: waakaaigan 5
-bridge: aazhogan 5
-harbour: wiikwed 4, +wiikwedong 2
-valley: basadinaa 5
-market: adaawe^ 4, +adaawewin 2, Adaawewin
-castle: waakaaigan 3
-mouth: zaagi^ 6, madaawaa 4, Zaagiing 2, +zaagi 3
-mount: wajiw 8
-shore: jiigibiig 4, agaam^ 4, Agaaming 2, jiigew^ 2, +gaam 2
-island: minis 8, +minising 2
-lake: zaagaigan 5, +gami 6, gam^ 3, +gamaa 3
-haven: dabinawaa 3, wiikwed 2
-marsh: waabashki 2, mashkiig 4, waabashkiki 3
-spring: mookijiwan 4, dakib 3
-meadow: mashkode 5, mashkosikaa 2
-grove: +aatig 4, mitigokaa 2, aakwaa^ 2
-bank: jiigibiig 3, agaam^ 3
-mill: bisibojigan
-bay: wiikwed 6
-cape: neyaashi 5
-cliff: aazhibik 5
-tower: akawaabi 2
-ridge: ishpadinaa 3, +adinaa 2
-pass: onigam 5
-heath: mashkode 4
-pool: zaagaigaans 2, biitoob 3
-well: ondaiban 3
-camp: gabeshi 4
-mine: waanikaan 3
-temple: midewigaan 4
-abbey: midewigaan 4, midewi^ 4, +midewigaan 2
-river: +ziibi 8, ziibi^ 3
-brook: +ziibiins 5, ziibiins^ 2
-water: +gami 4, nibi 3, +aagami 3, aagami^
-keep: waakaaigan 2
-hold: waakaaigan 2
-watch: akawaabi 4
-rest: anwebi^ 3
-end: wayekwaa 4, ishkwaa^ 2
-landing: onigam 2, agwaa^
-gate: ishkwaandem 3
-wall: waakaa 2
-rock: asin 4, asinii 3, aabik 4, +aabik 3
-crag: aazhibik 3, +aabik 2
-fell: wajiw 4
-run: +jiwan 5, jiwan^ 2, bimijiwan 2
-falls: bawitig 5, gakaabikaa 3
-garden: gitigaan 4
-den: waazh 3
-nest: wazison 3, wadiswan
-hearth: boodawaan 3
-horn: eshkan 2
-spear: anit
-head: oshtigwaan 3
-point: neyaashi 5
-reef: minisaabik 3
-sands: mitaawangaa 4, negaw 2
-waste: bagwaj 3
-fen: mashkiig 4
-glen: basadinaa 3
-hollow: basadinaa, waanikaan
-gorge: giishkaabikaa 2, basadinaa
-cave: waanzh 2, waazh 2
-grave: jiibegamig 2
-barrow: jiibegamig 2
-shrine: jiisakaan 3, midewigaan 2
-crossing: aazhogan 3, onigam 2
-beacon: waaswaagan 4
-pasture: mashkosi 2, mashkode 2
-lodge: wiigiwaam 5, midewigaan
-tarn: zaagaigaans 2, +gamaa 3
-tree: mitig 5, +aatig 4
-way: miikana 5
-dike: gibaakwaigan 3
-guard: akawaabi 2
-stair: akwaandawe 2
+home: Tipi 4, Ti 2
+farm: Wozhupi 4
+hall: Tiyotipi 3
+field: Blaye 4, Wozhupi 2
+wood: Chan 3, Chanyata 3
+hill: Paha 8
+fort: Chankaske 5
+valley: Oshmaka 5
+market: Owopetu 2
+castle: Chankaske 3
+mouth: Bdote 5
+mount: He 6, Paha 2
+island: Wita 6
+lake: Mde 5, Ble 4
+spring: Wiwila 5
+meadow: Blaye 4
+grove: Chan 3
+bank: Maya 4
+cliff: Maya 5
+ridge: Paha 3
+heath: Blaye 2
+pool: Mde 2, Ble 2
+well: Wiwila 3
+camp: Wichoti 5
+temple: Tiyotipi 2
+abbey: Tiyotipi 2, Tipi
+shrine: Tipi 2
+river: Wakpa 8
+brook: Wakpala 6
+water: Mni 6
+keep: Chankaske 2
+hold: Chankaske 2
+gate: Tiyopa 2
+rock: Inyan 6
+crag: Inyan 3
+fell: He 2
+run: Wakpala 3
+falls: Haha 5
+garden: Wozhupi 3
+den: Ohloka 2
+nest: Hohpi 3
+hearth: Ocheti 3
+head: Pa 2
+eye: Ishta 2
+heart: Chante 2
+hand: Nape 2
+claw: Shake 2
+tooth: Hi
+horn: He
+spear: Wahukeza 2
+shield: Wahachanka 2
+tree: Chan 5
+way: Changku 5
+lodge: Tipi 5
+end: Ihanke 4
+fork: Bdote 3
+bend: Kahmi 4
+glen: Oshmaka 3
+hollow: Oshmaka 2
+gorge: Oshmaka 3
+cave: Ohloka 3
+peak: He 4
+song: Olowan 2
+waste: Makoshicha 3
+glade: Blaye 2
+pasture: Blaye 3
+barrow: Paha
+court: Tiyotipi 2
+tarn: Ble 2
+point: Pa 2
+cape: Pa
+inn: Tipi
+seat: Ocheti 2
+spire: He
+quarry: Inyan 2
+beacon: Peta 2
+hermitage: Tipi
 
 # modifiers
-new: oshki+ 8
-old: gete+ 8
-great: gichi+ 8, mishi+ 3, misi+ 2
-little: agaasi+ 5
-long: gino+ 4
-broad: mangi+ 2, mangade+ 2
-deep: dimii+ 4
-high: ishpi+ 5
-low: dabasi+ 4
-upper: ishpi+ 5
-lower: niisaa+ 5
-middle: naawi+ 5
-north: giiwedino+ 5, Giiwedin 2
-south: zhaawano+ 5, Zhaawan 2
-east: waabano+ 5, Waaban 2
-west: bangishimo+ 3, Ningaabiian 2
-black: makade+ 8
-white: waabi+ 6, waabishki+ 3
-red: misko+ 6, miskwaa+ 4
-green: ozhaawashko+ 2, ashki+ 2
-golden: ozaawi+ 2
-blue: ozhaawashko+
-dark: dibiki+ 3
-bright: waase+ 4
-oak: mitigomizh 5
-pine: zhingwaak 5
-birch: wiigwaas 5
-ash: aagimaak 5
-elm: aniib 4
-willow: oziisigob 2
-thorn: miines 2
-reed: apakwe+ 2, anaakan
-rose: oginii 3
-apple: mishiimin 4
-wolf: maiingan 5
-bear: makwa 5, mako+ 3
-eagle: migizi 5
-deer: waawaashkeshi 4
-horse: mishtadim 3
-ox: bizhiki 3
-fox: waagosh 4
-raven: gaagaagi 4
-hawk: gekek 4
-swan: waabizii 4
-crane: ajijaak 4
-gull: gayaashk 3
-seal: aaskig 2
-fish: giigoo 4
-otter: nigig 3
-stone: asinii 5, asin+ 2
-iron: biiwaabik 3
-copper: miskwaabik 4
-silver: zhooniyaa 3
-gold: ozaawaa+ 2
-salt: zhiiwitaagan
-sand: negaw 3
-clay: waabigan 3
-chalk: waabaabigan
-cold: daki+ 3, dakaa+ 3
-warm: giizhoo+ 2, aabawaa+
-dry: bengwaa+ 2
-wet: nibii+ 2
-wind: noodin 4
-mist: awan 3
-snow: goon 3
-storm: nichii+ 2
-quiet: bizaani+ 2
-wild: bagwaji+ 3
-fair: mino+ 5
-holy: manidoo 5, gichitwaa+
-king: ogimaa 4
-queen: ogimaakwe 3
-priest: mide 3
-merchant: adaawe+ 2
-hunter: giiwose+ 2
-winter: biboon 4
-summer: niibin 4
-autumn: dagwaagin 2
-dusk: bangishimo+
-dawn: biidaaban 3
-night: dibik 2
-sun: giizis 3
-star: anang 4
-sky: giizhig 3
-cloud: aanakwad 2
-rain: gimiwan 2
-frost: mashkawadin
-ice: mikwam 3
-thunder: animikii 4, binesi 2
-shadow: agawaa+ 2
-fire: ishkode 4
-ember: akakanzhe
-smoke: bakwene 2
-blood: miskwi+
-bone: okan 2
-mud: azhashki 3
-moss: aasaakamig
-coal: akakanzhe 2
-flint: biiwaanag 3
-wheat: manoomin 5
-barley: mandaamin 4
-hay: mashkosi 3
-pea: anijiimin
-yellow: ozaawi+ 3
-pale: waabi+
-crimson: misko+
-last: ishkwe+ 2, ishkwaa+ 2
-far: waasa+ 3
-lone: nizhike+ 2
-lost: wani+
-hidden: giimooji+
-broken: bookwaa+ 2
-burnt: jaagide+ 2, zakide+
-bitter: wiisagi+ 2
-sweet: wiishkobi+ 3
-hard: mashkawi+ 2
-strong: mashkawi+ 2
-weeping: mawi+
-singing: nagamo+ 2
-sleeping: nibaa+ 2
-wandering: babaa+
-poor: gidimaagi+
-crooked: waagi+ 4
-steep: giishkaa+ 2
-flat: nabagi+ 3
-round: waawiye+ 4
-swift: gizhii+ 3
-clear: biini+ 2
-true: debwe+ 2
-dead: nibo+
-dragon: mishibizhiw 3
-serpent: ginebig 4
-hound: animosh 3
-hare: waabooz 4
-beaver: amik 6
-rat: wazhashk 3
-owl: gookookoo 3
-crow: aandeg 4
-heron: zhashagi 3
-goose: nika 3
-duck: zhiishiib 4
-dove: omiimii 4
-pike: ginoozhe 4
-salmon: namegos 4, adikameg 3
-eel: bimizi
-crab: ashaageshi
-toad: omakakii 3
-spider: asabikeshi 2
-bee: aamoo 3
-bison: bizhiki 2
-lynx: bizhiw 4
-sable: waabizheshi 4
-alder: wadoop 4
-hazel: bagaan 4
-linden: wiigob 3
-maple: aninaatig 4
-aspen: azaadi 4
-poplar: azaadi 4
-spruce: zhingob 4
-cedar: giizhik 4
-nettle: mazaan
-cherry: ookwemin 4
-berry: miin 5, odeimin 2
-mushroom: wazhashkwedo
-flower: waabigwan 3
-leaf: aniibiish 2
-acorn: mitigomin 2
-grass: wiingashk 3, mashkosi 2
-lady: ikwe 3
-maiden: ikwezens
-warrior: ogichidaa 4
-knight: ogichidaa 3
-witch: jiisakii 2
-giant: wiindigoo 3
-ghost: jiibay 3
-god: manidoo 5
-devil: majimanidoo
-thief: gimoodi+
-elder: akiwenzii 3
-crone: mindimoo 2
-friend: niijii 2
-boat: jiimaan 4
-ship: nabikwaan 2
-sailor: jiimaan 2
-arrow: bikwak 2
-axe: waagaakwad 2
-hammer: bakiteigan
-cup: onaagan
-feather: miigwan 3
-wing: ningwiigan
-love: zaagii+
+new: Techa 8
+old: Ehanni 6
+great: Tanka 8
+little: Chikala 6
+long: Hanska 5
+deep: Shma 3
+high: Wangkatuya 4
+upper: Wangkal 3
+lower: Kul 3
+middle: Chokaya 3
+north: Waziyata 4
+south: Itokagata 3
+east: Wiyohinyanpata
+west: Wiyohpeyata 2
+black: Sapa 8
+white: Ska 8
+red: Sha 6, Luta 4
+crimson: Luta 2
+green: To 4
+blue: To 5
+yellow: Zi 4
+golden: Zi 3
+grey: Hota 4
+dun: Gi 2
+fair: Washte 5
+holy: Wakan 6
+swift: Luzahan 4
+wet: Spaya 2
+dry: Puza 3
+cold: Sni 3
+warm: Kata 2
+far: Tehan 3
+lone: Wanzhila 2
+sweet: Skuya 2
+strong: Washaka 2
+poor: Unshika 2
+flat: Blaska 3
+round: Mimela 2
+wandering: Omani 2
+pine: Wazi 5
+birch: Tanpa 3
+ash: Psehtin 2
+willow: Chanshasha 3
+rose: Unzhinzhintka
+cherry: Chanpa 3
+maple: Chanhasan 2
+poplar: Wagachan 4
+cedar: Hante 4
+berry: Wazhushtecha 2
+grass: Peji 3
+hay: Peji
+flower: Wahcha 3
+leaf: Wahpe 3
+wheat: Wagmiza 3
+wolf: Shunkmanitu 4
+bear: Mato 6
+eagle: Wanbli 6
+deer: Tahcha 4
+horse: Shunkawakan 4
+bison: Tatanka 6
+ox: Tatanka
+fox: Shungila 3
+raven: Kangi 4
+crow: Kangi 4
+hawk: Chetan 4
+goose: Maga 3
+duck: Magaksicha 2
+owl: Hinhan 4
+fish: Hogan 4
+otter: Ptan 3
+beaver: Chapa 4
+hare: Mashtinchala 2
+badger: Hoka 3
+lynx: Igmu 2
+cat: Igmu 2
+hound: Shunka 3
+serpent: Zuzecha 3
+bee: Tuhmaga 2
+stone: Inyan 6
+iron: Maza 4
+silver: Mazaska 3
+gold: Mazazi 2
+copper: Mazasha 2
+salt: Mniskuya 3
+winter: Waniyetu 3
+summer: Bloketu 3
+autumn: Ptanyetu 2
+dusk: Htayetu 2
+dawn: Anpo 3
+night: Hanhepi 2
+sun: Wi 3
+moon: Hanwi 3
+star: Wichahpi 3
+sky: Mahpiya 3
+cloud: Mahpiya 2
+rain: Magazhu 2
+snow: Wa 2
+ice: Chaga 3
+wind: Tate 4
+fire: Peta 3
+smoke: Shota 2
+blood: We
+bone: Huhu 2
+feather: Wiyaka 2
+arrow: Wanhinkpe
+boat: Wata 2
+ghost: Wanagi
+lord: Itanchan 3
+king: Itanchan 3
+lady: Winyan 2
+maiden: Wikoshkalaka
+elder: Wichahchala 2
+crone: Winuhchala
+warrior: Akichita 2
+merchant: Wopeton 2
+friend: Kola
 
 # numerals
-two: niizho+
-three: niso+
-five: naano+
-seven: niizhwaaso+
-nine: zhaangaso+
-ten: midaaso+
+two: Nunpa
+three: Yamni
+five: Zaptan
+seven: Shakowin
+nine: Napchiyunka
+ten: Wikchemna
+hundred: Opawinge
+thousand: Kektopawinge
 
 # lands
-land: ^aki 6, +aki 4, ^akiing 3
-country: ^akamig 2, +akamig
-coast: ^agaaming 2
-folk: ^wininiwag
-isles: ^minisan 2
+land: Makoce 6, Oyate 3
+country: Makoce 3
+folk: Oyate 4
+isles: Wita 2
 `,
-  settled: 0.6,
+  settled: 0.25,
   patterns: {
-    feature: { weight: 12, templates: "{generic}ing 6, {generic}" },
-    "modifier-generic": { weight: 30, templates: "{modifier}{generic} 14, {modifier} {generic}" },
-    "owner-generic": { weight: 8, female: 0.12, templates: "{root}{generic}" },
-    "generic-of": { weight: 8, templates: "{root}{generic} 3, {root}" },
-    compound: { weight: 36, templates: "{modifier}{generic}{settlement} 6, {modifier}{generic} 3" },
-    relative: { weight: 5, templates: "{modifier}{root} 2, {modifier} {root}" },
-    "root-land": { templates: "{root}{generic}" },
-    "modifier-land": { templates: "{modifier}{generic}" }
+    feature: { weight: 6, templates: "{generic}" },
+    "modifier-generic": { weight: 50, templates: "{modifier} {generic} 6, {modifier}{generic} 2" },
+    "owner-generic": { weight: 5, female: 0.06, templates: "{root} {generic}" },
+    "generic-of": { weight: 10, templates: "{root} {generic} 2, {root} 2" },
+    compound: { weight: 8, templates: "{modifier} {generic} {settlement}" },
+    relative: { weight: 4, templates: "{root} {modifier}" },
+    "root-land": { templates: "{root} {generic}" },
+    "modifier-land": { templates: "{modifier} {generic}" }
   }
 };

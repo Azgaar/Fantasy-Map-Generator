@@ -1,328 +1,327 @@
 import type { WrittenNameBase } from "@/types/names";
 
 export const sanskrit: WrittenNameBase = {
-  description: "STUB (copy of hindustani) Places of northern India, in Hindi and Urdu words",
-  length: [4, 13],
-  joining: ["ka", "ki", "ke"], // stay lowercase between other words
+  description: "Cities of epic and classical India, in Sanskrit words",
+  length: [4, 16],
   places: {
-    length: [5, 10],
+    length: [5, 11],
     names: [
-      "Achalgarh",
-      "Afzalgarh",
-      "Agra",
-      "Ahar",
-      "Ahmadnagar",
-      "Ajaigarh",
-      "Ajmer",
-      "Akbarpur",
-      "Alamnagar",
-      "Aligarh",
-      "Alwar",
-      "Amarkantak",
-      "Amarpatan",
-      "Ambala",
-      "Amber",
-      "Amethi",
-      "Amreli",
-      "Amritsar",
-      "Amroha",
-      "Anandpur",
-      "Anhilwara",
-      "Antri",
-      "Asirgarh",
-      "Auraiya",
-      "Aurangabad",
+      "Abhisara",
+      "Achalapura",
+      "Agrodaka",
+      "Ahicchatra",
+      "Airikina",
+      "Ajayameru",
+      "Alaka",
+      "Amaravati",
+      "Amravana",
+      "Anahilapataka",
+      "Anandapura",
+      "Anarta",
+      "Anga",
+      "Antarvedi",
+      "Anupa",
+      "Aparanta",
+      "Arbuda",
+      "Aryapura",
+      "Aryavarta",
+      "Ashmaka",
+      "Avamukta",
+      "Avanti",
+      "Avantika",
+      "Avantipura",
+      "Avimukta",
       "Ayodhya",
-      "Azamgarh",
-      "Badnawar",
-      "Badnagar",
-      "Baghpat",
-      "Bahraich",
-      "Bairat",
-      "Balotra",
-      "Balrampur",
-      "Banda",
-      "Bandhavgarh",
-      "Bankura",
-      "Banswara",
-      "Baran",
-      "Bareli",
-      "Barh",
-      "Barmer",
-      "Barnala",
-      "Vadodara",
-      "Batala",
-      "Bathinda",
-      "Bayana",
-      "Beawar",
-      "Varanasi",
-      "Betul",
-      "Bhadrawati",
-      "Bhagalpur",
-      "Bharatpur",
-      "Bharuch",
-      "Bhatner",
-      "Bhilsa",
-      "Bhilwara",
-      "Bhimtal",
-      "Bhind",
-      "Bhinmal",
-      "Bhojpur",
-      "Bhopal",
-      "Bhuj",
-      "Bihar",
-      "Bijnor",
-      "Bikaner",
-      "Bilaspur",
-      "Bilgram",
-      "Birbhum",
-      "Bishnupur",
-      "Bithur",
-      "Budaun",
-      "Bulandshahr",
-      "Bundi",
-      "Burhanpur",
-      "Baksar",
-      "Chamba",
-      "Champaner",
-      "Champaran",
-      "Champawat",
-      "Chandausi",
-      "Chanderi",
-      "Chandpur",
-      "Chhapra",
-      "Chhatarpur",
-      "Chittor",
-      "Chitrakut",
-      "Chunar",
-      "Churu",
-      "Damoh",
-      "Danapur",
-      "Darbhanga",
-      "Datia",
-      "Daulatabad",
-      "Deoband",
-      "Deogarh",
-      "Deoria",
-      "Dewas",
-      "Dhar",
-      "Dholpur",
-      "Dhulkot",
-      "Dhamtari",
-      "Didwana",
-      "Dungarpur",
-      "Dwarka",
-      "Etah",
-      "Etawah",
-      "Faizabad",
-      "Faridkot",
-      "Faridpur",
-      "Farrukhabad",
-      "Fatehabad",
-      "Fatehpur",
-      "Firozabad",
-      "Firozpur",
-      "Garhwa",
-      "Gaur",
+      "Ayomukha",
+      "Badari",
+      "Badarikashrama",
+      "Bhadravati",
+      "Bhadrika",
+      "Bharukaccha",
+      "Bhinnamala",
+      "Bhogavati",
+      "Bhojakata",
+      "Bhrigukaccha",
+      "Brahmakunda",
+      "Brahmapura",
+      "Brahmavarta",
+      "Champa",
+      "Champavati",
+      "Chandravati",
+      "Charitra",
+      "Chedi",
+      "Chidambara",
+      "Chitrakuta",
+      "Dandaka",
+      "Dandakaranya",
+      "Darbhavati",
+      "Dasharna",
+      "Dashapura",
+      "Devadaha",
+      "Devagiri",
+      "Devaprayaga",
+      "Devarashtra",
+      "Dhanyakataka",
+      "Dhara",
+      "Dharmaranya",
+      "Dhavalakka",
+      "Dipavati",
+      "Dvaitavana",
+      "Dvaraka",
+      "Dvarasamudra",
+      "Dvaravati",
+      "Ekachakra",
+      "Ekamra",
+      "Elapura",
+      "Erandapalla",
+      "Gandhamadana",
+      "Gandhara",
+      "Gangadvara",
+      "Gauda",
       "Gaya",
-      "Ghazipur",
-      "Ghoraghat",
-      "Giridih",
-      "Girnar",
-      "Gohad",
-      "Gopalganj",
-      "Gorakhpur",
-      "Gurdaspur",
-      "Gwalior",
-      "Hajipur",
-      "Hamirpur",
-      "Hansi",
-      "Hapur",
-      "Hardoi",
-      "Haridwar",
-      "Hastinapur",
-      "Hathras",
-      "Hazaribagh",
-      "Hindaun",
-      "Hisar",
-      "Hoshangabad",
-      "Hoshiarpur",
-      "Idar",
-      "Indore",
-      "Itarsi",
-      "Jabalpur",
-      "Jagdishpur",
-      "Jahanabad",
-      "Jahazpur",
-      "Jaipur",
-      "Jaisalmer",
-      "Jalandhar",
-      "Jalaun",
-      "Jalor",
-      "Jamalpur",
-      "Jaunpur",
-      "Jhajjar",
-      "Jhalawar",
-      "Jhansi",
-      "Jodhpur",
-      "Joshimath",
-      "Junagadh",
-      "Kairana",
-      "Kaithal",
-      "Kalanaur",
-      "Kalinjar",
-      "Kalpi",
-      "Kampil",
-      "Kangra",
-      "Kannauj",
-      "Kanpur",
-      "Kapurthala",
-      "Karauli",
-      "Karnal",
-      "Kashipur",
-      "Kasur",
+      "Girinagara",
+      "Girivraja",
+      "Gokarna",
+      "Gokula",
+      "Gomanta",
+      "Gopachala",
+      "Gopadri",
+      "Gopagiri",
+      "Govardhana",
+      "Govishana",
+      "Gridhrakuta",
+      "Haridvara",
+      "Harikela",
+      "Hastinapura",
+      "Hayamukha",
+      "Hemakuta",
+      "Himavat",
+      "Indraprastha",
+      "Jabalipura",
+      "Jagaddala",
+      "Jalandhara",
+      "Jambudvipa",
+      "Janakapura",
+      "Jayapura",
+      "Jetavana",
+      "Jvalamukhi",
+      "Kajangala",
+      "Kakanada",
+      "Kalanjara",
+      "Kalinga",
+      "Kalinganagara",
+      "Kalyana",
+      "Kalyani",
+      "Kamakhya",
+      "Kamarupa",
+      "Kampilya",
+      "Kamyaka",
+      "Kanakhala",
+      "Kanchi",
+      "Kanchipura",
+      "Kantipuri",
+      "Kanyakubja",
+      "Kanyakumari",
+      "Kapilavastu",
+      "Kapisha",
+      "Karahataka",
+      "Karavira",
+      "Karnaprayaga",
+      "Karnasuvarna",
+      "Karnavati",
+      "Karusha",
+      "Kashi",
+      "Kashipura",
+      "Kashmira",
       "Kaushambi",
-      "Khajuraho",
-      "Khambhat",
-      "Khandwa",
-      "Khargone",
-      "Khatu",
-      "Khetri",
-      "Khurja",
-      "Kishangarh",
-      "Kota",
-      "Kotdwar",
-      "Kumbhalgarh",
+      "Kaveripattana",
+      "Kedara",
+      "Kekaya",
+      "Ketumati",
+      "Khajuravahaka",
+      "Khandava",
+      "Khandavaprastha",
+      "Kishkindha",
+      "Kongoda",
+      "Konarka",
+      "Kosala",
+      "Kotivarsha",
+      "Kottura",
+      "Kukkutapada",
+      "Kuluta",
+      "Kumbhaghona",
+      "Kundagrama",
+      "Kundina",
+      "Kurujangala",
       "Kurukshetra",
-      "Kushinagar",
-      "Lakhnau",
-      "Lalitpur",
-      "Lohagarh",
-      "Ludhiana",
-      "Machhiwara",
-      "Madhubani",
-      "Mahoba",
-      "Mainpuri",
-      "Maheshwar",
-      "Malpura",
-      "Mandalgarh",
-      "Mandasor",
-      "Mandor",
-      "Mandu",
-      "Mangrol",
+      "Kushasthali",
+      "Kushavati",
+      "Kushinagara",
+      "Kusthalapura",
+      "Lakshmanavati",
+      "Lata",
+      "Lumbini",
+      "Madhupuri",
+      "Madhura",
+      "Madhuvana",
+      "Madhyadesha",
+      "Madhyamika",
+      "Magadha",
+      "Mahakantara",
+      "Mahavana",
+      "Mahendragiri",
+      "Mahishmati",
+      "Mahotsavanagara",
+      "Makandi",
+      "Malava",
+      "Malaya",
+      "Mamallapura",
+      "Mandapadurga",
+      "Mandara",
+      "Mandavyapura",
+      "Mangalapura",
+      "Manipura",
+      "Manyakheta",
+      "Martanda",
+      "Matipura",
       "Mathura",
-      "Mau",
-      "Merta",
-      "Mewat",
-      "Mirzapur",
+      "Matsya",
+      "Mayapura",
+      "Medapata",
+      "Mekala",
       "Mithila",
-      "Moradabad",
-      "Morena",
-      "Motihari",
-      "Multai",
-      "Munger",
-      "Murshidabad",
-      "Muzaffarnagar",
-      "Nabha",
-      "Nadia",
-      "Nagaur",
-      "Nagda",
-      "Nagod",
-      "Nahan",
+      "Mrigadava",
+      "Mudgagiri",
+      "Nagahrada",
+      "Nagarahara",
+      "Naimisha",
+      "Naimisharanya",
       "Nalanda",
-      "Narnaul",
-      "Narwar",
-      "Nathdwara",
-      "Navsari",
-      "Nawada",
-      "Nawanagar",
-      "Orchha",
-      "Osian",
-      "Pali",
-      "Palanpur",
-      "Pandua",
-      "Panipat",
-      "Panna",
-      "Patan",
-      "Patiala",
-      "Patna",
-      "Phalodi",
-      "Pilibhit",
-      "Pokaran",
-      "Porbandar",
-      "Prayag",
-      "Pratapgarh",
-      "Puri",
-      "Purnia",
-      "Pushkar",
-      "Raipur",
-      "Raisen",
-      "Rajgarh",
-      "Rajgir",
-      "Ramgarh",
-      "Ramnagar",
-      "Rampur",
-      "Ranthambor",
-      "Ratanpur",
-      "Ratlam",
-      "Rewa",
-      "Rewari",
-      "Rishikesh",
-      "Rohtak",
-      "Rohtas",
-      "Ropar",
-      "Sagar",
-      "Saharanpur",
-      "Samana",
-      "Samastipur",
-      "Sambhal",
-      "Sambhar",
-      "Sanchi",
-      "Sanganer",
-      "Sarangpur",
-      "Sarnath",
-      "Sasaram",
-      "Satna",
-      "Satgaon",
-      "Sehore",
-      "Seoni",
-      "Shahabad",
-      "Shahjahanpur",
-      "Sheopur",
-      "Shergarh",
-      "Shikarpur",
-      "Shivpuri",
-      "Sikandra",
-      "Sikar",
-      "Sirhind",
-      "Sirohi",
-      "Sirsa",
-      "Sitamarhi",
-      "Siwan",
-      "Sojat",
-      "Sonargaon",
-      "Sonipat",
-      "Srinagar",
-      "Sujangarh",
-      "Sultanpur",
-      "Sunam",
-      "Surat",
-      "Taragarh",
-      "Thanesar",
-      "Tijara",
-      "Tikamgarh",
-      "Tonk",
-      "Udaipur",
-      "Ujjain",
-      "Una",
-      "Unnao",
-      "Vadnagar",
+      "Nandaprayaga",
+      "Nandigrama",
+      "Nandivardhana",
+      "Nasikya",
+      "Navasarika",
+      "Nilachala",
+      "Odantapuri",
+      "Padmavati",
+      "Panchala",
+      "Panchavati",
+      "Parihasapura",
+      "Pariyatra",
+      "Pataligrama",
+      "Pataliputra",
+      "Pava",
+      "Pishtapura",
+      "Prabhasa",
+      "Pragjyotisha",
+      "Pratishthana",
+      "Pravarapura",
+      "Prayaga",
+      "Prithudaka",
+      "Pundravardhana",
+      "Purushapura",
+      "Purushottama",
+      "Pushkalavati",
+      "Pushkara",
+      "Pushpapura",
+      "Raivataka",
+      "Rajagriha",
+      "Rajapura",
+      "Ramagrama",
+      "Ramavati",
+      "Rameshvara",
+      "Ratnapura",
+      "Rikshavat",
+      "Rishipattana",
+      "Rishyamuka",
+      "Rohitaka",
+      "Rudraprayaga",
+      "Saketa",
+      "Sakala",
+      "Samatata",
+      "Sankashya",
+      "Saptagrama",
+      "Saurashtra",
+      "Setubandha",
+      "Shakala",
+      "Shakambhari",
+      "Shalagrama",
+      "Shonitapura",
+      "Shravasti",
+      "Shrihatta",
+      "Shrimala",
+      "Shrinagara",
+      "Shriparvata",
+      "Shripura",
+      "Shriranga",
+      "Shrirangapattana",
+      "Shristhala",
+      "Shrughna",
+      "Shuktimati",
+      "Shurasena",
+      "Shurparaka",
+      "Siddhapura",
+      "Simhapura",
+      "Sindhu",
+      "Somanatha",
+      "Somapura",
+      "Stambhatirtha",
+      "Sthanaka",
+      "Sthanvishvara",
+      "Suvarnagiri",
+      "Tagara",
+      "Takshashila",
+      "Talavanapura",
+      "Tamralipti",
+      "Tosali",
+      "Trigarta",
+      "Tripura",
+      "Tripuri",
+      "Tryambaka",
+      "Udabhanda",
+      "Udayagiri",
+      "Uddiyana",
+      "Ujjayini",
+      "Upaplavya",
+      "Uragapura",
+      "Urasha",
+      "Uruvela",
+      "Uttarakashi",
+      "Utkala",
+      "Vaidyanatha",
+      "Vaijayanti",
       "Vaishali",
+      "Valabhi",
+      "Vanavasi",
+      "Vanijagrama",
+      "Varahakshetra",
+      "Varanasi",
+      "Varanavata",
+      "Vardhamana",
+      "Vatapadra",
+      "Vatapi",
+      "Vatsa",
+      "Vatsagulma",
+      "Vengi",
+      "Venuvana",
+      "Vidarbha",
+      "Videha",
       "Vidisha",
-      "Vijaypur",
-      "Vrindavan",
-      "Zafarabad",
-      "Zamania"
+      "Vijayanagara",
+      "Vijayapura",
+      "Vijayapuri",
+      "Vijayeshvara",
+      "Vikramapura",
+      "Vikramashila",
+      "Viraja",
+      "Viratanagara",
+      "Vishala",
+      "Vishnuprayaga",
+      "Vrikasthala",
+      "Vrindavana",
+      "Vyaghrapura",
+      "Yavadvipa"
     ]
   },
   waters: {
@@ -330,672 +329,601 @@ export const sanskrit: WrittenNameBase = {
     names: [
       "Ganga",
       "Yamuna",
-      "Chambal",
-      "Betwa",
-      "Son",
-      "Gomti",
-      "Ghaghra",
-      "Gandak",
-      "Kosi",
-      "Ramganga",
+      "Sarasvati",
+      "Sindhu",
+      "Shatadru",
+      "Vipasha",
+      "Iravati",
+      "Vitasta",
+      "Asikni",
+      "Gomati",
       "Sarayu",
-      "Rapti",
-      "Sharda",
-      "Ken",
-      "Tons",
-      "Sindh",
-      "Banas",
-      "Luni",
-      "Mahi",
-      "Sabarmati",
+      "Gandaki",
+      "Kaushiki",
+      "Shona",
       "Narmada",
-      "Tapti",
-      "Parvati",
-      "Kali",
-      "Hindon",
-      "Damodar",
-      "Mahananda",
-      "Bagmati",
-      "Kamla",
+      "Tapi",
+      "Mahi",
+      "Godavari",
+      "Krishnaveni",
+      "Kaveri",
+      "Tamraparni",
+      "Payoshni",
+      "Vetravati",
+      "Charmanvati",
+      "Drishadvati",
+      "Ikshumati",
+      "Hiranyavati",
+      "Ajiravati",
+      "Niranjana",
+      "Mahanadi",
+      "Lohitya",
+      "Karatoya",
       "Phalgu",
-      "Punpun",
-      "Karmanasa",
-      "Rihand",
-      "Sai",
+      "Shipra",
       "Varuna",
       "Asi",
-      "Alaknanda",
-      "Bhagirathi",
+      "Kalindi",
       "Mandakini",
-      "Pindar",
-      "Tamsa",
-      "Satluj",
-      "Beas",
-      "Ravi",
-      "Chenab",
-      "Jhelum",
-      "Ghaggar",
-      "Markanda",
-      "Sarasvati",
-      "Banganga",
-      "Gambhir",
-      "Shipra",
-      "Berach",
-      "Kothari",
-      "Khari",
-      "Mej",
-      "Newaj",
-      "Dhasan",
-      "Paisuni",
-      "Sunar",
-      "Tawa",
-      "Shakkar",
-      "Hiran",
-      "Bhadar",
-      "Shetrunji",
-      "Machhu",
-      "Vishwamitri",
-      "Ajay",
-      "Mayurakshi",
-      "Dwarkeshwar",
-      "Subarnarekha",
-      "Koel",
-      "Pushkar",
-      "Sambhar",
-      "Pichola",
-      "Bhimtal"
+      "Bhagirathi",
+      "Tungabhadra",
+      "Bhima",
+      "Pinakini",
+      "Rohini",
+      "Parnasha",
+      "Sadanira",
+      "Vaitarani",
+      "Sharavati",
+      "Vedavati",
+      "Kumudvati",
+      "Sushoma",
+      "Sona",
+      "Tamasa",
+      "Gambhira",
+      "Malini",
+      "Pushkara",
+      "Manasa",
+      "Pampa",
+      "Bindusaras",
+      "Ramahrada",
+      "Vamshadhara",
+      "Kapishi"
     ]
   },
   people: {
     male: {
       mode: "pick",
       names: [
-        "Ashok",
-        "Chandragupt",
-        "Samudragupt",
-        "Kumargupt",
-        "Skandagupt",
-        "Harsh",
-        "Bhoj",
-        "Vikram",
-        "Prithviraj",
-        "Jaichand",
-        "Anangpal",
-        "Dharmapal",
-        "Devpal",
-        "Mahipal",
-        "Gopal",
-        "Rampal",
-        "Mihir",
-        "Nagbhat",
-        "Vatsaraj",
+        "Chandragupta",
+        "Bindusara",
+        "Ashoka",
+        "Dasharatha",
+        "Samprati",
+        "Brihadratha",
+        "Pushyamitra",
+        "Agnimitra",
+        "Vasumitra",
+        "Kharavela",
+        "Rudradaman",
+        "Satakarni",
+        "Simuka",
+        "Samudragupta",
+        "Kumaragupta",
+        "Skandagupta",
+        "Budhagupta",
+        "Ramagupta",
+        "Vikramaditya",
+        "Harsha",
+        "Prabhakara",
+        "Rajyavardhana",
+        "Pulakeshin",
+        "Kirtivarman",
+        "Mangalesha",
+        "Yashovarman",
+        "Lalitaditya",
+        "Avantivarman",
+        "Bhoja",
+        "Munja",
+        "Vakpati",
+        "Dharmapala",
+        "Devapala",
+        "Gopala",
+        "Mahipala",
+        "Ramapala",
+        "Vijayasena",
+        "Lakshmanasena",
+        "Shashanka",
+        "Yashodharman",
+        "Arjuna",
+        "Bhima",
+        "Yudhishthira",
+        "Nakula",
+        "Sahadeva",
+        "Karna",
+        "Drona",
+        "Bhishma",
+        "Duryodhana",
+        "Pandu",
+        "Vidura",
+        "Drupada",
+        "Virata",
+        "Shalya",
+        "Jarasandha",
+        "Shishupala",
+        "Lakshmana",
+        "Bharata",
+        "Shatrughna",
+        "Janaka",
+        "Raghu",
+        "Aja",
+        "Dilipa",
+        "Harishchandra",
+        "Nala",
+        "Yayati",
+        "Nahusha",
+        "Dushyanta",
+        "Udayana",
+        "Pradyota",
+        "Bimbisara",
+        "Ajatashatru",
+        "Prasenajit",
+        "Shuddhodana",
+        "Siddhartha",
+        "Ananda",
+        "Devadatta",
+        "Vardhamana",
+        "Chanakya",
+        "Panini",
+        "Kalidasa",
+        "Bana",
+        "Aryabhata",
+        "Varahamihira",
+        "Charaka",
+        "Sushruta",
+        "Patanjali",
+        "Bhartrihari",
+        "Shudraka",
+        "Bhasa",
+        "Dandin",
+        "Bharavi",
+        "Jayadeva",
+        "Somadeva",
+        "Bhavabhuti",
+        "Vasudeva",
+        "Nagabhata",
+        "Vatsaraja",
+        "Indrayudha",
+        "Jayapida",
+        "Durlabha",
+        "Chandrapida",
+        "Mihirabhoja",
         "Mahendra",
-        "Vidyadhar",
-        "Yashovarma",
-        "Munj",
-        "Sindhuraj",
-        "Arjun",
-        "Mulraj",
-        "Bhim",
-        "Karan",
-        "Siddharaj",
-        "Kumarpal",
-        "Ajaypal",
-        "Hammir",
-        "Ratan",
-        "Kumbha",
-        "Sanga",
-        "Udai",
-        "Pratap",
-        "Amar",
-        "Jagat",
-        "Man",
-        "Bhagwant",
-        "Jodha",
-        "Bika",
-        "Maldeo",
-        "Chandrasen",
-        "Gaj",
-        "Ajit",
-        "Abhai",
-        "Jaisal",
-        "Ram",
-        "Lakshman",
-        "Bharat",
-        "Kishan",
-        "Madho",
-        "Govind",
-        "Hari",
-        "Narayan",
-        "Mohan",
-        "Ganesh",
-        "Shiv",
-        "Shankar",
-        "Bhairon",
-        "Dev",
-        "Rudra",
-        "Vijay",
-        "Ajay",
-        "Sujan",
-        "Suraj",
-        "Chhatrasal",
-        "Bir",
-        "Jagdish",
-        "Kesri",
-        "Keshav",
-        "Kalyan",
-        "Gorakh",
-        "Balram",
-        "Durjan",
-        "Jaswant",
-        "Jujhar",
-        "Akbar",
-        "Jahangir",
-        "Humayun",
-        "Babur",
-        "Shahjahan",
-        "Firoz",
-        "Iltutmish",
-        "Qutb",
-        "Balban",
-        "Alauddin",
-        "Ghiyas",
-        "Muhammad",
-        "Mahmud",
-        "Ahmad",
-        "Sikandar",
-        "Ibrahim",
-        "Bahlol",
-        "Sher",
-        "Islam",
-        "Husain",
-        "Nasir",
-        "Jalal",
-        "Jamal",
-        "Nizam",
-        "Murad",
-        "Azam",
-        "Farrukh",
-        "Hoshang",
-        "Muzaffar",
-        "Murshid",
-        "Shuja",
-        "Saadat",
-        "Safdar",
-        "Asaf",
-        "Ghazi",
-        "Daulat",
-        "Mubarak",
-        "Rustam",
-        "Farid"
+        "Narasimha"
       ]
     },
     female: {
       mode: "pick",
       names: [
-        "Padmini",
-        "Rupmati",
-        "Razia",
-        "Mira",
-        "Durgavati",
-        "Ahilya",
-        "Lakshmi",
-        "Tara",
-        "Rukmini",
-        "Sita",
-        "Radha",
-        "Kamla",
-        "Nurjahan",
-        "Mumtaz",
-        "Jahanara",
-        "Roshanara",
-        "Gulbadan",
-        "Hamida",
-        "Salima",
-        "Karnavati",
-        "Subhadra",
         "Draupadi",
-        "Savitri",
-        "Damayanti",
-        "Sanyogita",
-        "Bhanumati",
-        "Rajyashri",
-        "Prabhavati",
-        "Parvati",
+        "Kunti",
+        "Gandhari",
+        "Madri",
+        "Subhadra",
+        "Uttara",
         "Shakuntala",
+        "Damayanti",
+        "Savitri",
+        "Sukanya",
+        "Devayani",
+        "Sharmishtha",
+        "Prabhavati",
+        "Lilavati",
+        "Kaushalya",
+        "Kaikeyi",
+        "Sumitra",
+        "Urmila",
+        "Mandavi",
+        "Rukmini",
+        "Satyabhama",
+        "Jambavati",
+        "Yashoda",
+        "Devaki",
+        "Rohini",
+        "Vasavadatta",
+        "Padmavati",
+        "Gargi",
+        "Maitreyi",
+        "Lopamudra",
+        "Arundhati",
+        "Anasuya",
+        "Ahalya",
+        "Tara",
+        "Mandodari",
+        "Sulochana",
+        "Malavika",
+        "Urvashi",
+        "Menaka",
+        "Tilottama",
+        "Mahamaya",
         "Yashodhara",
         "Amrapali",
+        "Vishakha",
+        "Kumaradevi",
+        "Dhruvadevi",
+        "Rajyashri",
+        "Didda",
+        "Sugandha",
+        "Kalyani",
+        "Chandralekha",
+        "Sanghamitra",
+        "Kshema",
+        "Mallika",
         "Ambika",
-        "Anarkali",
-        "Champa",
-        "Hansa",
-        "Lila",
+        "Ambalika",
+        "Amba",
+        "Chitrangada",
+        "Ulupi",
+        "Satyavati",
         "Indumati",
-        "Ratnavati",
-        "Gayatri"
+        "Sudakshina",
+        "Malati",
+        "Ratnavali",
+        "Priyadarshika",
+        "Vasantasena",
+        "Kadambari",
+        "Mahashveta",
+        "Shashikala",
+        "Sunanda",
+        "Sumati",
+        "Revati",
+        "Hidimba",
+        "Shabari",
+        "Trijata",
+        "Sulabha",
+        "Vishvavara",
+        "Ghosha"
       ]
     }
   },
   rules: [
-    { match: "([^htdklnsm])\\1+", replace: "$1" },
+    { match: "([aeiouyhvbgfwz])\\1+", replace: "$1" },
     String.raw`
-^(khurd|kalan|buzurg) (.+)$ => $2 $1 | join
-^(qila|sarai|nagla|dera|dhani|garhi|haveli|thana|tola|basti) ([^ ]+)\+(?:pur|abad|nagar|garh|ganj)$ => $1 $2 | join
-(?<!ahmad|akbar|jahangir|humayun|babur|jahan|firoz|iltutmish|qutb|balban|uddin|ghiyas|muhammad|mahmud|sikandar|ibrahim|bahlol|sher|islam|husain|nasir|jalal|jamal|nizam|murad|azam|farrukh|hoshang|muzaffar|murshid|shuja|saadat|safdar|asaf|ghazi|daulat|mubarak|rustam|farid|fateh|shah|sultan|azad|khush|faqir|haji|qazi|mir|khan|amir|nawab|malik|zafar|jahanara|roshanara|razia|salima|hamida|mumtaz)\+abad$ => +pur | join
-(ahmad|akbar|jahangir|humayun|babur|jahan|firoz|iltutmish|qutb|balban|uddin|ghiyas|muhammad|mahmud|sikandar|ibrahim|bahlol|islam|husain|nasir|jalal|jamal|nizam|murad|azam|farrukh|hoshang|muzaffar|murshid|shuja|saadat|safdar|asaf|ghazi|daulat|mubarak|rustam|farid)\+(?:vati|prastha|puri|ner|mer)$ => $1+abad | join
-(ahmad|akbar|jahangir|humayun|babur|jahan|firoz|iltutmish|qutb|balban|uddin|ghiyas|muhammad|mahmud|sikandar|ibrahim|bahlol|islam|husain|nasir|jalal|jamal|nizam|murad|azam|farrukh|hoshang|muzaffar|murshid|shuja|saadat|safdar|asaf|ghazi|daulat|mubarak|rustam|farid)\+(?:pura?|nagar|wara|auli|vada|sar|ana)$ => $1+abad | 50%
-(?:a|ia|nara)\+abad$ => +abad | join
-i\+abad$ => iabad | join
-(garh|pur|kot|sar|tal|giri|ghat|ban|bagh|nagar|bandh|kund|mahal|dun)\+\1(?=$|[ +]) => $1 | join
-(?<=[^ +]{4}(?:garh|kot|pur|nagar|giri|kund|sagar|mahal|bandar|bazar))\+(?:pura?|nagar|garh|abad|ganj|kot)$ =>  | join
-(?<=[aeiou][bcdgjklmnprstv])a\+(?=pur|nagar|garh|ganj|gaon|khera|khedi|wara|sar$|kot|bazar|patti|tola|mer$|ner$) => + | join
-(jodh|bik)a\+(?=ner$) => $1a | join
-(jodh|dudh)a?\+(?=pur|garh|nagar) => $1+ | join
-dharmapal\+ => dharampal+ | join
-[aeiou]+\+auli$ => +auli | join
-[aeiou]+\+ana$ => +ana | join
+(?<=\p{L}{4})(?:gupta|varma|mitra|aditya|vardhana|datta|sena)(?=pura|puri|nagara|grama|vati|mati|pattana) =>  | long
+(?<=[iu]|^go)\+vati => +mati | join
+([ai])n\+(?=[^aeiou]) => $1+ | join
+(?<=[^aeiou])\+(?=desha|rashtra|bhumi|mandala|avarta|rajya|vishaya|tata|dvipa) => a+ | join
 a\+a => a | join
-(?<=[iu])\+(?=a) =>  | join
-([bdgjklmnprst])\+\1(?=[haeiou]) => $1$1 | join
-h\+h => h | join
-(pathar|pattan|patan|dwar)\+pur$ => $1pur | join
-pattan$ => patan | long
-pura$ => pur | long
-khera$ => khedi | long
-gupt(?=pur|nagar|garh|abad) => gupt | long
-ph => f | foreign
-th => t | foreign
-w(?=[aeiou]) => v | foreign`
+a\+i => e | join
+a\+u => o | join
+a\+e => ai | join
+a\+o => au | join
+o\+a => o | join
+i\+i => i | join
+u\+u => u | join
+(?<=[^aeiou])i\+(?=[aeou]) => y+ | join
+(?<=[^aeiou])u\+(?=[aeio]) => v+ | join
+t\+(?=[aeioubdgjlmnrvy]) => d+ | join
+([bcdghjklmnprstv])\+\1 => $1$1 | join`
   ],
-  // only a describing word in -a agrees: Bara Gaon, Bari Haveli
-  grammar: String.raw`
-f: i$
-m:
-
-*: m a, f i
-
-first: \*$ => a`,
+  // every name is a compound: what tells the place apart, then what it is (Nava + grama, Raja + griha);
+  // vowels meet by sandhi: Maha + ishvara is Maheshvara, Raja + udyana is Rajodyana
   lexicon: `
 # settlements
-city: +pur 12, +nagar 6, +garh 6, +abad 8, +puri 4, +vati 2, +kot 2, +patan 2, +prastha, +ner 2, +mer 2
-town: +pur 16, +abad 8, +ganj 7, +garh 6, +nagar 5, +pura 4, +kot 3, +wara 3, +ner 2, +mer, +sar 2, +bazar 2, +auli 2, Kasba, Sarai 2
-village: +pur 14, +gaon 8, +pura 7, +khera 5, +khedi 4, +auli 4, +wara 2, +wal 2, +patti 3, +sar 2, +ana 2, +vada, Gaon 2, Khera 2, Nagla 2
-hamlet: +tola 5, +khera 5, +pura 5, +khedi 4, +patti 4, +gaon 4, +dih 3, Nagla 4, Dhani 3, Tola 2, Dera 2, Basti 2
+city: +pura 12, +nagara 6, +puri 3, +vati 3, +pattana, +sthana
+town: +pura 10, +vati 4, +nagara 2, +puri 2, +sthali 2, +kheta, +nigama
+village: +grama 12, +vataka 3, +pataka 3, +palli 2, +kheta, +ghosha 2, +gramaka
+hamlet: +pallika 4, +palli 4, +pataka 3, +ghosha 3, +vataka 2, +gramaka 2
 
 # places
-home: +ghar 3, +bas 3, Dera 2, Haveli 2
-farm: +khet 3, +bari 3, Khet
-hall: +mahal 3, Mahal 2, Haveli 2
-field: +khet 4, +kshetra 2, Maidan 2, Khet
-wood: +ban 4, +van 2, +jangal, Jangal 2
-hill: +giri 4, +tila 2, +dungar 3, Tila 2, Pahari 3, Tekri 2, Dungri 2
-ford: +ghat 6, Ghat
-fort: +garh 8, +kot 4, +durg 2, Garhi 3, Qila 3
-bridge: +pul 4, +setu 2, Pul 2
-harbour: +bandar 4, +patan 3, Bandar
-valley: +dun 4, +ghati 2, Ghati 2, Dun
-market: +ganj 5, +hat 4, +bazar 4, Mandi 3, Bazar 2
-castle: +garh 3, +mahal 2, Qila 3, +durg 2
-mouth: +mukh 3, Muhana 2, +sangam
-mount: +giri 4, +parvat 2, +achal 3, Pahar 3
-shore: +tat 3, +kantha 2, Kinara
-island: +dwip 4, +tapu 2, Tapu 2, Diara 2, Char
-lake: +sar 5, +tal 4, +sagar 3, +samand 2, Sagar 2, Tal 2, Jhil 2
-haven: +bandar 3, Bandar 2, +patan 2
-marsh: Daldal, Bil 2, +bil 2, Khadar 2, Chaur 2
-spring: +dhara 2, +kund 3, Jharna 2, Naula 2, Sot 2
-meadow: Bugyal 2, Maidan 2, +maidan 2, Chaugan 2
-grove: +bagh 4, +kunj 3, Amrai 2, +bari 2
-bank: +tat 3, +ghat 4, Kachhar
-mill: Gharat 3, +gharat 2, Chakki 2
-bay: Khari 2, +khari 2
-cliff: Karara 2
-tower: +minar 2, Minar 2, Burj 3, +burj 2
-ridge: +dhar 4, Danda 3, Dhar 2
-pass: +ghati 3, +khal 3, Darra 2, +ghat, Joth
-heath: Banjar 2, Usar 2, Bangar 2
-pool: +kund 4, +tal 3, +talai 2, Pokhar 2, Talab 2, Talai
-well: +kuan 2, Kuan 2, Baoli 3, Baori 3, +bavdi
-camp: +dera 3, Dera 4, Parao 3, Chhaoni 3, Lashkar 2, Sarai 2
-mine: +khani 2, Khadan 3
-quarry: Khadan 2
-temple: +nath 4, +mandir 2, Mandir 2, +dewal 2, +eshwar 3, Deval
-abbey: +math 4, +vihar 4, Math 2, Vihar 2, Akhara, Khanqah
-river: +ganga 3, +mati 3, +vati 3, Nadi 3, +nadi 2
-brook: Nala 3, +nala 2, +nadi 2, Nadi 2
-water: +jal 2, +pani 3, Pani 2, +ganga 2
-keep: +garh 4, +kot 3, Garhi 2
-hold: +durg 3, +kot 3, Qila 2
-watch: Chauki 4, +chauki 2
-rest: Sarai 3, +sarai 2, Dharamsala
-end: Chhor
-landing: +ghat 4, Ghat
-gate: +dwar 4, Darwaza 2, Phatak, +pol 2
-wall: Parkota 2, +kot 2
-rock: +shila 3, Shila 2, Chattan
-crag: +shila 2, Chattan 2
-fell: +pahar 2, Pathar 2, Danda
-run: +dhara 2, Nala 3, +nala
-falls: +dhara 3, +prapat 2, Jharna 3
-garden: +bagh 6, +bari 2, +vatika, Bagh 2, Phulwari 2
-den: Mand
-court: +darbar, Darbar 2
-seat: +asan 2, +pith 2, Gaddi 2, Takht
-tooth: Dant
-horn: +shring 2, Sing
-spear: Bhala
-shield: Dhal
-heart: Hriday
-eye: +nain 2, Nain
-head: +sir 2, Sira
-claw: Panja
-point: Nok
-sands: +ret 2, Reti 2, Balu
-dune: Tiba 3, Dhora 3, +dhora
-waste: +thal 3, Thal 2, Banjar 2
-fen: +bil 2, Bil 2, Daldal, Khadar 2
-glen: +ghati 2, Khoh 3, +khoh 2, Nal
-hollow: Khoh 3, +khoh 2
-gorge: +ghati 2, Khoh 2, Nal 2
-peak: +kut 4, +shikhar 3, Choti, Shikhar
-spire: +shikhar 2, Kalash 2
-cave: +gufa 3, +guha 2, Gufa 3
-forge: Bhatti 3, +bhatti 2
-barrow: Tila 3, +tila 2, Tibba 2, Khera 2
-grave: Mazar 2, Samadhi 2, Rauza 2, Chhatri 3
-shrine: +dham 3, +than 3, Dargah 3, Than
-hermitage: +ashram 4, Ashram 2, Kutir 2, +kutir
-crossing: +ghat 4, Ghat
-ferry: +ghat 4, Ghat
-fork: +prayag 5, +sangam 3, Sangam 3
-bend: Mor 2
-square: +chauk 2, Chauk 3, Chauraha
-inn: Sarai 5, +sarai 4
-barn: Kothar 2, Gola 2, Bakhar
-vineyard: Dakhbari
-pasture: +gochar 2, Gochar 3, Charagah 2, Bir 3, Oran 2
-lodge: Kothi 3, Shikargah 2
-tarn: +kund 3, +tal 3, Tal
-tree: +briksh, Per
-way: +marg 3, +path 3, Dagar
-dike: +bandh 4, Bandh 2, Pal 2
-hope: +asha, Asha
-guard: Thana 4, +thana, Chauki 3
-stair: Pauri 2, Pairi
+home: +alaya 3, +griha 3, +vasa 2, +nivasa
+farm: +kedara 2, +kshetra 2, kedara+, Kedara
+hall: +shala 4, +sabha 2, +mandapa 2, shala+
+field: +kshetra 8, +prastha 3, kshetra+ 2
+wood: +vana 8, +aranya 4, +atavi, vana+ 3
+hill: +giri 8, +shaila 2, +parvata, giri+ 3
+ford: +tirtha 8, tirtha+ 2
+fort: +durga 6, +kotta 3, durga+ 2
+bridge: +setu 6, setu+ 2
+harbour: +pattana 6, +velakula
+valley: +droni 4
+market: +hatta 4, +nigama 3
+castle: +durga 4, +kotta 3
+mouth: +mukha 6
+mount: +giri 5, +adri 4, +parvata 3, +achala 2, +shaila 2, giri+ 2
+shore: +tira 4, +tata 2, +kula 2
+island: +dvipa 8, dvipa+ 2
+lake: +sara 4, +hrada 3, +saras 2, +sarovara 2
+haven: +pattana 3, +velakula
+marsh: +kaccha 4, +anupa 2, Kaccha, Anupa
+spring: +kunda 4, +utsa 2
+grove: +vatika 3, +upavana 2, +vana 2, +kunja 2
+bank: +tira 5, +tata 3, +kula 2
+cliff: +prapata 2
+tower: +stambha 3, +attalaka
+pass: +dvara 2
+heath: +jangala 3, Jangala
+pool: +kunda 6, +vapi 2, +pushkarini, kunda+ 2, Pushkara
+well: +kupa 4, +vapi 3
+camp: +shibira 3, +skandhavara
+mine: +akara 4
+quarry: +akara 2
+temple: +ishvara 5, +natha 3, +mandira 2, +devalaya
+abbey: +vihara 6, +arama 3, +matha 2
+river: +vati 6, +nadi 2, +ganga
+brook: +dhara 3, +nadi
+water: +jala 3, +udaka 2, jala+
+keep: +durga 3, +kotta 2
+hold: +durga 3
+end: +anta 2
+landing: +ghatta 4
+gate: +dvara 6, +gopura 2, dvara+ 2
+wall: +prakara 3
+rock: +shila 5, shila+ 2
+crag: +shila 2, +shikhara 2
+falls: +nirjhara 2, +prapata 2
+garden: +vatika 4, +udyana 3, +arama 2
+nest: +nida
+court: +sabha 2, +asthana 2
+seat: +pitha 4, +asana
+tooth: +danta 2
+horn: +shringa 4
+spear: +shula
+heart: +hridaya
+eye: +netra, +akshi
+hand: +hasta 2
+finger: +anguli
+claw: +nakha
+head: +shirsha 2
+point: +agra 3
+sands: +sikata 2, +valuka 2
+waste: +sthala 2, +jangala 2, +maru
+fen: +anupa 2, +kaccha 2
+glen: +droni 2
+gorge: +kandara 2
+peak: +shikhara 5, +kuta 4
+spire: +shikhara 2
+cave: +guha 5, +kandara 2, guha+
+barrow: +stupa 4
+grave: +shmashana
+shrine: +chaitya 4, +pitha 2, +tirtha 2
+hermitage: +ashrama 6, +tapovana 2
+crossing: +tirtha 4, +ghatta 2
+ferry: +ghatta 3, +tirtha 2
+fork: +prayaga 5, +sangama 3, Prayaga 2, Sangama
+square: +chatvara
+pasture: +vraja 3, +goshtha 3
+lodge: +kutira 2
+tarn: +kunda 3, +hrada 2
+tree: +vriksha 2, +vata
+way: +patha 4, +marga 2
+dike: +setu 2, +bandha 2
+hope: +asha
+stair: +sopana 2
 
 # modifiers
-new: nay* 3, naya+ 3, nau+ 3, nawa+ 4, nav+ 2
-old: puran* 4, purana+ 2, juna+ 3
-great: bar* 3, bara+ 3, maha+ 4, Kalan 3, Buzurg 2
-little: chhot* 3, chhota+ 2, Khurd 4
-long: lamb* 2, lamba+ 2
-broad: chaur* 2, chaura+ 2
-deep: gahr* 2, gahra+ 2
-high: unch* 2, uncha+ 4
-low: nich* 2, nicha+ 2
-upper: Malla 3, upar+ 4, uparl* 2
-lower: Talla 3, nichl* 3, nicha+ 2
-middle: majh+ 4, madhya+ 3, Madhya
-north: uttar 5
-south: dakshin 4, dakhin+ 3
-east: purab 5, purva+ 2
-west: pashchim 5, pachhim+ 2
-black: kal* 2, kala+ 5, shyam+ 3
-white: dhaula+ 4, dhol+ 3, safed 2, gora+ 2
-red: lal 5, lal+ 2, rakta+
-green: har* 2, hara+ 3
-golden: sona+ 4, kanchan+ 3, sunahr*
-grey: bhur* 2, bhura+ 2
-blue: nil+ 5, nil* 2
-dark: shyam+ 3, andher*
-bright: ujl* 2, prakash+ 2, roshan+ 3
-oak: sal+ 4, banj+ 3
-pine: chir+ 4
-birch: bhoj+ 3
-ash: siris+ 4, sisam+ 3
-elm: pipal+ 5, piplia+ 2
-willow: bent+ 2, jhau+ 3
-thorn: babul+ 4, kikar+ 3, khair+ 4
-reed: nal+ 4, munj+ 3
-rose: gulab+
-apple: am+ 4, amb+ 4
-wolf: bheriya+
-bear: bhalu+ 3, richh+ 3
-eagle: garur+
-deer: hiran+ 4, mrig+ 3
-horse: ghora+ 4, ashva+ 2
-ox: bail+ 3, vrish+, nandi+ 4
-sheep: bher+
-goat: bakra+ 2, chheri+
-fox: lomri+
-boar: varah+ 3, barah+ 2
-raven: kag+ 4, kauwa+ 2
-hawk: baz+ 4, shikra+
-swan: hans+
-crane: saras+
-fish: machhli+ 3, machhi+ 3, min+
-stone: patthar+ 2, pathar+ 4, shila+ 2
-iron: loha+ 5, loh+ 2
-copper: tamba+ 3, tamra+ 2
-silver: chandi+ 3, rupa+ 4
-gold: son+ 4, sona+ 4, hem+ 3, suvarna+
-salt: lon+ 4, nun+ 3, namak+ 2
-sand: balu+ 4, ret+ 2
-clay: mati+ 3, mitti+
-chalk: khariya+
-cold: thand* 2, thanda+ 2, shital+ 4
-warm: garam+ 3, tatta+ 2, tapt+
-dry: sukh* 2, sukha+ 3
-wet: gil*
-wind: pavan+ 4, hawa+
-mist: dhundh+
-snow: him+ 5, barf+
-storm: andhi+
-quiet: shant+ 3
-wild: jangal+ 2, jangli
-fair: sundar+ 4, rup+ 3
-holy: deo+ 5, dev+ 4, shri+ 3, siddh+ 3, punya+ 2, pak+
-free: azad+ 3, mukt+ 2
-king: raj+ 6, raja+ 4, shah+ 5, sultan+ 4, badshah+ 2
-queen: rani+ 5, begam+ 2
-lord: thakur+ 4, nawab+ 4, mir+ 3, khan+ 3, rai+ 4, amir+ 2
-priest: pandit+ 3, brahman+ 3, bahman+ 3, qazi+ 3
-merchant: seth+ 3, sahu+ 4, saudagar+
-hunter: shikar+
-fisher: machhua+ 2, kewat+ 3
-smith: lohar+
-shepherd: gwal+ 4, ahir+ 3, gujar+ 2
-winter: shishir+
-summer: grishma+
-autumn: sharad+
-dusk: sanjh+ 2, sandhya+ 2
-dawn: usha+ 2, bhor+ 3, arun+ 3
-night: nisha+
-sun: suraj+ 5, surya+ 3, aditya+ 3
-moon: chand+ 4, chandra+ 5, som+ 3
-star: tara+
-sky: akash+ 2, gagan+ 2
-cloud: badal+ 4, megh+ 4
-rain: barkha+ 2, varsha+
-ice: barf+ 2, him+ 3
-thunder: bijli+ 3, vajra+ 3
-shadow: chhaya+
-fire: agni+ 3, jwala+ 3
-ember: angar+
-smoke: dhuan+, dhum+ 2
-blood: rakta+
-dust: dhul+
-mud: pank+
-moss: kai+
-pearl: moti+ 5, mukta+ 2
-glass: shish+ 2, kanch+ 2
-crystal: sphatik+
-bronze: kansa+
-steel: faulad+
-coal: koyla+
-flint: chakmak+
-marble: marmar+
-honey: madhu+
-milk: dudh+
-wine: madira+
-wheat: gehun+ 2, godhum+
-barley: jau+
-rye: bajra+
-hay: ghas+
-flax: alsi+
-pea: matar+
-crimson: sindur+ 3, kesar+ 3
-yellow: pila+ 2, pili+ 3, haldi+ 3
-far: dur+
-lone: akel* 2, ek+ 2
-hidden: gupt+
-broken: tut* 2, khandit
-burnt: jal* 2, jala+
-drowned: dub* 2, duba+
-bitter: karw* 2, karwa+
-sweet: mith* 2, mitha+ 3
-strong: bal+ 4, pakk* 2
-sharp: tikh*
-dread: bhairav+
-grim: ugra+
-merry: anand+ 4, khush+ 3, sukh+ 3
-crooked: terh* 2, terha+, banka+ 3
-barren: banjar+ 2, usar+
-bleak: ujar+
-proud: man+
-rich: dhan+ 4, daulat+ 4, lakshmi+ 2
-poor: garib+
-blessed: mubarak+ 4, mangal+ 4, shubh+ 2
-narrow: sankr*
-flat: samtal+
-round: gol+ 3, gol* 2
-swift: tez+ 2, veg+
-clear: nirmal+ 4, vimal+ 2
-true: satya+ 3, sach+
-dead: murda+
-lucky: bhag+ 3, nasib+ 2
-dragon: ajgar+
-serpent: nag+ 6, sarp+
-lion: singh+ 4, sher+ 4, kesari+
-ram: mendha+
-hound: kukur+ 2, shwan+
-cat: billi+
-hare: khargosh+
-badger: bijju+
-rat: musa+
-owl: ullu+ 2, uluk+
-crow: kag+ 4, kak+ 2
-heron: bagula+
-goose: hans+
-duck: chakwa+
-dove: kabutar+ 3, kapot+
-lark: chandul+
-nightingale: bulbul+ 3, koyal+ 2
-salmon: mahsir+ 2, rohu+ 2
-crab: kekra+
-toad: mendak+
-lizard: goh+
-spider: makri+
-bee: madhu+ 2, bhaunra+
-bison: gaur+
-camel: unt+
-rooster: murga+
-yew: thuner+
-alder: utis+
-linden: kadam+
-poplar: semal+
-cedar: deodar+ 4, devdar+ 2
-nettle: bichhu+
-poppy: afim+
-cherry: jamun+ 4, padam+ 3
-pear: amrud+
-berry: ber+ 4, karaunda+
-flower: phul+ 5, kamal+ 5, champa+ 3
-leaf: patra+
-grass: kush+ 4, kus+ 2, ghas+ 2
-lady: bibi+ 4, devi+ 4, begam+ 2
-maiden: kanya+
-knight: bir+ 4, rana+ 3
-monk: sadhu+ 3, jogi+ 4, muni+ 3, bhikshu+
-hermit: rishi+ 5, tapas+ 2, pir+ 3
-witch: dayan+
-giant: danav+ 2, bhim+ 3
-ghost: bhut+
-god: dev+ 4, deo+ 3, ishwar+ 2
-devil: asur+ 2, shaitan+
-thief: chor+
-robber: thag+ 2, daku+ 2
-beggar: faqir+
-pilgrim: haji+ 4, tirth+ 2, yatri+
-sailor: mallah+ 3, manjhi+ 4
-raider: pindari+
-miller: teli+
-weaver: julaha+, tanti+ 3
-potter: kumhar+
-carpenter: barhai+
-archer: dhanush+ 2, kaman+
-warden: kotwal+
-warrior: vir+ 3, jang+ 3, bir+ 2
-elder: chaudhari+ 2, sardar+ 4, budha+
-crone: burhi+
-brother: bhai+
-sister: bahin+
-friend: mitra+ 3, dost+ 2, yar+ 2
-sword: talwar+ 2, khadg+
-axe: parsa+
-hammer: hathaura+
-arrow: tir+ 2, ban+ 2
+new: nava+ 10, abhinava+
+old: purana+ 5, jirna+ 2
+great: maha+ 10, brihat+ 2
+little: kshudra+ 3, laghu+ 2
+long: dirgha+ 4
+broad: vishala+ 4, prithu+ 2
+deep: gambhira+ 3
+high: ucca+ 3, tunga+ 3
+low: nicha+ 3
+upper: urdhva+ 2, upari+ 2
+lower: adho+ 3, adhara+
+middle: madhya+ 6, madhyama+ 2
+north: uttara+ 8
+south: dakshina+ 8
+east: purva+ 8
+west: pashchima+ 6, apara+ 4
+black: krishna+ 6, kala+ 4, shyama+ 2
+white: shveta+ 6, shukla+ 3, dhavala+ 2
+red: rakta+ 5, lohita+ 3, aruna+ 2
+green: harita+ 4
+golden: kanaka+ 4, hiranya+ 4
+grey: dhumra+ 3, dhusara+ 2
+blue: nila+ 6
+dark: tamo+ 3, andha+
+bright: ujjvala+ 2, dipta+ 2
+oak: shala+ 4
+pine: sarala+ 3
+birch: bhurja+ 4
+ash: shirisha+ 3
+elm: pippala+ 3, ashvattha+
+willow: vetra+ 3, vetasa+ 2
+thorn: kantaka+ 3, khadira+ 3
+reed: shara+ 3, nala+ 3
+apple: amra+ 4
+wolf: vrika+ 4
+bear: riksha+ 4
+eagle: garuda+ 3, gridhra+ 3
+deer: mriga+ 5, harina+ 2
+horse: ashva+ 5, haya+ 2
+ox: go+ 4, vrisha+ 3
+sheep: mesha+ 3, avi+
+goat: aja+ 4, chhaga+ 2
+fox: shrigala+ 3
+boar: varaha+ 5
+raven: kaka+ 4
+hawk: shyena+ 4
+swan: hamsa+ 5
+crane: kraunca+ 3, baka+ 3, sarasa+ 2
+fish: matsya+ 5, mina+ 2
+otter: udra+ 2
+stone: shila+ 4, ashma+ 3
+iron: loha+ 4, ayo+ 2
+copper: tamra+ 5
+silver: rajata+ 4, rupya+ 2
+gold: suvarna+ 5, hema+ 3
+salt: lavana+ 5
+sand: sikata+ 3, valuka+ 3
+clay: mrittika+ 3
+chalk: khatika+ 2
+cold: shishira+ 3, hima+ 2
+warm: ushna+ 3
+dry: shushka+ 3
+wet: ardra+ 2
+wind: vayu+ 4, vata+ 2, pavana+ 2
+mist: nihara+ 2
+snow: hima+ 6
+quiet: shanta+ 3
+fair: ramya+ 3, sundara+ 3, charu+ 2
+holy: shri+ 5, punya+ 4, siddha+ 2
+free: mukta+ 3
+king: raja+ 8, nripa+ 2
+queen: rajni+ 3, mahishi+ 2
+lord: natha+ 3, svami+ 3
+priest: brahmana+ 4, vipra+ 2
+merchant: vanija+ 3, shreshthi+ 2
+hunter: vyadha+ 3
+fisher: kaivarta+ 3, dhivara+ 2
+smith: karmara+ 3
+shepherd: gopa+ 5, gopala+ 2, abhira+ 2
+winter: hemanta+ 3, shishira+ 3
+summer: grishma+ 4
+autumn: sharada+ 2
+dusk: sandhya+ 2
+dawn: usha+ 3
+night: ratri+ 2
+sun: surya+ 5, arka+ 3, aditya+ 2
+moon: chandra+ 6, soma+ 4
+star: tara+ 4, nakshatra+
+sky: gagana+ 2, akasha+
+cloud: megha+ 3
+rain: varsha+ 2
+frost: tushara+ 3
+ice: hima+ 3
+thunder: vajra+ 3
+shadow: chhaya+ 3
+fire: agni+ 5, jvala+ 3
+ember: angara+ 2
+smoke: dhuma+ 2
+mud: panka+ 3
+moss: shaivala+ 2
+pearl: mauktika+ 2
+glass: kacha+
+crystal: sphatika+ 2
+coal: angara+ 3
+honey: madhu+ 6
+milk: kshira+ 3
+wine: madira+ 2, sura+
+wheat: godhuma+ 3
+barley: yava+ 4
+grass: kusha+ 5, darbha+ 2, durva+ 2
+pale: pandu+ 3
+dun: kapila+ 2
+yellow: pita+ 3
+far: dura+ 3
+lone: eka+ 4
+hidden: gupta+ 2
+burnt: dagdha+ 3
+bitter: tikta+
+sweet: madhura+ 4
+hard: kathina+
+strong: bala+ 3
+sharp: tikshna+
+dread: bhima+ 2
+grim: ugra+ 2
+merry: ananda+ 4, sukha+ 3
+crooked: vakra+ 3, kutila+ 2
+rich: dhana+ 4, vasu+ 3
+blessed: mangala+ 4, shubha+ 2
+narrow: sankata+ 2
+flat: sama+ 3
+round: vritta+ 2, vartula+
+swift: shighra+ 3, vega+ 2
+clear: vimala+ 4, nirmala+ 3
+true: satya+ 2
+dead: mrita+
+dragon: naga+ 3
+serpent: sarpa+ 3, naga+ 3, uraga+
+lion: simha+ 6, kesari+ 2
+ram: mesha+ 3
+hound: kukkura+ 3
+cat: marjara+
+hare: shasha+ 4
+rat: mushika+
+owl: uluka+ 3
+crow: kaka+ 4, vayasa+ 2
+heron: baka+ 3
+goose: hamsa+ 3
+duck: karandava+, chakravaka+
+dove: kapota+ 4, paravata+ 2
+salmon: rohita+ 2
+crab: karkata+
+toad: manduka+
+bee: bhramara+ 4, madhukara+ 2
+camel: ushtra+
+rooster: kukkuta+ 2
+nightingale: kokila+ 2
+linden: kadamba+ 4
+poplar: shalmali+ 3
+cedar: devadaru+ 5
+cherry: jambu+ 4
+berry: badari+ 4
+flower: padma+ 4, pushpa+ 3, kamala+ 3, utpala+ 2
+leaf: parna+ 2, patra+
+lady: devi+ 3
+maiden: kanya+ 5
+knight: vira+ 4, bhata+ 2
+monk: bhikshu+ 4, muni+ 3, shramana+ 2
+hermit: rishi+ 4
+god: deva+ 6
+devil: asura+ 2
+ghost: bhuta+
+thief: chaura+ 2
+robber: dasyu+
+sailor: navika+ 2
+potter: kumbhakara+
+carpenter: taksha+ 2
+warrior: yodha+ 2, vira+ 2
+elder: vriddha+ 3, sthavira+ 2
+friend: mitra+ 3
+sword: khadga+ 2
+axe: parashu+ 2
+arrow: bana+ 2
 bell: ghanta+
 harp: vina+
-cup: kalash+
-wheel: chakra+
-anchor: langar+
-sail: pal+
-boat: naiya+ 2, dongi+
-ship: jahaz+
-candle: dip+
-feast: utsav+
-treasure: nidhi+ 3, kosh+ 2
-skull: kapal+
-feather: pankh+
-wing: pankh+
-gallows: phansi+
-peace: shanti+ 4, aman+ 2
-glory: kirti+ 3, yash+ 3
-love: prem+
-victory: fateh+ 5, vijay+ 5, jai+ 3
-wonder: ajab+
+cup: kalasha+
+wheel: chakra+ 4
+candle: dipa+ 3
+feast: utsava+
+treasure: ratna+ 5, nidhi+ 2
+skull: kapala+
+wing: paksha+
+peace: shanti+ 2
+glory: kirti+ 3
+love: kama+ 2
+victory: jaya+ 6, vijaya+ 5
+wonder: chitra+ 3
 
 # numerals
-two: do+ 3, dvi+
-three: tri+ 4, tin+ 3
-five: panch+
-seven: sat+ 4, sapt+
-nine: nau+
-ten: das+
-hundred: sau+
-thousand: hazar+ 2, sahasra+
+two: dvi+
+three: tri+ 3
+five: pancha+ 3
+seven: sapta+ 3
+nine: nava+
+ten: dasha+ 2
+hundred: shata+
+thousand: sahasra+
 
 # lands
-land: +desh 5, +stan 4, +khand 3, +rashtra 2, +wana 3, +wati 2, +varta
-realm: +rajya 2
-march: +war 3
-country: +khand 2, +bhum 2, +anchal 2
-domain: +mandal 3
-coast: +kantha
-isles: +dwip 3
+land: +desha 6, +rashtra 4, +bhumi 2, +mandala 2, +avarta 2
+realm: +rashtra 4, +rajya 3
+domain: +vishaya 3, +mandala 2
+country: +bhumi 3, +desha 2
+march: +anta 2
+coast: +tata 3
+isles: +dvipa 4
 `,
-  settled: 0.82,
+  settled: 0.8,
   patterns: {
-    feature: { weight: 5 },
-    "modifier-generic": { weight: 38, templates: "{modifier}{generic} 12, {modifier} {generic}" },
-    "owner-generic": {
-      weight: 40,
-      female: 0.1,
-      templates: "{root}{generic} 20, {generic} {root} 2, {root} k* {generic}"
-    },
-    "generic-of": { weight: 8, templates: "{root}{generic} 6, {root} 2" },
-    compound: { weight: 5, templates: "{modifier}{generic} 4, {modifier}{generic}{settlement}" },
-    relative: { weight: 5, templates: "{modifier} {root}" }
+    feature: { weight: 4, templates: "{generic}" },
+    "modifier-generic": { weight: 40, templates: "{modifier}{generic}" },
+    "owner-generic": { weight: 34, female: 0.08, templates: "{root}{generic}" },
+    "generic-of": { weight: 10, templates: "{root}{generic} 5, {root} 2" },
+    compound: { weight: 5, templates: "{modifier}{generic}{settlement} 2, {modifier}{generic} 3" },
+    relative: { weight: 5, templates: "{modifier}{root} 3, {modifier} {root}" }
   }
 };

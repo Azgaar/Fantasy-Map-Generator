@@ -1,374 +1,377 @@
 import type { WrittenNameBase } from "@/types/names";
 
-// Tai words that head a name: what stands at a place, then what a settlement is and the numerals
-const PLACES =
-  "kamphaeng|krathom|saphan|prasat|khlong|thanon|ruean|thung|talat|bueng|chedi|chong|pratu|khung|thang|suan|sala|dong|khao|khok|noen|khai|khua|huai|wang|fang|nong|phru|laem|that|pang|thap|plai|tham|rang|chom|kuti|yung|khan|rai|don|tha|pom|hup|kat|pak|sop|doi|phu|hat|sap|pha|san|dan|kio|wat|mae|nam|lam|hua|hin|tat|sai|lum|yot|tao|lan|ton|fai|na|ho|pa|ko|ao|bo|sa";
-const HEADS = `${PLACES}|ban|bang|chiang|wiang|mueang|nakhon|krung|phra|khwaen|monthon|thap|khum|lan|song|sam|ha|chet|kao|sip|roi|phan`;
-
 export const khmer: WrittenNameBase = {
-  description: "STUB (copy of thai) Places of Thailand and Laos",
-  length: [4, 12],
+  description: "Places of Cambodia and of Angkor, in common map spelling",
+  length: [3, 16],
 
   places: {
     names: [
-      "Sukhothai",
-      "Ayutthaya",
-      "Lopburi",
-      "Singburi",
-      "Suphanburi",
-      "Kanchanaburi",
-      "Ratchaburi",
-      "Phetchaburi",
-      "Saraburi",
-      "Chonburi",
-      "Nonthaburi",
-      "Thonburi",
-      "Prachinburi",
-      "Chanthaburi",
-      "Phetchabun",
-      "Inburi",
-      "Phromburi",
-      "Pathumthani",
-      "Uthaithani",
-      "Suratthani",
-      "Udonthani",
-      "Ubon",
-      "Ratchathani",
-      "Nakhon Sawan",
-      "Nakhon Pathom",
-      "Nakhon Nayok",
-      "Nakhon Phanom",
-      "Nakhon Chaisi",
-      "Nakhon Thai",
-      "Sakon Nakhon",
-      "Nakhon Luang",
-      "Phitsanulok",
-      "Phichit",
-      "Phichai",
-      "Kamphaeng Phet",
-      "Sawankhalok",
-      "Satchanalai",
-      "Uttaradit",
-      "Thung Yang",
-      "Chainat",
-      "Ang Thong",
-      "Samut Sakhon",
-      "Samut Prakan",
-      "Samut Songkhram",
-      "Chachoengsao",
-      "Rayong",
-      "Trat",
-      "Klaeng",
-      "Bangkok",
-      "Bang Pa In",
-      "Bang Pakong",
-      "Bang Saen",
-      "Bang Sai",
-      "Bang Ban",
-      "Bang Rachan",
-      "Bang Len",
-      "Bang Phae",
-      "Bang Khla",
-      "Bang Bo",
-      "Bang Bua Thong",
-      "Bang Yai",
-      "Bang Kruai",
-      "Bang Lamung",
-      "Chiang Mai",
-      "Chiang Rai",
-      "Chiang Saen",
-      "Chiang Khong",
-      "Chiang Kham",
-      "Chiang Dao",
-      "Chiang Khan",
-      "Chiang Muan",
-      "Chiang Klang",
-      "Chiang Rung",
-      "Chiang Tung",
-      "Lamphun",
-      "Lampang",
-      "Phrae",
-      "Nan",
-      "Phayao",
-      "Thoeng",
-      "Fang",
-      "Phrao",
-      "Hot",
-      "Wiang Sa",
-      "Wiang Pa Pao",
-      "Wiang Kum Kam",
-      "Wiang Chai",
-      "Wiang Haeng",
-      "Mae Sai",
-      "Mae Chan",
-      "Mae Sariang",
-      "Mae Hong Son",
-      "Mae Sot",
-      "Mae Rim",
-      "Mae Taeng",
-      "Mae Chaem",
-      "Mae Ramat",
-      "Mae Phrik",
-      "Mae Wang",
-      "Mae Tha",
-      "Doi Saket",
-      "Doi Tao",
-      "Doi Lo",
-      "San Kamphaeng",
-      "San Sai",
-      "San Pa Tong",
-      "Saraphi",
-      "Hang Dong",
-      "Samoeng",
-      "Pai",
-      "Khun Yuam",
-      "Pang Mapha",
-      "Tak",
-      "Ban Tak",
-      "Sam Ngao",
-      "Thoen",
-      "Li",
-      "Ko Kha",
-      "Hang Chat",
-      "Wang Nuea",
-      "Wang Thong",
-      "Wang Chin",
-      "Long",
-      "Song",
-      "Pua",
-      "Thung Chang",
-      "Tha Wang Pha",
-      "Na Noi",
-      "Na Muen",
-      "Nakhon Chum",
-      "Nong Khai",
-      "Nong Bua",
-      "Nong Saeng",
-      "Nong Han",
-      "Nong Phai",
-      "Nong Khae",
-      "Nong Chang",
-      "Nong Ki",
-      "Nong Rua",
-      "Nong Song Hong",
-      "Khon Kaen",
-      "Kalasin",
-      "Mahasarakham",
-      "Roi Et",
-      "Yasothon",
-      "Amnat Charoen",
-      "Mukdahan",
-      "Loei",
-      "Chaiyaphum",
-      "Buriram",
-      "Surin",
-      "Sisaket",
-      "Ratchasima",
-      "Phimai",
-      "Pak Chong",
-      "Pak Thong Chai",
-      "Dan Sai",
-      "Dan Khun Thot",
-      "Chok Chai",
-      "Sung Noen",
-      "Sikhio",
-      "Nang Rong",
-      "Lam Plai Mat",
-      "Phutthaisong",
-      "Satuek",
-      "Prasat",
-      "Sangkha",
-      "Rattanaburi",
-      "Tha Tum",
-      "Suwannaphum",
-      "Phon Thong",
-      "Selaphum",
-      "Phanom Phrai",
-      "Kamalasai",
-      "Yang Talat",
-      "Kumphawapi",
-      "Ban Phue",
-      "Ban Dung",
-      "Sawang",
-      "That Phanom",
-      "Tha Uthen",
-      "Renu Nakhon",
-      "Na Kae",
-      "Tha Bo",
-      "Phon Phisai",
-      "Bueng Kan",
-      "Si Chiang Mai",
-      "Sangkhom",
-      "Khemarat",
-      "Trakan",
-      "Warin",
-      "Det Udom",
-      "Phibun",
-      "Khong Chiam",
-      "Si Racha",
-      "Bang Saphan",
-      "Pran Buri",
-      "Hua Hin",
-      "Tha Yang",
-      "Ban Laem",
-      "Khao Yoi",
-      "Kui Buri",
-      "Chumphon",
-      "Lang Suan",
-      "Chaiya",
-      "Phunphin",
-      "Tha Chana",
-      "Sichon",
-      "Tha Sala",
-      "Pak Phanang",
-      "Hua Sai",
-      "Thung Song",
-      "Thung Yai",
-      "Ron Phibun",
-      "Phatthalung",
-      "Songkhla",
-      "Sathing Phra",
-      "Ranot",
-      "Trang",
-      "Huai Yot",
-      "Krabi",
-      "Phuket",
-      "Thalang",
-      "Takua Pa",
-      "Ranong",
-      "Phangnga",
-      "Khlong Luang",
-      "Khlong Thom",
-      "Huai Thalaeng",
-      "Huai Krachao",
-      "Don Chedi",
-      "Song Phi Nong",
-      "U Thong",
-      "Doem Bang",
-      "Sam Chuk",
-      "Phanom Thuan",
-      "Tha Maka",
-      "Tha Muang",
-      "Sai Yok",
-      "Thong Pha Phum",
-      "Bo Phloi",
-      "Photharam",
-      "Ban Pong",
-      "Damnoen",
-      "Chom Bueng",
-      "Suan Phueng",
-      "Pak Tho",
-      "Amphawa",
-      "Krathum Baen",
-      "Sam Phran",
-      "Kamphaeng Saen",
-      "Don Tum",
-      "Lat Krabang",
-      "Phra Pradaeng",
-      "Phanat Nikhom",
-      "Phan Thong",
-      "Phanom Sarakham",
-      "Kabin",
-      "Sa Kaeo",
-      "Aranya",
-      "Watthana",
-      "Phaniat",
-      "Ban Mi",
-      "Tha Wung",
-      "Khok Samrong",
-      "Chai Badan",
-      "Phra Phutthabat",
-      "Kaeng Khoi",
-      "Muak Lek",
-      "Nong Don",
-      "Ban Mo",
-      "Sao Hai",
-      "Sena",
-      "Phak Hai",
-      "Uthai",
-      "Wang Noi",
-      "Maharat",
-      "Banphot",
-      "Phayuha",
-      "Takhli",
-      "Tha Tako",
-      "Krok Phra",
-      "Manorom",
-      "Sankhaburi",
-      "Wat Sing",
-      "Thap Than",
-      "Ban Rai",
-      "Lan Sak",
-      "Luang Phabang",
-      "Wiang Chan",
-      "Champasak",
-      "Sawannakhet",
-      "Chiang Khwang",
-      "Mueang Phuan",
-      "Pak Lai",
-      "Pak Beng",
-      "Mueang Sing",
-      "Huai Sai"
+      "Phnom Penh",
+      "Siem Reap",
+      "Battambang",
+      "Kampong Cham",
+      "Kampong Thom",
+      "Kampong Speu",
+      "Kampong Chhnang",
+      "Kampong Som",
+      "Kampong Trach",
+      "Kampong Trabaek",
+      "Kampong Leaeng",
+      "Kampong Siem",
+      "Kampong Luong",
+      "Kampong Tralach",
+      "Kampong Svay",
+      "Kampong Rou",
+      "Kampong Bay",
+      "Kampot",
+      "Kratie",
+      "Pursat",
+      "Takeo",
+      "Prey Veng",
+      "Svay Rieng",
+      "Banteay Meanchey",
+      "Banteay Srei",
+      "Banteay Chhmar",
+      "Banteay Kdei",
+      "Banteay Samre",
+      "Banteay Meas",
+      "Banteay Ampil",
+      "Banteay Prei Nokor",
+      "Angkor",
+      "Angkor Thom",
+      "Angkor Borei",
+      "Angkor Chey",
+      "Angkor Chum",
+      "Preah Vihear",
+      "Preah Ko",
+      "Preah Khan",
+      "Preah Sdach",
+      "Preah Netr Preah",
+      "Stung Treng",
+      "Stung Sen",
+      "Koh Kong",
+      "Koh Ker",
+      "Koh Rong",
+      "Koh Thom",
+      "Koh Sotin",
+      "Koh Andet",
+      "Koh Dach",
+      "Koh Nheaek",
+      "Kep",
+      "Pailin",
+      "Oudong",
+      "Longvek",
+      "Sambor Prei Kuk",
+      "Sambor",
+      "Phnom Kulen",
+      "Phnom Bakheng",
+      "Phnom Krom",
+      "Phnom Bok",
+      "Phnom Da",
+      "Phnom Chisor",
+      "Phnom Srok",
+      "Phnom Sruoch",
+      "Phnom Proek",
+      "Phnom Kravanh",
+      "Phnom Aural",
+      "Phnom Sampov",
+      "Phnom Srei",
+      "Phnom Pros",
+      "Ba Phnom",
+      "Tonle Sap",
+      "Tonle Bati",
+      "Kandal",
+      "Kandal Stung",
+      "Mondulkiri",
+      "Ratanakiri",
+      "Kirivong",
+      "Chhuk",
+      "Chum Kiri",
+      "Kiri Sakor",
+      "Botum Sakor",
+      "Rukh Kiri",
+      "Chol Kiri",
+      "Chbar Mon",
+      "Chbar Ampov",
+      "Ta Khmau",
+      "Ta Prohm",
+      "Ta Keo",
+      "Ta Som",
+      "Ta Veaeng",
+      "Sisophon",
+      "Serei Saophoan",
+      "Mongkol Borei",
+      "Poipet",
+      "Thma Puok",
+      "Thma Koul",
+      "Thma Bang",
+      "Svay Chek",
+      "Malai",
+      "Ou Chrov",
+      "Banan",
+      "Bavel",
+      "Aek Phnom",
+      "Moung Ruessei",
+      "Sangkae",
+      "Samlout",
+      "Sampov Lun",
+      "Kamrieng",
+      "Koas Krala",
+      "Rotonak Mondol",
+      "Bakan",
+      "Kandieng",
+      "Krakor",
+      "Veal Veaeng",
+      "Sampov Meas",
+      "Baribour",
+      "Kampong Leav",
+      "Rolea Bier",
+      "Teuk Phos",
+      "Teuk Chhou",
+      "Basedth",
+      "Kong Pisei",
+      "Samraong Tong",
+      "Thpong",
+      "Odongk",
+      "Batheay",
+      "Chamkar Leu",
+      "Cheung Prey",
+      "Kang Meas",
+      "Prey Chhor",
+      "Srei Santhor",
+      "Stung Trang",
+      "Tboung Khmum",
+      "Memot",
+      "Ponhea Kraek",
+      "Dambae",
+      "Krouch Chhmar",
+      "Ou Reang Ov",
+      "Suong",
+      "Kamchay Mear",
+      "Kanhchriech",
+      "Me Sang",
+      "Peam Chor",
+      "Peam Ro",
+      "Pea Reang",
+      "Sithor Kandal",
+      "Svay Antor",
+      "Chantrea",
+      "Rumduol",
+      "Romeas Haek",
+      "Svay Chrum",
+      "Svay Teab",
+      "Bavet",
+      "Angk Snuol",
+      "Kien Svay",
+      "Khsach Kandal",
+      "Leuk Daek",
+      "Lvea Aem",
+      "Mukh Kampul",
+      "Ponhea Leu",
+      "Saang",
+      "Chamkar Mon",
+      "Doun Penh",
+      "Toul Kork",
+      "Toul Sleng",
+      "Toul Tompoung",
+      "Dangkao",
+      "Mean Chey",
+      "Russey Keo",
+      "Sen Sok",
+      "Pou Senchey",
+      "Chroy Changvar",
+      "Prek Pnov",
+      "Boeung Keng Kang",
+      "Boeung Kak",
+      "Kamboul",
+      "Chak Angre",
+      "Prek Eng",
+      "Prek Leap",
+      "Prek Thnot",
+      "Prek Kdam",
+      "Prek Prasab",
+      "Prek Ta Kov",
+      "Tram Kak",
+      "Treang",
+      "Bati",
+      "Bourei Cholsar",
+      "Doun Keo",
+      "Prey Kabbas",
+      "Samraong",
+      "Dang Tong",
+      "Chhloung",
+      "Snuol",
+      "Sesan",
+      "Siem Bouk",
+      "Siem Pang",
+      "Thala Barivat",
+      "Banlung",
+      "Andong Meas",
+      "Bar Kaev",
+      "Koun Mom",
+      "Lumphat",
+      "Ou Chum",
+      "Ou Ya Dav",
+      "Veun Sai",
+      "Sen Monorom",
+      "Kaev Seima",
+      "Pech Chreada",
+      "Chey Saen",
+      "Chhaeb",
+      "Choam Ksant",
+      "Kuleaen",
+      "Rovieng",
+      "Sangkum Thmei",
+      "Tbaeng Mean Chey",
+      "Anlong Veng",
+      "Chong Kal",
+      "Trapeang Prasat",
+      "Chi Kraeng",
+      "Kralanh",
+      "Puok",
+      "Prasat Bakong",
+      "Soutr Nikom",
+      "Srei Snam",
+      "Svay Leu",
+      "Varin",
+      "Roluos",
+      "Bakong",
+      "Lolei",
+      "Bayon",
+      "Baphuon",
+      "Pre Rup",
+      "Neak Pean",
+      "Phimeanakas",
+      "Thommanon",
+      "Kbal Spean",
+      "Srah Srang",
+      "Beng Mealea",
+      "Prasat Kravan",
+      "Chau Say Tevoda",
+      "Spean Thma",
+      "Spean Praptos",
+      "Chong Kneas",
+      "Kampong Phluk",
+      "Kampong Khleang",
+      "Mechrey",
+      "Chaktomuk",
+      "Basan",
+      "Lovek",
+      "Kampong Krasang",
+      "Neak Loeung",
+      "Prey Nob",
+      "Stung Hav",
+      "Sre Ambel",
+      "Mondol Seima",
+      "Smach Mean Chey",
+      "Tatai",
+      "Ream",
+      "Chamkar Luong",
+      "Psar Thmei",
+      "Psar Chas",
+      "Psar Kandal",
+      "Psar Leu",
+      "Phum Thmei",
+      "Phum Chas",
+      "Phum Kandal",
+      "Trapeang Thom",
+      "Trapeang Veng",
+      "Trapeang Kak",
+      "Veal Renh",
+      "Veal Sbov",
+      "Dey Krahom",
+      "Boeng Tonle",
+      "Kampong Tuol",
+      "Toul Kouk",
+      "Kouk Chak",
+      "Kouk Trab",
+      "Krang Ponley",
+      "Chrouy Neang Nguon",
+      "Wat Phnom",
+      "Wat Bo",
+      "Wat Ek",
+      "Sala Kamraeuk",
+      "Taing Kouk",
+      "Prasat Balang",
+      "Stoung",
+      "Kampong Kdei",
+      "Prasat Sambour",
+      "Sandan",
+      "Santuk",
+      "Baray",
+      "Peam Krasaop",
+      "Andong Tuek",
+      "Kampong Seila",
+      "Ou Krang",
+      "Koh Pich",
+      "Chrouy Ampil",
+      "Spean Daek",
+      "Phum Prek",
+      "Kbal Thnal",
+      "Kbal Romeas",
+      "Prey Lang",
+      "Prey Phnom",
+      "Rokar Kandal",
+      "Svay Pak",
+      "Krasang",
+      "Popel",
+      "Ampil",
+      "Thnal Bandoy",
+      "Prey Toteung",
+      "Skun",
+      "Cheung Ek",
+      "Damnak Chang'aeur",
+      "Rokakong",
+      "Sambour Meas"
     ]
   },
 
   waters: {
     mode: "pick",
     names: [
-      "Ping",
-      "Wang",
-      "Yom",
-      "Nan",
-      "Pasak",
-      "Thachin",
-      "Maeklong",
-      "Khwae",
-      "Mun",
-      "Chi",
-      "Kok",
-      "Ing",
-      "Fang",
-      "Pai",
-      "Moei",
-      "Salawin",
-      "Khong",
-      "Songkhram",
-      "Loei",
-      "Phong",
-      "Takhong",
-      "Bangpakong",
-      "Rayong",
-      "Chanthabun",
-      "Welu",
-      "Trat",
-      "Pran",
-      "Tapi",
-      "Trang",
-      "Saiburi",
-      "Kolok",
-      "Yuam",
-      "Chaem",
-      "Taeng",
-      "Kuang",
-      "Ngao",
-      "Khan",
-      "Ngum",
-      "Kading",
-      "Phao",
-      "Phrom",
-      "Choen",
-      "Sakae",
-      "Yang",
-      "Phachi",
-      "Kwan",
-      "Phayao",
-      "Nonghan",
-      "Lamtakhong",
-      "Sai",
-      "Ruak",
-      "Lai",
-      "Soeng",
-      "Khek"
+      "Mekong",
+      "Bassac",
+      "Tonle Sap",
+      "Sap",
+      "Sen",
+      "Sangkae",
+      "Chinit",
+      "Sreng",
+      "Pursat",
+      "Mongkol Borei",
+      "Sekong",
+      "Sesan",
+      "Srepok",
+      "Staung",
+      "Chikreng",
+      "Roluos",
+      "Kamchay",
+      "Tatai",
+      "Atay",
+      "Baribour",
+      "Pouk",
+      "Siem Reap",
+      "Thnot",
+      "Prek Te",
+      "Chhlong",
+      "Krang Ponley",
+      "Metoek",
+      "Russey Chrum",
+      "Kampot",
+      "Slakou",
+      "Teuk Chhou",
+      "Sva",
+      "Dauntri",
+      "Battambang",
+      "Kep",
+      "Boeung Kak",
+      "Yeak Laom",
+      "Baray",
+      "Srah Srang",
+      "Tonle Bati",
+      "Beng Mealea",
+      "Kamping Puoy",
+      "Tonle Chhmar"
     ]
   },
 
@@ -376,508 +379,401 @@ export const khmer: WrittenNameBase = {
     male: {
       mode: "pick",
       names: [
-        "Ramkhamhaeng",
-        "Naresuan",
-        "Mangrai",
-        "Tilokarat",
-        "Narai",
-        "Inthrathit",
-        "Loethai",
-        "Lithai",
-        "Sailuethai",
-        "Uthong",
-        "Ramathibodi",
-        "Ramesuan",
-        "Borommaracha",
-        "Trailok",
-        "Chairacha",
-        "Chakkraphat",
-        "Mahin",
-        "Thammaracha",
-        "Ekathotsarot",
-        "Songtham",
-        "Phetracha",
-        "Suea",
-        "Ekkathat",
-        "Taksin",
-        "Ngammueang",
-        "Saenphu",
-        "Khamfu",
-        "Phayu",
-        "Kuena",
-        "Yotchiangrai",
-        "Kaeo",
-        "Ketklao",
-        "Kawila",
-        "Chueang",
-        "Lawachak",
-        "Phrom",
-        "Singhanawat",
-        "Fangum",
-        "Samsaenthai",
-        "Wisun",
-        "Photisarat",
-        "Setthathirat",
-        "Suriyawong",
-        "Anuwong",
-        "Phichai",
-        "Khunphaen",
-        "Saming",
-        "Kraithong",
-        "Sangthong",
-        "Inao",
-        "Surasi",
-        "Wetsandon",
-        "Ruang",
-        "Bodin",
-        "Phrommathat",
-        "Thirat",
-        "Sua",
-        "Khamdaeng",
-        "Thaisa",
-        "Nakkha",
-        "Sithat",
-        "Phalat",
-        "Chaiyot",
-        "Kongkham",
-        "Saenkham",
-        "Tonkham",
-        "Phanom",
-        "Thepharak",
-        "Inthara",
-        "Yotfa"
+        "Kaundinya",
+        "Rudravarman",
+        "Bhavavarman",
+        "Mahendravarman",
+        "Isanavarman",
+        "Jayavarman",
+        "Indravarman",
+        "Yasovarman",
+        "Harshavarman",
+        "Rajendravarman",
+        "Suryavarman",
+        "Udayadityavarman",
+        "Dharanindravarman",
+        "Tribhuvanaditya",
+        "Indrajayavarman",
+        "Srindravarman",
+        "Jayavira",
+        "Ponhea Yat",
+        "Ang Chan",
+        "Ang Duong",
+        "Ang Eng",
+        "Ang Em",
+        "Chey Chetha",
+        "Soriyopor",
+        "Barom Reachea",
+        "Sdach Kan",
+        "Norodom",
+        "Sisowath",
+        "Sokha",
+        "Vannak",
+        "Dara",
+        "Rith",
+        "Visal",
+        "Sothea",
+        "Chamroeun",
+        "Sovann",
+        "Piseth",
+        "Rithy",
+        "Sophal",
+        "Vuthy",
+        "Sambath",
+        "Kosal",
+        "Samnang",
+        "Vichea",
+        "Pheakdey",
+        "Virak",
+        "Seyha",
+        "Bora",
+        "Narith",
+        "Sokhom",
+        "Makara",
+        "Mony",
+        "Theara",
+        "Veasna",
+        "Kakada",
+        "Nimol",
+        "Davuth",
+        "Vibol",
+        "Sothy",
+        "Rathana",
+        "Sarith",
+        "Puthy",
+        "Vanna",
+        "Phirun",
+        "Thearith",
+        "Chamnan",
+        "Vathana",
+        "Bunthoeun",
+        "Ratanak",
+        "Visoth",
+        "Rotha",
+        "Sakada",
+        "Khemara",
+        "Saroeun",
+        "Sameth",
+        "Bunna",
+        "Borey",
+        "Samphy",
+        "Chhay",
+        "Kim",
+        "Mao",
+        "Kong"
       ]
     },
     female: {
       mode: "pick",
       names: [
-        "Suriyothai",
-        "Chamathewi",
-        "Suphankanlaya",
-        "Sisudachan",
-        "Thepkasattri",
-        "Wisutthithewi",
-        "Chiraprapha",
-        "Yothathep",
-        "Yothathip",
-        "Nopphamat",
-        "Mukda",
-        "Saikham",
-        "Wanthong",
-        "Phimphilalai",
-        "Butsaba",
-        "Rochana",
-        "Bua",
-        "Buakaeo",
-        "Kinnari",
-        "Manora",
-        "Mali",
-        "Chanthra",
-        "Dara",
-        "Ubon",
-        "Sida",
-        "Uthumphon",
-        "Phikun",
-        "Kesini",
-        "Suchada",
-        "Malini",
-        "Nuan",
-        "Suranari",
-        "Thongkham",
-        "Nangkaeo",
-        "Kaeota",
-        "Phaka",
-        "Urai"
+        "Soma",
+        "Kulaprabhavati",
+        "Jayadevi",
+        "Indradevi",
+        "Jayarajadevi",
+        "Penh",
+        "Kossamak",
+        "Monineath",
+        "Bopha",
+        "Sophea",
+        "Chantrea",
+        "Kunthea",
+        "Sreymom",
+        "Phalla",
+        "Kolab",
+        "Mealea",
+        "Rachana",
+        "Sokny",
+        "Theary",
+        "Thida",
+        "Channary",
+        "Malis",
+        "Socheata",
+        "Sreyleak",
+        "Sreyneang",
+        "Kalliyan",
+        "Vanny",
+        "Romdoul",
+        "Davy",
+        "Sophorn",
+        "Sovanny",
+        "Chanthy",
+        "Sreyroth",
+        "Nary",
+        "Raksmey",
+        "Pheaktra",
+        "Bormey",
+        "Kanika",
+        "Neary",
+        "Kesor",
+        "Sokunthea",
+        "Pisey",
+        "Sopheap",
+        "Leakhena",
+        "Chenda",
+        "Kanha",
+        "Sreypov",
+        "Chanmony",
+        "Sothida",
+        "Somaly",
+        "Sotheavy",
+        "Kolthida",
+        "Kimly",
+        "Daravy",
+        "Mealtey",
+        "Sokha",
+        "Srey",
+        "Tep"
       ]
     }
   },
 
   rules: [
-    { match: "(.)\\1+", replace: "$1" },
-    { match: "\\bchian(?!g)", replace: "chiang" },
-    { match: "chian(?!g)", replace: "chiang", at: "join" },
-    // what stands at the place leads: an Indic word goes after it, Nong Pathum, and a town of it is its Mueang
-    { match: `^(?!(?:${HEADS})\\+)([a-z]+)\\+(${PLACES})$`, replace: "$2+$1", at: "join" },
-    { match: `^(${PLACES})\\+(?:buri|nakhon)$`, replace: "mueang+$1", at: "join" },
-    { match: `^(${PLACES})\\+thani$`, replace: "wiang+$1", at: "join" },
-    { match: `^(${PLACES})\\+(?:rat|rattha|phum|sima|prathet)$`, replace: "lan+$1", at: "join" },
-    // an Indic word so moved gives way to the Tai one
-    String.raw`
-\+nawa$ => +mai | join
-\+maha$ => +luang | join
-\+ratcha$ => +luang | join
-\+kala$ => +dam | join
-\+sawet$ => +khao | join
-\+(?:uttara|udon)$ => +nuea | join
-\+thaksin$ => +tai | join
-\+(?:prachin|burapha)$ => +tawanok | join
-\+patchim$ => +tawantok | join
-\+(?:suphan|suwanna|kanchana)$ => +thong | join
-\+hiran$ => +ngoen | join
-\+si$ => +ngam | join
-\+(?:sukho|santi)$ => +suk | join
-\+hongsa$ => +hong | join
-\+nakha$ => +nak | join
-\+chantha$ => +chan | join
-\+wichai$ => +chai | join
-\+phetcha$ => +phet | join
-a\+(?=aram$) =>  | join
-i\+(?=aram$) => iy | join`,
-    { match: "^([a-z]+)\\+([a-z]+)\\+", replace: "$1 $2+", at: "join" }, // Ban Nongyai
-    { match: "^(nakhon|mueang|krung|phra|khwaen|monthon)\\+", replace: "$1 ", at: "join" },
-    { match: "\\+(?=nakhon$)", replace: " ", at: "join" },
-    { match: "(?<=[aeiou])\\+(?=[aeiouy])", replace: " ", at: "join" },
-    { match: "(ng|.)\\+(?=\\1)", replace: "$1 ", at: "join" },
-    { match: `^(?=[^ ]{12,}$)(${HEADS})\\+`, replace: "$1 ", at: "join" },
-    { match: `(?<=^| )(${HEADS})\\+`, replace: "$1 ", chance: 0.25 }, // Nong Khai, but Lampang
-    { match: "^(hua|klang|nai|chai|rim) (?=[^aeiou][a-z]{1,5}$)", replace: "$1", chance: 0.4 },
-    { match: "^([a-z]{7,})(buri|thani|khiri)$", replace: "$1 $2", when: "long" }
+    { match: "\\b([a-z]+)\\+\\1\\b", replace: "$1", at: "join" }, // no word twice: Kampong, not Kampong Kampong
+    { match: "^(ratana|sovann|mongkol|preah|moha|serei|soriya)\\+(?=kiri$)", replace: "$1", at: "join" }, // Ratanakiri
+    { match: "\\+", replace: " ", at: "join" }
   ],
 
-  // two layers: an Indic compound in one word, its describing word first (ratcha+, +buri), and a Tai noun with what
-  // describes it after (nong, +yai), in one word or two: Ratchaburi, Nong Khai, Chiangmai
+  // what a place is leads and what describes it follows, each a word of its own: Kampong Thom, Psar Thmei; Sanskrit
+  // words lead and join the Sanskrit hill: Ratanakiri, Mongkol Borei
   lexicon: `
 # settlements
-city: +buri 8, +thani 5, nakhon+ 3, +nakhon 2, chiang+ 5, wiang+ 2, mueang+ 2, krung+
-town: +buri 6, +thani 2, chiang+ 3, wiang+ 3, mueang+ 2, bang+ 4
-village: ban+ 6, bang+ 6, +buri 2
-hamlet: ban+ 5, bang+ 2, thap+ 3, khum+
+city: +borei 5, angkor+ 3, kampong+ 2
+town: kampong+ 9
+village: phum+ 8, kampong+ 2
+hamlet: phum+ 6
 
 # places
-home: ban+ 3, ruean
-farm: rai 3, suan 3, na 3
-hall: ho 3, sala 2
-field: na 6, thung 5, rai 2
-wood: pa 5, dong 5, +wan
-hill: khao 5, khok 5, noen 2, don 3, +khiri 4
-ford: tha 4
-fort: khai 3, pom 2, +prakan 3
-bridge: saphan 5, khua 2
-harbour: tha 6
-valley: hup 3, huai 3
-market: talat 5, kat 3
-castle: wang 3, prasat 4, +wiman 2
-mouth: pak 6, sop 2
-mount: khao 5, doi 5, phu 5, +khiri 3, +banphot 2
-shore: hat 5, fang 2, +samut
-island: ko 6, don 2
-lake: bueng 5, nong 4, +sakhon 2
-haven: ao 3, tha 2
-marsh: nong 3, bueng 3, phru 2
-spring: sap 4, bo 3
-meadow: thung 5, na 2
-grove: suan 3, pa 2, dong 2
-bank: fang 3, tha 2
-bay: ao 5
-cape: laem 6
-cliff: pha 6
-tower: ho 4, chedi 2, that
-ridge: san 5
-pass: chong 4, dan 3, kio 2
-heath: thung 3, khok 3
-pool: nong 6, sa 3, wang 3
-well: bo 5
-camp: pang 4, khai 3, thap 3
-mine: bo 3
-quarry: bo
-temple: wat 5, +aram 2, +wihan
-abbey: wat 5, +aram 3
-river: mae 6, nam 4, lam 3, +nathi 2
-brook: huai 6, khlong 4, lam 2
-water: nam 5, +wari 3
-keep: pom 2, wiang+, +prakan 2
-hold: wiang+ 2, pom, dan
-watch: dan 3, ho 2
+home: phteah 1
+farm: chamkar 6, sre 3
+hall: sala 4
+field: sre 6, veal 5
+wood: prey 9
+hill: phnom 8, toul 5, kouk 3
+ford: chhlong 4
+fort: banteay 8
+bridge: spean 8
+harbour: kampong 6
+valley: chrolong 4
+market: psar 8
+castle: banteay 5, veang 2
+mouth: peam 8
+mount: phnom 9, +kiri 3
+shore: chhner 5
+island: koh 9
+lake: boeung 7, tonle 3, baray 2
+haven: kampong 4
+marsh: boeung 3, trapeang 3
+spring: andong 2
+meadow: veal 6
+grove: prey 3, chamkar 2
+bank: chhner 4
+mill: tbal 3
+cape: chrouy 6
+tower: prasat 5
+ridge: phnom 3
+heath: veal 4
+pool: trapeang 7, srah 4, anlong 4, baray 2
+well: andong 7
+camp: chumrum 3
+quarry: thma 2
+temple: wat 8, prasat 4
+abbey: wat 7
+river: stung 7, tonle 4
+brook: prek 7, ou 5
+water: teuk 6
+keep: banteay 4
+hold: banteay 3
 rest: sala 3
-end: plai 3, hua
-landing: tha 4
-gate: pratu 4, dan 2, +thawan
-wall: kamphaeng 3, +prakan 2
-rock: hin 5, pha 2, +sila
-crag: pha 4, hin
-fell: phu 3, doi 3, khao
-run: huai 3, lam 2
-falls: tat 4
-garden: suan 5
-den: tham 2
-nest: rang 2
-court: wang 4
-head: hua 6
-point: laem 3, hua
-reef: hin 2
-sands: hat 4, sai 2
-dune: noen 2, don 2
-fen: nong 2, bueng 2, phru 2
-glade: thung 2, na 2
-glen: huai 3, hup 2
-hollow: lum 4, hup
-gorge: chong 3
-peak: yot 2, chom 4, +khiri
-spire: chedi 2, yot
-cave: tham 6
-forge: tao 3
-barrow: khok 3, noen 2
-shrine: that 3, san 2, ho
-hermitage: kuti 2
-crossing: tha 3
-ferry: tha 3
-fork: sop 5, pak 2
-bend: khung 5
-beacon: ho
-square: lan 2
-inn: sala 2
-barn: yung 2
-vineyard: suan 2
-pasture: thung 3
-lodge: krathom 2, thap+ 2
-tarn: nong 2, sa 2
-tree: ton 4
-way: thang 2, thanon 2
-dike: khan 3, fai 3
-guard: dan 5
-eye: sa
+end: chong 5
+landing: kampong 7
+gate: tvear 5
+wall: kampeng 4
+rock: thma 8
+crag: thma 3
+fell: phnom 4
+run: ou 4, prek 3
+garden: chbar 6
+hedge: robang 3
+den: rung 3
+nest: sambok 4
+roost: sambok 2
+court: veang 4
+horn: sneng 3
+head: kbal 7
+point: chrouy 4, chong 2
+sands: khsach 6
+dune: khsach 3
+waste: veal 2
+fen: trapeang 4
+glade: veal 3
+glen: chrolong 3
+gorge: chrolong 3
+peak: kampoul 5
+spire: kampoul 2, prasat 2
+cave: rung 5
+barrow: toul 4, kouk 4
+shrine: prasat 3, wat 2
+hermitage: asram 3
+crossing: chhlong 5
+ferry: kampong 3, chhlong 3
+fork: peam 5
+inn: sala 3
+vineyard: chamkar 2
+pasture: veal 4
+lodge: khtom 4
+tarn: trapeang 3, boeung 2
+tree: daeum 4
+way: phlov 4
+dike: thnal 6
+hearth: chongkran 2
+seat: ballang 2
+eye: phnek 2
 
 # modifiers
-new: +mai 7, nawa+ 2
-old: +kao 5
-great: +yai 5, +luang 4, maha+ 4
-little: +noi 5, +lek 2
-long: +yao 4
-broad: +kwang 3
-deep: +luek 3
-high: +sung 4
-low: +tam 2
-upper: +nuea 4, +bon 2
-lower: +tai 4, +lang 2
-middle: +klang 4, +matcha
-north: +nuea 3, udon+ 3, uttara+ 2
-south: +tai 3, thaksin+ 2
-east: prachin+ 3, burapha+ 2, +tawanok 2
-west: patchim+ 3, +tawantok 2
-black: +dam 5, kala+ 2
-white: +khao 4, sawet+ 2
-red: +daeng 5
-green: +khiao 3
-golden: +thong 4, suphan+ 3, kanchana+ 3, suwanna+ 2
-yellow: +lueang 3
-grey: +thao 2
-blue: +khram 2, nila+ 2
-dark: +muet 2
-bright: +saeng 3, +rueang 2, prapha+
-oak: +sak 4, +teng 2, +rang 2
-pine: +son 4
-ash: +yang 4
-elm: +takhian 2
-willow: +khrai 3
-thorn: +phutsa 3
-reed: +phai 4, +khaem 3, +o
-rose: +kulap 2
-apple: +mamuang 3
-linden: +pho 4
-beech: +takhian 2, +yang
-poplar: +ngio 3
-alder: +lamphu 3
-cedar: +chan 2, chan+
-rowan: +khun 2
-maple: +sak 2
-hazel: +makham 3
-cherry: +wa 2
-pear: +mamuang
-berry: +mao 2
-spruce: +son
-flower: +bua 5, pathum+ 4, ubon+ 2, kamon+
-leaf: +tong 2
-grass: +ya 2, +kha 3
-mushroom: +het 2
-bear: +mi 3
-lynx: +suea 3
-cat: +suea 2, +maeo
-lion: sing+ 5, +sing 3
-eagle: khrut 2, insi+
-hawk: +yiao 3
-deer: +kwang 4
-horse: +ma 4, atsawa+
-ox: +wua 2, +khwai 4
-bison: +krathing 3
-sheep: +kae
-goat: +phae 3
-boar: +mu 4
-raven: +ka 4
-crow: +ka 4
-swan: +hong 4, hongsa+ 2
-crane: +krarian 2
-stork: +krasa 2
-heron: +yang 3
-goose: +han 2
-duck: +pet 4
-dove: +phirap, +khao 2
-gull: +nangnuan
-otter: +nak 2
-fish: +pla 5
-eel: +lai 2
-crab: +pu 4
-whale: +wan
-toad: +kop 3
-lizard: +chorakhe 2
-serpent: +ngu 4, nakha+ 2
-dragon: +nak 4, nakha+ 3
-hare: +kratai 3
-rat: +nu 2
-bat: +khangkhao
-bee: +phueng 4
-rooster: +kai 4
-nightingale: +duwao 2
-stone: +hin 4, sila+ 2
-iron: +lek 4
-copper: +thongdaeng 2
-bronze: samrit 2
-silver: +ngoen 4, hiran+ 2
-gold: +thong 4, +kham 4, kanchana+ 3, suphan+ 3
-salt: +kluea 4
-sand: +sai 4
-clay: +din 4
-chalk: +pun 3
-mud: +len 2, +tom 2
-coal: +than 3
-tin: +dibuk 2
-steel: +kla 2
-slate: +chanuan
-pearl: muk 3, mukda+ 2
-crystal: phetcha+ 5, +phet 3, +kaeo 4
-glass: +kaeo 2
-cold: +yen 4, +nao 2
-warm: +un 2, +ron 2
-dry: +laeng 4, +haeng 2
-wind: +lom 3
-mist: +mok 3
-snow: hima+ 2
-storm: +phayu 2
-rain: +fon 3
-quiet: +ngiap 2, santi+ 2
-wild: +pa 2
-fair: +ngam 4, si+ 4, +suai
-holy: phra+ 4, +saksit
-free: +thai 3
-king: ratcha+ 6, +luang 2
-queen: thewi+ 2, rachini+
-lord: +khun 3, +chao 3
-priest: +phram 3
-monk: +phra 3
-merchant: wanit+ 2
-hunter: +phran 4
-fisher: +pramong 2
-smith: +chang 3
-potter: +mo 3
-winter: +nao 2
-summer: +ron 2
-dusk: sonthaya+, +kham
-dawn: arun+ 3, +rung 3, uthai+ 3
-night: ratri+ 2
-sun: suriya+ 3, athit+
-moon: chantha+ 4, +duean 2
-star: dara+ 2, +dao 4
-sky: +fa 3, sawan 2, nopha+
-cloud: +mek 3
-thunder: asani+
-shadow: +ngao 3
-fire: +fai 3
-smoke: +khwan 2
-blood: +lueat 2
-dust: +fun
-honey: +phueng 3
-milk: +nom
-wine: +lao 2
-wheat: +khao 4
-barley: +khao 2
-hay: +fang 3
-flax: +po 3
-pea: +thua 3
-far: +klai 2
-lone: +diao 2
-broken: +hak 3, +taek 2
-drowned: +chom 2
-bitter: +khom 3
-sweet: +wan 4
-hard: +khaeng 2
-strong: +kla 2
-merry: sukho+ 3, +suk 3
-crooked: +khot 4
-rich: sombun 3
-blessed: mongkhon 3
-lucky: chok 3
-narrow: +khaep 2
-steep: +chan 2
-flat: +rap 3
-round: +klom 3, +mon 2
-swift: +chiao 3
-clear: +sai 3, +kaeo
-true: satcha+ 2
-victory: chai 4, wichai+ 2
-glory: yot+, kiat+
-peace: santi+ 3, +suk 2
-love: +rak 2
-lady: +nang 4
-maiden: +sao 3
-god: thep 5, in+ 4, phrom+ 4, phitsanu+ 2
-ghost: +phi 3
-giant: +yak 3
-knight: +khun 2
-warrior: +han 2
-elder: +thao 3
-sword: +dap 3
-axe: +khwan
-bell: +rakhang 3
-harp: +phin 2
-wheel: chakkra+ 2
-ring: +waen 2
-boat: +ruea 4
-ship: +samphao 4
-anchor: +samo 3
-candle: +thian 3
-treasure: rattana+ 5, +sap 2
-wing: +pik 2
-thief: +chon 2
-robber: +chon 2
-friend: mit+ 2
+new: +thmei 10
+old: +chas 9
+great: +thom 9, moha+ 2
+little: +toch 7
+long: +veng 7
+deep: +chrov 5
+high: +khpos 4
+low: +teab 5
+upper: +leu 8
+lower: +krom 8
+middle: +kandal 8, Kandal 2
+north: +cheung 6
+south: +tboung 6
+east: +kaet 5
+west: +lech 5
+black: +khmau 7
+white: +sar 7
+red: +krahom 7
+green: +baitong 4
+golden: +meas 7, sovann+ 2
+blue: +khiev 4
+yellow: +loeung 4
+crimson: +krahom 3
+oak: +thnot 5, Thnot 4
+pine: +srol 4
+birch: +russey 5, Russey 4
+ash: +ampil 6, Ampil 4
+elm: +chrey 5, Chrey 4
+linden: +pou 4, Pou 4
+willow: +samraong 3, Samraong 4
+thorn: +bonla 3
+rose: +kolab 4
+flower: +phka 4
+apple: +svay 7, Svay 4
+grass: +smau 3
+wolf: +chachak 3
+lynx: +khla 3
+cat: +khla 2
+eagle: +intry 3
+deer: +kdan 4
+horse: +seh 4
+ox: +ko 5
+sheep: +chiem 2
+boar: +chrouk 4
+raven: +kaek 4
+crow: +kaek 4
+swan: +hong 4
+crane: +kriel 4
+hawk: +khlaeng 2
+heron: +kok 3
+goose: +kngan 2
+dove: +preab 3
+fish: +trei 5
+hound: +chhke 3
+hare: +tonsay 3
+bee: +khmum 4
+serpent: +pos 4
+dragon: +neak 6
+stone: +thma 8
+iron: +daek 5
+copper: +spoan 3
+silver: +prak 5
+gold: +meas 6
+salt: +ambel 5, Ambel 4
+sand: +khsach 4
+clay: +dey 3
+mud: +phok 4
+coal: +thyung 3
+cold: +trocheak 4
+warm: +kdau 4
+dry: +snguot 2
+wind: +khyal 4
+storm: +pyuh 2
+quiet: +sngat 3
+wild: +prey 2
+fair: +monorom 3
+holy: preah+ 7
+free: serei+ 3
+king: +sdach 5, +luong 4, reach+ 2
+queen: +ksatrei 3
+lord: +okhna 3
+priest: +achar 4
+merchant: +chmuonh 3
+hunter: +prean 3
+fisher: +nesat 3
+smith: +cheang 3
+shepherd: +kongveal 2
+hermit: +rosei 3
+sun: +thngai 3, soriya+ 2
+moon: +chan 4
+star: +phkay 3
+shadow: +mlob 3
+fire: +phleung 3
+wine: +sra 2
+wheat: +srov 5
+far: +chhngay 3
+burnt: +chheh 3
+sweet: +phaem 3
+merry: +sabay 3
+crooked: +kaong 3
+rich: +sambour 4, Sambour 4
+flat: +reab 3
+round: +mul 3
+clear: +thla 3
+lady: +neang 4
+maiden: +srei 5
+god: +tevoda 4
+victory: +chey 5, +meanchey 3
+blessed: mongkol+ 4
+lucky: mongkol+ 3
+treasure: ratana+ 4
+sword: +khan 3
+boat: +tuk 3
+ship: +kapal 2
+bell: +chuong 2
 
 # numerals
-two: song+
-three: sam+
-five: ha+
-seven: chet+
-nine: kao+
-ten: sip+
-hundred: roi+
-thousand: phan+
+two: +pir 4
+three: +bei 5
+five: +pram 4
+seven: +prampir 3
+ten: +dop 2
+hundred: +roy 2
+thousand: +poan 2
 
 # lands
-land: lan+ 5, +phum 6, +rat 6
-country: khwaen+ 3, +prathet 2
-realm: +rattha
-domain: khwaen+ 2, monthon+
-march: +sima 3
-coast: fang+ 2
-isles: +thawip
+land: srok+ 5, nokor+ 3
+realm: nokor+ 5
+country: srok+ 4
+domain: khaet+ 3
 `,
-  settled: 0.5,
+  settled: 0.6,
   patterns: {
     feature: {
-      weight: 15,
-      templates: "hua {generic} 3, klang {generic} 2, nai {generic} 2, rim {generic}, chai {generic}"
+      weight: 12,
+      templates: "kbal {generic} 3, cheung {generic} 2, chong {generic}, mukh {generic}, {generic} 5"
     },
-    "modifier-generic": { weight: 45, templates: "{modifier}{generic} 10, {generic}{modifier} 5" },
-    "owner-generic": {
-      weight: 18,
-      female: 0.14,
-      templates: "{root}{generic} 8, {generic}{root} 4, {root}, phra{root}"
-    },
-    "generic-of": { weight: 12, templates: "{generic}{root} 4, {root}{generic} 2, {root} 2, pak{root}, mueang {root}" },
-    compound: {
-      weight: 10,
-      templates: "{settlement}{generic}{modifier} 2, {generic}{modifier} 3, {modifier}{generic}"
-    },
-    relative: { weight: 5, templates: "{root} {modifier}, {root}{modifier}, {modifier}{root}" },
-    "root-land": { templates: "{root}{generic} 7, {generic}{root} 2" },
-    "modifier-land": { templates: "{modifier}{generic} 5, {generic}{modifier} 4" }
+    "modifier-generic": { weight: 46, templates: "{generic}{modifier} 8, {modifier}{generic} 2, {modifier} 3" },
+    "owner-generic": { weight: 6, female: 0.15, templates: "{generic}{root}" },
+    "generic-of": { weight: 14, templates: "{generic}{root} 6, peam {root}, {root} 3" },
+    compound: { weight: 6, templates: "{generic}{modifier} 5, {settlement}{generic}{modifier}" },
+    relative: { weight: 6, templates: "{root}{modifier}" },
+    "root-land": { templates: "{generic}{root} 6, {root}{generic} 2" },
+    "modifier-land": { templates: "{generic}{modifier} 5, {modifier}{generic} 2" }
   }
 };
