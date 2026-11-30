@@ -59,22 +59,10 @@ import { rn, si } from "@/utils/number-utils";
 import { errorText, escapeHtml } from "@/utils/string-utils";
 
 const dialogId = "statesEditor" as const;
-const LEGEND_NAME = "States"; // the legend box this editor toggles
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
+
 let filterState: { search: string };
-let development: (number | undefined)[] = []; // the people's average by state, as the table was last built
-
-/** The people's average development; a dash where nobody lives */
-const renderDevelopmentCell = (level: number | undefined): string =>
-  level === undefined
-    ? `<div class="placeholder" data-col="development"></div>`
-    : `<div data-tip="${developmentTip(level)}" data-col="development">${rn(level)}</div>`;
-
-/** Taxes as a percent of product; null for the neutral lands or before an economy run */
-const taxBurden = (s: State): number | null => {
-  const accounts = s.i ? Accounts.ofState(s.i) : null;
-  return accounts?.product ? (accounts.taxes / accounts.product) * 100 : null;
-};
+let development: (number | undefined)[] = [];
 
 const columns: EditorColumn<State>[] = [
   { key: "color", width: "1.2em", permanent: true },
@@ -98,7 +86,7 @@ const columns: EditorColumn<State>[] = [
   {
     key: "capital",
     label: t("Capital"),
-    width: "7em",
+    width: "10em",
     sortBy: s => (s.i ? pack.burgs[s.capital]?.name || "" : ""),
     sortType: "alpha"
   },
@@ -159,7 +147,10 @@ const columns: EditorColumn<State>[] = [
     hidden: true,
     mobileHidden: true,
     tip: sentences(t("Tax burden: the taxes' share of the product"), EconomyTerms.openValue()),
-    sortBy: s => taxBurden(s) ?? -1
+    sortBy: s => {
+      const accounts = s.i ? Accounts.ofState(s.i) : null;
+      return accounts?.product ? (accounts.taxes / accounts.product) * 100 : -1;
+    }
   },
   {
     key: "corruption",
@@ -508,7 +499,7 @@ function renderStatesPage(view: TableView<State>): void {
     );
     const accounts = s.i ? Accounts.ofState(s.i) : null;
     const stability = Stability.get(s.i);
-    const burden = taxBurden(s);
+
     const expenses = s.economy.budget;
     const neutrals = s.i ? null : Accounts.ofState(0);
 
@@ -576,7 +567,7 @@ function renderStatesPage(view: TableView<State>): void {
         <div class="stateProduct placeholder" data-col="product"></div>
         <div class="stateWealth placeholder" data-col="wealth"></div>`
         }
-        ${renderDevelopmentCell(development[0])}
+        <div class=${development[0] ? "" : "placeholder"} data-tip="${developmentTip(development[0])}" data-col="development">${development[0] ? rn(development[0]) : ""}</div>
         <select class="cultureType placeholder" data-col="type">${getTypeOptions(0)}</select>
         <div data-col="expansionism">
           <span class="icon-resize-full placeholder"></span>
@@ -594,6 +585,8 @@ function renderStatesPage(view: TableView<State>): void {
 
     const capital = pack.burgs[s.capital].name;
     EmblemRenderer.trigger(`stateCOA${s.i}`, s.coa);
+    const burden = accounts?.product ? (accounts.taxes / accounts.product) * 100 : null;
+
     lines += /* html */ `<div
       class="states"
       data-id=${s.i}
@@ -649,7 +642,7 @@ function renderStatesPage(view: TableView<State>): void {
       <div data-tip="${stability ? sentences(EconomyTerms.stability(), t("Click to open the stability overview")) : EconomyTerms.noData()}" class="stateStability pointer" data-col="stability">${stability ? `${rn(stability.stability * 100)}%` : "—"}</div>
       <div data-tip="${sentences(EconomyTerms.stateProduct(), EconomyTerms.open())}" class="stateEconomy stateProduct pointer" data-col="product">🟡 ${si(accounts?.product ?? 0)}</div>
       <div data-tip="${sentences(EconomyTerms.wealth(), EconomyTerms.open())}" class="stateEconomy stateWealth pointer" data-col="wealth">🟡 ${rn(accounts?.wealth ?? 0, 2)}</div>
-      ${renderDevelopmentCell(development[s.i])}
+      <div class=${development[s.i] ? "" : "placeholder"} data-tip="${developmentTip(development[s.i] ?? 0)}" data-col="development">${development[s.i] ? rn(development[s.i]) : ""}</div>
       <select data-tip="${sentences(t("State type"), t("Defines growth model"), t("Click to change"))}" class="cultureType" data-col="type">${getTypeOptions(
         s.type
       )}</select>
@@ -1036,7 +1029,7 @@ function toggleLegend(): void {
       .filter(s => s.i && !s.removed && s.cells)
       .sort((a, b) => (b.area ?? 0) - (a.area ?? 0))
       .map((s): LegendItem => [s.i, s.color ?? "", s.name]);
-  LegendBoxes.toggle(LEGEND_NAME, getItems, t("No states to show"));
+  LegendBoxes.toggle("States", getItems, t("No states to show"));
 }
 
 function togglePercentageMode(): void {

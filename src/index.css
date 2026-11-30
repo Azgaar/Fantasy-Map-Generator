@@ -1404,6 +1404,13 @@ div.header {
   appearance: none;
 }
 
+.editorDialog .states [data-col] > div {
+  width: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 div.states {
   border: 1px solid #d4d4d4;
   background-image: linear-gradient(to right, #fafafa80 0%, #f0f0f080 50%, #c8c8c880 100%);
