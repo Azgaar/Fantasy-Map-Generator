@@ -42,6 +42,7 @@ export function handleMouseMove(event: MouseEvent | TouchEvent): void {
   const cellId = Pack.findCell(point[0], point[1]);
   if (cellId === undefined) return;
 
+  if (!window.dispatchEvent(new CustomEvent("kingdomos:map-tooltip", { cancelable: true, detail: { cell: cellId } }))) return;
   showNotes(event);
 
   const gridCellId = Grid.findCell(point[0], point[1]);

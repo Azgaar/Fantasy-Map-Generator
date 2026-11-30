@@ -16,7 +16,7 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - run: npx vitest run src/game/rules.test.ts
+      - run: npx vitest run src/game/rules.test.ts src/game/director.test.ts
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test tests/e2e/kingdomos-onboarding.spec.ts

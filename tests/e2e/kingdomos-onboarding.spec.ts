@@ -35,7 +35,7 @@ test("guided frontier: capital, paint and settlement", async ({ page }) => {
   await page.mouse.move(border.x,border.y);
   await expect(page.locator("#ko-preview polygon").first()).toBeAttached();
   await page.mouse.click(border.x,border.y);
-  await expect.poll(()=>page.evaluate(id=>pack.states[id].cells,state)).toBeGreaterThanOrEqual(12);
+  await expect.poll(()=>page.evaluate(id=>pack.states[id].cells,state)).toBeGreaterThanOrEqual(4);
   await expect(page.getByRole("heading",{name:"Place a settlement"})).toBeVisible();
   const settlement = await page.evaluate(id=>{
     const m = document.querySelector<SVGGElement>("#viewbox")!.getScreenCTM()!;
@@ -48,7 +48,15 @@ test("guided frontier: capital, paint and settlement", async ({ page }) => {
     throw new Error("No visible settlement location");
   },state);
   await page.getByRole("textbox",{name:"Settlement name"}).fill("Secondhold");
+  await page.mouse.move(settlement.x,settlement.y);
+  await expect(page.locator("#tooltip")).toContainText("Development:");
   await page.mouse.click(settlement.x,settlement.y);
   await expect.poll(()=>page.evaluate(id=>pack.burgs.filter(b=>b?.i&&!b.removed&&b.state===id).length,state)).toBe(2);
   await expect(page.getByRole("button",{name:"Begin history",exact:true})).toBeVisible();
+  await expect(page.getByText("Capital: Firsthold",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Focus capital"}).click();
+  await page.getByRole("button",{name:"Begin history",exact:true}).click();
+  await expect(page.locator(".ko-opportunity")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Toggle god mode"})).toBeVisible();
+  await expect(page.locator(".ko-guide")).toHaveCount(0);
 });

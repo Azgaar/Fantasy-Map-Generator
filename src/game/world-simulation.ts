@@ -20,7 +20,7 @@ export const landOwner=(i:number)=>pack.cells.state[i];
 export const capitalOf=(s:State)=>pack.burgs[s.capital]?.capital&&pack.burgs[s.capital]?.state===s.i?pack.burgs[s.capital]:towns(s.i).find(b=>b.capital);
 export const isMarket=(id:number)=>pack.markets.some(m=>m.centerBurgId===id);
 export const claimPreview=(s:State,i:number,n:number)=>frontierBrush(i,n,s.i,j=>pack.cells.c[j],landOwner,isLand);
-export const cedeTo=(s:State,i:number)=>isLand(i)&&landOwner(i)===s.i&&i!==capitalOf(s)?.cell?pack.cells.c[i].map(landOwner).find(id=>id&&id!==s.i&&s.diplomacy?.[id]==="Enemy"):undefined;
+export const cedeTo=(s:State,i:number)=>isLand(i)&&landOwner(i)===s.i&&i!==pack.burgs[s.capital]?.cell&&i!==s.center?pack.cells.c[i].map(landOwner).find(id=>id&&id!==s.i&&s.diplomacy?.[id]==="Enemy"):undefined;
 export const canFound=(s:State,i:number)=>isLand(i)&&!landOwner(i)&&pack.cells.c[i].some(j=>landOwner(j)===s.i);
 export function recruitmentOptions(s:State):{name:string;count:number}[]{
   const scale=options.map.units.population.scale;
@@ -46,7 +46,7 @@ export function recruitNative(s:State,unit:string,count:number,burgId:number,reg
   units[unit]=(units[unit]||0)+count;
   Military.setUnits(s.i,id,units);
 }
-export function foundNative(i:number):number{
+export function foundNative(i:number,market=true):number{
   if(!isLand(i)||landOwner(i))throw Error("Choose neutral land");
   const [x,y]=pack.cells.p[i];
   if(!pack.cells.culture[i]){
@@ -55,7 +55,7 @@ export function foundNative(i:number):number{
   }
   const id=States.add(x,y);
   const s=pack.states[id];
-  if(!isMarket(s.capital))Markets.addMarket(s.capital);
+  if(market&&!isMarket(s.capital))Markets.addMarket(s.capital);
   return id;
 }
 export function secedeNative(s:State,burgId:number):number{
