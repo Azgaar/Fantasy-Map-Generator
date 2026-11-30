@@ -113,17 +113,6 @@ const ELEMENT_PATTERNS: [RegExp, EntityType][] = [
   [/^religion(\d+)$/, "religion"],
   [/^biome(\d+)$/, "biome"]
 ];
-/** Layers whose elements carry their entity's id in a data attribute */
-const DATA_TARGETS: [layer: string, attribute: string, type: EntityType][] = [
-  ["#burgIcons, #goodsBurgs", "data-id", "burg"],
-  ["#burgEmblems", "data-i", "burg"],
-  ["#provinceEmblems", "data-i", "province"],
-  ["#stateEmblems", "data-i", "state"],
-  ["#goodsIcons", "data-i", "good"],
-  ["#ice", "data-id", "ice"],
-  ["#terrain", "data-id", "relief"],
-  ["#lakes, #coastline", "data-f", "feature"]
-];
 const REGIMENT_PATTERN = /^regiment(\d+)-(\d+)$/;
 const SEGMENT_PATTERN = /^segment(\d+)_\d+$/; // a journey segment carries its journey's note
 
@@ -715,32 +704,6 @@ class EntityLookup {
     for (const [pattern, type] of ELEMENT_PATTERNS) {
       const match = pattern.exec(elementId);
       if (match) return { type, id: +match[1] };
-    }
-    return undefined;
-  }
-
-  resolveTarget(target: Element | null): EntityRef | undefined {
-    for (
-      let element = target;
-      element && element.id !== "viewbox" && element.id !== "map";
-      element = element.parentElement
-    ) {
-      const labelType = element.getAttribute("data-label-type");
-      const type = labelType === "added" ? "addedLabel" : labelType;
-      const id = element.getAttribute("data-id");
-      if (type && id !== null && (ENTITY_TYPES as readonly string[]).includes(type)) {
-        const ref = this.parseKey(`${type}:${id}`);
-        if (ref) return ref;
-      }
-      for (const [layer, attribute, type] of DATA_TARGETS) {
-        const value = element.getAttribute(attribute);
-        const ref = value !== null && element.closest(layer) ? this.parseKey(`${type}:${value}`) : undefined;
-        if (ref) return ref;
-      }
-      const ruler = element.parentElement?.id === "ruler" ? element.parentElement : null; // measurers are drawn in order
-      if (ruler) return { type: "measurer", id: Array.from(ruler.children).indexOf(element) };
-      const ref = this.resolveElement(element.id);
-      if (ref) return ref;
     }
     return undefined;
   }

@@ -13,7 +13,8 @@ Key-tier users can ask the Assistant about the Map, but have to describe the pla
 What exists on `v1.155.0` and is reused as is:
 
 - **Left-click routing.** The default viewbox events open an editor for the clicked SVG element through three lookup tables (by the id of the element's parent, grandparent or great-grandparent group), plus a branch for Labels. The element itself is the input, so the routing knows nothing about entity refs.
-- **`MapEntities`.** One config object (`EntityLookup.types`) describes every entity type: name, kind, icon, zoom scale, Layers, highlight selector, position and geometry. `resolveTarget(element)` turns any map element into an `EntityRef`. Territory types (State, Province, Culture, Religion, Biome) already declare their per-Cell assignment through `cells`.
+- **`MapEntities`.** One config object (`EntityLookup.types`) describes every entity type: name, kind, icon, zoom scale, Layers, highlight selector, position and geometry. Territory types (State, Province, Culture, Religion, Biome) already declare their per-Cell assignment through `cells`.
+- **`resolveTarget(element)`** (`ui/map/map-targets.ts`) turns any map element into an `EntityRef`.
 - **Revealing.** `revealEntity(ref)` turns on the entity's Layers, zooms to it and outlines it. The Omnibar opens an entity with `MapEntities.open(ref)` when its type has an editor hook, and reveals it otherwise.
 - **The Omnibar.** One closed controller class with `open()` and `close()`, its own inline styles, capture-phase key handling while open, and closing on outside pointer-down, blur and `map:generated`. It is the pattern for the menu.
 - **The Assistant.** Only the Key tier gets the map tools, so only it can read the Map. The dialog exposes `open` and `toggle`. There is no way to send it a question from elsewhere in the app.
@@ -24,7 +25,7 @@ What exists on `v1.155.0` and is reused as is:
 Right-click anywhere on the map opens a small **map context menu** at the cursor. It lists **everything at that spot** across all Layers, one row per entity, from the most specific to the broadest:
 
 1. the entity left-click would open, first;
-2. everything else drawn under the cursor (`elementsFromPoint`, resolved by `MapEntities.resolveTarget`);
+2. everything else drawn under the cursor (`elementsFromPoint`, resolved by `resolveTarget`);
 3. what the Cell holds even when it isn't drawn there: its Burg, River, Routes, Markers, Zones, Journeys and Regiments, its resource Good and the Goods its Burg produces, its Feature, and its Market, Province, State, Culture, Religion and Biome.
 
 After the first row, rows are ordered by the entity type's zoom scale (largest first), which already ranks a Burg above a Province above a State. Each row shows the type's icon, the entity's name and its kind.
@@ -93,7 +94,7 @@ Rule: the smallest change that delivers the stories. Enlarge existing configs an
 ### `ContextMenu` controller (new, the only new source file)
 
 - One closed class, `ContextMenuController`, exported as the `ContextMenu` singleton and registered lazily in `Controllers` like the Omnibar. Public API: `open(event: MouseEvent)` and `close()`. Everything else is private.
-- On open: find the Cell under the cursor (`getPointer` + `Pack.findCell`), resolve `elementsFromPoint` through `MapEntities.resolveTarget` (keeping each entity's topmost element), append `MapEntities.at(cell)`, and dedupe by `MapEntities.key`. The first row stays first and the rest are sorted by `getDisplay(ref).scale`, highest first.
+- On open: find the Cell under the cursor (`getPointer` + `Pack.findCell`), resolve `elementsFromPoint` through `resolveTarget` (keeping each entity's topmost element), append `MapEntities.at(cell)`, and dedupe by `MapEntities.key`. The first row stays first and the rest are sorted by `getDisplay(ref).scale`, highest first.
 - Row element: the topmost element under the cursor; for an entity found only in the Cell, its own element (`getElementId`) when its Layers are on, never a Label (a territory's element is its Label, which would open the Label editor).
 - Only a drawn hit is pinned first; when nothing is drawn under the cursor, all rows are ordered by scale.
 - Row click: `openEditor(element)` for a drawn row. When there's no drawn element, or the routing has no editor for it, fall back to `MapEntities.open(ref)` and then `revealEntity(ref)`, exactly as the Omnibar does.
@@ -119,7 +120,7 @@ Rule: the smallest change that delivers the stories. Enlarge existing configs an
 
 Tests check observable behaviour: refs returned and their order, rows shown, what the Assistant receives. They don't check private helpers.
 
-- **`MapEntities.at`**: added to the existing `map-entities.test.ts`, using its fake `pack`. Covers: territory ids taken from the Cell, index-0 territories skipped and Biome 0 kept, Burg, River, Routes, Markers, Zones, Feature, Journeys, Market, Regiments and Goods (resource and produced) found, removed entities dropped. `resolveTarget` cases for Ice, Relief, Goods, Emblems and Measurers.
+- **`MapEntities.at`**: added to the existing `map-entities.test.ts`, using its fake `pack`. Covers: territory ids taken from the Cell, index-0 territories skipped and Biome 0 kept, Burg, River, Routes, Markers, Zones, Feature, Journeys, Market, Regiments and Goods (resource and produced) found, removed entities dropped. `resolveTarget` cases for Ice, Relief, Goods, Emblems and Measurers (now in `ui/map/map-targets.test.ts`).
 - **`ContextMenu`**: one new DOM test file, modelled on `omnibar.test.ts`. Covers: the first hit stays first and the rest are ordered by scale, duplicates are merged, *What's there?* appears only for the Key tier, hidden-Layer rows are dimmed, Escape and outside clicks close the menu.
 - **`Assistant.ask`**: added to the existing `controllers/assistant/shell.test.ts`. Covers: the question is sent in a writable Chat, and it waits in the input while busy.
 - No Playwright tests. The Journey editor inputs are checked by hand.

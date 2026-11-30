@@ -79,6 +79,7 @@ import { fitLegendBox } from "@/renderers/draw-legend";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { getLabelsData } from "@/renderers/labels/label-data";
 import { Layers } from "@/renderers/layers";
+import { StyleWriter } from "@/renderers/style-writer";
 import { TradeAnimation } from "@/renderers/trade-animation";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { Services } from "@/services";
@@ -214,6 +215,7 @@ const FMG = {
   Zones,
 
   Layers,
+  StyleWriter,
   ViewportLayers,
   TradeAnimation,
   EmblemRenderer,

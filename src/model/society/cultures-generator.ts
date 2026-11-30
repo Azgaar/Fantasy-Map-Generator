@@ -8,12 +8,12 @@ import { Emblems } from "@/model/political/emblems-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import type { Emblem } from "@/types/emblems";
 import type { PackedGraph } from "@/types/packed-graph";
-import { Dialog } from "@/ui/dialog/dialog";
 import { getColors, getRandomColor, requireColor } from "@/utils/color-utils";
 import { FlatQueue } from "@/utils/flat-queue";
 import { t } from "@/utils/i18n";
 import { abbreviate } from "@/utils/language-utils";
 import { log } from "@/utils/logger";
+import { report } from "@/utils/notices";
 import { minmax, rn } from "@/utils/number-utils";
 import { biased, P, ra, rand, rw } from "@/utils/probability-utils";
 import { requireCode, requireName, requireOneOf, requireOrigins } from "@/utils/validation-utils";
@@ -1638,15 +1638,20 @@ class CulturesGenerator {
         ];
         this.cells.culture = cultureIds;
 
-        Dialog.message({
-          message: `${t("The climate is harsh and people cannot live in this world.")}<br>${t("No cultures, states and burgs will be created.")}<br>${t("Please consider changing climate settings in the World Configurator")}`,
-          title: t("Extreme climate warning")
-        });
+        report(
+          [
+            `<b>${t("Extreme climate warning")}</b>`,
+            t("The climate is harsh and people cannot live in this world."),
+            t("No cultures, states and burgs will be created."),
+            t("Please consider changing climate settings in the World Configurator")
+          ].join("<br>")
+        );
         return;
       } else {
         log.warn(`Not enough populated cells (${populated.length}). Will generate only ${count} cultures`);
-        Dialog.message({
-          message: [
+        report(
+          [
+            `<b>${t("Extreme climate warning")}</b>`,
             t("There are only {{populated}} populated cells and it's insufficient livable area.", {
               populated: populated.length
             }),
@@ -1655,9 +1660,8 @@ class CulturesGenerator {
               limit: options.generation.cultures.limit
             }),
             t("Please consider changing climate settings in the World Configurator")
-          ].join("<br>"),
-          title: t("Extreme climate warning")
-        });
+          ].join("<br>")
+        );
       }
     }
 

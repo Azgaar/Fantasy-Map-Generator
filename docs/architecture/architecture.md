@@ -205,7 +205,7 @@ Roles, by layer:
 
 - **State** — the `styles` global, complete by construction: `Styles.parse` repairs an invalid or
   missing section from the defaults, so no read site carries a fallback. Serialized whole into the `.map`.
-- **Renderers** — read `styles.<element>.options` when drawing; `Styles.write` puts `attrs` onto the
+- **Renderers** — read `styles.<element>.options` when drawing; `StyleWriter.write` puts `attrs` onto the
   elements they drew, addressed by `data-layer` / `data-group`, never by element id.
 - **Controllers** — `Controllers.StyleEditor` is a form built from the schema at open time: it
   mutates the store and runs the change's effect (write the one attr, or redraw the layer).
@@ -398,17 +398,20 @@ controller that owns the interaction, or let the caller pass the behavior down: 
 `utils/registry.ts` takes its loading feedback from the registry that builds it, and the minimap
 follows the camera through `onViewportChange` in `ui/map/zoom.ts` rather than being called by it.
 
-Two seams carry what still has to travel up:
+Three seams carry what still has to travel up:
 
 - **`notify`** (`utils/notices.ts`): a model or renderer message for the user; `ui/tooltips` shows it.
+- **`report`** (`utils/notices.ts`): a generator's message for the end of a pipeline run, such as an
+  extreme-climate warning. A run starts with an empty list; once the map is drawn, `showReports`
+  (`ui/dialog/dialog-helpers.ts`) shows every report of the run in one window. A tooltip notice would
+  be overwritten before the map appears.
 - **`App`** (`ui/app-commands.ts`): the composition root's commands — generate or regenerate the map,
   sync the options panel, open a tab, the command catalog — bound by `app/index.ts` at start-up, so a
   controller or a service calls `App.regeneratePrompt()` without importing `app/`.
 
-A few direct upward imports are accepted where a seam would only add indirection: the style store
-redraws through the layers registry (`Styles.apply` → `Layers.draw`), the options model keeps custom
-icons in `services/local-db`, and the legend positions are stored with the dialog layouts in
-`ui/dialog/state`.
+A few direct upward imports are accepted where a seam would only add indirection: the options model
+keeps custom icons in `services/local-db`, and the legend positions are stored with the dialog layouts
+in `ui/dialog/state`.
 
 ---
 

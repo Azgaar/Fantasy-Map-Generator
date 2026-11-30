@@ -12,6 +12,7 @@ import { Styles } from "@/model/styles/styles";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
+import { StyleWriter } from "@/renderers/style-writer";
 import { IconsArchive } from "@/services/io/icons-archive";
 import { CUSTOM_PREFIX, LEGACY_PREFIX, StylePresetsService } from "@/services/style-presets";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -52,7 +53,7 @@ function applyPreset(presetJson: unknown): void {
   Styles.set(parsed);
   ensureGroupStyles();
 
-  Styles.writeAll();
+  StyleWriter.writeAll();
   // the defs resources are renderer-owned; their appliers shape them from the store
   applyVignetteOptions();
 

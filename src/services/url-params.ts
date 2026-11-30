@@ -10,6 +10,7 @@ import { Services } from "@/services";
 import { getRequestedMapSize } from "@/services/map-size";
 import { App } from "@/ui/app-commands";
 import { toggleAssistant } from "@/ui/assistant-bubble";
+import { showReports } from "@/ui/dialog/dialog-helpers";
 import { fitMapToScreen } from "@/ui/map/canvas";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
@@ -74,6 +75,7 @@ export async function generateMapOnLoad(config?: GenerationConfig): Promise<void
   fitMapToScreen();
   focusOn();
   toggleAssistant();
+  if (generated) showReports();
 }
 
 /** Apply the layer and viewport parameters once the map exists */

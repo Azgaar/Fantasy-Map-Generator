@@ -17,6 +17,7 @@ import type { Good } from "@/types/economy";
 import type { Point } from "@/types/global";
 import { developmentTip } from "@/ui/development-view";
 import { highlightEmblemElement } from "@/ui/map/highlight";
+import { resolveTarget } from "@/ui/map/map-targets";
 import { showMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
 import { findEl, getPointer } from "@/utils/node-utils";
@@ -55,7 +56,7 @@ let currentNoteId: string | null = null; // currently displayed note, to not rer
 export function showNotes(event: Event): void {
   if (findEl("notesEditor")) return;
 
-  const ref = MapEntities.resolveTarget(event.target instanceof Element ? event.target : null);
+  const ref = resolveTarget(event.target instanceof Element ? event.target : null);
   const id = ref && MapEntities.key(ref);
   const note = ref && Notes.get(ref);
 
@@ -154,12 +155,12 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
   if (group === "emblems" && target.tagName === "use") return getEmblemTip(target, parent, event);
 
   if (group === "rivers") {
-    const ref = MapEntities.resolveTarget(target);
+    const ref = resolveTarget(target);
     return withHint(escapeHtml(ref ? MapEntities.getName(ref) : ""));
   }
 
   if (group === "routes") {
-    const ref = MapEntities.resolveTarget(target);
+    const ref = resolveTarget(target);
     if (ref && MapEntities.get(ref)) {
       const name = MapEntities.getName(ref);
       return withHint(name ? escapeHtml(name) : undefined);

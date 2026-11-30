@@ -17,3 +17,15 @@ export function onNotice(next: Listener): void {
   listener = next;
   for (const notice of pending.splice(0)) next(...notice);
 }
+
+const reports: string[] = []; // told when the generation run is over
+
+/** Tell the user something once the map is generated: `showReports` puts every report in one window */
+export function report(message: string): void {
+  reports.push(message);
+}
+
+/** The reports since the last take; a pipeline run takes the stale ones before it starts */
+export function takeReports(): string[] {
+  return reports.splice(0);
+}

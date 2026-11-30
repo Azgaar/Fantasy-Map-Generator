@@ -13,7 +13,7 @@ import { cacheOceanLayer, clearOceanCache } from "./ocean-cache";
  * The two full-graph rects the rings are drawn over: the textured pattern fill and the flat base
  * colour. The ocean layer is permanent, so both are in place from the first draw onwards; each
  * draw re-sizes them, which is what keeps them covering the graph after a canvas resize.
- * They are born after the startup Styles.write, so they take their own attrs from the store
+ * They are born after the startup StyleWriter.write, so they take their own attrs from the store
  */
 function drawOceanBase(): void {
   const pattern = ensureEl("oceanPattern");

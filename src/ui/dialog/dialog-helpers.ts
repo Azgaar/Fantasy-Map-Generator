@@ -3,6 +3,7 @@
 import { Dialog } from "@/ui/dialog/dialog";
 import { t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
+import { takeReports } from "@/utils/notices";
 
 /** The note button every entity dialog puts in its toolbar, with its translated tooltip */
 export function noteButton(id: string, tip: string): string {
@@ -30,6 +31,12 @@ export function offerRename(from: string, to: string, onConfirm: () => void): vo
     confirm: t("Rename"),
     onConfirm
   });
+}
+
+/** What the generators reported during a pipeline run, in one window once the map is drawn */
+export function showReports(): void {
+  const reports = takeReports();
+  if (reports.length) Dialog.message({ id: "generationReports", message: reports.join("<br><br>") });
 }
 
 // TODO: editors should register a refresh callback when they open,

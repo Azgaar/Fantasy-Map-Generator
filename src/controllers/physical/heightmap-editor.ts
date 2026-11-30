@@ -32,7 +32,7 @@ import { viewport } from "@/renderers/viewport/viewport";
 import { Services } from "@/services";
 import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
-import { refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { refreshEditors, showReports } from "@/ui/dialog/dialog-helpers";
 
 import { dialogState } from "@/ui/dialog/state";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
@@ -496,10 +496,13 @@ async function finalizeHeightmap(): Promise<void> {
   }
 
   const mode = ensureEl("heightmapEditMode").innerHTML;
+  let regenerated = false; // only a finished erase run has reports to show
 
   try {
-    if (mode === "erase") await regenerateErasedData();
-    else if (mode === "keep") restoreKeptData();
+    if (mode === "erase") {
+      await regenerateErasedData();
+      regenerated = true;
+    } else if (mode === "keep") restoreKeptData();
     else if (mode === "risk") restoreRiskedData();
   } catch (error) {
     // the editor is exited anyway, so the user isn't stuck in it; a Risk edit leaves the map as it was
@@ -513,6 +516,7 @@ async function finalizeHeightmap(): Promise<void> {
   removeDrainage();
   Layers.draw("ocean", "landmass", "lakes", "coastline");
   Layers.set(storedLayers);
+  if (regenerated) showReports();
 }
 
 async function regenerateErasedData(): Promise<void> {

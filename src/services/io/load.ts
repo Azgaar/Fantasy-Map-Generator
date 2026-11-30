@@ -19,6 +19,7 @@ import { Hatches } from "@/renderers/hatches";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
 import { applyPerformanceSettings } from "@/renderers/performance";
+import { StyleWriter } from "@/renderers/style-writer";
 import { TradeAnimation } from "@/renderers/trade-animation";
 import { undraw } from "@/renderers/undraw";
 import { Services } from "@/services";
@@ -407,7 +408,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
 
     await Layers.loadIcons();
     Layers.drawAll();
-    Styles.writeAll();
+    StyleWriter.writeAll();
     applyVignetteOptions(); // the vignette mask is renderer-owned; its applier shapes it from the store
     applyPerformanceSettings();
     applyDefaultViewboxEvents();

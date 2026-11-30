@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from "vitest";
 import { Styles } from "@/model/styles/styles";
+import { StyleWriter } from "@/renderers/style-writer";
 import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { drawRelief } from "./draw-relief-icons";
@@ -80,7 +81,7 @@ test("relief stroke color is a group attribute shared by mixed sets without repl
   expect(uses).toHaveLength(3);
   for (const color of ["#aabbcc", "#23343f"]) {
     styles.relief.attrs.stroke = color;
-    Styles.writeAttr(["relief", "attrs", "stroke"]);
+    StyleWriter.writeAttr(["relief", "attrs", "stroke"]);
     expect(terrain.getAttribute("stroke")).toBe(styles.relief.attrs.stroke);
     expect(Array.from(terrain.querySelectorAll("use"))).toEqual(uses);
     for (const use of uses) {
