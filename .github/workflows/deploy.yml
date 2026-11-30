@@ -3,7 +3,7 @@ name: Deploy static content to Pages
 
 on:
   push:
-    branches: ["master"]
+    branches: ["kingdomos-reborn"]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -16,6 +16,7 @@ permissions:
 
 env:
   ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+  KINGDOMOS_PAGES: 1
 
 # Allow one concurrent deployment
 concurrency:
@@ -41,6 +42,8 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      - name: Verify fork asset base
+        run: grep -q '/Azgaar-map/' dist/index.html
       - name: Setup Pages
         uses: actions/configure-pages@v6
       - name: Upload artifact

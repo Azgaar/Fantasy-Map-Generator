@@ -377,6 +377,8 @@ function mount(): void {
   render();
 }
 window.addEventListener("map:generated", () => {
+  // Keep native Azgaar available without an overlay; the hosted game is explicitly opt-in.
+  if (new URLSearchParams(location.search).get("kingdomos") !== "1") return;
   mapReady = true; selectedCell = -1; targetState = 0; sourceBurg = 0;
   if (pending) {
     const loaded = pending; pending = null; clearTimeout(pendingTimer); busy = false;
