@@ -52,14 +52,14 @@ The culture set also sets the world's [development](https://github.com/Azgaar/Fa
 - Guantzu: Inspired by [Cantonese people](https://en.wikipedia.org/wiki/Cantonese_people). Useful as an additional culture in China. Namesbase: Cantonese. [More info about Cantonese culture](https://en.wikipedia.org/wiki/Lingnan_culture).
 - Ulus: Inspired by the [Mongolic peoples](https://en.wikipedia.org/wiki/Mongolic_peoples) like the [Mongols](https://en.wikipedia.org/wiki/Mongols). Ulus translates to "state" or "nation" in a political way. Namesbase: Mongolian. [More info about Mongolian culture](https://en.wikipedia.org/wiki/Culture_of_Mongolia).
 - Levent: Represents the peoples of the [Levant](https://en.wikipedia.org/wiki/Levant), the eastern Mediterranean coast. Namesbase: Levantine. [More info about the Levant](https://en.wikipedia.org/wiki/Levant).
-- Polan: Inspired by the [Polans](https://en.wikipedia.org/wiki/Polans_(western)) and other West Slavs. Namesbase: Polish. [More info about Polish culture](https://en.wikipedia.org/wiki/Culture_of_Poland).
+- Polan: Inspired by the [Polans](<https://en.wikipedia.org/wiki/Polans_(western)>) and other West Slavs. Namesbase: Polish. [More info about Polish culture](https://en.wikipedia.org/wiki/Culture_of_Poland).
 - Gaelan: Represents the [Gaels](https://en.wikipedia.org/wiki/Gaels) of Ireland and Scotland. Namesbase: Gaelic. [More info about Gaelic Ireland](https://en.wikipedia.org/wiki/Gaelic_Ireland).
 - Bharati: Represents the peoples of [North India](https://en.wikipedia.org/wiki/North_India). Namesbase: Hindustani. [More info about culture of India](https://en.wikipedia.org/wiki/Culture_of_India).
 - Siyam: Inspired by the [Thai people](https://en.wikipedia.org/wiki/Thai_people) and their kingdoms. Namesbase: Thai. [More info about Thai culture](https://en.wikipedia.org/wiki/Culture_of_Thailand).
 - Abyssini: Inspired by the [Habesha peoples](https://en.wikipedia.org/wiki/Habesha_peoples) of the Ethiopian highlands. Namesbase: Ethiopic. [More info about Ethiopian culture](https://en.wikipedia.org/wiki/Culture_of_Ethiopia).
 - Kemeti: Inspired by [ancient Egypt](https://en.wikipedia.org/wiki/Ancient_Egypt). Namesbase: Egyptian. [More info about culture of ancient Egypt](https://en.wikipedia.org/wiki/Ancient_Egypt#Culture).
 - Malakka: Inspired by the peoples of the [Malay Archipelago](https://en.wikipedia.org/wiki/Malay_Archipelago). Namesbase: Malay. [More info about Malay culture](https://en.wikipedia.org/wiki/Malay_culture).
-- Kartlian: Inspired by the [Georgians](https://en.wikipedia.org/wiki/Georgians) of the Caucasus. Namesbase: Georgian. [More info about culture of Georgia](https://en.wikipedia.org/wiki/Culture_of_Georgia_(country)).
+- Kartlian: Inspired by the [Georgians](https://en.wikipedia.org/wiki/Georgians) of the Caucasus. Namesbase: Georgian. [More info about culture of Georgia](<https://en.wikipedia.org/wiki/Culture_of_Georgia_(country)>).
 - Litvan: Represents the [Balts](https://en.wikipedia.org/wiki/Balts). Namesbase: Lithuanian. [More info about Lithuanian culture](https://en.wikipedia.org/wiki/Culture_of_Lithuania).
 - Mayab: Inspired by the [Maya peoples](https://en.wikipedia.org/wiki/Maya_peoples). Namesbase: Maya. [More info about Maya civilization](https://en.wikipedia.org/wiki/Maya_civilization).
 - Tibalaya: Inspired by the [Tibetan people](https://en.wikipedia.org/wiki/Tibetan_people) of the high plateau. Namesbase: Tibetan. [More info about Tibetan culture](https://en.wikipedia.org/wiki/Tibetan_culture).
@@ -173,7 +173,7 @@ Seventeen fictional races plus five human cultures.
 - Seraphel (Angelic): Rare angels of cool heights. Namesbase: Celestial.
 - Cottan (Halfling): Small folk of mild farmland.
 - Gnomkin (Gnomish): Tinkering gnomes of wooded hills. Namesbase: Gnome.
-- Robotica (Construct): Constructs and automatons of cold heights, their places named with codes such as SDC-23-L. Namesbase: Robotic.
+- Robotic (Construct): Constructs and automatons of cold heights. Namesbase: Robotic.
 
 **Fantasy humans**
 
@@ -241,4 +241,4 @@ Thirty-seven cultures are defined, but at most 18 are placed on a map. Real-worl
 
 ### Random
 
-This set does not use a predefined list. For each culture it picks a random namesbase and generates the culture name from it, so the result is different every time. Up to 100 cultures can be requested.
+This set does not use a predefined list. For each culture it picks a random namesbase and generates the culture name from it, so the result is different every time. The Robotic namesbase is rare here, and its cultures are called Robotica. Up to 100 cultures can be requested.

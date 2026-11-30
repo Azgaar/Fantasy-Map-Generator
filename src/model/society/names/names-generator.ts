@@ -13,6 +13,7 @@ const STEM_LENGTH = 4; // a stem is cut once it is this long
 const WORD_TRIES = 60; // how many times a word that is not free is walked anew
 const WORD_PATIENCE = 12; // how many walks before a longer word will do
 export const PEOPLE_LENGTH: [number, number] = [4, 8]; // of a personal name, where its list sets none
+const ROBOTIC_PEOPLE = "Robotic"; // codes read as gibberish for a people
 
 // Proper names off a base's lists: places, waters, persons, peoples
 class NamesGenerator {
@@ -149,6 +150,11 @@ class NamesGenerator {
   /** What a people of a base is called: the stem of a place name no culture of the map is called by */
   getPeople(id: string): string {
     const taken = new Set(pack.cultures.map(({ name }) => name));
+    if (id === "robotic") {
+      let name = ROBOTIC_PEOPLE;
+      for (let n = 2; taken.has(name); n++) name = `${ROBOTIC_PEOPLE}-${n}`;
+      return name;
+    }
     for (let attempt = 0; ; attempt++) {
       const stem = this.getStem(id);
       const isWhole = stem.length >= PEOPLE_NAME || Corpora.isSyllabic(stem);
