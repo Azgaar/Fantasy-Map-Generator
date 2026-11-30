@@ -77,6 +77,7 @@ class OptionsModel {
           winds: [225, 45, 225, 315, 135, 315]
         },
         cultures: { set: "world" },
+        names: { mode: "semantic" },
         lore: { name: "", description: "", calendar: { year: 1000, era: "Era", eraShort: "E" } },
         units: {
           distance: { unit: isImperial() ? "mi" : "km", scale: 3 },
@@ -310,6 +311,7 @@ class OptionsModel {
     map.relief = previous.relief;
     map.goods = previous.goods;
     map.nameBases = previous.nameBases;
+    map.names = previous.names;
     clearEntityMultipliers(map.goods);
 
     // and the requests it consumes

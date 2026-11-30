@@ -47,6 +47,16 @@ Every name has one of ten shapes, called patterns. The Patterns tab of the Names
 
 A number may stand where a describing word does: Three Towers, Tri Vezhi.
 
+### Names without meanings
+
+The **Names** option in the Options tab chooses how places are named:
+
+- **Semantic**, the default: names with meanings, as described above.
+- **Generated**: plain names that only sound like their language, made by the name base's Markov chain, as before names had meanings. Capitals get shorter names.
+- **Picked**: burgs, islands, rivers and lakes take names from the base's lists as they are written. Once a list runs out, names are generated.
+
+In both plain modes, states, provinces and continents get a generated root with the base's land suffix, such as Frankland or Frankia. The option is saved with the map and kept for new maps. It applies to names given from then on, and renames nothing already on the map.
+
 ## Names in the interface
 
 - **Name Editor**: names are changed in one dialog. Open it with the pencil beside the name in a burg, river, lake or route editor, or with a click on the name of a state, a province or a feature in its table. The Burg Editor shows the meaning in small print under the name.

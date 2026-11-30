@@ -195,7 +195,6 @@ export const greek: WrittenNameBase = {
       "Sestos",
       "Scidros",
       "Sicyon",
-      "",
       "Sinope",
       "Siris",
       "Smyrna",

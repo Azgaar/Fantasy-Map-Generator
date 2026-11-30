@@ -66,6 +66,7 @@ behaving like itself).
 | `states.growthRate`  | only the states generator, whenever it is asked to run | `generation` |
 | heightmap template   | the generators that raise the terrain, while they run  | `generation` |
 | `cultures.set`       | marker generation branches on it long after generation | `map`        |
+| `names.mode`         | every name given after generation, renames included    | `map`        |
 | `coastline`          | building a feature path at render time                 | `map`        |
 | `relief.rules`       | re-placing a pool's relief long after generation       | `map`        |
 | `graph.width/height` | every latitude, longitude and full-map cover           | `map`        |

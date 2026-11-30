@@ -1,6 +1,6 @@
 // Semantic names on real generated maps
 import { group } from "d3";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fitsOf, settlementOf } from "@/data/name-concepts";
 import { Goods } from "@/model/economy/goods-generator";
 import { Rivers } from "@/model/physical/river-generator";
@@ -323,5 +323,45 @@ describe("a place renamed", () => {
       expect(Meanings.render(named.meaning, named.meaning.origin)).toBe(named.meaning.own ?? named.name);
     }
     expect(Toponyms.renamedAfter({ type: "river", id }, "Zorvath")).toEqual([]); // nothing changed
+  });
+});
+
+describe.each(["chain", "pick"] as const)("names without meanings: %s", mode => {
+  beforeAll(async () => {
+    options.generation.cultures.set = "european";
+    options.map.names.mode = mode;
+    await generateMap({ seed: `plain-${mode}`, points: 5000 });
+  });
+  afterAll(() => {
+    options.map.names.mode = "semantic";
+  });
+
+  it("gives burgs, rivers, lakes and islands proper names", () => {
+    const features = pack.features.filter(feature => feature && feature.type !== "ocean");
+    for (const { name, meaning } of [...living(pack.burgs), ...pack.rivers, ...features]) {
+      expect(name, name).toBeTruthy();
+      expect(meaning?.pattern, name).toBe("proper");
+    }
+  });
+
+  it("names lands with a root and the base's word for a land", () => {
+    for (const { name, meaning } of [...living(pack.states), ...living(pack.provinces)]) {
+      if (meaning?.pattern !== "root-land") continue; // a province named after its burg
+      expect(meaning.tokens[1], name).toBe("land");
+      expect(Meanings.render(meaning, meaning.origin)).toBe(name);
+    }
+    expect(living(pack.states).every(({ meaning }) => meaning?.pattern === "root-land")).toBe(true);
+  });
+
+  it.runIf(mode === "pick")("picks burg names from the list until it runs out", () => {
+    const taken = new Set(living(pack.burgs).map(({ name }) => name));
+    for (const burg of living(pack.burgs)) {
+      const { names } = NameBases.resolve(pack.cultures[burg.culture!].base).places;
+      if (!names.includes(burg.name!))
+        expect(
+          names.every(name => taken.has(name)),
+          burg.name
+        ).toBe(true);
+    }
   });
 });

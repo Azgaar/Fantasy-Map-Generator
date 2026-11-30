@@ -20,7 +20,7 @@ import type { River } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import { States } from "@/model/political/states-generator";
-import type { Meaning, NameBase, Named, Pattern, PlaceRef, PlaceType, Token } from "@/types/names";
+import type { Corpus, Meaning, NameBase, Named, Pattern, PlaceRef, PlaceType, Token } from "@/types/names";
 import { P, pickWeighted, ra, seeded } from "@/utils/probability-utils";
 import { Appropriation } from "./appropriation";
 import { Lexicon } from "./lexicon";
@@ -288,8 +288,10 @@ class ToponymsGenerator {
    * A burg with no group yet takes a name that says nothing of its size */
   burg(burg: Burg, { burgs = pack.burgs, taken = this.burgNames(burgs), baseId }: BurgOptions = {}): Coined {
     const base = NameBases.resolve(baseId ?? pack.cultures[burg.culture!].base);
-    const picked = this.pickBurg(base, taken);
-    if (picked) return picked;
+    const mode = plainMode();
+    const generated = () => (burg.capital ? Names.getBaseShort(base.id) : Names.getBase(base.id));
+    if (mode === "chain") return proper(generated, base, taken);
+    if (mode === "pick" || base.places.mode === "pick") return this.pickBurg(base, taken);
     const site = this.getSite(burg);
     const landmark = Sites.pickConcept("landmark", site, base, 3); // what the place stands out for
     const water = this.getWater(burg, site, base);
@@ -314,12 +316,11 @@ class ToponymsGenerator {
       if (pattern === "feature" && patterns.length > 1) patterns = without(patterns, "feature"); // its names stay the same
     }
 
-    return proper(() => (burg.capital ? Names.getBaseShort(base.id) : Names.getBase(base.id)), base, taken);
+    return proper(generated, base, taken);
   }
 
-  // a listed place not on the map yet, where the base picks its burg names; one like them when all are taken
-  private pickBurg(base: NameBase, taken: Taken): Coined | undefined {
-    if (base.places.mode !== "pick") return undefined;
+  // a listed place not on the map yet; one like them when all are taken
+  private pickBurg(base: NameBase, taken: Taken): Coined {
     const free = base.places.names.filter(name => !taken.has(name));
     return proper(() => (free.length ? ra(free) : Names.getBase(base.id)), base, taken);
   }
@@ -410,14 +411,16 @@ class ToponymsGenerator {
     root: () => Token,
     { size, water, after, land }: { size: LandSize; water?: Token; after?: PlaceRef; land?: Concept } // after: the water's
   ): Coined {
+    const plain = plainMode() !== undefined; // a stem and the base's land suffix, as before names had meanings
+    const rootOf = plain ? (): Token => `~${Names.getStem(base.id)}` : root;
     const landSite = { ...site, ...LAND_SITES[size] };
     const weigh = (pattern: Pattern) =>
       Lexicon.patternWeight(base, pattern) * (pattern === "modifier-land" && size === "big" ? BIG_DESCRIBED : 1);
     let shortest: Coined | undefined;
     for (let attempt = 0; ; attempt++) {
-      const pattern = pickBy(LAND_PATTERNS, weigh);
-      const first = pattern === "root-land" ? root() : Sites.pickConcept("modifier", landSite, base)!;
-      const tokens = [first, land ?? Sites.pickLand(base, landSite)];
+      const pattern = plain ? "root-land" : pickBy(LAND_PATTERNS, weigh);
+      const first = pattern === "root-land" ? rootOf() : Sites.pickConcept("modifier", landSite, base)!;
+      const tokens = [first, plain ? "land" : (land ?? Sites.pickLand(base, landSite))];
       const meaning = withAfter({ pattern, tokens, origin: base.id }, first === water ? after : undefined);
       const named = this.accept(meaning, base, taken, 3);
       if (named && !isLongLand(named.name)) return named;
@@ -596,6 +599,8 @@ class ToponymsGenerator {
     const course = river.cells.filter(cell => cell >= 0);
     const cell = course[Math.floor(course.length / 2)] ?? river.mouth;
     const { base, site } = this.getGround(cell, baseId, river.mouth);
+    const mode = plainMode();
+    if (mode) return proper(() => Names.getWater(base.id, mode), base, taken);
     const isSmall = river.type !== "River"; // a brook, a creek or a fork
     site[isSmall ? "small" : "big"] = 2;
     const waters = Lexicon.spoken(
@@ -622,6 +627,8 @@ class ToponymsGenerator {
   /** A meaning for a lake and its name in the base of the culture on its shore, or in the base given */
   private lake(lake: Feature, { taken = this.featureNames(), baseId }: PlaceOptions = {}): Coined {
     const { base, site } = this.getGround(lake.shoreline?.[0] || lake.firstCell, baseId);
+    const mode = plainMode();
+    if (mode) return proper(() => Names.getWater(base.id, mode), base, taken);
     const waters = Lexicon.spoken(
       base,
       lake.cells < POOL_CELLS ? ["pool", "pool", "tarn", "lake", "eye"] : ["lake", "lake", "lake", "water", "eye"]
@@ -640,6 +647,8 @@ class ToponymsGenerator {
    * of someone's. A continent is named as a land */
   private island(island: Feature, { taken = this.featureNames(), baseId }: PlaceOptions = {}): Coined {
     const { base, site } = this.getGround(island.firstCell, baseId);
+    const mode = plainMode();
+    if (mode) return proper(() => (mode === "pick" ? ra(base.places.names) : Names.getBase(base.id)), base, taken);
     const root = () => this.getLandRoot(base);
     if (island.subtype === "continent") return this.coinLand(base, taken, site, root, { size: "middle", land: "land" });
 
@@ -861,6 +870,12 @@ function proper(draw: () => string, base: NameBase, taken: Taken): Coined {
   for (let attempt = 1; attempt < TRIES && taken.has(name); attempt++) name = draw();
   return { name, meaning: Meanings.proper(name, base.id) };
 }
+
+/** How names are made map-wide where not with meanings: off the bases' lists, generated or picked */
+const plainMode = (): Corpus["mode"] => {
+  const { mode } = options.map.names;
+  return mode === "semantic" ? undefined : mode;
+};
 
 const without = <T>(items: T[], item: T) => items.filter(other => other !== item);
 

@@ -48,12 +48,12 @@ class NamesGenerator {
   }
 
   /** A proper name of a river or a lake: off the chain of the base's waters or one of them as it is, as the list
-   * says; a place name where the base lists none */
-  getWater(id: string): string {
+   * or `mode` says; a place name where the base lists none */
+  getWater(id: string, mode?: Corpus["mode"]): string {
     const base = NameBases.resolve(id);
     const waters = NameBases.watersOf(base);
-    if (!waters) return this.getBase(id);
-    if (waters.mode === "pick") return ra(waters.names);
+    if (!waters) return mode === "pick" ? ra(base.places.names) : this.getBase(id);
+    if ((mode ?? waters.mode) === "pick") return ra(waters.names);
     return this.coin(waters, base, waters.length ?? NameBases.placeLength(base));
   }
 

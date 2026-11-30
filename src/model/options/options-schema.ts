@@ -287,6 +287,7 @@ export const mapSchema = z.strictObject({
   geography,
   climate,
   cultures: z.strictObject({ set: cultureSetId }),
+  names: z.strictObject({ mode: z.enum(["semantic", "chain", "pick"]) }),
   lore,
   units,
   style: z.strictObject({ preset: z.string().min(1) }),
