@@ -506,12 +506,14 @@ function mount(): void {
       const id=mapCell(e);if(id===undefined)return;
       e.stopImmediatePropagation();selectedCell=id;
       safe(()=>{
+        const previousLand = current()?.cells ?? 0;
+        const previousTowns = current() ? stateBurgs(current()!.i).length : 0;
         if(tool==="found")found();
         else if(tool==="paint")spend("expand",s=>{const taken=claim(s,id,brush);record(s.name+" expanded by "+taken.length+" cells",[s.i]);status="Claimed "+taken.length+" land cells.";});
         else if(tool==="settle")spend("settle",placeBurg);
         else{const owner=pack.cells.state[id];if(owner&&pack.states[owner]?.i&&!pack.states[owner].removed){requireGame().active=owner;sourceBurg=0;targetState=0;}}
-        if(inSetup()&&tool==="paint"&&(current()?.cells??0)>=12)tool="settle";
-        if(inSetup()&&tool==="settle"&&current()&&stateBurgs(current()!.i).length>=2&&status.endsWith("founded."))tool="inspect";
+        if(inSetup()&&tool==="paint"&&previousLand<12&&(current()?.cells??0)>=12)tool="settle";
+        if(inSetup()&&tool==="settle"&&previousTowns<2&&current()&&stateBurgs(current()!.i).length>=2&&status.endsWith("founded."))tool="inspect";
       });
       hoverCell=-1;drawPreview();drawSelection();
     },true);

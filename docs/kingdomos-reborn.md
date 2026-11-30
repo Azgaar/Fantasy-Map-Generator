@@ -22,3 +22,5 @@ The fork owner must enable GitHub Pages with Source: GitHub Actions in Settings 
 
 ## Guided setup (iteration 2)
 Choose a world, name and place a capital, paint connected frontier cells with hover preview, and place a second settlement. Setup is free and saved with the campaign. You can skip the tutorial and continue founding or painting before starting history. Drag pans; click paints one connected patch. Economy and advanced gameplay are deferred until Begin history; experimental systems remain available in a separate drawer. Existing saves default to normal play. The new brush rules have unit tests; browser testing remains necessary.
+
+The KingdomOS prototype workflow now also runs a browser smoke test for founding a named capital, previewing and painting a frontier, and placing a second settlement. Once the tutorial milestone is complete, selecting paint again stays in paint mode.

@@ -18,3 +18,5 @@ jobs:
       - run: npm ci
       - run: npx vitest run src/game/rules.test.ts
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/kingdomos-onboarding.spec.ts
