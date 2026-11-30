@@ -763,14 +763,14 @@ class CulturesGenerator {
           shield: "renaissance"
         }, // Gnome
         {
-          name: "Robotic",
+          name: "Robotica",
           development: 50,
           ancestry: "Construct",
           base: "robotic",
           odd: 0.1,
           sort: (i: number) => (n(i) * h[i]) / td(i, 8) / bd(i, [2, 10, 11], 6),
           shield: "square"
-        }, // Robotic
+        }, // Robotica
         // fantasy human
         {
           name: "Anor",
