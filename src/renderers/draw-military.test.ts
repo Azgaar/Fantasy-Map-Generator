@@ -22,8 +22,8 @@ test("changing the selected icon updates its frame as well as its reference", ()
   drawRegiment(regiment, 1);
   const use = document.querySelector<SVGUseElement>("use.regimentIcon")!;
   for (const [icon, frame] of [
-    ["custom-image", ["-20", "-5", "10", "10"]],
-    ["glyph-2694-fe0f", ["-19", "-4", "8", "8"]]
+    ["custom-image", ["-25", "-5", "10", "10"]],
+    ["glyph-2694-fe0f", ["-24", "-4", "8", "8"]]
   ] as const) {
     regiment.icon = icon;
     updateRegimentIcon(use, regiment);

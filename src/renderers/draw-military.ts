@@ -22,7 +22,7 @@ export function getRegimentStep(): number {
 
 export function getRegimentWidth(regiment: Regiment): number {
   const size = styles.military.options.boxSize;
-  return regiment.n ? size * 6 : size * 4;
+  return regiment.n ? size * 4 : size * 6;
 }
 
 export const regimentTransform = ({ x, y, angle }: Regiment): string =>
