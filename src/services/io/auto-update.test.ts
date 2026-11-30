@@ -38,6 +38,9 @@ beforeEach(() => {
   globalThis.pack = { features: [] } as unknown as typeof globalThis.pack; // migrations run against a loaded map
 });
 
+// a debounced options save would fire after jsdom is gone
+afterEach(() => Options.persist());
+
 vi.mock("@/services/style-presets", () => ({
   StylePresetsService: { load: async () => ({ name: "default", styles: {} }) }
 }));
