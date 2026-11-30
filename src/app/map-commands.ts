@@ -828,6 +828,7 @@ const regenerationMessage = (
 
 /** "Do not ask again" covers this regeneration alone, for the session */
 function confirmRegeneration(id: string, action: () => unknown): void {
+  if(document.body.classList.contains("ko-restricted")) { tip("Regeneration is disabled during a campaign. Use KingdomOS Refresh economy for production updates.", false, "warn"); return; }
   const key = `regenerateDontAsk-${id}`;
   if (sessionStorage.getItem(key)) return void applyRegeneration(action);
 
@@ -857,6 +858,7 @@ type EconomyPart = (typeof ECONOMY_PARTS)[number];
 
 /** Asks what to regenerate, each time: choosing is the point of it */
 export function openEconomyRegeneration(preset: EconomyPart[]): void {
+  if(document.body.classList.contains("ko-restricted")) { tip("Regeneration is disabled during a campaign. Use KingdomOS Refresh economy for production updates.", false, "warn"); return; }
   const labels: Record<EconomyPart, string> = {
     restore: t("Restore default goods"),
     deposits: t("Regenerate good deposits"),
@@ -900,6 +902,7 @@ export function openEconomyRegeneration(preset: EconomyPart[]): void {
 
 /** Asks how to recalculate the forces, each time: of one state or of all, after the `units` changed or of every unit */
 export function openMilitaryRegeneration({ units, stateId }: { units?: string[]; stateId?: number } = {}): void {
+  if(document.body.classList.contains("ko-restricted")) { tip("Regeneration is disabled during a campaign. Use KingdomOS Refresh economy for production updates.", false, "warn"); return; }
   const state = stateId ? pack.states[stateId] : undefined;
   const stateIds = state ? [state.i] : undefined;
   const run = (action: () => void) => () =>

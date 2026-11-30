@@ -68,3 +68,8 @@ export function progressTask(task:HistoricalTask,amount:number):void {
   if(!Number.isInteger(amount)||amount<1||task.done+amount>task.max)throw Error("Action exceeds this opportunity's limit");
   task.done+=amount;
 }
+
+/** Native edits may exceed the event budget; progress is capped, not the world. */
+export function reconcileProgress(task:HistoricalTask,measured:number):void {
+  task.done=Math.max(0,Math.min(task.max,Math.floor(measured)));
+}

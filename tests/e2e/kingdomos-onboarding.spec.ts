@@ -4,7 +4,7 @@ import { waitForMap } from "./wait-for-map";
 test("guided frontier: capital, paint and settlement", async ({ page }) => {
   test.setTimeout(180_000);
   page.on("dialog", dialog => dialog.accept());
-  await page.goto("/Fantasy-Map-Generator/?kingdomos=1");
+  await page.goto((process.env.KINGDOMOS_PAGES?"/Azgaar-map/":"/Fantasy-Map-Generator/")+"?kingdomos=1");
   await waitForMap(page);
   await page.getByRole("button", { name: "Start fresh frontier" }).click();
   await expect(page.getByRole("heading",{name:"Place a capital"})).toBeVisible();
@@ -36,11 +36,24 @@ test("guided frontier: capital, paint and settlement", async ({ page }) => {
   await expect(page.locator("#ko-preview polygon").first()).toBeAttached();
   await page.mouse.click(border.x,border.y);
   await expect.poll(()=>page.evaluate(id=>pack.states[id].cells,state)).toBeGreaterThanOrEqual(4);
+  for(let attempt=0;attempt<8;attempt++){
+    if(await page.evaluate(id=>(pack.states[id].cells??0)>=10,state))break;
+    const p=await page.evaluate(id=>{
+      const m=document.querySelector<SVGGElement>("#viewbox")!.getScreenCTM()!;
+      for(const i of pack.cells.i){
+        if(pack.cells.h[i]<20||pack.cells.state[i]||!pack.cells.c[i].some(j=>pack.cells.state[j]===id))continue;
+        const [x,y]=pack.cells.p[i],p=new DOMPoint(x,y).matrixTransform(m);
+        if(document.getElementById("map")?.contains(document.elementFromPoint(p.x,p.y)))return {x:p.x,y:p.y};
+      }throw Error("No visible frontier");
+    },state);
+    await page.mouse.click(p.x,p.y);
+  }
+  await expect.poll(()=>page.evaluate(id=>pack.states[id].cells,state)).toBeGreaterThanOrEqual(10);
   await expect(page.getByRole("heading",{name:"Place a settlement"})).toBeVisible();
   const settlement = await page.evaluate(id=>{
     const m = document.querySelector<SVGGElement>("#viewbox")!.getScreenCTM()!;
     for (const i of pack.cells.i) {
-      if (pack.cells.state[i]!==id || pack.cells.burg[i]) continue;
+      if (pack.cells.state[i]!==id || pack.cells.burg[i] || pack.cells.c[i].some(j=>pack.cells.burg[j]) || (pack.cells.pop[i]<=0&&pack.cells.s[i]<=0&&!pack.cells.good[i])) continue;
       const [x,y] = pack.cells.p[i];
       const p = new DOMPoint(x,y).matrixTransform(m);
       if(p.x>190 && p.x<innerWidth-270 && p.y>80 && p.y<innerHeight-200 && document.getElementById("map")?.contains(document.elementFromPoint(p.x,p.y))) return {x:p.x,y:p.y};
@@ -57,6 +70,15 @@ test("guided frontier: capital, paint and settlement", async ({ page }) => {
   await page.getByRole("button",{name:"Focus capital"}).click();
   await page.getByRole("button",{name:"Begin history",exact:true}).click();
   await expect(page.locator(".ko-opportunity")).toBeVisible();
-  await expect(page.getByRole("button",{name:"Toggle god mode"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Toggle god mode"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Advance turn"})).toBeEnabled();
+  await page.evaluate(()=> (window as any).FMG.Controllers.StatesEditor.open());
+  await expect(page.locator("#regenerateFeature")).toBeHidden();
+  await page.evaluate(()=> (window as any).FMG.Dialog.closeAll());
+  const extra=await page.evaluate(id=>{const i=Array.from(pack.cells.i).find(i=>pack.cells.state[i]===id&&!pack.cells.burg[i]);if(i===undefined)throw Error("No native settlement cell");const [x,y]=pack.cells.p[i];return (window as any).FMG.Burgs.add(x,y);},state);
+  await page.getByRole("button",{name:"Sync tasks"}).click();
+  await page.getByRole("button",{name:"Advance turn"}).click();
+  await expect(page.getByRole("button",{name:"Annual report"})).toBeEnabled();
+  await expect.poll(()=>page.evaluate(id=>!!pack.burgs[id]&&!pack.burgs[id].removed,extra)).toBe(true);
   await expect(page.locator(".ko-guide")).toHaveCount(0);
 });

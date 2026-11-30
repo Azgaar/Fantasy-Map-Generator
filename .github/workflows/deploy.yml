@@ -42,6 +42,12 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      - name: Verify campaign rules
+        run: npx vitest run src/game/rules.test.ts src/game/director.test.ts
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify onboarding and native edits
+        run: npx playwright test tests/e2e/kingdomos-onboarding.spec.ts
       - name: Verify fork asset base
         run: grep -q '/Azgaar-map/' dist/index.html
       - name: Setup Pages

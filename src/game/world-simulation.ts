@@ -74,8 +74,8 @@ export function snapshot(state:number):TurnBaseline{
     development:Object.fromEntries(land.map(i=>[i,Development.ofCell(i)])),troops:(s?.military??[]).reduce((n,r)=>n+Military.getTroops(r.a),0),
     nations:livingStates().map(s=>s.i),neighbors:s?.neighbors??[]};
 }
-export function measuredProgress(base:TurnBaseline,kind:TaskKind):number{
-  const now=snapshot(base.state), before=new Set(base.land);
+export function measuredProgress(base:TurnBaseline,kind:TaskKind,now=snapshot(base.state)):number{
+  const before=new Set(base.land);
   switch(kind){
     case "expand":return now.land.filter(i=>!before.has(i)).length;
     case "settle":return now.burgs.filter(i=>!base.burgs.includes(i)).length;
@@ -217,11 +217,11 @@ export function simulateYear(c:Campaign,featured:number,log:Log):void{
         const i=a.empty.filter(i=>settlementSite(s.i,i)).sort((x,y)=>scoreSite(y)-scoreSite(x))[0];
         if(i!==undefined){const [x,y]=pack.cells.p[i],b=Burgs.add(x,y);log(s.name+" founded "+pack.burgs[b].name,[s.i]);continue;}
       }
-      if(f.building&&a.market.length&&roll<.74){
+      if(f.building&&a.market.length&&roll<.77){
         const b=a.market.find(id=>!isMarket(id)&&pack.burgs[id]?.state===s.i&&!pack.burgs[id].removed);
         if(b!==undefined){Markets.addMarket(b);log(s.name+" opened a market",[s.i]);continue;}
       }
-      if(f.building&&f.roads&&n.gold>=40&&roll<.79){const road=stateTrails(s.i)[0];if(road){investRoad(c,s,road.i);log(s.name+" invested in a road",[s.i]);continue;}}
+      if(f.building&&f.roads&&n.gold>=40&&roll<.81){const road=stateTrails(s.i)[0];if(road){investRoad(c,s,road.i);log(s.name+" invested in a road",[s.i]);continue;}}
       if(f.recruit&&roll<.85){
         const choice=pick(c,recruitmentOptions(s)),capital=capitalOf(s);
         if(choice&&capital){recruitNative(s,choice.name,choice.count,capital.i);log(s.name+" recruited "+choice.count+" "+choice.name,[s.i]);continue;}

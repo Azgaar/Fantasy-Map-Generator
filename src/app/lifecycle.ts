@@ -124,6 +124,7 @@ export async function generate(config?: GenerationConfig): Promise<boolean> {
 
 /** Replace the current map with a new one. Debounced: the hotkey and the button both fire it */
 export const regenerateMap = debounce(async (config?: GenerationConfig | string) => {
+  if (document.body.classList.contains("ko-restricted")) { tip("Save and leave the KingdomOS campaign before generating another world.", false, "warn"); return; }
   const reason = typeof config === "string" ? config : "user request";
   log.warn(`Generate new random map: ${reason}`);
 
@@ -152,6 +153,7 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
 
 /** Ask before throwing away a map the user has been working on for a while */
 export function regeneratePrompt(config?: GenerationConfig): void {
+  if (document.body.classList.contains("ko-restricted")) { tip("Save and leave the KingdomOS campaign first.", false, "warn"); return; }
   if (options.app.mode) {
     tip(t("New map cannot be generated when edit mode is active, please exit the mode and retry"), false, "error");
     return;

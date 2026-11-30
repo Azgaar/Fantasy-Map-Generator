@@ -18,7 +18,7 @@ import { Layers } from "@/renderers/layers";
 import { Load } from "@/services/io/load";
 import { Save } from "@/services/io/save";
 import { advanceClock, frontier, nation, newCampaign, type Campaign, type HistoricalTask, type TaskKind } from "./rules";
-import { available, canConclude, createOpportunity, director, pendingTask, progressTask, selectFeatured } from "./director";
+import { canConclude, createOpportunity, director, pendingTask, progressTask, reconcileProgress, selectFeatured } from "./director";
 import { applyLosses, capitalOf, canFound, cedeTo, claimPreview, foundNative, isLand, isMarket, landOwner, livingStates, recruitNative, recruitmentOptions, rerunEconomy, secedeNative, simulateYear, siteInformation, surveyWorld, towns, settlementSite, connectSettlements, snapshot, measuredProgress, roadAt, investRoad } from "./world-simulation";
 import "./kingdomos.css";
 
@@ -84,10 +84,10 @@ function start(reset:boolean):void{
 function nextOpportunity():void{
   const c=requireGame(),d=director(c),f=selectFeatured(c,surveyWorld().map(v=>v.facts));
   d.opportunity=f?createOpportunity(c,f):null;c.active=f?.id??0;c.crisis=null;inspected=c.active;
-  d.baseline=f?snapshot(f.id):undefined;
-  d.regional=undefined;
-  const nearby=f?(pack.states[f.id].neighbors??[]).filter(id=>id&&pack.states[id]&&!pack.states[id].removed):[];
-  if(f&&nearby.length&&c.turn%7===0){d.regional=nearby[0];if(d.opportunity){d.opportunity.description+=" Regional context: "+pack.states[nearby[0]].name+" shares this frontier.";}}
+  d.baseline=f?snapshot(f.id):undefined;d.legacyCredit=false;
+  d.regional=undefined;d.regionalResolved=false;
+  const nearby=f?(pack.states[f.id].neighbors??[]).filter(id=>id&&pack.states[id]&&!pack.states[id].removed&&["Neutral","Suspicion","Rival","Friendly"].includes(pack.states[f.id].diplomacy?.[id]??"Neutral")):[];
+  if(f&&nearby.length&&c.turn%7===0)d.regional=nearby[0];
   selectedCell=-1;hoverCell=-1;tool="inspect";unit="";regiment=-1;drawSelection();drawPreview();
   if(f)focus(pack.states[f.id],true);
 }
@@ -101,11 +101,12 @@ function reconcile():void{
   if(!campaign||inSetup()||options.app.mode)return;
   const d=director(campaign),o=d.opportunity;
   if(!o)return;
-  if(!d.baseline||d.baseline.state!==o.state){d.baseline=snapshot(o.state);return;}
+  if(!d.baseline||d.baseline.state!==o.state){d.baseline=snapshot(o.state);d.legacyCredit=true;return;}
+  const now=snapshot(o.state);
   for(const t of o.tasks){
     // Old campaign saves preserve already earned progress; current saves measure live native changes.
-    const amount=measuredProgress(d.baseline,t.kind);
-    t.done=Math.min(t.max,Math.max(t.done,amount));
+    const amount=measuredProgress(d.baseline,t.kind,now);
+    reconcileProgress(t,d.legacyCredit?Math.max(t.done,amount):amount);
   }
 }
 function resolveMandatory():void{
@@ -142,9 +143,10 @@ function advance():void{
   if(d.opportunity)for(const t of d.opportunity.tasks)if(t.done)entries.push(labels[tools[t.kind]]+": "+t.done+"/"+t.max);
   if(d.opportunity?.tasks.some(t=>t.done>0))d.completed++;
   const log=(message:string,ids:number[]=[])=>{entries.push(message);record(message,ids);};
-  const before=c.log.slice();
+  const before=c.log[0];
   resolveMandatory();
-  entries.push(...c.log.slice(0,Math.max(0,c.log.length-before.length)).reverse());
+  const offset=before?c.log.indexOf(before):c.log.length;
+  entries.push(...c.log.slice(0,offset<0?0:offset).reverse());
   connectSettlements(log);
   rerunEconomy(); // Fresh resource facts for autonomous actions, including native edits.
   simulateYear(c,featured,log);
@@ -165,7 +167,7 @@ function previewCells(i:number):number[]{
   if(!s)return [];
   const owned=landOwner(i)===s.i,b=pack.burgs[pack.cells.burg[i]];
   if(tool==="paint")return claimPreview(s,i,Math.min(brush,t?t.max-t.done:brush));
-  if(tool==="settle")return owned&&settlementSite(s.i,i)&&(s.cells??0)>=10?[i]:[];
+  if(tool==="settle")return owned&&settlementSite(s.i,i)&&(s.cells??0)>=Math.max(10,towns(s.i).length*8)?[i]:[];
   if(tool==="road")return owned&&roadAt(s.i,i)?[i]:[];
   if(tool==="market")return owned&&b?.i&&!isMarket(b.i)?[i]:[];
   if(tool==="develop")return owned&&Development.isPeopled(i)&&Development.ofCell(i)<100?[i]:[];
@@ -180,6 +182,7 @@ function executeMap(i:number):void{
     inspected=landOwner(i);if(free()&&inspected&&pack.states[inspected]?.i&&!pack.states[inspected].removed)c.active=inspected;
     return;
   }
+  reconcile();
   if(!allowed(tool))throw Error("This tool is unavailable for the current turn");
   const cells=previewCells(i);if(!cells.length)throw Error("Invalid site. "+instructions[tool]);
   const t=taskFor(tool),s=current(),previousLand=s?.cells??0,previousTowns=s?towns(s.i).length:0;
@@ -280,7 +283,7 @@ function toolControls(p:HTMLElement):void{
   p.append(elem("small",instructions[tool]));
   if(tool==="found"){field(p,"Nation name",nationName,v=>{nationName=v;});field(p,"Capital name",capitalName,v=>{capitalName=v;});}
   if(tool==="paint")select(p,"Brush size",[[1,"1 cell"],[3,"3 cells"],[8,"8 cells"],[12,"12 cells"],[24,"24 cells"]],brush,v=>{brush=Number(v);drawPreview();});
-  if(tool==="settle")field(p,"Settlement name",burgName,v=>{burgName=v;});
+  if(tool==="settle"){field(p,"Settlement name",burgName,v=>{burgName=v;});p.append(elem("small","Game placement needs suitable land and at least one intervening cell from existing settlements."));}
   if(tool==="recruit"){
     const s=current();if(s){
       const choices=recruitmentOptions(s);if(!choices.some(u=>u.name===unit))unit=choices[0]?.name??"";
@@ -352,6 +355,7 @@ function render():void{
     if(tool==="inspect"){if(step===1)button(guide,"Place capital",()=>chooseTool("found"));else if(step===2)button(guide,"Paint territory",()=>chooseTool("paint"));else if(step===3)button(guide,"Place settlement",()=>chooseTool("settle"));}
     if(s)button(guide,step>=4?"Begin history":"Skip remaining setup",finishSetup).classList.add("ko-primary");
     guide.append(elem("small","Setup is free. Aim for at least 10 cells before placing a second settlement, with a gap between burgs."));
+    if(s&&step===2)guide.append(elem("small",(s.cells??0)+" / 10 land cells. Continue painting to establish room for settlement."));
     if(status)guide.append(elem("p",status,"ko-status"));panel.append(guide);return;
   }
   if(o){
@@ -360,6 +364,7 @@ function render():void{
     if(!eventsCollapsed){e.append(elem("h2",o.title),elem("p",o.description));
     for(const t of o.tasks)renderTask(e,t);
     if(!o.tasks.length)e.append(elem("small","No player action required."));
+    if(d.regional&&pack.states[d.regional]?.i&&!pack.states[d.regional].removed){const neighbor=pack.states[d.regional];e.append(elem("h3","Regional opportunity"),elem("p","Envoys from "+neighbor.name+" seek improved relations."));button(e,d.regionalResolved?"Accord reached":"Broker an accord",()=>{const state=requireState();const relation=state.diplomacy?.[neighbor.i];if(relation==="Enemy")throw Error("The nations are now at war.");States.setRelation(state.i,neighbor.i,relation==="Friendly"?"Ally":"Friendly");d.regionalResolved=true;record(state.name+" reached a diplomatic accord with "+neighbor.name,[state.i,neighbor.i]);},!!d.regionalResolved);}
     if(tool!=="inspect")toolControls(e);
     }panel.append(e);
   }
@@ -418,6 +423,7 @@ function mount():void{
     },true);
     document.addEventListener("keydown",e=>{if(campaign&&(e.code==="F2"||(e.shiftKey&&["KeyW","KeyH"].includes(e.code)))){e.preventDefault();e.stopImmediatePropagation();}},true);
     document.addEventListener("keyup",e=>{if(campaign&&(e.code==="F2"||(e.shiftKey&&["KeyW","KeyH"].includes(e.code)))){e.preventDefault();e.stopImmediatePropagation();}},true);
+    document.addEventListener("keyup",e=>{if(campaign&&e.shiftKey&&tool!=="inspect"){tool="inspect";hoverCell=-1;drawPreview();}},true);
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&campaign&&!collapsed&&tool!=="inspect"&&!options.app.mode){chooseTool("inspect");render();}});
     window.addEventListener("kingdomos:map-tooltip",e=>{
       if(!campaign||collapsed||options.app.mode||!["found","settle","paint","market","develop"].includes(tool))return;
