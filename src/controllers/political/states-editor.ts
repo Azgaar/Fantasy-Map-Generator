@@ -586,6 +586,7 @@ function renderStatesPage(view: TableView<State>): void {
     const capital = pack.burgs[s.capital].name;
     EmblemRenderer.trigger(`stateCOA${s.i}`, s.coa);
     const burden = accounts?.product ? (accounts.taxes / accounts.product) * 100 : null;
+    const level = development[s.i];
 
     lines += /* html */ `<div
       class="states"
@@ -642,7 +643,7 @@ function renderStatesPage(view: TableView<State>): void {
       <div data-tip="${stability ? sentences(EconomyTerms.stability(), t("Click to open the stability overview")) : EconomyTerms.noData()}" class="stateStability pointer" data-col="stability">${stability ? `${rn(stability.stability * 100)}%` : "—"}</div>
       <div data-tip="${sentences(EconomyTerms.stateProduct(), EconomyTerms.open())}" class="stateEconomy stateProduct pointer" data-col="product">🟡 ${si(accounts?.product ?? 0)}</div>
       <div data-tip="${sentences(EconomyTerms.wealth(), EconomyTerms.open())}" class="stateEconomy stateWealth pointer" data-col="wealth">🟡 ${rn(accounts?.wealth ?? 0, 2)}</div>
-      <div class=${development[s.i] ? "" : "placeholder"} data-tip="${developmentTip(development[s.i] ?? 0)}" data-col="development">${development[s.i] ? rn(development[s.i]) : ""}</div>
+      <div class=${level ? "" : "placeholder"} data-tip="${developmentTip(level ?? 0)}" data-col="development">${level ? rn(level) : ""}</div>
       <select data-tip="${sentences(t("State type"), t("Defines growth model"), t("Click to change"))}" class="cultureType" data-col="type">${getTypeOptions(
         s.type
       )}</select>
