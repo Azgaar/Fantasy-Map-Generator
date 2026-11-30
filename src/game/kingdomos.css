@@ -8,7 +8,7 @@
 @media(max-width:760px){.ko-shell .ko-top{left:10px;transform:none;gap:6px}.ko-shell .ko-tools{top:68px;left:8px;width:130px}.ko-shell .ko-info{right:8px;top:68px;width:190px;max-height:32vh;padding:9px}.ko-shell .ko-guide{bottom:10px;max-height:43vh}.ko-shell .ko-event{right:8px;bottom:auto;top:40%;width:190px}.ko-shell .ko-top small{display:none}}
 
 /* Director workspace: native Azgaar left menu stays unobstructed. */
-.ko-restricted #toolsTab,.ko-restricted #optionsTab,.ko-restricted #newMapButton,.ko-restricted #regenerate{display:none!important}
+.ko-restricted #regenerateFeature,.ko-restricted #newMapButton,.ko-restricted #regenerate,.ko-restricted #editHeightmapButton,.ko-restricted .ko-hide-native{display:none!important}
 .ko-shell .ko-tools{left:auto;right:12px;top:12px;width:auto;max-width:44vw;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;padding:4px;gap:2px}
 .ko-tools button{width:36px;height:34px;min-height:0;padding:0;text-align:center;font:20px/1 system-ui,sans-serif;margin:1px}
 .ko-shell .ko-info{top:68px;width:250px;max-height:38vh;background:#172128}
@@ -18,3 +18,5 @@
 .ko-shell .ko-turn .ko-status{font-size:11px;max-width:430px}
 .ko-shell .ko-info:has(+.ko-opportunity){max-height:30vh}.ko-shell .ko-info:has(+.ko-opportunity)+.ko-opportunity{top:calc(30vh + 80px);max-height:calc(70vh - 112px)}
 @media(max-width:900px){.ko-shell .ko-top{left:46%;gap:5px}.ko-shell .ko-tools{top:55px;max-width:48vw}.ko-shell .ko-info{top:105px;width:200px;max-height:28vh}.ko-shell .ko-opportunity,.ko-shell .ko-info:has(+.ko-opportunity)+.ko-opportunity{top:calc(28vh + 115px);width:235px;max-height:calc(72vh - 150px)}}
+
+.ko-shell .ko-event-heading{display:flex;justify-content:space-between;align-items:center;gap:6px}.ko-shell .ko-event-heading button{font-size:11px;min-height:25px;padding:4px 7px}.ko-shell .ko-report,.ko-shell .ko-stat-settings{position:absolute;top:70px;right:280px;width:min(360px,calc(100vw - 24px));max-height:65vh;overflow:auto;background:#172128;border:1px solid #756647;border-radius:7px;padding:14px;box-shadow:0 4px 22px #0006}.ko-shell .ko-stat-settings{top:62px;left:50%;right:auto;transform:translateX(-50%);width:230px}.ko-shell .ko-top{max-width:70vw;flex-wrap:wrap;justify-content:center}.ko-shell .ko-turn{bottom:15px}.ko-shell .ko-report p{font-size:12px;border-top:1px solid #3b4a4c;padding-top:6px}.ko-shell .ko-opportunity{max-height:calc(70vh - 112px)}@media(max-width:900px){.ko-shell .ko-report{right:12px;top:100px}.ko-shell .ko-top{max-width:80vw}.ko-shell .ko-top small{display:block}}
