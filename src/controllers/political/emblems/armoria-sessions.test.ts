@@ -2,7 +2,7 @@
 import { expect, it } from "vitest";
 import { ArmoriaSessions } from "./armoria-sessions";
 
-const origin = "https://armoria.vercel.app";
+const origin = "https://armoria.azgaarsfmg.com";
 const update = (session: string, overrides: Record<string, unknown> = {}, from = origin) =>
   new MessageEvent("message", {
     origin: from,

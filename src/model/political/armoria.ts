@@ -4,10 +4,11 @@ import type { CustomIcon } from "@/model/icons";
 import type { HeraldicEmblem } from "@/types/emblems";
 import { t } from "@/utils/i18n";
 
-const GUI = "https://armoria.vercel.app/";
+const GUI = "https://armoria.azgaarsfmg.com/";
 const LEGACY_GUI = "https://azgaar.github.io/Armoria/";
-const API = "https://armoria.vercel.app/api";
-const LEGACY_API = /^https?:\/\/armoria\.herokuapp\.com\/?(\?)?/; // retired host of older links
+const LEGACY_HOST = "https://armoria.vercel.app";
+const API = "https://armoria.azgaarsfmg.com/api";
+const LEGACY_API = /^https?:\/\/(armoria\.herokuapp\.com|armoria\.vercel\.app\/api)\/?(\?)?/; // retired hosts of older links
 const FILE_KEYWORD = "armoria-coa";
 
 const NOT_ARMORIA = t("Paste an Armoria edit link, API link or COA string. Use the picture button for other images");
@@ -35,7 +36,8 @@ function parse(input: string): HeraldicEmblem {
   }
   const isArmoria =
     (url.origin === new URL(LEGACY_GUI).origin && url.pathname.startsWith("/Armoria")) ||
-    url.origin === new URL(GUI).origin;
+    url.origin === new URL(GUI).origin ||
+    url.origin === LEGACY_HOST;
   // a seed or claim link names no COA, and seeds are not stable across Armoria versions
   if (!isArmoria || !url.searchParams.has("coa")) throw new Error(NOT_ARMORIA);
   return parseCoa(url.searchParams.get("coa") ?? "");
@@ -52,9 +54,9 @@ function parseCoa(text: string): HeraldicEmblem {
   throw new Error(t("The Armoria COA is not valid JSON with a field {{field}}", { field: "tincture" }));
 }
 
-/** an image link to the retired Armoria API host, moved to the current one */
+/** an image link to a retired Armoria API host, moved to the current one */
 function migrateLink(link: string): string {
-  return link.replace(LEGACY_API, (_, query) => (query ? `${API}?` : `${API}/`));
+  return link.replace(LEGACY_API, (_, _host, query) => (query ? `${API}?` : `${API}/`));
 }
 
 /** the COA an Armoria picture renders: kept with it, or named by its API link; null for others */

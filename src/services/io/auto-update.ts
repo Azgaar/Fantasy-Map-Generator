@@ -2440,6 +2440,13 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       }
       if (states[0]) delete states[0].diplomacy;
     }
+
+    // v1.160.0 moves Armoria API off the retired armoria.vercel.app host
+    for (const icon of CustomIcons.all) {
+      if (icon.kind !== "image") continue;
+      const content = Armoria.migrateLink(icon.content);
+      if (content !== icon.content) CustomIcons.update(icon.id, { content });
+    }
   }
 }
 

@@ -4,7 +4,7 @@ States, provinces and burgs can show a **heraldic emblem** or a **picture emblem
 
 Open _Tools_ → _Emblems_ or click an emblem on the map to edit it. The _Regenerate_ button returns a picture emblem to a generated coat of arms. _Map size_ and dragging on the map work for both kinds.
 
-The expected way to edit an emblem is [Armoria](https://azgaar.github.io/Armoria/) and its COA string: a COA is a short text, so it keeps the `.map` file small and the emblem stays editable. Use uploaded pictures sparingly, as each one is stored in the `.map` file and increases its size.
+The expected way to edit an emblem is [Armoria](https://armoria.azgaarsfmg.com/) and its COA string: a COA is a short text, so it keeps the `.map` file small and the emblem stays editable. Use uploaded pictures sparingly, as each one is stored in the `.map` file and increases its size.
 
 ## Work with Armoria
 

@@ -53,6 +53,9 @@ describe("Armoria input", () => {
       `${Armoria.API}?size=500&format=png&coa=x`
     );
     expect(Armoria.migrateLink("https://armoria.herokuapp.com/png/500/seed")).toBe(`${Armoria.API}/png/500/seed`);
+    expect(Armoria.migrateLink("https://armoria.vercel.app/api?format=png&coa=x")).toBe(
+      `${Armoria.API}?format=png&coa=x`
+    );
     expect(Armoria.migrateLink("https://example.com/armoria.herokuapp.com/")).toBe(
       "https://example.com/armoria.herokuapp.com/"
     );
