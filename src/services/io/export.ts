@@ -10,7 +10,7 @@ import { drawScaleBar } from "@/renderers/draw-scalebar";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
 import { restoreOceanVectors } from "@/renderers/ocean-cache";
-import { regimentScale, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
+import { viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
@@ -397,7 +397,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
   document.body.appendChild(cloneEl);
   const clone: MapSelection = select(cloneEl);
   try {
-    if (!debug) clone.select("#debug").remove();
+    if (!debug) clone.selectAll("#debug, #rotationControl").remove();
 
     const cloneDefs = cloneEl.getElementsByTagName("defs")[0];
     const svgDefs = ensureEl<SVGSVGElement>("defElements");
@@ -431,7 +431,6 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     }
 
     ViewportLayers.renderTo(cloneEl, bounds);
-    clone.selectAll("#armies > g > g").style("scale", regimentScale(bounds?.scale ?? 1)); // the exported view, not the screen
 
     const isFirefox = navigator.userAgent.toLowerCase().indexOf("firefox") > -1;
     if (isFirefox && type === "mesh") clone.select("#oceanPattern").remove();
@@ -557,11 +556,11 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     if (!cloneEl.getElementById("regions")) cloneEl.getElementById("statePaths")?.remove(); // removed unused statePaths
     if (!cloneEl.getElementById("labels")) cloneEl.getElementById("textPaths")?.remove(); // removed unused textPaths
 
-    // add armies style
-    if (cloneEl.getElementById("armies")) {
+    // add military style
+    if (cloneEl.getElementById("military")) {
       cloneEl.insertAdjacentHTML(
         "afterbegin",
-        "<style>#armies text {stroke: none; fill: #fff; text-shadow: 0 0 4px #000; dominant-baseline: central; text-anchor: middle; font-family: Helvetica; fill-opacity: 1;}#armies use.regimentIcon {fill: #fff; text-shadow: 0 0 4px #000;}</style>"
+        "<style>#military text {stroke: none; fill: #fff; text-shadow: 0 0 4px #000; dominant-baseline: central; text-anchor: middle; font-family: Helvetica; fill-opacity: 1;}#military use.regimentIcon {fill: #fff; text-shadow: 0 0 4px #000;}</style>"
       );
     }
 

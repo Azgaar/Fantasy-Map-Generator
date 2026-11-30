@@ -127,7 +127,7 @@ a {
 }
 
 #lakes,
-#armies,
+#military,
 #ice,
 #emblems,
 #goodsCells,
@@ -179,7 +179,7 @@ t,
   pointer-events: none;
 }
 
-#armies text {
+#military text {
   pointer-events: none;
   user-select: none;
   stroke: none;
@@ -191,11 +191,7 @@ t,
   fill-opacity: 1;
 }
 
-#armies > g > g {
-  scale: var(--regiment-scale, 1);
-}
-
-#armies use.regimentIcon {
+#military use.regimentIcon {
   pointer-events: none;
   fill: #fff;
   text-shadow: 0 0 4px #000;
@@ -335,11 +331,10 @@ i.icon-lock {
   animation: dash 80s linear backwards;
 }
 
-/* sits on the regiment edge, so it takes the regiment scale and undoes it for its own size */
 #rotationControl {
-  scale: var(--regiment-scale, 1);
-  r: calc(4 * var(--px) / var(--regiment-scale, 1));
-  stroke-width: calc(var(--px) / var(--regiment-scale, 1));
+  r: calc(4 * var(--px));
+  stroke-width: var(--px);
+  pointer-events: all;
 }
 
 #cultureCenters,

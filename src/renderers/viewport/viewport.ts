@@ -12,16 +12,12 @@ const ZOOM_CURVES: Record<ZoomSize, (scale: number) => number> = {
 };
 
 /** The layers whose font size follows the zoom, each as its `zoomSize` style option says; every other layer keeps its sizes */
-export const ZOOMED_LAYERS = ["labels", "markers", "burgIcons"] as const;
+export const ZOOMED_LAYERS = ["labels", "markers", "burgIcons", "military"] as const;
 export type ZoomedLayer = (typeof ZOOMED_LAYERS)[number];
 
 /** The font size of a zoomed layer at a scale, in px */
 export const zoomFontSize = (layer: ZoomedLayer, scale: number): number =>
   Math.max(Math.round(ZOOM_CURVES[styles[layer].options.zoomSize as ZoomSize](scale) * 100) / 100, 1);
-
-/** Regiments are drawn in map units, so they follow the same curve as a scale factor */
-export const regimentScale = (scale: number): number =>
-  Math.round(ZOOM_CURVES[styles.military.options.zoomSize as ZoomSize](scale) * 10) / 1000;
 
 /** Set the svg resolution */
 export function setViewportSize(width: number, height: number): void {
