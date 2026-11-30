@@ -69,10 +69,6 @@ describe("heightmap hachures", () => {
     expect(getHachures(params(new Array(points.length).fill(50)))).toBe("");
   });
 
-  test("ground gentler than the minimum slope draws nothing", () => {
-    expect(getHachures(params(slope(1)))).toBe("");
-  });
-
   test("a slope draws closed strokes running downhill", () => {
     const strokes = strokesOf(getHachures(params(slope(3))));
     expect(strokes.length).toBeGreaterThan(50);

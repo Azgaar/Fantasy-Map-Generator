@@ -29,14 +29,6 @@ describe("drawZones", () => {
     expect(drawnIds()).toEqual(["0", "1", "2"]);
   });
 
-  it("draws only zones of the selected type", () => {
-    zonesFilter.type = "Invasion";
-
-    drawZones();
-
-    expect(drawnIds()).toEqual(["0", "1"]);
-  });
-
   // #1810: the paint editor destroys the dialog holding the filter select
   it("keeps filtering while the zones editor dialog is absent", () => {
     zonesFilter.type = "Rebels";

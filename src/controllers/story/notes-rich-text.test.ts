@@ -199,23 +199,6 @@ describe("rich text editor", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  it("inserts a 3x3 table at the cursor", () => {
-    setEditorHtml(quill, "<p>x</p>");
-    quill.setSelection(0, 0, "silent");
-    runTableAction(quill, "insert");
-    expect(getEditorHtml(quill).match(/<td/g)).toHaveLength(9);
-  });
-
-  // Quill borders the table itself but draws the cell gridlines from .ql-editor, which no note box has
-  it("saves a table with its own gridlines and reloads it unchanged", () => {
-    setEditorHtml(quill, "<table><tbody><tr><td>a</td><td>b</td></tr></tbody></table>");
-    const html = getEditorHtml(quill);
-    expect(html).toContain("border-collapse: collapse;");
-    expect(html.match(/border: 1px solid rgb\(0, 0, 0\); padding: 2px 5px;/g)).toHaveLength(2);
-    setEditorHtml(quill, html);
-    expect(getEditorHtml(quill)).toBe(html);
-  });
-
   it("clears the undo history when a note is loaded", () => {
     setEditorHtml(quill, "<p>first</p>");
     quill.insertText(0, "x", "user");

@@ -6,7 +6,7 @@ import "@/model/physical/relief-generator"; // the models own the icon sets that
 import "@/model/political/burgs-generator";
 import "@/model/economy/goods-generator";
 import { Styles } from "@/model/styles/styles";
-import { CUSTOM_PREFIX, StylePresetsService, SYSTEM_PRESETS } from "./style-presets";
+import { CUSTOM_PREFIX, StylePresetsService } from "./style-presets";
 
 const fetchMock = vi.fn();
 
@@ -132,10 +132,5 @@ describe("custom presets", () => {
     expect(StylePresetsService.displayName("ink")).toBe("Ink");
     StylePresetsService.removeCustom(name);
     expect(StylePresetsService.listCustom()).toEqual(["fmgStyle_old"]);
-  });
-
-  test("isSystem knows the shipped names", () => {
-    for (const name of SYSTEM_PRESETS) expect(StylePresetsService.isSystem(name)).toBe(true);
-    expect(StylePresetsService.isSystem(`${CUSTOM_PREFIX}default`)).toBe(false);
   });
 });

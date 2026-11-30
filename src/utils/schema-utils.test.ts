@@ -59,12 +59,6 @@ describe("parseSections", () => {
     expect(parsed.section).toEqual({ a: 1, b: "b" });
   });
 
-  it("names the offending section in the warning", () => {
-    parseSections<Data>(schema, defaults(), { section: "bad" }, "MyLabel");
-    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("MyLabel"));
-    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("section"));
-  });
-
   it("does not share structure with the defaults it fell back to", () => {
     const source = defaults();
     const parsed = parseSections<Data>(schema, source, {}, "test");

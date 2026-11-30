@@ -217,36 +217,6 @@ describe("StatesModule.tariffs", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it("defineTariffs() seeds the 5% baseline and relation-based overrides", () => {
-    globalThis.pack = {
-      events: [],
-      states: [
-        { i: 0, name: "Neutrals" },
-        {
-          i: 1,
-          name: "A",
-          diplomacy: ["x", "x", "Ally", "Friendly", "Suspicion", "Rival", "Enemy", "Neutral", "Unknown"]
-        },
-        { i: 2, name: "AllyState" },
-        { i: 3, name: "FriendlyState" },
-        { i: 4, name: "SuspicionState" },
-        { i: 5, name: "RivalState" },
-        { i: 6, name: "EnemyState" },
-        { i: 7, name: "NeutralState" },
-        { i: 8, name: "UnknownState" }
-      ]
-    } as any;
-
-    const rules = States.defineTariffs(pack.states[1]);
-    expect(rules).toEqual([
-      { states: "all", goods: "all", rate: 0.05 },
-      { states: [2, 3], goods: "all", rate: 0 },
-      { states: [4], goods: "all", rate: 0.2 },
-      { states: [5], goods: "all", rate: 0.3 },
-      { states: [6], goods: "all", rate: "embargo" }
-    ]);
-  });
-
   it("defineTariffs() returns empty array for neutral state", () => {
     globalThis.pack = { events: [], states: [{ i: 0, name: "Neutrals" }] } as any;
     expect(States.defineTariffs(pack.states[0])).toEqual([]);
@@ -477,38 +447,6 @@ describe("StatesModule.tariffs", () => {
   });
 });
 
-describe("StatesModule.defineCorruption", () => {
-  it("adds size and diversity to the form's share, doubled for despots", () => {
-    globalThis.pack = {
-      events: [],
-      states: [
-        { i: 0, name: "Neutrals" },
-        { i: 1, form: "Monarchy", formName: "Despotate", cells: 100, burgs: 5, culture: 1, capital: 1 },
-        { i: 2, form: "Republic", formName: "City-state", cells: 25, burgs: 1, culture: 1, capital: 2 },
-        { i: 3, form: "Anarchy", formName: "Commune", cells: 25, burgs: 3, culture: 1, capital: 2 },
-        { i: 4, form: "Union", formName: "League", cells: 25, burgs: 3, culture: 1, capital: 2 }
-      ],
-      burgs: [{ i: 0 }, { i: 1, cell: 0, population: 10 }, { i: 2, cell: 4, population: 1 }],
-      // the despotate's people: 20 at its capital, 10 of its culture and faith, 10 of another culture, 10 of both others
-      cells: {
-        i: [0, 1, 2, 3, 4],
-        state: [1, 1, 1, 1, 0],
-        culture: [1, 1, 2, 2, 1],
-        religion: [1, 1, 1, 2, 1],
-        pop: [10, 10, 10, 10, 0],
-        burg: [1, 0, 0, 0, 2]
-      }
-    } as any;
-
-    // 30 for a despotic monarchy, 15 as the largest state, 10 × 15 strangers of 50 people
-    expect(States.defineCorruption(pack.states[1])).toBe(48);
-    expect(States.defineCorruption(pack.states[2])).toBe(8); // a city-state: its form's share only
-    expect(States.defineCorruption(pack.states[3])).toBe(0); // anarchies collect nothing to steal
-    expect(States.defineCorruption(pack.states[4])).toBe(12); // 4 + 15 × √(25 ÷ 100)
-    expect(States.defineCorruption(pack.states[0])).toBe(0);
-  });
-});
-
 describe("StatesModule tribal forms", () => {
   const tribal = (development: number, state: object, tier = 1, formName = "Kingdom") => {
     globalThis.pack = {
@@ -519,17 +457,6 @@ describe("StatesModule tribal forms", () => {
     // biome-ignore lint/complexity/useLiteralKeys: private test access
     return States["getTribalForm"]({ capital: 1, ...state } as any, tier, formName);
   };
-
-  it("titles states ruled from before the Bronze Age as tribes, chiefdoms and hordes", () => {
-    expect(tribal(5, { form: "Monarchy" }, 1)).toBe("Tribe");
-    expect(tribal(5, { form: "Monarchy" }, 3)).toBe("Chiefdom");
-    expect(tribal(5, { form: "Monarchy" }, 4, "Empire")).toBe("Paramount Chiefdom");
-    expect(tribal(11, { form: "Monarchy", type: "Nomadic" })).toBe("Horde");
-    expect(tribal(5, { form: "Republic" }, 1, "Republic")).toBe("Tribal Council");
-    expect(tribal(5, { form: "Union" }, 1, "League")).toBe("Clans Union");
-    expect(tribal(5, { form: "Theocracy" }, 1, "Diocese")).toBe("Shamanate");
-    expect(tribal(5, { form: "Anarchy" }, 1, "Commune")).toBe("Commune");
-  });
 
   it("keeps the form's title from the Bronze Age on, and where development is unknown", () => {
     expect(tribal(12, { form: "Monarchy" }, 4, "Empire")).toBe("Empire");

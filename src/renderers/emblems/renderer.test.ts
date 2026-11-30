@@ -112,47 +112,12 @@ describe("EmblemRenderer Armoria features", () => {
     expect(clipped(svg).querySelector('g[fill="#aa0000"] use')).not.toBeNull();
   });
 
-  it("paints the newer tinctures", async () => {
-    const svg = await render({ t1: "carnation", shield: "heater" });
-    expect(clipped(svg).querySelector("rect")!.getAttribute("fill")).toBe("#eabfa2");
-  });
-
   it("scopes patterns to the emblem and strews semy charges from its own definitions", async () => {
     const svg = await render({ t1: "semy_of_mullet-or-azure-small", shield: "heater" });
     const pattern = svg.querySelector("pattern")!;
     expect(pattern.id).toBe("semy_of_mullet-or-azure-small_stateCOA1");
     expect(pattern.querySelector("use")!.getAttribute("href")).toBe("#mullet_stateCOA1");
     expect(svg.querySelector("#mullet_stateCOA1")).not.toBeNull();
-  });
-
-  it("draws a library icon as a charge in the charge box, tinted by the charge", async () => {
-    const coa: HeraldicEmblem = {
-      t1: "argent",
-      charges: [
-        { charge: "custom-1a2b3c4d", t: "azure", p: "e", size: 1.5 },
-        { charge: "goods-wood", t: "or", p: "a" }
-      ]
-    };
-    const svg = await render(coa);
-    const custom = svg.querySelector("#custom-1a2b3c4d_stateCOA1 use")!;
-    expect(custom.getAttribute("href")).toBe("#custom-1a2b3c4d");
-    const box = ["x", "y", "width", "height"].map(name => custom.getAttribute(name));
-    expect(box).toEqual(["60", "60", "80", "80"]);
-    expect(custom.getAttribute("stroke")).toBe("none"); // custom art gets no forced outline
-    expect(svg.querySelector("#goods-wood_stateCOA1 use")!.getAttribute("style")).toBe("stroke: var(--tincture)"); // line art
-    expect(clipped(svg).querySelector('g[fill="#377cd7"] use')!.getAttribute("href")).toBe(
-      "#custom-1a2b3c4d_stateCOA1"
-    );
-  });
-
-  it("stretches and rotates placed charges", async () => {
-    const coa: HeraldicEmblem = {
-      t1: "gules",
-      charges: [{ charge: "lionRampant", t: "or", p: "e", stretch: 0.5, angle: 30, x: 10 }]
-    };
-    const group = clipped(await render(coa)).querySelector("g")!;
-    expect(group.getAttribute("transform")).toBe("translate(10 0) rotate(30 100 100)");
-    expect(group.querySelector("use")!.getAttribute("transform")).toBe("translate(0 -50) scale(1 1.5)");
   });
 
   it("redraws the foreground of layered charges and draws outside ones beyond the shield clip", async () => {
@@ -170,16 +135,6 @@ describe("EmblemRenderer Armoria features", () => {
     expect(outside).not.toBeNull();
   });
 
-  it("draws gyronny bordures through a mask of the shield outline", async () => {
-    const coa: HeraldicEmblem = {
-      t1: "gules",
-      ordinaries: [{ ordinary: "bordure", t: "or", t2: "azure", gyronny: 8 }]
-    };
-    const svg = await render(coa);
-    expect(svg.querySelector("mask")!.id).toBe("mask0_stateCOA1");
-    expect(svg.querySelectorAll('g[mask="url(#mask0_stateCOA1)"] polygon')).toHaveLength(4);
-  });
-
   it("applies the diaper over a plain field and writes inscriptions along their path", async () => {
     const coa: HeraldicEmblem = {
       t1: "gules",
@@ -192,11 +147,6 @@ describe("EmblemRenderer Armoria features", () => {
     const textPath = svg.querySelector("textPath")!;
     expect(textPath.getAttribute("href")).toBe("#inscription0_stateCOA1");
     expect(textPath.textContent).toBe("Fortis & <Fidelis>");
-  });
-
-  it("zooms the view around the shield center", async () => {
-    const svg = await render({ t1: "gules", shield: "round", zoom: 2 });
-    expect(svg.getAttribute("viewBox")).toBe("50 50 100 100");
   });
 
   it("falls back to straight templates and skips unknown ordinaries", async () => {

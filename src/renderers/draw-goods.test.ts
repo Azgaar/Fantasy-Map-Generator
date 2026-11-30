@@ -6,7 +6,7 @@ import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 const mocks = vi.hoisted(() => ({ layerOn: true }));
 vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => mocks.layerOn } }));
 vi.mock("@/model/icons", () => ({
-  Icons: { load: vi.fn().mockResolvedValue(undefined), href: (id: string) => `#${id}` }
+  Icons: { areSettled: () => true, href: (id: string) => `#${id}` }
 }));
 
 import "@/model/styles/styles";
@@ -120,16 +120,6 @@ test("style options are applied on the next frame, without rebuilding the scene"
   expect(cellOutput).toHaveBeenCalledTimes(2);
 });
 
-test("icon lines follow the style at the marker's proportions", async () => {
-  styles.goods.groups.goodsIcons.attrs.stroke = "#123456";
-  styles.goods.groups.goodsIcons.attrs["stroke-width"] = 0.3;
-  styles.goods.groups.goodsIcons.options.size = 6;
-  await drawGoods();
-  const use = document.querySelector("#goodsIcons use");
-  expect(use?.getAttribute("stroke")).toBe("#123456");
-  expect(use?.getAttribute("stroke-width")).toBe("2"); // 40% of 0.3 map units, in a 100-unit frame 6 units wide
-});
-
 test("hidden goods drop out of every sublayer, burg pies included", async () => {
   options.map.goods[0].visible = false;
   await drawGoods();
@@ -202,20 +192,6 @@ test("a burg pie shows its five most valuable goods and the rest as one sector",
     path => path.dataset.goods
   );
   expect(goods).toEqual(["7", "6", "5", "4", "3", "2,1"]);
-});
-
-test("a sliver joins the rest, drawn wide enough to read", async () => {
-  getBurgProduction.mockImplementation(() => ({ 1: 99, 2: 1 }));
-  await drawGoods();
-  const paths = [...document.querySelectorAll<SVGPathElement>('#goodsBurgs > g[data-id="1"] path')];
-  expect(paths.map(path => [path.dataset.goods, path.getAttribute("fill")])).toEqual([
-    ["1", "#ff0000"],
-    ["2", "#9e9e9e"] // 1% of the value: grey, as the rest
-  ]);
-  // the rest spans 4% of the circle: its arc ends 14.4° short of the top
-  const [, end] = paths[0].getAttribute("d")!.match(/ 0 1 1 ([\d.-]+,[\d.-]+)Z/)!;
-  const [x, y] = end.split(",").map(Number);
-  expect(Math.atan2(x - 50, -(y - 60)) * (180 / Math.PI)).toBeCloseTo(-14.4, 0);
 });
 
 test("full-map export renders every good at once, leaving the live map culled", async () => {

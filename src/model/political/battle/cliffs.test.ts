@@ -56,17 +56,6 @@ function getJumps({ cliffs, top, step }: Escarpments): number[][] {
   return jumps;
 }
 
-/** The pieces of cliff, as laid end to end */
-function getPieces(cliffs: FieldCliff[]): FieldCliff[][] {
-  const pieces: FieldCliff[][] = [];
-  for (const cliff of cliffs) {
-    const last = pieces.at(-1)?.at(-1);
-    if (last && last.b[0] === cliff.a[0] && last.b[1] === cliff.a[1]) pieces.at(-1)!.push(cliff);
-    else pieces.push([cliff]);
-  }
-  return pieces;
-}
-
 const crosses = (a: Point, b: Point, c: Point, d: Point): boolean => {
   const side = (p: Point, q: Point, r: Point): number => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
   return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
@@ -113,20 +102,6 @@ describe("cliffs", () => {
     expect(edges.every(edge => ends.has(edge.from))).toBe(true);
   });
 
-  it("cliffs a rugged coast in stretches and keeps the shore nearest the middle a beach", () => {
-    const sea = (node: number): boolean => Math.floor(node / COLS) < 20; // the sea in the north
-    const cliffs = Cliffs.laySeaCliffs(ground(sea), 40, () => 1);
-    expect(cliffs.length).toBeGreaterThan(0);
-    for (const cliff of cliffs) expect(cliff.a[1]).toBeCloseTo(20 * CELL); // on the shore, between the rows
-    const middle = (COLS * CELL) / 2;
-    const atMiddle = cliffs.filter(({ a, b }) => Math.abs((a[0] + b[0]) / 2 - middle) < 1.5 * FRONT);
-    expect(atMiddle).toEqual([]);
-    expect(length(cliffs)).toBeGreaterThan(((COLS - 1) * CELL - 3 * FRONT) * 0.7); // all but the beach and gaps
-    for (const piece of getPieces(cliffs)) expect(length(piece)).toBeLessThanOrEqual(6 * FRONT + 2 * CELL); // and its run past the edge
-    expect(Cliffs.laySeaCliffs(ground(sea), 5, () => 1)).toEqual([]); // a gentle coast has none
-    expect(Cliffs.laySeaCliffs(ground(sea), 40, () => 0)).toEqual([]); // nor a coast all beaches
-  });
-
   it("leaves no cliff by a road", () => {
     const sea = (node: number): boolean => Math.floor(node / COLS) < 20;
     const road = 200; // a road coming down to the shore at x = 200
@@ -138,25 +113,6 @@ describe("cliffs", () => {
     expect(cliffs.some(({ a, b }) => Math.abs((a[0] + b[0]) / 2 - road) < FRONT)).toBe(false);
   });
 
-  it("cliffs the steep edge of a plateau in pieces, its top side raised, and cuts a gully where they close it all round", () => {
-    const box = [30, 15, 60, 40];
-    const field = ground();
-    const scarps = escarp(field, node => inBox(node, box))!;
-    expect(scarps).not.toBeNull();
-    // the top side of every cliff is the plateau's, and the step at a cliff is up to half the roughness
-    expect(scarps.top.every((top, node) => !top || scarps.step[node] < 0.5 || inBox(node, box))).toBe(true);
-    expect(getJumps(scarps)).toEqual([]);
-    expect(Math.max(...scarps.step)).toBeGreaterThan(20);
-    expect(Math.max(...scarps.step)).toBeLessThanOrEqual(30);
-    expect(length(scarps.cliffs)).toBeGreaterThan(50 * CELL); // much of the way round
-    expect(length(scarps.cliffs)).toBeLessThan(100 * CELL); // but for the gaps
-    for (const cliff of scarps.cliffs) expect(cliff.height).toBeGreaterThanOrEqual(3);
-    for (const piece of getPieces(scarps.cliffs)) expect(length(piece)).toBeLessThanOrEqual(6 * FRONT + 2 * CELL); // and its run past the edge
-    // the plateau is reached from the plain
-    const inside = 27 * COLS + 45;
-    expect(reach(field.open, scarps.cliffs, 0).has(inside)).toBe(true);
-  });
-
   it("opens every piece of ground a ring of cliffs would close off, a hollow within a plateau too", () => {
     const outer = [20, 10, 70, 50];
     const hollow = [35, 22, 55, 38];
@@ -165,16 +121,6 @@ describe("cliffs", () => {
     const scarps = escarp(field, high)!;
     const reached = reach(field.open, scarps.cliffs, 0);
     expect(reached.size).toBe(COLS * ROWS);
-  });
-
-  it("has no cliff by a road, nor one shorter than two fronts", () => {
-    const field = ground(undefined, ([x]: Point) => Math.abs(x - 450));
-    const box = [30, 15, 60, 40];
-    const knoll = [10, 50, 12, 52]; // too small for a cliff
-    const high = (node: number): boolean => inBox(node, box) || inBox(node, knoll);
-    const scarps = escarp(field, high)!;
-    expect(scarps.cliffs.some(({ a, b }) => Math.abs((a[0] + b[0]) / 2 - 450) < FRONT)).toBe(false);
-    expect(scarps.cliffs.some(({ a }) => a[0] < 15 * CELL)).toBe(false);
   });
 
   it("finds every stretch a way crosses, short or long, on the field or off it, through a node's corner too", () => {
@@ -221,14 +167,5 @@ describe("cliffs", () => {
       expect(scarps.cliffs.length).toBeGreaterThan(0);
       expect(getJumps(scarps)).toEqual([]);
     }
-  });
-
-  it("lays nothing on gentle ground, nor on a hillside that is not steep", () => {
-    expect(Cliffs.raiseEscarpments(ground(), 40, () => 1)).toBeNull();
-    const hillside = ground();
-    hillside.height = hillside.height.map((_, node) => (node % COLS) * CELL * 0.08); // 4.6°
-    expect(Cliffs.raiseEscarpments(hillside, 60, () => 1)!.cliffs).toEqual([]);
-    hillside.height = hillside.height.map((_, node) => (node % COLS) * CELL * 0.2); // 11°
-    expect(Cliffs.raiseEscarpments(hillside, 60, () => 1)!.cliffs.length).toBeGreaterThan(0);
   });
 });

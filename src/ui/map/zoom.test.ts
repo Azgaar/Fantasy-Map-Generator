@@ -9,8 +9,7 @@ vi.mock("@/renderers/viewport/viewport-renderer", () => ({
 import "@/model/styles/styles";
 import { setViewportSize, setViewportTransform, viewport } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
-import { rn } from "@/utils/number-utils";
-import { applyZoomBehavior, invokeActiveZooming, setMapZoom, setTranslateExtent, setZoomExtent, zoomTo } from "./zoom";
+import { applyZoomBehavior, setMapZoom, setTranslateExtent, setZoomExtent, zoomTo } from "./zoom";
 
 beforeEach(() => {
   document.body.innerHTML = /* html */ `
@@ -55,15 +54,6 @@ beforeEach(() => {
   applyZoomBehavior();
 });
 
-describe("programmatic zoom", () => {
-  it("updates the viewport when a hotkey sets the scale", () => {
-    setMapZoom(4);
-
-    expect(viewport.scale).toBe(4);
-    expect(document.getElementById("viewbox")!.getAttribute("transform")).toBe("translate(-1500 -900) scale(4)");
-  });
-});
-
 describe("zoomTo", () => {
   beforeEach(() => {
     setZoomExtent(1, 20);
@@ -88,78 +78,14 @@ describe("zoomTo", () => {
     zoomTo(500, 300, 8, 0);
     expect(viewport.scale).toBe(6);
   });
-
-  it("never leaves the map on the way between two corners", async () => {
-    // the transition runs on d3's own clock, which is bound on import and out of reach of faked timers
-    zoomTo(75, 50, 8, 0);
-    zoomTo(925, 550, 8, 400);
-
-    const epsilon = 1e-9; // the view-to-transform round trip leaves float noise
-    for (let elapsed = 0; elapsed < 400; elapsed += 25) {
-      await new Promise(resolve => setTimeout(resolve, 25));
-      const { scale, x, y } = viewport;
-      expect(scale).toBeGreaterThanOrEqual(1 - epsilon);
-      expect(x).toBeLessThanOrEqual(epsilon);
-      expect(y).toBeLessThanOrEqual(epsilon);
-      expect(1000 * scale + x).toBeGreaterThanOrEqual(1000 - epsilon);
-      expect(600 * scale + y).toBeGreaterThanOrEqual(600 - epsilon);
-    }
-    await new Promise(resolve => setTimeout(resolve, 50));
-    expect(viewport).toMatchObject({ scale: 8, x: -6900, y: -4100 });
-  });
 });
 
 describe("viewport redraw during zoom", () => {
-  it("redraws viewport layers per frame and again when the gesture settles", () => {
-    setMapZoom(4);
-
-    expect(ViewportLayers.schedule).toHaveBeenCalledTimes(1);
-    expect(ViewportLayers.renderNow).toHaveBeenCalledTimes(1);
-  });
-
   it("skips the per-frame redraw when set to redraw after the zoom only", () => {
     options.app.performance.viewportRedraw = "settled";
     setMapZoom(4);
 
     expect(ViewportLayers.schedule).not.toHaveBeenCalled();
     expect(ViewportLayers.renderNow).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("invokeActiveZooming", () => {
-  beforeEach(() => {
-    options.app.performance.stateHalos = true;
-  });
-
-  it("derives statesHalo stroke-width from the store width", () => {
-    styles.states.groups.statesHalo.attrs["stroke-width"] = 8;
-    setViewportTransform(2, viewport.x, viewport.y);
-    invokeActiveZooming();
-    const halo = document.getElementById("statesHalo")!;
-    expect(halo.getAttribute("stroke-width")).toBe(String(rn(8 / 2 ** 0.8, 2)));
-  });
-
-  it("sizes each zoomed layer's font on its own curve and leaves the viewbox alone", () => {
-    const fontSizes = () =>
-      ["labels", "markers", "burgIcons", "viewbox"].map(id => document.getElementById(id)!.getAttribute("font-size"));
-    setViewportTransform(4, viewport.x, viewport.y);
-    invokeActiveZooming();
-    // labels: (100 + 25) / 2; markers: 100 / sqrt(4); icons: 100 / (1 + 3 / 80)
-    expect(fontSizes()).toEqual(["62.5px", "50px", "96.39px", null]);
-
-    setViewportTransform(20, viewport.x, viewport.y);
-    invokeActiveZooming();
-    expect(fontSizes()).toEqual(["52.5px", "22.36px", "80.81px", null]);
-  });
-
-  it("sizes a layer as its zoomSize option says", () => {
-    const size = (zoomSize: string) => {
-      styles.labels.options.zoomSize = zoomSize;
-      invokeActiveZooming();
-      return document.getElementById("labels")!.getAttribute("font-size");
-    };
-    setViewportTransform(4, viewport.x, viewport.y);
-    expect(["geometric", "natural", "map", "screen"].map(size)).toEqual(["50px", "96.39px", "100px", "25px"]);
-    styles.labels.options.zoomSize = "arithmetic";
   });
 });

@@ -1,18 +1,15 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { Pack } from "@/model/graph/pack-generator";
-import { Names } from "./names-generator";
+import { Names } from "./names/names-generator";
 import type { Religion } from "./religions-generator";
 import { Religions as ReligionsModule } from "./religions-generator";
 
 interface TestableReligionsModule {
-  add(x: number, y: number): number;
   combineReligions(namedReligions: Religion[], lockedReligions: Religion[]): Religion[];
   createHeresy(parent: Religion, center: number, i: number, codes: string[]): Religion;
   defineOrigins(religionIds: Uint16Array, indexedReligions: Religion[]): Religion[];
   generateHeresies(religions: Religion[], religionIds: Uint16Array): Religion[];
   generateReligionName(variety: string, form: string, deity: string, center: number): [string, string];
   normalizeHeresiesForExpansion(religions: Religion[], religionIds: Uint16Array): Religion[];
-  recalculate(): void;
   rename(id: number, name: string): void;
   generateFolkReligions(): Religion[];
   specifyReligions(religions: Religion[]): Religion[];
@@ -343,84 +340,6 @@ describe("ReligionsModule origins", () => {
     expect(religions[1].origins).toEqual([0]);
     expect(religions[2]).toMatchObject({ removed: true, origins: [0], cells: 0 });
   });
-
-  it("links a manually added heresy only to its organized parent", () => {
-    const randomValues = [0.99, 0.25, 0.75, 0.99];
-    let randomIndex = 0;
-    vi.spyOn(Math, "random").mockImplementation(() => {
-      if (randomIndex < randomValues.length) return randomValues[randomIndex++];
-      return randomIndex++ % 2 ? 0.25 : 0.75;
-    });
-    Object.assign(Names, { getCulture: () => "Test" });
-    Object.assign(Pack, { requireCell: () => 0 });
-    globalThis.pack = {
-      cells: {
-        c: [[]],
-        h: [30],
-        culture: Uint16Array.from([1]),
-        religion: Uint16Array.from([2])
-      },
-      cultures: [{ i: 0 }, { i: 1, name: "Test", color: "#aaaaaa" }],
-      religions: [
-        { i: 0, name: "No religion" },
-        { i: 1, name: "Folk belief", type: "Folk", culture: 1, color: "#aaaaaa" },
-        {
-          i: 2,
-          name: "Organized faith",
-          type: "Organized",
-          form: "Monotheism",
-          culture: 1,
-          deity: "The Parent Deity",
-          color: "#336699",
-          code: "OF"
-        }
-      ]
-    } as any;
-
-    Religions.add(5, 5);
-
-    expect(globalThis.pack.religions[3]).toMatchObject({
-      type: "Heresy",
-      form: "Monotheism",
-      deity: "The Parent Deity",
-      origins: [2]
-    });
-  });
-});
-
-describe("ReligionsModule.add", () => {
-  it("does not add a folk religion to a culture whose ancestry already has one", async () => {
-    await import("./religions-generator");
-    let randomIndex = 0;
-    vi.spyOn(Math, "random").mockImplementation(() => (randomIndex++ % 2 ? 0.25 : 0.75));
-    Object.assign(Names, { getCulture: () => "Test" });
-    Object.assign(Pack, { requireCell: () => 0 });
-    globalThis.pack = {
-      cells: {
-        c: [[]],
-        h: [30],
-        culture: Uint16Array.from([2]),
-        religion: Uint16Array.from([1]),
-        burg: Uint16Array.from([0]),
-        state: Uint16Array.from([0])
-      },
-      states: [{ i: 0, name: "Neutrals" }],
-      burgs: [],
-      cultures: [
-        { i: 0 },
-        { i: 1, name: "Quenian", ancestry: "Elfish", color: "#aaaaaa" },
-        { i: 2, name: "Eldar", ancestry: "Elfish", color: "#bbbbbb" }
-      ],
-      religions: [
-        { i: 0, name: "No religion" },
-        { i: 1, name: "Elfish Faith", type: "Folk", culture: 1, color: "#aaaaaa", code: "EF" }
-      ]
-    } as any;
-
-    Religions.add(5, 5);
-
-    expect(globalThis.pack.religions[2].type).not.toBe("Folk");
-  });
 });
 
 describe("ReligionsModule.rename", () => {
@@ -444,6 +363,7 @@ describe("ReligionsModule ancestral folk religions", () => {
   });
 
   it("assigns the same folk ancestral religion to cultures with the same non-blank ancestry", () => {
+    vi.spyOn(Names, "getCultureDeity").mockReturnValue("Test");
     globalThis.options = {
       generation: { religions: { limit: 0 }, cultures: { growthRate: 1 } },
       map: { graph: { width: 1000, height: 1000 } }

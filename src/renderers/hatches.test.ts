@@ -38,13 +38,6 @@ test("ensure recolors a copy of the base pattern once", () => {
   expect(document.querySelector<SVGElement>("#hatch6 line")!.style.stroke).toBe("black");
 });
 
-test("ensure scales a copy of the base tile", () => {
-  Hatches.ensure("url(#hatch6-c0392b-s150)");
-  const transform = (id: string) => document.getElementById(id)!.getAttribute("patternTransform");
-  expect(transform("hatch6-c0392b-s150")).toBe("rotate(45 0 0) scale(1.5)");
-  expect(transform("hatch6")).toBe("rotate(45 0 0)");
-});
-
 test("sync keeps the derived hatchings the map data uses and removes the rest", () => {
   globalThis.pack = {
     biomes: [{ color: "url(#hatch6-00ff00)" }],

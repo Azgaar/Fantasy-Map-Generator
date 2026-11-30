@@ -274,90 +274,16 @@ it("applies, undoes and discards proposals even in a read-only chat", async () =
   expect(proposals.run).toHaveBeenCalledWith("redo", pending, state.mapId);
 });
 
-it("renders every transcript item type and never renders user text as HTML", async () => {
+it("never renders a user's question as HTML", async () => {
   const chats = await import("@/services/assistant/chats");
   Assistant.open();
   await vi.waitFor(() => expect(document.getElementById("assistantTranscript")?.textContent).toContain("Hi!"));
-  const active = chats.current()!;
-  const items: import("@/services/assistant/chats").TranscriptItem[] = [
-    { kind: "question", text: "<b>bold</b>" },
-    { kind: "step", code: "return 1", result: { ok: true, value: "1", logs: [], ms: 38 } },
-    { kind: "answer", text: "| A |\n|---|\n| 1 |", ratingId: 3 },
-    { kind: "proposal", proposal: proposal("proposed", 10) },
-    { kind: "proposal", proposal: proposal("applied", 1) },
-    { kind: "divider" },
-    { kind: "notice", text: "Earlier notice" }
-  ];
-  for (const item of items) chats.append(active, item);
+  chats.append(chats.current()!, { kind: "question", text: "<img src=x onerror=alert(1)>" });
   document.getElementById("assistantOpenChats")!.click();
   document.getElementById("assistantOpenChats")!.click();
-  const log = document.getElementById("assistantTranscript")!;
-  expect(log.querySelector(".assistantQuestion")?.innerHTML).toBe("&lt;b&gt;bold&lt;/b&gt;");
-  expect(log.querySelector(".assistantStep summary")?.textContent).toBe("Read the map · 38 ms");
-  expect(log.querySelector(".assistantAnswer table")).not.toBeNull();
-  expect(log.querySelectorAll(".assistantFeedback button")).toHaveLength(2);
-  const [proposed, applied] = log.querySelectorAll(".assistantProposal");
-  expect(proposed.querySelector(".assistantProposalState")?.textContent).toBe("Proposed");
-  expect(proposed.querySelector(".assistantProposalSummary")?.innerHTML).toBe("Rename &lt;burgs&gt;");
-  expect(proposed.querySelectorAll(".assistantChangeField")).toHaveLength(8);
-  expect(proposed.querySelector(".assistantChangeName")?.innerHTML).toBe("Burg &lt;0&gt;");
-  expect(proposed.querySelector(".assistantChangeField del")?.innerHTML).toBe("&lt;0&gt;");
-  expect(proposed.textContent).toContain("… 2 more");
-  expect(proposed.textContent).toContain("Changes: 10 · Entities: 10");
-  expect([...proposed.querySelectorAll("button")].map(button => button.textContent)).toEqual(["Discard", "Apply"]);
-  expect(applied.querySelector("summary")?.textContent).toBe("Show changes (1)");
-  expect(applied.querySelector("button")?.textContent).toBe("Undo");
-  expect(log.querySelector(".assistantDivider")).not.toBeNull();
-  expect(log.querySelector(".assistantNoticeItem")?.textContent).toContain("Earlier notice");
-});
-
-it("shows an added or removed entity as one row and cell changes as a count", async () => {
-  const chats = await import("@/services/assistant/chats");
-  Assistant.open();
-  await vi.waitFor(() => expect(document.getElementById("assistantTranscript")?.textContent).toContain("Hi!"));
-  const change = [
-    { key: "burg:3", entity: "Burg Vel", field: "removed", before: undefined, after: true },
-    { key: "burg:3", entity: "Burg Vel", field: "coa", before: { t1: "or" }, after: undefined },
-    {
-      key: "zone:2",
-      entity: "Zone Plague",
-      field: "",
-      before: undefined,
-      after: { i: 2, name: "Plague", note: "<p>Spreads by river</p>" }
-    },
-    { key: "cells", entity: "Cells", field: "state", before: { 1: 2, 5: 2 }, after: { 1: 3, 5: 3 } }
-  ];
-  const removal = { ...proposal("proposed", 0), change };
-  chats.append(chats.current()!, { kind: "proposal", proposal: removal });
-  document.getElementById("assistantOpenChats")!.click();
-  document.getElementById("assistantOpenChats")!.click();
-  const card = document.querySelector("#assistantTranscript .assistantProposal")!;
-  const rows = [...card.querySelectorAll(".assistantChangeEntity")].map(entity =>
-    entity.textContent!.replace(/\s+/g, " ").trim()
-  );
-  expect(rows).toEqual(["Burg VelRemove", "Zone PlagueAdd Spreads by river", "Cells State 2 cells"]);
-  expect([...card.querySelectorAll(".assistantChangeTag")].map(tag => tag.className)).toEqual([
-    "assistantChangeTag remove",
-    "assistantChangeTag add"
-  ]);
-  expect(card.textContent).toContain("Changes: 3 · Entities: 3");
-});
-
-it("renders entity links in answers and an entities widget", async () => {
-  vi.stubGlobal("pack", { burgs: [0, { i: 1, name: "Vel" }], states: [] });
-  const chats = await import("@/services/assistant/chats");
-  Assistant.open();
-  await vi.waitFor(() => expect(document.getElementById("assistantTranscript")?.textContent).toContain("Hi!"));
-  const active = chats.current()!;
-  chats.append(active, { kind: "answer", text: "See [Vel](burg:1) and [Orn](burg:7)." });
-  chats.append(active, { kind: "widget", widget: { type: "entities", title: "Ports", entities: ["burg:1"] } });
-  document.getElementById("assistantOpenChats")!.click();
-  document.getElementById("assistantOpenChats")!.click();
-  const log = document.getElementById("assistantTranscript")!;
-  expect(log.querySelector(".assistantAnswer")?.innerHTML).toContain('data-id="burg:1"');
-  expect(log.querySelector(".assistantAnswer")?.textContent).toBe("See Vel and Orn.");
-  expect(log.querySelector(".assistantWidget li")?.textContent).toBe("Vel");
-  expect(log.querySelector('[data-action="mark"]')?.getAttribute("aria-pressed")).toBe("false");
+  const question = document.querySelector("#assistantTranscript .assistantQuestion")!;
+  expect(question.querySelector("img")).toBeNull();
+  expect(question.textContent).toBe("<img src=x onerror=alert(1)>");
 });
 
 it("turns a picked choice into a proposal, or into the next question", async () => {

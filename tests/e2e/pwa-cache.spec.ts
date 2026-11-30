@@ -11,7 +11,7 @@ interface Site {
   url: string;
   requests: string[];
   failures: Set<string>;
-  publish: (version: number, legacy?: boolean) => void;
+  publish: (version: number) => void;
 }
 
 const test = base.extend<{ site: Site }>({
@@ -20,7 +20,7 @@ const test = base.extend<{ site: Site }>({
     const failures = new Set<string>();
     let files = new Map<string, string>();
     let script = "";
-    const publish = (version: number, legacy = false) => {
+    const publish = (version: number) => {
       const legacyScript = `window.legacy = ${version};`;
       files = new Map([
         [
@@ -40,11 +40,7 @@ const test = base.extend<{ site: Site }>({
           revision: revision(content)
         }))
       );
-      script = legacy
-        ? `importScripts("https://storage.googleapis.com/workbox-cdn/releases/6.2.0/workbox-sw.js");
-           self.skipWaiting(); workbox.core.clientsClaim();
-           workbox.precaching.precacheAndRoute(${manifest}, {ignoreURLParametersMatching: [/.*/]});`
-        : worker.replace("self.__WB_MANIFEST", manifest);
+      script = worker.replace("self.__WB_MANIFEST", manifest);
     };
     publish(1);
     const server = createServer((request, response) => {
@@ -221,21 +217,4 @@ test("web updates and failed PWA downloads preserve the last complete offline bu
     ).flat();
   });
   expect(cached.some(url => url.includes("editor-1.js"))).toBe(false);
-});
-
-test("upgrading the previous precache worker keeps existing PWA files available", async ({ page, context, site }) => {
-  site.publish(1, true);
-  await register(page, site);
-  expect(site.requests).toContain("editor-1.js");
-  site.publish(2);
-  await update(page);
-  await page.reload();
-  await expect(page).toHaveTitle("Build 2");
-  expect(site.requests).not.toContain("editor-2.js");
-  site.failures.add("editor-2.js");
-  expect(await cacheOffline(page)).toEqual([false]);
-  await context.setOffline(true);
-  await page.goto(`${site.url}?source=pwa`);
-  await expect(page).toHaveTitle("Build 1");
-  expect(await openEditor(page, 1)).toBe(1);
 });

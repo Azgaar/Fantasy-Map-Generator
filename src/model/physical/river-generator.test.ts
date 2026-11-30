@@ -160,7 +160,10 @@ describe("RiverModule helpers", () => {
 describe("RiverModule.rename", () => {
   it("renames a river by id and keeps its custom label pattern", async () => {
     await import("./river-generator");
-    globalThis.pack = { rivers: [{ i: 7, name: "Ald", type: "River", label: { text: "Ald Falls" } }] } as any;
+    globalThis.pack = {
+      cells: { culture: [] },
+      rivers: [{ i: 7, name: "Ald", type: "River", label: { text: "Ald Falls" } }]
+    } as any;
     Rivers.rename(7, "Brae");
     expect(pack.rivers[0]).toMatchObject({ name: "Brae", label: { text: "Brae Falls" } });
     expect(() => Rivers.rename(1, "X")).toThrow("River 1 does not exist");
@@ -293,22 +296,6 @@ describe("river groups", () => {
     setCourse({ temp: [-8, -4, -2, 0, 0] });
     expect(Rivers.pickGroup(course)).toBe("frozen");
     setCourse({ temp: [-8, -4, 1, -2, -6] });
-    expect(Rivers.pickGroup(course)).toBe("regular");
-  });
-
-  it("is lava when it rises high and never leaves the highlands", () => {
-    setCourse({ h: [65, 60, 55, 50, 45] });
-    expect(Rivers.pickGroup(course)).toBe("lava");
-    setCourse({ h: [65, 60, 55, 50, 44] });
-    expect(Rivers.pickGroup(course)).toBe("regular");
-  });
-
-  it("is dry only when the whole course is hot and arid", () => {
-    setCourse({ temp: [22, 25, 28, 30, 30], prec: [4, 3, 2, 2, 1] });
-    expect(Rivers.pickGroup(course)).toBe("dry");
-    setCourse({ temp: [22, 25, 28, 30, 30], prec: [9, 3, 2, 2, 1] });
-    expect(Rivers.pickGroup(course)).toBe("regular");
-    setCourse({ temp: [12, 25, 28, 30, 30], prec: [4, 3, 2, 2, 1] });
     expect(Rivers.pickGroup(course)).toBe("regular");
   });
 

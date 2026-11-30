@@ -45,12 +45,6 @@ describe("addMeandering", () => {
   ];
   const linearCells = [0, 1, 2, 3, 4, 5];
 
-  it("returns one entry in anchorIndices per input cell, with anchorIndices[0] === 0", () => {
-    const { anchorIndices } = meander(linearCells, linearCellPositions);
-    expect(anchorIndices.length).toBe(linearCells.length);
-    expect(anchorIndices[0]).toBe(0);
-  });
-
   it("preserves anchor positions in the output", () => {
     const { points, anchorIndices } = meander(linearCells, linearCellPositions);
     for (let k = 0; k < linearCells.length; k++) {

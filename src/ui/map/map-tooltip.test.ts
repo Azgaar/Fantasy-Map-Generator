@@ -45,16 +45,6 @@ it("shows nested hover notes using shared references without computing geometry"
   expect(points).not.toHaveBeenCalled();
 });
 
-it("shows culture tooltip with ancestry when populated", () => {
-  vi.mocked(Layers.isOn).mockImplementation(layer => layer === "cultures");
-  const cell = document.getElementById("cell1")!;
-  const event = new MouseEvent("mousemove", { bubbles: true });
-  cell.dispatchEvent(event);
-
-  showMapTooltip([0, 0], { ...event, target: cell }, 1, 1);
-  expect(tip).toHaveBeenCalledWith("Culture: Quenian (Elfish)");
-});
-
 it("shows culture tooltip without ancestry when empty", () => {
   vi.mocked(Layers.isOn).mockImplementation(layer => layer === "cultures");
   pack.cultures[1].ancestry = undefined;

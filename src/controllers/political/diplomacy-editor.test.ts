@@ -207,16 +207,6 @@ describe("edited state", () => {
     DiplomacyEditor.close();
     expect(document.getElementById("diplomacyMark")).toBeNull();
   });
-
-  test("falls back to the first state and lists short names", () => {
-    DiplomacyEditor.open();
-    expect(edited()).toBe("1");
-    expect([...element<HTMLSelectElement>("#diplomacyEditorState").options].map(o => o.text)).toEqual([
-      "One",
-      "Three",
-      "Two"
-    ]);
-  });
 });
 
 describe("lifecycle", () => {

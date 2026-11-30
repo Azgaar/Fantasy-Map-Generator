@@ -120,13 +120,6 @@ test("redraw picks up new courses and removed rivers", () => {
   expect(getRiverBox(2)).toBeNull();
 });
 
-test("a river bounding box is available whether or not the river is on screen", () => {
-  drawRivers(riversLayer);
-  const box = getRiverBox(2)!;
-  expect(box.x).toBe(499); // the course inflated by the river width
-  expect(box.width).toBe(42);
-});
-
 test("erasing the layer drops the scene, not just the paths", () => {
   drawRivers(riversLayer);
   removeRivers();

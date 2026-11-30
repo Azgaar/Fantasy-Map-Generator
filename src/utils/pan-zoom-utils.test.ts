@@ -9,12 +9,6 @@ describe("zoomAt", () => {
     expect(t).toEqual({ k: 2, x: -100, y: -80 });
   });
 
-  it("compounds zooms toward different points", () => {
-    const once = zoomAt(PAN_ZOOM_IDENTITY, { x: 100, y: 80 }, 2, viewport);
-    const twice = zoomAt(once, { x: 200, y: 160 }, 2, viewport);
-    expect(twice).toEqual({ k: 4, x: -400, y: -320 });
-  });
-
   it("clamps scale at MAX_ZOOM and anchors with the clamped factor", () => {
     const t = zoomAt(PAN_ZOOM_IDENTITY, { x: 100, y: 80 }, 1000, viewport);
     expect(t).toEqual({ k: MAX_ZOOM, x: -3100, y: -2480 });

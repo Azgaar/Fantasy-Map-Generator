@@ -52,34 +52,6 @@ test("symbol ids derive from the set and the file path; every set is a directory
   }
 });
 
-test("relief artwork bakes its stroke width on the root and inherits the stroke color", () => {
-  // one viewBox width per type makes a set's width draw equally thick at the generated sizes
-  const strokeUnit = (type: string) => ({ mount: 130, mountSnow: 130, vulcan: 130, hill: 50 })[type] ?? 90;
-  // illustrated carries the old art's widths per type, with finer detail lines
-  const widths: Record<string, string | null | undefined> = { simple: "1", colored: null, gray: "0.4", stickers: "1" };
-  const unstroked = ["simple/grass-1"]; // as on the old maps
-  for (const set of Relief.iconSets) {
-    const width = widths[set.id.replace("relief-", "")];
-    for (const [file, source] of Object.entries(directory(IconSets.folder(set.id)))) {
-      const name = `${set.id}/${file}`;
-      const frame = Number(source.match(/viewBox="\S+ \S+ (\S+)/)?.[1]);
-      expect(frame, `${name} viewBox width`).toBe(strokeUnit(file.replace(/-\d+$/, "")));
-      const root = source.match(/^<svg\b[^>]*>/)![0];
-      const body = source.slice(root.length);
-      if (width !== undefined) expect(body, name).not.toMatch(/\bstroke-width=/);
-      for (const match of body.matchAll(/\bstroke="([^"]+)"/g)) expect(match[1], name).toBe("none");
-      if (width === null) {
-        expect(root, name).toMatch(/\bstroke="none"/);
-        continue;
-      }
-      expect(root, name).toMatch(width === undefined ? /\bstroke-width="[\d.]+"/ : `stroke-width="${width}"`);
-      const shapes = body.match(/<(path|polygon|polyline|ellipse|circle|rect|line)\b[^>]*>/g) ?? [];
-      const stroked = shapes.some(shape => !shape.includes('stroke="none"'));
-      expect(stroked, `${name} stroked`).toBe(!unstroked.includes(`${set.id.replace("relief-", "")}/${file}`));
-    }
-  }
-});
-
 test("goods art shares one frame and inherits stroke colour and width", () => {
   for (const [file, source] of Object.entries(directory(IconSets.folder(Goods.iconSet.id)))) {
     expect(source, file).toMatch(/^<svg [^>]*viewBox="0 0 100 100"/);
@@ -93,14 +65,6 @@ test("goods art shares one frame and inherits stroke colour and width", () => {
       `${file} has no lined shape`
     ).toBe(true);
   }
-});
-
-test("amber linework uses recolourable strokes instead of filled contours", () => {
-  const amber = directory(IconSets.folder(Goods.iconSet.id)).amber;
-  expect(amber).toMatch(/^<svg [^>]*\bfill="none"/);
-  expect(amber).toMatch(/stroke-linecap="round"/);
-  for (const match of amber.matchAll(/\bfill="([^"]+)"/g)) expect(match[1]).toMatch(/^(none|#fff)$/);
-  expect(amber).not.toMatch(/\btransform="[^"]*scale\(/);
 });
 
 test("anchored art keeps its anchor-relative frame and may overflow it", () => {

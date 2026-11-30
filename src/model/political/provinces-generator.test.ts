@@ -7,6 +7,7 @@ beforeEach(async () => {
 
 it("keeps a province's full-name pattern and rebuilds it when the name is not in it", () => {
   globalThis.pack = {
+    cells: { culture: [] },
     provinces: [
       0,
       { i: 1, name: "Old", formName: "Duchy", fullName: "Duchy of Old" },

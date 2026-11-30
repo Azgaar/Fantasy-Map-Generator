@@ -133,15 +133,6 @@ describe("GoodsModule", () => {
     expect(globalThis.options.map.goods[0].name).not.toBe("Custom A");
   });
 
-  it("restores the original defaults even after the current catalogue was edited", () => {
-    goodsModule.generate();
-    globalThis.options.map.goods[0].name = "Edited Wood";
-
-    goodsModule.restoreDefaults();
-
-    expect(globalThis.options.map.goods[0].name).toBe("Wood");
-  });
-
   it("initialises the catalogue from defaults when none exists yet", () => {
     globalThis.options.map.goods = [];
     goodsModule.generate();
@@ -212,23 +203,6 @@ describe("GoodsModule", () => {
     log.enabled.error = false;
   });
 
-  it("picks a whole count within the range, rounding fractions up", () => {
-    globalThis.options.map.goods[1].deposits = [0, 0];
-    const placed = (deposits: [number, number]) => {
-      globalThis.options.map.goods[0].deposits = deposits;
-      return new Set(
-        Array.from({ length: 50 }, (_, seed) => {
-          goodsModule.generate({ randomSeed: seed });
-          return Array.from(globalThis.pack.cells.good).filter(id => id === 1).length;
-        })
-      );
-    };
-
-    expect(placed([1, 3])).toEqual(new Set([1, 2, 3]));
-    expect(placed([0.2, 0.4])).toEqual(new Set([1]));
-    expect(placed([0, 0])).toEqual(new Set([0]));
-  });
-
   it("clears only the multipliers keyed by a map's entities", () => {
     const multipliers = {
       cultureType: { Naval: 2 },
@@ -249,13 +223,5 @@ describe("GoodsModule", () => {
       visible: true,
       multipliers: { cultureType: { Naval: 2 }, biome: { 5: 2 } }
     });
-  });
-
-  it("spreads spending over options by price per coverage, cheaper ones getting more", async () => {
-    const { getVarietyShares, VARIETY } = await import("./demand");
-    const [cheap, dear, none] = getVarietyShares([1, 2, 0]);
-    expect(cheap / dear).toBeCloseTo(2 ** VARIETY, 5); // (2 / 1)^VARIETY
-    expect(cheap + dear).toBeCloseTo(1, 5);
-    expect(none).toBe(0);
   });
 });

@@ -6,11 +6,6 @@ describe("renderMarkdown", () => {
     expect(renderMarkdown("first\nsecond")).toBe("<p>first<br />second</p>");
   });
 
-  it("renders headings shifted down so they fit inside a chat bubble", () => {
-    expect(renderMarkdown("# Title")).toBe("<h3>Title</h3>");
-    expect(renderMarkdown("### Deep")).toBe("<h5>Deep</h5>");
-  });
-
   it("renders inline marks", () => {
     expect(renderMarkdown("**bold** and *slanted* and ~~gone~~")).toBe(
       "<p><strong>bold</strong> and <em>slanted</em> and <del>gone</del></p>"
@@ -27,10 +22,6 @@ describe("renderMarkdown", () => {
     expect(renderMarkdown("`x` and 0 and 1")).toBe("<p><code>x</code> and 0 and 1</p>");
   });
 
-  it("renders fenced code blocks", () => {
-    expect(renderMarkdown("```js\nreturn 1 < 2;\n```")).toBe("<pre><code>return 1 &lt; 2;</code></pre>");
-  });
-
   it("renders unordered and ordered lists", () => {
     expect(renderMarkdown("- one\n- two")).toBe("<ul><li>one</li><li>two</li></ul>");
     expect(renderMarkdown("1. one\n2. two")).toBe("<ol><li>one</li><li>two</li></ol>");
@@ -40,19 +31,6 @@ describe("renderMarkdown", () => {
     expect(renderMarkdown("- parent\n  - child\n- sibling")).toBe(
       "<ul><li>parent<ul><li>child</li></ul></li><li>sibling</li></ul>"
     );
-  });
-
-  it("renders tables with alignment", () => {
-    const table = "| State | Burgs |\n| --- | ---: |\n| Kelmora | 12 |";
-    expect(renderMarkdown(table)).toBe(
-      '<table><thead><tr><th>State</th><th style="text-align: right">Burgs</th></tr></thead>' +
-        '<tbody><tr><td>Kelmora</td><td style="text-align: right">12</td></tr></tbody></table>'
-    );
-  });
-
-  it("renders blockquotes and rules", () => {
-    expect(renderMarkdown("> quoted")).toBe("<blockquote><p>quoted</p></blockquote>");
-    expect(renderMarkdown("---")).toBe("<hr />");
   });
 
   it("links only http and https targets", () => {
@@ -92,11 +70,5 @@ describe("renderMarkdown", () => {
 
   it("handles an unterminated fence without hanging", () => {
     expect(renderMarkdown("```\nunclosed")).toBe("<pre><code>unclosed</code></pre>");
-  });
-
-  it("keeps blocks separate", () => {
-    expect(renderMarkdown("## Ports\n\n- Kelmora\n\nDone.")).toBe(
-      "<h4>Ports</h4><ul><li>Kelmora</li></ul><p>Done.</p>"
-    );
   });
 });

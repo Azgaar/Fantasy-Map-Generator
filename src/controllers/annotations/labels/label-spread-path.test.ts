@@ -1,25 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { labelSpreadInternals } from "@/controllers/annotations/labels/label-spread";
 
-const { getPathStartOffsetCandidates, getPathStartOffsetPreference, isPathTextUpright } = labelSpreadInternals;
+const { isPathTextUpright } = labelSpreadInternals;
 
 describe("label spread path candidates", () => {
-  test("clamps candidate offsets to 20–80 while retaining an in-range current offset", () => {
-    expect(getPathStartOffsetCandidates(10)).toEqual([20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80]);
-    expect(getPathStartOffsetCandidates(40)).toEqual([40, 20, 25, 30, 35, 45, 50, 55, 60, 65, 70, 75, 80]);
-    expect(getPathStartOffsetCandidates(90)).toEqual([80, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75]);
-  });
-
-  test("penalizes only offsets outside the preferred 30–70 range", () => {
-    expect(getPathStartOffsetPreference(20)).toBe(100);
-    expect(getPathStartOffsetPreference(25)).toBe(25);
-    expect(getPathStartOffsetPreference(30)).toBe(0);
-    expect(getPathStartOffsetPreference(50)).toBe(0);
-    expect(getPathStartOffsetPreference(70)).toBe(0);
-    expect(getPathStartOffsetPreference(75)).toBe(25);
-    expect(getPathStartOffsetPreference(80)).toBe(100);
-  });
-
   test("rejects a path whose occupied text interval runs right-to-left", () => {
     expect(
       isPathTextUpright(

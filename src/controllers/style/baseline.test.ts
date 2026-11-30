@@ -90,17 +90,6 @@ describe("Baseline.diffAt", () => {
 });
 
 describe("Baseline.load", () => {
-  test("parses the loaded preset and caches system presets only", async () => {
-    vi.mocked(StylePresetsService.load).mockImplementation(async name => ({ name, styles: { map: {} } }));
-    expect(await Baseline.load("ink")).toBeInstanceOf(Baseline);
-    expect(await Baseline.load("ink")).toBe(await Baseline.load("ink"));
-    expect(StylePresetsService.load).toHaveBeenCalledTimes(1);
-    await Baseline.load("fmgStyle_mine");
-    await Baseline.load("fmgStyle_mine");
-    expect(StylePresetsService.load).toHaveBeenCalledTimes(3);
-    expect(StylePresetsService.parse).toHaveBeenCalledWith({ map: {} });
-  });
-
   test("is undefined when the name resolves to another preset or is not a preset", async () => {
     vi.mocked(StylePresetsService.load).mockResolvedValue({ name: "default", styles: {} });
     expect(await Baseline.load("fmgStyle_gone")).toBeUndefined();

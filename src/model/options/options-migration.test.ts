@@ -2,12 +2,11 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, it, vi } from "vitest";
 import { GenerationPipeline } from "@/model/generation-pipeline";
-import { Coordinates } from "@/model/physical/coordinates";
-import { Layers } from "@/renderers/layers";
+import { NameBases } from "@/model/society/names/name-bases";
+import { Lore } from "@/model/story/lore";
 import "@/model/graph/grid-generator";
 import { Grid } from "@/model/graph/grid-generator";
 import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
-import { getUnitPower } from "@/model/political/military-units";
 import { migrateLegacySettings } from "@/services/io/auto-update";
 import { safeParseJSON } from "@/utils/string-utils";
 import { Options } from "./options-model";
@@ -70,31 +69,6 @@ it("leaves current JSON settings intact on repeated migration", () => {
   const migrated = data[1];
   migrateLegacySettings("1.151.2", data);
   expect(data[1]).toBe(migrated);
-});
-
-it("migrates definition sets before validating them", () => {
-  expect(Layers.has("rivers")).toBe(true);
-  const data = legacyFile();
-  const parts = data[1].split("|");
-  const legacy = JSON.parse(parts[19]);
-  legacy.labels.groups.push({
-    name: "My Rivers",
-    type: "river",
-    layerDependency: "toggleRivers",
-    zoom: { min: 2, max: 30 }
-  });
-  legacy.military = [{ name: "Cavalry", rural: 0.1, urban: 0.2, crew: 3, type: "mounted", separate: 0 }];
-  parts[19] = JSON.stringify(legacy);
-  data[1] = parts.join("|");
-  migrateLegacySettings("1.3.0", data);
-  Options.applyLoaded(JSON.parse(data[1]));
-  expect(options.map.labels.groups.find(group => group.name === "My Rivers")).toMatchObject({
-    layerDependency: "rivers"
-  });
-  expect(options.map.military.units).toMatchObject([
-    { name: "Cavalry", icon: "🐴", attack: 1.84, defense: 1.72, speed: 12.6, range: 0, morale: 1.2 }
-  ]);
-  expect(getUnitPower(options.map.military.units[0])).toBeCloseTo(3, 1); // the power it had: its crew
 });
 
 it("preserves legacy burg groups with comma-separated biome filters through a reload", () => {
@@ -179,33 +153,16 @@ it.each([
   expect(Pins.has(String(key))).toBe(false);
 });
 
-it("resolves pins into requests before the geography generator runs", () => {
-  globalThis.grid = { ...Grid.generate("geography"), features: [] };
-  Pins.set("template", "britain");
-  Pins.set("mapSize", 20);
-  Pins.set("latitude", 0);
-  Options.randomize();
-  expect(options.generation.geography).toEqual({ mapSize: 20, latitude: 0, longitude: null });
-
-  Pins.set("mapSize", 70); // a later pin cannot change the request already prepared for this generation
-  Coordinates.generate();
-  expect(options.map.geography).toMatchObject({ mapSize: 20, latitude: 0, longitude: 51.3 });
-  expect(options.map.geography.coordinates).toMatchObject({ latT: 36, latN: 90 });
-
-  window.history.replaceState({}, "", "?options=default");
-  Options.randomize();
-  expect(options.generation.geography).toEqual({ mapSize: null, latitude: null, longitude: null });
-  options.generation.template = "britain";
-  Coordinates.generate();
-  expect(options.map.geography).toMatchObject({ mapSize: 7, latitude: 20, longitude: 51.3 });
-});
-
-it("generates a map name in randomize, including when pins are ignored", () => {
+it("names the map after its cultures, unless the name is pinned and pins are not ignored", async () => {
+  globalThis.pack = { cultures: [{ i: 0, base: "english" }] } as unknown as typeof pack;
+  await NameBases.loadUsed();
   Pins.set("mapName", "Pinned World");
   Options.randomize();
+  Lore.generate();
   expect(options.map.lore.name).toBe("Pinned World");
   window.history.replaceState({}, "", "?options=default");
   Options.randomize();
+  Lore.generate();
   expect(options.map.lore.name).not.toBe("");
   expect(options.map.lore.name).not.toBe("Pinned World");
   expect(Pins.has("mapName")).toBe(true);

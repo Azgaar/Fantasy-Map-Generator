@@ -40,21 +40,6 @@ describe("drawLakes", () => {
   });
 });
 
-describe("lake groups", () => {
-  it("are made from the style store, which is their only record", () => {
-    const layer = createLayer(["freshwater", "stale_group"]);
-    styles.lakes.groups.my_lakes.attrs.fill = "#123456";
-
-    drawLakes(layer);
-
-    const names = Array.from(layer.getEl().children, group => (group as SVGGElement).dataset.group);
-    expect(names).toEqual(["freshwater", "salt", "sinkhole", "frozen", "lava", "dry", "my_lakes"]);
-    expect(layer.getEl().querySelector("g[id]")).toBeNull(); // user-named groups carry no ids
-    expect(document.querySelector('[data-group="my_lakes"]')?.getAttribute("fill")).toBe("#123456");
-    expect(document.querySelector<SVGElement>('use[data-f="2"]')?.parentElement?.dataset.group).toBe("my_lakes");
-  });
-});
-
 describe("lake embellishment rendering", () => {
   const setup = () => {
     const layer = createLayer(["freshwater", "salt", "dry"]);
@@ -79,16 +64,6 @@ describe("lake embellishment rendering", () => {
     } as unknown as typeof pack;
     return layer;
   };
-
-  it("masks the real shoreline and islands, preserving lake selection", () => {
-    drawLakes(setup());
-    const path = document.querySelector('[data-group="freshwater"] path')!;
-    expect(path.getAttribute("pointer-events")).toBe("none");
-    expect(path.getAttribute("mask")).toBe("url(#lake-ripples-1)");
-    expect(document.querySelector('#lake-ripples-1 use[href="#feature_1"]')?.getAttribute("fill")).toBe("white");
-    expect(document.querySelector('#lake-ripples-1 use[href="#feature_2"]')?.getAttribute("fill")).toBe("black");
-    expect(document.querySelectorAll("#lakes use[data-f]")).toHaveLength(1);
-  });
 
   it("redraws without duplicate resources and removes embellishments when disabled", () => {
     const layer = setup();

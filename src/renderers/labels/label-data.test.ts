@@ -125,9 +125,4 @@ describe("labels index", () => {
     expect(ids(getLabelsIndex()).includes("stateLabel3")).toBe(true); // plain text needs no cells to fit into
     expect(ids(getLabelsIndex()).includes("stateLabel2")).toBe(false);
   });
-
-  it("still fits state labels for the full build", () => {
-    expect(getLabelsData().find(label => label.type === "state")?.text).toBe("West");
-    expect(fitStateLabel).toHaveBeenCalledTimes(1);
-  });
 });

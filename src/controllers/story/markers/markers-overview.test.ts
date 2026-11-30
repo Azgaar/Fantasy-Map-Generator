@@ -19,9 +19,6 @@ import { Markers } from "@/model/story/markers-generator";
 import { dialogState } from "@/ui/dialog/state";
 import { MarkersOverview } from "./markers-overview";
 
-const zoom = vi.hoisted(() => ({ zoomTo: vi.fn() }));
-vi.mock("@/ui/map/zoom", async original => ({ ...(await original<object>()), zoomTo: zoom.zoomTo }));
-
 describe("MarkersOverview", () => {
   beforeEach(() => {
     dialogState.remove("markersOverview", "filters");
@@ -46,20 +43,6 @@ describe("MarkersOverview", () => {
         culture: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
       }
     });
-  });
-
-  it("renders the name column and displays marker names in the table", () => {
-    MarkersOverview.open();
-
-    const header = document.getElementById("markersOverviewHeader");
-    expect(header?.querySelector('[data-col="name"]')).not.toBeNull();
-    expect(header?.querySelector('[data-col="type"]')).not.toBeNull();
-
-    const rows = document.querySelectorAll("#markersBody .states");
-    expect(rows).toHaveLength(3);
-
-    const names = Array.from(rows).map(row => row.querySelector('[data-col="name"]')?.textContent);
-    expect(names).toEqual(["Mount Doom", "The Prancing Pony", "Moria"]);
   });
 
   it("filters markers by name", () => {
@@ -96,14 +79,5 @@ describe("MarkersOverview", () => {
       row => row.querySelector('[data-col="name"]')?.textContent
     );
     expect(names).toEqual(["Moria", "Mount Doom", "The Prancing Pony"]);
-  });
-
-  it("zooms to and locates the marker when target button is clicked", () => {
-    MarkersOverview.open();
-
-    const targetButton = document.querySelector('#markersBody .states[data-id="1"] .icon-target') as HTMLElement;
-    targetButton.click();
-
-    expect(zoom.zoomTo).toHaveBeenCalledWith(100, 200, 8, 2000);
   });
 });

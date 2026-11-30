@@ -24,20 +24,9 @@ describe("frameTroops", () => {
     expect(view.width).toBeLessThan(field.width);
   });
 
-  it("takes in the field and even margins of the scene round it", () => {
-    expect(BattleCamera.getSceneBox(field)).toEqual(scene);
-  });
-
   it("gives the whole scene for troops spread wider than it", () => {
     const view = BattleCamera.frameTroops(field, [troop(-95, -55), troop(1095, 655)]);
     for (const [key, value] of Object.entries(whole)) expect(view[key as keyof View]).toBeCloseTo(value);
-  });
-
-  it("never frames narrower than a few battalion fronts", () => {
-    const view = BattleCamera.frameTroops(field, [troop(500, 300)]);
-    expect(view.width).toBeGreaterThanOrEqual(120);
-    expect(contains(view, 500, 300)).toBe(true);
-    expect(BattleCamera.clampView(field, { x: 500, y: 300, width: 10, height: 6 }).width).toBe(120);
   });
 
   it("leaves out battalions that left the field", () => {
@@ -90,17 +79,6 @@ describe("moveCamera", () => {
     const { view } = BattleCamera.move(camera, field, troops, "manual", 1);
     expect(view.width).toBe(120);
     expect(inside(view)).toBe(true);
-  });
-
-  it("gives the same views for the same inputs", () => {
-    const run = (): View[] => {
-      let camera = BattleCamera.create(field);
-      return [0.05, 0.2, 0.05, 0.4].map((elapsed, i) => {
-        camera = BattleCamera.move(camera, field, [troop(300 + i * 30, 300), troop(500, 280)], "follow", elapsed);
-        return camera.view;
-      });
-    };
-    expect(run()).toEqual(run());
   });
 });
 

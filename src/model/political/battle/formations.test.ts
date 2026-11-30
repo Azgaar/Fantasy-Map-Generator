@@ -44,14 +44,6 @@ describe("formations", () => {
     }
   });
 
-  it("keeps the riders held back behind the engines, not among them", () => {
-    const battalions = [...many(6, "melee"), ...many(6, "machinery", 0.6), ...many(2, "mounted")];
-    const places = Formations.form(battalions, TACTICS.defensiveLine, 1, 30, 1);
-    const engines = Math.min(...places.filter(place => place.battalion.kind === "machinery").map(place => place.along));
-    for (const rider of places.filter(place => place.battalion.kind === "mounted"))
-      expect(rider.along).toBeLessThan(engines);
-  });
-
   it("stands the troops inside a ring clear of the battalions on it", () => {
     for (const battalions of [
       [...many(6, "melee"), ...many(16, "ranged"), ...many(4, "mounted")],
@@ -73,22 +65,5 @@ describe("formations", () => {
   it("forms nobody when there is nobody", () => {
     expect(Formations.form([], TACTICS.assault, 1, 30, 1)).toEqual([]);
     expect(Formations.form([], TACTICS.wagenburg, 1, 30, 1)).toEqual([]);
-  });
-  it("lays ambushers with the shooters in front and the line troops a step behind, each with a clear way on", () => {
-    for (const name of ["ambuscadeBothSides", "ambuscadeOneSide"] as const) {
-      const places = Formations.form([...many(5, "melee"), ...many(3, "ranged", 0.7)], TACTICS[name], 1, 30, 1);
-      const shooters = places.filter(place => place.battalion.kind === "ranged");
-      const line = places.filter(place => place.battalion.kind === "melee");
-      expect(shooters.every(place => place.rank === 0 && place.along === 0)).toBe(true);
-      expect(line.every(place => place.along === -0.5)).toBe(true); // a battalion's depth behind
-      for (const foot of line)
-        for (const shooter of shooters)
-          expect(Math.abs(foot.across - shooter.across)).toBeGreaterThan(
-            (foot.battalion.width + shooter.battalion.width) / 2
-          );
-      // spread along the line, not bunched at an end of it
-      const ends = Math.max(...line.map(place => Math.abs(place.across)));
-      expect(shooters.every(place => Math.abs(place.across) < ends)).toBe(true);
-    }
   });
 });

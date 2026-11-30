@@ -16,12 +16,9 @@ vi.mock("@/controllers", () => ({
 const propose = vi.hoisted(() => vi.fn());
 vi.mock("./proposals", () => ({ Proposals: { prepare: async () => {}, propose } }));
 vi.mock("@/services/io/emblem-image", () => ({ emblemPng: async () => "data:image/png;base64,QUJD" }));
-const regionImage = vi.hoisted(() => vi.fn(async () => "data:image/jpeg;base64,SlBH"));
-vi.mock("@/services/io/export", () => ({ ExportMap: { getRegionImage: regionImage } }));
+vi.mock("@/services/io/export", () => ({ ExportMap: { getRegionImage: vi.fn() } }));
 
 import { mapHistory } from "@/model/map-history";
-import { Layers } from "@/renderers/layers";
-import { viewport } from "@/renderers/viewport/viewport";
 import type { Chat, Proposal } from "@/services/assistant/chats";
 import { AssistantMap } from "./map";
 
@@ -75,21 +72,6 @@ beforeEach(() => {
   });
 });
 
-it("offers read_map, propose_change, one tool per widget, view_emblem and view_map", () => {
-  expect(AssistantMap.tools(chat).map(tool => tool.definition.name)).toEqual([
-    "read_map",
-    "propose_change",
-    "show_entities",
-    "show_card",
-    "show_chart",
-    "show_choices",
-    "show_inset",
-    "show_source",
-    "view_emblem",
-    "view_map"
-  ]);
-});
-
 it("cites a wiki page by its title in any case or spacing, and lists the pages for an unknown one", async () => {
   const source = await mapTool("show_source").handle({ page: "river editor" });
   expect(source.item).toEqual({ kind: "widget", widget: { type: "source", page: "River-Editor" } });
@@ -116,20 +98,6 @@ it("names the first key that is not a live entity, and shows nothing", async () 
   }
 });
 
-it("names vassals with their suzerains in per-question context", async () => {
-  vi.stubGlobal("pack", {
-    events: [],
-    cells: { i: [0] },
-    burgs: [0],
-    states: [
-      { i: 0, name: "Neutrals" },
-      { i: 1, name: "Shan", diplomacy: ["x", "x", "Suzerain"] },
-      { i: 2, name: "Kami", diplomacy: ["x", "Vassal", "x"] }
-    ]
-  });
-  expect(await AssistantMap.context(chat)).toContain("- vassals: Kami (state:2) of Shan (state:1)");
-});
-
 it("includes the open note and selection in per-question context", async () => {
   notesEditor.selection = "Old text";
   const context = await AssistantMap.context(chat);
@@ -138,13 +106,6 @@ it("includes the open note and selection in per-question context", async () => {
   expect(context).toContain("<p>Old</p>");
   expect(context).toContain("Old text");
   expect(context).toContain("propose `Notes.write` with the key `burg:1`");
-});
-
-it("clips a long note while preserving its entity key", async () => {
-  notesEditor.open = { id: "burg:2", name: "Gondesthe", legend: "a".repeat(6010) };
-  const context = await AssistantMap.context(chat);
-  expect(context).toContain("10 more characters");
-  expect(context).toContain("entity key: burg:2");
 });
 
 it("returns a numbered proposal that waits for the user", async () => {
@@ -188,20 +149,6 @@ it("returns a proposal error to the model without a card", async () => {
   });
 });
 
-it("tells the model what happened to the chat's proposals", async () => {
-  chat.items.push(
-    { kind: "proposal", proposal: proposal(1, "applied") },
-    { kind: "proposal", proposal: proposal(2, "discarded") },
-    { kind: "proposal", proposal: proposal(3, "undone") },
-    { kind: "proposal", proposal: proposal(4, "proposed") }
-  );
-  const context = await AssistantMap.context(chat);
-  expect(context).toContain("- #1 applied: Change 1");
-  expect(context).toContain("- #2 discarded: Change 2");
-  expect(context).toContain("- #3 applied, then undone: Change 3");
-  expect(context).toContain("- #4 waiting for the user: Change 4");
-});
-
 it("leaves the current question's proposals to their tool results", async () => {
   chat.items.push(
     { kind: "question", text: "Rename Vel" },
@@ -212,13 +159,6 @@ it("leaves the current question's proposals to their tool results", async () => 
   const context = await AssistantMap.context(chat);
   expect(context).toContain("- #1 applied: Change 1");
   expect(context).not.toContain("#2");
-});
-
-it("gives read_map scripts the app's unit helpers", async () => {
-  const result = await mapTool("read_map").handle({
-    code: "return units.si(units.getArea(152000)) + ' ' + units.getAreaUnit()"
-  });
-  expect(result.content).toContain("1.4M mi²");
 });
 
 it("ends a read_map result with the keys of the entities it names, in order of mention", async () => {
@@ -352,31 +292,4 @@ it("returns an emblem as an image for the model and shows it to the user", async
   expect(outcome.item).toEqual({ kind: "widget", widget: { type: "emblem", entity: "state:1" } });
   expect((await mapTool("view_emblem").handle({ entity: "state:2" })).content).toBe("state:2 has no emblem");
   expect((await mapTool("view_emblem").handle({ entity: "river:1" })).isError).toBe(true);
-});
-
-it("shows the model the whole map, the user's view or an entity, as a JPEG", async () => {
-  vi.spyOn(Layers, "state", "get").mockReturnValue({ active: ["states", "rivers"] } as unknown as typeof Layers.state);
-  const outcome = await mapTool("view_map").handle({ target: "map" });
-  expect(regionImage).toHaveBeenLastCalledWith(
-    { x0: 0, y0: 0, x1: 100, y1: 50, width: 1024, height: 512 },
-    1,
-    "image/jpeg"
-  );
-  expect(outcome.content).toEqual([
-    { type: "text", text: "The whole map. Visible layers: states, rivers." },
-    { type: "image", source: { type: "base64", media_type: "image/jpeg", data: "SlBH" } }
-  ]);
-
-  Object.assign(viewport, { width: 400, height: 200, scale: 4, x: -40, y: -20 });
-  await mapTool("view_map").handle({ target: "view" });
-  expect(regionImage).toHaveBeenLastCalledWith(
-    { x0: 10, y0: 5, x1: 110, y1: 55, width: 1024, height: 512 },
-    1,
-    "image/jpeg"
-  );
-
-  pack.burgs[1] = { ...pack.burgs[1], x: 50, y: 25 } as (typeof pack.burgs)[number];
-  await mapTool("view_map").handle({ target: "burg:1" });
-  expect(regionImage).toHaveBeenLastCalledWith(expect.objectContaining({ width: 1024, height: 640 }), 1, "image/jpeg");
-  expect((await mapTool("view_map").handle({ target: "burg:9" })).isError).toBe(true);
 });

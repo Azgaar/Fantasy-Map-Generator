@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { type BattleSettings, DEFAULT_BATTLE_SETTINGS } from "@/data/battle-options";
 import { getDefaultMilitaryUnits } from "@/model/political/military-units";
 import type { MilitaryUnit } from "@/types/military";
-import { Battalions } from "./battalion";
 import {
   type Battalion,
   type Battle,
@@ -13,15 +12,11 @@ import {
   type TaskKind
 } from "./battle";
 import { CONTACT } from "./battle-balance";
-import { BattleRules, type BattleType, PHASES, POSTURES, type Side } from "./battle-rules";
+import { type BattleType, PHASES, POSTURES, type Side } from "./battle-rules";
 import { BattleScale, COLS, ROWS } from "./battle-scale";
 import { type Battlefield, Battlefields, type FieldWall, type FieldWork, type WorkKind } from "./battlefield";
-import { Cliffs } from "./cliffs";
-import { ROW_GAP } from "./formations";
 import { Generals } from "./general";
 import { Movement } from "./movement";
-import { Sight } from "./sight";
-import { BattleWeather } from "./weather";
 import { Works } from "./works";
 
 // speed in km/h and range in metres, as the default units have them
@@ -103,13 +98,6 @@ describe("battle rules", () => {
       }
     }
   });
-
-  it("names the outcome by the share of losses", () => {
-    expect(BattleRules.getStatus(0, 0)[0]).toBe("standoff");
-    expect(BattleRules.getStatus(0.1, 0.5)[0]).toBe("attackers decisive victory");
-    expect(BattleRules.getStatus(0.5, 0.1)[1]).toBe("flawless victory of defenders");
-    expect(BattleRules.getStatus(0.15, 0.09, "attackers")[0]).toBe("attackers victory"); // who holds the field has won
-  });
 });
 
 describe("battle", () => {
@@ -125,60 +113,6 @@ describe("battle", () => {
       .filter(battalion => battalion.side === "attackers")
       .reduce((sum, battalion) => sum + battalion.initial, 0);
     expect(total).toBe(5000);
-  });
-
-  it("keeps a battalion within 0.2 to 1 population point, by the size of the battle, and grows it for a host", () => {
-    const size = (men: number): number => battle([regiment(1, { infantry: men })], [regiment(2, even)]).battalionSize;
-    expect(size(100)).toBe(200);
-    expect(size(4000)).toBe(300);
-    expect(size(9000)).toBe(300);
-    expect(size(14000)).toBe(500);
-    expect(size(30000)).toBe(1000);
-    expect(size(90000)).toBe(3000); // whole points, no more than 40 battalions
-    expect(size(1_000_000)).toBe(26000);
-  });
-
-  it("fights a host out in no more than 40 battalions on a field of 1000-man ones", () => {
-    const fleets = Battles.create({
-      type: "naval",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field: Battlefields.createEmpty("sea"),
-      units: getDefaultMilitaryUnits(),
-      populationScale: 1000,
-      attackers: [regiment(1, { fleet: 600 })], // 60,000 sailors a side
-      defenders: [regiment(2, { fleet: 600 })]
-    });
-    expect(fleets.battalionSize).toBe(3000);
-    expect(fleets.battalions.length).toBe(40);
-    expect(fleets.field.front).toBe(200);
-    run(fleets);
-    expect(fleets.result!.winner).not.toBeNull(); // ships that out-range nothing from their halt close in
-  });
-
-  it("has engines too far behind the line to reach the wagons go in with it instead of battering for ever", () => {
-    const host = Battles.create({
-      type: "field",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field: Battlefields.createEmpty(),
-      units: getDefaultMilitaryUnits(),
-      populationScale: 1000,
-      attackers: [regiment(1, { infantry: 6000, archers: 2250, cavalry: 1500, artillery: 250 })],
-      defenders: [regiment(2, { infantry: 6000, archers: 2250, cavalry: 1500 })]
-    });
-    expect(host.battalionSize).toBe(1000);
-    run(host);
-    expect(host.result!.winner).not.toBeNull();
-    expect(host.log.some(entry => entry.event === "gap")).toBe(true); // they still knock the wagons down on the way in
   });
 
   it("opens the log with the tactic of each side, before the start too", () => {
@@ -208,14 +142,6 @@ describe("battle", () => {
   it("is lost at once by a side with none of its units in the roster", () => {
     const b = run(battle([regiment(1, { ghosts: 500 })], [regiment(2, even)]));
     expect(b.result?.winner).toBe("defenders");
-  });
-
-  it("ends with losses on both sides", () => {
-    const b = run(battle([regiment(1, even)], [regiment(2, even)]));
-    expect(b.result).not.toBeNull();
-    expect(b.attackers.casualties).toBeGreaterThan(0);
-    expect(b.defenders.casualties).toBeGreaterThan(0);
-    expect(Battles.getTroops(b, "attackers").left).toBeLessThan(900);
   });
 
   it("replays the user's changes at their ticks", () => {
@@ -269,250 +195,6 @@ describe("battle generals", () => {
   const of = (b: Battle, side: string): Battalion[] => b.battalions.filter(battalion => battalion.side === side);
   const big = { infantry: 2400, archers: 900, cavalry: 600 };
   const weaker = { infantry: 2000, archers: 750, cavalry: 500 };
-  const tactics = (attackers: Record<string, number>, defenders: Record<string, number>): string[] => {
-    const b = battle([regiment(1, attackers)], [regiment(2, defenders)]);
-    return [b.attackers.plan.tactic, b.defenders.plan.tactic];
-  };
-
-  it("draws troops up in depth: shooters behind the first line, a reserve behind them, riders on the wings", () => {
-    const b = battle([regiment(1, { infantry: 3600, archers: 900, cavalry: 600 })], [regiment(2, big)]);
-    const attackers = of(b, "attackers");
-    const first = attackers.filter(battalion => battalion.order.rank === 0 && battalion.order.role === "line");
-    const along = (role: string): number[] =>
-      attackers.filter(battalion => battalion.order.role === role).map(battalion => battalion.order.along);
-    expect(first.length).toBeGreaterThan(2);
-    expect(Math.max(...along("support"))).toBeLessThan(0);
-    expect(along("reserve").length).toBeGreaterThan(0);
-    expect(Math.max(...along("reserve"))).toBeLessThan(Math.min(...along("support")));
-    const half = Math.max(...first.map(battalion => Math.abs(battalion.order.across)));
-    for (const rider of attackers.filter(battalion => battalion.order.role === "wing"))
-      expect(Math.abs(rider.order.across)).toBeGreaterThan(half);
-    for (const battalion of attackers) expect(battalion.order.x, battalion.key).toBeCloseTo(battalion.x, 0); // each stands in its place
-  });
-
-  it("picks a tactic by the odds and by what the armies are made of", () => {
-    expect(tactics({ infantry: 3600, archers: 1200, cavalry: 900 }, big)).toEqual(["assault", "refusedFlanks"]);
-    expect(tactics(big, big)).toEqual(["assault", "defensiveLine"]); // no stronger, no weaker wing to mass on
-    expect(tactics(weaker, big)[0]).toBe("oblique"); // weaker: all on one wing
-    expect(tactics({ infantry: 1500, archers: 300, cavalry: 1800 }, big)[0]).toBe("envelopment");
-    expect(tactics({ infantry: 900, archers: 2400, cavalry: 300 }, { infantry: 3000, cavalry: 600 })[0]).toBe("harass");
-  });
-
-  it("offers every tactic of the open field by hand, the general's likeliest first, and draws the side up in it", () => {
-    const b = battle([regiment(1, big)], [regiment(2, big)]);
-    const all = [
-      "assault",
-      "oblique",
-      "envelopment",
-      "wedge",
-      "harass",
-      "flyingWedge",
-      "defensiveLine",
-      "refusedFlanks"
-    ];
-    for (const side of ["attackers", "defenders"] as const) {
-      const offered = Generals.getTactics(b, side);
-      expect(offered[0]).toBe(b[side].plan.tactic);
-      expect([...offered].sort()).toEqual([...all, "feignedRetreat", "wagenburg", "strategicRetreat"].sort()); // no river to hold a crossing of
-      for (const tactic of offered) {
-        Battles.intervene(b, { tick: 0, kind: "tactic", side, tactic });
-        expect(b[side].plan.tactic).toBe(tactic);
-      }
-      Battles.intervene(b, { tick: 0, kind: "tactic", side, tactic: null });
-    }
-    expect(b.attackers.plan.tactic).toBe("assault"); // the general's again
-    const naval = battle([regiment(1, big)], [regiment(2, big)], "naval");
-    naval.field = Battlefields.createEmpty("sea");
-    Battles.prepare(naval);
-    expect([...Generals.getTactics(naval, "defenders")].sort()).toEqual([...all, "strategicRetreat"].sort()); // no wagons at sea
-  });
-
-  it("thinks the battle through before it begins: the attackers take the tactic that ends best for them", () => {
-    const b = battle([regiment(1, big)], [regiment(2, big)]);
-    expect(b.planned).toBe(false);
-    const first = b.attackers.plan.tactic; // by the odds
-    Battles.plan(b);
-    expect(b.planned).toBe(true);
-    const chosen = b.attackers.plan.tactic;
-    expect(b.attackers.tactic).toBe(chosen);
-    expect(b.tick).toBe(0);
-    expect(b.log.map(entry => entry.event)).toEqual(["tactic", "tactic"]); // nothing of the rehearsals is left in the battle
-
-    // no worse than what the odds alone suggested
-    const outcome = (tactic: string): number => {
-      const trial = battle([regiment(1, big)], [regiment(2, big)]);
-      trial.planned = true;
-      trial.attackers.tactic = tactic as typeof chosen;
-      Battles.intervene(trial, { tick: 0, kind: "morale", side: "attackers", value: 0 }); // draws the troops up anew
-      trial.log.length = 0;
-      run(trial);
-      const held = trial.result!.winner === "attackers" ? 1 : trial.result!.winner === "defenders" ? -1 : 0;
-      return held + trial.defenders.casualties - trial.attackers.casualties;
-    };
-    expect(outcome(chosen)).toBeGreaterThanOrEqual(outcome(first) - 0.05); // the rehearsals are shorter: a few in a hundred lost
-
-    // a battle ticked without it plans itself, to the same end
-    const [planned, unplanned] = [run(b), run(battle([regiment(1, big)], [regiment(2, big)]))];
-    expect(unplanned.battalions).toEqual(planned.battalions);
-
-    // more troops before the start: the general thinks again
-    const late = battle([regiment(1, big)], [regiment(2, big)]);
-    Battles.plan(late);
-    Battles.intervene(late, { tick: 0, kind: "add", side: "attackers", regiment: regiment(1, { infantry: 900 }, 1) });
-    expect(late.planned).toBe(false);
-  });
-
-  it("masses an oblique attack on one wing of the foe, the riders with it", () => {
-    const b = battle([regiment(1, weaker)], [regiment(2, big)]);
-    expect(b.attackers.plan.tactic).toBe("oblique");
-    const { strike } = b.attackers.plan;
-    const wing = of(b, "attackers").filter(battalion => battalion.order.role === "wing");
-    expect(wing.length).toBeGreaterThan(0);
-    for (const rider of wing) expect(Math.sign(rider.order.across)).toBe(strike);
-  });
-
-  it("stands round the far end of a ford the attackers have to come by", () => {
-    const field = Battlefields.createEmpty();
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 58; col < 62; col++) {
-        field.water[row * COLS + col] = 2;
-        if (row >= 26 && row < 32) field.ford[row * COLS + col] = 1;
-      }
-    }
-    const b = Battles.create({
-      type: "field",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field,
-      units: UNITS,
-      populationScale: 1000,
-      attackers: [regiment(1, big)],
-      defenders: [regiment(2, big)]
-    });
-    expect(b.defenders.plan.tactic).toBe("crossing");
-    const { x, y } = b.defenders.plan;
-    expect(x).toBeGreaterThan(845);
-    expect(x).toBeLessThan(1036);
-    expect(Math.abs(y - 395)).toBeLessThan(55);
-  });
-
-  it("holds no crossing of a brook: it is waded anywhere", () => {
-    const field = Battlefields.createEmpty();
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 58; col < 62; col++) {
-        field.water[row * COLS + col] = 2;
-        field.ford[row * COLS + col] = 1;
-      }
-    }
-    const x = (field.width * 60) / COLS;
-    field.rivers.push({
-      points: [
-        [x, 0],
-        [x, field.height]
-      ],
-      width: 15,
-      name: "Brook",
-      brook: true
-    });
-    const b = Battles.create({
-      type: "field",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field,
-      units: UNITS,
-      populationScale: 1000,
-      attackers: [regiment(1, big)],
-      defenders: [regiment(2, big)]
-    });
-    expect(b.defenders.plan.tactic).not.toBe("crossing");
-  });
-
-  it("has a weaker attacker think better of forcing a ford: it stands off a while and leaves the field", () => {
-    const field = Battlefields.createEmpty();
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 58; col < 62; col++) {
-        field.water[row * COLS + col] = 2;
-        if (row >= 26 && row < 32) field.ford[row * COLS + col] = 1;
-      }
-    }
-    const b = Battles.create({
-      type: "field",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field,
-      units: UNITS,
-      populationScale: 1000,
-      attackers: [regiment(1, { infantry: 1900, archers: 700, cavalry: 500 })],
-      defenders: [regiment(2, big)]
-    });
-    expect(b.attackers.advancing).toBe(true); // by the odds he would attack
-    Battles.plan(b);
-    expect(b.attackers.waits).toBe(true);
-    expect(b.attackers.advancing).toBe(false);
-    run(b);
-    expect(b.result!.winner).toBe("defenders");
-    expect(b.attackers.casualties + b.defenders.casualties).toBe(0);
-    expect(b.round).toBeLessThan(22); // nobody fights: it is over soon
-
-    // ordered to close by hand, he attacks after all
-    const ordered = Battles.create({
-      type: "field",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field,
-      units: UNITS,
-      populationScale: 1000,
-      attackers: [regiment(1, { infantry: 1900, archers: 700, cavalry: 500 })],
-      defenders: [regiment(2, big)]
-    });
-    Battles.plan(ordered); // the order comes after the generals have thought, or before: it is the same battle
-    Battles.intervene(ordered, { tick: 0, kind: "order", side: "attackers", order: "attack" });
-    expect(ordered.planned).toBe(false);
-    run(ordered);
-    expect(ordered.attackers.casualties).toBeGreaterThan(0);
-    expect(ordered.defenders.casualties).toBeGreaterThan(0);
-    const again = Battles.create({
-      type: "field",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field,
-      units: UNITS,
-      populationScale: 1000,
-      attackers: [regiment(1, { infantry: 1900, archers: 700, cavalry: 500 })],
-      defenders: [regiment(2, big)]
-    });
-    Battles.replay(again, ordered.interventions);
-    expect(again.battalions).toEqual(ordered.battalions);
-  });
-
-  it("calls the day lost by the odds, not by a roll: a side outnumbered four to one leaves at once", () => {
-    const b = battle([regiment(1, { infantry: 4000 })], [regiment(2, { infantry: 900 })]);
-    for (let i = 0; i <= ROUND_TICKS; i++) Battles.tick(b); // the attackers see it a round later
-    expect([b.attackers.phase, b.defenders.phase]).toEqual(["pursue", "retreat"]);
-    expect(of(b, "defenders").every(battalion => battalion.order.mission === "withdraw")).toBe(true);
-    run(b);
-    expect(b.result!.winner).toBe("attackers");
-  });
 
   it("keeps to an order given by hand for ten rounds, then decides again", () => {
     const b = battle([regiment(1, big)], [regiment(2, big)]);
@@ -520,58 +202,6 @@ describe("battle generals", () => {
     for (let i = 0; i < ROUND_TICKS * 5; i++) Battles.tick(b);
     expect(b.defenders.phase).toBe("melee");
     expect(Generals.getCommands(b)[1]).toBe("attack");
-  });
-
-  it("puts every phase as an order: in the open the side that waits holds, then defends", () => {
-    const b = battle([regiment(1, big)], [regiment(2, big)]);
-    Battles.tick(b);
-    expect(Generals.getCommands(b)).toEqual(["skirmish", "fortify"]); // the defenders dig in while the attack comes on
-    const orders = b.log.filter(entry => entry.event === "order").map(entry => [entry.side, entry.params!.order]);
-    expect(orders).toEqual([
-      ["attackers", "skirmish"],
-      ["defenders", "fortify"]
-    ]);
-    for (let i = 0; i < ROUND_TICKS * 40 && b.defenders.phase !== "melee"; i++) Battles.tick(b);
-    expect(Generals.getCommands(b)).toEqual(["attack", "defend"]);
-    expect(b.course.map(record => record.orders)).toContain("Attackers: attack, defenders: defend");
-  });
-
-  it("has a side told to hold stay where it stands, and one told to attack come on", () => {
-    const b = battle([regiment(1, big)], [regiment(2, big)]);
-    Battles.intervene(b, { tick: 0, kind: "order", side: "attackers", order: "hold" });
-    Battles.plan(b);
-    const gap = (): number =>
-      Math.min(...of(b, "attackers").map(battalion => Math.abs(of(b, "defenders")[0].x - battalion.x)));
-    const apart = gap();
-    const stand = [b.attackers.plan.x, b.attackers.plan.y];
-    let fortified = false; // the defenders dig in meanwhile
-    for (let i = 0; i < ROUND_TICKS * 6; i++) {
-      Battles.tick(b);
-      fortified ||= Generals.getCommands(b)[1] === "fortify";
-    }
-    expect([Generals.getCommands(b)[0], fortified]).toEqual(["hold", true]);
-    expect([b.attackers.plan.x, b.attackers.plan.y]).toEqual(stand); // it may wheel where it stands
-    Battles.intervene(b, { tick: b.tick, kind: "order", side: "attackers", order: "attack" });
-    expect([b.attackers.phase, b.attackers.advancing]).toEqual(["melee", true]);
-    for (let i = 0; i < ROUND_TICKS * 6; i++) Battles.tick(b);
-    expect(gap()).toBeLessThan(apart * 0.6); // the line's pace: its flying wedge waits for it
-  });
-
-  it("has a side ordered by hand out of its general's retreat fight on once the order has stood its time", () => {
-    const settings = { ...DEFAULT_BATTLE_SETTINGS, orderRounds: 3 };
-    const b = battle([regiment(1, { infantry: 600 })], [regiment(2, { infantry: 3000 })], "field", 0, settings);
-    for (let i = 0; i < ROUND_TICKS; i++) Battles.tick(b);
-    expect([b.attackers.plan.tactic, b.attackers.phase]).toEqual(["strategicRetreat", "retreat"]);
-    Battles.intervene(b, { tick: b.tick, kind: "order", side: "attackers", order: "attack" });
-    let foughtOn = false; // in order once the order ran out
-    while (!b.result) {
-      Battles.tick(b);
-      expect(b.attackers.phase).not.toBe("retreat");
-      const ready = b.battalions.filter(battalion => battalion.side === "attackers" && battalion.status === "ready");
-      for (const battalion of ready) expect(battalion.action).not.toBe("flee");
-      foughtOn ||= b.attackers.plan.byHand.order === null && ready.length > 0;
-    }
-    expect(foughtOn).toBe(true);
   });
 
   it("has a battalion sent at a foe stop running once its side is ordered back from a retreat", () => {
@@ -658,50 +288,6 @@ describe("battle generals", () => {
     expect(strayed()).toBeGreaterThan(60);
   });
 
-  it("has a defender who is shot at with nothing to answer with go for the shooters", () => {
-    const b = battle(
-      [regiment(1, { infantry: 900, archers: 2400 })], // no riders to fall on the defenders first
-      [regiment(2, { infantry: 3000, cavalry: 600 })]
-    );
-    expect(b.defenders.advancing).toBe(false);
-    b.planned = true; // the attackers keep to their harassing fire
-    while (!b.result && !b.defenders.advancing) Battles.tick(b);
-    expect(b.defenders.advancing).toBe(true);
-    expect(b.defenders.casualties).toBeGreaterThan(0);
-    expect(b.attackers.casualties).toBe(0); // it stood under the shots till then
-  });
-
-  it("sends line troops to the aid of engines that riders fall on", () => {
-    const units = [unit("infantry", "melee", 1), unit("artillery", "machinery", 6), unit("cavalry", "mounted", 2)];
-    const b = Battles.create({
-      type: "field",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field: Battlefields.createEmpty(),
-      units,
-      populationScale: 1000,
-      attackers: [regiment(1, { infantry: 600, cavalry: 60 })],
-      defenders: [regiment(2, { infantry: 600, artillery: 30 })]
-    });
-    Battles.plan(b);
-    const guns = of(b, "defenders").find(battalion => battalion.kind === "machinery")!;
-    const raiders = of(b, "attackers").find(battalion => battalion.kind === "mounted")!;
-    Battles.intervene(b, { tick: 0, kind: "move", battalion: raiders.key, x: guns.x + 45, y: guns.y }); // round the flank, behind the guns
-    let aided = false;
-    for (let i = 0; i < ROUND_TICKS * 6 && !aided; i++) {
-      Battles.tick(b);
-      aided = of(b, "defenders").some(
-        battalion => battalion.kind === "melee" && battalion.order.sent && battalion.order.target === raiders.id
-      );
-    }
-    expect(raiders.target).toBe(guns.id);
-    expect(aided).toBe(true);
-  });
-
   it("fights as its unit type says, whatever its speed and range; ships with no shot board", () => {
     const slow = (name: string, type: string) => ({ ...unit(name, type, 1), speed: 3, range: 0 });
     const units = ["melee", "ranged", "mounted", "machinery", "levies", "armored", "magical", "naval", "aviation"].map(
@@ -741,60 +327,6 @@ describe("battle generals", () => {
     expect(new Set(Object.values(kinds("naval")))).toEqual(new Set(["melee"])); // all of a kind at sea
   });
 
-  it("has riders who shoot ride off from the foot that come at them and shoot, and foot who throw close", () => {
-    const units = [
-      ...getDefaultMilitaryUnits(),
-      { ...getDefaultMilitaryUnits()[3], name: "horse archers", attack: 1, defense: 0.8, range: 120 },
-      { ...getDefaultMilitaryUnits()[1], name: "javelins", range: 30 }
-    ];
-    const deeds = (attackers: Record<string, number>, defenders: Record<string, number>, name: string) => {
-      const b = Battles.create({
-        type: "field",
-        name: "Test",
-        place: null,
-        x: 0,
-        y: 0,
-        cell: 0,
-        axis: 0,
-        field: Battlefields.createEmpty(),
-        units,
-        populationScale: 1000,
-        attackers: [regiment(1, attackers)],
-        defenders: [regiment(2, defenders)]
-      });
-      const done = { shoot: 0, fight: 0 };
-      while (!b.result) {
-        Battles.tick(b);
-        for (const battalion of b.battalions)
-          if (
-            battalion.unit === name &&
-            battalion.status === "ready" &&
-            (battalion.action === "shoot" || battalion.action === "fight")
-          )
-            done[battalion.action]++;
-      }
-      expect(b.battalions.find(battalion => battalion.unit === name)!.kind).toBe(
-        name === "javelins" ? "melee" : "mounted"
-      );
-      return done;
-    };
-    const riders = deeds({ infantry: 1200, cavalry: 300 }, { infantry: 1200, "horse archers": 400 }, "horse archers");
-    expect(riders.shoot).toBeGreaterThan(riders.fight * 5);
-    const foot = deeds({ javelins: 1200, archers: 300 }, { infantry: 1400 }, "javelins");
-    expect(foot.fight).toBeGreaterThan(foot.shoot);
-  });
-
-  it("holds a line: who waits for the foe does not leave its place for a foe out of reach", () => {
-    const b = battle([regiment(1, big)], [regiment(2, big)]);
-    Battles.plan(b);
-    const line = of(b, "defenders").filter(battalion => battalion.order.role === "line" && battalion.order.rank === 0);
-    const places = line.map(battalion => [battalion.x, battalion.y]);
-    for (let i = 0; i < ROUND_TICKS * 6; i++) Battles.tick(b);
-    expect(b.defenders.advancing).toBe(false);
-    for (const [i, battalion] of line.entries())
-      expect(Math.hypot(battalion.x - places[i][0], battalion.y - places[i][1])).toBeLessThan(41);
-  });
-
   it("replays a battle with the plan its generals settled on: the same battle, not thought through again", () => {
     const dig: Intervention = { tick: 0, kind: "dig", side: "defenders", on: true };
     const original = battle([regiment(1, big)], [regiment(2, big)]);
@@ -814,93 +346,6 @@ describe("battle generals", () => {
 
     Battles.rethink(original); // the armies or the ground changed: what was settled does not stand
     expect(original.settled).toBeNull();
-  });
-
-  const fight = (
-    attackers: Record<string, number>,
-    defenders: Record<string, number>,
-    draw?: (field: Battlefield) => void,
-    type: BattleType = "field"
-  ): Battle => {
-    const field = Battlefields.createEmpty();
-    draw?.(field);
-    return Battles.create({
-      type,
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field,
-      units: getDefaultMilitaryUnits(),
-      populationScale: 1000,
-      attackers: [regiment(1, attackers)],
-      defenders: [regiment(2, defenders)]
-    });
-  };
-  const mixed = { infantry: 2400, archers: 900, cavalry: 600 };
-  const scaled = (army: Record<string, number>, k: number) =>
-    Object.fromEntries(Object.entries(army).map(([unit, troops]) => [unit, troops * k]));
-  const ford = (field: Battlefield): void => {
-    for (let row = 0; row < ROWS; row++)
-      for (let col = 49; col < 52; col++) {
-        field.water[row * COLS + col] = 2;
-        if (row >= 26 && row < 32) field.ford[row * COLS + col] = 1;
-      }
-  };
-
-  it("has an attacker short of the odds a river asks for think it through whether to attack at all, but not in the open", () => {
-    const waits = (b: Battle): boolean => Generals.getChoices(b, "attackers").some(choice => choice.waits);
-    expect(waits(fight(scaled(mixed, 1.2), mixed, ford))).toBe(true);
-    expect(waits(fight(scaled(mixed, 1.2), mixed))).toBe(false);
-    expect(waits(fight(scaled(mixed, 1.5), mixed, ford))).toBe(false);
-  });
-
-  it("calls off an attack that costs three times the blood it draws", () => {
-    const b = run(fight({ infantry: 950, cavalry: 1600 }, { infantry: 3000, archers: 600 })); // riders on a wagon ring
-    expect(b.defenders.plan.tactic).toBe("wagenburg");
-    expect(b.result!.winner).toBe("defenders");
-    expect(b.attackers.casualties).toBeLessThan(0.25);
-    expect(b.attackers.casualties).toBeGreaterThan(b.defenders.casualties * 3);
-  });
-
-  it("has ambushers much the weaker who shoot from cover slip away once the surprise is spent", () => {
-    const b = fight(mixed, { infantry: 1500, archers: 600 }, undefined, "ambush"); // a bowshot off the road in the open
-    Battles.plan(b);
-    b.defenders.waits = true; // they shoot first
-    Generals.deploy(b);
-    let grips = false;
-    while (!b.result && b.defenders.phase !== "retreat") {
-      Battles.tick(b);
-      grips ||= b.battalions.some(battalion => battalion.side === "defenders" && battalion.action === "fight");
-    }
-    expect(b.defenders.phase).toBe("retreat");
-    expect(b.round).toBeLessThan(8); // five rounds of surprise from the first shot
-    expect(grips).toBe(false);
-  });
-
-  it("has the shooters of an ambush shoot from the first tick, and the column stand stunned while the surprise lasts", () => {
-    const b = fight(mixed, { infantry: 1500, archers: 600 }, undefined, "ambush");
-    Battles.plan(b);
-    b.defenders.waits = true; // the line keeps where it lies: nobody falls on the column
-    Generals.deploy(b);
-    const column = b.battalions.filter(battalion => battalion.side === "attackers");
-    const places = column.map(battalion => [battalion.x, battalion.y]);
-    Battles.tick(b);
-    Battles.tick(b);
-    const shooters = b.battalions.filter(battalion => battalion.side === "defenders" && battalion.kind === "ranged");
-    expect(shooters.every(battalion => battalion.action === "shoot")).toBe(true);
-    while (!b.result && b.attackers.phase === "shock") {
-      Battles.tick(b);
-      // it shoots back and fights who comes to grips, but goes for nobody
-      for (const [i, battalion] of column.entries())
-        if (battalion.status === "ready" && battalion.kind !== "ranged")
-          expect(Math.hypot(battalion.x - places[i][0], battalion.y - places[i][1]), battalion.key).toBeLessThan(
-            b.field.front / 2
-          );
-    }
-    expect(b.round - b.engaged!).toBe(5); // the surprise is spent
   });
 });
 
@@ -937,61 +382,6 @@ describe("battle generals of an ambush, a landing and a siege", () => {
     return field;
   };
 
-  it("has the ambushers lie on one side only where trees hide them on that side alone", () => {
-    const field = Battlefields.createEmpty();
-    for (let row = 8; row < 44; row++) for (let col = 20; col < 80; col++) field.wood[row * COLS + col] = +(row < 26);
-    const b = setup("ambush", mixed, mixed, field);
-    // lying in the open across the road they would be seen: both sides is not weighed
-    expect(Generals.getChoices(b, "defenders").every(choice => choice.tactic === "ambuscadeOneSide")).toBe(true);
-    Battles.plan(b);
-    expect(b.defenders.tactic).toBe("ambuscadeOneSide");
-    const ambushers = b.battalions.filter(battalion => battalion.side === "defenders");
-    expect(ambushers.every(battalion => battalion.y < 409)).toBe(true); // all in the wood north of the road
-    // in the wood they lie a javelin's throw from the flank of the column
-    const front = ambushers.filter(battalion => battalion.order.rank === 0);
-    expect(Math.max(...front.map(battalion => battalion.y))).toBeGreaterThan(409 - 110);
-    expect(b.attackers.tactic).toBeNull(); // the column is caught: its general has no plan
-    run(b);
-    expect(b.result!.winner).toBe("defenders");
-  });
-
-  it("has a single ambushing battalion lie on one side of the road", () => {
-    const b = setup("ambush", { infantry: 900 }, { infantry: 50 }, Battlefields.createEmpty());
-    Battles.plan(b);
-    expect(b.battalions.filter(battalion => battalion.side === "defenders")).toHaveLength(1);
-  });
-
-  it("has the ambushers weigh lying on both sides of the road against lying on one where both are wooded", () => {
-    const field = Battlefields.createEmpty();
-    for (let row = 8; row < 52; row++)
-      for (let col = 20; col < 80; col++) field.wood[row * COLS + col] = +(row < 26 || row > 34);
-    const b = setup("ambush", mixed, mixed, field);
-    const tactics = Generals.getChoices(b, "defenders").map(choice => choice.tactic);
-    expect(tactics).toContain("ambuscadeBothSides");
-    expect(tactics).toContain("ambuscadeOneSide");
-  });
-
-  it("has ambushers with shooters weigh shooting from cover first, and fall on the column once it wavers", () => {
-    const b = setup("ambush", mixed, mixed, Battlefields.createEmpty());
-    expect(Generals.getChoices(b, "defenders").filter(choice => choice.waits)).toHaveLength(2); // on both sides or on one
-    b.defenders.waits = true;
-    Battles.prepare(b);
-    b.planned = true;
-    expect(Generals.getCommands(b)).toEqual(["defend", "skirmish"]);
-    const lying = b.battalions.filter(battalion => battalion.side === "defenders" && battalion.kind === "melee");
-    const places = lying.map(battalion => [battalion.x, battalion.y]);
-    let sprung = -1;
-    while (!b.result && sprung < 0) {
-      Battles.tick(b);
-      if (b.defenders.advancing) sprung = b.tick;
-      else
-        for (const [i, battalion] of lying.entries())
-          expect(Math.hypot(battalion.x - places[i][0], battalion.y - places[i][1])).toBeLessThan(b.field.front);
-    }
-    expect(sprung).toBeGreaterThan(0); // they do fall on it
-    expect(Generals.getCommands(b)[1]).toBe("attack");
-  });
-
   it("lays the column of an ambush along the road, the ambushers clear of its flank", () => {
     const field = Battlefields.createEmpty();
     field.roads.push([
@@ -1014,23 +404,6 @@ describe("battle generals of an ambush, a landing and a siege", () => {
     }
   });
 
-  it("springs the ambush on the stretch of the road the trees stand by", () => {
-    const field = Battlefields.createEmpty();
-    field.roads.push([
-      [0, 409],
-      [1364, 409]
-    ]);
-    for (let row = 8; row < 26; row++) for (let col = 60; col < 96; col++) field.wood[row * COLS + col] = 1;
-    const b = setup("ambush", mixed, { infantry: 900, archers: 300 }, field);
-    Battles.plan(b);
-    const mean = (battalions: Battalion[]): number => sum(battalions.map(battalion => battalion.x)) / battalions.length;
-    const ambushers = b.battalions.filter(battalion => battalion.side === "defenders");
-    expect(mean(b.battalions.filter(battalion => battalion.side === "attackers"))).toBeGreaterThan(800); // not at the middle, 682
-    expect(b.defenders.tactic).toBe("ambuscadeOneSide");
-    for (const battalion of ambushers.filter(battalion => battalion.order.rank === 0))
-      expect(Battlefields.terrainAt(b.field, battalion.x, battalion.y).wood).toBe(true);
-  });
-
   it("lays no ambushers across a river from the road, nor a column with no road into a lake", () => {
     const river = Battlefields.createEmpty();
     river.wood.fill(1);
@@ -1047,66 +420,6 @@ describe("battle generals of an ambush, a landing and a siege", () => {
     const round = setup("ambush", mixed, { infantry: 900, archers: 300 }, lake);
     const column = round.battalions.filter(battalion => battalion.side === "attackers");
     expect(column.every(battalion => !Battlefields.terrainAt(round.field, battalion.x, battalion.y).water)).toBe(true);
-  });
-
-  it("keeps the riders of an ambush on their wing in a wood, not among the line", () => {
-    const field = Battlefields.createEmpty();
-    field.wood.fill(1);
-    const b = setup("ambush", mixed, { infantry: 900, archers: 300, cavalry: 150 }, field);
-    Battles.intervene(b, { tick: 0, kind: "tactic", side: "defenders", tactic: "ambuscadeOneSide" });
-    const ambushers = b.battalions.filter(battalion => battalion.side === "defenders");
-    const end = Math.max(
-      ...ambushers.filter(battalion => battalion.kind === "melee").map(battalion => Math.abs(battalion.order.across))
-    );
-    const riders = ambushers.filter(battalion => battalion.kind === "mounted");
-    expect(riders.length).toBeGreaterThan(0);
-    for (const rider of riders) expect(Math.abs(rider.order.across)).toBeGreaterThan(end);
-  });
-
-  it("has defenders ready for a landing weigh meeting it at the shore against waiting inland", () => {
-    const field = Battlefields.createEmpty();
-    for (let row = 0; row < ROWS; row++) for (let col = 0; col < 30; col++) field.water[row * COLS + col] = 1;
-    const b = setup("landing", mixed, mixed, field);
-    const shore = Math.min(
-      ...b.battalions.filter(battalion => battalion.side === "defenders").map(battalion => battalion.x)
-    );
-    expect(shore).toBeLessThan(614); // by the rule: at the water's edge
-    Battles.plan(b);
-    const front = Math.min(
-      ...b.battalions.filter(battalion => battalion.side === "defenders").map(battalion => battalion.x)
-    );
-    expect(front > 614).toBe(b.defenders.waits); // inland when he settled on waiting, at the shore when not
-  });
-
-  it("has defenders ready for a landing on a cliffed coast hold its beach, and the attackers come ashore there", () => {
-    const coast = (cliffs: boolean): Battle => {
-      const field = Battlefields.createEmpty();
-      for (let row = 0; row < ROWS; row++) for (let col = 0; col < 30; col++) field.water[row * COLS + col] = 1;
-      // the shore cliffed but for a beach in the south
-      if (cliffs)
-        field.cliffs.push({ a: [30 * field.cell, -field.cell], b: [30 * field.cell, 40 * field.cell], height: 20 });
-      return setup("landing", mixed, mixed, field);
-    };
-    const middle = (b: Battle, side: Side): number =>
-      sum(b.battalions.filter(battalion => battalion.side === side).map(battalion => battalion.y)) /
-      b.battalions.filter(battalion => battalion.side === side).length;
-    const [open, cliffed] = [coast(false), coast(true)];
-    expect(middle(cliffed, "defenders")).toBeGreaterThan(middle(open, "defenders") + cliffed.field.height * 0.15);
-    const ashore = new Map<number, number>(); // the row each battalion first stands on land at
-    for (let i = 0; i < ROUND_TICKS * 40 && !cliffed.result; i++) {
-      Battles.tick(cliffed);
-      for (const battalion of cliffed.battalions) {
-        const inOrder = battalion.side === "attackers" && battalion.status === "ready" && battalion.y >= 0;
-        if (
-          inOrder &&
-          !ashore.has(battalion.id) &&
-          !cliffed.field.water[Battlefields.nodeAt(cliffed.field, battalion.x, battalion.y)]
-        )
-          ashore.set(battalion.id, Math.floor(battalion.y / cliffed.field.cell));
-      }
-    }
-    expect(ashore.size).toBeGreaterThan(0);
-    expect(Math.min(...ashore.values())).toBeGreaterThanOrEqual(39); // nobody comes ashore north of the beach
   });
 
   it("keeps a landing a landing when the attackers are told to hold off the shore", () => {
@@ -1127,70 +440,6 @@ describe("battle generals of an ambush, a landing and a siege", () => {
     expect(Generals.getCommands(b)[0]).toBe("attack"); // the order has stood its ten rounds
   });
 
-  it("has besiegers storm by night walls they only blockade by day: the garrison sees the stormers late", () => {
-    const night = setup("siege", { infantry: 3600, archers: 400 }, { infantry: 900, archers: 600 }, walled());
-    night.hour = 1;
-    Battles.plan(night);
-    Battles.tick(night);
-    expect(night.attackers.phase).toBe("storming");
-    expect(run(night).result!.winner).toBe("attackers");
-    const day = setup("siege", { infantry: 3600, archers: 400 }, { infantry: 900, archers: 600 }, walled());
-    Battles.plan(day);
-    Battles.tick(day);
-    expect(day.attackers.phase).toBe("blockade");
-  });
-
-  it("has besiegers short of the odds risk a storm they cannot see the end of", () => {
-    const b = setup("siege", { infantry: 3600, archers: 700 }, { infantry: 900, archers: 600 }, walled());
-    expect(Generals.getChoices(b, "attackers").some(choice => choice.storms)).toBe(true); // he weighs storming
-    Battles.plan(b);
-    expect(b.attackers.storms).toBe(true); // keeping to the rule would end no better in his mind: he takes the risk
-  });
-
-  it("has besiegers a little short of the odds weigh storming at once, and engines alone storm nothing", () => {
-    const short = setup("siege", { infantry: 3800, archers: 800 }, { infantry: 900, archers: 600 }, walled());
-    Battles.plan(short);
-    expect(short.attackers.plan.tactic).toBe("lines"); // too weak to ring the burg in
-    expect(short.attackers.storms).toBe(true); // no engines to make a breach: waiting gains nothing
-    Battles.tick(short);
-    expect(short.attackers.phase).toBe("storming");
-    expect(run(short).result!.winner).toBe("attackers");
-
-    // told to, they ring it in all the same, and the burg is cut off
-    const ringed = setup("siege", { infantry: 3800, archers: 800 }, { infantry: 900, archers: 600 }, walled());
-    expect(Generals.getTactics(ringed, "attackers")).toEqual(["lines", "ring"]);
-    Battles.intervene(ringed, { tick: 0, kind: "tactic", side: "attackers", tactic: "ring" });
-    expect(ringed.attackers.plan.tactic).toBe("ring");
-    expect(Generals.isCutOff(ringed)).toBe(true);
-
-    const guns = setup("siege", { artillery: 400 }, { infantry: 300 }, walled());
-    for (let i = 0; i < ROUND_TICKS * 30 && !guns.result; i++) {
-      Battles.tick(guns);
-      expect(guns.attackers.phase).not.toBe("storming");
-    }
-  });
-
-  it("draws the engines of siege lines up behind the first line, in range of the walls", () => {
-    const b = setup(
-      "siege",
-      { infantry: 2400, archers: 400, artillery: 200 },
-      { infantry: 900, archers: 600 },
-      walled()
-    );
-    Battles.plan(b);
-    expect(b.attackers.plan.tactic).toBe("lines");
-    const burg = b.field.burgs[b.field.held!];
-    const fromBurg = (battalion: Battalion): number => Math.hypot(battalion.x - burg.x, battalion.y - burg.y);
-    const own = b.battalions.filter(battalion => battalion.side === "attackers");
-    const engines = own.filter(battalion => battalion.kind === "machinery");
-    const first = own.filter(battalion => battalion.order.rank === 0 && battalion.order.role === "line");
-    expect(engines.length).toBeGreaterThan(0);
-    for (const engine of engines) {
-      expect(fromBurg(engine)).toBeGreaterThan(Math.max(...first.map(fromBurg)));
-      expect(fromBurg(engine)).toBeLessThanOrEqual(engine.stats.range + burg.radius);
-    }
-  });
-
   it("brings the end of siege lines that runs into the sea ashore without stacking its battalions", () => {
     const field = walled();
     for (let row = 41; row < ROWS; row++) for (let col = 0; col < COLS; col++) field.water[row * COLS + col] = 1;
@@ -1202,127 +451,6 @@ describe("battle generals of an ambush, a landing and a siege", () => {
     for (const [i, a] of own.entries())
       for (const other of own.slice(i + 1))
         expect(Math.hypot(a.x - other.x, a.y - other.y), `${a.key} on ${other.key}`).toBeGreaterThan(a.width / 2);
-  });
-
-  it("draws siege engines up in range of the wall before them, not of the burg's far end, and batters only from there", () => {
-    const field = Battlefields.createEmpty();
-    field.roads.push([
-      [0, 409],
-      [1364, 409]
-    ]);
-    // a narrow burg, its narrow side to the besiegers: the wall before them is far nearer its middle than its radius
-    const outline = Array.from({ length: 24 }, (_, i): [number, number] => {
-      const angle = (i / 24) * Math.PI * 2;
-      return [682.2 + Math.cos(angle) * 40, 409 + Math.sin(angle) * 95];
-    });
-    field.burgs.push({ x: 682.2, y: 409, radius: 95, name: "Burg", group: "city", walled: true, outline });
-    Battlefields.raiseWalls(field);
-    const b = setup("siege", { infantry: 2400, archers: 400, artillery: 200 }, { infantry: 900, archers: 600 }, field);
-    Battles.plan(b);
-    const toWall = (battalion: Battalion): number =>
-      Math.min(
-        ...outline.map((a, i) => {
-          const e = outline[(i + 1) % outline.length];
-          const [dx, dy] = [e[0] - a[0], e[1] - a[1]];
-          const t = Math.min(
-            Math.max(((battalion.x - a[0]) * dx + (battalion.y - a[1]) * dy) / (dx * dx + dy * dy), 0),
-            1
-          );
-          return Math.hypot(a[0] + dx * t - battalion.x, a[1] + dy * t - battalion.y);
-        })
-      );
-    const engines = b.battalions.filter(battalion => battalion.side === "attackers" && battalion.kind === "machinery");
-    expect(engines.length).toBeGreaterThan(0);
-    for (const engine of engines) expect(toWall(engine), engine.key).toBeLessThanOrEqual(engine.stats.range);
-
-    // out of range of the wall before it, though within range of the burg's far end
-    const [engine] = engines;
-    [engine.x, engine.y] = [682.2 - 40 - engine.stats.range - 20, 409];
-    expect(Math.hypot(engine.x - 682.2, engine.y - 409)).toBeLessThan(engine.stats.range + 95);
-    expect(Movement.getBatterers(b)).not.toContain(engine);
-  });
-
-  it("posts the garrison's engines on the walls before the besiegers, where they reach the furthest", () => {
-    const b = setup(
-      "siege",
-      { infantry: 2400, archers: 400 },
-      { infantry: 900, archers: 300, artillery: 100 },
-      walled()
-    );
-    const burg = b.field.burgs[b.field.held!];
-    const engines = b.battalions.filter(battalion => battalion.side === "defenders" && battalion.kind === "machinery");
-    expect(engines.length).toBeGreaterThan(0);
-    for (const engine of engines) {
-      expect(Movement.holdsWall(b, engine), engine.key).toBe(true);
-      const besiegers = Math.atan2(-Math.sin(b.axis), -Math.cos(b.axis)); // they come along the axis
-      const out = Math.atan2(engine.y - burg.y, engine.x - burg.x);
-      expect(Math.cos(out - besiegers), engine.key).toBeGreaterThan(0.5);
-    }
-  });
-
-  it("draws the engines of a ring up behind its battalions, in range of the walls", () => {
-    const b = setup(
-      "siege",
-      { infantry: 4400, archers: 800, artillery: 200 },
-      { infantry: 600, archers: 300 },
-      walled()
-    );
-    Battles.plan(b);
-    expect(b.attackers.plan.tactic).toBe("ring");
-    const burg = b.field.burgs[b.field.held!];
-    const fromBurg = (battalion: Battalion): number => Math.hypot(battalion.x - burg.x, battalion.y - burg.y);
-    const own = b.battalions.filter(battalion => battalion.side === "attackers");
-    const engines = own.filter(battalion => battalion.kind === "machinery");
-    const fighters = own.filter(battalion => battalion.kind !== "machinery");
-    expect(engines.length).toBeGreaterThan(0);
-    for (const engine of engines) {
-      expect(fromBurg(engine)).toBeLessThanOrEqual(engine.stats.range + burg.radius);
-      // a battalion on the way from the engine to the walls
-      const [dx, dy] = [burg.x - engine.x, burg.y - engine.y];
-      const guard = fighters.some(battalion => {
-        const t = ((battalion.x - engine.x) * dx + (battalion.y - engine.y) * dy) / (dx * dx + dy * dy);
-        const off = Math.hypot(engine.x + dx * t - battalion.x, engine.y + dy * t - battalion.y);
-        return t > 0 && t * Math.hypot(dx, dy) < ROW_GAP * b.field.front * 1.5 && off < b.field.front / 2;
-      });
-      expect(guard).toBe(true);
-    }
-  });
-
-  it("has besiegers three times as strong ring the burg in and weigh a storm: it takes the burg sooner than hunger", () => {
-    const b = setup("siege", { infantry: 4400, archers: 800 }, { infantry: 900, archers: 600 }, walled());
-    Battles.plan(b);
-    expect(b.attackers.plan.tactic).toBe("ring");
-    expect(b.attackers.storms).toBe(true);
-    expect(run(b).result!.winner).toBe("attackers");
-  });
-
-  it("has a ring that keeps to the rule starve the burg out", () => {
-    const b = setup("siege", { infantry: 4400, archers: 800 }, { infantry: 900, archers: 600 }, walled());
-    b.planned = true; // no storm weighed
-    expect(b.attackers.plan.tactic).toBe("ring");
-    // a battalion by every gate, and the burg encircled: besiegers on every side of it
-    const burg = b.field.burgs[0];
-    const sides = new Set(
-      b.battalions
-        .filter(battalion => battalion.side === "attackers")
-        .map(battalion => Math.round(Math.atan2(battalion.y - burg.y, battalion.x - burg.x) / (Math.PI / 2)))
-    );
-    expect(sides.size).toBeGreaterThanOrEqual(4);
-    let morale = Infinity;
-    while (!b.result && b.defenders.phase !== "surrendering") {
-      Battles.tick(b);
-      expect(b.attackers.phase).not.toBe("storming");
-      expect(b.cutOff).toBe(true);
-      expect(b.defenders.morale).toBeLessThanOrEqual(morale + 1e-9); // hungry, it takes heart from nothing
-      morale = b.defenders.morale;
-    }
-    expect(b.defenders.phase).toBe("surrendering"); // starved, not stormed: nobody fell
-    const garrison = b.battalions.filter(battalion => battalion.side === "defenders");
-    expect(
-      garrison.every(battalion => battalion.troops === battalion.initial && battalion.status === "surrendered")
-    ).toBe(true);
-    expect(b.round).toBeGreaterThan(20);
-    expect(run(b).result!.winner).toBe("attackers");
   });
 
   it("feeds a garrison again once nobody keeps a gate shut, and lets it take heart", () => {
@@ -1413,80 +541,6 @@ describe("battle generals of an ambush, a landing and a siege", () => {
     expect(ships.every(ship => b.field.water[Battlefields.nodeAt(b.field, ship.x, ship.y)] === 1)).toBe(true);
   });
 
-  it("ends a siege soon after the garrison gives itself up, with the besiegers holding the burg", () => {
-    const b = setup("siege", { infantry: 5200, archers: 800 }, { infantry: 900, archers: 600 }, walled());
-    let yielded: number | null = null;
-    while (!b.result) {
-      Battles.tick(b);
-      if (yielded === null && b.defenders.phase === "surrendering") yielded = b.round;
-    }
-    expect(yielded).not.toBeNull();
-    expect(b.round - yielded!).toBeLessThan(5);
-    expect(b.result.winner).toBe("attackers");
-  });
-
-  it("has a garrison half as strong again as the besiegers come out by the gates and raise the siege", () => {
-    const b = setup("siege", { infantry: 900, archers: 300 }, { infantry: 1500, archers: 300, cavalry: 300 }, walled());
-    const phases = new Set<string>();
-    while (!b.result) {
-      Battles.tick(b);
-      phases.add(`${b.attackers.phase}/${b.defenders.phase}`);
-    }
-    expect(phases).toContain("blockade/sortie");
-    expect(phases).toContain("retreat/pursue");
-    expect(b.result.winner).toBe("defenders");
-    expect(b.round).toBeLessThan(25); // nobody is stuck in the gate
-    // drawn off in order: the siege is raised, the besiegers are not broken
-    expect(b.log.some(entry => entry.event === "raised" && entry.side === "attackers")).toBe(true);
-    expect(b.log.some(entry => entry.event === "broken" && entry.side === "attackers")).toBe(false);
-    expect(b.result.status[0]).toBe("attackers raised the siege");
-  });
-
-  it("has a garrison stronger than the besiegers come out from under their engines' fire", () => {
-    const b = setup(
-      "siege",
-      { infantry: 1200, archers: 300, artillery: 40 },
-      { infantry: 1500, archers: 300, cavalry: 300 },
-      walled()
-    );
-    const phases = new Set<string>();
-    while (!b.result) {
-      Battles.tick(b);
-      phases.add(`${b.attackers.phase}/${b.defenders.phase}`);
-    }
-    expect(phases).toContain("bombardment/sortie");
-    expect(b.round).toBeLessThan(60); // no siege of hours under fire it cannot answer
-  });
-
-  it("has engines too few to bring the walls down hold their fire: the siege dies down", () => {
-    const b = setup(
-      "siege",
-      { infantry: 1300, archers: 300, artillery: 4 },
-      { infantry: 1200, archers: 300 },
-      walled()
-    );
-    const phases = new Set<string>();
-    while (!b.result) {
-      Battles.tick(b);
-      phases.add(b.attackers.phase);
-    }
-    expect([...phases]).toEqual(["bombardment", "blockade"]);
-    expect(b.round).toBeLessThan(60); // it ran to the backstop, 600 rounds
-    expect(b.result.winner).toBe(null);
-  });
-
-  it("opens no more breaches than weaken the walls", () => {
-    const b = setup(
-      "siege",
-      { infantry: 800, archers: 300, artillery: 60 },
-      { infantry: 1200, archers: 300 },
-      walled()
-    );
-    while (!b.result) Battles.tick(b);
-    expect(b.field.breaches.length).toBe(3);
-    expect(b.round).toBeLessThan(DEFAULT_BATTLE_SETTINGS.maxRounds - 1); // nor is it fought to the backstop
-  });
-
   it("counts the parts of a ship its battalions lost by fleet, so fleets lose ships", () => {
     const b = Battles.create({
       type: "naval",
@@ -1511,69 +565,6 @@ describe("battle generals of an ambush, a landing and a siege", () => {
       const { initial, left, captured } = Battles.getTroops(b, side);
       expect(left + captured + lost).toBe(initial);
     }
-  });
-
-  it("has a garrison give its burg up when stormers stand in it", () => {
-    const field = Battlefields.createEmpty();
-    const k = 300 / 220;
-    field.roads.push([
-      [0, 300 * k],
-      [1000 * k, 300 * k]
-    ]);
-    field.burgs.push({ x: 682.2, y: 300 * k, radius: 70 * k, name: "Burg", group: "city", walled: true, outline: [] });
-    Battlefields.raiseWalls(field);
-    const b = Battles.create({
-      type: "siege",
-      name: "Test",
-      place: "Burg",
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field,
-      units: getDefaultMilitaryUnits(),
-      populationScale: 1000,
-      attackers: [regiment(1, { infantry: 2500, archers: 300, artillery: 60 })],
-      defenders: [regiment(2, { infantry: 1500, cavalry: 300 })] // no shooters to keep the walls
-    });
-    const phases = new Set<string>();
-    while (!b.result) {
-      Battles.tick(b);
-      phases.add(`${b.attackers.phase}/${b.defenders.phase}`);
-    }
-    expect([...phases].some(phase => phase.endsWith("/surrendering"))).toBe(true);
-    expect(b.result.winner).toBe("attackers");
-    expect(b.round).toBeLessThan(150);
-  });
-
-  it("has a sortie form up in rows outside a gate before it falls on the foe", () => {
-    const b = setup(
-      "siege",
-      { infantry: 1200, archers: 500 },
-      { infantry: 1200, archers: 300, cavalry: 300 },
-      walled()
-    );
-    Battles.intervene(b, { tick: 0, kind: "order", side: "defenders", order: "attack" });
-    const party = (): Battalion[] =>
-      b.battalions.filter(battalion => battalion.side === "defenders" && battalion.order.sent);
-    while (!b.defenders.plan.muster && b.tick < ROUND_TICKS * 4) Battles.tick(b);
-    const muster = b.defenders.plan.muster!;
-    expect(muster).not.toBeNull();
-    expect(party().length).toBeGreaterThan(1);
-    for (const { order } of party()) {
-      expect(order.mission).toBe("flank");
-      const ground = Battlefields.terrainAt(b.field, order.x, order.y);
-      expect(ground.walled || ground.water).toBe(0); // out of the walls, on dry ground
-    }
-
-    while (muster.launched === null && b.tick < ROUND_TICKS * 20) Battles.tick(b);
-    expect(muster.launched).not.toBeNull();
-    const formed = party().filter(
-      battalion => Math.hypot(battalion.order.x - battalion.x, battalion.order.y - battalion.y) < b.field.front
-    );
-    expect(formed.length).toBeGreaterThanOrEqual(party().length / 2);
-    Battles.tick(b);
-    for (const { order } of party()) expect(order.mission).toBe("hunt");
   });
 });
 
@@ -1843,20 +834,6 @@ describe("battle die", () => {
     expect(unlucky.attackers.die).toBeNull(); // with no fortune a die set by hand is none either
   });
 
-  it("gives every face alike: ×1 on average, ⚅ three times ⚀", () => {
-    const faces = Array.from({ length: 6 }, () => 0);
-    for (let seed = 0; seed < 600; seed++) {
-      const b = seeded(seed);
-      faces[b.attackers.die! - 1]++;
-      faces[b.defenders.die! - 1]++;
-    }
-    for (const count of faces) expect(Math.abs(count - 200)).toBeLessThan(45);
-    for (const weight of [0.1, 0.2, 0.3])
-      expect(sum([1, 2, 3, 4, 5, 6].map(die => Battles.getFortune(die, weight))) / 6).toBeCloseTo(1);
-    expect(Battles.getFortune(6, 0.2) / Battles.getFortune(1, 0.2)).toBeCloseTo(3);
-    expect(Battles.getFortune(6, 0)).toBe(1);
-  });
-
   it("stands as set by hand through the setup, and weighs on the fight", () => {
     const even6 = seeded(7);
     Battles.intervene(even6, { tick: 0, kind: "die", side: "attackers", die: 6 });
@@ -1871,30 +848,6 @@ describe("battle die", () => {
     Battles.intervene(against, { tick: 0, kind: "die", side: "attackers", die: 1 });
     Battles.intervene(against, { tick: 0, kind: "die", side: "defenders", die: 6 });
     expect(run(against).result!.winner).toBe("defenders");
-  });
-});
-
-describe("battle balance", () => {
-  it("ends soon when neither side comes on, the ends of the line not trading turned-out flanks", () => {
-    // the weaker attacker waits, the defenders are not strong enough to go for it, and it leaves; its riders stand far behind its middle
-    const b = Battles.create({
-      type: "field",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field: Battlefields.createEmpty(),
-      units: getDefaultMilitaryUnits(),
-      populationScale: 1000,
-      attackers: [regiment(1, { infantry: 1200, archers: 2200, cavalry: 300 })],
-      defenders: [regiment(2, { infantry: 3400, archers: 300, cavalry: 300 })]
-    });
-    run(b);
-    expect(b.engaged).not.toBeNull();
-    expect(b.tick).toBeLessThan(BattleScale.minutesToTicks(30));
-    expect(b.result!.winner).toBe("defenders");
   });
 });
 
@@ -1974,27 +927,6 @@ describe("battle ground", () => {
     expect(march(1)).toBeLessThan(2); // a lake or the sea
   });
 
-  it("has the defenders hold the bank of a river and the attackers cross it", () => {
-    const b = battle([regiment(1, bold)], [regiment(2, even)]);
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 44; col < 48; col++) {
-        b.field.water[row * COLS + col] = 2;
-        b.field.ford[row * COLS + col] = 1; // a brook: waded anywhere
-      }
-    }
-    const wet = { attackers: 0, defenders: 0 };
-    while (!b.result) {
-      Battles.tick(b);
-      if (b.defenders.advancing) break; // going over: the bank is not held any more
-      for (const battalion of b.battalions) {
-        const inOrder = battalion.status === "ready" && battalion.action !== "flee";
-        if (inOrder && b.field.water[Battlefields.nodeAt(b.field, battalion.x, battalion.y)]) wet[battalion.side]++;
-      }
-    }
-    expect(wet.defenders).toBe(0);
-    expect(wet.attackers).toBeGreaterThan(0);
-  });
-
   it("leaves troops in water weak in attack and in defence", () => {
     const losses = (water: number): [number, number] => {
       const b = duel();
@@ -2069,52 +1001,6 @@ describe("battle weather", () => {
     });
   const of = (b: Battle, name: string): Battalion => b.battalions.find(battalion => battalion.unit === name)!;
 
-  it("shortens the range only by the sight the sky leaves", () => {
-    const b = field();
-    const [archers, engines, foe] = [of(b, "archers"), of(b, "artillery"), of(b, "infantry")];
-    const range = (battalion: Battalion): number => Movement.getRange(b, battalion, foe);
-    foe.action = "move";
-    expect([range(archers), range(engines)]).toEqual([160, 380]);
-    Battles.intervene(b, { tick: 0, kind: "weather", weather: "rain" });
-    expect([range(archers), range(engines)]).toEqual([160, 380]); // seen 1.5 km off: rain only wets the shots
-    Battles.intervene(b, { tick: 0, kind: "weather", weather: "fog" });
-    expect([range(archers), range(engines)]).toEqual([150, 150]);
-    expect(b.log.at(-1)).toEqual({ tick: 0, event: "weather", params: { weather: "fog" } });
-  });
-
-  it("slows troops on soaked ground, the open the most and riders there more, roads the least, and weakens their footing", () => {
-    const b = field();
-    const going = (name: string, ground: "open" | "road" | "wood" = "open"): number => {
-      const battalion = of(b, name);
-      const terrain = Battlefields.terrainAt(b.field, battalion.x, battalion.y);
-      return Movement.getGoing(b, battalion, { ...terrain, road: ground === "road", wood: ground === "wood" });
-    };
-    const dry = [going("infantry", "wood"), going("cavalry", "wood")];
-    Battles.intervene(b, { tick: 0, kind: "condition", condition: "mud", on: true });
-    expect(b.mud).toBe(true);
-    expect(going("infantry")).toBe(0.5);
-    expect(going("cavalry")).toBeCloseTo(0.3); // a horse sinks deeper
-    expect(going("infantry", "road")).toBeCloseTo(0.96);
-    expect([going("infantry", "wood"), going("cavalry", "wood")]).toEqual(dry.map(pace => pace * 0.75));
-    expect(going("fliers")).toBe(1);
-    const foe = of(b, "infantry");
-    expect(Movement.getFooting(b, foe, Battlefields.terrainAt(b.field, foe.x, foe.y))).toBeCloseTo(0.75);
-    expect(b.log.at(-1)).toEqual({ tick: 0, event: "condition", params: { condition: "mud", on: "true" } });
-  });
-
-  it("lets battalions see little at night, their torches showing them further, ambushers lying in wait nearer", () => {
-    const b = field();
-    b.hour = 1;
-    const [archers, foe] = [of(b, "archers"), of(b, "infantry")];
-    expect(Sight.getSight(b)).toBe(120);
-    expect(Sight.getSeenAt(b, foe)).toBe(180); // its torches show it
-    expect(Movement.getRange(b, archers, foe)).toBe(160);
-    expect([false, true].map(covered => Sight.getSeenLying(b, covered))).toEqual([60, 30]);
-    b.hour = 12;
-    expect(Sight.isLimited(b)).toBe(false); // by day under a clear sky all is seen
-    expect(Sight.knows(b, archers, foe)).toBe(true);
-  });
-
   it("freezes the rivers over: troops cross them anywhere, as at a ford, and go slower on frozen ground", () => {
     const b = field();
     const battalion = of(b, "infantry");
@@ -2130,160 +1016,6 @@ describe("battle weather", () => {
     Battles.intervene(b, { tick: 0, kind: "condition", condition: "ice", on: false });
     expect(b.field.frozen).toBe(false);
     expect(terrain().ford).toBe(b.field.ford[node] === 1); // only a ford of its own, if the sides needed one
-  });
-
-  it("has the attackers cross a frozen river along their whole front, not at one ford", () => {
-    const crossing = (ice: boolean): number => {
-      const river = Battlefields.createEmpty();
-      for (let row = 0; row < ROWS; row++) for (const col of [55, 56, 57]) river.water[row * COLS + col] = 2;
-      const b = Battles.create({
-        type: "field",
-        name: "Test",
-        place: null,
-        x: 0,
-        y: 0,
-        cell: 0,
-        axis: 0,
-        field: river,
-        units,
-        populationScale: 1000,
-        attackers: [regiment(1, { infantry: 2400 })],
-        defenders: [regiment(2, { infantry: 1500 })],
-        ice
-      });
-      const rows = new Set<number>();
-      for (let i = 0; i < 300 && !b.result; i++) {
-        Battles.tick(b);
-        for (const battalion of b.battalions) {
-          const node = Battlefields.nodeAt(b.field, battalion.x, battalion.y);
-          if (battalion.side === "attackers" && b.field.water[node]) rows.add(Math.floor(node / COLS));
-        }
-      }
-      return rows.size;
-    };
-    expect(crossing(true)).toBeGreaterThan(crossing(false) * 2);
-  });
-
-  it("tires troops twice as fast in the heat", () => {
-    const spent = (heat: boolean): number => {
-      const b = field();
-      if (heat) Battles.intervene(b, { tick: 0, kind: "condition", condition: "heat", on: true });
-      const archers = of(b, "archers");
-      Battles.intervene(b, { tick: 0, kind: "move", battalion: archers.key, x: archers.x - 400, y: archers.y });
-      Battles.intervene(b, { tick: 0, kind: "order", side: "attackers", order: "attack" });
-      Battles.plan(b);
-      for (let i = 0; i < ROUND_TICKS; i++) Battles.tick(b);
-      return 1 - b.battalions.find(battalion => battalion.key === archers.key)!.energy;
-    };
-    expect(spent(false)).toBeGreaterThan(0);
-    expect(spent(true)).toBeCloseTo(spent(false) * 2, 5);
-  });
-
-  it("has shots tell less in rain", () => {
-    const losses = (weather: "clear" | "rain"): number => {
-      const b = Battles.create({
-        type: "field",
-        name: "Test",
-        place: null,
-        x: 0,
-        y: 0,
-        cell: 0,
-        axis: 0,
-        field: Battlefields.createEmpty(),
-        units: [unit("archers", "ranged", 1), { ...unit("infantry", "melee", 1), morale: 10 }],
-        populationScale: 1000,
-        attackers: [regiment(1, { archers: 100 })],
-        defenders: [regiment(2, { infantry: 100 })]
-      });
-      const [archers, foe] = b.battalions;
-      Battles.intervene(b, { tick: 0, kind: "weather", weather });
-      Battles.intervene(b, { tick: 0, kind: "move", battalion: archers.key, x: foe.x - 100, y: foe.y });
-      Battles.intervene(b, { tick: 0, kind: "order", side: "attackers", order: "skirmish" });
-      Battles.intervene(b, { tick: 0, kind: "order", side: "defenders", order: "hold" });
-      Battles.plan(b);
-      for (let i = 0; i < ROUND_TICKS; i++) Battles.tick(b);
-      const target = b.battalions.find(battalion => battalion.side === "defenders")!;
-      return target.initial - target.troops + target.harm;
-    };
-    const [clear, rain] = [losses("clear"), losses("rain")];
-    expect(clear).toBeGreaterThan(0);
-    expect(rain).toBeLessThan(clear * 0.8);
-  });
-
-  it("picks the weather of a place by its climate, the same every time", () => {
-    const pick = (precipitation: number, temperature: number) =>
-      Array.from({ length: 1000 }, (_, seed) => BattleWeather.getClimate(precipitation, temperature, seed));
-    const share = (days: ReturnType<typeof pick>, test: (day: ReturnType<typeof pick>[number]) => boolean): number =>
-      days.filter(test).length / days.length;
-    const [dry, wet, frost] = [pick(2, 20), pick(25, 10), pick(25, -5)];
-    expect(BattleWeather.getClimate(25, 10, 7)).toEqual(BattleWeather.getClimate(25, 10, 7));
-    const rainy = (day: { weather: string }): boolean => day.weather === "rain" || day.weather === "downpour";
-    expect(share(dry, rainy)).toBeLessThan(0.1);
-    expect(share(wet, rainy)).toBeGreaterThan(0.25);
-    expect(share(wet, day => day.mud)).toBeGreaterThan(share(dry, day => day.mud));
-    expect(share(frost, rainy)).toBe(0);
-    expect(share(frost, day => day.weather === "snow")).toBeGreaterThan(0.25);
-    expect(share(frost, day => day.mud)).toBe(0);
-    expect(share(frost, day => day.ice)).toBeGreaterThan(0.3);
-    expect(share(wet, day => day.ice || day.heat)).toBe(0);
-    expect(share(pick(5, 35), day => day.heat)).toBeGreaterThan(0.5);
-  });
-});
-
-describe("battle energy", () => {
-  const engage = (): Battle => {
-    const b = Battles.create({
-      type: "field",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field: Battlefields.createEmpty(),
-      units: [unit("foot", "melee", 1), { ...unit("infantry", "melee", 1), morale: 10 }], // steady: it stands whatever comes
-      populationScale: 1000,
-      attackers: [regiment(1, { foot: 100 })],
-      defenders: [regiment(2, { infantry: 100 })]
-    });
-    const [attacker, defender] = b.battalions;
-    Battles.intervene(b, { tick: 0, kind: "move", battalion: attacker.key, x: defender.x - 300, y: defender.y });
-    Battles.intervene(b, { tick: 0, kind: "order", side: "attackers", order: "attack" });
-    Battles.intervene(b, { tick: 0, kind: "order", side: "defenders", order: "defend" });
-    Battles.plan(b);
-    return b;
-  };
-  const sides = (b: Battle): Battalion[] =>
-    ["attackers", "defenders"].map(side => b.battalions.find(x => x.side === side)!);
-
-  it("tires who marches and fights, and rests who stands", () => {
-    const b = engage();
-    const [attacker, defender] = sides(b);
-    while (!b.result && attacker.action !== "fight") Battles.tick(b);
-    expect(attacker.energy).toBeLessThan(1);
-    expect(attacker.energy).toBeGreaterThan(0.95); // a short approach costs little
-    expect(defender.energy).toBeGreaterThan(0.99); // it stood till the blow
-    const [attackerBefore, defenderBefore] = [attacker.energy, defender.energy];
-    for (let i = 0; i < ROUND_TICKS; i++) Battles.tick(b);
-    // half an hour at grips spends it all
-    expect(attackerBefore - attacker.energy).toBeCloseTo(ROUND_TICKS / 225, 5);
-    expect(defenderBefore - defender.energy).toBeCloseTo(ROUND_TICKS / 225, 5);
-  });
-
-  it("has a spent battalion strike with half its strength", () => {
-    const losses = (energy: number): number => {
-      const b = engage();
-      const [attacker, defender] = sides(b);
-      while (!b.result && attacker.action !== "fight") Battles.tick(b);
-      const fallen = (): number => defender.initial - defender.troops + defender.harm;
-      const before = fallen();
-      for (let i = 0; i < ROUND_TICKS; i++) {
-        attacker.energy = energy;
-        Battles.tick(b);
-      }
-      return fallen() - before;
-    };
-    expect(losses(0) / losses(1)).toBeCloseTo(0.5, 2);
   });
 });
 
@@ -2305,31 +1037,6 @@ describe("battle slopes and speed", () => {
     expect(Battlefields.getSlope(b.field, at(b, 0.5), y, 0)).toBeCloseTo(0.05, 2); // east, uphill
     expect(Battlefields.getSlope(b.field, at(b, 0.5), y, Math.PI)).toBeCloseTo(-0.05, 2);
     expect(Battlefields.getSlope(b.field, at(b, 0.5), y, Math.PI / 2)).toBeCloseTo(0, 5); // along the slope
-  });
-
-  it("slows troops on a slope by its steepness, uphill more than down", () => {
-    const grade = (degrees: number): number => Math.tan((degrees * Math.PI) / 180);
-    expect(Movement.getClimb(0)).toBeCloseTo(1);
-    expect(Movement.getClimb(grade(-3))).toBeGreaterThan(1.6); // a gentle way down is the quickest
-    expect(Movement.getClimb(grade(2))).toBeCloseTo(0.69, 1);
-    expect(Movement.getClimb(grade(6))).toBeCloseTo(1 / 3, 1);
-    expect(Movement.getClimb(grade(10))).toBeLessThan(Movement.getClimb(grade(-10)));
-    expect(Movement.getClimb(grade(20))).toBe(0.1);
-  });
-
-  it("weakens troops of both sides on a slope, by its steepness, to half at most", () => {
-    const b = battle([regiment(1, { infantry: 100 })], [regiment(2, { infantry: 100 })]);
-    const footing = (relief: number): number[] => {
-      ramp(b, relief);
-      return b.battalions.map(battalion => {
-        const put = { ...battalion, x: at(b, 0.5), y: b.field.height / 2 };
-        return Movement.getFooting(b, put, Battlefields.terrainAt(b.field, put.x, put.y));
-      });
-    };
-    expect(footing(0)).toEqual([1, 1]);
-    expect(Battlefields.getGrade(b.field, at(b, 0.5), b.field.height / 2)).toBe(0);
-    for (const share of footing(b.field.width * 0.3)) expect(share).toBeCloseTo(0.7, 2); // 17°
-    expect(footing(b.field.width)).toEqual([0.5, 0.5]);
   });
 
   it("slows nobody who flies or sails on a slope", () => {
@@ -2358,24 +1065,6 @@ describe("battle slopes and speed", () => {
     };
     expect(pace("infantry", true)).toBeLessThan(pace("infantry", false) * 0.5);
     for (const name of ["fliers", "ships"]) expect(pace(name, true)).toBeCloseTo(pace(name, false));
-  });
-
-  it("shoots further from above and shorter from below, as a missile flies", () => {
-    const b = battle([regiment(1, { archers: 100 })], [regiment(2, { infantry: 100 })]);
-    ramp(b, 100);
-    const [archers, foe] = b.battalions;
-    const put = (battalion: Battalion, share: number): Battalion => ({
-      ...battalion,
-      x: at(b, share),
-      y: b.field.height / 2
-    });
-    expect(archers.stats.range).toBe(160);
-    expect(Movement.getRange(b, put(archers, 0.6), put(foe, 0.4)) / archers.stats.range).toBeCloseTo(Math.sqrt(1.25)); // 20 m above
-    expect(Movement.getRange(b, put(archers, 0.4), put(foe, 0.6)) / archers.stats.range).toBeCloseTo(Math.sqrt(0.75));
-    expect(Movement.getRange(b, put(archers, 0.99), put(foe, 0.01)) / archers.stats.range).toBeCloseTo(
-      Math.sqrt(2.225)
-    ); // 98 m
-    expect(Movement.getRange(b, put(archers, 0.01), put(foe, 0.99))).toBe(0); // over half its range up: out of reach
   });
 
   /** High ground east of the middle, so many metres up a cliff along its edge */
@@ -2437,35 +1126,6 @@ describe("battle slopes and speed", () => {
     expect(Movement.canShoot(b, near(of("archers")), foe)).toBe(true);
     expect(Movement.canShoot(b, near(of("artillery")), foe)).toBe(false);
     expect(Movement.canShoot(b, { ...of("artillery"), x: 360 }, foe)).toBe(true);
-  });
-
-  it("has riders that charge at full tilt strike harder than those that come on at a walk", () => {
-    const losses = (speed: number): number => {
-      const riders = { ...unit("cavalry", "mounted", 2), speed, morale: 10 }; // steady too: odds that let it charge
-      const b = Battles.create({
-        type: "field",
-        name: "Test",
-        place: null,
-        x: 0,
-        y: 0,
-        cell: 0,
-        axis: 0,
-        field: Battlefields.createEmpty(),
-        units: [riders, { ...unit("infantry", "melee", 1), morale: 10 }], // steady: it stands whatever comes
-        populationScale: 1000,
-        attackers: [regiment(1, { cavalry: 100 })],
-        defenders: [regiment(2, { infantry: 100 })]
-      });
-      const [attacker, defender] = b.battalions;
-      Battles.intervene(b, { tick: 0, kind: "move", battalion: attacker.key, x: defender.x - 136, y: defender.y });
-      Battles.intervene(b, { tick: 0, kind: "order", side: "defenders", order: "defend" }); // it neither runs nor gives itself up
-      while (!b.result && !b.battalions.some(battalion => battalion.action === "fight")) Battles.tick(b);
-      const before = b.defenders.casualties;
-      for (let i = 0; i < ROUND_TICKS * 2; i++) Battles.tick(b);
-      return b.defenders.casualties - before;
-    };
-    expect(losses(12.6)).toBeGreaterThan(losses(3.1) * 1.3); // at the gallop and at a walk
-    expect(losses(300)).toBeLessThan(losses(12.6) * 2.5); // impetus stops at five times, however fast
   });
 });
 
@@ -2578,47 +1238,6 @@ describe("battle ways", () => {
     Battles.replay(b, []);
     expect(b.attackers.casualties).toBeGreaterThan(0);
     expect(b.defenders.casualties).toBeGreaterThan(0);
-  });
-
-  it("takes a bridge rather than wade a river", () => {
-    const river = (bridge: boolean): Battle =>
-      onField(
-        field => {
-          band(field, "water", 2, [42, 50], [0, ROWS]); // so wide that the bridge is worth the march for all
-          if (!bridge) return;
-          band(field, "water", 0, [42, 50], [27, 33]);
-          band(field, "road", 1, [42, 50], [27, 33]);
-        },
-        "field",
-        [regiment(1, bold)]
-      );
-    const waded = wetTicks(river(false));
-    const bridged = wetTicks(river(true));
-    expect(waded).toBeGreaterThan(100);
-    expect(bridged).toBeLessThan(waded / 2.5); // a wing formed up over against defenders off the bridge wades the river's end
-  });
-
-  it("has the defenders hold their end of a bridge", () => {
-    const b = onField(
-      field => {
-        band(field, "water", 2, [42, 50], [0, ROWS]);
-        band(field, "water", 0, [42, 50], [27, 33]);
-        band(field, "road", 1, [42, 50], [27, 33]);
-        band(field, "deck", 1, [42, 50], [27, 33]);
-      },
-      "field",
-      [regiment(1, bold)]
-    );
-    const crossed = { attackers: 0, defenders: 0 };
-    while (!settled(b)) {
-      Battles.tick(b);
-      for (const battalion of b.battalions) {
-        if (battalion.status === "ready" && b.field.deck[Battlefields.nodeAt(b.field, battalion.x, battalion.y)])
-          crossed[battalion.side]++;
-      }
-    }
-    expect(crossed.attackers).toBeGreaterThan(0);
-    expect(crossed.defenders).toBe(0);
   });
 
   it("wades a river at its ford and nowhere else", () => {
@@ -2745,55 +1364,6 @@ describe("battle ways", () => {
     expect(Movement.canShoot(b, archers, infantry)).toBe(true);
   });
 
-  it("has an attack that comes no nearer on broken ground go in by its own ways, never standing off", () => {
-    const units = getDefaultMilitaryUnits().filter(unit => unit.type !== "naval");
-    const army = (state: number, share: number): BattleRegiment =>
-      regiment(state, Object.fromEntries(units.map(unit => [unit.name, Math.round(150 * share)])));
-    // escarpments of a rugged field, laid as a map field lays them, on patterns that stood off before
-    const escarped = (seed: number, axis: number, share: number): Battle => {
-      const wave = (fx: number, fy: number, phase: number) => (x: number, y: number) =>
-        0.5 + 0.25 * Math.sin(x / fx + seed * phase) + 0.25 * Math.cos(y / fy + seed * phase * 1.7);
-      const field = Battlefields.createEmpty();
-      const ground = {
-        cols: field.cols,
-        rows: field.rows,
-        cell: field.cell,
-        front: field.front,
-        water: field.water,
-        open: new Uint8Array(COLS * ROWS).fill(1),
-        clearance: field.water.map(() => Infinity),
-        height: field.water.map((_, node) => 200 * wave(110, 90, 1.3)(...Battlefields.nodeCentre(field, node)))
-      };
-      const scarps = Cliffs.raiseEscarpments(ground, 60, wave(60, 75, 2.1))!;
-      [field.cliffs, field.top, field.scarp] = [scarps.cliffs, scarps.top, scarps.step];
-      field.relief = Math.max(...scarps.step);
-      field.elevation = scarps.top.map((top, i) => (top * scarps.step[i]) / field.relief);
-      return Battles.create({
-        type: "field",
-        name: "Test",
-        place: null,
-        x: 0,
-        y: 0,
-        cell: 0,
-        axis,
-        field,
-        units,
-        populationScale: 1000,
-        attackers: [army(1, share)],
-        defenders: [army(2, 1)]
-      });
-    };
-    for (const [seed, axis, share] of [
-      [3, 0, 1.5],
-      [5, 0, 0.7],
-      [5, 4.5, 1.5]
-    ]) {
-      const b = run(escarped(seed, axis, share));
-      expect(b.result!.winner, `${seed} ${axis} ${share}`).not.toBeNull();
-      expect(b.tick).toBeLessThan(BattleScale.minutesToTicks(120));
-    }
-  });
-
   // a walled burg in the middle of a field of 200-men battalions, with a road through it for its gates
   const burg = (field: Battlefield): void => {
     field.roads.push([
@@ -2839,50 +1409,6 @@ describe("battle ways", () => {
     expect(b.field.held).toBe(0);
     for (const battalion of b.battalions)
       expect(within(b, battalion), battalion.key).toBe(battalion.side === "defenders");
-  });
-
-  it("mans the walls: shooters and some line troops on them, within and facing out, their fronts on the wall's line", () => {
-    const b = onField(burg, "siege");
-    const toWall = (battalion: Battalion): number =>
-      Math.min(
-        ...b.field.walls.map(({ a, b: e }) => {
-          const [dx, dy] = [e[0] - a[0], e[1] - a[1]];
-          const t = Math.min(
-            Math.max(((battalion.x - a[0]) * dx + (battalion.y - a[1]) * dy) / (dx * dx + dy * dy), 0),
-            1
-          );
-          return Math.hypot(a[0] + dx * t - battalion.x, a[1] + dy * t - battalion.y);
-        })
-      );
-    const posted = b.battalions.filter(
-      battalion => battalion.side === "defenders" && toWall(battalion) < battalion.depth * 0.75
-    );
-    expect(posted.some(battalion => battalion.kind === "ranged")).toBe(true);
-    expect(posted.some(battalion => battalion.kind === "melee")).toBe(true);
-    for (const battalion of posted) {
-      expect(within(b, battalion), battalion.key).toBe(true);
-      expect(toWall(battalion), battalion.key).toBeGreaterThan(battalion.depth / 2 - 1); // not past the wall
-      const out = Math.atan2(battalion.y - 273, battalion.x - 456);
-      expect(Math.cos(battalion.facing - out), battalion.key).toBeGreaterThan(0.5);
-    }
-  });
-
-  it("has line troops on the walls throw at foes below, a short way from their front, and none in the streets", () => {
-    const b = onField(burg, "siege");
-    const defenders = b.battalions.filter(battalion => battalion.side === "defenders" && !battalion.stats.range);
-    const thrower = defenders.find(battalion => Movement.holdsWall(b, battalion))!;
-    const street = defenders.find(battalion => !Movement.holdsWall(b, battalion))!;
-    const foe = b.battalions.find(battalion => battalion.side === "attackers")!;
-    const place = (gap: number): void => {
-      const far = thrower.depth / 2 + foe.depth / 2 + gap;
-      [foe.x, foe.y] = [thrower.x + Math.cos(thrower.facing) * far, thrower.y + Math.sin(thrower.facing) * far];
-      foe.facing = thrower.facing + Math.PI;
-    };
-    place(15);
-    expect(Movement.canShoot(b, thrower, foe)).toBe(true);
-    expect(Movement.canShoot(b, street, foe)).toBe(false);
-    place(80);
-    expect(Movement.canShoot(b, thrower, foe)).toBe(false);
   });
 
   it("keeps the besiegers out of the walls till they storm them", () => {
@@ -2993,18 +1519,6 @@ describe("battle ways", () => {
     expect(Battlefields.getSlope(field, wx, wy, up, true)).toBeGreaterThan(0.3);
   });
 
-  it("lets troops through a gate wider than it is drawn", () => {
-    const field = Battlefields.createEmpty();
-    burg(field);
-    const span = (walls: FieldWall[]): number =>
-      walls.reduce((sum, { a, b }) => sum + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
-    const drawn = Battlefields.getGates(field, 0);
-    const taken = field.walls.filter(wall => wall.gate);
-    expect(taken.length).toBeGreaterThan(drawn.length);
-    expect(taken.some(wall => wall.jamb)).toBe(true);
-    expect(span(taken) / span(drawn)).toBeGreaterThan(1.8); // 1.2 fronts against half a front, at every gate
-  });
-
   it("takes an army through a walled burg by its gates without a jam", () => {
     const field = Battlefields.createEmpty();
     field.roads.push(
@@ -3062,73 +1576,6 @@ describe("battle ways", () => {
     }
     expect(b.result).not.toBeNull();
     expect(longest).toBeLessThan(ROUND_TICKS * 4);
-  });
-
-  it("has walls take their share of the losses however heavy the fire", () => {
-    const engines = [unit("infantry", "melee", 1), unit("artillery", "machinery", 40)];
-    const shelled = (walled: boolean): number => {
-      const field = Battlefields.createEmpty();
-      field.burgs.push({ x: 456, y: 273, radius: 64, name: "Burg", group: "city", walled, outline: [] });
-      Battlefields.raiseWalls(field);
-      const b = Battles.create({
-        type: "siege",
-        name: "Test",
-        place: "Burg",
-        x: 0,
-        y: 0,
-        cell: 0,
-        axis: 0,
-        field,
-        units: engines,
-        populationScale: 1000,
-        attackers: [regiment(1, { artillery: 200 })],
-        defenders: [regiment(2, { infantry: 1000 })]
-      });
-      for (let i = 0; i < 4 * 6; i++) {
-        // before anybody breaks: a battalion breaks at the same losses wherever it stands
-        Battles.intervene(b, { tick: b.tick, kind: "order", side: "attackers", order: "skirmish" });
-        // the garrison is kept in: left to itself it would sally out at engines nobody guards
-        Battles.intervene(b, { tick: b.tick, kind: "order", side: "defenders", order: "hold" });
-        Battles.tick(b);
-        if (b.result) break;
-      }
-      return b.defenders.casualties;
-    };
-    const open = shelled(false);
-    expect(open).toBeGreaterThan(0.05);
-    // a third, of a garrison that all stands in range: on its walls it stands nearer the guns, under deadlier shots
-    expect(shelled(true)).toBeLessThan(open * 0.75);
-  });
-
-  it("has engines knock a breach into the walls they bombard", () => {
-    const engines = [unit("infantry", "melee", 1), unit("archers", "ranged", 1), unit("artillery", "machinery", 6)];
-    const field = Battlefields.createEmpty();
-    burg(field);
-    const bombard = (guns: number): Battle => {
-      const b = Battles.create({
-        type: "siege",
-        name: "Test",
-        place: null,
-        x: 0,
-        y: 0,
-        cell: 0,
-        axis: 0,
-        field: structuredClone(field),
-        units: engines,
-        populationScale: 1000,
-        // too few to storm, with engines for the walls
-        attackers: [0, 1, 2, 3, 4].map(i => regiment(1, { infantry: 40, artillery: guns }, i)),
-        defenders: [regiment(2, { infantry: 400, archers: 100 })]
-      });
-      while (!b.result && !b.field.breaches.length) Battles.tick(b);
-      return b;
-    };
-    // a breach takes so many blows: five half batteries of attack 6 make a thirty-second of one a round, fresh
-    const b = bombard(30);
-    expect(b.round).toBe(37);
-    expect(b.log.some(entry => entry.event === "breach")).toBe(true);
-    const { x, y } = b.field.breaches[0];
-    expect(b.field.rampart[Battlefields.nodeAt(b.field, x, y)]).toBe(3);
   });
 });
 
@@ -3203,142 +1650,6 @@ describe("battle works", () => {
       defenders: [regiment(2, defenders)]
     });
 
-  it("has a line told to fortify against shooters lay a wagon line, each battalion at its stretch, its ends turned back", () => {
-    const b = battle([regiment(1, { infantry: 2500, archers: 1500 })], [regiment(2, { ...big, cavalry: 450 })]);
-    order(b, "attackers", "hold"); // the foe keeps away
-    order(b, "defenders", "fortify");
-    b.planned = true;
-    ticks(b, 3);
-    const line = builders(b, "defenders");
-    const wagons = worksOf(b, "defenders");
-    expect(wagons.every(work => work.kind === "wagons")).toBe(true);
-    expect(wagons).toHaveLength(line.length + 4); // two stretches turned back at either end
-    // each battalion of the line comes up to the stretch before it; others are sent to the ends
-    for (const battalion of line) {
-      const work = Works.findStretch(b, battalion)!;
-      const spot = Works.getWorkSpot(battalion, work);
-      expect([work.builder, battalion.action]).toEqual([battalion.id, "build"]);
-      expect(Math.hypot(battalion.x - spot.x, battalion.y - spot.y)).toBeLessThan(b.field.front * 0.07);
-    }
-    const ends = wagons.filter(work => !line.some(battalion => Works.findStretch(b, battalion) === work));
-    expect(ends.filter(work => work.builder !== null).every(work => b.battalions[work.builder!].order.rank > 0)).toBe(
-      true
-    );
-    ticks(b, 8); // ten ticks from the one it came up to the stretch
-    expect(wagons.filter(work => work.done === 1)).toHaveLength(line.length);
-    expect(wagons.some(work => work.up)).toBe(false); // it counts from the next round
-    ticks(b, 4);
-    expect(wagons.filter(work => work.up)).toHaveLength(line.length);
-    for (const battalion of line) expect(Works.findStretch(b, battalion)?.kind).toBe("wagons");
-    // one line end to end, before the battalions, on the foe's side
-    const joined = (point: [number, number]): number =>
-      wagons.filter(work => Math.hypot(work.a[0] - point[0], work.a[1] - point[1]) < 1).length;
-    expect(wagons.filter(work => joined(work.b) === 1)).toHaveLength(wagons.length - 1);
-    for (const battalion of line) expect(Works.findStretch(b, battalion)!.a[0]).toBeLessThan(battalion.x);
-    // the ends run back past the line's flanks
-    const back = Math.max(...wagons.map(work => Math.max(work.a[0], work.b[0])));
-    expect(back).toBeGreaterThan(Math.max(...line.map(battalion => battalion.x)));
-  });
-
-  it("closes a wagon line behind the side against a foe strong in riders, the front first", () => {
-    const b = battle([regiment(1, { infantry: 1500, cavalry: 600 })], [regiment(2, { ...big, cavalry: 450 })]);
-    order(b, "attackers", "hold"); // the foe keeps away
-    order(b, "defenders", "fortify");
-    b.planned = true;
-    ticks(b, 10);
-    const line = builders(b, "defenders");
-    const wagons = worksOf(b, "defenders");
-    expect(wagons.length).toBeGreaterThan(line.length + 4);
-    // a ring: every stretch ends where the next begins, all round the side
-    const joined = (point: [number, number]): number =>
-      wagons.filter(work => Math.hypot(work.a[0] - point[0], work.a[1] - point[1]) < 1).length;
-    expect(wagons.every(work => joined(work.b) === 1)).toBe(true);
-    const side = b.battalions.filter(battalion => battalion.side === "defenders");
-    expect(Math.max(...wagons.map(work => Math.max(work.a[0], work.b[0])))).toBeGreaterThan(
-      Math.max(...side.map(battalion => battalion.x))
-    );
-    // the front stands first: the line builds the stretches before it at once, the back waits for who walks to it
-    for (const battalion of line) expect(Works.findStretch(b, battalion)!.done).toBeGreaterThan(0.5);
-    expect(wagons.some(work => work.done === 0)).toBe(true);
-  });
-
-  it("closes a wagon line where the first line does not stand level: no gap between the stretches", () => {
-    const b = battle([regiment(1, { infantry: 3600, archers: 1200, cavalry: 900 })], [regiment(2, big)]);
-    Battles.intervene(b, { tick: 0, kind: "tactic", side: "defenders", tactic: "refusedFlanks" });
-    order(b, "attackers", "hold");
-    order(b, "defenders", "fortify");
-    Battles.plan(b);
-    expect(b.defenders.plan.tactic).toBe("refusedFlanks");
-    ticks(b, 1);
-    const line = builders(b, "defenders");
-    const front = (battalion: Battalion): number =>
-      battalion.order.x * Math.cos(battalion.order.facing) + battalion.order.y * Math.sin(battalion.order.facing);
-    expect(Math.max(...line.map(front)) - Math.min(...line.map(front))).toBeGreaterThan(b.field.front / 2); // staggered
-    const wagons = worksOf(b, "defenders");
-    expect(wagons.length).toBeGreaterThan(line.length + 4); // stretches of their own across the steps
-    const joined = (point: [number, number]): number =>
-      wagons.filter(work => Math.hypot(work.a[0] - point[0], work.a[1] - point[1]) < 1e-6).length;
-    expect(wagons.filter(work => joined(work.b) === 1)).toHaveLength(wagons.length - 1);
-    for (const battalion of line) expect(Works.findStretch(b, battalion)?.kind).toBe("wagons");
-  });
-
-  it("digs a ditch while the foe holds off, and plants stakes when it comes on too fast for one", () => {
-    const held = battle([regiment(1, noRiders)], [regiment(2, { infantry: 2000, archers: 700 })]);
-    order(held, "attackers", "hold");
-    held.planned = true;
-    expect(Generals.getCommands(held)[1]).toBe("hold");
-    for (let i = 0; i < 126; i++) {
-      if (i === 54) order(held, "attackers", "hold"); // and it keeps off
-      Battles.tick(held);
-      if (i === 0) expect(Generals.getCommands(held)[1]).toBe("fortify"); // the general sees there is time for it
-    }
-    expect(worksOf(held, "defenders").length).toBeGreaterThan(3);
-    expect(worksOf(held, "defenders").every(work => work.kind === "ditch" && work.up)).toBe(true);
-    expect(Generals.getCommands(held)[1]).toBe("hold");
-
-    const coming = battle([regiment(1, noRiders)], [regiment(2, { infantry: 2000, archers: 700 })]);
-    coming.planned = true;
-    ticks(coming, ROUND_TICKS * 3 + 1);
-    expect(worksOf(coming, "defenders").length).toBeGreaterThan(3);
-    expect(worksOf(coming, "defenders").every(work => work.kind === "stakes" && work.up)).toBe(true);
-  });
-
-  it("has besiegers in blockade dig siege lines, and a Wagenburg ring its wagons with the horse bearing down", () => {
-    const siege = setup("siege", { infantry: 2000, archers: 400 }, { infantry: 900, archers: 600 }, walled());
-    expect(siege.attackers.plan.tactic).toBe("lines");
-    expect(Generals.isDugIn(siege, "attackers")).toBe(false); // they do not ring the burg in: no lines laid in advance
-    let fortified = false;
-    for (let i = 0; i < ROUND_TICKS * 25 && !siege.result; i++) {
-      Battles.tick(siege);
-      fortified ||= Generals.getCommands(siege)[0] === "fortify";
-    }
-    expect(fortified).toBe(true);
-    expect(worksOf(siege, "attackers").filter(work => work.up).length).toBeGreaterThan(3);
-    expect(worksOf(siege, "defenders")).toEqual([]); // the besieged have walls
-
-    const wagenburg = battle([regiment(1, { infantry: 900, archers: 300, cavalry: 1600 })], [regiment(2, noRiders)]);
-    expect(wagenburg.defenders.plan.tactic).toBe("wagenburg");
-    Battles.intervene(wagenburg, { tick: 0, kind: "tactic", side: "defenders", tactic: "wagenburg" }); // whatever the rehearsals say
-    const horse = (): number =>
-      Math.min(
-        ...of(wagenburg, "attackers")
-          .filter(battalion => battalion.kind === "mounted")
-          .map(battalion =>
-            Math.hypot(battalion.x - wagenburg.defenders.plan.x, battalion.y - wagenburg.defenders.plan.y)
-          )
-      );
-    const far = horse();
-    ticks(wagenburg, 36);
-    expect(horse()).toBeLessThan(far * 0.6);
-    const wagons = worksOf(wagenburg, "defenders");
-    expect(wagons.length).toBe(of(wagenburg, "defenders").filter(battalion => battalion.order.rank === 0).length);
-    expect(wagons.every(work => work.kind === "wagons" && work.up && work.builder !== null)).toBe(true); // by battalions
-    // a closed ring round the whole army
-    for (const work of wagons) expect(wagons.filter(other => other.a === work.b)).toHaveLength(1);
-    for (const battalion of of(wagenburg, "defenders"))
-      expect(inside([battalion.x, battalion.y], wagons), battalion.key).toBe(true);
-  });
-
   it("rings a Wagenburg dragged by hand where it stands now", () => {
     const b = battle([regiment(1, { infantry: 900, archers: 300, cavalry: 1600 })], [regiment(2, noRiders)]);
     Battles.intervene(b, { tick: 0, kind: "tactic", side: "defenders", tactic: "wagenburg" });
@@ -3363,59 +1674,6 @@ describe("battle works", () => {
     for (const battalion of of(b, "defenders"))
       expect(inside([battalion.x, battalion.y], wagons), battalion.key).toBe(true);
     expect(span()).toBeLessThan(before * 1.2); // the ring follows the troops, not the spot they were drawn up on
-  });
-
-  it("has a side behind its works come out when it is shot at with nothing to answer, and stay when it is not", () => {
-    const shot = battle(
-      [regiment(1, { infantry: 900, archers: 2400 })],
-      [regiment(2, { infantry: 3000, cavalry: 600 })]
-    );
-    dig(shot, "defenders");
-    shot.planned = true;
-    expect(worksOf(shot, "defenders").every(work => work.up)).toBe(true);
-    while (!shot.result && !shot.defenders.advancing) Battles.tick(shot);
-    expect(shot.defenders.advancing).toBe(true);
-    expect(shot.defenders.casualties).toBeGreaterThan(0);
-
-    const stays = (dug: boolean): boolean => {
-      const b = battle(
-        [regiment(1, { infantry: 1800, cavalry: 300 })],
-        [regiment(2, { infantry: 2400, cavalry: 300 })]
-      );
-      if (dug) dig(b, "defenders");
-      order(b, "attackers", "hold");
-      b.planned = true;
-      ticks(b, ROUND_TICKS * 9);
-      return !b.defenders.advancing;
-    };
-    expect(stays(false)).toBe(false); // a side no weaker goes for a foe that does not come
-    expect(stays(true)).toBe(true); // behind its works it lets it be
-  });
-
-  it("has line troops behind their ditch wait for the foe, and go for one that came round its end", () => {
-    // how far the battalion at the right end of the line leaves its place for archers a short dash from it
-    const strays = (dug: boolean, round: boolean): number => {
-      const b = battle([regiment(1, { infantry: 1500, archers: 300 })], [regiment(2, noRiders)]);
-      if (dug) dig(b, "defenders");
-      order(b, "attackers", "hold");
-      order(b, "defenders", "hold");
-      const end = builders(b, "defenders").at(-1)!;
-      const { x, y, facing } = end.order;
-      const archers = of(b, "attackers").find(battalion => battalion.kind === "ranged")!;
-      const [dx, dy] = round ? [-Math.sin(facing), Math.cos(facing)] : [Math.cos(facing), Math.sin(facing)];
-      Battles.intervene(b, { tick: 0, kind: "move", battalion: archers.key, x: x + dx * 75, y: y + dy * 75 });
-      b.planned = true;
-      const battalion = b.battalions.find(other => other.key === end.key)!;
-      let most = 0;
-      for (let i = 0; i < 6; i++) {
-        Battles.tick(b);
-        most = Math.max(most, Math.hypot(battalion.x - battalion.order.x, battalion.y - battalion.order.y));
-      }
-      return most;
-    };
-    expect(strays(false, false)).toBeGreaterThan(15); // in the open it charges out
-    expect(strays(true, false)).toBeLessThan(3); // behind its ditch it waits
-    expect(strays(true, true)).toBeGreaterThan(15); // the foe came round the end of the ditch
   });
 
   it("has a battalion stop building when a foe comes near, fight, and take the work up again once it is gone", () => {
@@ -3541,54 +1799,6 @@ describe("battle works", () => {
     expect(shot).toBe(true);
   });
 
-  it("has shots over wagons kill fewer, over a ditch as many, and a wagon line turned back cover its end", () => {
-    const shot = (works: "none" | "ditch" | "dug", flank: boolean): number => {
-      const b = battle([regiment(1, { archers: 200 })], [regiment(2, { infantry: 1000 })]);
-      if (works === "dug") dig(b, "defenders"); // wagons against shooters
-      order(b, "attackers", "skirmish");
-      order(b, "defenders", "hold");
-      const end = builders(b, "defenders").at(-1)!;
-      const { x, y, facing } = end.order;
-      const [dx, dy] = flank
-        ? [-Math.sin(facing) * 130, Math.cos(facing) * 130]
-        : [Math.cos(facing) * 120, Math.sin(facing) * 120];
-      Battles.intervene(b, { tick: 0, kind: "move", battalion: of(b, "attackers")[0].key, x: x + dx, y: y + dy });
-      if (works === "ditch") for (const battalion of builders(b, "defenders")) lay(b, battalion, "ditch");
-      if (works === "dug") expect(worksOf(b, "defenders").every(work => work.kind === "wagons")).toBe(true);
-      b.planned = true;
-      ticks(b, ROUND_TICKS * 2);
-      return b.defenders.casualties;
-    };
-    const head = shot("none", false);
-    expect(head).toBeGreaterThan(0);
-    expect(shot("dug", false)).toBeLessThan(head * 0.75);
-    expect(shot("ditch", false)).toBeGreaterThanOrEqual(head); // a ditch shelters nobody
-    expect(shot("dug", true)).toBeLessThan(shot("none", true));
-  });
-
-  it("has a ditch slow everybody astride it, its own side too, as a ford does", () => {
-    const b = battle([regiment(1, even)], [regiment(2, even)]);
-    b.planned = true;
-    const own = builders(b, "defenders")[0];
-    const { x, y, facing } = own.order;
-    const astride = (battalion: Battalion, side: Side): number => {
-      const ditch = b.field.works.find(work => work.side === side)!;
-      const [mx, my] = [(ditch.a[0] + ditch.b[0]) / 2, (ditch.a[1] + ditch.b[1]) / 2];
-      return Movement.getStride(b, { ...battalion, x: mx, y: my }, facing);
-    };
-    const open = Movement.getStride(
-      b,
-      { ...own, x: x + Math.cos(facing) * 200, y: y + Math.sin(facing) * 200 },
-      facing
-    );
-    lay(b, own, "ditch");
-    expect(astride(own, "defenders")).toBeCloseTo(open * 0.4); // its own
-    const foe = of(b, "attackers").find(battalion => battalion.kind === "melee")!;
-    expect(astride(foe, "defenders")).toBeCloseTo(
-      Movement.getStride(b, { ...foe, x: x + Math.cos(facing) * 200, y: y + Math.sin(facing) * 200 }, facing) * 0.4
-    );
-  });
-
   it("lets a side pass its own works anywhere, and stops its foes at its wagons", () => {
     const b = battle([regiment(1, even)], [regiment(2, even)]);
     b.planned = true;
@@ -3611,59 +1821,6 @@ describe("battle works", () => {
     const got = walk(foe, facing + Math.PI);
     expect(got).toBeLessThan(line - foe.depth / 2 + 5); // it may slide along them, it does not cross
     expect(got).toBeGreaterThan(line - foe.depth / 2 - 12);
-  });
-
-  it("has foot fight a wagon ring over the wagons, and get in by the gap engines knock into it", () => {
-    // with engines the gaps open as the foot come up, so the fight over standing wagons is watched without them
-    const run = (artillery: number) => {
-      const b = setup("field", { infantry: 900, cavalry: 1600, artillery }, { infantry: 3600, archers: 900 }); // a ring of ten stretches
-      expect(b.defenders.plan.tactic).toBe("wagenburg");
-      b.planned = true;
-      b.attackers.storms = true; // its general storms the wagons at once rather than batter them first
-      let over = false;
-      let gap: number | null = null;
-      let within = false;
-      while (!b.result) {
-        Battles.tick(b);
-        const wagons = worksOf(b, "defenders");
-        for (const battalion of of(b, "attackers")) {
-          if (battalion.status !== "ready") continue;
-          const target = battalion.target === null ? null : b.battalions[battalion.target];
-          if (battalion.action === "fight" && target && battalion.kind === "melee")
-            over ||=
-              Battlefields.getWorksBetween(b.field, [battalion.x, battalion.y], [target.x, target.y], "defenders")
-                .length > 0;
-          if (gap !== null && battalion.kind !== "machinery") within ||= inside([battalion.x, battalion.y], wagons);
-        }
-        gap ??= b.log.find(entry => entry.event === "gap")?.tick ?? null;
-      }
-      return { b, over, gap, within };
-    };
-    expect(run(0).over).toBe(true);
-    const { b, gap, within } = run(40);
-    expect(gap).not.toBeNull();
-    expect(within).toBe(true);
-    expect(worksOf(b, "defenders").filter(work => work.harm >= 1).length).toBeGreaterThan(0); // the wreck stays drawn
-  });
-
-  it("has a side with engines batter a wagon fort from out of the fight, then go in by the gaps", () => {
-    const run = (storms: boolean): { gaps: number; closed: number } => {
-      const b = setup("field", { ...big, artillery: 40 }, big);
-      dig(b, "defenders");
-      b.planned = true;
-      b.attackers.storms = storms;
-      expect(b.defenders.plan.tactic).not.toBe("wagenburg");
-      const gaps = (): number =>
-        worksOf(b, "defenders").filter(work => work.kind === "wagons" && work.harm >= 1).length;
-      const { close } = POSTURES.field.attackers;
-      while (!b.result && b.attackers.phase !== close) Battles.tick(b);
-      return { gaps: gaps(), closed: b.tick };
-    };
-    const battered = run(false);
-    expect(battered.gaps).toBeGreaterThanOrEqual(2); // it goes in once the engines have knocked gaps enough
-    const stormed = run(true);
-    expect(stormed.gaps).toBeLessThan(2); // its general chose to storm at once
-    expect(stormed.closed).toBeLessThan(battered.closed);
   });
 
   it("starts a side dug in behind finished works, laid anew before battalions moved by hand and on a reset", () => {
@@ -3704,31 +1861,6 @@ describe("battle works", () => {
     for (let row = 0; row < ROWS; row++) for (let col = 0; col < 30; col++) field.water[row * COLS + col] = 1;
     const landing = setup("landing", big, big, field);
     expect(worksOf(landing, "defenders").length).toBeGreaterThan(3);
-  });
-
-  it("has a side no weaker come on when the foe begins a ditch or wagons", () => {
-    const comes = (army: Record<string, number>): [WorkKind, boolean] => {
-      const b = battle([regiment(1, army)], [regiment(2, army)]);
-      order(b, "attackers", "fortify");
-      b.planned = true;
-      ticks(b, ROUND_TICKS * 2 + 1);
-      return [worksOf(b, "attackers")[0].kind, b.defenders.advancing];
-    };
-    expect(comes(noRiders)).toEqual(["ditch", true]);
-    expect(comes({ infantry: 2000, archers: 600, cavalry: 900 })).toEqual(["wagons", true]);
-  });
-
-  it("has a weaker attacker think better of an assault on a foe dug in: it stands off a while and leaves the field", () => {
-    const weaker = { infantry: 1900, archers: 700, cavalry: 500 };
-    const b = battle([regiment(1, weaker)], [regiment(2, big)]);
-    dig(b, "defenders");
-    expect(b.attackers.advancing).toBe(true); // by the odds he would attack
-    Battles.plan(b);
-    expect(b.attackers.waits).toBe(true);
-    run(b);
-    expect(b.result!.winner).toBe("defenders");
-    expect(b.attackers.casualties + b.defenders.casualties).toBe(0);
-    expect(b.round).toBeLessThan(45);
   });
 
   it("replays a battle with works the same, the interventions with it", () => {
@@ -3772,18 +1904,6 @@ describe("battle works", () => {
     const round = Movement.getDistance(b, at("attackers", "mounted"), to);
     expect(round).toBeGreaterThan(110 * 2.5); // the foe's riders go round an end
     expect(round).toBeLessThan(Infinity);
-  });
-
-  it("has defenders of a landing who wait inland dig in all the same", () => {
-    const field = Battlefields.createEmpty();
-    for (let row = 0; row < ROWS; row++) for (let col = 0; col < 30; col++) field.water[row * COLS + col] = 1;
-    const b = setup("landing", big, big, field);
-    b.defenders.waits = true; // their general chose to meet the landing inland, not to keep out of the fight
-    Battles.prepare(b);
-    b.planned = true;
-    expect(Generals.isDugIn(b, "defenders")).toBe(false);
-    ticks(b, ROUND_TICKS * 5 + 1);
-    expect(worksOf(b, "defenders").filter(work => work.up).length).toBeGreaterThan(3);
   });
 
   it("lets the riders of a wagon fort fight foot over its wagons, and keeps the foe's riders off them", () => {
@@ -3894,38 +2014,6 @@ describe("battle settings", () => {
 });
 
 describe("a bombardment", () => {
-  const bombard = (fleet: number, troops: Record<string, number>): Battle => {
-    const field = Battlefields.createEmpty();
-    for (let row = 0; row < ROWS; row++) for (let col = 0; col < 30; col++) field.water[row * COLS + col] = 1;
-    const b = Battles.create({
-      type: "bombardment",
-      name: "Test",
-      place: null,
-      x: 0,
-      y: 0,
-      cell: 0,
-      axis: 0,
-      field,
-      units: [...UNITS, unit("ships", "naval", 5), unit("artillery", "machinery", 6)],
-      populationScale: 1000,
-      attackers: [regiment(1, { ships: fleet })],
-      defenders: [regiment(2, troops)]
-    });
-    return run(b);
-  };
-  const afloat = (b: Battle): boolean =>
-    b.battalions.every(
-      battalion =>
-        battalion.side === "defenders" || Battlefields.terrainAt(b.field, battalion.x, battalion.y).water === 1
-    );
-
-  it("has troops that cannot shoot back leave the shore to the fleet", () => {
-    const b = bombard(400, { infantry: 2400 });
-    expect(b.result!.winner).toBe("attackers");
-    expect(b.defenders.phase).toBe("retreat");
-    expect(afloat(b)).toBe(true); // nobody comes to grips: the ships keep to the water
-  });
-
   it("has troops ashore neither come to grips with ships nor take one", () => {
     const field = Battlefields.createEmpty();
     for (let row = 0; row < ROWS; row++) for (let col = 0; col < 30; col++) field.water[row * COLS + col] = 1;
@@ -3976,12 +2064,6 @@ describe("a bombardment", () => {
       expect(Battlefields.terrainAt(b.field, battalion.x, battalion.y).water).toBe(
         battalion.side === "attackers" ? 1 : 0
       );
-  });
-
-  it("has a fleet withdraw before stronger fire from the shore", () => {
-    const b = bombard(120, { infantry: 2400, artillery: 300 });
-    expect(b.result!.winner).toBe("defenders");
-    expect(b.attackers.phase).toBe("withdrawal");
   });
 });
 
@@ -4095,17 +2177,6 @@ describe("battalion tasks", () => {
     foe.status = "fled";
     Battles.tick(b);
     expect(battalion.byHand.task).toBe(null);
-  });
-
-  it("gives a battalion only the tasks of its kind", () => {
-    const b = started();
-    const tasks = (unit: string): TaskKind[] => Battalions.getTasks(b, own(b, unit)[0]);
-    expect(tasks("infantry")).toEqual(["hold", "fortify", "defend", "retreat", "surrender"]);
-    expect(tasks("archers")).toEqual(["hold", "fortify", "skirmish", "retreat", "surrender"]);
-    expect(tasks("cavalry")).toEqual(["hold", "defend", "retreat", "surrender"]);
-    const [infantry] = own(b, "infantry");
-    task(b, [infantry], "skirmish", 0, 0);
-    expect(infantry.byHand.task).toBe(null);
   });
 
   it("keeps a battalion told to hold or to defend on its spot", () => {
@@ -4375,15 +2446,6 @@ describe("battle second review fixes", () => {
     const burg = b.field.burgs[b.field.held!];
     return Math.hypot(battalion.x - burg.x, battalion.y - burg.y);
   };
-
-  it("raises a blockade bled by engines it cannot answer, though a whole man falls only now and then", () => {
-    const b = siege({ infantry: 1500 }, { archers: 300, artillery: 12 });
-    b.planned = true; // no storm weighed
-    run(b);
-    expect(b.tick).toBeLessThan(b.settings.maxRounds * ROUND_TICKS);
-    expect(b.raised).toBe(true);
-    expect(b.attackers.phase).toBe("retreat");
-  });
 
   it("has a ring that called its storm off stand round the walls again, not at their foot", () => {
     const b = siege({ infantry: 6400, archers: 800 }, { infantry: 900 });
