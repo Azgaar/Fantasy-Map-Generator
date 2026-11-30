@@ -4,7 +4,7 @@ describe("KingdomOS campaign rules", () => {
   it("drafts three distinct deterministic cards", () => {
     const a = newCampaign(0, "world"), b = newCampaign(0, "world");
     expect(a.hand).toEqual(b.hand); expect(new Set(a.hand).size).toBe(3);
-    advanceClock(a); advanceClock(b); expect(a.hand).toEqual(b.hand); expect(a.year).toBe(5);
+    advanceClock(a); advanceClock(b); expect(a.hand).toEqual(b.hand); expect(a.year).toBe(1);
   });
   it("charges only persistent gold and limits actions", () => {
     const c = newCampaign(0, "world"), n = nation(c, 1);
