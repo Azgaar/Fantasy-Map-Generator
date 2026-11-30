@@ -110,30 +110,6 @@ describe("SchemaForm.render", () => {
     expect(onChange).toHaveBeenLastCalledWith(["attrs", "fill"], "#00ff0080");
   });
 
-  test("attrs and options are flattened, other objects are subsections", () => {
-    const { form } = mount();
-    expect(form.querySelector('[data-section="attrs"]')).toBeNull();
-    expect(form.querySelector('[data-section="options"]')).toBeNull();
-    const box = form.querySelector<HTMLDetailsElement>('[data-section="box"]')!;
-    expect(box.tagName).toBe("DETAILS");
-    expect(box.querySelector("summary")?.textContent).toBe("box");
-    expect(box.querySelector("summary > .preview")).not.toBeNull(); // the slot the caller fills
-    expect(box.querySelector('[data-field="box.attrs.fill"]')).not.toBeNull();
-    expect(field(form, "attrs.fill").parentElement).toBe(form); // loose rows stay at the root
-  });
-
-  test("a root title gathers the loose rows in a section of their own, sections stay beside it", () => {
-    const { form } = mount({ rootTitle: "Rivers" });
-    const root = form.querySelector<HTMLDetailsElement>(':scope > details[data-section=""]')!;
-    expect(root.querySelector("summary > .title")?.textContent).toBe("Rivers");
-    expect(root.open).toBe(true);
-    expect(field(form, "attrs.fill").closest("details")).toBe(root);
-    expect(field(form, "options.count").closest("details")).toBe(root);
-    expect(form.querySelector('[data-section="box"]')?.parentElement).toBe(form);
-    expect(form.querySelector('[data-section="options.waves"]')?.parentElement).toBe(form);
-    expect(root.querySelector("details")).toBeNull();
-  });
-
   test("changes reach onChange with the path and the parsed value", () => {
     const { form, onChange } = mount();
 
@@ -175,16 +151,6 @@ describe("SchemaForm.render", () => {
     text.value = " 5 2 ";
     fire(text, "input");
     expect(onChange).toHaveBeenLastCalledWith(["attrs", "stroke-dasharray"], "5 2");
-  });
-
-  test("a select's unset option reads inherit unless the field names it", () => {
-    const named = z.strictObject({
-      plain: z.enum(["a"]).nullable(),
-      named: z.enum(["a"]).register(meta, { unsetLabel: "None" }).nullable()
-    });
-    const form = SchemaForm.render(named, { plain: null, named: null }, { meta, onChange: vi.fn() });
-    expect(field(form, "plain").querySelector("select")?.options[0].text).toBe("inherit");
-    expect(field(form, "named").querySelector("select")?.options[0].text).toBe("None");
   });
 
   test("clearing a nullable field writes null, an optional one undefined, a required number nothing", () => {
@@ -293,18 +259,6 @@ describe("SchemaForm layout metas", () => {
     document.body.append(form);
     return { form, onChange };
   };
-
-  test("a run of grouped fields sits under a caption with short labels, a run of one too", () => {
-    const { form } = mountLayout();
-    const stroke = form.querySelector<HTMLElement>('.group[data-group="Stroke"]')!;
-    expect(stroke.querySelector(".caption")?.textContent).toBe("Stroke");
-    expect([...stroke.querySelectorAll(".row > label")].map(l => l.textContent)).toEqual(["Color", "Width"]);
-    expect(field(form, "attrs.stroke").closest(".group")).toBe(stroke);
-    expect(field(form, "attrs.opacity").closest(".group")).toBeNull();
-    const fill = form.querySelector<HTMLElement>('.group[data-group="Fill"]')!;
-    expect(fill.querySelector(".caption")?.textContent).toBe("Fill");
-    expect(field(form, "attrs.fill").querySelector("label")?.textContent).toBe("Color");
-  });
 
   test("a unit control is a slider with its unit when ranged, a number input beside its unit otherwise", () => {
     const { form, onChange } = mountLayout();

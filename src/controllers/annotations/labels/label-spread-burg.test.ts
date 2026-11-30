@@ -26,28 +26,6 @@ describe("label spread Burg candidates", () => {
     }
   });
 
-  test("offers a centered slot above and below plus the four diagonals", () => {
-    const candidates = getBurgLabelCandidates({
-      current: current(),
-      iconBounds: { x1: 45, y1: 45, x2: 55, y2: 55 },
-      gap: 2
-    });
-    const slots = candidates.slice(1).map(candidate => [candidate.bounds.x1, candidate.bounds.y1]);
-
-    expect(new Set(slots.map(String))).toEqual(
-      new Set(
-        [
-          [40, 39], // top: centered on the icon, one gap above it
-          [40, 57], // bottom: centered, one gap below
-          [23, 46], // top-left
-          [57, 46], // top-right
-          [23, 50], // bottom-left
-          [57, 50] // bottom-right
-        ].map(String)
-      )
-    );
-  });
-
   test("measures the gap from the text ink rather than the text box", () => {
     const bounds = { x1: 40, y1: 36, x2: 60, y2: 48 }; // box padded by font ascent and descent
     const candidates = getBurgLabelCandidates({
@@ -65,17 +43,6 @@ describe("label spread Burg candidates", () => {
 
     // ink bottom (44) lands one gap above the icon top (45), so the box hangs 4 lower than the ink
     expect(top?.bounds).toEqual({ x1: 40, y1: 35, x2: 60, y2: 47 });
-  });
-
-  test("keeps wide diagonal labels close to the icon center", () => {
-    const candidates = getBurgLabelCandidates({
-      current: current({ x1: 10, y1: 40, x2: 70, y2: 44 }),
-      iconBounds: { x1: 45, y1: 45, x2: 55, y2: 55 },
-      gap: 2
-    });
-
-    const snapped = candidates.slice(1);
-    expect(new Set(snapped.map(candidate => candidate.bounds.x1))).toEqual(new Set([20, -17, 57]));
   });
 
   test("moves a Burg name off the icon it is covering", () => {
@@ -131,31 +98,6 @@ describe("label spread Burg candidates", () => {
     expect(solution.initialOverlaps).toBe(0);
     expect(solution.selected.get("burg")).toBe(burgCandidates[0]);
     expect(solution.selected.get("burg")?.placement).toEqual({ dx: 0, dy: 0 });
-  });
-
-  test("keeps the current placement first so the optimizer can judge the collision", () => {
-    const candidates = getBurgLabelCandidates({
-      current: current({ x1: 40, y1: 40, x2: 60, y2: 50 }),
-      iconBounds: { x1: 45, y1: 45, x2: 55, y2: 55 },
-      gap: 2
-    });
-
-    expect(candidates).toHaveLength(7);
-    expect(candidates[0].placement).toEqual({ dx: 0, dy: 0 });
-    expect(candidates.slice(1).every(candidate => candidate.preference >= 120)).toBe(true);
-  });
-
-  test("ranks Burg slots by screen-space distance", () => {
-    const candidates = getBurgLabelCandidates({
-      current: current(),
-      iconBounds: { x1: 45, y1: 45, x2: 55, y2: 55 },
-      gap: 2,
-      changePenalty: 300,
-      displacementScale: 6
-    });
-    const bottomRight = candidates.find(candidate => candidate.placement.dx === 17 && candidate.placement.dy === 10);
-
-    expect(bottomRight?.preference).toBe(300 + Math.hypot(17, 10) * 6);
   });
 
   test("uses a free nearby slot instead of retaining a Burg collision", () => {

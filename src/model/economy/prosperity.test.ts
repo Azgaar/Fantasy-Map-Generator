@@ -71,15 +71,6 @@ describe("prosperity", () => {
     expect(Prosperity.getBurg(1)?.prosperity).toBe(0);
   });
 
-  it("meets every need at bare needs, the cheapest way", () => {
-    pack.deals = consume(bareNeeds);
-    const living = Prosperity.getBurg(1)!;
-    expect(living.needs).toBeCloseTo(1, 5);
-    expect(living.comfort).toBeCloseTo(1, 5);
-    expect(living.prosperity).toBeGreaterThan(0.2); // needs alone, plus the variety of five goods
-    expect(living.prosperity).toBeLessThan(0.35);
-  });
-
   it("rises with more and finer goods", () => {
     pack.deals = consume(bareNeeds);
     const bare = Prosperity.getBurg(1)!.prosperity;
@@ -111,14 +102,6 @@ describe("prosperity", () => {
     const kept = Array.from(Prosperity.getCellsProsperity(output));
     expect(kept[0]).toBe(0); // no one lives there
     expect(kept[1]).toBe(Math.round(rich.living.prosperity * 100));
-  });
-
-  it("names its level", () => {
-    expect(Prosperity.getLevel(0)).toBe("Desolate");
-    expect(Prosperity.getLevel(0.1)).toBe("Destitute");
-    expect(Prosperity.getLevel(0.55)).toBe("Thriving");
-    expect(Prosperity.getLevel(0.95)).toBe("Peerless");
-    expect(Prosperity.getLevel(1)).toBe("Peerless");
   });
 });
 

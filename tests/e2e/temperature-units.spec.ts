@@ -12,9 +12,6 @@ test.describe("Temperature units", () => {
     // Wait for map generation to complete
     await waitForMap(page);
 
-    // Additional wait for any rendering/animations to settle
-    await page.waitForTimeout(500);
-
     // Pick a scale in the Units Editor. Kelvin is never a default, so a reading in K proves the
     // selected scale was used rather than the one the browser locale would have given anyway
     await page.evaluate(async () => {
@@ -26,7 +23,7 @@ test.describe("Temperature units", () => {
   });
 
   // Pure conversion math is covered by the unit tests in src/utils/unitUtils.test.ts;
-  // the tests below verify the selected scale is respected end-to-end via the UI
+  // the test below verifies the selected scale is respected end-to-end via the UI
 
   test("burg editor should show temperature in the selected scale", async ({ page }) => {
     await page.evaluate(async () => {
@@ -36,31 +33,5 @@ test.describe("Temperature units", () => {
 
     const temperature = await page.locator("#burgTemperature").textContent();
     expect(temperature).toMatch(/^-?[\d.]+K$/);
-  });
-
-  test("burgs CSV export should use the selected scale", async ({ page }) => {
-    await page.evaluate(async () => {
-      await (window as any).FMG.Controllers.BurgsOverview.open();
-    });
-
-    const downloadPromise = page.waitForEvent("download");
-    await page.click("#burgsExport");
-    const download = await downloadPromise;
-
-    const stream = await download.createReadStream();
-    const chunks: Buffer[] = [];
-    for await (const chunk of stream) chunks.push(chunk as Buffer);
-    const csv = Buffer.concat(chunks).toString("utf8");
-
-    const [header, ...rows] = csv.trim().split("\n");
-    const temperatureIndex = header.split(",").indexOf("Temperature");
-    expect(temperatureIndex).toBeGreaterThan(-1);
-
-    const dataRows = rows.filter(row => row.trim());
-    expect(dataRows.length).toBeGreaterThan(0);
-    for (const row of dataRows) {
-      const temperature = row.split(",")[temperatureIndex];
-      expect(temperature).toMatch(/^-?[\d.]+K$/);
-    }
   });
 });

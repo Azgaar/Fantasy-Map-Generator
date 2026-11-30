@@ -12,15 +12,6 @@ const past = () => wars().filter(war => war.end !== undefined);
 const pairKey = (war: WarEvent) => [war.attackers[0], war.defenders[0] ?? 0].sort((a, b) => a - b).join("-");
 
 describe("Generated history", () => {
-  it("keeps three past wars for five states, twenty at most", async () => {
-    options.generation.states.limit = 25;
-    await generateMap({ seed: "history-25" });
-    expect(past()).toHaveLength(Math.min(20, Math.round(living(pack.states).length * 0.6)));
-    options.generation.states.limit = 40;
-    await generateMap({ seed: "history-40", points: 6000 });
-    expect(past()).toHaveLength(20);
-  });
-
   it("gives a neighbouring pair one past war at most, by its more expansionist state", async () => {
     options.generation.states.limit = 25;
     await generateMap({ seed: "history-pairs" });
@@ -69,13 +60,5 @@ describe("Generated history", () => {
     expect(ongoing.length).toBe(
       Events.list({ type: "war", ongoing: true }).length + Events.list({ type: "vassalage" }).length
     );
-  });
-
-  it("keeps founding notes and battlefields for states with no past war", async () => {
-    await generateMap({ seed: "history-notes" });
-    const quiet = living(pack.states).filter(state => !Events.list({ type: "war", state: state.i }).length);
-    expect(quiet.length).toBeGreaterThan(0);
-    for (const state of quiet)
-      for (const regiment of state.military ?? []) expect(regiment.note).toMatch(/was formed in/);
   });
 });

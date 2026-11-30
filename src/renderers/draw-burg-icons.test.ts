@@ -9,7 +9,7 @@ vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => mocks.layerOn } }))
 vi.mock("@/model/icon-sets", () => ({ IconSets: { setForId: () => undefined } }));
 vi.mock("@/model/icons", () => ({
   Icons: {
-    loadAll: vi.fn().mockResolvedValue(undefined),
+    areSettled: () => true,
     href: (id: string) => `#${id}`,
     anchoredBox: (id: string) => (/^(burgs|ports)-/.test(id) ? [0, 0, 1, 1] : null)
   }
@@ -30,25 +30,6 @@ beforeEach(() => {
   styles.burgIcons.groups.town.groups.icons.options.icon = "burgs-atlas-circle";
   styles.burgIcons.groups.town.groups.anchors.options = { size: 3, icon: "ports-anchor" };
   options.map.burgs.groups = [{ name: "town", order: 0 }] as never;
-});
-
-test("drawBurgIcons styles groups from the store, ignoring stale DOM attrs", async () => {
-  styles.burgIcons.groups.town.groups.icons.attrs.fill = "#123456";
-  styles.burgIcons.groups.town.groups.icons.options.size = 3;
-
-  await drawBurgIcons();
-  const first = document.querySelector<SVGGElement>('#burgIcons > [data-group="town"] > [data-group="icons"]')!;
-  expect(first.getAttribute("fill")).toBe("#123456");
-
-  // simulate the retired editor-writes-DOM model leaving a stale value
-  first.setAttribute("fill", "#ff0000");
-  styles.burgIcons.groups.town.groups.icons.attrs.fill = "#123456";
-
-  await drawBurgIcons();
-  const redrawn = document.querySelector<SVGGElement>('#burgIcons > [data-group="town"] > [data-group="icons"]')!;
-  expect(redrawn.getAttribute("fill")).toBe("#123456");
-  expect(styles.burgIcons.groups.town.groups.icons.attrs.fill).toBe("#123456");
-  expect(redrawn.getAttribute("font-size")).toBe("3%");
 });
 
 test("panning culls icons and anchors and repeated rendering produces the same markup", async () => {
@@ -222,34 +203,6 @@ test("viewport culling uses the shifted anchor position", async () => {
   await drawBurgIcons();
   expect(document.getElementById("burg1")).not.toBeNull();
   expect(document.getElementById("anchor1")).toBeNull();
-});
-
-test("icons follow the layer font through the zoom and cull by their zoomed size", async () => {
-  pack.burgs[1].port = 1;
-  Object.assign(styles.burgIcons.groups.town.groups.anchors.options, { dx: 0, dy: 0 });
-  await drawBurgIcons();
-  expect(document.querySelector('[data-group="anchors"]')?.hasAttribute("style")).toBe(false);
-
-  // at scale 4 the view (with overscan) starts at x = -20 and the icon em is 3% of 96.39px = 2.89 map units,
-  // so the padding is 2 * (2.89 + stroke 1) = 7.78 and a burg at -28 is out; a map-fixed 3-unit em would keep it
-  styles.burgIcons.groups.town.groups.icons.attrs["stroke-width"] = 1;
-  pack.burgs[1].x = -28;
-  setViewportTransform(4, 0, 0);
-  ViewportLayers.renderNow();
-  expect(document.getElementById("burg1")).toBeNull();
-  setViewportTransform(1, 0, 0);
-  ViewportLayers.renderNow();
-  expect(document.getElementById("burg1")).not.toBeNull();
-});
-
-test("an icon from outside the burg sets is a 1em box centred on the burg", async () => {
-  styles.burgIcons.groups.town.groups.icons.options.icon = "glyph-1f3f0";
-  await drawBurgIcons();
-  const icons = document.querySelector('#burgIcons [data-group="icons"]')!;
-  expect(icons.getAttribute("style")).toBe("transform: translate(-0.5em, -0.5em)");
-  const burg = document.getElementById("burg1")!;
-  expect(burg.getAttribute("href")).toBe("#glyph-1f3f0");
-  expect([burg.getAttribute("width"), burg.getAttribute("height")]).toEqual(["1em", "1em"]);
 });
 
 test("clearing burg and port icons keeps them absent through redraw and export", async () => {

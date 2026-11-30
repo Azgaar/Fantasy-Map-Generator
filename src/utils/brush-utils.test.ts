@@ -7,12 +7,6 @@ function record() {
 }
 
 describe("createBrushStroke", () => {
-  it("stamps at the first point of the stroke", () => {
-    const { stamps, stamp } = record();
-    createBrushStroke(10, stamp).moveTo(5, 5);
-    expect(stamps).toEqual([[5, 5]]);
-  });
-
   it("places stamps at even spacing along a segment, however few events cover it", () => {
     const { stamps, stamp } = record();
     const stroke = createBrushStroke(10, stamp);

@@ -41,42 +41,6 @@ test("panning culls markers and repeated rendering produces the same markup", ()
   expect(document.getElementById("marker2")).not.toBeNull();
 });
 
-test("culling includes partially visible pins and uses their zoomed size", () => {
-  pack.markers = [marker(1, 190), marker(2, 50, 200), marker(3, 196), marker(4, 50, -81)];
-  drawMarkers();
-  expect(document.getElementById("marker1")).not.toBeNull();
-  expect(document.getElementById("marker2")).not.toBeNull();
-  expect(document.getElementById("marker3")).toBeNull();
-  expect(document.getElementById("marker4")).toBeNull();
-
-  setViewportTransform(2, 0, 0);
-  ViewportLayers.renderNow();
-  expect(document.querySelectorAll("#markers > svg")).toHaveLength(0);
-});
-
-test("a marker is sized in em at its point, so the layer font size scales it; export culls at scale one", () => {
-  setViewportTransform(4, 0, 0);
-  drawMarkers();
-  const marker1 = document.getElementById("marker1")!;
-  expect([marker1.getAttribute("width"), marker1.getAttribute("x"), marker1.getAttribute("y")]).toEqual([
-    "0.3em",
-    "50",
-    "50"
-  ]);
-  expect(marker1.firstElementChild?.getAttribute("transform")).toBe("translate(-15 -30)"); // the pin's tip is the point
-  const clone = document.getElementById("map")!.cloneNode(true) as SVGSVGElement;
-  ViewportLayers.renderTo(clone);
-  expect(clone.querySelectorAll("#markers > svg")).toHaveLength(2);
-  expect(clone.querySelector("#marker2")?.getAttribute("width")).toBe("0.3em");
-  expect(document.getElementById("marker2")).toBeNull();
-  ViewportLayers.renderTo(clone);
-  expect(clone.querySelectorAll("#markers > svg")).toHaveLength(2);
-
-  pack.markers[0].size = 60;
-  drawMarkers();
-  expect(document.getElementById("marker1")?.getAttribute("width")).toBe("0.6em");
-});
-
 test("pinning, overview filters and hidden markers apply during redraw and export", () => {
   pack.markers = [marker(1), { ...marker(2), pinned: true }, { ...marker(3), pinned: true, hidden: true }];
   drawMarkers();

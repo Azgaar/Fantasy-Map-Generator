@@ -1,12 +1,6 @@
 import { type D3ZoomEvent, interpolateZoom, select, type ZoomView, zoom, zoomIdentity, zoomTransform } from "d3";
 import { Layers } from "@/renderers/layers";
-import {
-  regimentScale,
-  setViewportTransform,
-  viewport,
-  ZOOMED_LAYERS,
-  zoomFontSize
-} from "@/renderers/viewport/viewport";
+import { setViewportTransform, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -112,7 +106,6 @@ function applyZoomSizes(): void {
   for (const layer of ZOOMED_LAYERS) {
     findEl(layer)?.setAttribute("font-size", `${zoomFontSize(layer, viewport.scale)}px`);
   }
-  findEl("viewbox")?.style.setProperty("--regiment-scale", String(regimentScale(viewport.scale))); // regiments and their rotation control
 }
 
 const FEATURE_MASKS = "mask#land, mask#water";
@@ -141,7 +134,7 @@ export function restoreFeatureMaskBounds(root: ParentNode): void {
   }
 }
 
-const CONTROL_CONTAINERS = "#ruler, #debug, #regimentBase, #journeyOverlay";
+const CONTROL_CONTAINERS = "#ruler, #debug, #regimentBase, #rotationControl, #journeyOverlay";
 let controlsRule: CSSStyleRule | null = null;
 
 /** Handles keep screen size: `--px` is a screen pixel in map units; a rule restyles only them */

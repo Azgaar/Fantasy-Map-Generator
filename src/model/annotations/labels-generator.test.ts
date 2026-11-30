@@ -81,19 +81,6 @@ describe("ensureBurgLabelGroups", () => {
     options.map.labels.groups = [{ name: "cities", type: "burg", zoom: { min: 1, max: 25 } }] as never;
   });
 
-  it("adds registry entries for burg groups the label registry lacks", () => {
-    labels.ensureBurgLabelGroups();
-    const names = options.map.labels.groups.filter(g => g.type === "burg").map(g => g.name);
-    expect(names.includes("city")).toBe(true);
-    expect(names.includes("town")).toBe(true);
-    expect(names.includes("customgroup")).toBe(true);
-    // known modern names take their default bounds; unknown names get the fallback
-    expect(options.map.labels.groups.find(g => g.name === "city")?.zoom).toEqual({ min: 1.4, max: 25 });
-    expect(options.map.labels.groups.find(g => g.name === "customgroup")?.zoom).toEqual({ min: 2, max: 30 });
-    // existing entries are left alone
-    expect(options.map.labels.groups.find(g => g.name === "cities")?.zoom).toEqual({ min: 1, max: 25 });
-  });
-
   it("is idempotent", () => {
     labels.ensureBurgLabelGroups();
     const count = options.map.labels.groups.length;

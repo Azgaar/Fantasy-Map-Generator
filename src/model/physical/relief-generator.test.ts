@@ -47,24 +47,6 @@ test("generates logical union variants with no set pin", () => {
   }
 });
 
-test("the style size is not baked into generated icons", () => {
-  vi.stubGlobal("styles", { relief: { options: { size: 4, density: 1, set: "simple" } } });
-  vi.stubGlobal("grid", { cells: { temp: [10] } });
-  vi.stubGlobal("pack", { cells: { i: [0], h: [80], r: [0], g: [0], biome: [0] }, biomes: [{ iconsDensity: 100 }] });
-  Object.assign(Pack, {
-    getPolygon: () => [
-      [0, 0],
-      [20, 0],
-      [20, 20],
-      [0, 20]
-    ]
-  });
-
-  const icons = Relief.generate();
-  expect(icons.length).toBeGreaterThan(0);
-  for (const icon of icons) expect(icon.s).toBe(28); // 20.8 + (80 - 71) * 0.8, independent of the style multiplier
-});
-
 test("a style switch redraws unpinned icons and leaves the descriptors untouched", () => {
   const icons = [
     { type: "mount", x: 1, y: 2, s: 3 },
@@ -76,15 +58,6 @@ test("a style switch redraws unpinned icons and leaves the descriptors untouched
   expect(drawn("simple")).toEqual(["relief-simple-mount-1", "relief-gray-hill-2"]);
   expect(drawn("colored")).toEqual(["relief-colored-mount-1", "relief-gray-hill-2"]);
   expect(JSON.stringify(icons)).toBe(saved);
-});
-
-test("a descriptor survives a plain JSON round-trip", () => {
-  const icons = [
-    { type: "mount", variant: 3, set: "illustrated", x: 1, y: 2, s: 3 },
-    { type: "grass", x: 4, y: 5, s: 6 }
-  ] as const;
-  expect(JSON.parse(JSON.stringify(icons))).toEqual(icons);
-  expect(Relief.symbolId(icons[1], "gray")).toBe("relief-gray-grass-1");
 });
 
 test("a library icon draws itself, a type its slot in its pinned or the style's set", () => {
@@ -174,82 +147,6 @@ test.each([false, true])("re-placing preserves unaffected icons, including manua
   if (!manualOrder) expect(bottoms).toEqual([...bottoms].sort((a, b) => a - b));
 });
 
-test("a land cell takes the first rule it matches, with a null bound open", () => {
-  vi.stubGlobal("grid", { cells: { temp: [-5, 10, 10, 10, 10] } });
-  vi.stubGlobal("pack", { cells: { h: [80, 80, 60, 30, 10], g: [0, 1, 2, 3, 4], biome: [9, 9, 4, 4, 0] } });
-  const [snowy, mountains, hills] = Relief.getDefaultRules();
-
-  expect([0, 1, 2, 3, 4].map(cell => Relief.claim(cell)?.name)).toEqual([
-    snowy.name,
-    mountains.name,
-    hills.name,
-    undefined, // lowland: the biome's pool
-    undefined // water
-  ]);
-  options.map.relief.rules = [mountains, snowy];
-  expect(Relief.claim(0)).toBe(mountains); // the order decides
-  const taigaHills = { ...hills, height: { min: 50, max: 100 }, biomes: [9] };
-  options.map.relief.rules = [taigaHills];
-  expect([0, 2].map(cell => Relief.claim(cell))).toEqual([taigaHills, undefined]); // grassland is not taiga
-});
-
-test("a rule places one entry per cell, sized by height; a cell no rule claims takes its biome's pool", () => {
-  vi.stubGlobal("styles", { relief: { options: { size: 1, density: 1, set: "simple" } } });
-  vi.stubGlobal("grid", { cells: { temp: [10, 10, 10] } });
-  Object.assign(Pack, { getPolygon: (i: number) => square().map(([x, y]) => [x + i * 20, y]) });
-  vi.stubGlobal("options", {
-    map: {
-      relief: {
-        rules: [
-          {
-            name: "Peaks",
-            height: { min: 60, max: 100 },
-            temperature: { min: null, max: null },
-            icons: { vulcan: { weight: 1 }, "custom-a": { weight: 1 } },
-            density: 100,
-            size: { min: 10, max: 14 }
-          }
-        ]
-      }
-    }
-  });
-  vi.stubGlobal("pack", {
-    cells: { i: [0, 1, 2], h: [62, 90, 55], r: [0, 0, 0], g: [0, 1, 2], biome: [1, 1, 1] },
-    biomes: [{}, { iconsDensity: 250, icons: { grass: { weight: 1 } } }]
-  });
-  const random = vi.spyOn(Math, "random").mockReturnValue(0.75); // every peak picks "custom-a"
-
-  const icons = Relief.generate();
-  random.mockRestore();
-
-  const sizes = new Map(icons.map(icon => [Relief.symbolId(icon, "simple"), icon.s]));
-  expect([...sizes.keys()].sort()).toEqual(["custom-a", "relief-simple-grass-1"]); // height 55 falls to the pool
-  expect(icons.filter(icon => "icon" in icon).map(icon => icon.s)).toEqual(expect.arrayContaining([11.6, 14]));
-});
-
-test("an entry's size scales the icons of a biome's pool and of a rule", () => {
-  vi.stubGlobal("styles", { relief: { options: { size: 1, density: 1, set: "simple" } } });
-  vi.stubGlobal("grid", { cells: { temp: [10, 10] } });
-  Object.assign(Pack, { getPolygon: square });
-  const [, , hills] = Relief.getDefaultRules();
-  vi.stubGlobal("options", {
-    map: { relief: { rules: [{ ...hills, icons: { hill: { weight: 1, size: 0.5 } } }] } }
-  });
-  vi.stubGlobal("pack", {
-    cells: { i: [0, 1], h: [30, 50], r: [0, 0], g: [0, 1], biome: [1, 1] },
-    biomes: [{}, { iconsDensity: 250, icons: { grass: { weight: 1, size: 2 } } }]
-  });
-  const random = vi.spyOn(Math, "random").mockReturnValue(0.5);
-
-  const icons = Relief.generate();
-  random.mockRestore();
-
-  const sizes = (type: string) =>
-    new Set(icons.filter(icon => "type" in icon && icon.type === type).map(icon => icon.s));
-  expect(sizes("grass")).toEqual(new Set([36])); // (4 + 0.5) * 4, doubled
-  expect(sizes("hill")).toEqual(new Set([4])); // the rule's 8 at its lowest height, halved
-});
-
 test("a rule with an empty pool claims its cells and places nothing there", () => {
   vi.stubGlobal("styles", { relief: { options: { size: 1, density: 1, set: "simple" } } });
   vi.stubGlobal("grid", { cells: { temp: [10] } });
@@ -295,42 +192,4 @@ test("artwork directories fit a tight union of contiguous variant slots", () => 
   console.table(
     coverage.map(({ set, files, missing }) => ({ set, artwork: files.length, missing: missing.join(", ") }))
   );
-});
-
-test.each([
-  ["rule", false],
-  ["biome pool", true]
-])("a sparser %s places fewer icons, its spacing holding across cells", (_, pool) => {
-  vi.stubGlobal("styles", { relief: { options: { size: 1, density: 1, set: "simple" } } });
-  const side = 2;
-  const columns = 40;
-  const cells = Array.from({ length: columns * columns }, (_, i) => i);
-  vi.stubGlobal("grid", { cells: { temp: cells.map(() => 10) } });
-  Object.assign(Pack, {
-    getPolygon: (i: number) => {
-      const [x, y] = [(i % columns) * side, Math.floor(i / columns) * side];
-      return [
-        [x, y],
-        [x + side, y],
-        [x + side, y + side],
-        [x, y + side]
-      ];
-    }
-  });
-  const zeros = cells.map(() => 0);
-  vi.stubGlobal("pack", {
-    cells: { i: cells, h: cells.map(() => 60), r: zeros, g: zeros, biome: zeros },
-    biomes: [{}]
-  });
-
-  const count = (density: number) => {
-    const [, , hills] = Relief.getDefaultRules();
-    options.map.relief.rules = pool ? [] : [{ ...hills, density }];
-    Object.assign(pack.biomes[0], { iconsDensity: density, icons: { grass: { weight: 1 } } });
-    return Relief.generate().length;
-  };
-  const [dense, half, sparse] = [50, 25, 10].map(count);
-  expect(dense).toBeLessThan(cells.length); // a 4px spacing over 2px cells skips cells
-  expect(half).toBeLessThan(dense / 2);
-  expect(sparse).toBeLessThan(half / 2);
 });

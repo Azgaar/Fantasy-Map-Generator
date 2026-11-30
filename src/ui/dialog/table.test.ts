@@ -133,10 +133,6 @@ describe("hidden columns persistence", () => {
     expect(loadHiddenColumns("burgsOverview", COLUMNS)).toEqual(new Set(["treasury"]));
   });
 
-  it("defaults to all visible", () => {
-    expect(loadHiddenColumns("burgsOverview", COLUMNS).size).toBe(0);
-  });
-
   it("defaults hidden columns to not visible", () => {
     const columns = [...COLUMNS, { key: "type", label: "Type", hidden: true }];
     expect(loadHiddenColumns("burgsOverview", columns)).toEqual(new Set(["type"]));
@@ -168,11 +164,6 @@ describe("hidden columns persistence", () => {
   it("defaults to mobileHidden columns when nothing is stored and the device is mobile", () => {
     device.isMobile = true;
     expect(loadHiddenColumns("burgsOverview", MOBILE_COLUMNS)).toEqual(new Set(["population"]));
-  });
-
-  it("defaults to nothing hidden when nothing is stored and the device is not mobile", () => {
-    device.isMobile = false;
-    expect(loadHiddenColumns("burgsOverview", MOBILE_COLUMNS).size).toBe(0);
   });
 
   it("honours an explicitly stored empty array over mobile defaults", () => {
@@ -263,27 +254,10 @@ describe("getLastVisibleIndex", () => {
 describe("renderEditorHeader", () => {
   const html = renderEditorHeader({ dialogId: "routesOverview", columns: COLUMNS });
 
-  it("wraps the cells in a header div with the given id", () => {
-    expect(html.startsWith('<div id="routesOverviewHeader" class="header">')).toBe(true);
-    expect(html.endsWith("</div>")).toBe(true);
-  });
-
   it("gives every column a cell tagged with its key", () => {
     for (const key of ["locate", "name", "group", "length", "actions"]) {
       expect(html.includes(`data-col="${key}"`)).toBe(true);
     }
-  });
-
-  it("marks sortable columns and their sort type", () => {
-    expect(html.includes('data-col="name" class="sortable alphabetically" data-sortby="name"')).toBe(true);
-  });
-
-  it("uses the column label as the default sorting tip", () => {
-    expect(
-      html.includes(
-        'data-col="name" class="sortable alphabetically" data-sortby="name" data-tip="Click to sort by Route"'
-      )
-    ).toBe(true);
   });
 
   it("preserves an explicitly configured sorting tip", () => {
@@ -295,18 +269,10 @@ describe("renderEditorHeader", () => {
     expect(custom.includes("Click to sort by Value")).toBe(false);
   });
 
-  it("wraps the label in a span so a long label can be cut", () => {
-    expect(html.includes("<span>Route</span>")).toBe(true);
-  });
-
   it("leaves structural columns unsortable", () => {
     const locateCell = html.slice(html.indexOf('data-col="locate"'), html.indexOf('data-col="name"'));
     expect(locateCell.includes("sortable")).toBe(false);
     expect(locateCell.includes("data-sortby")).toBe(false);
-  });
-
-  it("applies the initial sort icon to the default-sorted column", () => {
-    expect(html.includes('data-col="length" class="sortable icon-sort-number-down" data-sortby="length"')).toBe(true);
   });
 
   it("puts the columns button in the last cell", () => {

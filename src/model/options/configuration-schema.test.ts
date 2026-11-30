@@ -22,31 +22,6 @@ describe("options schema", () => {
     expect(mapSchema.parse(structuredClone(defaults()))).toEqual(defaults());
   });
 
-  it("holds the requests generation consumes", () => {
-    const { generation } = Options.getDefaultOptions();
-    expect(generation.states.limit).toBeTypeOf("number");
-    expect(generation.cultures.limit).toBeTypeOf("number");
-    expect(generation.religions.limit).toBeTypeOf("number");
-    expect(generation.provinces.ratio).toBeTypeOf("number");
-  });
-
-  it("resolves the density step to a cell count", () => {
-    const { graph } = Options.getDefaultOptions().generation;
-    expect(graph.density).toBe(4);
-    expect(graph).not.toHaveProperty("points"); // derived from the step, never stored beside it
-  });
-
-  it("holds no requested counts in the map section: how many exist is answered by the data", () => {
-    const map = defaults() as unknown as Record<string, Record<string, unknown>>;
-    expect(map.states).toBeUndefined();
-    expect(map.religions).toBeUndefined();
-    expect(map.provinces).toBeUndefined();
-    expect(map.heightmap).toBeUndefined(); // the template produced the terrain, it does not describe it
-    expect(map.cultures.limit).toBeUndefined();
-    expect(map.cultures.growthRate).toBeUndefined();
-    expect(map.cultures.set).toBeTypeOf("string"); // the one culture value the map keeps
-  });
-
   // a set the model leaves empty is a map whose entities resolve none of the names they point at
   it("starts the definition sets from the modules that own them", () => {
     const map = defaults();

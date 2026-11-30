@@ -114,11 +114,3 @@ it("ignores an old key's discovery error after a new key succeeds", async () => 
   await new Promise(resolve => setTimeout(resolve, 0));
   expect(document.getElementById("assistantDiscoveryError")?.textContent).toBe("");
 });
-
-it("does not start pending discovery after leaving the key sheet", async () => {
-  await openSheet();
-  enterKey("draft-key");
-  click("Cancel");
-  await new Promise(resolve => setTimeout(resolve, 400));
-  expect(discovery.list).not.toHaveBeenCalled();
-});

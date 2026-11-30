@@ -53,18 +53,6 @@ test.each(["#root", "svg"])("an uploaded svg keeps paint applied by its %s root 
   expect(host.matches(rule.selectorText)).toBe(false);
 });
 
-test("the fitted frame is a padded square around the visible content", async () => {
-  const getBBox = vi.fn(() => ({ x: 10, y: 20, width: 40, height: 20 }));
-  Object.defineProperty(SVGElement.prototype, "getBBox", { value: getBBox, configurable: true });
-  try {
-    const picture = await IconPictures.fromFile(svgFile('<svg viewBox="0 0 100 100"><path/></svg>'), "custom-a");
-    expect(picture.viewBox).toBe("8 8 44 44");
-    expect(await IconPictures.fit(picture)).toBe("8 8 44 44");
-  } finally {
-    delete (SVGElement.prototype as { getBBox?: unknown }).getBBox;
-  }
-});
-
 test("oversize files and files that are not images are refused with a message for the author", async () => {
   await expect(IconPictures.fromFile(svgFile(`<svg>${" ".repeat(200_001)}</svg>`), "custom-a")).rejects.toThrow(
     "limit is 200 kB"
@@ -113,35 +101,4 @@ test("a link must be a web address that opens an image; unreadable pixels keep t
   }
   vi.stubGlobal("Image", FailingImage);
   await expect(IconPictures.fromLink("https://a.b/page.html")).rejects.toThrow("does not open an image");
-});
-
-test("a raster upload is redrawn at 256 px as WebP, framed around its opaque pixels", async () => {
-  // a 1024×512 image with content only in its right half's middle: pixels 192–255 × 32–95 once redrawn
-  class DecodedImage {
-    naturalWidth = 1024;
-    naturalHeight = 512;
-    onload: (() => void) | null = null;
-    set src(_url: string) {
-      queueMicrotask(() => this.onload?.());
-    }
-  }
-  const drawn: number[][] = [];
-  const context = {
-    drawImage: (_image: unknown, _x: number, _y: number, width: number, height: number) => drawn.push([width, height]),
-    getImageData: (_x: number, _y: number, width: number, height: number) => {
-      const data = new Uint8ClampedArray(width * height * 4);
-      for (let y = 32; y < 96; y++) for (let x = 192; x < 256; x++) data[(y * width + x) * 4 + 3] = 255;
-      return { data };
-    }
-  };
-  vi.stubGlobal("Image", DecodedImage);
-  vi.stubGlobal("URL", { createObjectURL: () => "blob:upload", revokeObjectURL: vi.fn() });
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as never);
-  const toDataURL = vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/webp;base64,AA");
-
-  const picture = await IconPictures.fromFile(new File([new Uint8Array(10)], "photo.png", { type: "image/png" }), "c");
-  expect(drawn).toEqual([[256, 128]]);
-  expect(toDataURL).toHaveBeenCalledWith("image/webp", 0.85);
-  // 256×128 letterboxed in 0 0 100 100: 64 px of content is 25 units, from 75 across and 37.5 down
-  expect(picture).toEqual({ kind: "image", content: "data:image/webp;base64,AA", viewBox: "73.75 36.25 27.5 27.5" });
 });

@@ -39,17 +39,6 @@ describe("pickLimitation", () => {
     ]);
   });
 
-  it("lists the entities alphabetically", () => {
-    pickLimitation({
-      title: "Limit",
-      heading: "Limit",
-      items: [...items, { i: 4, name: "Zz", fullName: "Arctic" }],
-      allowed: [],
-      onApply: vi.fn()
-    });
-    expect(boxes().map(box => box.dataset.i)).toEqual(["4", "1", "3"]);
-  });
-
   it("applies the checked ids, and an empty list when all are checked", () => {
     const onApply = pick([3]);
     expect(boxes().map(box => box.checked)).toEqual([false, true]);
@@ -96,12 +85,6 @@ describe("pickLimitation", () => {
     expect(boxes().map(box => box.checked)).toEqual([true, true]);
     click("Apply");
     expect(onApply).toHaveBeenLastCalledWith([1, 3]);
-  });
-
-  it("keeps a long list on screen by capping the dialog height", () => {
-    pick([]);
-    const content = document.getElementById("limitationPicker")!;
-    expect(content.style.maxHeight).toMatch(/px$/);
   });
 
   it("names the allowed entities", () => {

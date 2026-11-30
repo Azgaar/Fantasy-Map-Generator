@@ -12,7 +12,6 @@ import { DEFAULT_JITTER } from "@/model/graph/lattice";
 import { adoptLegacyOptions } from "@/model/options/options-legacy";
 import {
   AUTO_BURG_LIMIT,
-  customIcon,
   type MapData,
   mapSchema,
   type OptionsData,
@@ -25,7 +24,6 @@ import { Relief } from "@/model/physical/relief-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { getDefaultMilitaryUnits } from "@/model/political/military-units";
 import { Development } from "@/model/society/development-generator";
-import { Names } from "@/model/society/names-generator";
 import { Transports } from "@/model/story/journeys/transports-generator";
 import { LocalDB } from "@/services/local-db";
 import { t } from "@/utils/i18n";
@@ -42,9 +40,12 @@ declare global {
   var options: OptionsData;
 }
 
-/** custom icons outgrow localStorage, so this browser keeps them in IndexedDB */
+/** the sections that outgrow localStorage: this browser keeps them in IndexedDB */
 export const ICONS_STORAGE_KEY = "fmg-custom-icons";
-const ICONS_READ_TIMEOUT = 3000; // the IndexedDB helper never answers when the database cannot open
+export const NAME_BASES_STORAGE_KEY = "fmg-namebases";
+const DB_SECTIONS = { customIcons: ICONS_STORAGE_KEY, nameBases: NAME_BASES_STORAGE_KEY } as const;
+type DbSection = keyof typeof DB_SECTIONS;
+const DB_READ_TIMEOUT = 3000; // the IndexedDB helper never answers when the database cannot open
 export const DEFAULT_THEME_COLOR = "#997787";
 const SAVE_DELAY = 500;
 
@@ -53,9 +54,10 @@ const isImperial = () => ["en-US", "en-GB"].includes(locale());
 
 class OptionsModel {
   private saveTimer = 0;
-  private iconsRestored = false; // no icons are written before the stored ones are read, or they would be lost
+  private dbRestored = new Set<DbSection>(); // none is written before its stored copy is read, or that copy would be lost
+  private dbWritten: Partial<Record<DbSection, unknown[]>> = {};
   private iconsRevision = 0;
-  private savedIcons: { icons: unknown; revision: number } = { icons: null, revision: -1 };
+  private storageFullTold = false;
 
   /** A fresh browser's options: every value present, each from the module that owns it */
   getDefaultOptions(): OptionsData {
@@ -75,6 +77,7 @@ class OptionsModel {
           winds: [225, 45, 225, 315, 135, 315]
         },
         cultures: { set: "world" },
+        names: { mode: "semantic" },
         lore: { name: "", description: "", calendar: { year: 1000, era: "Era", eraShort: "E" } },
         units: {
           distance: { unit: isImperial() ? "mi" : "km", scale: 3 },
@@ -92,6 +95,7 @@ class OptionsModel {
         eras: Development.getDefaultEras(),
         customIcons: [],
         goods: [],
+        nameBases: [],
         coastline: Coastline.getDefaultSettings(),
         relief: { rules: Relief.getDefaultRules() }
       },
@@ -154,47 +158,69 @@ class OptionsModel {
     this.save();
   }
 
-  /** Write the options to localStorage immediately, and the custom icons to IndexedDB when they changed */
+  /** Write the options to localStorage immediately, and the sections kept in IndexedDB when they changed */
   persist(): void {
     clearTimeout(this.saveTimer);
     this.saveTimer = 0;
-    const { customIcons, viewOnly, ...map } = options.map; // view-only belongs to the loaded file, not this browser
+    const { customIcons, nameBases, viewOnly, ...map } = options.map; // view-only belongs to the loaded file, not this browser
     const { mode, ...app } = options.app; // an edit mode ends with the session
-    this.persistIcons(customIcons);
+    for (const section of Object.keys(DB_SECTIONS) as DbSection[]) this.persistInDB(section);
     try {
       localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify({ ...options, map, app }));
     } catch (error) {
-      // a full storage keeps the last options; the map file still holds the map's own
-      if (!(error instanceof DOMException && error.name === "QuotaExceededError")) throw error;
-      log.error(error);
-      const message = t(
-        "Browser storage is full, so the latest settings are not kept in this browser. They are safe in the .map file: save the map to keep them"
-      );
-      notify(message, "error", 10000);
+      this.failed(error, "options");
     }
   }
 
-  private persistIcons(icons: OptionsData["map"]["customIcons"]): void {
-    const unchanged = icons === this.savedIcons.icons && this.iconsRevision === this.savedIcons.revision;
-    if (!this.iconsRestored || unchanged || !LocalDB.isSupported()) return;
-    this.savedIcons = { icons, revision: this.iconsRevision };
-    void LocalDB.set(ICONS_STORAGE_KEY, icons);
+  private persistInDB(section: DbSection): void {
+    const signature = this.signatureOf(section);
+    const unchanged = signature.every((part, index) => part === this.dbWritten[section]?.[index]);
+    if (!this.dbRestored.has(section) || unchanged || !LocalDB.isSupported()) return;
+    this.dbWritten[section] = signature;
+    LocalDB.set(DB_SECTIONS[section], options.map[section]).catch(error => {
+      delete this.dbWritten[section]; // written again on the next save
+      this.failed(error, section);
+    });
   }
 
-  /** Boot, after `restore`: adopt the custom icons this browser kept, each checked on its own */
-  async restoreIcons(): Promise<void> {
-    if (!LocalDB.isSupported()) return;
-    const unreadable = Symbol("unreadable");
-    const timeout = new Promise<symbol>(resolve => setTimeout(() => resolve(unreadable), ICONS_READ_TIMEOUT));
-    const stored = await Promise.race([LocalDB.get<unknown>(ICONS_STORAGE_KEY).catch(() => unreadable), timeout]);
-    if (stored === unreadable) return; // icons are then not written this session, so none that may be there are lost
+  // what tells a section's change: icons changed in place say so, bases are compared whole
+  private signatureOf(section: DbSection): unknown[] {
+    if (section === "customIcons") return [options.map.customIcons, this.iconsRevision];
+    return [JSON.stringify(options.map.nameBases)];
+  }
 
-    this.iconsRestored = true;
+  /** A full storage keeps what it last held, and the .map file still holds the map's own: told once a session */
+  private failed(error: unknown, what: string): void {
+    const quota =
+      error instanceof DOMException && ["QuotaExceededError", "NS_ERROR_DOM_QUOTA_REACHED"].includes(error.name);
+    if (!quota) throw new Error(`Options: ${what} cannot be saved in this browser`, { cause: error });
+    log.error(`Options: browser storage is full, ${what} are not saved`, error);
+    if (this.storageFullTold) return;
+    this.storageFullTold = true;
+    const message = t(
+      "Browser storage is full, so the latest settings are not kept in this browser. They are safe in the .map file: save the map to keep them"
+    );
+    notify(message, "error", 10000);
+  }
+
+  /** Boot, after `restore`: adopt the sections this browser keeps in IndexedDB, each item checked on its own */
+  async fromIndexedDB(): Promise<void> {
+    if (!LocalDB.isSupported()) return;
+    await Promise.all((Object.keys(DB_SECTIONS) as DbSection[]).map(section => this.restoreSection(section)));
+  }
+
+  private async restoreSection(section: DbSection): Promise<void> {
+    const unreadable = Symbol("unreadable");
+    const timeout = new Promise<symbol>(resolve => setTimeout(() => resolve(unreadable), DB_READ_TIMEOUT));
+    const stored = await Promise.race([LocalDB.get<unknown>(DB_SECTIONS[section]).catch(() => unreadable), timeout]);
+    if (stored === unreadable) return; // then not written this session, so none that may be there are lost
+
+    this.dbRestored.add(section);
     if (Array.isArray(stored)) {
-      options.map.customIcons = stored.filter(icon => customIcon.safeParse(icon).success);
-      this.savedIcons = { icons: options.map.customIcons, revision: this.iconsRevision };
-    } else if (options.map.customIcons.length) {
-      this.persist(); // icons kept in localStorage by earlier versions move to IndexedDB
+      Object.assign(options.map, { [section]: mapSchema.shape[section].parse(stored) });
+      this.dbWritten[section] = this.signatureOf(section);
+    } else if (options.map[section].length) {
+      this.persist(); // kept in localStorage by earlier versions: moved to IndexedDB
     }
   }
 
@@ -207,7 +233,7 @@ class OptionsModel {
 
   /** Boot: adopt what this browser kept from the last session, validated and repaired */
   restore(): void {
-    this.iconsRestored = false; // until `restoreIcons` reads them again
+    this.dbRestored.clear(); // until `fromIndexedDB` reads them again
     const stored = readStoredOptions();
 
     const source = deepMerge(this.getDefaultOptions(), adoptLegacyOptions() ?? {});
@@ -284,6 +310,8 @@ class OptionsModel {
     map.coastline = previous.coastline;
     map.relief = previous.relief;
     map.goods = previous.goods;
+    map.nameBases = previous.nameBases;
+    map.names = previous.names;
     clearEntityMultipliers(map.goods);
 
     // and the requests it consumes
@@ -311,15 +339,10 @@ class OptionsModel {
       : Pins.valueOr("distanceScale", units.distance.scale);
     lore.calendar.year = Pins.rolls("year") ? rand(100, 2000) : Pins.valueOr("year", lore.calendar.year);
 
-    if (Pins.rolls("era")) {
-      lore.calendar.era = Names.getEra();
-      lore.calendar.eraShort = Names.getEraShort(lore.calendar.era);
-    } else {
-      lore.calendar.era = Pins.valueOr("era", lore.calendar.era);
-      lore.calendar.eraShort = Pins.valueOr("eraShort", lore.calendar.eraShort);
-    }
-
-    lore.name = Pins.rolls("mapName") ? Names.getMapName() : Pins.valueOr("mapName", lore.name);
+    // the pinned ones: `Lore.generate` names the rest, after the cultures
+    lore.calendar.era = Pins.valueOr("era", lore.calendar.era);
+    lore.calendar.eraShort = Pins.valueOr("eraShort", lore.calendar.eraShort);
+    lore.name = Pins.valueOr("mapName", lore.name);
     units.distance.unit = Pins.valueOr("distanceUnit", units.distance.unit);
     units.area.unit = Pins.valueOr("areaUnit", units.area.unit);
     units.height.unit = Pins.valueOr("heightUnit", units.height.unit);

@@ -69,8 +69,7 @@ const GRAND_EDITORS: Record<string, Opener> = {
 const GREAT_EDITORS: Record<string, Opener> = {
   burgIcons: target => Controllers.BurgEditor.open(Number(target.dataset.id)),
   markers: target => Controllers.MarkersEditor.open(undefined, target),
-  ruler: () => Controllers.MeasurersEditor.open(),
-  armies: (_target, parent) => Controllers.RegimentEditor.open(`#${parent.id}`)
+  ruler: () => Controllers.MeasurersEditor.open()
 };
 
 /** Open the editor for a map element, as a click on it does; false when it has none */
@@ -92,6 +91,12 @@ export function openEditor(element: Element): boolean {
       if (isBurgEditorOpen) Controllers.LabelsEditor.open(type, id);
       else Controllers.BurgEditor.open(id);
     } else Controllers.LabelsEditor.open(type, id);
+    return true;
+  }
+
+  const regiment = target.closest("#military > g > g");
+  if (regiment) {
+    Controllers.RegimentEditor.open(`#${regiment.id}`);
     return true;
   }
 

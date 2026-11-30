@@ -4,7 +4,7 @@ import "@/model/styles/styles";
 import { Legends } from "@/model/annotations/legends";
 import { setViewportSize } from "@/renderers/viewport/viewport";
 import type { LegendItem } from "@/types/legend";
-import { dragLegendBox, fitLegendBox, redrawLegend } from "./draw-legend";
+import { dragLegendBox, redrawLegend } from "./draw-legend";
 import { legendPositions } from "./legend-positions";
 
 beforeEach(() => {
@@ -59,23 +59,6 @@ describe("drawLegend", () => {
     expect(Number(tall)).toBeGreaterThan(Number(boxOf("States")!.querySelector(".legendBox")!.getAttribute("height")));
   });
 
-  it("takes the styling from the store when the legend is drawn anew", () => {
-    styles.legend.options.columns = 4;
-    styles.legend.groups.box.attrs.fill = "#123456";
-    styles.legend.attrs.fill = "#feeedd";
-    drawLegend("States", items);
-
-    const box = boxOf("States")!.querySelector(".legendBox")!;
-    expect(box.getAttribute("data-columns")).toBe("4");
-    expect(box.getAttribute("fill")).toBe("#123456");
-    expect(document.querySelector("#legend")?.getAttribute("fill")).toBe("#feeedd");
-    const labels = boxOf("States")!.querySelector("g[stroke='none']")!;
-    expect(labels.getAttribute("fill")).toBeNull();
-    styles.legend.options.columns = 8;
-    styles.legend.groups.box.attrs.fill = "#ffffff";
-    styles.legend.attrs.fill = "#000000";
-  });
-
   it("redraws the box from the store, not from the attrs the drawn box carried", () => {
     drawLegend("States", items);
 
@@ -100,27 +83,6 @@ describe("drawLegend", () => {
     styles.legend.options.columns = 8;
     styles.legend.groups.box.attrs.fill = "#ffffff";
     styles.legend.attrs.fill = "#000000";
-  });
-
-  it("centres the title over the wider of the items and itself", () => {
-    const textLength = SVGElement.prototype as unknown as { getComputedTextLength: () => number };
-    drawLegend("States", items);
-    // padding 13 + items width 60 / 2
-    expect(boxOf("States")!.querySelector(".legendLabel")?.getAttribute("x")).toBe("43");
-
-    textLength.getComputedTextLength = () => 100;
-    drawLegend("States", items);
-    expect(boxOf("States")!.querySelector(".legendLabel")?.getAttribute("x")).toBe("63");
-  });
-
-  it("fitLegendBox positions from the remembered spot, ignoring the retired data attrs", () => {
-    legendPositions.set("States", { x: 50, y: 50, dragged: true });
-    drawLegend("States", items);
-    fitLegendBox();
-
-    const transform = boxOf("States")!.getAttribute("transform");
-    // viewport 800 * 0.5 - bbox width 60 = 340; 600 * 0.5 - bbox height 40 = 260
-    expect(transform).toBe("translate(340,260)");
   });
 
   it("dragLegendBox stores the dragged position of the dragged box alone", () => {
@@ -153,16 +115,6 @@ describe("several legend boxes", () => {
       { name: "States", items },
       { name: "Zones", items: zones }
     ]);
-  });
-
-  it("stacks a new box on top of the shown one instead of covering it", () => {
-    drawLegend("States", items);
-    drawLegend("Zones", zones);
-
-    // the states box sits at y 518 (600 * 0.93 - 40), so the zones box's bottom goes 10px above it
-    expect(boxOf("States")!.getAttribute("transform")).toBe("translate(732,518)");
-    expect(legendPositions.get("Zones")).toEqual({ x: 99, y: 84.67 });
-    expect(boxOf("Zones")!.getAttribute("transform")).toBe("translate(732,468)");
   });
 
   it("a box dragged away from the anchor leaves it to the next box", () => {

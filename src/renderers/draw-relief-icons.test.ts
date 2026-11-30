@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from "vitest";
 import { Styles } from "@/model/styles/styles";
-import { setViewportSize } from "@/renderers/viewport/viewport";
+import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
+import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { drawRelief } from "./draw-relief-icons";
 
 vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => true, draw: vi.fn() } }));
 vi.mock("@/model/icons", () => ({
-  Icons: { loadAll: vi.fn().mockResolvedValue(undefined), href: (id: string) => `#${id}` }
+  Icons: { areSettled: () => true, href: (id: string) => `#${id}` }
 }));
 
 beforeEach(() => {
@@ -14,6 +15,7 @@ beforeEach(() => {
   Styles.set(Styles.parse(Styles.defaults));
   globalThis.pack = { relief: [{ type: "mount", x: 10, y: 20, s: 4 }] } as unknown as typeof pack;
   setViewportSize(1000, 1000);
+  setViewportTransform(1, 0, 0);
 });
 
 test("the style size scales the drawn icon about its anchor without touching the data", async () => {
@@ -87,4 +89,24 @@ test("relief stroke color is a group attribute shared by mixed sets without repl
       expect(use.hasAttribute("stroke")).toBe(false);
     }
   }
+});
+
+test("a pan keeps the drawn icons and puts the new ones in paint order between them", async () => {
+  // even icons on the left, odd ones off to the right: widening the view interleaves new icons with kept ones
+  pack.relief = Array.from({ length: 10 }, (_, i) => ({ type: "mount", x: i % 2 ? 600 : 100, y: i * 10, s: 4 }));
+  styles.relief.options.size = 1;
+  setViewportSize(400, 1000);
+  await drawRelief();
+  const ids = () => Array.from(document.querySelectorAll("#terrain use"), use => Number(use.getAttribute("data-id")));
+  expect(ids()).toEqual([0, 2, 4, 6, 8]);
+  const kept = document.querySelector('#terrain use[data-id="4"]');
+
+  setViewportSize(1000, 1000);
+  ViewportLayers.renderNow();
+  expect(ids()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  expect(document.querySelector('#terrain use[data-id="4"]')).toBe(kept);
+
+  setViewportTransform(1, -500, 0); // the left column leaves the view
+  ViewportLayers.renderNow();
+  expect(ids()).toEqual([1, 3, 5, 7, 9]);
 });

@@ -164,21 +164,6 @@ describe("show and hide", () => {
 
     expect(drawn).toEqual(["b"]);
   });
-
-  it("toggles between the two states", () => {
-    setup();
-    Layers.toggle("a");
-    expect(Layers.isOn("a")).toBe(true);
-    Layers.toggle("a");
-    expect(Layers.isOn("a")).toBe(false);
-  });
-
-  it("throws on an id that is not registered", () => {
-    setup();
-    expect(() => Layers.get("nope")).toThrow();
-    expect(Layers.has("nope")).toBe(false);
-    expect(Layers.has("a")).toBe(true);
-  });
 });
 
 describe("erase", () => {

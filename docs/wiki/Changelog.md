@@ -12,6 +12,15 @@ Check out [Dev board](https://github.com/users/Azgaar/projects/3/views/1?sumFiel
 
 Current version of the Fantasy Map Generator is the latest `master` branch. You can download it here: https://github.com/Azgaar/Fantasy-Map-Generator/archive/refs/heads/master.zip. Also see [the wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Q&A#can-i-use-the-generator-offline).
 
+**[1.160.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.160.0) - 2026-11-30**:
+
+- Names: built of meaning, such as Blackwater or Raven's Rest
+- Names: 37 new namesbases with cultures of their own
+- Namesbases Overview: all namesbases and cultures that use them
+- Editors: see what a name means and how other namesbases render it
+- Namesbase Editor: edit names, lexicon, patterns and sound rules, with live examples
+- Namesbase Editor: JSON download and upload; older TXT still loads
+
 **[1.159.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.159.0) - 2026-11-23**:
 
 - Battle Simulator: animated battles on the map's ground, fought by battalions led by generals

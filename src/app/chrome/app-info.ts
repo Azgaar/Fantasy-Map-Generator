@@ -12,7 +12,7 @@ const COMMUNITY = {
 };
 
 const PROJECTS = {
-  armoria: link("https://armoria.vercel.app/", "Armoria"),
+  armoria: link("https://armoria.azgaarsfmg.com/", "Armoria"),
   deorum: link("https://deorum.vercel.app", "Deorum")
 };
 

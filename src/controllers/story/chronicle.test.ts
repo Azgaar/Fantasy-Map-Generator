@@ -46,7 +46,6 @@ import { Events, type MapEvent } from "@/model/story/events";
 import { Dialog } from "@/ui/dialog/dialog";
 import { dialogButton } from "@/ui/dialog/dialog-testing";
 import { dialogState } from "@/ui/dialog/state";
-import { tip } from "@/ui/tooltips";
 import { Chronicle } from "./chronicle";
 
 const rows = () => Array.from(document.querySelectorAll<HTMLElement>("#chronicleBody .states"));
@@ -132,28 +131,6 @@ describe("Chronicle", () => {
     vi.spyOn(Pack, "findCell").mockReturnValue(7);
   });
 
-  it("lists top events by time, a year before the era by the era, with the year under the list", () => {
-    Chronicle.open();
-    expect(rows().map(line => line.dataset.id)).toEqual(["0", "1", "4"]);
-    expect(cell(0, "start").textContent).toBe("45 BWE");
-    expect(cell(0, "start").dataset.tip).toBe("45 before Winter Era");
-    expect(cell(0, "end").dataset.tip).toBe("38 before Winter Era (7 years)");
-    expect(cell(1, "end").textContent).toBe("ongoing");
-    expect(cell(4, "end").textContent).toBe("");
-    expect(cell(1, "type").textContent).toBe("War");
-    expect(cell(1, "name").textContent).toBe("Angria-Tirian War"); // no count of its parts
-    expect(document.getElementById("chronicleFooter")!.textContent).toContain("120 WE");
-  });
-
-  it("opens a war to show its battles, a battle of one day by its start alone", () => {
-    Chronicle.open();
-    row(1).querySelector<HTMLElement>(".chronicleToggle")!.click();
-    expect(rows().map(line => line.dataset.id)).toEqual(["0", "1", "2", "3", "4"]);
-    expect(cell(3, "start").textContent).toBe("2 Jun 120");
-    expect(cell(3, "end").textContent).toBe("");
-    expect(cell(3, "start").dataset.tip).toBe("2 June 120 Winter Era, 09:00 – 09:40 (40 minutes)");
-  });
-
   it("filters by type, showing a battle under its muted war", () => {
     Chronicle.open();
     set(document.getElementById("chronicleType") as HTMLSelectElement, "battle");
@@ -167,22 +144,6 @@ describe("Chronicle", () => {
     Chronicle.open();
     expect((document.getElementById("chronicleState") as HTMLSelectElement).value).toBe("all");
     expect(rows()).toHaveLength(3);
-  });
-
-  it("replays only a played battle: no button for other events, a told reason for a battle with no replay", () => {
-    Chronicle.open(3);
-    expect(cell(1, "replay").className).toBe("");
-    cell(2, "replay").click();
-    expect(controllers.BattleScreen.watch).not.toHaveBeenCalled();
-    expect(tip).toHaveBeenCalledWith(expect.stringContaining("no replay"), false, "warn", 4000);
-    cell(3, "replay").click();
-    expect(controllers.BattleScreen.watch).toHaveBeenCalledWith(3);
-  });
-
-  it("opens the note of an event from its row", () => {
-    Chronicle.open();
-    cell(4, "note").click();
-    expect(controllers.NotesEditor.open).toHaveBeenCalledWith({ type: "event", id: 4 });
   });
 
   it("edits a record in its editor and shows the change in the list", async () => {

@@ -7,10 +7,12 @@ export type Card = (typeof CARDS)[number];
 export const COST: Record<Card, number> = { expand: 55, settle: 100, market: 110, road: 70, develop: 90, recruit: 85, diplomacy: 35, culture: 40, faith: 40, attack: 65 };
 export type Nation = { gold: number; ap: number; income: number };
 export type Crisis = { kind: "harvest" | "trade" | "unrest"; state: number; burg: number };
-export type TaskKind = "expand" | "settle" | "market" | "recruit" | "develop" | "secede" | "cede" | "found";
+export type TaskKind = "expand" | "settle" | "market" | "recruit" | "develop" | "secede" | "cede" | "found" | "road";
 export type HistoricalTask = { kind: TaskKind; min: number; max: number; done: number };
 export type Opportunity = { state: number; title: string; description: string; tasks: HistoricalTask[] };
-export type DirectorState = { mode: "director" | "ruler"; ruler?: number; last: number; seen: Record<number, number>; opportunity: Opportunity | null; objective?: "chronicle"; completed: number };
+export type TurnBaseline = { state: number; land: number[]; burgs: number[]; markets: number[]; roads: number[]; development: Record<number,number>; troops: number; nations: number[]; neighbors: number[] };
+export type AnnualReport = { year:number; featured:string; entries:string[]; states:number; burgs:number; people:number };
+export type DirectorState = { baseline?: TurnBaseline; report?: AnnualReport; regional?: number; mode: "director" | "ruler"; ruler?: number; last: number; seen: Record<number, number>; opportunity: Opportunity | null; objective?: "chronicle"; completed: number };
 export type Campaign = { director?: DirectorState; version: 1; phase?: "setup" | "play"; year: number; turn: number; rng: number; active: number; nations: Record<number, Nation>; hand: Card[]; crisis: Crisis | null; log: string[] };
 export function random(c: Campaign): number {
   let n = c.rng >>> 0 || 1;

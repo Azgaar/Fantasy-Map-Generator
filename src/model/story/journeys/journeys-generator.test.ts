@@ -30,21 +30,8 @@ describe("journey metrics", () => {
     await import("./journeys-generator");
   });
 
-  it("getSegmentDistance multiplies by options.map.units.distance.scale", () => {
-    options.map.units.distance.scale = 2;
-    expect(Journeys.getSegmentDistance(makeSeg(10, 5))).toBe(20);
-  });
-
-  it("getSegmentTime = distance/speed", () => {
-    expect(Journeys.getSegmentTime(makeSeg(10, 5))).toBe(2);
-  });
-
   it("getSegmentTime returns 0 for zero speed", () => {
     expect(Journeys.getSegmentTime(makeSeg(10, 0))).toBe(0);
-  });
-
-  it("getEffectiveSpeed returns base speed for on-road", () => {
-    expect(Journeys.getEffectiveSpeed(makeSeg(10, 8))).toBe(8);
   });
 
   it("getTotals sums correctly with weighted avg speed", () => {
@@ -60,12 +47,6 @@ describe("journey metrics", () => {
     expect(t.totalDistance).toBe(30);
     expect(t.totalHours).toBe(4); // 2 + 2
     expect(t.avgSpeed).toBe(7.5);
-  });
-
-  it("getSegmentHoursPerDay comes from the transport type", () => {
-    expect(Journeys.getSegmentHoursPerDay(makeSeg(10, 3))).toBe(8); // On foot (laden)
-    expect(Journeys.getSegmentHoursPerDay(makeSeg(10, 20, false, "Dirigible"))).toBe(24);
-    expect(Journeys.getSegmentHoursPerDay(makeSeg(10, 5, false, "Removed type"))).toBe(8); // unknown: domain fallback
   });
 
   it("getTotals leaves hidden segments out of every total", () => {

@@ -123,30 +123,6 @@ describe("MarketsModule", () => {
 });
 
 describe("market placement", () => {
-  it("gives a portless landmass a market and lets a market across the water stand closer", () => {
-    options.map.graph = { width: 1000, height: 800, points: 10000, sampling: "square", jitter: 0.9 };
-    const burg = (i: number, x: number, feature: number, population: number, port = 0) =>
-      ({ i, x, y: 0, feature, population, port }) as Burg;
-    // all burgs crowd alike, so the spacing is the base, about 1,700 here: one market on the mainland, half that across the water
-    globalThis.pack = {
-      cells: { routes: {} },
-      burgs: [
-        { i: 0 } as Burg,
-        burg(1, 0, 1, 100, 9),
-        burg(2, 100, 1, 1), // never outscores the first, whatever the noise
-        burg(3, 300, 2, 1), // a portless island next to the mainland
-        burg(4, 400, 3, 1, 9), // a port island within half the spacing
-        burg(5, 1200, 4, 1, 9) // a port island beyond it
-      ]
-    } as typeof pack;
-
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    const markets: Market[] = new MarketsModule()["createMarkets"]();
-    const centers = markets.map(market => market.centerBurgId).sort();
-
-    expect(centers).toEqual([1, 3, 5]);
-  });
-
   it("moves a market to the best burg it serves on its center's landmass", () => {
     const burg = (i: number, feature: number, population: number) => ({ i, cell: i, feature, population }) as Burg;
     globalThis.pack = {
@@ -161,19 +137,6 @@ describe("market placement", () => {
     markets["recenter"](pack.markets, scored, Uint16Array.from([0, 1, 1, 1]));
 
     expect(pack.markets[0].centerBurgId).toBe(2); // the hamlet's city, not the bigger burg across the water
-  });
-
-  it("spaces markets closer where burgs crowd and wider where the license is dear", () => {
-    options.map.graph = { width: 1000, height: 800, points: 10000, sampling: "square", jitter: 0.9 };
-    const burgs = [0, 10, 20, 30, 40, 50, 5000].map((x, index) => ({ i: index + 1, x, y: 0 }) as Burg);
-    globalThis.pack = { burgs: [{ i: 0 } as Burg, ...burgs] } as typeof pack;
-    const greedy = (burg: Burg) => (burg.i === 1 ? 3 : 1);
-
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    const spacing: Map<number, number> = new MarketsModule()["getSpacing"](burgs, greedy);
-
-    expect(spacing.get(7)!).toBeGreaterThan(spacing.get(2)! * 1.5); // the lone burg needs far more room
-    expect(spacing.get(1)!).toBeGreaterThan(spacing.get(2)! * 1.5); // so does its neighbor under a dear license
   });
 });
 

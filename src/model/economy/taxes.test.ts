@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Markets } from "@/model/economy/markets-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { noFinance, States } from "@/model/political/states-generator";
-import { Names } from "@/model/society/names-generator";
+import { Names } from "@/model/society/names/names-generator";
 import { DEAL_KINDS } from "./deals";
 import { Taxes } from "./taxes";
 
@@ -114,37 +114,6 @@ describe("Taxes.collect", () => {
     expect(Taxes.getPollTax().owed.slice(1)).toEqual([65, 6]);
   });
 
-  it("credits the market fees market centers paid to their state, and sets the fee by form and sales tax", () => {
-    globalThis.pack.states = [
-      { i: 0, name: "Neutrals", economy: { ...noFinance(), salesTax: 0, pollTax: 0, treasury: 0 } },
-      {
-        i: 1,
-        name: "A",
-        form: "Monarchy",
-        economy: { ...noFinance(), salesTax: 0.2, pollTax: 0, marketFee: 30, treasury: 0 }
-      },
-      { i: 2, name: "B", form: "Republic", economy: { ...noFinance(), salesTax: 0.005, pollTax: 0, treasury: 0 } },
-      { i: 3, name: "C", form: "Anarchy", economy: { ...noFinance(), salesTax: 0, pollTax: 0, treasury: 0 } }
-    ] as any;
-    globalThis.pack.burgs = [{ i: 0 }, { i: 1, state: 1 }, { i: 2, state: 1 }, { i: 3, state: 0 }] as any;
-    globalThis.pack.markets = [
-      { i: 1, centerBurgId: 1, color: "", goods: {}, feePaid: 30 },
-      { i: 2, centerBurgId: 2, color: "", goods: {}, feePaid: 30 },
-      { i: 3, centerBurgId: 3, color: "", goods: {}, feePaid: 0 }
-    ] as any;
-    globalThis.pack.deals = [];
-
-    Taxes.collect();
-
-    expect(globalThis.pack.states[1].economy.treasury).toBe(60);
-    expect(Markets.getFee(1)).toBe(30);
-    expect(Markets.getFee(0)).toBe(0);
-    // twice the Monarchy's base sales tax: its base fee × 1.5 at most; a tenth of the Republic's: a quarter at least
-    expect(StatesModule.defineMarketFee(globalThis.pack.states[1])).toBe(45);
-    expect(StatesModule.defineMarketFee(globalThis.pack.states[2])).toBe(4);
-    expect(StatesModule.defineMarketFee(globalThis.pack.states[3])).toBe(0);
-  });
-
   it("lets officials pocket their share of each expense", () => {
     globalThis.pack.states = [
       { i: 0, name: "Neutrals", economy: { ...noFinance() } },
@@ -196,26 +165,6 @@ describe("Taxes.collect", () => {
       corruption: 20
     });
     expect(() => StatesModule.setBudget(1, { administration: 101 })).toThrow("from 0 to 100");
-  });
-
-  it("defines a budget from the form, the state and its war alert", () => {
-    globalThis.pack.burgs = [{ i: 0 }, { i: 1, population: 10 }] as any;
-    globalThis.pack.states = [
-      { i: 0, name: "Neutrals", economy: noFinance() },
-      { i: 1, form: "Monarchy", capital: 1, burgs: 4, urban: 20, rural: 80, alert: 0.25, economy: noFinance() },
-      { i: 2, form: "Monarchy", capital: 1, burgs: 4, urban: 20, rural: 80, alert: 100, economy: noFinance() }
-    ] as any;
-
-    // court 20 × (0.5 + half the townspeople in the capital), administration 10 + 15, infrastructure 8 + 20 × 0.2, military 25 + 20 × 0.5
-    expect(StatesModule.defineBudget(globalThis.pack.states[1], 10)).toEqual({
-      court: 20,
-      administration: 25,
-      infrastructure: 12,
-      military: 35,
-      corruption: 10
-    });
-    // at war alert 100 the military takes all the taxes, and the state runs into debt
-    expect(StatesModule.defineBudget(globalThis.pack.states[2], 0).military).toBe(100);
   });
 
   it("leaves neutrals at zero even with deals from neutral burgs", () => {

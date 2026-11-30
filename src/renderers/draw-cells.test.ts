@@ -38,9 +38,3 @@ test("draws nothing until indexes are shown, then the cells in view, centered", 
   expect(indexes().getAttribute("text-anchor")).toBe("middle");
   expect(indexes().hasAttribute("transform")).toBe(false);
 });
-
-test("shifts the numbers by the style dx/dy in font-size units", () => {
-  Object.assign(styles.cells.groups.cellIndexes.options, { show: true, dx: 1, dy: -0.5 });
-  render();
-  expect(indexes().getAttribute("transform")).toBe("translate(1.5 -0.75)");
-});

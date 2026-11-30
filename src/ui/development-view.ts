@@ -14,5 +14,7 @@ export const eraLabel = (level: number): string =>
 export const renderDevelopment = (level: number): string =>
   rn(level) ? `${rn(level)}, ${eraLabel(level)}` : eraLabel(0);
 
-export const developmentTip = (level: number): string =>
-  rn(level) ? t("Development: {{level}}, {{era}}", { level: rn(level), era: eraLabel(level) }) : eraLabel(0);
+export const developmentTip = (level: number | undefined) => {
+  if (level === undefined) return "";
+  return rn(level) ? t("Development: {{level}}, {{era}}", { level: rn(level), era: eraLabel(level) }) : eraLabel(0);
+};

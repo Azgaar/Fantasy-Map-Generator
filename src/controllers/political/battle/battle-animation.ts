@@ -14,7 +14,7 @@ import {
   type SideColors,
   type StateColors
 } from "@/renderers/battle/draw-battle-scene";
-import { downloadFile } from "@/utils/file-utils";
+import { downloadFile, formatFileSize } from "@/utils/file-utils";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { escapeHtml } from "@/utils/string-utils";
@@ -251,11 +251,6 @@ class BattleAnimationExport {
     return Math.round((TICK_SECONDS * 1000 * speed) / tickMs);
   }
 
-  /** The size of a file, as people read it */
-  formatSize(size: number): string {
-    return size > 1048576 ? `${(size / 1048576).toFixed(1)} MB` : `${Math.ceil(size / 1024)} KB`;
-  }
-
   /** Record the battle from its start to the end and download it; false when stopped */
   async save(source: BattleSource, choice: ExportChoice, signal: AbortSignal, onProgress: Progress): Promise<boolean> {
     const format = choice.format === "svg" ? "svg" : "gif";
@@ -290,7 +285,7 @@ class BattleAnimationExport {
       }
       downloadFile(file, `${source.fileName}.${format}`, file.type);
       const seconds = Math.round((performance.now() - started) / 100) / 10;
-      onProgress(1, t("Saved: {{size}} in {{seconds}} s", { size: this.formatSize(file.size), seconds }));
+      onProgress(1, t("Saved: {{size}} in {{seconds}} s", { size: formatFileSize(file.size), seconds }));
       return true;
     } catch (error) {
       log.error(error);

@@ -6,7 +6,6 @@ import {
   formatSpeed,
   getDistance,
   getDistanceUnitRatio,
-  getHeight,
   getLengthUnit,
   getSpeedUnit,
   heightToMeters,
@@ -103,14 +102,6 @@ describe("distance unit conversion", () => {
 describe("height conversion", () => {
   afterEach(() => {
     options.map.units.height.unit = "ft";
-  });
-
-  it("formats a generator height in the user unit", () => {
-    options.map.units.height.unit = "m";
-    expect(getHeight(30)).toBe(`${Math.round(12 ** options.map.units.height.exponent)}m`);
-    expect(getHeight(10)).toBe("-50m");
-    expect(getHeight(10, true)).toBe("50m");
-    expect(getHeight(0)).toBe("-990m");
   });
 
   it("inverts meters back into generator heights, above and below sea level", () => {

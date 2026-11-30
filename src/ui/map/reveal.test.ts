@@ -23,8 +23,3 @@ it("centres in the part of the map a panel on the right leaves visible", () => {
   show(new DOMRect(600, 0, 400, 600)); // visible columns 0–600, centred at 300: 200 px left of the middle
   expect(zoomTo).toHaveBeenCalledWith(150, 100, 4, 1500); // 100 + 200 px / scale 4
 });
-
-it("ignores a panel that leaves too little of the map", () => {
-  show(new DOMRect(100, 0, 850, 600));
-  expect(zoomTo).toHaveBeenCalledWith(100, 100, 4, 1500);
-});

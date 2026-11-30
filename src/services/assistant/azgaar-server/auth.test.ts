@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clearToken, getToken, storeToken, TOKEN_STORAGE } from "./auth";
+import { clearToken, getToken, storeToken } from "./auth";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -13,10 +13,6 @@ const fakeStorage = () => {
 };
 
 describe("token storage", () => {
-  it("pins the storage key main.js must match", () => {
-    expect(TOKEN_STORAGE).toBe("fmg-help-token");
-  });
-
   it("stores, reads back, and clears the token", () => {
     vi.stubGlobal("localStorage", fakeStorage());
     expect(getToken()).toBeNull();

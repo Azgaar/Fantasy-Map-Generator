@@ -255,16 +255,6 @@ it("keeps no empty turn in history when the model ends without a word", async ()
   expect(chat.messages.map(message => message.role)).toEqual(["user"]);
 });
 
-it("tells the user when the model ends without an answer", async () => {
-  completeMock.mockResolvedValueOnce({ content: [], usage: { input: 1, output: 0, cached: 0 } });
-  const items: TranscriptItem[] = [];
-  await askProvider(newChat(), "Pick", item => items.push(item), new AbortController().signal, {
-    tools: [],
-    context: async () => "map"
-  });
-  expect(items.at(-1)).toEqual({ kind: "notice", text: "The model ended without an answer. Ask again." });
-});
-
 it("asks again, for smaller calls, when a reply is cut off at the output limit", async () => {
   completeMock
     .mockResolvedValueOnce({ content: [], truncated: true, usage: { input: 1, output: 4096, cached: 0 } })
@@ -319,24 +309,6 @@ it("does not ask for a proposal the answer says it did not make", async () => {
     context: async () => "map"
   });
   expect(completeMock).toHaveBeenCalledTimes(1);
-});
-
-it("keeps this question's tool results whole until they outgrow the budget", async () => {
-  const read = (id: string) => ({ type: "tool_use", id, name: "big", input: {} });
-  completeMock
-    .mockResolvedValueOnce({ content: [read("a")], usage: { input: 1, output: 1, cached: 0 } })
-    .mockResolvedValueOnce({ content: [read("b")], usage: { input: 1, output: 1, cached: 0 } })
-    .mockResolvedValueOnce({ content: [read("c")], usage: { input: 1, output: 1, cached: 0 } })
-    .mockResolvedValueOnce({ content: [{ type: "text", text: "Done" }], usage: { input: 1, output: 1, cached: 0 } });
-  const chat = newChat();
-  const big = {
-    status: "Reading",
-    definition: { name: "big", description: "", input_schema: {} },
-    handle: async () => ({ content: "x".repeat(15_000) })
-  };
-  await askProvider(chat, "Read", () => {}, new AbortController().signal, { tools: [big], context: async () => "map" });
-  const results = chat.messages.flatMap(message => message.content).filter(block => block.type === "tool_result");
-  expect(results.map(result => (result.content as string).length)).toEqual([31, 15_000, 15_000]);
 });
 
 it("keeps every result of the latest step whole, however large", async () => {

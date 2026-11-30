@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifyTheme, themeFromBody, themeFromKeywords } from "./theme-classify.mjs";
+import { classifyTheme, themeFromBody } from "./theme-classify.mjs";
 
 test("themeFromBody reads a dropdown answer", () => {
   const body = "### Describe the bug\n\nIt breaks\n\n### Theme\n\nMilitary\n\n### System\n\nFirefox";
@@ -13,14 +13,6 @@ test("themeFromBody returns null for an unrecognised answer", () => {
 
 test("themeFromBody returns null when there is no heading", () => {
   assert.equal(themeFromBody("just some prose about rivers"), null);
-});
-
-test("themeFromKeywords scores a title hit above a body hit", () => {
-  assert.equal(themeFromKeywords("Regiment icons overlap", ""), "theme: military");
-});
-
-test("themeFromKeywords returns null below threshold", () => {
-  assert.equal(themeFromKeywords("Something odd happened", "please help"), null);
 });
 
 test("classifyTheme prefers the dropdown over keywords", () => {

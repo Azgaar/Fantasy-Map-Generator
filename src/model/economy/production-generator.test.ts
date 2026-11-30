@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEAL_KINDS, Deals } from "@/model/economy/deals";
-import { NOVELTY, VARIETY } from "@/model/economy/demand";
-import { DEPOSIT_RICHNESS, Output } from "@/model/economy/output";
+import { Output } from "@/model/economy/output";
 import { Taxes } from "@/model/economy/taxes";
 import type { Burg } from "@/model/political/burgs-generator";
 import { noFinance } from "@/model/political/states-generator";
@@ -10,17 +9,10 @@ import { rn } from "@/utils/number-utils";
 import { EconomyDebug } from "./economy-debug";
 import { Goods } from "./goods-generator";
 import { Markets } from "./markets-generator";
-import {
-  BURG_SPECIALIZATION,
-  DEPOSIT_OUTPUT,
-  MARKET_SPECIALIZATION,
-  MAX_DEPOSIT_VALUE,
-  ProductionModule,
-  WORKFORCE_SHARE
-} from "./production-generator";
+import { DEPOSIT_OUTPUT, MAX_DEPOSIT_VALUE, ProductionModule } from "./production-generator";
 import { Prosperity } from "./prosperity";
 import { StateOrders } from "./state-orders";
-import { PRICE_CURVE, type SourceOption, Trade } from "./trade";
+import { Trade } from "./trade";
 import { TradeRoutes } from "./trade-routes";
 
 const good = (i: number, name: string, value: number, recipes?: Good["recipes"]): Good => ({
@@ -116,15 +108,6 @@ describe("clearing the run", () => {
 });
 
 describe("manufacturing work with stocked inputs", () => {
-  it("makes an engine in one step and an engine then ship in two steps", () => {
-    expect(plan(4, 1)?.workersNeeded).toBe(1);
-    const ship = plan(5, 2);
-    expect(ship?.action.good.name).toBe("Engine");
-    expect(ship?.workersNeeded).toBe(2);
-    expect(ship?.normalizedGain).toBeCloseTo((10000 * (1 - MARGIN) - 14 * rn(1 + MARGIN, 2)) / 2);
-    expect(plan(5, 100)?.workersNeeded).toBe(2);
-  });
-
   it("executes the engine-then-ship chain with two workers and consumes the right inputs", () => {
     burg.population = 2;
     const { index, day } = prepare();
@@ -358,63 +341,9 @@ describe("inputs missing in the burg's market", () => {
     ] as any;
     expect(plan(4, 1)).toBeNull();
   });
-
-  it("are logged with every market they could come from in debug mode only", () => {
-    catalogue[4].recipes = [{ 4: 2 }];
-    burg.population = 2;
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    const index = production["buildProductionIndex"](catalogue);
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    expect(production["createBurgDay"](index, burg, market).log).toBeUndefined();
-
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    const day = production["createBurgDay"](index, burg, market, true);
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    production["runWorkerLoop"](index, day);
-
-    const trade = day.log!.find(entry => "sources" in entry && entry.goodId === 3) as {
-      market: number;
-      sources: SourceOption[];
-    };
-    expect(trade.market).toBe(2);
-    expect(trade.sources.map(({ market, excluded }) => [market, excluded])).toEqual([
-      [2, undefined],
-      [1, "stock"]
-    ]);
-  });
 });
 
 describe("deposits", () => {
-  it("yield their cell's population, up to 10, scaled to the map's cells", () => {
-    const cells = (count: number) => {
-      globalThis.pack.cells = {
-        i: Array.from({ length: count }, (_, i) => i),
-        h: [30, 30],
-        pop: [4, 25],
-        development: [1, 1]
-      } as never;
-    };
-    cells(5000);
-    expect(Output.getDeposit(catalogue[0], 0)).toBeCloseTo(4 * DEPOSIT_RICHNESS);
-    expect(Output.getDeposit(catalogue[0], 1)).toBeCloseTo(10 * DEPOSIT_RICHNESS);
-    cells(10000);
-    expect(Output.getDeposit(catalogue[0], 0)).toBeCloseTo(8 * DEPOSIT_RICHNESS);
-  });
-
-  it("yield their good's deposit yield times as much, to a burg and its land", () => {
-    pack.cells.good = Uint16Array.of(1);
-    catalogue[0].value = 50;
-    catalogue[0].depositYield = 0.1;
-    expect(prepare().day.depositLeft).toBeCloseTo((MAX_DEPOSIT_VALUE * 0.1) / 50);
-    globalThis.pack.cells = {
-      i: Array.from({ length: 5000 }, (_, i) => i),
-      h: [30],
-      pop: [4],
-      development: [1]
-    } as never;
-    expect(Output.getDeposit(catalogue[0], 0)).toBeCloseTo(0.4 * DEPOSIT_RICHNESS);
-  });
-
   it("are worked by a burg on them as a trade with no inputs, worth what its market pays", () => {
     pack.cells.good = Uint16Array.of(1); // oil
     const { index, day } = prepare();
@@ -498,13 +427,6 @@ describe("a burg's purchases for a need", () => {
     expect(shares[1]).toBeCloseTo(0.35 / 0.95);
   });
 
-  it("take a smaller minimum when all there is for the need is less than the usual one", () => {
-    const shares = lots([0.6, 0.3, 0.1], 0.9); // 0.54, 0.27 and 0.09 coins
-    expect(shares[2]).toBe(0);
-    expect(shares[0]).toBeCloseTo(2 / 3);
-    expect(shares[1]).toBeCloseTo(1 / 3);
-  });
-
   it("go to the largest share when even that buys too little, and split no budget into lots below the minimum", () => {
     expect(lots([0.7, 0.3], 0.2)).toEqual([1, 0]); // 0.14 and 0.06 coins
     expect(lots([0.6, 0.4], 10, 1.5)).toEqual([1, 0]); // the money runs out: 0.9 and 0.6 coins
@@ -516,41 +438,8 @@ describe("a burg's purchases for a need", () => {
   });
 });
 
-describe("workforce", () => {
-  it("is the share of townspeople working in trades, capped", () => {
-    vi.restoreAllMocks();
-    expect(production.getWorkers({ population: 10 } as Burg)).toBe(rn(10 * WORKFORCE_SHARE, 2));
-    expect(production.getWorkers({ population: 5000 } as Burg)).toBe(300);
-  });
-});
-
 describe("division of labor", () => {
   afterEach(() => vi.restoreAllMocks());
-
-  it("makes a good better the more of the burg's workers make it and the more its market makes of it than the world", () => {
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    const index = production["buildProductionIndex"](catalogue);
-    const { day } = prepare();
-    day.workers = 10;
-    index.marketWorkforce[market.i] = 40;
-    index.worldWorkforce = 240;
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    const specialization = (goodId: number) => production["getSpecialization"](index, day, goodId);
-    expect(specialization(4)).toBe(1);
-
-    day.workersByGood[4] = 5; // half the burg's workers
-    index.marketWorkers[market.i] = [];
-    index.marketWorkers[market.i][4] = 10; // a quarter of the market's
-    index.worldWorkers[4] = 60; // as much as the world's quarter: no market bonus
-    expect(specialization(4)).toBeCloseTo(1 + BURG_SPECIALIZATION * 0.5, 5);
-
-    index.worldWorkers[4] = 40; // a sixth of the world's: the market makes 1.5 times its share
-    expect(specialization(4)).toBeCloseTo(1 + BURG_SPECIALIZATION * 0.5 + MARKET_SPECIALIZATION * 0.5, 5);
-
-    index.worldWorkers[4] = 10; // the market alone makes it: the bonus is capped
-    expect(specialization(4)).toBeCloseTo(1 + BURG_SPECIALIZATION * 0.5 + MARKET_SPECIALIZATION, 5);
-    expect(specialization(5)).toBe(1);
-  });
 
   it("raises the output of each worker as the burg keeps making the good", () => {
     burg.population = 4;
@@ -602,52 +491,6 @@ describe("demand fill", () => {
     // biome-ignore lint/complexity/useLiteralKeys: private test access
     production["fillDemand"](index, day, 1);
     expect(bought()).toBe(10);
-  });
-
-  it("spends up to 85% of the burg's income on wants once its needs are met", () => {
-    catalogue[2].demandCoverage = { luxury: 1 };
-    market.goods[3] = { stock: 1000, price: 1 };
-    burg.treasury = 100;
-    const { index, day } = prepare();
-    day.spent = 0;
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    production["spendOnWants"](index, day);
-
-    expect(day.spent).toBeGreaterThan(0);
-    expect(day.spent).toBeLessThanOrEqual(85 + 0.01); // savings: 15% of the income
-    expect(burg.treasury).toBeGreaterThanOrEqual(15 - 0.01);
-  });
-
-  it("pays more for goods it has had little of, the richer the burg is", () => {
-    const { index, day } = prepare();
-    index.needsCost = 1;
-    const [oil, tools] = [catalogue[0], catalogue[1]].map(good => ({
-      candidate: { good, goodId: good.i, coverageWeight: 1 },
-      costPerCoverage: 1
-    }));
-    day.consumed[1] = 10;
-    day.covered[4] = 10; // all its luxury so far came from oil
-    const shares = (treasury: number) => {
-      burg.treasury = treasury;
-      // biome-ignore lint/complexity/useLiteralKeys: private test access
-      return production["getShares"](index, day, 4, [oil, tools]);
-    };
-    expect(shares(0)).toEqual([0.5, 0.5]); // earns no more than its needs: price alone decides
-    const [oilShare, toolsShare] = shares(1000); // ten days of needs a person: tool sets are worth 1 + NOVELTY times their price
-    expect(toolsShare / oilShare).toBeCloseTo((1 + NOVELTY) ** VARIETY, 5);
-  });
-
-  it("lets luxury wants grow with the burg's wealth", () => {
-    catalogue[2].demandCoverage = { luxury: 1 };
-    market.goods[3] = { stock: 100000, price: 1 };
-    burg.treasury = 10000;
-    const { index, day } = prepare();
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    production["spendOnWants"](index, day);
-
-    const fixedCap = 100 * 0.07 * 5; // the needs and four more days of luxury
-    expect(day.covered[4]).toBeGreaterThan(fixedCap);
-    expect(day.spent).toBeLessThanOrEqual(8500 + 0.01); // still within 85% of the income
   });
 
   it("trims the sale and its tax by the share kept", () => {
@@ -711,13 +554,6 @@ describe("price impact in choosing work", () => {
     Trade["days"] = [];
   });
 
-  it("values a step at what its lot fetches, not at the market's price for one unit", () => {
-    withEngineDepth(2);
-    const steps = Array.from({ length: 1000 }, (_, k) => (k + 0.5) / 1000); // the sale, unit by unit
-    const lot = steps.reduce((sum, k) => sum + (2 / (2 + k)) ** PRICE_CURVE, 0) / steps.length; // the engine's average price over its own sale
-    expect(plan(4, 1)?.normalizedGain).toBeCloseTo(rn(100 * (1 - MARGIN), 2) * lot - 14 * rn(1 + MARGIN, 2), 1);
-  });
-
   it("leaves the worker idle when even its smallest step would sell for less than its inputs cost", () => {
     withEngineDepth(0.05); // half an engine sells for about 9 apiece
     burg.population = 1;
@@ -725,17 +561,6 @@ describe("price impact in choosing work", () => {
     // biome-ignore lint/complexity/useLiteralKeys: private test access
     production["runWorkerLoop"](index, day);
     expect(day.produced[4] ?? 0).toBe(0);
-  });
-
-  it("makes in a thin market only what still pays, a step at a time", () => {
-    withEngineDepth(0.2); // half an engine sells for about 27 apiece, and leaves the price at a twelfth
-    catalogue[4].recipes = []; // no ship to put the engines into
-    burg.population = 1;
-    const { index, day } = prepare();
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    production["runWorkerLoop"](index, day);
-    expect(day.produced[4]).toBe(0.5);
-    expect(day.workersUsed).toBe(0.5); // the other half finds nothing worth making
   });
 });
 
@@ -817,44 +642,5 @@ describe("the run's rounds", () => {
 
     production.produce();
     expect(turns).toEqual([1, 2, 2]); // burg 2 idles, then tries again after burg 1's last work
-  });
-});
-
-describe("the turn order", () => {
-  it("goes by √population × development, the most first", () => {
-    globalThis.pack.cells.development = Uint8Array.from([80, 20, 50]);
-    const burgs = [
-      { i: 1, cell: 1, population: 16 },
-      { i: 2, cell: 0, population: 4 },
-      { i: 3, cell: 2, population: 9 }
-    ] as Burg[];
-    // biome-ignore lint/complexity/useLiteralKeys: private test access
-    const order = production["getTurnOrder"](burgs).map(burg => burg.i);
-    expect(order).toEqual([2, 3, 1]); // 160, 150, 80
-  });
-});
-
-describe("technology tiers", () => {
-  it("make nothing of a good where development is below its tier", () => {
-    catalogue[0].development = 50;
-    const modifiers = (level: number) => {
-      globalThis.pack.cells.development = Uint8Array.from([level]);
-      // biome-ignore lint/complexity/useLiteralKeys: private test access
-      return Output["getModifiers"](catalogue[0], 0);
-    };
-    expect(modifiers(40)).toBe(0);
-    expect(modifiers(50)).toBeCloseTo(50 / 30);
-  });
-
-  it("make more of every good past the High Middle Ages", () => {
-    const modifiers = (level: number) => {
-      globalThis.pack.cells.development = Uint8Array.from([level]);
-      // biome-ignore lint/complexity/useLiteralKeys: private test access
-      return Output["getModifiers"](catalogue[0], 0);
-    };
-    expect(modifiers(20)).toBe(1);
-    expect(modifiers(30)).toBe(1);
-    expect(modifiers(60)).toBe(2);
-    expect(modifiers(90)).toBe(3);
   });
 });

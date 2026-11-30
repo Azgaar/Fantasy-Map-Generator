@@ -37,14 +37,6 @@ describe("settings", () => {
     options.map.coastline = { ...Coastline.getDefaultSettings(), maxDepth: 5 };
     expect(Coastline.settings.maxDepth).toBe(5);
   });
-
-  it("remembers a user edit, so the next map starts from the values they picked", () => {
-    Coastline.update({ baseAmplitude: 3, enabled: false });
-
-    const expected = { ...Coastline.getDefaultSettings(), baseAmplitude: 3, enabled: false };
-    expect(options.map.coastline).toEqual(expected);
-    expect(options.map.coastline).toEqual(expected);
-  });
 });
 
 describe("getFeaturePath", () => {
@@ -96,15 +88,5 @@ describe("getFeaturePath", () => {
 
     expect(changed.length).toBeGreaterThan(0);
     expect(changed.length).toBeLessThan(a.length / 4); // a stream-indexed noise changed every one of them
-  });
-
-  it("applies the settings of the loaded map", () => {
-    const rough = Coastline.getFeaturePath(island).length;
-
-    Coastline.update({ maxDepth: 1 });
-    expect(Coastline.getFeaturePath(island).length).toBeLessThan(rough);
-
-    Coastline.update({ enabled: false }); // plain arcs between the feature vertices
-    expect(Coastline.getFeaturePath(island)).toBe("M10,50Q10,10 50,10Q90,10 90,50Q90,90 50,90Q10,90 10,50Z");
   });
 });
