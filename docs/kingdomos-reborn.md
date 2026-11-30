@@ -1,0 +1,18 @@
+# KingdomOS Reborn — experimental first playable slice
+
+This branch starts from Azgaar 1.159.0, upstream commit 2d954402. The previous iframe/desktop integration is deliberately not carried forward. The standard Azgaar application remains available for world generation, import and editing; a new KingdomOS panel is installed after a native map is generated or loaded.
+
+## Play
+1. Run npm ci and npm run dev with Node 24. Open the local app.
+2. Generate a small map or import your existing .map with the normal Azgaar interface. Export a backup before resetting.
+3. Choose Play existing world or Reset to frontier (removes states, burgs, markets, routes and chronicle; retains geography, deposits, rural people, cultures and religions; sets populated land to development 3).
+4. Click the map to select a land cell, choose a nation or found one with the director action. Use the panel actions. Three actions per nation per turn, three discounted opportunities. Choose brush size; frontier painting claims a connected patch starting adjacent to your border. Map pan and zoom remain native.
+5. Inspect native goods output, imports, exports and consumption. Found burgs and markets, connect roads, develop territory, recruit, set tax or diplomatic policy. Markets and goods reflect the last native production run, not a persistent warehouse.
+6. Advance turn; simple AI frontier expansion, native economic recalculation, persistent gold credit, population change, refreshed draft and a historical event affecting a world nation. Resolve the event before advancing again.
+7. Save campaign JSON (contains native map and game-specific turn state); native .map export remains available separately.
+
+## Intentional limits
+First vertical slice, not the complete design. Prototype combat is a single probabilistic border clash based on native land-regiment power with persistent losses and immediate territorial transfer, not the native tactical battle replay or occupation/peace system. No AI war/diplomacy, fleet recruitment, strategic movement, full blank population reset, long-term projects, supply contracts, resource stockpiles, or complete director/ruler permissions. Native editing controls remain accessible, so the panel is not a competitive rules/security boundary. The first pass balances actions using gold, AP and native equipment consumption rather than implementing resource inventory. No historic slave trade mechanic is added. Full map edits outside the panel may invalidate campaign state; export before editing. Economy finance converts representative-day net revenue to a capped turn credit (not historical accounting). Native map reload resets campaign unless loading a campaign file. Test on smaller maps before large worlds.
+
+## Verification
+The branch includes pure rule tests and a GitHub Actions build. Runtime browser testing, economy performance, reset round trips and native battle integration are still required before merge.

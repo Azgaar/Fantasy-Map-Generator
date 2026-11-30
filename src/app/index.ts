@@ -36,6 +36,7 @@ import "@/services/url-params";
 import "@/services/versioning";
 import "@/services/io/styles-legacy";
 import "./fmg";
+import "@/game/kingdomos";
 
 bindApp({
   generate,

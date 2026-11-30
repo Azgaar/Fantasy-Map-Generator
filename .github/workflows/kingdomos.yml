@@ -1,0 +1,20 @@
+name: KingdomOS prototype
+on:
+  push:
+    branches: [kingdomos-reborn]
+  workflow_dispatch:
+env:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run src/game/rules.test.ts
+      - run: npm run build
