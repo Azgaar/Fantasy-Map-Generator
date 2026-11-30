@@ -7,7 +7,7 @@ export type Card = (typeof CARDS)[number];
 export const COST: Record<Card, number> = { expand: 55, settle: 100, market: 110, road: 70, develop: 90, recruit: 85, diplomacy: 35, culture: 40, faith: 40, attack: 65 };
 export type Nation = { gold: number; ap: number; income: number };
 export type Crisis = { kind: "harvest" | "trade" | "unrest"; state: number; burg: number };
-export type Campaign = { version: 1; year: number; turn: number; rng: number; active: number; nations: Record<number, Nation>; hand: Card[]; crisis: Crisis | null; log: string[] };
+export type Campaign = { version: 1; phase?: "setup" | "play"; year: number; turn: number; rng: number; active: number; nations: Record<number, Nation>; hand: Card[]; crisis: Crisis | null; log: string[] };
 export function random(c: Campaign): number {
   let n = c.rng >>> 0 || 1;
   n ^= n << 13; n ^= n >>> 17; n ^= n << 5;
@@ -63,4 +63,13 @@ export function frontier(seed: number, count: number, neighbors: (i: number) => 
 }
 export function advanceClock(c: Campaign): void {
   c.turn++; c.year += YEARS_PER_TURN; c.hand = draft(c);
+}
+
+/** Accept an owned border cell or adjacent neutral land; never cross a rival or water. */
+export function frontierBrush(seed: number,count: number,state: number,neighbors: (i:number)=>readonly number[],owner: (i:number)=>number,land: (i:number)=>boolean): number[]{
+  if(!land(seed))return [];
+  const eligible=(i:number)=>land(i)&&owner(i)===0;
+  const start=owner(seed)===state?neighbors(seed).find(eligible):seed;
+  if(start===undefined||!eligible(start)||!neighbors(start).some(i=>owner(i)===state))return [];
+  return frontier(start,count,neighbors,eligible);
 }

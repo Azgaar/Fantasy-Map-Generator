@@ -1,3 +1,6 @@
+import { regeneratePrompt } from "@/app/lifecycle";
+import { pickMapFile } from "@/app/chrome/io-panes";
+import { zoomTo } from "@/ui/map/zoom";
 import { Accounts } from "@/model/economy/accounts";
 import { Markets } from "@/model/economy/markets-generator";
 import { Production } from "@/model/economy/production-generator";
@@ -14,7 +17,7 @@ import { Events } from "@/model/story/events";
 import { Layers } from "@/renderers/layers";
 import { Load } from "@/services/io/load";
 import { Save } from "@/services/io/save";
-import { advanceClock, canPay, creditTurn, frontier, nation, newCampaign, pay, price, random, type Campaign, type Card } from "./rules";
+import { advanceClock, canPay, creditTurn, frontier, frontierBrush, nation, newCampaign, pay, price, random, type Campaign, type Card } from "./rules";
 import "./kingdomos.css";
 
 type SaveFile = { format: "kingdomos-campaign"; world: string; campaign: Campaign };
@@ -27,12 +30,21 @@ let panel: HTMLElement;
 let status = "";
 let busy = false;
 let targetState = 0;
-let brush = 8;
+let brush = 12;
 let society = 0;
 let unit = "levies";
 let sourceBurg = 0;
 let mapReady = false;
 let collapsed = false;
+type Tool = "inspect" | "found" | "paint" | "settle";
+let tool: Tool = "inspect";
+let advanced = false;
+let hoverCell = -1;
+let nationName = "";
+let capitalName = "";
+let burgName = "";
+const inSetup = () => campaign?.phase === "setup";
+const stateBurgs = (id: number) => pack.burgs.filter(b => b?.i && !b.removed && b.state === id);
 const nfmt = (n: number) => Math.round(n).toLocaleString();
 const pct = (n: number | null | undefined) => n == null ? "—" : Math.round(n * 100) + "%";
 const living = () => pack.states.filter(s => s.i && !s.removed);
@@ -46,7 +58,8 @@ function record(message: string, ids: number[] = []): void {
   const c = requireGame();
   c.log.unshift("Year " + c.year + " — " + message);
   c.log = c.log.slice(0, 300);
-  Events.add({ type: "custom", name: message, start: String(c.year), end: String(c.year), states: ids });
+  try { Events.add({ type: "custom", name: message, start: String(c.year), end: String(c.year), states: ids }); }
+  catch (error) { console.warn("KingdomOS: native chronicle entry failed", error); }
 }
 function redraw(): void {
   Pack.markChanged();
@@ -58,15 +71,16 @@ function refreshEconomy(): void {
   Pack.markChanged();
 }
 function safe(fn: () => void): void {
-  if (busy || !mapReady || options.map.viewOnly || options.app.mode) return;
+  if (busy || !mapReady) return;
+  if (options.map.viewOnly || options.app.mode) { status = "Close the native editor or load an editable map before using game tools."; render(); return; }
   try { status = ""; fn(); } catch (e) { status = e instanceof Error ? e.message : String(e); }
   render();
 }
 function spend(card: Card, fn: (s: State) => void): void {
   const c = requireGame(), s = requireState();
-  if (!canPay(c, s.i, card)) throw new Error("Not enough actions or treasury");
+  if (!inSetup() && !canPay(c, s.i, card)) throw new Error("Not enough actions or treasury. Advance the turn or select another nation.");
   fn(s);
-  pay(c, s.i, card);
+  if (!inSetup()) pay(c, s.i, card);
   redraw();
 }
 function start(reset: boolean): void {
@@ -82,18 +96,19 @@ function start(reset: boolean): void {
     options.map.lore.calendar.year = 0;
   }
   campaign = newCampaign(options.map.lore.calendar.year, options.map.seed);
+  campaign.phase = "setup";
   for (const s of living()) nation(campaign, s.i);
   campaign.active = living()[0]?.i ?? 0;
   selectedCell = -1;
-  refreshEconomy();
+  advanced = false; tool = campaign.active ? "inspect" : "found";
+  Layers.hide("cultures","religions","goods","markets","trade","military","provinces");
   Layers.show("states", "borders", "burgIcons", "labels");
   redraw();
-  status = reset ? "Frontier ready. Click a land cell and found a nation." : "Campaign ready. Click cells to target actions.";
+  status = reset ? "Frontier ready. Place your first capital." : "Choose a nation or found one on neutral land.";
 }
 function found(): void {
   const c = requireGame(), i = cell();
   if (pack.cells.state[i]) throw new Error("Found nations on neutral land");
-  if (!window.confirm("Director action: establish a new nation at this cell with its own starting treasury?")) return;
   const [x, y] = pack.cells.p[i];
   if (!pack.cells.culture[i]) {
     const culture = Cultures.add(x, y); Cultures.setCells(culture, [i]);
@@ -101,14 +116,38 @@ function found(): void {
   const id = States.add(x, y);
   c.active = id; nation(c, id);
   const s = pack.states[id];
-  if (!Markets.ofBurg(pack.burgs[s.capital])) { Markets.addMarket(s.capital); Markets.expand(); }
-  record(s.name + " was founded", [id]); redraw();
+  if (nationName.trim()) States.rename(id,nationName.trim());
+  if (capitalName.trim()) Burgs.rename(s.capital,capitalName.trim());
+  nationName = ""; capitalName = "";
+  record(s.name + " was founded", [id]);
+  if (!inSetup()) { Markets.addMarket(s.capital); Markets.expand(); }
+  tool = "paint"; redraw(); zoomTo(x,y,6,0);
+  status = s.name + " founded. Paint land around your capital.";
 }
 function claim(s: State, i: number, limit: number): number[] {
-  if (pack.cells.state[i] || !pack.cells.c[i].some(j => pack.cells.state[j] === s.i)) throw new Error("Start the brush on neutral land adjacent to your border");
-  const cells = frontier(i, limit, j => pack.cells.c[j], j => pack.cells.h[j] >= 20 && pack.cells.state[j] === 0);
+  const cells = paintCells(s,i,limit);
+  if (!cells.length) throw new Error("Choose neutral land touching your border, or click your own border. Water and rival land cannot be claimed.");
   States.setCells(s.i, cells);
   return cells;
+}
+function paintCells(s: State, i: number, limit = brush): number[] {
+  return frontierBrush(i,limit,s.i,j=>pack.cells.c[j],j=>pack.cells.state[j],j=>pack.cells.h[j]>=20);
+}
+function placeBurg(s: State): void {
+  const i = owned(s);
+  if (pack.cells.burg[i]) throw new Error("A settlement already exists here. Choose an empty owned cell.");
+  const [x,y] = pack.cells.p[i], id = Burgs.add(x,y);
+  if (burgName.trim()) Burgs.rename(id,burgName.trim());
+  burgName = ""; States.collectStatistics();
+  record(s.name + " founded " + pack.burgs[id].name,[s.i]);
+  status = (pack.burgs[id].name || "Settlement") + " founded.";
+}
+function finishSetup(): void {
+  const c = requireGame();
+  if (!living().length) throw new Error("Found at least one nation first.");
+  for (const s of living()) if (!pack.markets.some(m=>m.centerBurgId===s.capital)) Markets.addMarket(s.capital);
+  Markets.expand(); refreshEconomy(); c.phase = "play"; tool = "inspect"; redraw();
+  status = "History begins. Actions now cost gold and action points.";
 }
 function recruit(s: State): void {
   const id = burgAt(s);
@@ -199,6 +238,7 @@ function resolveEvent(protect: boolean): void {
 }
 function advance(): void {
   const c = requireGame();
+  if (inSetup()) throw new Error("Finish setup before advancing time");
   if (c.crisis) throw new Error("Resolve the historical event first");
   // One small, deterministic frontier action for AI countries not directed this turn.
   const all = living();
@@ -226,7 +266,7 @@ function advance(): void {
 function actions(): Action[] {
   return [
     { card: "expand", label: "Paint frontier", detail: "Claim " + brush + " connected neutral cells from the selected border cell.", run: () => spend("expand", s => { const cells = claim(s, cell(), brush); record(s.name + " expanded by " + cells.length + " cells", [s.i]); }) },
-    { card: "settle", label: "Found burg", detail: "Create a settlement on selected owned land.", run: () => spend("settle", s => { const i = owned(s); const [x,y] = pack.cells.p[i]; const b = Burgs.add(x,y); record(s.name + " founded " + pack.burgs[b].name, [s.i]); }) },
+    { card: "settle", label: "Found burg", detail: "Create a settlement on selected owned land.", run: () => spend("settle", s => { placeBurg(s); }) },
     { card: "market", label: "Establish market", detail: "Select a burg; redraw market catchments.", run: () => spend("market", s => { if (!Markets.addMarket(burgAt(s))) throw new Error("This burg already has a market"); Markets.expand(); record(s.name + " opened a market", [s.i]); }) },
     { card: "road", label: "Connect burgs", detail: "Pin a source burg, select a second owned burg.", run: () => spend("road", s => { const destination = burgAt(s); if (!sourceBurg || sourceBurg === destination || pack.burgs[sourceBurg]?.state !== s.i || pack.burgs[sourceBurg]?.removed) throw new Error("Pin a different owned source burg"); Routes.add(sourceBurg, destination, "roads"); record(s.name + " built a trade road", [s.i]); sourceBurg = 0; }) },
     { card: "develop", label: "Develop region", detail: "Raise local technological development by 3.", run: () => spend("develop", s => { const i = owned(s); const region = frontier(i, brush, j => pack.cells.c[j], j => pack.cells.state[j] === s.i); for (const j of region) Development.setCells(Math.min(100, Development.ofCell(j) + 3), [j]); record(s.name + " invested in regional development", [s.i]); }) },
@@ -276,20 +316,10 @@ function select(parent: HTMLElement, caption: string, entries: [number | string,
   s.value = String(value); s.onchange = () => { fn(s.value); render(); }; label.append(s); parent.append(label);
 }
 function section(parent: HTMLElement, title: string): HTMLElement { const e = elem("section"); e.append(elem("h3", title)); parent.append(e); return e; }
-function render(): void {
-  if (!panel) return;
-  panel.replaceChildren();
-  const header = elem("header"); header.append(elem("strong", "KINGDOMOS"), elem("small", "DRAW • TRADE • CONQUER"));
-  button(header, collapsed ? "Open" : "Minimize", () => { collapsed = !collapsed; }); panel.append(header);
-  if (collapsed) return;
-  if (status) panel.append(elem("p", status, "ko-status"));
-  if (!campaign) {
-    panel.append(elem("p", "Generate or import a map with Azgaar's native controls, then start history."));
-    button(panel, "Play existing world", () => start(false));
-    button(panel, "Reset to frontier", () => start(true));
-    button(panel, "Load campaign", loadCampaign);
-    return;
-  }
+function renderAdvanced(panel: HTMLElement): void {
+  if (!campaign) return;
+  const header = elem("header"); header.append(elem("strong","ADVANCED SYSTEMS"));
+  button(header,"Close",()=>{advanced=false;}); panel.append(header);
   const c = campaign, s = current();
   const top = section(panel, "Year " + c.year + " · Turn " + c.turn);
   button(top, "Advance turn", advance, !!c.crisis);
@@ -351,9 +381,113 @@ function render(): void {
   const history = section(panel,"World chronicle");
   for (const line of c.log.slice(0,12)) history.append(elem("small",line));
 }
+function field(parent: HTMLElement, caption: string, value: string, change: (v: string)=>void): void {
+  const l=elem("label",caption), input=elem("input"); input.value=value; input.maxLength=70; input.placeholder="Auto-generated"; input.oninput=()=>change(input.value); l.append(input); parent.append(l);
+}
+function chooseTool(next: Tool): void {
+  tool=next; hoverCell=-1; drawPreview(); drawSelection();
+  if(next==="paint") Layers.show("states","borders");
+  if(next==="settle") Layers.show("burgIcons","labels");
+}
+function toolButton(parent: HTMLElement, id: Tool, title: string, disabled=false): void {
+  const b=button(parent,title,()=>chooseTool(id),disabled); b.dataset.tool=id; b.setAttribute("aria-pressed",String(tool===id)); if(tool===id) b.classList.add("ko-active");
+}
+function render(): void {
+  if(!panel) return;
+  panel.replaceChildren();
+  const header=elem("header","","ko-top");
+  header.append(elem("strong","KINGDOMOS"),elem("small",campaign ? inSetup()?"WORLD SETUP":"YEAR "+campaign.year+" · TURN "+campaign.turn:"NEW WORLD"));
+  button(header,collapsed?"Show game":"Hide game",()=>{collapsed=!collapsed; advanced=false; hoverCell=-1; drawPreview(); drawSelection();}); panel.append(header);
+  if(collapsed) return;
+  if(!campaign){
+    const welcome=elem("section","","ko-welcome");
+    welcome.append(elem("small","01 / CHOOSE YOUR WORLD"),elem("h2","Every kingdom begins somewhere."),elem("p","Use the map in front of you. Decide how much of its existing history to keep."));
+    button(welcome,"Start fresh frontier",()=>start(true)).classList.add("ko-primary");
+    welcome.append(elem("small","Remove states and towns. Keep terrain, resources, cultures and rural people."));
+    button(welcome,"Keep existing nations",()=>start(false)); welcome.append(elem("small","Play with the generated or imported civilizations."));
+    const row=elem("div","","ko-inline"); button(row,"Generate another map",()=>regeneratePrompt()); button(row,"Import .map",pickMapFile); button(row,"Load campaign",loadCampaign); welcome.append(row);
+    if(status) welcome.append(elem("p",status,"ko-status")); panel.append(welcome); return;
+  }
+  const c=campaign,s=current(),setup=inSetup(),townCount=s?stateBurgs(s.i).length:0,landCount=s?.cells??0;
+  const step=!s?1:landCount<12?2:townCount<2?3:4;
+  const toolbar=elem("nav","","ko-tools"); toolbar.setAttribute("aria-label","Map tools");
+  toolButton(toolbar,"inspect","Inspect / pan"); toolButton(toolbar,"found","Found nation"); toolButton(toolbar,"paint","Paint territory",!s); toolButton(toolbar,"settle","Place settlement",!s); panel.append(toolbar);
+  const info=elem("section","","ko-info"); info.append(elem("small","ACTIVE NATION"));
+  select(info,"Nation",[[0,"Choose nation"],...living().map(st=>[st.i,st.name] as [number,string])],c.active,v=>{c.active=Number(v); chooseTool("inspect"); targetState=0;sourceBurg=0;});
+  if(s){
+    const swatch=elem("span","","ko-swatch"); swatch.style.background=s.color||"#b8a16e";
+    const name=elem("h2"); name.append(swatch,document.createTextNode(s.name)); info.append(name);
+    const metrics=elem("div","","ko-metrics");
+    for(const [value,label] of [[landCount,"Land cells"],[townCount,"Settlements"]]){const m=elem("div");m.append(elem("strong",String(value)),elem("small",String(label)));metrics.append(m);}
+    info.append(metrics); button(info,"Focus capital",()=>{const [x,y]=pack.cells.p[s.center];zoomTo(x,y,6,0);});
+    if(!setup){const n=nation(c,s.i);info.append(elem("p",nfmt(n.gold)+" G · "+n.ap+"/3 actions","ko-big"));button(info,"Advanced systems (experimental)",()=>{advanced=!advanced;});}
+  }
+  if(selectedCell>=0&&pack.cells.h[selectedCell]>=20){
+    const i=selectedCell,g=options.map.goods.find(x=>x.i===pack.cells.good[i]),b=pack.burgs[pack.cells.burg[i]];
+    info.append(elem("small","SELECTED LAND"),elem("p",(pack.states[pack.cells.state[i]]?.name||"Neutral")+" · "+(b?.name||"No settlement")+" · "+(g?.name||"No deposit")));
+  }
+  const layers=elem("div","","ko-inline");button(layers,"Political",()=>{Layers.hide("goods","cultures","religions");Layers.show("states","borders");});button(layers,"Resources",()=>Layers.toggle("goods"));info.append(layers);
+  button(info,"Save",saveCampaign);button(info,"Load",loadCampaign);button(info,"New campaign",()=>{if(window.confirm("Return to world selection? Save your campaign first.")){campaign=null;chooseTool("inspect");selectedCell=-1;drawSelection();}});panel.append(info);
+  const guide=elem("section","","ko-guide");
+  if(setup){const progress=elem("div","","ko-steps");["Capital","Territory","Settlement","Begin history"].forEach((label,i)=>progress.append(elem("span",(i+1)+". "+label,i+1===step?"ko-now":i+1<step?"ko-done":"")));guide.append(progress);}
+  if(tool==="found"){
+    guide.append(elem("h2","Place a capital"),elem("p","Click neutral land to found a nation and its capital. Avoid water and existing borders."));field(guide,"Nation name",nationName,v=>{nationName=v;});field(guide,"Capital name",capitalName,v=>{capitalName=v;});
+  }else if(tool==="paint"){
+    guide.append(elem("h2","Paint your kingdom"),elem("p","Hover near your border to preview a connected patch. Click to claim the green cells. Drag to pan; scroll to zoom."));
+    select(guide,"Brush size",[[1,"1 cell"],[3,"3 cells"],[8,"8 cells"],[12,"12 cells"],[24,"24 cells"]],brush,v=>{brush=Number(v);drawPreview();});
+    if(!setup&&s)guide.append(elem("small",price(c,"expand")+" G + 1 action per click."));
+  }else if(tool==="settle"){
+    guide.append(elem("h2","Place a settlement"),elem("p","Click an empty cell inside your nation. Green means a valid site."));field(guide,"Settlement name",burgName,v=>{burgName=v;});if(!setup&&s)guide.append(elem("small",price(c,"settle")+" G + 1 action per settlement."));
+  }else{
+    guide.append(elem("h2",setup?step===1?"Found your first nation":step===2?"Expand your borders":step===3?"Build a second settlement":"Your kingdom is ready":"Shape the world"));
+    guide.append(elem("p",setup?step===1?"Choose Found nation, then click neutral land.":step===2?"Choose Paint territory and claim land around your capital.":step===3?"Choose Place settlement and click empty land inside your border.":"Keep building, add more nations or begin history when ready.":"Choose a map tool to expand or settle. Inspect mode selects land without changing it."));
+  }
+  const next=elem("div","","ko-inline");
+  if(setup){
+    if(step===1&&tool!=="found")button(next,"Place capital",()=>chooseTool("found")).classList.add("ko-primary");
+    if(step===2&&tool!=="paint")button(next,"Paint territory",()=>chooseTool("paint")).classList.add("ko-primary");
+    if(step>=3&&tool!=="settle")button(next,"Place settlement",()=>chooseTool("settle")).classList.add("ko-primary");
+    if(s){const b=button(next,step>=4?"Begin history":"Skip remaining setup",finishSetup);if(step>=4)b.classList.add("ko-primary");}
+    guide.append(elem("small","Setup is free. Gold and action limits begin with history."));
+  }else button(next,"Advance turn",advance,!!c.crisis).classList.add("ko-primary");
+  if(tool!=="inspect")button(next,"Cancel tool",()=>chooseTool("inspect"));guide.append(next);
+  if(status){const m=elem("p",status,"ko-status");m.setAttribute("role","status");guide.append(m);}panel.append(guide);
+  if(c.crisis&&!setup){
+    const e=elem("section","","ko-event"),ev=c.crisis,name=pack.states[ev.state]?.name||"Unknown";
+    e.append(elem("small","HISTORICAL EVENT"),elem("h2",ev.kind==="harvest"?"Failed harvest":ev.kind==="trade"?"Trade boom":"Secession"),elem("p",name+(ev.kind==="harvest"?" faces food shortages.":ev.kind==="trade"?" has a commercial opportunity.":" faces a provincial dispute.")));
+    button(e,ev.kind==="trade"?"Invest 75 G":"Intervene (75 G)",()=>resolveEvent(true),nation(c,ev.state).gold<75);button(e,"Let history unfold",()=>resolveEvent(false));panel.append(e);
+  }
+  if(advanced&&!setup){const drawer=elem("aside","","ko-panel ko-advanced");panel.append(drawer);renderAdvanced(drawer);}
+}
+function previewCells(i: number): number[]{
+  if(i<0||!campaign||pack.cells.h[i]<20)return [];
+  const s=current();if(tool==="found")return !pack.cells.state[i]?[i]:[];
+  if(tool==="paint"&&s)return paintCells(s,i);
+  if(tool==="settle"&&s)return pack.cells.state[i]===s.i&&!pack.cells.burg[i]?[i]:[];
+  return [];
+}
+function drawPreview(): void{
+  document.getElementById("ko-preview")?.remove();
+  if(collapsed||hoverCell<0||!campaign||tool==="inspect")return;
+  const view=document.getElementById("viewbox");if(!view)return;
+  const group=document.createElementNS("http://www.w3.org/2000/svg","g");group.id="ko-preview";group.setAttribute("pointer-events","none");
+  const cells=previewCells(hoverCell),valid=cells.length>0;
+  for(const i of valid?cells:[hoverCell]){
+    const p=document.createElementNS("http://www.w3.org/2000/svg","polygon");p.setAttribute("points",Pack.getPolygon(i).map(v=>v.join(",")).join(" "));
+    p.setAttribute("fill",valid?"#71ed9f":"#e15b55");p.setAttribute("fill-opacity",".42");p.setAttribute("stroke",valid?"#276c43":"#a12624");p.setAttribute("stroke-width","1.4");p.setAttribute("vector-effect","non-scaling-stroke");group.append(p);
+  }view.append(group);
+}
+function mapCell(e: MouseEvent): number|undefined{
+  const map=document.getElementById("map"),view=document.querySelector<SVGGElement>("#viewbox");
+  if(!map||!(e.target instanceof Node)||!map.contains(e.target)||!view)return;
+  const matrix=view.getScreenCTM();if(!matrix)return;
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+  if(p.x<0||p.y<0||p.x>options.map.graph.width||p.y>options.map.graph.height)return;
+  return Pack.findCell(p.x,p.y);
+}
 function drawSelection(): void {
   document.getElementById("ko-selection")?.remove();
-  if (selectedCell < 0 || !campaign) return;
+  if (selectedCell < 0 || !campaign || collapsed || tool !== "inspect") return;
   const view = document.getElementById("viewbox"); if (!view) return;
   const poly = document.createElementNS("http://www.w3.org/2000/svg","polygon");
   poly.id = "ko-selection"; poly.setAttribute("points",Pack.getPolygon(selectedCell).map(p=>p.join(",")).join(" "));
@@ -361,30 +495,39 @@ function drawSelection(): void {
 }
 function mount(): void {
   if (!panel) {
-    panel = elem("aside","","ko-panel"); panel.id = "kingdomos-panel"; document.body.append(panel);
+    panel = elem("div","","ko-shell"); panel.id = "kingdomos-panel"; document.body.append(panel);
     panel.addEventListener("keydown",e=>e.stopPropagation());
-    document.addEventListener("click", e => {
-      if (!campaign || busy || options.app.mode || e.button !== 0) return;
-      const map = document.getElementById("map"), view = document.querySelector<SVGGElement>("#viewbox");
-      if (!map || !(e.target instanceof Node) || !map.contains(e.target) || !view) return;
-      const matrix = view.getScreenCTM(); if (!matrix) return;
-      const p = new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
-      if (p.x < 0 || p.y < 0 || p.x > options.map.graph.width || p.y > options.map.graph.height) return;
-      const id = Pack.findCell(p.x,p.y); if (id === undefined) return;
-      e.stopImmediatePropagation(); selectedCell = id; drawSelection(); render();
+    document.addEventListener("pointermove",e=>{
+      if(!campaign||collapsed||busy||options.app.mode||tool==="inspect")return;
+      const id=mapCell(e)??-1;if(id!==hoverCell){hoverCell=id;drawPreview();}
     },true);
+    document.addEventListener("click",e=>{
+      if(!campaign||collapsed||busy||options.app.mode||e.button!==0||e.defaultPrevented)return;
+      const id=mapCell(e);if(id===undefined)return;
+      e.stopImmediatePropagation();selectedCell=id;
+      safe(()=>{
+        if(tool==="found")found();
+        else if(tool==="paint")spend("expand",s=>{const taken=claim(s,id,brush);record(s.name+" expanded by "+taken.length+" cells",[s.i]);status="Claimed "+taken.length+" land cells.";});
+        else if(tool==="settle")spend("settle",placeBurg);
+        else{const owner=pack.cells.state[id];if(owner&&pack.states[owner]?.i&&!pack.states[owner].removed){requireGame().active=owner;sourceBurg=0;targetState=0;}}
+        if(inSetup()&&tool==="paint"&&(current()?.cells??0)>=12)tool="settle";
+        if(inSetup()&&tool==="settle"&&current()&&stateBurgs(current()!.i).length>=2&&status.endsWith("founded."))tool="inspect";
+      });
+      hoverCell=-1;drawPreview();drawSelection();
+    },true);
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&campaign&&!collapsed&&tool!=="inspect"&&!options.app.mode){chooseTool("inspect");render();}});
   }
   render();
 }
 window.addEventListener("map:generated", () => {
   // Keep native Azgaar available without an overlay; the hosted game is explicitly opt-in.
   if (new URLSearchParams(location.search).get("kingdomos") !== "1") return;
-  mapReady = true; selectedCell = -1; targetState = 0; sourceBurg = 0;
+  mapReady = true; selectedCell = -1; targetState = 0; sourceBurg = 0; hoverCell = -1; tool = "inspect"; advanced = false;
   if (pending) {
     const loaded = pending; pending = null; clearTimeout(pendingTimer); busy = false;
     const header = loaded.world.split("\r\n")[0].split("|");
     if (header[3] === options.map.seed && header[4] === String(options.map.graph.width) && header[5] === String(options.map.graph.height)) {
-      campaign = loaded.campaign; options.map.lore.calendar.year = campaign.year; status = "Campaign restored.";
+      campaign = loaded.campaign; campaign.phase ??= "play"; options.map.lore.calendar.year = campaign.year; status = "Campaign restored.";
     } else { campaign = null; status = "Loaded map does not match the campaign."; }
   } else { campaign = null; status = ""; }
   setTimeout(mount,0);

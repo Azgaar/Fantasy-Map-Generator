@@ -19,3 +19,6 @@ The branch includes pure rule tests and a GitHub Actions build. Runtime browser 
 
 ## Browser deployment
 The fork owner must enable GitHub Pages with Source: GitHub Actions in Settings → Pages. Run the existing Deploy static content to Pages workflow from the kingdomos-reborn branch. It builds using /Azgaar-map/ as its asset base and deploys dist. The intended game URL is https://mrektidd.github.io/Azgaar-map/?kingdomos=1. Without the query parameter the native map editor remains available. Pages was disabled when this was prepared; this URL is not live until a successful deployment.
+
+## Guided setup (iteration 2)
+Choose a world, name and place a capital, paint connected frontier cells with hover preview, and place a second settlement. Setup is free and saved with the campaign. You can skip the tutorial and continue founding or painting before starting history. Drag pans; click paints one connected patch. Economy and advanced gameplay are deferred until Begin history; experimental systems remain available in a separate drawer. Existing saves default to normal play. The new brush rules have unit tests; browser testing remains necessary.
