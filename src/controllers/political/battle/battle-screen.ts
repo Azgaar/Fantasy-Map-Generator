@@ -2326,8 +2326,8 @@ class BattleScreenController {
           regiment.u[unit] = Math.max(Military.getTroops(regiment.u[unit]) - died, 0) / scale;
         }
         regiment.a = sum(Object.values(regiment.u), points => Military.getTroops(points)) / scale;
-        select<SVGGElement, unknown>("#armies")
-          .select(`g#regiment${regiment.state}-${regiment.i} > text`)
+        select<SVGGElement, unknown>("#military")
+          .select(`g#regiment${regiment.state}-${regiment.i} text.regimentTotal`)
           .text(Military.getTotal(regiment));
       }
     }

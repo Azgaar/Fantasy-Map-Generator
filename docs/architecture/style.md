@@ -17,7 +17,7 @@ architectural summary is in [architecture.md](./architecture.md#map-styling).
   defaults, so a read site never carries a fallback: `styles.rivers.attrs.fill` is always there.
 - **Addressed by role, not id.** Elements are found by `data-layer` and `data-group`, stamped by the
   layers registry on the groups it owns and by renderers on the elements they create. SVG ids
-  (`terrs`, `regions`, `armies`) never enter the style code.
+  (`terrs`, `regions`, `cults`) never enter the style code.
 - **Layers are not style.** Visibility and z-order belong to the layers registry. A per-entity
   override (one label's size) stays with the entity, an exception to its group style.
 

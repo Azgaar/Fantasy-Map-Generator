@@ -348,7 +348,7 @@ function stateHighlightOn(event: Event): void {
   const target = event.target as HTMLElement;
   const state = +target.dataset.id!;
   if (options.app.mode || !state) return;
-  select<SVGGElement, unknown>(`#armies > g > g#army${state}`).transition().duration(2000).style("fill", "#ff0000");
+  select<SVGGElement, unknown>(`#military > g > g#army${state}`).transition().duration(2000).style("fill", "#ff0000");
 
   if (!Layers.isOn("states")) return;
   const d = select<SVGGElement, unknown>("#regions").select(`#state${state}`).attr("d");
@@ -381,7 +381,7 @@ function stateHighlightOff(event: Event): void {
 
   const target = event.target as HTMLElement;
   const state = +target.dataset.id!;
-  select<SVGGElement, unknown>(`#armies > g > g#army${state}`).transition().duration(1000).style("fill", null);
+  select<SVGGElement, unknown>(`#military > g > g#army${state}`).transition().duration(1000).style("fill", null);
 }
 
 function togglePercentageMode(): void {

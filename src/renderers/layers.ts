@@ -433,7 +433,7 @@ const mapLayers = [
     draw: drawLabels,
     erase: removeLabels
   }),
-  new Layer({ id: "military", element: "armies", parent: "viewbox", draw: drawMilitary }),
+  new Layer({ id: "military", parent: "viewbox", draw: drawMilitary }),
   new Layer({ id: "fogging", parent: "viewbox", attrs: { mask: "url(#fog)" }, permanent: true, draw: drawFogging }),
   new Layer({ id: "markers", parent: "viewbox", draw: drawMarkers }),
   new Layer({ id: "journeys", parent: "viewbox", draw: drawJourneys }),

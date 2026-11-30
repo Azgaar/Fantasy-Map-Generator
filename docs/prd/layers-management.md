@@ -130,7 +130,7 @@ Decisions:
 
 - **`parent` is required, `element` is not.** Which SVG root a layer belongs to is a real decision;
   the element id defaults to the layer id and is spelled out only for the layers whose group still
-  carries a legacy name (`terrs`, `relig`, `provs`, `prec`, `icons`, `armies`, `ruler`, …).
+  carries a legacy name (`terrs`, `relig`, `provs`, `prec`, `icons`, `ruler`, …).
   `children`, `attrs`, `draw` and `erase` are optional because their absence means "none".
 - **`getEl()` performs a live lookup.** Loading a `.map` replaces the whole `#map` subtree, so a
   cached node would go stale; `getElementById` is a hash lookup and not worth an invalidation rule.
