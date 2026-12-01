@@ -109,15 +109,12 @@ function prepareMapData(viewOnly = false): string {
   cloneEl.querySelector("#viewbox")?.removeAttribute("transform");
 
   // relief icons are stored in pack.relief, the layer holds only the currently visible ones
-  const cloneTerrain = cloneEl.querySelector("#terrain");
-  if (cloneTerrain) cloneTerrain.innerHTML = "";
+  Layers.get("relief").find(cloneEl)?.replaceChildren();
 
-  for (const group of Array.from(cloneEl.querySelectorAll("#emblems > g"))) group.innerHTML = "";
+  for (const group of Array.from(Layers.get("emblems").find(cloneEl)?.children ?? [])) group.innerHTML = "";
 
-  const cloneRuler = cloneEl.querySelector("#ruler");
-  if (cloneRuler) cloneRuler.innerHTML = ""; // always remove rulers
-  const cloneTradeAnimation = cloneEl.querySelector("#tradeAnimation");
-  if (cloneTradeAnimation) cloneTradeAnimation.innerHTML = ""; // always remove transient trade animations
+  Layers.get("rulers").find(cloneEl)?.replaceChildren(); // always remove rulers
+  Layers.get("trade").find(cloneEl)?.replaceChildren(); // always remove transient trade animations
   cloneEl.querySelector("#journeyOverlay")?.remove(); // transient journey path-editing handles
   cloneEl.querySelector("#journeyTravel")?.remove(); // transient journey travel animation
 

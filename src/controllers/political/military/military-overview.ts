@@ -348,12 +348,16 @@ function stateHighlightOn(event: Event): void {
   const target = event.target as HTMLElement;
   const state = +target.dataset.id!;
   if (options.app.mode || !state) return;
-  select<SVGGElement, unknown>(`#military > g > g#army${state}`).transition().duration(2000).style("fill", "#ff0000");
+  select(Layers.get("military").find())
+    .select<SVGGElement>(`:scope > g > g#army${state}`)
+    .transition()
+    .duration(2000)
+    .style("fill", "#ff0000");
 
   if (!Layers.isOn("states")) return;
-  const d = select<SVGGElement, unknown>("#regions").select(`#state${state}`).attr("d");
+  const d = select(Layers.get("states").find()).select(`#state${state}`).attr("d");
 
-  const path = select<SVGGElement, unknown>("#debug")
+  const path = select(Layers.get("debug").find())
     .append("path")
     .attr("class", "highlight")
     .attr("d", d)
@@ -373,7 +377,7 @@ function stateHighlightOn(event: Event): void {
 }
 
 function stateHighlightOff(event: Event): void {
-  select<SVGGElement, unknown>("#debug")
+  select(Layers.get("debug").find())
     .selectAll(".highlight")
     .each(function () {
       select(this).transition().duration(1000).attr("opacity", 0).remove();
@@ -381,7 +385,11 @@ function stateHighlightOff(event: Event): void {
 
   const target = event.target as HTMLElement;
   const state = +target.dataset.id!;
-  select<SVGGElement, unknown>(`#military > g > g#army${state}`).transition().duration(1000).style("fill", null);
+  select(Layers.get("military").find())
+    .select<SVGGElement>(`:scope > g > g#army${state}`)
+    .transition()
+    .duration(1000)
+    .style("fill", null);
 }
 
 function togglePercentageMode(): void {

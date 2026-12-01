@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/renderers/layers", () => ({ Layers: { draw: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
+}));
 vi.mock("@/renderers/viewport/viewport-renderer", () => ({
   ViewportLayers: { schedule: vi.fn(), renderNow: vi.fn() }
 }));

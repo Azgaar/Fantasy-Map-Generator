@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("@/renderers/style-writer", () => ({ StyleWriter: { writeAttr: vi.fn(), write: vi.fn() } }));
-vi.mock("@/renderers/layers", () => ({ Layers: { draw: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
+}));
 vi.mock("@/ui/map/zoom", () => ({ invokeActiveZooming: vi.fn() }));
 
 import { Relief } from "@/model/physical/relief-generator";

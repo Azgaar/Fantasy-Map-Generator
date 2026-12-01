@@ -9,7 +9,9 @@ import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { tip } from "@/ui/tooltips";
 import { DiplomacyEditor } from "./diplomacy-editor";
 
-vi.mock("@/renderers/layers", () => ({ Layers: { show: vi.fn(), hide: vi.fn(), draw: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, show: vi.fn(), hide: vi.fn(), draw: vi.fn() }
+}));
 vi.mock("@/utils/path-utils", async importOriginal => ({
   ...(await importOriginal<typeof import("@/utils/path-utils")>()),
   getVertexPath: (cells: number[]) => `M${cells.join()}`
@@ -59,8 +61,8 @@ const fill = (id: number) => element(`#state${id}`).getAttribute("fill");
 beforeEach(() => {
   vi.clearAllMocks();
   document.body.innerHTML = `<div id="dialogs"></div>
-    <svg><g id="viewbox"><g id="statesBody"><path id="state1" d="M1,0" /><path id="state2" d="M2,0" /><path id="state3" d="M3,0" /></g>
-    <g id="statesHalo"></g><g id="debug"></g></g></svg>`;
+    <svg><g id="viewbox"><g id="statesBody" data-group="statesBody"><path id="state1" d="M1,0" /><path id="state2" d="M2,0" /><path id="state3" d="M3,0" /></g>
+    <g id="statesHalo" data-group="statesHalo"></g><g id="debug" data-layer="debug"></g></g></svg>`;
   states = [
     { i: 0, name: "Neutrals", diplomacy: [] },
     { i: 1, name: "One", fullName: "State One", diplomacy: ["x", "x", "Rival", "Neutral", "x"] },

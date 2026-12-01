@@ -3,14 +3,14 @@ import { ENTITY_TYPES, type EntityRef, type EntityType, MapEntities } from "@/mo
 
 /** Layers whose elements carry their entity's id in a data attribute */
 const DATA_TARGETS: [layer: string, attribute: string, type: EntityType][] = [
-  ["#burgIcons, #goodsBurgs", "data-id", "burg"],
-  ["#burgEmblems", "data-i", "burg"],
-  ["#provinceEmblems", "data-i", "province"],
-  ["#stateEmblems", "data-i", "state"],
-  ["#goodsIcons", "data-i", "good"],
-  ["#ice", "data-id", "ice"],
-  ["#terrain", "data-id", "relief"],
-  ["#lakes, #coastline", "data-f", "feature"]
+  ["[data-layer=burgIcons], [data-layer=goods] > [data-group=goodsBurgs]", "data-id", "burg"],
+  ["[data-layer=emblems] > [data-group=burgEmblems]", "data-i", "burg"],
+  ["[data-layer=emblems] > [data-group=provinceEmblems]", "data-i", "province"],
+  ["[data-layer=emblems] > [data-group=stateEmblems]", "data-i", "state"],
+  ["[data-layer=goods] > [data-group=goodsIcons]", "data-i", "good"],
+  ["[data-layer=ice]", "data-id", "ice"],
+  ["[data-layer=relief]", "data-id", "relief"],
+  ["[data-layer=lakes], [data-layer=coastline]", "data-f", "feature"]
 ];
 
 export function resolveTarget(target: Element | null): EntityRef | undefined {
@@ -31,7 +31,7 @@ export function resolveTarget(target: Element | null): EntityRef | undefined {
       const ref = value !== null && element.closest(layer) ? MapEntities.parseKey(`${type}:${value}`) : undefined;
       if (ref) return ref;
     }
-    const ruler = element.parentElement?.id === "ruler" ? element.parentElement : null; // measurers are drawn in order
+    const ruler = element.parentElement?.dataset.layer === "rulers" ? element.parentElement : null; // measurers are drawn in order
     if (ruler) return { type: "measurer", id: Array.from(ruler.children).indexOf(element) };
     const ref = MapEntities.resolveElement(element.id);
     if (ref) return ref;

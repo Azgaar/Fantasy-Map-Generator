@@ -240,7 +240,7 @@ class ContextMenuController {
   /** The entity's own shown element; a territory's is its label, which opens the label editor instead */
   private element(ref: EntityRef): Element | undefined {
     const element = this.hidden(ref) ? null : findEl(MapEntities.getElementId(ref) ?? "");
-    return element && !element.closest("#labels") ? element : undefined;
+    return element && !element.closest("[data-layer=labels]") ? element : undefined;
   }
 
   private hidden(ref: EntityRef): boolean {

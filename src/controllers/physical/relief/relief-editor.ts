@@ -15,7 +15,6 @@ import { getReliefIcon, redrawRelief } from "@/renderers/draw-relief-icons";
 import { Layers } from "@/renderers/layers";
 import { moveCircle, removeCircle } from "@/renderers/overlays/brush-circle";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, showMainTip, tip } from "@/ui/tooltips";
 import { createBrushStroke } from "@/utils/brush-utils";
@@ -66,7 +65,7 @@ function open(element: SVGElement): void {
   Layers.show("relief");
 
   selectedIcon = getIconData(element);
-  select<SVGGElement, unknown>("#terrain")
+  select(Layers.get("relief").getEl())
     .call(drag<SVGGElement, unknown>().on("start", dragReliefIcon))
     .classed("draggable", true);
 
@@ -503,7 +502,7 @@ function getIconData(element?: Element): ReliefIcon | null {
 function closeReliefEditor(): void {
   previewRequest++;
   const wasUsingBrush = !ensureEl("reliefIndividual").classList.contains("pressed");
-  select<SVGGElement, unknown>("#terrain").on(".drag", null).classed("draggable", false);
+  select(Layers.get("relief").find()).on(".drag", null).classed("draggable", false);
   selectedIcon = null;
   removeCircle();
   if (wasUsingBrush) applyDefaultViewboxEvents();

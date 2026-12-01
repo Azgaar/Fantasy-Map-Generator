@@ -212,9 +212,9 @@ function stateHighlightOn(event: Event): void {
   if (!Layers.isOn("states")) return;
   const state = +(event.target as HTMLElement).dataset.id!;
   if (options.app.mode || !state) return;
-  const d = select<SVGGElement, unknown>("#regions").select(`#state${state}`).attr("d");
+  const d = select(Layers.get("states").find()).select(`#state${state}`).attr("d");
 
-  const path = select("#debug")
+  const path = select(Layers.get("debug").find())
     .append("path")
     .attr("class", "highlight")
     .attr("d", d)
@@ -234,7 +234,7 @@ function stateHighlightOn(event: Event): void {
 }
 
 function stateHighlightOff(): void {
-  select("#debug")
+  select(Layers.get("debug").find())
     .selectAll<SVGElement, unknown>(".highlight")
     .each(function () {
       select(this).transition().duration(1000).attr("opacity", 0).remove();
@@ -329,7 +329,7 @@ function closeDiplomacyOverview(): void {
   clearMainTip();
   const selected = ensureEl("diplomacyBodySection").querySelector("div.Self");
   if (selected) selected.classList.remove("Self");
-  select("#debug").selectAll(".highlight").remove();
+  select(Layers.get("debug").find()).selectAll(".highlight").remove();
   removeRelationsMark();
   Layers.draw("states");
   Dialog.destroy(dialogId);

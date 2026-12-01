@@ -58,7 +58,7 @@ export const drawMarkers = (): void => {
 };
 
 function reconcileMarkers({ root, bounds }: ViewportRenderContext): void {
-  const container = root.querySelector<SVGGElement>("#markers");
+  const container = Layers.get("markers").find(root);
   if (!container || !Layers.isOn("markers")) return;
 
   const fontSize = zoomFontSize("markers", bounds.scale); // a marker is sized in em of the layer font

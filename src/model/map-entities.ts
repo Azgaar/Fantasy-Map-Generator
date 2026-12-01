@@ -508,7 +508,7 @@ class EntityLookup {
         return ice ? `${ice.type === "glacier" ? "Glacier" : "Iceberg"} ${id}` : "";
       },
       refs: () => this.refsOf("ice", pack.ice), // ice 0 is real
-      highlight: id => `#ice [data-id="${id}"]`,
+      highlight: id => `[data-layer=ice] [data-id="${id}"]`,
       points: ref => {
         const ice = this.byId(pack.ice, ref.id);
         const [dx, dy] = ice?.offset ?? [0, 0];

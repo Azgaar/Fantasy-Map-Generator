@@ -163,7 +163,9 @@ function findBurgForMFCG(params: URLSearchParams): void {
   if (name && name !== "null") burg.name = name;
 
   // highlight the renamed label until the user notices it
-  const label = select<SVGTextElement, unknown>(`#labels [data-label-type='burg'][data-id='${burgId}']`);
+  const label = select(Layers.get("labels").find()).select<SVGTextElement>(
+    `[data-label-type='burg'][data-id='${burgId}']`
+  );
   if (!label.empty()) {
     label
       .text(burg.name ?? "")

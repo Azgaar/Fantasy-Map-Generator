@@ -1,8 +1,15 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from "vitest";
 
-vi.mock("@/renderers/layers", () => ({
-  Layers: { show: vi.fn(), hide: vi.fn(), has: () => false, draw: vi.fn(), isOn: () => false }
+vi.mock("@/renderers/layers", async () => ({
+  Layers: {
+    ...(await import("@/renderers/layers.testing")).layerLookup,
+    show: vi.fn(),
+    hide: vi.fn(),
+    has: () => false,
+    draw: vi.fn(),
+    isOn: () => false
+  }
 }));
 vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), clearMainTip: vi.fn() }));
 vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }));

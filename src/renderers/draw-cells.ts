@@ -1,29 +1,29 @@
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
+import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
 import { ViewportLayers, type ViewportRenderContext } from "@/renderers/viewport/viewport-renderer";
-import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 
-const layer = ViewportLayers.register({ id: "cellIndexes", render: reconcileIndexes });
+const indexes = ViewportLayers.register({ id: "cellIndexes", render: reconcileIndexes });
 
 const isGridMode = () => options.app.mode === "heightmap"; // the heightmap editor works on the grid graph
 
-export function drawCells(): void {
+export function drawCells(layer: Layer): void {
   const cellIds = (isGridMode() ? grid.cells.i : pack.cells.i) as ArrayLike<number>;
   const getPolygon = isGridMode()
     ? (cellId: number) => Grid.getPolygon(cellId)
     : (cellId: number) => Pack.getPolygon(cellId);
 
   const paths = Array.from(cellIds, cellId => `M${getPolygon(cellId)}`);
-  const cells = ensureEl("cells");
+  const cells = layer.getEl();
   cells.querySelector(":scope > path")?.remove();
   cells.insertAdjacentHTML("afterbegin", `<path d="${paths.join("")}" />`);
-  layer.render();
+  indexes.render();
 }
 
 function reconcileIndexes({ root, bounds }: ViewportRenderContext): void {
-  const group = root.querySelector<SVGGElement>("#cellIndexes");
+  const group = Layers.get("cells").find(root, "cellIndexes");
   if (!group) return;
   const { show, size, dx, dy } = styles.cells.groups.cellIndexes.options;
   if (!show || !Layers.isOn("cells")) return void group.replaceChildren();

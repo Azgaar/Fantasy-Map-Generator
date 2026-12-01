@@ -641,8 +641,20 @@ permanent child elements and static attributes, and the `draw` / `erase` functio
 The active set and the layer order are serialized with the map (`data[50]`) and re-applied with
 `Layers.restore` on load; the load then draws every layer from the map data, as generation does.
 `restore` tolerates version skew in both directions: unknown ids are ignored, and layers
-the file predates slot in after their registration-order predecessor. A layer id never changes, while
-its svg group id is the registry's own: a file carries no groups for the load to adopt.
+the file predates slot in after their registration-order predecessor. A layer id never changes, and
+it is also the id of the layer's svg group; a file carries no groups for the load to adopt. The ids
+older files gave some groups (`terrs`, `regions`, `ruler`, …) live only in the migrations that read
+those files (`legacyGroupId` in `services/io/styles-legacy.ts`).
+
+Code reaches a layer's group through its `Layer`, never by a hand-written element id:
+
+- `draw` and `erase` use the `Layer` they are given; any other code asks `Layers.get(id)`.
+- `getEl()` and `getChild(id)` return the live group or a declared child and throw when it is missing;
+  `find(root?, child?)` returns `null` instead, and also searches another root, such as an export
+  clone, by `data-layer` and `data-group`. On the live map each is a hash lookup.
+- Selectors that stay strings — `closest()`, CSS, queries on an export clone — use
+  `[data-layer="…"]` and `[data-group="…"]`. In live code, get the group first and query inside it:
+  an attribute selector at the document root walks the whole map.
 
 ---
 

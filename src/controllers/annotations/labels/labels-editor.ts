@@ -31,7 +31,9 @@ function open(type: LabelType, id: number): void {
   Dialog.closeAll(".stable");
   Layers.show("labels");
 
-  const textEl = document.querySelector<SVGTextElement>(`#labels text[data-label-type='${type}'][data-id='${id}']`);
+  const textEl = Layers.get("labels")
+    .find()
+    ?.querySelector<SVGTextElement>(`text[data-label-type='${type}'][data-id='${id}']`);
   if (!textEl) return;
 
   const cachedLabel = getSceneLabel(type, id);
@@ -251,11 +253,11 @@ function showEditorTips(event: MouseEvent | TouchEvent): void {
 }
 
 function drawControlPointsAndLine(): void {
-  select("#debug").select("#controlPoints").remove();
+  select(Layers.get("debug").find()).select("#controlPoints").remove();
   if (!hasLabelPath()) return;
 
   const transform = label.dx || label.dy ? `translate(${label.dx || 0}, ${label.dy || 0})` : null;
-  select<SVGGElement, unknown>("#debug")
+  select(Layers.get("debug").find())
     .append("g")
     .attr("id", "controlPoints")
     .attr("transform", transform)
@@ -266,7 +268,7 @@ function drawControlPointsAndLine(): void {
 }
 
 function drawControlPoint(point: Point): void {
-  select<SVGGElement, unknown>("#debug")
+  select(Layers.get("debug").find())
     .select("#controlPoints")
     .append("circle")
     .attr("cx", point[0])
@@ -283,7 +285,8 @@ function dragControlPoint(this: SVGCircleElement, event: D3DragEvent<SVGCircleEl
 
 function redrawLabelPath(): void {
   const points: Point[] = [];
-  select("#debug > #controlPoints")
+  select(Layers.get("debug").find())
+    .select(":scope > #controlPoints")
     .selectAll<SVGCircleElement, unknown>("circle")
     .each(function () {
       const x = rn(+this.getAttribute("cx")!, 2);
@@ -292,7 +295,7 @@ function redrawLabelPath(): void {
     });
   const lineGen = line<[number, number]>().curve(curveNatural);
   const d = round(lineGen(points) || "");
-  select("#debug").select("#controlPoints > path").attr("d", d);
+  select(Layers.get("debug").find()).select("#controlPoints > path").attr("d", d);
   label.pathPoints = points;
   applyLabelChanges();
   if (!points.length) drawControlPointsAndLine(); // last control point removed, the label became a plain text
@@ -307,7 +310,8 @@ function addInterimControlPoint(this: SVGPathElement, event: MouseEvent): void {
   const point = getPointer(event, this);
 
   const dists: number[] = [];
-  select("#debug #controlPoints")
+  select(Layers.get("debug").find())
+    .select("#controlPoints")
     .selectAll<SVGCircleElement, unknown>("circle")
     .each(function () {
       const x = +this.getAttribute("cx")!;
@@ -324,7 +328,7 @@ function addInterimControlPoint(this: SVGPathElement, event: MouseEvent): void {
   }
 
   const before = `:nth-child(${index + 2})`;
-  select<SVGGElement, unknown>("#debug")
+  select(Layers.get("debug").find())
     .select("#controlPoints")
     .insert("circle", before)
     .attr("cx", point[0])
@@ -344,7 +348,7 @@ function dragLabel(this: SVGElement, event: D3DragEvent<SVGGElement, unknown, un
     label.dy = rn(dy0 + dragEvent.y, 2);
     const transform = `translate(${label.dx}, ${label.dy})`;
     this.setAttribute("transform", transform);
-    select("#debug #controlPoints").attr("transform", transform);
+    select(Layers.get("debug").find()).select("#controlPoints").attr("transform", transform);
   });
 
   event.on("end", () => applyLabelChanges());
@@ -565,7 +569,7 @@ function resetSelectedLabel(): void {
 }
 
 function closeLabelEditor(): void {
-  select("#debug").select("#controlPoints").remove();
+  select(Layers.get("debug").find()).select("#controlPoints").remove();
   select(`#${label.id}`).on(".drag", null).classed("draggable", false);
   applyDefaultViewboxEvents();
   label = null!;

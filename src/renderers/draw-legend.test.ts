@@ -10,7 +10,7 @@ import { legendPositions } from "./legend-positions";
 beforeEach(() => {
   globalThis.pack = { legends: [] } as unknown as typeof pack;
   document.body.innerHTML = /* html */ `<svg id="map" width="800" height="600">
-      <g id="legend" font-size="13" data-x="99" data-y="93"></g>
+      <g id="legend" data-layer="legend" font-size="13" data-x="99" data-y="93"></g>
     </svg>
     <input id="styleLegendColItems" value="8" />
     <input id="styleLegendBack" value="#ffffff" />

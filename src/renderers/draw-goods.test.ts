@@ -4,7 +4,9 @@ import { setViewportSize, setViewportTransform } from "@/renderers/viewport/view
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 
 const mocks = vi.hoisted(() => ({ layerOn: true }));
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => mocks.layerOn } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => mocks.layerOn }
+}));
 vi.mock("@/model/icons", () => ({
   Icons: { areSettled: () => true, href: (id: string) => `#${id}` }
 }));
@@ -29,7 +31,7 @@ const getBurgProduction = vi.fn<(burg: { i: number }) => GoodUnits>();
 beforeEach(() => {
   mocks.layerOn = true;
   document.body.innerHTML = /* html */ `<svg id="map">
-      <g id="goods"><g id="goodsCells"></g><g id="goodsIcons"></g><g id="goodsBurgs"></g></g>
+      <g id="goods" data-layer="goods"><g id="goodsCells" data-group="goodsCells"></g><g id="goodsIcons" data-group="goodsIcons"></g><g id="goodsBurgs" data-group="goodsBurgs"></g></g>
     </svg>`;
   globalThis.pack = {
     cells: {

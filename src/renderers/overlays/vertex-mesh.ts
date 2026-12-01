@@ -1,14 +1,15 @@
 // The cell structure under a vertex brush, drawn on #debug while the tool is active
 
 import { Pack } from "@/model/graph/pack-generator";
+import { Layers } from "@/renderers/layers";
 import { unique } from "@/utils/array-utils";
-import { createEl, ensureEl, findEl } from "@/utils/node-utils";
+import { createEl, findEl } from "@/utils/node-utils";
 
 const getGroup = (): SVGGElement => {
   const existing = findEl<SVGGElement>("vertices");
   if (existing) return existing;
   const group = createEl<SVGGElement>("g", "vertices");
-  ensureEl("debug").append(group);
+  Layers.get("debug").find()?.append(group);
   return group;
 };
 

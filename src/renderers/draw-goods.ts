@@ -5,6 +5,7 @@ import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
 import type { Burg } from "@/model/political/burgs-generator";
 import { buildTraffic, clearTraffic, renderTraffic } from "@/renderers/draw-trade-traffic";
+import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
 import {
   type Box,
@@ -14,7 +15,6 @@ import {
 } from "@/renderers/viewport/viewport-renderer";
 import type { PackedGraph } from "@/types/packed-graph";
 import { log } from "@/utils/logger";
-import { findEl } from "@/utils/node-utils";
 import { getPercentile, normalize, rn } from "@/utils/number-utils";
 import { getBoundingBox } from "@/utils/path-utils";
 
@@ -100,7 +100,7 @@ function buildScene(): void {
 }
 
 /** Layer teardown: drop the cached scene and the drawn content */
-export function removeGoods(): void {
+export function removeGoods(layer: Layer): void {
   sourcePack = null;
   cellProduction = [];
   resourceIcons = [];
@@ -108,8 +108,7 @@ export function removeGoods(): void {
   trafficShown = null;
   clearTraffic();
 
-  const root = findEl("goods");
-  if (root) for (const child of Array.from(root.children)) child.replaceChildren();
+  for (const child of Array.from(layer.getEl().children)) child.replaceChildren();
 }
 
 function reconcileGoods({ root, bounds }: ViewportRenderContext): void {
@@ -117,23 +116,24 @@ function reconcileGoods({ root, bounds }: ViewportRenderContext): void {
   if (sourcePack !== pack || root !== document) buildScene();
 
   const { goodsCells, goodsTraffic, goodsIcons, goodsBurgs } = styles.goods.groups;
-  const cells = root.querySelector<SVGGElement>("#goodsCells");
+  const child = (id: string) => Layers.get("goods").find(root, id);
+  const cells = child("goodsCells");
   if (cells) cells.innerHTML = goodsCells.options.render ? renderCellProduction(bounds) : "";
 
   if (goodsTraffic.options.render && trafficShown !== shownGoods) {
     buildTraffic(shownGoods); // the slowest part, so only once drawn
     trafficShown = shownGoods;
   }
-  const traffic = root.querySelector<SVGGElement>("#goodsTraffic");
+  const traffic = child("goodsTraffic");
   if (traffic) {
     traffic.setAttribute("fill", "none");
     traffic.innerHTML = goodsTraffic.options.render ? renderTraffic(bounds) : "";
   }
 
-  const icons = root.querySelector<SVGGElement>("#goodsIcons");
+  const icons = child("goodsIcons");
   if (icons) icons.innerHTML = goodsIcons.options.render ? renderResourceIcons(bounds) : "";
 
-  const burgs = root.querySelector<SVGGElement>("#goodsBurgs");
+  const burgs = child("goodsBurgs");
   if (burgs) burgs.innerHTML = goodsBurgs.options.render ? renderBurgCircles(bounds) : "";
 }
 

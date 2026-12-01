@@ -13,19 +13,18 @@ function bandRadius(bands: CoastalBands, index: number): number {
   return bands.spacing * (index + 0.15 * index * (index - 1));
 }
 
-export function removeCoastalBands(): void {
+export function removeCoastalBands(group: SVGGElement): void {
   clearOceanCache("oceanBands");
-  ensureEl("oceanBands").replaceChildren();
+  group.replaceChildren();
   for (const id of ["coastal-bands-mask", "coastal-bands-lines", "coastal-bands-shade"]) {
     findEl(id)?.remove();
   }
 }
 
-export function drawCoastalBands(): void {
-  removeCoastalBands();
+export function drawCoastalBands(group: SVGGElement): void {
+  removeCoastalBands(group);
   const bands = styles.ocean.options.bands;
   if (!bands.render) return;
-  const group = ensureEl<SVGGElement>("oceanBands");
 
   const { width, height } = options.map.graph;
   const land = pack.features.filter(feature => feature?.land);

@@ -1,5 +1,6 @@
 import { interpolateTurbo } from "d3";
 import { Development } from "@/model/society/development-generator";
+import { Layers } from "@/renderers/layers";
 import { findEl } from "@/utils/node-utils";
 import { getIsolines } from "@/utils/path-utils";
 import { buildFillPaths } from "../isoline-fills";
@@ -13,9 +14,8 @@ export function getEraColor(index: number): string {
 
 export function drawDevelopmentOverlay(): void {
   removeDevelopmentOverlay();
-  const debug = findEl("debug");
   const development = pack.cells.development;
-  if (!debug || !development) return;
+  if (!development) return;
 
   const overlay = document.createElementNS("http://www.w3.org/2000/svg", "g");
   overlay.id = overlayId;
@@ -29,7 +29,7 @@ export function drawDevelopmentOverlay(): void {
     { fill: true, waterGap: true }
   );
   overlay.innerHTML = buildFillPaths("era", isolines, index => getEraColor(index - 1));
-  debug.appendChild(overlay);
+  Layers.get("debug").find()?.appendChild(overlay);
 }
 
 export function removeDevelopmentOverlay(): void {

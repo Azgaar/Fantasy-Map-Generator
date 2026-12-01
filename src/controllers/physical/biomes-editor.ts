@@ -345,13 +345,22 @@ function editReliefPool(el: HTMLElement): void {
 function biomeHighlightOn(event: Event): void {
   const biome = +(event.target as HTMLElement).dataset.id!;
   const animate = transition().duration(2000).ease(easeSinIn);
-  select(`#biomes > #biome${biome}`).raise().transition(animate).attr("stroke-width", 2).attr("stroke", "#cd4c11");
+  select(Layers.get("biomes").find())
+    .select(`:scope > #biome${biome}`)
+    .raise()
+    .transition(animate)
+    .attr("stroke-width", 2)
+    .attr("stroke", "#cd4c11");
 }
 
 function biomeHighlightOff(event: Event): void {
   const biome = +(event.target as HTMLElement).dataset.id!;
   const color = pack.biomes[biome].color;
-  select(`#biomes > #biome${biome}`).transition().attr("stroke-width", 0.7).attr("stroke", color);
+  select(Layers.get("biomes").find())
+    .select(`:scope > #biome${biome}`)
+    .transition()
+    .attr("stroke-width", 0.7)
+    .attr("stroke", color);
 }
 
 function biomeChangeColor(fillBox: FillBoxElement): void {

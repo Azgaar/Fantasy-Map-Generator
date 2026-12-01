@@ -600,13 +600,13 @@ const cultureHighlightOn = debounce((event: HighlightSource) => {
   if (ancestry !== null) {
     const matching = pack.cultures.filter(c => c.i && !c.removed && c.ancestry?.trim() === ancestry);
     for (const c of matching) {
-      select("#cults")
+      select(Layers.get("cultures").find())
         .select(`#culture${c.i}`)
         .raise()
         .transition(animate)
         .attr("stroke-width", 2.5)
         .attr("stroke", "#d0240f");
-      select("#debug")
+      select(Layers.get("debug").find())
         .select(`#cultureCenter${c.i}`)
         .raise()
         .transition(animate)
@@ -617,13 +617,13 @@ const cultureHighlightOn = debounce((event: HighlightSource) => {
   }
 
   const cultureId = highlightedId(event);
-  select("#cults")
+  select(Layers.get("cultures").find())
     .select(`#culture${cultureId}`)
     .raise()
     .transition(animate)
     .attr("stroke-width", 2.5)
     .attr("stroke", "#d0240f");
-  select("#debug")
+  select(Layers.get("debug").find())
     .select(`#cultureCenter${cultureId}`)
     .raise()
     .transition(animate)
@@ -638,15 +638,31 @@ function cultureHighlightOff(event: HighlightSource): void {
   if (ancestry !== null) {
     const matching = pack.cultures.filter(c => c.i && !c.removed && c.ancestry?.trim() === ancestry);
     for (const c of matching) {
-      select("#cults").select(`#culture${c.i}`).transition().attr("stroke-width", null).attr("stroke", null);
-      select("#debug").select(`#cultureCenter${c.i}`).transition().attr("r", "4em").attr("stroke", null);
+      select(Layers.get("cultures").find())
+        .select(`#culture${c.i}`)
+        .transition()
+        .attr("stroke-width", null)
+        .attr("stroke", null);
+      select(Layers.get("debug").find())
+        .select(`#cultureCenter${c.i}`)
+        .transition()
+        .attr("r", "4em")
+        .attr("stroke", null);
     }
     return;
   }
 
   const cultureId = highlightedId(event);
-  select("#cults").select(`#culture${cultureId}`).transition().attr("stroke-width", null).attr("stroke", null);
-  select("#debug").select(`#cultureCenter${cultureId}`).transition().attr("r", "4em").attr("stroke", null);
+  select(Layers.get("cultures").find())
+    .select(`#culture${cultureId}`)
+    .transition()
+    .attr("stroke-width", null)
+    .attr("stroke", null);
+  select(Layers.get("debug").find())
+    .select(`#cultureCenter${cultureId}`)
+    .transition()
+    .attr("r", "4em")
+    .attr("stroke", null);
 }
 
 function cultureChangeColor(this: FillBoxElement): void {
@@ -656,8 +672,8 @@ function cultureChangeColor(this: FillBoxElement): void {
   const callback = (newFill: string) => {
     this.fill = newFill;
     pack.cultures[cultureId].color = newFill;
-    select("#cults").select(`#culture${cultureId}`).attr("fill", newFill);
-    select("#debug").select(`#cultureCenter${cultureId}`).attr("fill", newFill);
+    select(Layers.get("cultures").find()).select(`#culture${cultureId}`).attr("fill", newFill);
+    select(Layers.get("debug").find()).select(`#cultureCenter${cultureId}`).attr("fill", newFill);
   };
 
   void Controllers.ColorPicker.open(currentFill, callback);
@@ -831,8 +847,8 @@ function cultureRegenerateBurgs(this: HTMLElement): void {
 }
 
 function removeCulture(cultureId: number): void {
-  select("#cults").select(`#culture${cultureId}`).remove();
-  select("#debug").select(`#cultureCenter${cultureId}`).remove();
+  select(Layers.get("cultures").find()).select(`#culture${cultureId}`).remove();
+  select(Layers.get("debug").find()).select(`#cultureCenter${cultureId}`).remove();
 
   Cultures.remove(cultureId);
   refreshCulturesEditor();
@@ -845,7 +861,7 @@ function editCultureNote(this: HTMLElement): void {
 
 function cultureHighlightElement(this: HTMLElement): void {
   const cultureId = +(this.closest(".states") as HTMLElement).dataset.id!;
-  highlightElement(select("#cults").select(`#culture${cultureId}`).node() as Element, 4);
+  highlightElement(select(Layers.get("cultures").find()).select(`#culture${cultureId}`).node() as Element, 4);
 }
 
 function cultureRemovePrompt(this: HTMLElement): void {
@@ -862,7 +878,7 @@ function cultureRemovePrompt(this: HTMLElement): void {
 
 function drawCultureCenters(): void {
   const tooltip = t("Drag to move the culture center (ancestral home)");
-  const debugLayer = select("#debug");
+  const debugLayer = select(Layers.get("debug").find());
   debugLayer.select("#cultureCenters").remove();
   const cultureCenters = debugLayer
     .append("g")
@@ -1106,7 +1122,7 @@ function downloadCulturesCsv(): void {
 }
 
 function closeCulturesEditor(): void {
-  select("#debug #cultureCenters").remove();
+  select(Layers.get("debug").find()).select("#cultureCenters").remove();
   if (options.app.mode === "addCulture") exitAddCultureMode();
   development = [];
   Dialog.destroy("culturesEditor");

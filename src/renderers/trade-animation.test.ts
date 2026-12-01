@@ -48,8 +48,11 @@ let ta: TradeAnimationModule;
 
 let isTradeLayerOn = true;
 
-vi.mock("@/renderers/layers", () => ({
-  Layers: { isOn: (id: string) => id === "trade" && isTradeLayerOn }
+vi.mock("@/renderers/layers", async () => ({
+  Layers: {
+    ...(await import("@/renderers/layers.testing")).layerLookup,
+    isOn: (id: string) => id === "trade" && isTradeLayerOn
+  }
 }));
 
 beforeEach(() => {

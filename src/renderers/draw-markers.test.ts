@@ -5,7 +5,9 @@ import { setViewportSize, setViewportTransform } from "@/renderers/viewport/view
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 
 const mocks = vi.hoisted(() => ({ layerOn: true }));
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => mocks.layerOn } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => mocks.layerOn }
+}));
 
 import "@/model/styles/styles";
 import "@/model/physical/relief-generator"; // the models own the icon sets references resolve against
@@ -19,7 +21,7 @@ function marker(i: number, x = 50, y = 50): Marker {
 
 beforeEach(() => {
   mocks.layerOn = true;
-  document.body.innerHTML = '<svg id="map"><g id="markers"></g></svg>';
+  document.body.innerHTML = '<svg id="map"><g id="markers" data-layer="markers"></g></svg>';
   globalThis.pack = { markers: [marker(1), marker(2, 500)] } as never;
   setViewportSize(100, 100);
   setViewportTransform(1, 0, 0);

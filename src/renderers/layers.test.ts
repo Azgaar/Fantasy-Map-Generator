@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // The registry is tested against fake layers: ordering, activation and restore are guaranteed without a real map.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Layer, LayersRegistry, type LayersState, Layers as MapLayers } from "./layers";
+import { Layer } from "./layer";
+import { LayersRegistry, type LayersState, Layers as MapLayers } from "./layers";
 
 let Layers: LayersRegistry;
 
@@ -16,26 +17,20 @@ const registry = (...layers: Layer[]) => {
 };
 
 const groupIds = (parent = "viewbox") => Array.from(document.getElementById(parent)!.children, node => node.id);
-const displayOf = (elementId: string) => document.getElementById(elementId)!.style.display;
+const displayOf = (id: string) => document.getElementById(id)!.style.display;
 
 describe("init", () => {
   it("creates missing groups in registration order", () => {
-    registry(
-      new Layer({ id: "a", element: "a-el", parent: "viewbox" }),
-      new Layer({ id: "b", element: "b-el", parent: "viewbox" })
-    );
+    registry(new Layer({ id: "a", parent: "viewbox" }), new Layer({ id: "b", parent: "viewbox" }));
 
-    expect(groupIds()).toEqual(["a-el", "b-el"]);
+    expect(groupIds()).toEqual(["a", "b"]);
   });
 
   it("adopts an existing group and reorders it to match registration order", () => {
-    document.getElementById("viewbox")!.innerHTML = /* html */ `<g id="b-el"><circle id="kept" /></g>`;
-    registry(
-      new Layer({ id: "a", element: "a-el", parent: "viewbox" }),
-      new Layer({ id: "b", element: "b-el", parent: "viewbox" })
-    );
+    document.getElementById("viewbox")!.innerHTML = /* html */ `<g id="b"><circle id="kept" /></g>`;
+    registry(new Layer({ id: "a", parent: "viewbox" }), new Layer({ id: "b", parent: "viewbox" }));
 
-    expect(groupIds()).toEqual(["a-el", "b-el"]);
+    expect(groupIds()).toEqual(["a", "b"]);
     expect(document.getElementById("kept")).not.toBeNull(); // adopted, not recreated
   });
 
@@ -43,14 +38,13 @@ describe("init", () => {
     registry(
       new Layer({
         id: "a",
-        element: "a-el",
         parent: "map",
         children: ["one", "two"].map(id => ({ id, tag: "g" })),
         attrs: { mask: "url(#m)" }
       })
     );
 
-    const group = document.getElementById("a-el")!;
+    const group = document.getElementById("a")!;
     expect(group.parentElement!.id).toBe("map");
     expect(group.getAttribute("mask")).toBe("url(#m)");
     expect(Array.from(group.children, node => node.id)).toEqual(["one", "two"]);
@@ -60,7 +54,6 @@ describe("init", () => {
     registry(
       new Layer({
         id: "a",
-        element: "a-el",
         parent: "viewbox",
         children: [
           { id: "one", tag: "g" },
@@ -70,29 +63,24 @@ describe("init", () => {
     );
 
     const rose = document.getElementById("rose")!;
-    expect(Array.from(document.getElementById("a-el")!.children, node => node.id)).toEqual(["one", "rose"]);
+    expect(Array.from(document.getElementById("a")!.children, node => node.id)).toEqual(["one", "rose"]);
     expect(rose.tagName).toBe("use");
     expect(rose.getAttribute("href")).toBe("#defs-rose");
   });
 
   it("adopts a child that is already in the svg instead of duplicating it", () => {
-    document.getElementById("viewbox")!.innerHTML = /* html */ `<g id="a-el"><use id="rose" href="#kept" /></g>`;
-    registry(
-      new Layer({ id: "a", element: "a-el", parent: "viewbox", children: [{ id: "rose", tag: "use", attrs: {} }] })
-    );
+    document.getElementById("viewbox")!.innerHTML = /* html */ `<g id="a"><use id="rose" href="#kept" /></g>`;
+    registry(new Layer({ id: "a", parent: "viewbox", children: [{ id: "rose", tag: "use", attrs: {} }] }));
 
-    expect(document.querySelectorAll("#a-el use").length).toBe(1);
+    expect(document.querySelectorAll("#a use").length).toBe(1);
     expect(document.getElementById("rose")!.getAttribute("href")).toBe("#kept"); // the saved map owns it
   });
 
   it("hides layers that are off and leaves permanent layers visible without a style attribute", () => {
-    registry(
-      new Layer({ id: "a", element: "a-el", parent: "viewbox" }),
-      new Layer({ id: "b", element: "b-el", parent: "viewbox", permanent: true })
-    );
+    registry(new Layer({ id: "a", parent: "viewbox" }), new Layer({ id: "b", parent: "viewbox", permanent: true }));
 
-    expect(displayOf("a-el")).toBe("none");
-    expect(document.getElementById("b-el")!.hasAttribute("style")).toBe(false);
+    expect(displayOf("a")).toBe("none");
+    expect(document.getElementById("b")!.hasAttribute("style")).toBe(false);
   });
 });
 
@@ -100,7 +88,7 @@ describe("show and hide", () => {
   const setup = () => {
     const draw = vi.fn();
     const erase = vi.fn();
-    registry(new Layer({ id: "a", element: "a-el", parent: "viewbox", draw, erase }));
+    registry(new Layer({ id: "a", parent: "viewbox", draw, erase }));
     return { draw, erase };
   };
 
@@ -109,7 +97,7 @@ describe("show and hide", () => {
     Layers.show("a");
 
     expect(Layers.isOn("a")).toBe(true);
-    expect(displayOf("a-el")).toBe("");
+    expect(displayOf("a")).toBe("");
     expect(draw).toHaveBeenCalledTimes(1);
   });
 
@@ -120,7 +108,7 @@ describe("show and hide", () => {
     Layers.hide("a");
 
     expect(Layers.isOn("a")).toBe(false);
-    expect(displayOf("a-el")).toBe("none");
+    expect(displayOf("a")).toBe("none");
     expect(erase).toHaveBeenCalledTimes(1);
   });
 
@@ -134,12 +122,12 @@ describe("show and hide", () => {
   // a permanent layer has no off state: presets already skip it, and so must a direct call
   it("ignores a permanent layer, leaving it on, visible and intact", () => {
     const erase = vi.fn();
-    registry(new Layer({ id: "s", element: "s-el", parent: "viewbox", permanent: true, erase }));
+    registry(new Layer({ id: "s", parent: "viewbox", permanent: true, erase }));
     Layers.hide("s");
     Layers.toggle("s");
 
     expect(Layers.isOn("s")).toBe(true);
-    expect(displayOf("s-el")).toBe("");
+    expect(displayOf("s")).toBe("");
     expect(erase).not.toHaveBeenCalled();
   });
 
@@ -154,8 +142,7 @@ describe("show and hide", () => {
 
   it("draws only the layers that were off", () => {
     const drawn: string[] = [];
-    const make = (id: string) =>
-      new Layer({ id, element: `${id}-el`, parent: "viewbox", draw: () => void drawn.push(id) });
+    const make = (id: string) => new Layer({ id, parent: "viewbox", draw: () => void drawn.push(id) });
     registry(make("a"), make("b"));
     Layers.show("a");
     drawn.length = 0;
@@ -183,14 +170,14 @@ describe("erase", () => {
   });
 
   it("clears declared children and removes everything else by default", () => {
-    registry(new Layer({ id: "a", element: "a-el", parent: "viewbox", children: [{ id: "kept", tag: "g" }] }));
+    registry(new Layer({ id: "a", parent: "viewbox", children: [{ id: "kept", tag: "g" }] }));
     Layers.show("a");
     document.getElementById("kept")!.innerHTML = /* html */ `<circle />`;
-    document.getElementById("a-el")!.insertAdjacentHTML("beforeend", /* html */ `<g id="dropped"></g>`);
+    document.getElementById("a")!.insertAdjacentHTML("beforeend", /* html */ `<g id="dropped"></g>`);
 
     Layers.hide("a");
 
-    expect(Array.from(document.getElementById("a-el")!.children, node => node.id)).toEqual(["kept"]);
+    expect(Array.from(document.getElementById("a")!.children, node => node.id)).toEqual(["kept"]);
     expect(document.getElementById("kept")!.children.length).toBe(0);
   });
 
@@ -198,13 +185,12 @@ describe("erase", () => {
     registry(
       new Layer({
         id: "a",
-        element: "a-el",
         parent: "viewbox",
         children: [{ id: "rose", tag: "use", attrs: { href: "#defs-rose" } }]
       })
     );
     Layers.show("a");
-    document.getElementById("a-el")!.insertAdjacentHTML("beforeend", /* html */ `<circle id="dropped" />`);
+    document.getElementById("a")!.insertAdjacentHTML("beforeend", /* html */ `<circle id="dropped" />`);
 
     Layers.hide("a");
     Layers.eraseAll();
@@ -216,15 +202,15 @@ describe("erase", () => {
   it("eraseAll drops the content of every viewbox layer, on or off, keepContent included", () => {
     const erase = vi.fn();
     registry(
-      new Layer({ id: "a", element: "a-el", parent: "viewbox", keepContent: true }),
-      new Layer({ id: "b", element: "b-el", parent: "viewbox", children: [{ id: "kept", tag: "g" }] }),
-      new Layer({ id: "c", element: "c-el", parent: "viewbox", erase }),
-      new Layer({ id: "chrome", element: "chrome-el", parent: "map" })
+      new Layer({ id: "a", parent: "viewbox", keepContent: true }),
+      new Layer({ id: "b", parent: "viewbox", children: [{ id: "kept", tag: "g" }] }),
+      new Layer({ id: "c", parent: "viewbox", erase }),
+      new Layer({ id: "chrome", parent: "map" })
     );
     Layers.show("a");
-    document.getElementById("a-el")!.innerHTML = /* html */ `<circle id="dropped-a" />`;
+    document.getElementById("a")!.innerHTML = /* html */ `<circle id="dropped-a" />`;
     document.getElementById("kept")!.innerHTML = /* html */ `<circle id="dropped-b" />`;
-    document.getElementById("chrome-el")!.innerHTML = /* html */ `<circle id="chrome-content" />`;
+    document.getElementById("chrome")!.innerHTML = /* html */ `<circle id="chrome-content" />`;
 
     Layers.eraseAll();
 
@@ -256,22 +242,21 @@ describe("erase", () => {
   });
 
   it("keeps the content when keepContent is set", () => {
-    registry(new Layer({ id: "a", element: "a-el", parent: "viewbox", keepContent: true }));
+    registry(new Layer({ id: "a", parent: "viewbox", keepContent: true }));
     Layers.show("a");
-    document.getElementById("a-el")!.innerHTML = /* html */ `<circle id="kept" />`;
+    document.getElementById("a")!.innerHTML = /* html */ `<circle id="kept" />`;
 
     Layers.hide("a");
 
     expect(document.getElementById("kept")).not.toBeNull();
-    expect(displayOf("a-el")).toBe("none");
+    expect(displayOf("a")).toBe("none");
   });
 });
 
 describe("draw", () => {
   const setup = () => {
     const calls: string[] = [];
-    const make = (id: string) =>
-      new Layer({ id, element: `${id}-el`, parent: "viewbox", draw: () => void calls.push(id) });
+    const make = (id: string) => new Layer({ id, parent: "viewbox", draw: () => void calls.push(id) });
     registry(make("a"), make("b"), make("c"));
     return calls;
   };
@@ -310,9 +295,9 @@ describe("draw", () => {
 describe("setActive", () => {
   it("turns on the listed layers, turns off the rest and preserves permanent layers", () => {
     registry(
-      new Layer({ id: "a", element: "a-el", parent: "viewbox" }),
-      new Layer({ id: "b", element: "b-el", parent: "viewbox" }),
-      new Layer({ id: "s", element: "s-el", parent: "viewbox", permanent: true })
+      new Layer({ id: "a", parent: "viewbox" }),
+      new Layer({ id: "b", parent: "viewbox" }),
+      new Layer({ id: "s", parent: "viewbox", permanent: true })
     );
     Layers.show("a");
 
@@ -324,8 +309,7 @@ describe("setActive", () => {
 
   it("draws only the layers that were off and ignores unknown ids", () => {
     const draws: string[] = [];
-    const make = (id: string) =>
-      new Layer({ id, element: `${id}-el`, parent: "viewbox", draw: () => void draws.push(id) });
+    const make = (id: string) => new Layer({ id, parent: "viewbox", draw: () => void draws.push(id) });
     registry(make("a"), make("b"));
     Layers.show("a");
     draws.length = 0;
@@ -338,7 +322,7 @@ describe("setActive", () => {
 
 describe("move", () => {
   const register = () => {
-    registry(...["a", "b", "c"].map(id => new Layer({ id, element: `${id}-el`, parent: "viewbox" })));
+    registry(...["a", "b", "c"].map(id => new Layer({ id, parent: "viewbox" })));
   };
 
   it("reorders the registry and the svg together", () => {
@@ -346,7 +330,7 @@ describe("move", () => {
     Layers.move("c", "a"); // c before a
 
     expect(Layers.all.map(layer => layer.id)).toEqual(["c", "a", "b"]);
-    expect(groupIds()).toEqual(["c-el", "a-el", "b-el"]);
+    expect(groupIds()).toEqual(["c", "a", "b"]);
   });
 
   it("moves the layer to the end when no successor is given", () => {
@@ -354,7 +338,7 @@ describe("move", () => {
     Layers.move("a");
 
     expect(Layers.all.map(layer => layer.id)).toEqual(["b", "c", "a"]);
-    expect(groupIds()).toEqual(["b-el", "c-el", "a-el"]);
+    expect(groupIds()).toEqual(["b", "c", "a"]);
   });
 
   it("keeps the layer registered when it is moved before itself", () => {
@@ -362,7 +346,7 @@ describe("move", () => {
     Layers.move("b", "b");
 
     expect(Layers.all.map(layer => layer.id)).toEqual(["a", "b", "c"]);
-    expect(groupIds()).toEqual(["a-el", "b-el", "c-el"]);
+    expect(groupIds()).toEqual(["a", "b", "c"]);
   });
 
   // the layer used to be spliced out before the successor was resolved, so a throw left it
@@ -373,23 +357,23 @@ describe("move", () => {
 
     expect(Layers.all.map(layer => layer.id)).toEqual(["a", "b", "c"]);
     expect(Layers.has("b")).toBe(true);
-    expect(groupIds()).toEqual(["a-el", "b-el", "c-el"]);
+    expect(groupIds()).toEqual(["a", "b", "c"]);
   });
 
   // the panel lists every parent in one list, so a drag can name a successor the svg cannot honour:
   // the order must stay realisable, or the panel and the saved order claim a z-order that never renders
   it("keeps a layer among its own parent's layers when the successor is in another parent", () => {
     registry(
-      new Layer({ id: "a", element: "a-el", parent: "viewbox" }),
-      new Layer({ id: "b", element: "b-el", parent: "viewbox" }),
-      new Layer({ id: "bar", element: "bar-el", parent: "map" }),
-      new Layer({ id: "top", element: "top-el", parent: "map" })
+      new Layer({ id: "a", parent: "viewbox" }),
+      new Layer({ id: "b", parent: "viewbox" }),
+      new Layer({ id: "bar", parent: "map" }),
+      new Layer({ id: "top", parent: "map" })
     );
     Layers.move("a", "top"); // past a layer that lives outside the viewbox
 
     expect(Layers.all.map(layer => layer.id)).toEqual(["b", "a", "bar", "top"]);
-    expect(groupIds()).toEqual(["b-el", "a-el"]);
-    expect(groupIds("map")).toEqual(["viewbox", "bar-el", "top-el"]);
+    expect(groupIds()).toEqual(["b", "a"]);
+    expect(groupIds("map")).toEqual(["viewbox", "bar", "top"]);
   });
 });
 
@@ -397,7 +381,7 @@ describe("restore", () => {
   const register = (ids = ["a", "b", "c"]) => {
     const draw = vi.fn();
     const erase = vi.fn();
-    registry(...ids.map(id => new Layer({ id, element: `${id}-el`, parent: "viewbox", draw, erase })));
+    registry(...ids.map(id => new Layer({ id, parent: "viewbox", draw, erase })));
     return { draw, erase };
   };
 
@@ -409,9 +393,9 @@ describe("restore", () => {
     Layers.restore({ order: ["c", "b", "a"], active: ["b"] });
 
     expect(Layers.all.map(layer => layer.id)).toEqual(["c", "b", "a"]);
-    expect(groupIds()).toEqual(["c-el", "b-el", "a-el"]);
+    expect(groupIds()).toEqual(["c", "b", "a"]);
     expect(Layers.state.active).toEqual(["b"]);
-    expect(displayOf("a-el")).toBe("none");
+    expect(displayOf("a")).toBe("none");
     expect(draw).not.toHaveBeenCalled();
     expect(erase).not.toHaveBeenCalled();
   });
@@ -430,7 +414,7 @@ describe("restore", () => {
 
     // b and c follow a, the layer they were registered after
     expect(Layers.all.map(layer => layer.id)).toEqual(["d", "a", "b", "c"]);
-    expect(groupIds()).toEqual(["d-el", "a-el", "b-el", "c-el"]);
+    expect(groupIds()).toEqual(["d", "a", "b", "c"]);
   });
 
   it("round-trips the state produced by the registry", () => {
@@ -447,7 +431,7 @@ describe("restore", () => {
 
 describe("subscribe", () => {
   it("notifies once per operation and stops after unsubscribing", () => {
-    registry(new Layer({ id: "a", element: "a-el", parent: "viewbox" }));
+    registry(new Layer({ id: "a", parent: "viewbox" }));
 
     const listener = vi.fn();
     const unsubscribe = Layers.subscribe(listener);
@@ -467,18 +451,18 @@ describe("subscribe", () => {
 describe("resetOrder", () => {
   it("puts the layers back in registration order, keeping which ones are on", () => {
     registry(
-      new Layer({ id: "a", element: "a-el", parent: "viewbox" }),
-      new Layer({ id: "b", element: "b-el", parent: "viewbox" }),
-      new Layer({ id: "c", element: "c-el", parent: "viewbox" })
+      new Layer({ id: "a", parent: "viewbox" }),
+      new Layer({ id: "b", parent: "viewbox" }),
+      new Layer({ id: "c", parent: "viewbox" })
     );
     Layers.show("b");
     Layers.move("a");
-    expect(groupIds()).toEqual(["b-el", "c-el", "a-el"]);
+    expect(groupIds()).toEqual(["b", "c", "a"]);
 
     const listener = vi.fn();
     Layers.subscribe(listener);
     Layers.resetOrder();
-    expect(groupIds()).toEqual(["a-el", "b-el", "c-el"]);
+    expect(groupIds()).toEqual(["a", "b", "c"]);
     expect(Layers.state).toEqual({ order: ["a", "b", "c"], active: ["b"] });
     expect(listener).toHaveBeenCalledOnce();
   });

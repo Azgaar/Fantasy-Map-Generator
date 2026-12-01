@@ -2,24 +2,25 @@
 // A box is keyed by its title; where it sits is the viewer's own (legend-positions)
 
 import { type D3DragEvent, select } from "d3";
+import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { LegendItem } from "@/types/legend";
-import { findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
 import { parseTransform } from "@/utils/string-utils";
 import { type LegendPosition, legendPositions } from "./legend-positions";
 
 const STACK_GAP = 10; // px kept between the boxes when a new one is placed automatically
 
-const getLayer = () => select<SVGGElement, unknown>("#legend");
-const getBoxes = () => Array.from(document.querySelectorAll<SVGGElement>("#legend > g[data-legend]"));
+const getLayer = () => select(Layers.get("legend").find());
+const getBoxes = () =>
+  Array.from(Layers.get("legend").find()?.querySelectorAll<SVGGElement>(":scope > g[data-legend]") ?? []);
 const getBox = (name: string) => getBoxes().find(node => node.dataset.legend === name);
 const getBBox = (node: SVGGElement) => node.getBBox();
 
 /** Draw every legend box of the map with the current style settings, dropping the boxes it no longer has */
 export function redrawLegend(): void {
   const names = new Set(pack.legends.map(legend => legend.name));
-  for (const node of Array.from(findEl("legend")?.children ?? []) as SVGGElement[]) {
+  for (const node of getBoxes()) {
     if (!names.has(node.dataset.legend ?? "")) node.remove();
   }
   for (const { name, items } of pack.legends) drawBox(name, items);
@@ -197,5 +198,5 @@ function placeNewBox(node: SVGGElement): LegendPosition {
 export function legendBoxFromEvent(event: Event | undefined): SVGGElement | null {
   const target = event?.target;
   if (!(target instanceof Element)) return null;
-  return target.closest<SVGGElement>("#legend > g[data-legend]");
+  return target.closest<SVGGElement>('[data-layer="legend"] > g[data-legend]');
 }

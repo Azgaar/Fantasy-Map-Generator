@@ -38,8 +38,8 @@ function open(id: string): void {
     ),
     true
   );
-  select("#debug").append("g").attr("id", "controlCells");
-  select("#debug").append("g").attr("id", "controlPoints");
+  select(Layers.get("debug").find()).append("g").attr("id", "controlCells");
+  select(Layers.get("debug").find()).append("g").attr("id", "controlPoints");
 
   renderDialog();
 

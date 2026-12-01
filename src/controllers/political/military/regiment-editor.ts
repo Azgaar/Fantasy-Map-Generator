@@ -53,7 +53,7 @@ function editRegiment(selector: string): void {
 }
 
 function bindRegiments(): void {
-  const armies = select<SVGGElement, unknown>("#military");
+  const armies = select(Layers.get("military").find());
   armies.selectAll(":scope > g").classed("draggable", true);
   armies.selectAll<SVGGElement, unknown>(":scope > g > g").call(
     drag<SVGGElement, unknown>()
@@ -201,7 +201,7 @@ function drawBase(): void {
   if (!reg || !selectedRegiment) return;
   const clr = pack.states[+selectedRegiment.dataset.state!].color;
   const base = select<SVGGElement, unknown>("#viewbox")
-    .insert("g", "g#military")
+    .insert("g", () => Layers.get("military").getEl())
     .attr("id", "regimentBase")
     .attr("stroke", "#000")
     .attr("cursor", "move")
@@ -240,7 +240,7 @@ function drawRotationControl(): void {
     .on("mouseleave", () => tip("", true))
     .call(
       drag<SVGCircleElement, unknown>()
-        .container(() => ensureEl("military")) // map units, not the turned regiment's own
+        .container(() => Layers.get("military").getEl()) // map units, not the turned regiment's own
         .subject(event => ({ x: event.x, y: event.y }))
         .on("drag", rotateRegiment)
     );
@@ -374,17 +374,17 @@ function toggleAttack(): void {
   if (button.classList.contains("pressed")) {
     select<SVGGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", attackRegimentOnClick);
     tip(t("Click on another regiment to initiate battle"), true);
-    select<SVGGElement, unknown>("#military").selectAll(":scope > g").classed("draggable", false);
+    select(Layers.get("military").find()).selectAll(":scope > g").classed("draggable", false);
   } else {
     clearMainTip();
-    select<SVGGElement, unknown>("#military").selectAll(":scope > g").classed("draggable", true);
+    select(Layers.get("military").find()).selectAll(":scope > g").classed("draggable", true);
     applyDefaultViewboxEvents();
   }
 }
 
 async function attackRegimentOnClick(this: SVGGElement, event: MouseEvent): Promise<void> {
   if (!selectedRegiment) return;
-  const regSelected = (event.target as Element).closest<SVGGElement>("#military > g > g");
+  const regSelected = (event.target as Element).closest<SVGGElement>("[data-layer=military] > g > g");
   if (!regSelected) {
     tip(t("Please click on a regiment to attack"), false, "error");
     return;
@@ -454,17 +454,17 @@ function toggleAttach(): void {
   if (button.classList.contains("pressed")) {
     select<SVGGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", attachRegimentOnClick);
     tip(t("Click on another regiment to unite both regiments. The current regiment will be removed"), true);
-    select<SVGGElement, unknown>("#military").selectAll(":scope > g").classed("draggable", false);
+    select(Layers.get("military").find()).selectAll(":scope > g").classed("draggable", false);
   } else {
     clearMainTip();
-    select<SVGGElement, unknown>("#military").selectAll(":scope > g").classed("draggable", true);
+    select(Layers.get("military").find()).selectAll(":scope > g").classed("draggable", true);
     applyDefaultViewboxEvents();
   }
 }
 
 function attachRegimentOnClick(this: SVGGElement, event: MouseEvent): void {
   if (!selectedRegiment) return;
-  const regSelected = (event.target as Element).closest<SVGGElement>("#military > g > g");
+  const regSelected = (event.target as Element).closest<SVGGElement>("[data-layer=military] > g > g");
   if (!regSelected) {
     tip(t("Please click on a regiment"), false, "error");
     return;
@@ -560,10 +560,10 @@ const isInMap = (x: number, y: number) =>
   x >= 0 && y >= 0 && x <= options.map.graph.width && y <= options.map.graph.height;
 
 function closeEditor(): void {
-  select<SVGGElement, unknown>("#debug").selectAll("*").remove();
+  select(Layers.get("debug").find()).selectAll("*").remove();
   select("#rotationControl").remove();
   select<SVGGElement, unknown>("#viewbox").selectAll("g#regimentBase").remove();
-  const armiesSel = select<SVGGElement, unknown>("#military");
+  const armiesSel = select(Layers.get("military").find());
   armiesSel.selectAll(":scope > g").classed("draggable", false);
   armiesSel.selectAll<SVGGElement, unknown>("g>g").call(drag<SVGGElement, unknown>().on("drag", null));
   ensureEl("regimentAdd").classList.remove("pressed");

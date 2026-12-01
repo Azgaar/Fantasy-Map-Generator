@@ -1,6 +1,7 @@
 import type { Route } from "@/model/economy/routes-generator";
 import { Routes } from "@/model/economy/routes-generator";
-import { type Layer, Layers } from "@/renderers/layers";
+import type { Layer } from "@/renderers/layer";
+import { Layers } from "@/renderers/layers";
 import {
   boundsIntersect,
   Scene,
@@ -41,9 +42,9 @@ export function drawRoutes(layer: Layer): void {
 }
 
 /** drop the paths, keeping the route groups: they are user data carrying the group styles */
-export function removeRoutes(): void {
+export function removeRoutes(layer: Layer): void {
   scene.invalidate();
-  for (const path of Array.from(document.querySelectorAll("#routes path"))) path.remove();
+  for (const path of Array.from(layer.getEl().querySelectorAll("path"))) path.remove();
 }
 
 /** Re-render a single edited route, keeping its element (and its editor handlers) in place */
@@ -100,7 +101,7 @@ function buildShape(route: Route, id = `route${route.i}`): RouteShape | null {
 
 function reconcileRoutes({ root, bounds }: ViewportRenderContext): void {
   if (!scene.valid || !Layers.isOn("routes")) return;
-  const container = root.querySelector<SVGGElement>("#routes");
+  const container = Layers.get("routes").find(root);
   if (!container) return;
   container.setAttribute("fill", "none");
 

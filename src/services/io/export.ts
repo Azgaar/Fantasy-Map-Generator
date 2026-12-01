@@ -397,7 +397,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
   document.body.appendChild(cloneEl);
   const clone: MapSelection = select(cloneEl);
   try {
-    if (!debug) clone.selectAll("#debug, #rotationControl").remove();
+    if (!debug) clone.selectAll('[data-layer="debug"], #rotationControl').remove();
 
     const cloneDefs = cloneEl.getElementsByTagName("defs")[0];
     const svgDefs = ensureEl<SVGSVGElement>("defElements");
@@ -408,9 +408,9 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
       clone.select("#viewbox").attr("transform", null);
       // the zoomed layers at their scale 1 font size
       for (const layer of ZOOMED_LAYERS) {
-        clone.select(`#${layer}`).attr("font-size", `${zoomFontSize(layer, 1)}px`);
+        select(Layers.get(layer).find(cloneEl)).attr("font-size", `${zoomFontSize(layer, 1)}px`);
       }
-      clone.select("#ruler").style("--px", "1px");
+      select(Layers.get("rulers").find(cloneEl)).style("--px", "1px");
 
       if (!noScaleBar) drawScaleBar(cloneEl, 1, options.map.graph.width, options.map.graph.height);
     }
@@ -424,28 +424,28 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
       clone.attr("width", width).attr("height", height);
       clone.select("#viewbox").attr("transform", `translate(${x} ${y}) scale(${scale})`);
       for (const layer of ZOOMED_LAYERS) {
-        clone.select(`#${layer}`).attr("font-size", `${zoomFontSize(layer, scale)}px`);
+        select(Layers.get(layer).find(cloneEl)).attr("font-size", `${zoomFontSize(layer, scale)}px`);
       }
-      clone.select("#ruler").style("--px", `${1 / scale}px`);
+      select(Layers.get("rulers").find(cloneEl)).style("--px", `${1 / scale}px`);
       bounds = { scale, x0: -x / scale, y0: -y / scale, x1: (width - x) / scale, y1: (height - y) / scale };
     }
 
     ViewportLayers.renderTo(cloneEl, bounds);
 
     const isFirefox = navigator.userAgent.toLowerCase().indexOf("firefox") > -1;
-    if (isFirefox && type === "mesh") clone.select("#oceanPattern").remove();
+    if (isFirefox && type === "mesh") Layers.get("ocean").find(cloneEl, "oceanPattern")?.remove();
     if (noLabels) {
-      clone.selectAll("#labels [data-label-type]").remove();
+      clone.selectAll('[data-layer="labels"] [data-label-type]').remove();
       clone.selectAll("#textPaths [data-label-type]").remove();
-      clone.selectAll("#burgIcons [data-group='icons']").remove();
+      clone.selectAll('[data-layer="burgIcons"] [data-group="icons"]').remove();
     }
     if (noWater) {
       clone.select("#oceanBase").attr("opacity", 0);
-      clone.select("#oceanPattern").attr("opacity", 0);
+      Layers.get("ocean").find(cloneEl, "oceanPattern")?.setAttribute("opacity", "0");
     }
-    if (noIce) clone.select("#ice").remove();
-    if (noVignette) clone.select("#vignette").remove();
-    if (noScaleBar) clone.select("#scaleBar").remove();
+    if (noIce) Layers.get("ice").find(cloneEl)?.remove();
+    if (noVignette) Layers.get("vignette").find(cloneEl)?.remove();
+    if (noScaleBar) Layers.get("scaleBar").find(cloneEl)?.remove();
 
     if (type === "svg") removeUnusedElements(clone);
     relocateRootFilter(cloneEl); // Firefox drops a root-svg filter when the svg is rasterized via an image
@@ -478,7 +478,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     }
 
     // viewport layers only keep visible emblems live; full-map rendering materializes all of them into the clone
-    const cloneEmblems = cloneEl.getElementById("emblems")?.querySelectorAll("use") ?? [];
+    const cloneEmblems = Layers.get("emblems").find(cloneEl)?.querySelectorAll("use") ?? [];
     if (Layers.isOn("emblems") && cloneEmblems.length) {
       const releaseDefinitions = await renderEmblemDefinitions(cloneEl);
       cloneEmblems.forEach(el => {
@@ -515,7 +515,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
 
     {
       // Embed the texture; drop broken images.
-      const image = cloneEl.querySelector("#texture > image");
+      const image = Layers.get("texture").find(cloneEl)?.querySelector(":scope > image");
       const href = image?.getAttribute("href") ?? image?.getAttribute("xlink:href");
       if (image && href) {
         await new Promise<void>(resolve => {
@@ -529,13 +529,13 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     }
 
     // add wind rose
-    if (cloneEl.getElementById("compass")) {
+    if (Layers.get("compass").find(cloneEl)) {
       const rose = svgDefs.getElementById("defs-compass-rose");
       if (rose) cloneDefs.appendChild(rose.cloneNode(true));
     }
 
     // add journey markers
-    if (cloneEl.getElementById("journeys")?.hasChildNodes()) {
+    if (Layers.get("journeys").find(cloneEl)?.hasChildNodes()) {
       for (const id of ["journey-start", "journey-arrow"]) {
         const marker = svgDefs.getElementById(id);
         if (marker) cloneDefs.appendChild(marker.cloneNode(true));
@@ -543,7 +543,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     }
 
     // add grid pattern
-    if (cloneEl.getElementById("gridOverlay")?.hasChildNodes()) {
+    if (Layers.get("grid").find(cloneEl)?.hasChildNodes()) {
       const type = styles.grid.options.type || "pointyHex";
       const pattern = svgDefs.getElementById(`pattern_${type}`);
       if (pattern) cloneDefs.appendChild(pattern.cloneNode(true));
@@ -553,14 +553,14 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
 
     const fogMask = cloneEl.getElementById("fog");
     if (!fogMask?.querySelector("path")) fogMask?.remove(); // the fog mask is unused until an area is revealed
-    if (!cloneEl.getElementById("regions")) cloneEl.getElementById("statePaths")?.remove(); // removed unused statePaths
-    if (!cloneEl.getElementById("labels")) cloneEl.getElementById("textPaths")?.remove(); // removed unused textPaths
+    if (!Layers.get("states").find(cloneEl)) cloneEl.getElementById("statePaths")?.remove(); // removed unused statePaths
+    if (!Layers.get("labels").find(cloneEl)) cloneEl.getElementById("textPaths")?.remove(); // removed unused textPaths
 
     // add military style
-    if (cloneEl.getElementById("military")) {
+    if (Layers.get("military").find(cloneEl)) {
       cloneEl.insertAdjacentHTML(
         "afterbegin",
-        "<style>#military text {stroke: none; fill: #fff; text-shadow: 0 0 4px #000; dominant-baseline: central; text-anchor: middle; font-family: Helvetica; fill-opacity: 1;}#military use.regimentIcon {fill: #fff; text-shadow: 0 0 4px #000;}</style>"
+        '<style>[data-layer="military"] text {stroke: none; fill: #fff; text-shadow: 0 0 4px #000; dominant-baseline: central; text-anchor: middle; font-family: Helvetica; fill-opacity: 1;}[data-layer="military"] use.regimentIcon {fill: #fff; text-shadow: 0 0 4px #000;}</style>'
       );
     }
 
@@ -770,7 +770,7 @@ function inlineStyle(clone: MapSelection): void {
   const emptyG = clone.append("g").node()!;
   const defaultStyles = window.getComputedStyle(emptyG);
 
-  clone.selectAll<SVGElement, unknown>("g, #ruler *, #scaleBar > text").each(function () {
+  clone.selectAll<SVGElement, unknown>('g, [data-layer="rulers"] *, [data-layer="scaleBar"] > text').each(function () {
     const compStyle = window.getComputedStyle(this);
     let style = "";
 

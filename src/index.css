@@ -104,46 +104,46 @@ a {
   cursor: pointer !important;
 }
 
-#prec text {
+[data-layer="precipitation"] text {
   font-size: 32px;
   stroke: none;
   text-shadow: 1px 1px 1px #9daac9;
   user-select: none;
 }
 
-#population,
-#cells,
-#compass {
+[data-layer="population"],
+[data-layer="cells"],
+[data-layer="compass"] {
   fill: none;
 }
 
-#landmass {
+[data-layer="landmass"] {
   mask: url(#land);
   fill-rule: evenodd;
 }
 
-#lakes {
+[data-layer="lakes"] {
   mask: url(#water);
 }
 
-#lakes,
-#military,
-#ice,
-#emblems,
-#goodsCells,
-#goodsIcons,
-#goodsBurgs,
-#markets {
+[data-layer="lakes"],
+[data-layer="military"],
+[data-layer="ice"],
+[data-layer="emblems"],
+[data-layer="goods"] > [data-group="goodsCells"],
+[data-layer="goods"] > [data-group="goodsIcons"],
+[data-layer="goods"] > [data-group="goodsBurgs"],
+[data-layer="markets"] {
   cursor: pointer;
 }
 
-#markets > g > path:not(.pin),
-#markets > g > use {
+[data-layer="markets"] > g > path:not(.pin),
+[data-layer="markets"] > g > use {
   user-select: none;
   pointer-events: none;
 }
 
-#temperature {
+[data-layer="temperature"] {
   font-family: var(--sans-serif);
   font-weight: 700;
   text-anchor: middle;
@@ -152,34 +152,34 @@ a {
   fill-rule: evenodd;
 }
 
-#oceanLayers,
-#terrs {
+[data-layer="ocean"] > [data-group="oceanLayers"],
+[data-layer="heightmap"] {
   fill-rule: evenodd;
 }
 
-#coastline {
+[data-layer="coastline"] {
   fill: none;
   stroke-linejoin: round;
 }
 
 t,
-#regions,
-#cults,
-#relig,
-#biomes,
+[data-layer="states"],
+[data-layer="cultures"],
+[data-layer="religions"],
+[data-layer="biomes"],
 #provincesBody,
-#terrs,
+[data-layer="heightmap"],
 #tooltip,
-#temperature,
-#texture,
-#landmass,
-#vignette,
-#gridOverlay,
-#fogging {
+[data-layer="temperature"],
+[data-layer="texture"],
+[data-layer="landmass"],
+[data-layer="vignette"],
+[data-layer="grid"],
+[data-layer="fogging"] {
   pointer-events: none;
 }
 
-#military text {
+[data-layer="military"] text {
   pointer-events: none;
   user-select: none;
   stroke: none;
@@ -191,64 +191,64 @@ t,
   fill-opacity: 1;
 }
 
-#military use.regimentIcon {
+[data-layer="military"] use.regimentIcon {
   pointer-events: none;
   fill: #fff;
   text-shadow: 0 0 4px #000;
 }
 
-#statesHalo {
+[data-layer="states"] > [data-group="statesHalo"] {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-#statesBody,
+[data-layer="states"] > [data-group="statesBody"],
 #provincesBody,
-#relig,
-#biomes,
-#cults {
+[data-layer="religions"],
+[data-layer="biomes"],
+[data-layer="cultures"] {
   stroke-linejoin: round;
   fill-rule: evenodd;
 }
 
-#statesBody,
+[data-layer="states"] > [data-group="statesBody"],
 #provincesBody,
-#relig,
-#biomes,
-#cults {
+[data-layer="religions"],
+[data-layer="biomes"],
+[data-layer="cultures"] {
   mask: url(#land);
 }
 
-#populationCells {
+[data-layer="population"] > [data-group="populationCells"] {
   stroke-dasharray: none;
   stroke-linejoin: round;
   fill-rule: evenodd;
   mask: url(#land);
 }
 
-#borders {
+[data-layer="borders"] {
   stroke-linejoin: round;
   fill: none;
 }
 
-#rivers {
+[data-layer="rivers"] {
   stroke: none;
   mask: url(#land);
   cursor: pointer;
   fill-rule: nonzero;
 }
 
-#burgIcons [data-group="anchors"] {
+[data-layer="burgIcons"] [data-group="anchors"] {
   pointer-events: none;
 }
 
-#terrain {
+[data-layer="relief"] {
   fill-rule: nonzero;
   cursor: pointer;
 }
 
-#burgIcons {
+[data-layer="burgIcons"] {
   cursor: pointer;
 }
 
@@ -260,12 +260,12 @@ t,
   stroke-linecap: round;
 }
 
-#routes {
+[data-layer="routes"] {
   fill: none;
   cursor: pointer;
 }
 
-#journeys {
+[data-layer="journeys"] {
   fill: none;
   cursor: pointer;
   marker-start: url(#journey-start);
@@ -280,7 +280,7 @@ i.icon-lock {
   display: inline-block;
 }
 
-#labels {
+[data-layer="labels"] {
   text-anchor: middle;
   dominant-baseline: central;
   paint-order: stroke; /* a label stroke is a halo under the glyphs, never an outline over them */
@@ -365,7 +365,7 @@ i.icon-lock {
   }
 }
 
-#labels text[data-label-type="burg"][data-label-shape="point"] {
+[data-layer="labels"] text[data-label-type="burg"][data-label-shape="point"] {
   dominant-baseline: alphabetic;
   text-anchor: middle;
 }
@@ -1187,13 +1187,13 @@ div.states .icon-resize-vertical,
   margin: 6px 1px 4px 1px;
 }
 
-#debug path.selected {
+[data-layer="debug"] path.selected {
   stroke-width: 0.8;
   stroke: #da3126;
   fill: none;
 }
 
-#debug > text {
+[data-layer="debug"] > text {
   font-size: 2px;
   text-anchor: middle;
   dominant-baseline: central;
@@ -1715,16 +1715,16 @@ div.editorLine {
   margin: 0.4em 0 0 -0.9em;
 }
 
-#ruler {
+[data-layer="rulers"] {
   cursor: pointer;
   fill: none;
 }
 
-#ruler.editable {
+[data-layer="rulers"].editable {
   cursor: move;
 }
 
-#ruler .rulerPoints {
+[data-layer="rulers"] .rulerPoints {
   font-size: calc(4 * var(--px));
   stroke-width: var(--px);
   stroke: #4e5a69;
@@ -1732,27 +1732,27 @@ div.editorLine {
   cursor: pointer;
 }
 
-#ruler.editable .rulerPoints {
+[data-layer="rulers"].editable .rulerPoints {
   cursor: grab;
 }
 
-#ruler .rulerPoints .control {
+[data-layer="rulers"] .rulerPoints .control {
   fill: #999999;
 }
 
-#ruler .white {
+[data-layer="rulers"] .white {
   stroke: currentColor;
 }
 
-#ruler .gray {
+[data-layer="rulers"] .gray {
   pointer-events: none;
 }
 
-#ruler[data-labels="false"] text {
+[data-layer="rulers"][data-labels="false"] text {
   display: none;
 }
 
-#ruler text {
+[data-layer="rulers"] text {
   stroke: none;
   font-family: var(--serif);
   fill: #3d3d3d;
@@ -1761,7 +1761,7 @@ div.editorLine {
   cursor: pointer;
 }
 
-#ruler path.planimeter {
+[data-layer="rulers"] path.planimeter {
   fill: lightblue;
   fill-rule: evenodd;
   fill-opacity: 0.5;
@@ -1790,7 +1790,7 @@ div.editorLine {
   width: 100%;
 }
 
-#gridOverlay {
+[data-layer="grid"] {
   fill: none;
 }
 
@@ -1876,7 +1876,7 @@ div.textual span,
   font-weight: bold;
 }
 
-#markers {
+[data-layer="markers"] {
   cursor: pointer;
   font-family: var(--monospace);
   user-select: none;
@@ -2139,7 +2139,7 @@ svg.button {
   stroke-width: 1.4;
 }
 
-#legend {
+[data-layer="legend"] {
   cursor: move;
   user-select: none;
 }
@@ -2183,7 +2183,7 @@ svg.button {
   stroke-width: 0;
 }
 
-#debug {
+[data-layer="debug"] {
   font-size: 1px;
   opacity: 0.8;
 }
@@ -2479,7 +2479,7 @@ body.view-only #viewbox * {
   cursor: inherit;
 }
 
-body.view-only #scaleBar {
+body.view-only [data-layer="scaleBar"] {
   pointer-events: none;
 }
 

@@ -20,7 +20,7 @@ import { Baseline } from "./baseline";
 import { CUSTOM_CONTROLS, fontSample, updateGridSizeReadout } from "./controls";
 import { destroyControlDialogs, ElementsDialog, PresetSelector } from "./dialogs";
 import { runEffect } from "./effects";
-import { elementFor, type GroupEntry, groupEntriesFor, hasGroups, listElements } from "./elements";
+import { type GroupEntry, groupEntriesFor, hasGroups, listElements } from "./elements";
 import { cardPreview, NEUTRAL, type PreviewValues, sampleColor } from "./preview";
 import { type FieldSpec, row, SchemaForm, STANDARD_CONTROLS } from "./schema-form";
 
@@ -63,7 +63,7 @@ class StyleEditorController {
   open(element?: string, group?: string): void {
     this.wire();
     if (element) {
-      this.elementSelect.value = elementFor(element);
+      this.elementSelect.value = element;
       if (group) this.groupSelect.replaceChildren(new Option(group, group, true, true));
       else this.groupSelect.replaceChildren();
     }

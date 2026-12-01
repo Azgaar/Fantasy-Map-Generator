@@ -48,7 +48,7 @@ function reconcileBurgIcons({ root, bounds }: ViewportRenderContext): void {
     else burgsByGroup.set(burg.group, [burg]);
   }
 
-  const container = root.querySelector<SVGGElement>("#burgIcons");
+  const container = Layers.get("burgIcons").find(root);
   if (!container) return;
 
   const stylesByGroup = styles.burgIcons.groups;

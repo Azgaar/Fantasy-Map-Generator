@@ -2,6 +2,7 @@ import { curveBundle, line, max, min, select } from "d3";
 import { Grid } from "@/model/graph/grid-generator";
 import type { Point } from "@/model/graph/voronoi";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
+import { Layers } from "@/renderers/layers";
 import type { GridGraph } from "@/types/grid-graph";
 import type { PackedGraph } from "@/types/packed-graph";
 import { C_12 } from "@/utils/color-utils";
@@ -14,8 +15,8 @@ import { round } from "@/utils/string-utils";
  * @param {Point[]} points - Array of points representing the positions of each cell
  */
 export const drawCellsValue = (data: unknown[], points: Point[]): void => {
-  select("#debug").selectAll("text").remove();
-  select("#debug")
+  select(Layers.get("debug").find()).selectAll("text").remove();
+  select(Layers.get("debug").find())
     .selectAll("text")
     .data(data)
     .enter()
@@ -35,8 +36,8 @@ export const drawPolygons = (data: number[], grid: GridGraph): void => {
   const scheme = HeightmapColorSchemes.get(styles.heightmap.groups.landHeights.options.scheme);
 
   data = data.map(d => 1 - normalize(d, minimum, maximum));
-  select("#debug").selectAll("polygon").remove();
-  select("#debug")
+  select(Layers.get("debug").find()).selectAll("polygon").remove();
+  select(Layers.get("debug").find())
     .selectAll("polygon")
     .data(data)
     .enter()
@@ -51,8 +52,8 @@ export const drawPolygons = (data: number[], grid: GridGraph): void => {
  * @param packedGraph - The packed graph object containing cell positions and routes
  */
 export const drawRouteConnections = (packedGraph: PackedGraph): void => {
-  select("#debug").select("#connections").remove();
-  const routes = select("#debug").append("g").attr("id", "connections").attr("stroke-width", 0.8);
+  select(Layers.get("debug").find()).select("#connections").remove();
+  const routes = select(Layers.get("debug").find()).append("g").attr("id", "connections").attr("stroke-width", 0.8);
 
   const points = packedGraph.cells.p;
   const links = packedGraph.cells.routes;
@@ -84,7 +85,7 @@ export const drawRouteConnections = (packedGraph: PackedGraph): void => {
  * @param {number} options.radius - Radius of the point
  */
 export const drawPoint = ([x, y]: [number, number], { color = "red", radius = 0.5 }): void => {
-  select("#debug").append("circle").attr("cx", x).attr("cy", y).attr("r", radius).attr("fill", color);
+  select(Layers.get("debug").find()).append("circle").attr("cx", x).attr("cy", y).attr("r", radius).attr("fill", color);
 };
 
 /**
@@ -96,7 +97,7 @@ export const drawPoint = ([x, y]: [number, number], { color = "red", radius = 0.
  */
 export const drawPath = (points: [number, number][], { color = "red", width = 0.5 }): void => {
   const lineGen = line().curve(curveBundle);
-  select("#debug")
+  select(Layers.get("debug").find())
     .append("path")
     .attr("d", round(lineGen(points) as string))
     .attr("stroke", color)

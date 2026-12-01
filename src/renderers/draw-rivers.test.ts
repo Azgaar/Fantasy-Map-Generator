@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from "vitest";
 import type { River } from "@/model/physical/river-generator";
-import type { Layer } from "@/renderers/layers";
+import type { Layer } from "@/renderers/layer";
 import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 
 const mocks = vi.hoisted(() => ({ layerOn: true }));
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => mocks.layerOn } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => mocks.layerOn }
+}));
 
 import "@/model/styles/styles";
 import { Rivers } from "@/model/physical/river-generator";
@@ -45,7 +47,7 @@ const getRiverPath = vi.fn(
 
 beforeEach(() => {
   mocks.layerOn = true;
-  document.body.innerHTML = '<svg id="map"><g id="rivers"></g></svg>';
+  document.body.innerHTML = '<svg id="map"><g id="rivers" data-layer="rivers"></g></svg>';
   globalThis.pack = { rivers: [river(1, 0), river(2, 500)] } as never;
   Object.assign(Rivers, { addMeandering, getRiverPath, getOffset: () => 1 });
   addMeandering.mockClear();
@@ -122,7 +124,7 @@ test("redraw picks up new courses and removed rivers", () => {
 
 test("erasing the layer drops the scene, not just the paths", () => {
   drawRivers(riversLayer);
-  removeRivers();
+  removeRivers(riversLayer);
   expect(pathsCount()).toBe(0);
   expect(document.querySelector('#rivers > g[data-group="regular"]')).not.toBeNull(); // the groups carry the styles
   expect(getRiverBox(1)).toBeNull(); // a hidden layer holds no geometry, of this map or the previous one

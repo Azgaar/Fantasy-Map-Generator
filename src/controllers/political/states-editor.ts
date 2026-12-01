@@ -415,7 +415,7 @@ function renderDialog(): void {
     else if (classList.contains("icon-book")) void Controllers.NotesEditor.open({ type: "state", id: stateId });
     else if (classList.contains("icon-pin")) toggleFog(stateId, classList);
     else if (classList.contains("icon-target"))
-      highlightElement(select("#regions").select(`#state${stateId}`).node() as Element, 4);
+      highlightElement(select(Layers.get("states").find()).select(`#state${stateId}`).node() as Element, 4);
     else if (classList.contains("icon-trash-empty")) stateRemovePrompt(stateId);
     else if (classList.contains("icon-lock") || classList.contains("icon-lock-open"))
       updateLockStatus(stateId, classList);
@@ -453,7 +453,7 @@ function closeStatesEditor(): void {
   if (options.app.mode === "addState") exitAddStateMode();
   statesAnnex.exit();
   Controllers.ColorPicker.close();
-  select("#debug").selectAll(".highlight").remove();
+  select(Layers.get("debug").find()).selectAll(".highlight").remove();
   development = [];
 }
 
@@ -735,11 +735,11 @@ function stateHighlightOn(event: Event): void {
 
   const state = Number((event.target as HTMLElement).dataset.id);
   if (options.app.mode || !state) return;
-  highlightOutline(select("#regions").select(`#state${state}`).attr("d"));
+  highlightOutline(select(Layers.get("states").find()).select(`#state${state}`).attr("d"));
 }
 
 function stateHighlightOff(): void {
-  select("#debug")
+  select(Layers.get("debug").find())
     .selectAll(".highlight")
     .each(function () {
       select(this).transition().duration(1000).attr("opacity", 0).remove();
@@ -995,7 +995,7 @@ function stateChangeExpansionism(state: number, line: HTMLElement, value: string
 
 function toggleFog(state: number, cl: DOMTokenList): void {
   if (options.app.mode) return;
-  const path = select("#statesBody").select(`#state${state}`).attr("d");
+  const path = select(Layers.get("states").find(document, "statesBody")).select(`#state${state}`).attr("d");
   const id = `focusState${state}`;
   cl.contains("inactive") ? fog(id, path) : unfog(id);
   cl.toggle("inactive");
@@ -1018,7 +1018,7 @@ function stateRemove(stateId: number): void {
   for (const province of pack.states[stateId].provinces || []) removeEmblem("province", province);
   States.remove(stateId);
   closeEntityDialogs();
-  select("#debug").selectAll(".highlight").remove();
+  select(Layers.get("debug").find()).selectAll(".highlight").remove();
 
   Layers.draw("burgIcons", "labels", "military", "borders", "provinces", "states");
   refreshEditors(); // this one, and the history and relations, which changed too
@@ -1423,7 +1423,7 @@ function openStateMergeDialog(): void {
     if (!Layers.isOn("states")) return;
     const state = Number((event.currentTarget as HTMLElement).dataset.id);
     if (!state) return;
-    const d = select("#regions").select(`#state${state}`).attr("d");
+    const d = select(Layers.get("states").find()).select(`#state${state}`).attr("d");
     if (!d) return;
 
     stateHighlightOff();
@@ -1477,7 +1477,7 @@ function mergeStates(statesToMerge: number[], rulingStateId: number, asProvinces
   closeEntityDialogs();
 
   unfog();
-  select("#debug").selectAll(".highlight").remove();
+  select(Layers.get("debug").find()).selectAll(".highlight").remove();
   Layers.draw("states", "borders", "burgIcons", "labels", "provinces", "military", "emblems");
   if (asProvinces) Layers.show("provinces");
   refreshEditors(); // this one, and the history and relations, which changed too

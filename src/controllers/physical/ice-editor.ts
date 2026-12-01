@@ -5,7 +5,6 @@ import { Ice } from "@/model/physical/ice-generator";
 import { redrawGlacier, redrawIceberg } from "@/renderers/draw-ice";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -35,7 +34,7 @@ function open(element: SVGElement): void {
   sizeInput.style.display = isGlacier ? "none" : "inline-block";
   if (!isGlacier) sizeInput.value = String(iceElement && "size" in iceElement ? iceElement.size : "");
 
-  select<SVGGElement, unknown>("#ice")
+  select(Layers.get("ice").find())
     .selectAll<SVGElement, unknown>("*")
     .classed("draggable", true)
     .call(drag<SVGElement, unknown>().on("drag", dragElement));
@@ -139,10 +138,7 @@ function dragElement(this: SVGElement, event: D3DragEvent<SVGElement, unknown, u
 
 function closeEditor(): void {
   const wasAdding = ensureEl("iceNew").classList.contains("pressed");
-  select<SVGGElement, unknown>("#ice")
-    .selectAll<SVGElement, unknown>("*")
-    .classed("draggable", false)
-    .on(".drag", null);
+  select(Layers.get("ice").find()).selectAll<SVGElement, unknown>("*").classed("draggable", false).on(".drag", null);
   clearMainTip();
   ensureEl("iceNew").classList.remove("pressed");
   if (wasAdding) applyDefaultViewboxEvents();

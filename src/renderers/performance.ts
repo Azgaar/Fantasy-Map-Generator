@@ -54,7 +54,7 @@ export function applyPerformanceSettings(): void {
   const { shapeRendering, stateHalos } = options.app.performance;
   findEl("viewbox")?.setAttribute("shape-rendering", shapeRendering);
 
-  const halo = findEl("statesHalo");
+  const halo = Layers.get("states").find(document, "statesHalo");
   if (!halo) return;
   halo.style.display = stateHalos ? "" : "none";
   if (stateHalos && pack.cells && !halo.childElementCount) Layers.draw("states");

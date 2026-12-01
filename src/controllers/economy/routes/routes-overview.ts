@@ -6,7 +6,6 @@ import { getRouteBox } from "@/renderers/draw-routes";
 import { Layers } from "@/renderers/layers";
 import { Csv } from "@/services/io/csv";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
 import { dialogState } from "@/ui/dialog/state";
 import {
@@ -231,7 +230,7 @@ function routeChangeTags(this: HTMLInputElement): void {
 function routeHighlightOn(event: Event): void {
   Layers.show("routes");
   const routeId = +(event.target as HTMLElement).dataset.id!;
-  select("#routes")
+  select(Layers.get("routes").find())
     .select(`#route${routeId}`)
     .attr("stroke", "red")
     .attr("stroke-width", 2)
@@ -240,7 +239,7 @@ function routeHighlightOn(event: Event): void {
 
 function routeHighlightOff(e: Event): void {
   const routeId = +(e.target as HTMLElement).dataset.id!;
-  select("#routes")
+  select(Layers.get("routes").find())
     .select(`#route${routeId}`)
     .attr("stroke", null)
     .attr("stroke-width", null)

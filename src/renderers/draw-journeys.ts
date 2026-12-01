@@ -1,14 +1,14 @@
 import { curveCatmullRom, line } from "d3";
+import type { Layer } from "@/renderers/layer";
 import type { Journey, JourneyPoint, JourneySegment } from "@/types/journey";
 import { log } from "@/utils/logger";
-import { ensureEl } from "@/utils/node-utils";
 import { round } from "@/utils/string-utils";
 
-export function drawJourneys(): void {
+export function drawJourneys(layer: Layer): void {
   log.time("drawJourneys");
 
   const journeys = (pack.journeys ?? []).filter(j => j.visible !== false);
-  ensureEl("journeys").innerHTML = journeys.map(getJourneyPaths).join("");
+  layer.getEl().innerHTML = journeys.map(getJourneyPaths).join("");
 
   log.timeEnd("drawJourneys");
 }

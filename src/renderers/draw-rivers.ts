@@ -1,6 +1,7 @@
 import type { River } from "@/model/physical/river-generator";
 import { DEFAULT_RIVER_GROUP, Rivers } from "@/model/physical/river-generator";
-import { type Layer, Layers } from "@/renderers/layers";
+import type { Layer } from "@/renderers/layer";
+import { Layers } from "@/renderers/layers";
 import {
   boundsIntersect,
   Scene,
@@ -43,9 +44,9 @@ export function drawRivers(layer: Layer): void {
 }
 
 /** Drop the paths and the scene behind them; the group elements stay, styled from the store */
-export function removeRivers(): void {
+export function removeRivers(layer: Layer): void {
   scene.invalidate();
-  for (const path of Array.from(document.querySelectorAll("#rivers path"))) path.remove();
+  for (const path of Array.from(layer.getEl().querySelectorAll("path"))) path.remove();
 }
 
 /** Re-render a single edited river, keeping its element (and its editor handlers) in place */
@@ -139,7 +140,7 @@ function buildShape(river: River): RiverShape | null {
 
 function reconcileRivers({ root, bounds }: ViewportRenderContext): void {
   if (!scene.valid || !Layers.isOn("rivers")) return;
-  const container = root.querySelector<SVGGElement>("#rivers");
+  const container = Layers.get("rivers").find(root);
   if (!container) return;
 
   const groups = new Map<string, SVGGElement>();

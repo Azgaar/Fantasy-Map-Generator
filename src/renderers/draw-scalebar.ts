@@ -1,7 +1,7 @@
 import { range, select } from "d3";
+import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { log } from "@/utils/logger";
-import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 
 export function drawScaleBar(
@@ -10,12 +10,10 @@ export function drawScaleBar(
   width = viewport.width,
   height = viewport.height
 ): void {
-  const parentEl = parent || ensureEl<SVGSVGElement>("map");
-  const scaleBar = select(parentEl).select<SVGGElement>("#scaleBar");
-
   // getBBox() below throws on a subtree that is not rendered, so never draw into a hidden scale bar
-  const scaleBarEl = scaleBar.node();
+  const scaleBarEl = Layers.get("scaleBar").find(parent ?? document);
   if (!scaleBarEl || getComputedStyle(scaleBarEl).display === "none") return;
+  const scaleBar = select(scaleBarEl);
 
   const renderedContent = scaleBar.select("#scaleBarContent");
   const isRendered = Boolean(renderedContent.size());

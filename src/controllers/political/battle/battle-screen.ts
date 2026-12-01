@@ -67,6 +67,7 @@ import {
 import { BattleWeatherView } from "@/renderers/battle/draw-battle-weather";
 import { getRegimentStep, moveRegiment } from "@/renderers/draw-military";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
+import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { VERSION } from "@/services/versioning";
 import type { Point } from "@/types/global";
@@ -2326,7 +2327,7 @@ class BattleScreenController {
           regiment.u[unit] = Math.max(Military.getTroops(regiment.u[unit]) - died, 0) / scale;
         }
         regiment.a = sum(Object.values(regiment.u), points => Military.getTroops(points)) / scale;
-        select<SVGGElement, unknown>("#military")
+        select(Layers.get("military").find())
           .select(`g#regiment${regiment.state}-${regiment.i} text.regimentTotal`)
           .text(Military.getTotal(regiment));
       }

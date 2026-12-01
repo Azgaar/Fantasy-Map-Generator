@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import defaults from "@/model/styles/default-styles.json";
 import { stylesSchema } from "@/model/styles/styles-schema";
-import type { Layer } from "@/renderers/layers";
+import type { Layer } from "@/renderers/layer";
 import { drawLakes } from "./draw-lakes";
 
 const createLayer = (groups: string[]) => {

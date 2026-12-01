@@ -559,13 +559,13 @@ const religionHighlightOn = debounce((event: HighlightSource) => {
   if (options.app.mode) return;
 
   const animate = transition().duration(2000).ease(easeSinIn);
-  select("#relig")
+  select(Layers.get("religions").find())
     .select(`#religion${religionId}`)
     .raise()
     .transition(animate)
     .attr("stroke-width", 2.5)
     .attr("stroke", "#d0240f");
-  select("#debug")
+  select(Layers.get("debug").find())
     .select(`#religionsCenter${religionId}`)
     .raise()
     .transition(animate)
@@ -578,8 +578,16 @@ function religionHighlightOff(event: HighlightSource): void {
   const $el = ensureEl("religionsBody").querySelector(`div[data-id='${religionId}']`);
   if ($el) $el.classList.remove("active");
 
-  select("#relig").select(`#religion${religionId}`).transition().attr("stroke-width", null).attr("stroke", null);
-  select("#debug").select(`#religionsCenter${religionId}`).transition().attr("r", "4em").attr("stroke", null);
+  select(Layers.get("religions").find())
+    .select(`#religion${religionId}`)
+    .transition()
+    .attr("stroke-width", null)
+    .attr("stroke", null);
+  select(Layers.get("debug").find())
+    .select(`#religionsCenter${religionId}`)
+    .transition()
+    .attr("r", "4em")
+    .attr("stroke", null);
 }
 
 function religionChangeColor(this: FillBoxElement): void {
@@ -589,8 +597,8 @@ function religionChangeColor(this: FillBoxElement): void {
   const callback = (newFill: string) => {
     this.fill = newFill;
     pack.religions[religionId].color = newFill;
-    select("#relig").select(`#religion${religionId}`).attr("fill", newFill);
-    select("#debug").select(`#religionsCenter${religionId}`).attr("fill", newFill);
+    select(Layers.get("religions").find()).select(`#religion${religionId}`).attr("fill", newFill);
+    select(Layers.get("debug").find()).select(`#religionsCenter${religionId}`).attr("fill", newFill);
   };
 
   void Controllers.ColorPicker.open(currentFill, callback);
@@ -740,9 +748,9 @@ function religionRemovePrompt(this: HTMLElement): void {
 }
 
 function removeReligion(religionId: number): void {
-  select("#relig").select(`#religion${religionId}`).remove();
-  select("#relig").select(`#religion-gap${religionId}`).remove();
-  select("#debug").select(`#religionsCenter${religionId}`).remove();
+  select(Layers.get("religions").find()).select(`#religion${religionId}`).remove();
+  select(Layers.get("religions").find()).select(`#religion-gap${religionId}`).remove();
+  select(Layers.get("debug").find()).select(`#religionsCenter${religionId}`).remove();
 
   Religions.remove(religionId);
 
@@ -750,7 +758,7 @@ function removeReligion(religionId: number): void {
 }
 
 function drawReligionCenters(): void {
-  const debugLayer = select("#debug");
+  const debugLayer = select(Layers.get("debug").find());
   debugLayer.select("#religionCenters").remove();
   const religionCenters = debugLayer
     .append("g")
@@ -992,7 +1000,7 @@ function editReligionNote(this: HTMLElement): void {
 
 function highlightReligion(this: HTMLElement): void {
   const religionId = +(this.closest(".states") as HTMLElement).dataset.id!;
-  const el = select("#relig").select(`#religion${religionId}`).node() as Element | null;
+  const el = select(Layers.get("religions").find()).select(`#religion${religionId}`).node() as Element | null;
   if (el) highlightElement(el, 4);
 }
 
@@ -1018,7 +1026,7 @@ function recalculateReligions(must?: boolean): void {
 }
 
 function closeReligionsEditor(): void {
-  select("#debug").select("#religionCenters").remove();
+  select(Layers.get("debug").find()).select("#religionCenters").remove();
   if (options.app.mode === "addReligion") exitAddReligionMode();
   Controllers.ColorPicker.close();
   Dialog.destroy("religionsEditor");

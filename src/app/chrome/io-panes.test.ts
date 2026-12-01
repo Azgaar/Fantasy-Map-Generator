@@ -10,7 +10,9 @@ const services = vi.hoisted(() => ({
 }));
 vi.mock("@/services", () => ({ Services: services }));
 vi.mock("@/model/options/options-model", () => ({ Options: { set: vi.fn() } }));
-vi.mock("@/renderers/layers", () => ({ Layers: { draw: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
+}));
 vi.mock("@/ui/tooltips", () => ({ tip: vi.fn() }));
 
 const save = (id: string, kind: BrowserSave["kind"], name: string): BrowserSave => ({

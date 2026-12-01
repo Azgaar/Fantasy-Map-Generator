@@ -9,7 +9,13 @@ import "@/model/physical/relief-generator";
 import { drawRelief } from "@/renderers/draw-relief-icons";
 import { ExportMap } from "./export";
 
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: (id: string) => id === "relief", draw: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: {
+    ...(await import("@/renderers/layers.testing")).layerLookup,
+    isOn: (id: string) => id === "relief",
+    draw: vi.fn()
+  }
+}));
 vi.mock("@/services/fonts", () => ({ getUsedFonts: () => [], loadFontsAsDataURI: vi.fn() }));
 beforeEach(() => {
   vi.clearAllMocks();
@@ -17,7 +23,7 @@ beforeEach(() => {
   vi.spyOn(Icons, "isLoaded").mockReturnValue(true);
   vi.spyOn(Icons, "loadAll").mockResolvedValue();
   document.body.innerHTML =
-    '<svg id="map" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs/><g id="viewbox"><g id="terrain"/><g id="goodsIcons"><use href="#custom-goods-map" width="10" height="10"/></g></g></svg><svg id="defElements"><defs><svg id="custom-goods-map" viewBox="0 0 10 10"><path d="M1 1"/></svg></defs></svg>';
+    '<svg id="map" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs/><g id="viewbox"><g id="relief" data-layer="relief"/><g id="goodsIcons" data-group="goodsIcons"><use href="#custom-goods-map" width="10" height="10"/></g></g></svg><svg id="defElements"><defs><svg id="custom-goods-map" viewBox="0 0 10 10"><path d="M1 1"/></svg></defs></svg>';
   globalThis.styles = Styles.parse(undefined);
   styles.relief.options.set = "simple";
   globalThis.pack = {
@@ -35,7 +41,7 @@ beforeEach(() => {
 test.each(["svg", "png"])(
   "%s export waits and uses the start-of-export relief and custom goods snapshot",
   async type => {
-    const terrain = document.querySelector("#terrain")!;
+    const terrain = document.querySelector("#relief")!;
     terrain.setAttribute("stroke", "#aabbcc");
     let finish!: () => void;
     vi.mocked(Icons.retry).mockReturnValue(

@@ -1,6 +1,6 @@
 import { Pack } from "@/model/graph/pack-generator";
+import { Layers } from "@/renderers/layers";
 import type { PackedGraph } from "@/types/packed-graph";
-import { findEl } from "@/utils/node-utils";
 
 interface PaintOverlayValue {
   id: number;
@@ -24,14 +24,11 @@ let overlay: SVGGElement | null = null;
 export function openPaintOverlay(): void {
   removePaintOverlay();
 
-  const debug = findEl("debug");
-  if (!debug) return;
-
   overlay = document.createElementNS("http://www.w3.org/2000/svg", "g");
   overlay.id = overlayId;
   overlay.style.fillOpacity = "0.7";
   overlay.style.pointerEvents = "none";
-  debug.appendChild(overlay);
+  Layers.get("debug").find()?.appendChild(overlay);
 }
 
 export function updatePaintOverlay(graph: PackedGraph, cells: readonly PaintOverlayCell[]): void {

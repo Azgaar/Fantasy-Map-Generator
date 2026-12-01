@@ -27,7 +27,7 @@ import { rn } from "@/utils/number-utils";
 import { MAX_ZOOM, PAN_ZOOM_IDENTITY, type PanZoom, panBy, zoomAt } from "@/utils/pan-zoom-utils";
 import { errorText } from "@/utils/string-utils";
 
-let selected: Selection<SVGElement, unknown, HTMLElement, unknown> | null = null;
+let selected: Selection<SVGElement, unknown, null, undefined> | null = null;
 let selectedId: number | null = null;
 let previewTransform: PanZoom = { ...PAN_ZOOM_IDENTITY };
 let previewMaxZoom = MAX_ZOOM;
@@ -41,8 +41,8 @@ function open(id: number | string): void {
   Layers.show("burgIcons", "labels");
 
   selectedId = +id;
-  selected = select<SVGElement, unknown>("#labels").select<SVGElement>(`[data-label-type='burg'][data-id='${id}']`);
-  if (!selected.size()) selected = select<SVGElement, unknown>("#burgIcons").select<SVGElement>(`[data-id='${id}']`);
+  selected = select(Layers.get("labels").find()).select<SVGElement>(`[data-label-type='burg'][data-id='${id}']`);
+  if (!selected.size()) selected = select(Layers.get("burgIcons").find()).select<SVGElement>(`[data-id='${id}']`);
 
   renderDialog();
   ensureEl("burgEditor").dataset.entity = `burg:${selectedId}`;

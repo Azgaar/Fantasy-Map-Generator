@@ -33,7 +33,6 @@ import { Services } from "@/services";
 import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors, showReports } from "@/ui/dialog/dialog-helpers";
-
 import { dialogState } from "@/ui/dialog/state";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { redrawTracedImage, resetZoom } from "@/ui/map/zoom";
@@ -73,7 +72,9 @@ function open(options?: { mode?: string; tool?: string }): void {
   HeightmapGenerator.clearData(); // release the grid pinned by a previous editing session
   restartHistory();
   select<SVGElement, unknown>("#viewbox").selectAll("#heights").remove();
-  select<SVGElement, unknown>("#viewbox").insert("g", "#terrs").attr("id", "heights");
+  select<SVGElement, unknown>("#viewbox")
+    .insert("g", () => Layers.get("heightmap").getEl())
+    .attr("id", "heights");
 
   if (!mode) showModeDialog(tool);
   else enterHeightmapEditMode(mode, tool);
@@ -385,7 +386,13 @@ function enterHeightmapEditMode(mode: string, tool?: string): void {
     riskBaseHeights = grid.cells.h.slice();
     select<SVGElement, unknown>("#deftemp").selectAll("#land, #water").selectAll("path").remove();
     select<SVGElement, unknown>("#deftemp").select("#featurePaths").selectAll("path").remove();
-    select<SVGElement, unknown>("#viewbox").selectAll("#coastline use, #lakes path, #oceanLayers path").remove();
+    for (const [layer, selector, child] of [
+      ["coastline", "use"],
+      ["lakes", "path"],
+      ["ocean", "path", "oceanLayers"]
+    ] as const)
+      for (const el of Array.from(Layers.get(layer).find(document, child)?.querySelectorAll(selector) ?? []))
+        el.remove();
     filterState.cellType = "all";
   }
   const cellTypeFilterEl = findEl<HTMLSelectElement>("cellTypeFilter");
@@ -449,7 +456,7 @@ function moveCursor(this: SVGElement, event: Event): void {
   if (!pressed) return;
 
   if (pressed.id === "brushLine") {
-    select("#debug").select("line").attr("x2", x).attr("y2", y);
+    select(Layers.get("debug").find()).select("line").attr("x2", x).attr("y2", y);
     return;
   }
 
@@ -542,7 +549,7 @@ function restoreRiskedData(): void {
   grid.cells.h = riskBaseHeights!; // the map is consistent again, so a failed edit can roll back to it
   MapRestoration.applyHeights(edited, { erosion: options.app.heightmapEditor.allowErosion });
   refreshEditors();
-  select("#ice").selectAll("*").remove();
+  select(Layers.get("ice").find()).selectAll("*").remove();
 }
 
 // trigger heightmap redraw and history update if at least 1 cell is changed
@@ -847,7 +854,7 @@ function exitBrushMode(): void {
   applyDefaultViewboxEvents();
   select<SVGSVGElement, unknown>("#map").on("dblclick.zoom", null);
   select<SVGElement, unknown>("#viewbox").on("touchmove mousemove", moveCursor);
-  select("#debug").selectAll("#brushCircle, .lineCircle").remove();
+  select(Layers.get("debug").find()).selectAll("#brushCircle, .lineCircle").remove();
   removeCircle();
 
   ensureEl("brushesSliders").style.display = "none";
@@ -888,12 +895,18 @@ function placeLinearFeature(this: SVGElement, event: MouseEvent): void {
   const [x, y] = getPointer(event, this);
   const toCell = Grid.findCell(x, y);
 
-  const lineCircle = select("#debug").selectAll(".lineCircle");
+  const lineCircle = select(Layers.get("debug").find()).selectAll(".lineCircle");
   if (!lineCircle.size()) {
     // first click: add 1st control point
-    select("#debug").append("line").attr("id", "brushCircle").attr("x1", x).attr("y1", y).attr("x2", x).attr("y2", y);
+    select(Layers.get("debug").find())
+      .append("line")
+      .attr("id", "brushCircle")
+      .attr("x1", x)
+      .attr("y1", y)
+      .attr("x2", x)
+      .attr("y2", y);
 
-    select("#debug")
+    select(Layers.get("debug").find())
       .append("circle")
       .attr("data-cell", toCell)
       .attr("class", "lineCircle")
@@ -906,7 +919,7 @@ function placeLinearFeature(this: SVGElement, event: MouseEvent): void {
 
   // second click: execute operation and remove control points
   const fromCell = +lineCircle.attr("data-cell");
-  select("#debug").selectAll("*").remove();
+  select(Layers.get("debug").find()).selectAll("*").remove();
 
   const power = ensureEl<HTMLInputElement>("heightmapLinePower").valueAsNumber;
   if (power === 0) {

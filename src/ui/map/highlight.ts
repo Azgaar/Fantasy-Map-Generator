@@ -1,11 +1,12 @@
 import { easeBounceOut, easeLinear, easeSinIn, interpolateString, select, transition } from "d3";
+import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
 import { minmax } from "@/utils/number-utils";
 import { parseTransform } from "@/utils/string-utils";
 import { zoomTo } from "./zoom";
 
-const debugLayer = () => select<SVGGElement, unknown>("#debug");
+const debugLayer = () => select(Layers.get("debug").find());
 
 function getBBox(element: Element): DOMRect {
   const attr = (name: string) => Number.parseFloat(element.getAttribute(name) || "0") || 0;

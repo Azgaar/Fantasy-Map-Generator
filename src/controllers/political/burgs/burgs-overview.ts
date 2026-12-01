@@ -309,7 +309,9 @@ function renderDialog(): void {
   applyLineHighlighting(dialogId, ({ target, cellId }) => {
     const burgId = pack.cells.burg[cellId];
     if (burgId) return burgId;
-    const burg = target.closest<SVGElement>("#labels [data-label-type='burg'][data-id], #burgIcons [data-id]");
+    const burg = target.closest<SVGElement>(
+      "[data-layer=labels] [data-label-type='burg'][data-id], [data-layer=burgIcons] [data-id]"
+    );
     return burg ? Number(burg.dataset.id) : undefined;
   });
 
@@ -563,12 +565,12 @@ function burgChangeTags(this: HTMLInputElement): void {
 
 function burgHighlightOn(event: Event): void {
   const burg = +(event.target as HTMLElement).dataset.id!;
-  const label = select("#labels").select(`[data-label-type='burg'][data-id='${burg}']`);
+  const label = select(Layers.get("labels").find()).select(`[data-label-type='burg'][data-id='${burg}']`);
   if (label.size()) label.classed("drag", true);
 }
 
 function burgHighlightOff(): void {
-  select("#labels").selectAll("text[data-label-type='burg'].drag").classed("drag", false);
+  select(Layers.get("labels").find()).selectAll("text[data-label-type='burg'].drag").classed("drag", false);
 }
 
 function zoomIntoBurg(this: HTMLElement): void {

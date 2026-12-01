@@ -9,7 +9,6 @@ import { undraw } from "@/renderers/undraw";
 import { viewport } from "@/renderers/viewport/viewport";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { applyGraphSize, fitMapToScreen, redrawMap } from "@/ui/map/canvas";
 import { resetZoom } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
@@ -162,8 +161,8 @@ function recalculateMapSize(x0: number, y0: number, scale: number): void {
 
 function rescaleBurgStyles(scale: number): void {
   Burgs.ensureBurgGroupStyles(); // a group without a store entry would silently skip the rescale
-  for (const group of ensureEl("burgIcons").querySelectorAll<SVGGElement>(":scope > g")) {
-    const iconStyle = styles.burgIcons.groups[group.id]?.groups.icons;
+  for (const group of Layers.get("burgIcons").find()?.querySelectorAll<SVGGElement>(":scope > g") ?? []) {
+    const iconStyle = styles.burgIcons.groups[group.dataset.group ?? ""]?.groups.icons;
     if (iconStyle) iconStyle.options.size = rn(minmax(iconStyle.options.size * scale, 0.2, 10), 2);
     group.remove();
   }

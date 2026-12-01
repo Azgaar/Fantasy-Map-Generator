@@ -372,7 +372,7 @@ function renderDialog(): void {
     else if (cl.contains("provinceStability")) void Controllers.StabilityOverview.open(stateId);
     else if (cl.contains("provinceEconomy")) void Controllers.EconomyOverview.open("province", p);
     else if (cl.contains("icon-target"))
-      highlightElement(select<SVGGElement, unknown>("#provs").select(`#province${p}`).node() as Element, 8);
+      highlightElement(select(Layers.get("provinces").find()).select(`#province${p}`).node() as Element, 8);
     else if (cl.contains("icon-pin")) toggleFog(p, cl);
     else if (cl.contains("icon-book")) void Controllers.NotesEditor.open({ type: "province", id: p });
     else if (cl.contains("icon-trash-empty")) removeProvince(p);
@@ -583,7 +583,7 @@ function provinceHighlightOn(event: Event): void {
   if (!Layers.isOn("provinces")) return;
   if (options.app.mode) return;
   const animate = transition().duration(2000).ease(easeSinIn);
-  select<SVGGElement, unknown>("#provs")
+  select(Layers.get("provinces").find())
     .select(`#province${province}`)
     .raise()
     .transition(animate)
@@ -600,15 +600,15 @@ function provinceHighlightOff(event?: Event): void {
   }
 
   if (!Layers.isOn("provinces") || !province) {
-    select("#debug").selectAll(".highlight").remove();
+    select(Layers.get("debug").find()).selectAll(".highlight").remove();
     return;
   }
-  select<SVGGElement, unknown>("#provs")
+  select(Layers.get("provinces").find())
     .select(`#province${province}`)
     .transition()
     .attr("stroke-width", null)
     .attr("stroke", null);
-  select("#debug").selectAll(".highlight").remove();
+  select(Layers.get("debug").find()).selectAll(".highlight").remove();
 }
 
 function changeFill(fillBox: FillBoxElement): void {
@@ -723,7 +723,7 @@ function changePopulation(province: number): void {
 }
 
 function toggleFog(p: number, cl: DOMTokenList): void {
-  const path = select<SVGGElement, unknown>("#provs").select(`#province${p}`).attr("d");
+  const path = select(Layers.get("provinces").find()).select(`#province${p}`).attr("d");
   const id = `focusProvince${p}`;
   if (cl.contains("inactive")) fog(id, path);
   else unfog(id);
@@ -741,7 +741,7 @@ function removeProvince(p: number): void {
       unfog(`focusProvince${p}`);
       removeEmblem("province", p);
 
-      const g = select<SVGGElement, unknown>("#provs").select("#provincesBody");
+      const g = select(Layers.get("provinces").find()).select("#provincesBody");
       g.select(`#province${p}`).remove();
       g.select(`#province-gap${p}`).remove();
       Layers.draw("borders");
@@ -1279,7 +1279,7 @@ function removeAllProvinces(): void {
 
       unfog();
       Layers.draw("borders");
-      select<SVGGElement, unknown>("#provs").select("#provincesBody").remove();
+      select(Layers.get("provinces").find()).select("#provincesBody").remove();
       Layers.hide("provinces");
       Layers.draw("labels");
 
@@ -1431,7 +1431,7 @@ function highlightProvinceOnMergeHover(event: Event): void {
   if (!Layers.isOn("provinces")) return;
   const province = +(event.currentTarget as HTMLElement).dataset.id!;
   if (!province) return;
-  const d = select<SVGGElement, unknown>("#provs").select(`#province${province}`).attr("d");
+  const d = select(Layers.get("provinces").find()).select(`#province${province}`).attr("d");
   if (!d) return;
 
   provinceHighlightOff(event);
@@ -1452,7 +1452,7 @@ function mergeProvinces(ids: number[], primary: number): void {
 
   Layers.draw("provinces", "borders", "labels");
   unfog();
-  select("#debug").selectAll(".highlight").remove();
+  select(Layers.get("debug").find()).selectAll(".highlight").remove();
   refreshProvincesEditor();
 }
 

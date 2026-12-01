@@ -9,7 +9,6 @@ import { getRiverBox, toggleBasinHighlight } from "@/renderers/draw-rivers";
 import { Layers } from "@/renderers/layers";
 import { Csv } from "@/services/io/csv";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { applyLineHighlighting } from "@/ui/dialog/highlighting";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
 import { dialogState } from "@/ui/dialog/state";
@@ -173,7 +172,7 @@ function renderDialog(): void {
   applyLineHighlighting(dialogId, ({ target, cellId }) => {
     const riverId = pack.cells.r[cellId];
     if (riverId) return riverId;
-    const river = target.closest<SVGElement>("#rivers [id^='river']");
+    const river = target.closest<SVGElement>("[data-layer=rivers] [id^='river']");
     return river && /^river\d+$/.test(river.id) ? Number(river.id.slice(5)) : undefined;
   });
 
@@ -301,12 +300,12 @@ function riverChangeTags(this: HTMLInputElement): void {
 function riverHighlightOn(event: Event): void {
   Layers.show("rivers");
   const r = +(event.target as HTMLElement).dataset.id!;
-  select("#rivers").select(`#river${r}`).attr("stroke", "red").attr("stroke-width", 1);
+  select(Layers.get("rivers").find()).select(`#river${r}`).attr("stroke", "red").attr("stroke-width", 1);
 }
 
 function riverHighlightOff(e: Event): void {
   const r = +(e.target as HTMLElement).dataset.id!;
-  select("#rivers").select(`#river${r}`).attr("stroke", null).attr("stroke-width", null);
+  select(Layers.get("rivers").find()).select(`#river${r}`).attr("stroke", null).attr("stroke-width", null);
 }
 
 function zoomToRiver(this: HTMLElement): void {

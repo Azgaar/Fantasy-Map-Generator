@@ -137,7 +137,7 @@ function renderDialog(): void {
   ensureEl<HTMLInputElement>("journeysSearch").value = filterState.search;
   bindColumnSorting(dialogId, journeysTable.reset);
   applyLineHighlighting(dialogId, ({ target }) => {
-    const group = target.closest<SVGElement>("#journeys > g[id^='journey']");
+    const group = target.closest<SVGElement>("[data-layer=journeys] > g[id^='journey']");
     return group ? Number(group.id.slice("journey".length)) : undefined;
   });
 

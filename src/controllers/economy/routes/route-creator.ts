@@ -5,7 +5,6 @@ import { Pack } from "@/model/graph/pack-generator";
 import { setTempRoute } from "@/renderers/draw-routes";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { stopMapPlacement } from "@/ui/map/map-placement";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
@@ -27,8 +26,8 @@ function open(defaultGroup?: string): void {
   Layers.show("cells");
 
   tip(t("Click to add route point"), true);
-  select("#debug").append("g").attr("id", "controlCells");
-  select("#debug").append("g").attr("id", "controlPoints");
+  select(Layers.get("debug").find()).append("g").attr("id", "controlCells");
+  select(Layers.get("debug").find()).append("g").attr("id", "controlPoints");
   select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", onClick);
 
   creatorPoints = [];
@@ -106,7 +105,7 @@ function removePoint(pointString: string): void {
 }
 
 function drawRoute(points: number[][]): void {
-  select("#debug")
+  select(Layers.get("debug").find())
     .select("#controlCells")
     .selectAll("polygon")
     .data(points)
@@ -114,7 +113,7 @@ function drawRoute(points: number[][]): void {
     .attr("points", (p: number[]) => String(Pack.getPolygon(p[2])))
     .attr("class", "current");
 
-  select("#debug")
+  select(Layers.get("debug").find())
     .select("#controlPoints")
     .selectAll("circle")
     .data(points)
@@ -142,8 +141,8 @@ function completeCreation(): void {
 }
 
 function closeRouteCreator(): void {
-  select("#debug").select("#controlCells").remove();
-  select("#debug").select("#controlPoints").remove();
+  select(Layers.get("debug").find()).select("#controlCells").remove();
+  select(Layers.get("debug").find()).select("#controlPoints").remove();
   setTempRoute(null);
 
   applyDefaultViewboxEvents();
