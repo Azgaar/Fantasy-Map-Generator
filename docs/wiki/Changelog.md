@@ -13,6 +13,15 @@ Check out [Dev board](https://github.com/users/Azgaar/projects/3/views/1?sumFiel
 Current version of the Fantasy Map Generator is the latest `master` branch. You can download it here: https://github.com/Azgaar/Fantasy-Map-Generator/archive/refs/heads/master.zip. Also see [the wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Q&A#can-i-use-the-generator-offline).
 
 - Transform Tool: ability to change map size
+- River generator: depression fill performance improvement
+- Generator: faster routes, icebergs and culture placement on big maps
+- Burgs: towns keep their distance from each other, not only from capitals
+- Precipitation: no wet stripe along the map edge
+- Routes: roads prefer lowlands to low hills; fewer split routes
+- Religions: every cult and organized religion spreads beyond its center
+- Cultures: rare cultures stay rare when many are generated; kept cultures keep their origins on regeneration
+- Rebels: rise anywhere along the border, not at its north-western end
+- Markers: no portals in removed burgs
 
 **[1.160.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.160.0) - 2026-11-30**:
 

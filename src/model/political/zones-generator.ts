@@ -242,7 +242,8 @@ class ZonesModule {
 
     const cellsArray: number[] = [];
     const queue: number[] = [];
-    const borderCellId = cells.i.find(i => inside(i) && atBorder(i));
+    const borderCells = cells.i.filter(i => inside(i) && atBorder(i));
+    const borderCellId = borderCells.length ? ra(borderCells) : undefined; // anywhere on the border, not its first cell
     // away from the neighbor, it rises around the province's capital, or anywhere when that lies outside it
     const capital = risen?.burg?.cell;
     const start =

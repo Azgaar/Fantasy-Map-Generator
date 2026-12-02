@@ -609,9 +609,9 @@ const types: Record<string, Record<string, number>> = {
 
 const expansionismMap: Record<string, () => number> = {
   Folk: () => 0,
-  Organized: () => gauss(5, 3, 0, 10, 1),
-  Cult: () => gauss(0.5, 0.5, 0, 5, 1),
-  Heresy: () => gauss(1, 0.5, 0, 5, 1)
+  Organized: () => gauss(5, 3, 0.1, 10, 1),
+  Cult: () => gauss(0.5, 0.5, 0.1, 5, 1),
+  Heresy: () => gauss(1, 0.5, 0.1, 5, 1)
 };
 
 /** The culture and the living cultures of its ancestry: they share one folk religion */
@@ -1102,7 +1102,7 @@ class ReligionsModule {
         const passageCost = this.getPassageCost(cellId, nextCell);
 
         const cellCost = cultureCost + stateCost + passageCost;
-        const totalCost = p + 10 + cellCost / expansionism;
+        const totalCost = p + 10 + cellCost / Math.max(expansionism, 0.1); // 0 may be set in the editor
         if (totalCost > maxExpansionCost) return;
 
         if (!cost[nextCell] || totalCost < cost[nextCell]) {

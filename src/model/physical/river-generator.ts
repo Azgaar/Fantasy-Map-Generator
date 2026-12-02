@@ -67,8 +67,6 @@ class RiverModule {
     }
   };
 
-  smallLength: number | null = null;
-
   regenerate(): void {
     this.generate(true, this.getLocked());
     this.specify();
@@ -456,7 +454,7 @@ class RiverModule {
 
     cells.fl = new Uint16Array(cells.i.length); // water flux array
     cells.r = new Uint16Array(cells.i.length); // rivers array
-    cells.conf = new Uint8Array(cells.i.length); // confluences array
+    cells.conf = new Uint16Array(cells.i.length); // confluences array: holds flux until calculateConfluenceFlux
     let riverNext = Math.max(0, ...locked.map(({ river }) => river.i)) + 1; // generated ids follow the locked ones
 
     const h = this.alterHeights();
@@ -760,23 +758,25 @@ class RiverModule {
     const rivers = pack.rivers;
     if (!rivers.length) return;
 
+    const smallLength = this.getSmallLength();
     for (const river of rivers) {
       river.parent = this.getParent(river.i);
       river.basin = this.getBasin(river.i);
-      if (!river.lock) river.type = this.getType(river); // a locked river keeps its name and type
+      if (!river.lock) river.type = this.getType(river, smallLength); // a locked river keeps its name and type
     }
     Toponyms.nameRivers(rivers);
   }
 
-  getType({ i, length, parent }: River) {
-    if (this.smallLength === null) {
-      const threshold = Math.ceil(pack.rivers.length * 0.15);
-      this.smallLength = pack.rivers.map(r => r.length || 0).sort((a: number, b: number) => a - b)[threshold];
-    }
-
-    const isSmall: boolean = length < (this.smallLength as number);
+  getType({ i, length, parent }: River, smallLength = this.getSmallLength()) {
+    const isSmall = length < smallLength;
     const isFork = each(3)(i) && parent && parent !== i;
     return rw(this.riverTypes[isFork ? "fork" : "main"][isSmall ? "small" : "big"]);
+  }
+
+  /** rivers shorter than this are the map's small ones */
+  private getSmallLength(): number {
+    const threshold = Math.ceil(pack.rivers.length * 0.15);
+    return pack.rivers.map(r => r.length || 0).sort((a, b) => a - b)[threshold];
   }
 
   /** The stock group the whole land course suits */

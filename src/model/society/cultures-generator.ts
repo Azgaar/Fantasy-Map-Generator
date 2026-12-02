@@ -1678,7 +1678,10 @@ class CulturesGenerator {
         if (defaultCultures.every(d => d.odd === 1)) return defaultCultures.splice(0, culturesNumber) as Culture[];
       }
 
-      for (let culture: Culture, rnd: number, i = 0; cultures.length < culturesNumber && defaultCultures.length > 0; ) {
+      while (cultures.length < culturesNumber && defaultCultures.length > 0) {
+        let culture: Culture;
+        let rnd: number;
+        let i = 0; // attempts for this pick
         do {
           rnd = rand(defaultCultures.length - 1);
           culture = defaultCultures[rnd] as Culture;
@@ -1702,7 +1705,9 @@ class CulturesGenerator {
       let spacing = (options.map.graph.width + options.map.graph.height) / 2 / count;
       const MAX_ATTEMPTS = 100;
 
-      const sorted = [...populated].sort((a, b) => sortingFn(b) - sortingFn(a));
+      const score = new Float64Array(this.cells.i.length);
+      for (const i of populated) score[i] = sortingFn(i);
+      const sorted = [...populated].sort((a, b) => score[b] - score[a]);
       const max = Math.floor(sorted.length / 2);
 
       let cellId = 0;
@@ -1743,11 +1748,17 @@ class CulturesGenerator {
       return rn(((Math.random() * options.generation.cultures.sizeVariety) / 2 + 1) * base, 1);
     };
 
+    // kept cultures get new ids by position: their origins must follow
+    const keptIds = new Map(cultures.flatMap((c, at): [number, number][] => (c.lock ? [[c.i!, at + 1]] : [])));
+    keptIds.set(0, 0);
+
     cultures.forEach((c: Culture, i: number) => {
       const newId = i + 1;
 
       if (c.lock) {
         codes.push(c.code as string);
+        const origins = (c.origins ?? []).flatMap(origin => keptIds.get(origin ?? 0) ?? []);
+        c.origins = origins.length ? origins : [0];
         const lockedCenter = c.center === undefined ? undefined : this.cells.p[c.center];
         if (lockedCenter) centers.add(lockedCenter);
 

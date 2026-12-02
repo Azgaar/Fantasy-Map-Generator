@@ -79,7 +79,13 @@ export class GoodsModule {
     const spread = new Function(methods, `return ${good.distribution}`);
     const free = (cellId: number) =>
       !cells.good[cellId] && !(cells.biome[cellId] === 11 && pack.biomes[11].habitability === 0); // glaciers
-    const fits = (cellId: number) => free(cellId) && spread(this.getMethods(cellId));
+    let current = 0;
+    const cellMethods = this.getMethods(() => current); // one set for all cells: they read `current`
+    const fits = (cellId: number) => {
+      if (!free(cellId)) return false;
+      current = cellId;
+      return spread(cellMethods);
+    };
 
     let eligible: number[] | null = null; // listed once random draws keep missing
     const pickAnywhere = () => {
@@ -144,26 +150,28 @@ export class GoodsModule {
     if (changed) Options.save();
   }
 
-  getMethods(cellId = 0) {
+  /** the distribution functions for a cell, or for the cell a getter names when it is called */
+  getMethods(cell: number | (() => number) = 0) {
+    const at = typeof cell === "number" ? () => cell : cell;
     return {
       random: (number: number) => number >= 100 || (number > 0 && number / 100 > Math.random()),
-      nth: (number: number) => !(cellId % number),
-      minPop: (min: number) => (pack.cells.pop?.[cellId] ?? 0) >= min, // no population yet on a new map
-      maxPop: (max: number) => (pack.cells.pop?.[cellId] ?? 0) <= max,
-      minHabitability: (min: number) => pack.biomes[pack.cells.biome[cellId]].habitability >= min,
-      habitability: () => pack.biomes[pack.cells.biome[cellId]].habitability > Math.random() * 100,
-      elevation: () => pack.cells.h[cellId] / 100 > Math.random(),
-      biome: (...biomes: number[]) => biomes.includes(pack.cells.biome[cellId]),
-      minHeight: (heigh: number) => pack.cells.h[cellId] >= heigh,
-      maxHeight: (heigh: number) => pack.cells.h[cellId] <= heigh,
-      minTemp: (temp: number) => grid.cells.temp[pack.cells.g[cellId]] >= temp,
-      maxTemp: (temp: number) => grid.cells.temp[pack.cells.g[cellId]] <= temp,
-      shore: (...rings: number[]) => rings.includes(pack.cells.t[cellId]),
+      nth: (number: number) => !(at() % number),
+      minPop: (min: number) => (pack.cells.pop?.[at()] ?? 0) >= min, // no population yet on a new map
+      maxPop: (max: number) => (pack.cells.pop?.[at()] ?? 0) <= max,
+      minHabitability: (min: number) => pack.biomes[pack.cells.biome[at()]].habitability >= min,
+      habitability: () => pack.biomes[pack.cells.biome[at()]].habitability > Math.random() * 100,
+      elevation: () => pack.cells.h[at()] / 100 > Math.random(),
+      biome: (...biomes: number[]) => biomes.includes(pack.cells.biome[at()]),
+      minHeight: (heigh: number) => pack.cells.h[at()] >= heigh,
+      maxHeight: (heigh: number) => pack.cells.h[at()] <= heigh,
+      minTemp: (temp: number) => grid.cells.temp[pack.cells.g[at()]] >= temp,
+      maxTemp: (temp: number) => grid.cells.temp[pack.cells.g[at()]] <= temp,
+      shore: (...rings: number[]) => rings.includes(pack.cells.t[at()]),
       type: (...types: string[]) => {
-        const feature = pack.features[pack.cells.f[cellId]];
+        const feature = pack.features[pack.cells.f[at()]];
         return types.includes(feature.type) || (!!feature.subtype && types.includes(feature.subtype));
       },
-      river: () => pack.cells.r[cellId]
+      river: () => pack.cells.r[at()]
     };
   }
 

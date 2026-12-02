@@ -353,6 +353,7 @@ export const findPath = (
   while (queue.length) {
     const currentCost = queue.peekValue();
     const current = queue.pop();
+    if (currentCost > cost[current]) continue; // stale entry: a cheaper one was expanded already
 
     for (const next of packedGraph.cells.c[current]) {
       if (isExit(next, current)) {

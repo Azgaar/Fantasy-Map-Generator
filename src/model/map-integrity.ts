@@ -148,9 +148,7 @@ class MapIntegrityModule {
           fail("route-links", from);
       }
     }
-    // the cache is private: read it as a diagnostic, never write it
-    const cached = (Routes as unknown as { connections?: Map<string, boolean> }).connections;
-    for (const key of cached?.keys() ?? []) if (!routePairs.has(key)) fail("route-cache", key);
+    for (const key of Routes.listConnections()) if (!routePairs.has(key)) fail("route-cache", key);
 
     for (const journey of pack.journeys ?? []) {
       for (const segment of journey.segments) {

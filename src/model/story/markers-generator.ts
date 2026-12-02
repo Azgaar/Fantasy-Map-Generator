@@ -1574,7 +1574,7 @@ class MarkersModule {
   private listPortals({ burgs }: PackedGraph) {
     return burgs
       .slice(1, Math.ceil(burgs.length / 10) + 1)
-      .filter(({ cell }) => !this.occupied[cell])
+      .filter(({ cell, removed }) => !removed && !this.occupied[cell])
       .map(burg => burg.cell);
   }
 

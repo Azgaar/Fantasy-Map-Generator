@@ -50,7 +50,7 @@ class IceModule {
       if (isolines[type]?.polygons) {
         isolines[type].polygons.forEach((points: Point[]) => {
           const clipped = clipPoly(points, options.map.graph.width, options.map.graph.height);
-          const ice: Glacier = { i: this.getNextId(), points: clipped, type: "glacier" };
+          const ice: Glacier = { i: pack.ice.length, points: clipped, type: "glacier" };
           pack.ice.push(ice);
         });
       }
@@ -74,20 +74,17 @@ class IceModule {
         ([x, y]): Point => [rn(lerp(cx, x, size), 2), rn(lerp(cy, y, size), 2)]
       );
 
-      const ice: Iceberg = { i: this.getNextId(), points, type: "iceberg", cellId, size };
+      const ice: Iceberg = { i: pack.ice.length, points, type: "iceberg", cellId, size }; // ids are contiguous after clear()
       pack.ice.push(ice);
     }
   }
 
   // Find next available id for new ice element idealy filling gaps
   private getNextId() {
-    if (pack.ice.length === 0) return 0;
-    // find gaps in existing ids
-    const existingIds = pack.ice.map(e => e.i).sort((a, b) => a - b);
-    for (let id = 0; id < existingIds[existingIds.length - 1]; id++) {
-      if (!existingIds.includes(id)) return id;
-    }
-    return existingIds[existingIds.length - 1] + 1;
+    const ids = new Set(pack.ice.map(e => e.i));
+    let id = 0;
+    while (ids.has(id)) id++;
+    return id;
   }
 
   private clear() {

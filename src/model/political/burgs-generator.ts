@@ -174,6 +174,7 @@ class BurgModule {
           });
           added++;
           cells.burg[cell] = burgId;
+          burgsQuadtree.add([x, y]);
         }
 
         spacing *= 0.5;

@@ -713,11 +713,11 @@ class StatesModule {
           if (i === f || i === suzerain || states[i].removed) continue;
           states[f].diplomacy![i] = states[suzerain].diplomacy![i];
           if (states[suzerain].diplomacy![i] === "Suzerain") states[f].diplomacy![i] = "Ally";
-          for (let e = 1; e < states.length; e++) {
-            if (e === f || e === suzerain || states[e].removed) continue;
-            if (states[e].diplomacy![suzerain] === "Suzerain" || states[e].diplomacy![suzerain] === "Vassal") continue;
-            states[e].diplomacy![f] = states[e].diplomacy![suzerain];
-          }
+        }
+        for (let e = 1; e < states.length; e++) {
+          if (e === f || e === suzerain || states[e].removed) continue;
+          if (states[e].diplomacy![suzerain] === "Suzerain" || states[e].diplomacy![suzerain] === "Vassal") continue;
+          states[e].diplomacy![f] = states[e].diplomacy![suzerain];
         }
         continue;
       }
@@ -736,7 +736,8 @@ class StatesModule {
           states[t].type === "Naval" &&
           cells.f[states[f].center] !== cells.f[states[t].center];
         const neib = naval ? false : states[f].neighbors!.includes(t);
-        const neibOfNeib = naval || neib ? false : states[f].neighbors!.some(n => states[n].neighbors!.includes(t));
+        const neibOfNeib =
+          naval || neib ? false : states[f].neighbors!.some(n => n && states[n].neighbors!.includes(t)); // Neutrals link no one
 
         let status = naval ? rw(navals) : neib ? rw(neibs) : neibOfNeib ? rw(neibsOfNeibs) : rw(far);
 
@@ -902,6 +903,7 @@ class StatesModule {
       return tier;
     });
 
+    const diversities = this.getDiversities();
     const monarchy = ["Duchy", "Grand Duchy", "Principality", "Kingdom", "Empire"]; // per expansionism tier
     const republic = {
       Republic: 75,
@@ -1028,7 +1030,7 @@ class StatesModule {
       s.economy.marketFee = this.defineMarketFee(s);
       s.economy.tariffs = this.defineTariffs(s);
       s.alert = this.defineAlert(s);
-      s.economy.budget = this.defineBudget(s, this.defineCorruption(s));
+      s.economy.budget = this.defineBudget(s, this.defineCorruption(s, diversities[s.i]));
     }
   }
 
@@ -1097,12 +1099,12 @@ class StatesModule {
   }
 
   /** Percent of each expense officials pocket */
-  defineCorruption(state: State): number {
+  defineCorruption(state: State, diversity = this.getDiversity(state)): number {
     if (!levies(state)) return 0;
     const form =
       (CORRUPTION_BY_FORM[state.form || ""] ?? CORRUPTION_BY_FORM.Monarchy) *
       (DESPOTIC_FORMS.includes(state.formName || "") ? 2 : 1);
-    return Math.round(form + SIZE_CORRUPTION * this.getSize(state) + DIVERSITY_CORRUPTION * this.getDiversity(state));
+    return Math.round(form + SIZE_CORRUPTION * this.getSize(state) + DIVERSITY_CORRUPTION * diversity);
   }
 
   /** Size against the largest state by root of cells, 0–1; 0 for a lone city-state */
@@ -1113,18 +1115,24 @@ class StatesModule {
 
   /** Share of people outside its culture and its capital's faith, each counting half: 0 to 1 */
   getDiversity(state: State): number {
-    const { cells, burgs } = pack;
-    const religion = cells.religion?.[burgs[state.capital]?.cell ?? -1] || 0;
-    let people = 0;
-    let strangers = 0;
+    return this.getDiversities()[state.i] ?? 0;
+  }
+
+  /** getDiversity of every state, by state id, in one pass over the cells */
+  private getDiversities(): Float64Array {
+    const { cells, burgs, states } = pack;
+    const faiths = states.map(state => cells.religion?.[burgs[state.capital]?.cell ?? -1] || 0);
+    const people = new Float64Array(states.length);
+    const strangers = new Float64Array(states.length);
     for (let i = 0; i < cells.i.length; i++) {
-      if (cells.state[i] !== state.i) continue;
+      const state = states[cells.state[i]];
+      if (!state) continue;
       const weight = (cells.pop[i] || 0) + (cells.burg[i] ? burgs[cells.burg[i]]?.population || 0 : 0);
-      people += weight;
-      if (cells.culture[i] !== state.culture) strangers += weight / 2;
-      if ((cells.religion?.[i] || 0) !== religion) strangers += weight / 2;
+      people[state.i] += weight;
+      if (cells.culture[i] !== state.culture) strangers[state.i] += weight / 2;
+      if ((cells.religion?.[i] || 0) !== faiths[state.i]) strangers[state.i] += weight / 2;
     }
-    return people ? strangers / people : 0;
+    return strangers.map((value, id) => (people[id] ? value / people[id] : 0));
   }
 
   /** The form's fee, moved as the sales tax is: no extra random roll, so generation is unchanged */
