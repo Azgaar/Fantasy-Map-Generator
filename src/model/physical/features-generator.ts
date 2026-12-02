@@ -83,18 +83,20 @@ class FeatureModule {
     increment: number;
     limit?: number;
   }) {
-    for (let distance = start, marked = Infinity; marked > 0 && distance !== limit; distance += increment) {
-      marked = 0;
-      const prevDistance = distance - increment;
-      for (let cellId = 0; cellId < neighbors.length; cellId++) {
-        if (distanceField[cellId] !== prevDistance) continue;
+    let frontier: number[] = [];
+    for (let cellId = 0; cellId < neighbors.length; cellId++)
+      if (distanceField[cellId] === start - increment) frontier.push(cellId);
 
+    for (let distance = start; frontier.length && distance !== limit; distance += increment) {
+      const marked: number[] = [];
+      for (const cellId of frontier) {
         for (const neighborId of neighbors[cellId]) {
           if (distanceField[neighborId] !== this.UNMARKED) continue;
           distanceField[neighborId] = distance;
-          marked++;
+          marked.push(neighborId);
         }
       }
+      frontier = marked;
     }
   }
 

@@ -25,6 +25,7 @@ class LakesModule {
   }
 
   cleanupLakeData = () => {
+    const riverIds = new Set(pack.rivers.map(river => river.i));
     for (const feature of pack.features) {
       if (feature.type !== "lake") continue;
       delete feature.river;
@@ -33,12 +34,11 @@ class LakesModule {
       delete feature.closed;
       feature.height = rn(feature.height, 3);
 
-      const inlets = feature.inlets?.filter(r => pack.rivers.find(river => river.i === r));
+      const inlets = feature.inlets?.filter(r => riverIds.has(r));
       if (!inlets?.length) delete feature.inlets;
       else feature.inlets = inlets;
 
-      const outlet = feature.outlet && pack.rivers.find(river => river.i === feature.outlet);
-      if (!outlet) delete feature.outlet;
+      if (!feature.outlet || !riverIds.has(feature.outlet)) delete feature.outlet;
     }
   };
 
@@ -83,6 +83,7 @@ class LakesModule {
   detectCloseLakes(h: number[] | Uint8Array) {
     const { cells } = pack;
     const ELEVATION_LIMIT = options.generation.lakeElevationLimit;
+    const checked = new Uint32Array(cells.i.length); // stamped with the lake id
 
     pack.features.forEach(feature => {
       if (feature.type !== "lake") return;
@@ -97,14 +98,13 @@ class LakesModule {
       let isDeep = true;
       const lowestShorelineCell = feature.shoreline.reduce((minCell, c) => (h[c] < h[minCell] ? c : minCell));
       const queue = [lowestShorelineCell];
-      const checked = [];
-      checked[lowestShorelineCell] = true;
+      checked[lowestShorelineCell] = feature.i;
 
       while (queue.length && isDeep) {
         const cellId: number = queue.pop() as number;
 
         for (const neibCellId of cells.c[cellId]) {
-          if (checked[neibCellId]) continue;
+          if (checked[neibCellId] === feature.i) continue;
           if (h[neibCellId] >= MAX_ELEVATION) continue;
 
           if (h[neibCellId] < 20) {
@@ -112,7 +112,7 @@ class LakesModule {
             if (nFeature.type === "ocean" || feature.height > nFeature.height) isDeep = false;
           }
 
-          checked[neibCellId] = true;
+          checked[neibCellId] = feature.i;
           queue.push(neibCellId);
         }
       }

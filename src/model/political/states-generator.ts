@@ -25,7 +25,7 @@ import { minmax, rn } from "@/utils/number-utils";
 import { getPolesOfInaccessibility } from "@/utils/path-utils";
 import { gauss, generateSeed, P, ra, rand, rw } from "@/utils/probability-utils";
 import { requireAdjustments, requireName, requireOneOf } from "@/utils/validation-utils";
-import { Burgs } from "./burgs-generator";
+import { type Burg, Burgs } from "./burgs-generator";
 import type { Regiment } from "./military-generator";
 import type { Province } from "./provinces-generator";
 import { Provinces } from "./provinces-generator";
@@ -324,18 +324,16 @@ class StatesModule {
     }
 
     for (let stateId = newStates.length; stateId < count; stateId++) {
-      let capital = null;
-      for (const burg of sortedBurgs) {
-        if (!capitalsTree.find(burg.x, burg.y, spacing)) {
-          burg.capital = 1;
-          capital = burg;
-          capitalsTree.add([burg.x, burg.y]);
-          Burgs.changeGroup(capital, null);
-          break;
-        }
-        spacing = Math.max(spacing - 1, 1);
+      const isFree = (burg: Burg) => !capitalsTree.find(burg.x, burg.y, spacing);
+      let capital = sortedBurgs.find(isFree);
+      while (!capital && spacing > 1) {
+        spacing = Math.max(spacing / 1.2, 1); // shrink only when no burg is far enough from all capitals
+        capital = sortedBurgs.find(isFree);
       }
       if (!capital) break;
+      capital.capital = 1;
+      capitalsTree.add([capital.x, capital.y]);
+      Burgs.changeGroup(capital, null);
 
       const culture = capital.culture ?? 0;
       const nomadic = [1, 2, 3, 4].includes(pack.cells.biome[capital.cell]);
@@ -463,7 +461,8 @@ class StatesModule {
     const queue = new FlatQueue<{ e: number; p: number; s: number; b: number }>();
     const cost: number[] = [];
 
-    const growthRate = (cells.i.length / 2) * options.generation.states.growthRate; // limit cost for state growth
+    const density = Math.sqrt(10000 / options.map.graph.points); // a path's cost grows with the cells it crosses
+    const growthRate = (cells.i.length / 2) * density * options.generation.states.growthRate; // limit cost for state growth
 
     // remove state from all cells except of locked
     for (const cellId of cells.i) {
@@ -1240,8 +1239,7 @@ class StatesModule {
   /** Redraw state borders from their capitals, types and expansionism; provinces are regenerated */
   recalculate(): void {
     this.expandStates();
-    Provinces.generate();
-    Provinces.getPoles();
+    Provinces.regenerate(false); // keeps locked provinces and the provinces of locked states
     this.getPoles();
     this.findNeighbors();
     this.collectStatistics();

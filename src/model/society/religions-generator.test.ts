@@ -25,6 +25,7 @@ describe("ReligionsModule origins", () => {
 
   beforeEach(() => {
     globalThis.pack = {
+      cultures: [],
       cells: {
         c: [[1], [0, 2], [1, 3], [2]],
         p: [

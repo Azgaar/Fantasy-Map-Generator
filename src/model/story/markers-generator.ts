@@ -109,6 +109,27 @@ type MarkerConfig = {
   add: (marker: Marker, cell: number) => void;
 };
 
+// candidates are land cells picked by terrain or people alone, so their count grows with the cells density
+const AREA_MARKERS = new Set([
+  "volcanoes",
+  "hot-springs",
+  "battlefields",
+  "dungeons",
+  "hill-monsters",
+  "sacred-forests",
+  "sacred-pineries",
+  "sacred-palm-groves",
+  "statues",
+  "ruins",
+  "migration",
+  "mirage",
+  "caves",
+  "rifts",
+  "disturbed-burials",
+  "necropolises",
+  "encounters"
+]);
+
 type MarkerBase = Pick<MarkerConfig, "icon" | "type" | "dx" | "dy" | "px" | "size" | "pin" | "fill" | "stroke">;
 
 type MarkerDetails = { name?: string; note?: string; icon?: string };
@@ -174,10 +195,12 @@ class MarkersModule {
   generate() {
     this.resetConfig();
     pack.markers = [];
+    this.occupied = [];
     this.generateTypes();
   }
 
   regenerate() {
+    this.occupied = [];
     pack.markers = pack.markers.filter(({ lock, cell }) => {
       if (!lock) return false;
       this.occupied[cell] = true;
@@ -724,7 +747,8 @@ class MarkersModule {
 
         const candidates = Array.from(list(pack));
         const weights = weight && candidates.map(weight);
-        let quantity = this.getQuantity(candidates, min, each, multiplier);
+        const density = AREA_MARKERS.has(type) ? options.map.graph.points / 10000 : 1;
+        let quantity = this.getQuantity(candidates, min, each * density, multiplier);
         // uncomment for debugging:
         // console.info(`${icon} ${type}: each ${each} of ${candidates.length}, min ${min} candidates. Got ${quantity}`);
 
@@ -1284,10 +1308,10 @@ class MarkersModule {
 
   /** Pirates prey on the sea routes between busy markets: the busiest route through the cell */
   private weighPirates(cell: number) {
-    const { cells, routes } = pack;
+    const { cells } = pack;
     let best = 0;
     for (const routeId of new Set(Object.values(cells.routes[cell] ?? {}))) {
-      const points = routes.find(route => route.i === routeId)?.points;
+      const points = Routes.byId(routeId)?.points;
       if (!points?.length) continue;
       best = Math.max(best, this.getMarketTrade(points[0][2]) + this.getMarketTrade(last(points)[2]));
     }
@@ -1419,13 +1443,13 @@ class MarkersModule {
 
   /** The neighbor state a road leads to from the cell that it trades with under the most tariffs */
   private getCustomsBorder(cell: number): { state: number; tariffs: number } | undefined {
-    const { cells, routes } = pack;
+    const { cells } = pack;
     const own = cells.state[cell];
     let border: { state: number; tariffs: number } | undefined;
     for (const [neighbor, routeId] of Object.entries(cells.routes[cell] ?? {})) {
       const state = cells.state[+neighbor];
       if (!own || !state || state === own) continue;
-      if (routes.find(route => route.i === routeId)?.group !== "roads") continue;
+      if (Routes.byId(routeId)?.group !== "roads") continue;
       const tariffs = this.trade.tariffs.get(this.getStatePair(own, state)) || 0;
       if (tariffs > (border?.tariffs ?? 0)) border = { state, tariffs };
     }

@@ -660,14 +660,22 @@ class RiverModule {
     const end = riverCells.at(-1)!;
     if (end < 0 || pack.cells.h[end] < 20) return;
 
+    const owner = pack.rivers.find(river => river.i === pack.cells.r[end]); // the river holding the cell, mostly
+    const flow = owner && this.getFlowAt(owner, end);
+    if (flow) return flow;
     for (const river of pack.rivers) {
-      const index = river.cells?.indexOf(end) ?? -1; // old maps hold rivers without cells
-      if (index === -1 || index === river.cells.length - 1) continue;
-      const anchors = this.getRiverPoints(river.cells, river.points);
-      const [x0, y0] = anchors[Math.max(index - 1, 0)];
-      const [x1, y1] = anchors[index + 1];
-      return [x1 - x0, y1 - y0];
+      const flow = this.getFlowAt(river, end);
+      if (flow) return flow;
     }
+  }
+
+  private getFlowAt(river: River, cell: number): Point | undefined {
+    const index = river.cells?.indexOf(cell) ?? -1; // old maps hold rivers without cells
+    if (index === -1 || index === river.cells.length - 1) return;
+    const anchors = this.getRiverPoints(river.cells, river.points);
+    const [x0, y0] = anchors[Math.max(index - 1, 0)];
+    const [x1, y1] = anchors[index + 1];
+    return [x1 - x0, y1 - y0];
   }
 
   addMeandering(riverCells: number[], riverPoints: Point[] | null = null): [number, number, number][] {
@@ -759,9 +767,10 @@ class RiverModule {
     if (!rivers.length) return;
 
     const smallLength = this.getSmallLength();
+    const byId = this.byId();
     for (const river of rivers) {
-      river.parent = this.getParent(river.i);
-      river.basin = this.getBasin(river.i);
+      river.parent = this.getParent(river.i, byId);
+      river.basin = this.getBasin(river.i, byId);
       if (!river.lock) river.type = this.getType(river, smallLength); // a locked river keeps its name and type
     }
     Toponyms.nameRivers(rivers);
@@ -780,7 +789,7 @@ class RiverModule {
   }
 
   private getSmallLength(): number {
-    const threshold = Math.ceil(pack.rivers.length * 0.15);
+    const threshold = Math.min(Math.ceil(pack.rivers.length * 0.15), pack.rivers.length - 1);
     return pack.rivers.map(r => r.length || 0).sort((a, b) => a - b)[threshold];
   }
 
@@ -870,8 +879,10 @@ class RiverModule {
     if (parentId !== riverId && this.chain(parentId).includes(riverId))
       throw new Error(`River ${parentId} flows into river ${riverId} and cannot be its mainstem`);
     river.parent = parentId;
+    const byId = this.byId();
     for (const other of pack.rivers)
-      if (other.i === riverId || this.chain(other.i).includes(riverId)) other.basin = this.getBasin(other.i);
+      if (other.i === riverId || this.chain(other.i, byId).includes(riverId))
+        other.basin = this.getBasin(other.i, byId);
   }
 
   /** Set a river's width at its source and how fast it widens downstream; its mouth width follows */
@@ -941,12 +952,12 @@ class RiverModule {
   }
 
   /** The rivers a river flows into, nearest first */
-  private chain(riverId: number): number[] {
+  private chain(riverId: number, byId = this.byId()): number[] {
     const chain: number[] = [];
-    for (let parent = this.getParent(riverId); parent !== riverId && !chain.includes(parent); ) {
+    for (let parent = this.getParent(riverId, byId); parent !== riverId && !chain.includes(parent); ) {
       chain.push(parent);
       riverId = parent;
-      parent = this.getParent(riverId);
+      parent = this.getParent(riverId, byId);
     }
     return chain;
   }
@@ -974,17 +985,19 @@ class RiverModule {
     Lakes.cleanupLakeData(); // lakes drop the removed rivers from their inlets and outlet
   }
 
-  getParent(r: number): number {
-    const parent = pack.rivers.find(river => river.i === r)?.parent;
-    if (!parent || parent === r) return r;
-    if (!pack.rivers.some(river => river.i === parent)) return r;
+  getParent(r: number, byId = this.byId()): number {
+    const parent = byId.get(r)?.parent;
+    if (!parent || parent === r || !byId.has(parent)) return r;
     return parent;
   }
 
-  getBasin(r: number): number {
-    const parent = this.getParent(r);
-    if (parent === r) return r;
-    return this.getBasin(parent);
+  getBasin(r: number, byId = this.byId()): number {
+    const parent = this.getParent(r, byId);
+    return parent === r ? r : this.getBasin(parent, byId);
+  }
+
+  private byId(): Map<number, River> {
+    return new Map(pack.rivers.map(river => [river.i, river]));
   }
 
   getNextId(rivers: { i: number }[]) {

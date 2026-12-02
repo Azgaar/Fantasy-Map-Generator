@@ -252,7 +252,7 @@ class GridModule {
     if (!features.find(f => f.type === "lake")) return; // no lakes
     const LIMIT = 22; // max height that can be breached by water
 
-    const removeLake = (thresholdCellId: number, lakeFeatureId: number, oceanFeatureId: number) => {
+    const removeLake = (lakeCellId: number, thresholdCellId: number, lakeFeatureId: number, oceanFeatureId: number) => {
       cells.h[thresholdCellId] = 19;
       cells.t[thresholdCellId] = -1;
       cells.f[thresholdCellId] = oceanFeatureId;
@@ -260,8 +260,14 @@ class GridModule {
         if (cells.h[c] >= SEA_LEVEL) cells.t[c] = 1; // mark as coastline
       }
 
-      for (const i of cells.i) {
-        if (cells.f[i] === lakeFeatureId) cells.f[i] = oceanFeatureId;
+      const queue = [lakeCellId];
+      cells.f[lakeCellId] = oceanFeatureId;
+      while (queue.length) {
+        for (const n of cells.c[queue.pop()!]) {
+          if (cells.f[n] !== lakeFeatureId) continue;
+          cells.f[n] = oceanFeatureId;
+          queue.push(n);
+        }
       }
       features[lakeFeatureId].type = "ocean"; // mark former lake as ocean
     };
@@ -276,7 +282,7 @@ class GridModule {
         for (const n of cells.c[c]) {
           const ocean = cells.f[n];
           if (features[ocean].type !== "ocean") continue; // not an ocean
-          removeLake(c, lakeFeatureId, ocean);
+          removeLake(i, c, lakeFeatureId, ocean);
           break check_neighbours;
         }
       }

@@ -517,6 +517,13 @@ class RoutesModule {
     return pack.cells.p.map((_point, cellId) => this.getCellAnchor(cellId));
   }
 
+  /** the anchors of a path's own cells, indexed by cell: one route needs no whole-map array */
+  private getPathAnchors(cells: number[]): Point[] {
+    const anchors: Point[] = [];
+    for (const cell of cells) anchors[cell] = this.getCellAnchor(cell);
+    return anchors;
+  }
+
   /** The point a route passes through in a cell: the burg's position at a port, the cell centre otherwise */
   private getCellAnchor(cellId: number): Point {
     const { cells, burgs } = pack;
@@ -805,8 +812,7 @@ class RoutesModule {
     const pathCells = findPath(cellId, isExit, getCost, pack);
     if (!pathCells) return;
 
-    const pointsArray = this.preparePointsArray();
-    const points = this.getPoints("trails", pathCells, pointsArray);
+    const points = this.getPoints("trails", pathCells, this.getPathAnchors(pathCells));
     const feature = pack.cells.f[cellId];
     const routeId = this.getNextId();
     const newRoute = { i: routeId, group: "trails", feature, points, tags: [] };
@@ -885,7 +891,7 @@ class RoutesModule {
       : findPath(from.cell, (next: number) => next === to.cell, this.getLandPathCost.bind(this), pack);
     if (!cells) throw new Error(`There is no ${isWater ? "water" : "land"} path from burg ${from.i} to burg ${to.i}`);
 
-    const points = isWater ? this.getWaterPoints(cells) : this.getPoints(group, cells, this.preparePointsArray());
+    const points = isWater ? this.getWaterPoints(cells) : this.getPoints(group, cells, this.getPathAnchors(cells));
     const i = this.getNextId();
     const route: Route = { i, group, feature: pack.cells.f[from.cell], points, tags: [] };
     route.name = this.generateName(route);
@@ -972,7 +978,7 @@ class RoutesModule {
   }
 
   /** routes sit at their id's index until one is removed */
-  private byId(routeId: number): Route | undefined {
+  byId(routeId: number): Route | undefined {
     const route = pack.routes[routeId];
     return route?.i === routeId ? route : pack.routes.find(({ i }) => i === routeId);
   }

@@ -653,7 +653,7 @@ class ZonesModule {
   private addEruption(usedCells: Uint8Array) {
     const { cells, markers } = pack;
 
-    const volcanoe = markers.find(m => m.type === "volcanoes" && !usedCells[m.cell]);
+    const volcanoe = ra(markers.filter(m => m.type === "volcanoes" && !usedCells[m.cell]));
     if (!volcanoe) return;
     usedCells[volcanoe.cell] = 1;
 

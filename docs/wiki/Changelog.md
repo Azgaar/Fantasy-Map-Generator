@@ -21,15 +21,20 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Religions: every cult and organized religion spreads beyond its center
 - Cultures: rare cultures stay rare when many are generated; kept cultures keep their origins on regeneration
 - Rebels: rise anywhere along the border, not at its north-western end
-- Markers: no portals in removed burgs
 - Generator: much faster lake placement on big maps
 - Coastline: correct distance to the coast for all land cells
 - Precipitation: the wettest cells no longer turn dry at high precipitation
 - Routes: named after burgs along the way, not only at the ends
 - Population: regeneration sizes burgs the same way as a new map
-- Burgs: no inland "Lake" burgs and cultures; added burgs can become cities
-- Zones: eruptions mark their volcano as erupting
-- Names: a meaning read back keeps names made of the namesbase's own words; states named after their people say it in their namesbase
+- Generator: faster rivers, lakes and provinces on big maps; faster adding and moving of burgs
+- Generator: states, provinces, religions and markers keep their size and frequency at any points numbers
+- Burgs: an icebound island gets a port if it would have none
+- Markers: the same seed gives the same markers within a session
+- States: recalculation keeps the provinces of locked states; regenerated capitals stay apart
+- Provinces: ratio 0 makes no provinces
+- Religions: organized religions grow from the folk religion of kin cultures; no "Neutrals" in religion names
+- Cultures: an added culture does not repeat one already on the map
+- Zones: eruptions pick a random volcano
 
 **[1.160.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.160.0) - 2026-11-30**:
 

@@ -923,7 +923,8 @@ class ReligionsModule {
         continue;
       }
 
-      const folkReligion = religions.find(({ culture, type }) => type === "Folk" && culture === cultureId);
+      const kin = getKinCultures(cultureId);
+      const folkReligion = religions.find(({ culture, type }) => type === "Folk" && kin.has(culture));
       const isFolkBased = folkReligion && cultureId && expansion === "culture" && each(2)(center);
       if (isFolkBased) {
         religions[i] = { ...religion, origins: [folkReligion.i] };
@@ -1066,6 +1067,12 @@ class ReligionsModule {
     return false;
   }
 
+  /** cost grows with the cells a path crosses: the reach is the same share of the map at any cells density */
+  private getMaxExpansionCost(): number {
+    const density = Math.sqrt(10000 / options.map.graph.points);
+    return (pack.cells.i.length / 20) * density * options.generation.cultures.growthRate;
+  }
+
   // growth algorithm to assign cells to religions
   private expandReligions(religions: Religion[]): Uint16Array {
     const { cells } = pack;
@@ -1075,7 +1082,7 @@ class ReligionsModule {
     const cost: number[] = [];
 
     // limit cost for organized religions growth
-    const maxExpansionCost = (cells.i.length / 20) * options.generation.cultures.growthRate;
+    const maxExpansionCost = this.getMaxExpansionCost();
 
     religions
       .filter(r => r.i && !r.lock && r.type !== "Folk" && r.type !== "Heresy" && !r.removed)
@@ -1123,7 +1130,7 @@ class ReligionsModule {
     const { cells } = pack;
     const queue = new FlatQueue<{ e: number; p: number; r: number; b: number }>();
     const cost: number[] = [];
-    const maxExpansionCost = (cells.i.length / 20) * options.generation.cultures.growthRate;
+    const maxExpansionCost = this.getMaxExpansionCost();
     const religionsMap = new Map(religions.map(religion => [religion.i, religion]));
 
     for (const heresy of heresies) {
@@ -1490,7 +1497,7 @@ class ReligionsModule {
       const burgId = cells.burg[center];
       const stateId = cells.state[center];
 
-      const base = burgId ? Toponyms.nameOf(burgs[burgId]) : states[stateId].name; // most burgs have no name yet
+      const base = burgId ? Toponyms.nameOf(burgs[burgId]) : stateId ? states[stateId].name : random(); // most burgs have no name yet
       const name = trimVowels(base.split(/[ ,]+/)[0]).replace(/-$/, ""); // Cheshmeh-ye leaves Cheshmeh
       return adj ? getAdjective(name) : name;
     };

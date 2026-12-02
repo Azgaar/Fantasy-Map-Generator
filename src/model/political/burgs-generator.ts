@@ -77,6 +77,7 @@ type PortCandidate = {
   portFeatureId: number; // the water/drain feature the port trades on
   landFeature: number; // the landmass the burg sits on
   preferred: boolean; // safe harbour, capital harbour, or river port — promoted unconditionally
+  frozen?: boolean; // icebound coast: a port only where its landmass would have none
 };
 
 class BurgModule {
@@ -200,7 +201,10 @@ class BurgModule {
     }
 
     function getTownsNumber() {
-      if (isAutoBurgLimit()) return rn(populatedCells.length / 5 / (grid.points.length / 10000) ** 0.8);
+      if (isAutoBurgLimit()) {
+        const number = rn(populatedCells.length / 5 / (grid.points.length / 10000) ** 0.8);
+        return Math.min(number, Math.floor(populatedCells.length / 2)); // sparse graphs would put a burg in every cell
+      }
       return Math.min(options.generation.burgs.limit, populatedCells.length);
     }
   }
@@ -275,14 +279,14 @@ class BurgModule {
         const feature = pack.features[featureId];
         if (!feature || feature.cells <= 1) continue; // no navigable water body
         if (NON_NAVIGABLE_LAKE_SUBTYPES.has(feature.subtype)) continue;
-        if (temp[cells.g[burg.cell]] <= 0) continue; // frozen
+        const frozen = temp[cells.g[burg.cell]] <= 0;
 
         const portFeatureId =
           feature.type === "lake" && feature.outlet
             ? (Rivers.resolveLakeDrainFeature(featureId) ?? featureId)
             : featureId;
-        const preferred = (harbor && Boolean(burg.capital)) || harbor === 1; // safe harbour or capital
-        addCandidate({ burg, haven, portFeatureId, landFeature, preferred });
+        const preferred = !frozen && ((harbor && Boolean(burg.capital)) || harbor === 1); // safe harbour or capital
+        addCandidate({ burg, haven, portFeatureId, landFeature, preferred, frozen });
       } else {
         // river port candidate
         if (!Rivers.isNavigable(burg.cell)) continue;
@@ -298,7 +302,9 @@ class BurgModule {
   private selectPorts(candidates: PortCandidate[]): PortCandidate[] {
     const { cells } = pack;
     const rank = (candidate: PortCandidate) =>
-      (candidate.burg.capital ? -1000 : 0) + (candidate.haven !== null ? cells.harbor[candidate.burg.cell] : 0);
+      (candidate.frozen ? 2000 : 0) +
+      (candidate.burg.capital ? -1000 : 0) +
+      (candidate.haven !== null ? cells.harbor[candidate.burg.cell] : 0);
 
     const promoted = new Set<PortCandidate>();
     for (const c of candidates) if (c.preferred) promoted.add(c);

@@ -104,22 +104,21 @@ class ProvinceModule {
 
     if (regenerate) {
       Events.forgetActs(); // provinces are renumbered
+      const newIds = new Map<number, number>();
       pack.provinces.forEach(province => {
         if (!province.i || province.removed || !isProvinceLocked(province)) return;
-
-        const newId = provinces.length;
-        for (const i of cells.i) {
-          if (cells.province[i] === province.i) provinceIds[i] = newId;
-        }
-
-        province.i = newId;
+        newIds.set(province.i, provinces.length);
+        province.i = provinces.length;
         province.tags ??= [];
         provinces.push(province);
       });
+      for (const i of cells.i) provinceIds[i] = newIds.get(cells.province[i]) ?? 0;
     }
 
     const provincesRatio = options.generation.provinces.ratio;
-    const maxGrowth = provincesRatio === 100 ? 1000 : gauss(20, 5, 5, 100) * Math.max(provincesRatio, 1) ** 0.5; // max growth
+    const density = Math.sqrt(options.map.graph.points / 10000); // a fixed cost per cell reaches less on denser maps
+    const maxGrowth =
+      provincesRatio === 100 ? 1000 : gauss(20, 5, 5, 100) * Math.max(provincesRatio, 1) ** 0.5 * density;
 
     const taken = Toponyms.landNames(provinces); // no two lands share a name
     // off a sequence of its own: how a name is coined moves no border
@@ -136,7 +135,7 @@ class ProvinceModule {
       s.provinces = [];
       if (!s.i || s.removed) return;
       if (provinces.length) s.provinces = provinces.filter(p => p.state === s.i).map(p => p.i); // locked provinces ids
-      if (isStateKept(s.i)) return;
+      if (isStateKept(s.i) || !provincesRatio) return;
 
       const stateBurgs = burgs
         .filter(b => b.state === s.i && !b.removed && !provinceIds[b.cell]) // burgs in this state without province assigned
@@ -237,7 +236,13 @@ class ProvinceModule {
     }
 
     // add "wild" provinces if some cells don't have a province assigned
-    const noProvince = Array.from(cells.i).filter(i => cells.state[i] && !provinceIds[i]); // cells without province assigned
+    const noProvince = new Map<number, number[]>(); // cells without province assigned, by state
+    for (const i of cells.i) {
+      if (cells.state[i] && !provinceIds[i])
+        noProvince.get(cells.state[i])?.push(i) ?? noProvince.set(cells.state[i], [i]);
+    }
+    const passed = new Uint32Array(cells.i.length); // isPassable stamps
+    let passStamp = 0;
     states.forEach(s => {
       if (!s.i || s.removed || isStateKept(s.i)) return;
       if (!s.provinces?.length) return;
@@ -256,7 +261,7 @@ class ProvinceModule {
         return taken.has(named?.name) ? undefined : named;
       };
 
-      let stateNoProvince = noProvince.filter(i => cells.state[i] === s.i && !provinceIds[i]);
+      let stateNoProvince = noProvince.get(s.i) ?? [];
       while (stateNoProvince.length) {
         // add new province
         const provinceId = provinces.length;
@@ -340,23 +345,23 @@ class ProvinceModule {
         // check if there is a land way within the same state between two cells
         function isPassable(from: number, to: number) {
           if (cells.f[from] !== cells.f[to]) return false; // on different islands
-          const passableQueue = [from],
-            used = new Uint8Array(cells.i.length),
-            state = cells.state[from];
+          const passableQueue = [from];
+          const state = cells.state[from];
+          const stamp = ++passStamp;
           while (passableQueue.length) {
             const current = passableQueue.pop() as number;
             if (current === to) return true; // way is found
             cells.c[current].forEach(c => {
-              if (used[c] || cells.h[c] < 20 || cells.state[c] !== state) return;
+              if (passed[c] === stamp || cells.h[c] < 20 || cells.state[c] !== state) return;
               passableQueue.push(c);
-              used[c] = 1;
+              passed[c] = stamp;
             });
           }
           return false; // way is not found
         }
 
         // re-check
-        stateNoProvince = noProvince.filter(i => cells.state[i] === s.i && !provinceIds[i]);
+        stateNoProvince = stateNoProvince.filter(i => !provinceIds[i]);
       }
     });
 

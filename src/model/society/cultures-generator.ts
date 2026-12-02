@@ -1623,7 +1623,7 @@ class CulturesGenerator {
     const populated = this.cells.i.filter((i: number) => this.cells.s[i]); // populated cells
 
     if (populated.length < count * 25) {
-      count = Math.floor(populated.length / 50);
+      count = Math.ceil(populated.length / 25); // a tiny land still gets a culture
       if (!count) {
         log.warn(`There are no populated cells. Cannot generate cultures`);
         pack.cultures = [
@@ -1824,19 +1824,16 @@ class CulturesGenerator {
     if (pack.cells.h[center] < 20) throw new Error("A culture center cannot be placed in the water");
     if (pack.cultures.some(c => c.i && !c.removed && c.center === center))
       throw new Error(`Cell ${center} is already a culture center`);
-    const defaultCultures = this.getDefault();
-    let culture: number, base: string, name: string, ancestry: string | undefined, development: number | undefined;
+    const usedNames = new Set(pack.cultures.filter(c => c.i && !c.removed).map(c => c.name));
+    const preset = this.getDefault().find(c => !c.name || !usedNames.has(c.name)); // a set's culture not on the map yet
+    let base: string, name: string, ancestry: string | undefined, development: number | undefined;
 
-    if (pack.cultures.length < defaultCultures.length) {
-      // add one of the default cultures
-      culture = pack.cultures.length;
-      base = defaultCultures[culture].base;
-      name = defaultCultures[culture].name || Names.getPeople(base);
-      ancestry = defaultCultures[culture].ancestry;
-      development = defaultCultures[culture].development;
+    if (preset) {
+      ({ base, ancestry, development } = preset);
+      name = preset.name || Names.getPeople(base);
     } else {
       // add random culture based on one of the current ones
-      culture = rand(pack.cultures.length - 1);
+      const culture = rand(pack.cultures.length - 1);
       base = pack.cultures[culture].base;
       name = Names.getPeople(base);
       ancestry = pack.cultures[culture].ancestry;
