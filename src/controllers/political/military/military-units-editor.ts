@@ -76,7 +76,10 @@ function renderDialog(): void {
   columns = getColumns();
   Dialog.destroy(dialogId);
   const html = /* html */ `<div id="${dialogId}" class="dialog stable editorDialog">
-      <div id="militaryOptionsBody" class="table">${renderEditorHeader({ dialogId, columns })}</div>
+      <style>
+        #militaryOptions .states > [data-col] { overflow: hidden }
+      </style>
+      <div id="militaryOptionsBody" class="table" style="max-width: 90vw; overflow-x: auto">${renderEditorHeader({ dialogId, columns })}</div>
       <div id="militaryOptionsFooter" class="totalLine">
         <div data-tip="${t("Units number")}" style="margin-left: 4px">
           ${t("Units")}:&nbsp;<span id="militaryOptionsFooterNumber">0</span>
@@ -212,7 +215,7 @@ function getUnitLine({ id, unit }: UnitRow, tips: ReturnType<typeof getTips>): s
       <div data-col="power" data-tip="${tips.power}">${showPower(unit)}</div>
       <div data-col="type"><select data-field="type" data-tip="${tips.type}">${types.join("")}</select></div>
       <div data-col="separate" data-tip="${tips.separate}">
-        <input data-field="separate" type="checkbox" class="native" ${unit.separate ? "checked" : ""} />
+        <input data-field="separate" type="checkbox" class="native" style="margin: 0" ${unit.separate ? "checked" : ""} />
       </div>
       <span data-col="remove" data-tip="${t("Remove")}" class="icon-trash-empty pointer"></span>
     </div>`;
@@ -380,7 +383,7 @@ function getValueTip(tips: ReturnType<typeof getTips>, key: NumberField, value: 
 }
 
 const getLimitText = (allowed: number[] | undefined, type: Limit): string => {
-  if (!allowed?.length) return `<span class="unset">${t("all")}</span>`;
+  if (!allowed?.length) return `<span class="unset" style="color: #999999">${t("all")}</span>`;
   return type === "states" ? allowed.map(stateEmblemIcon).join("") : String(allowed.length);
 };
 
@@ -389,7 +392,7 @@ const getGoodBadge = (good: Good): string =>
 
 const getGoodsBadges = (goods?: number[]): string => {
   const badges = (goods ?? []).flatMap(goodId => Goods.get(goodId) ?? []).map(getGoodBadge);
-  return badges.length ? badges.join("") : `<span class="unset">${t("none")}</span>`;
+  return badges.length ? badges.join("") : `<span class="unset" style="color: #999999">${t("none")}</span>`;
 };
 
 const getGoodsTitle = (goods?: number[]): string =>

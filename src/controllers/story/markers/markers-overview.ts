@@ -92,6 +92,22 @@ function renderDialog(): void {
 
   const html = /* html */ `
     <div id="${dialogId}" class="dialog stable editorDialog">
+      <style>
+        #${dialogId} #markerTypeSelectorWrapper { position: relative }
+        #${dialogId} #markerTypeSelectMenu { display: none }
+        #${dialogId} #markerTypeSelectMenu.visible {
+          display: block;
+          position: absolute;
+          height: 250px;
+          width: 170px;
+          overflow-y: scroll;
+          bottom: 100%;
+          left: 0;
+          background: white;
+        }
+        #${dialogId} #markerTypeSelectMenu > button { display: block; width: 100%; border: 1px solid #ddd; margin-bottom: 1px }
+        #${dialogId} #markerTypeSelectMenu > button:hover { background: #ccc }
+      </style>
       ${renderEditorHeader({ dialogId, columns })}
       <div id="markersBody" class="table"></div>
       <div id="markersFilters" style="width: 100%; display:flex; gap:.2em; padding:0.5em 0; flex-direction:column; font-size:smaller">

@@ -4,6 +4,7 @@ import { Options } from "@/model/options/options-model";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
 import { Dialog } from "@/ui/dialog/dialog";
+import { checkbox } from "@/ui/elements/checkbox";
 import { tip } from "@/ui/tooltips";
 import { link } from "@/utils/common-utils";
 import { createFileInput } from "@/utils/file-utils";
@@ -79,8 +80,7 @@ const TEMPLATE = /* html */ `
       <button data-action="jpeg" data-tip="${t("Download visible part of the map as .jpeg (lossy compressed) image")}">.jpeg</button>
       <button data-action="tiles" data-tip="${t("Split map into smaller png tiles and download as zip archive")}">${t("tiles")}</button>
       <span data-tip="${t("Check to not allow system to automatically hide labels")}">
-        <input id="showLabels" class="checkbox" type="checkbox" />
-        <label for="showLabels" class="checkbox-label">${t("Show all labels")}</label>
+        ${checkbox("showLabels", t("Show all labels"))}
       </span>
     </div>
     <div
@@ -119,6 +119,9 @@ const TEMPLATE = /* html */ `
   </div>
 
   <div id="saveMapData" style="display: none" class="dialog">
+    <style>
+      #saveToStorageButton:disabled { opacity: 0.5; cursor: default; }
+    </style>
     <div style="margin-top: 0.3em">
       <strong>${t("Save map to")}</strong>
       <button
@@ -144,8 +147,7 @@ const TEMPLATE = /* html */ `
       ${t("Browser storage is only a backup: the browser can clear it at any time. It keeps one quick save and the latest autosaves, listed in the Load menu.")}
     </p>
     <div data-tip="${t("Saved map opens for browsing only, with editing disabled. Not a protection: the file itself can still be changed")}">
-      <input id="saveViewOnly" class="checkbox" type="checkbox" />
-      <label for="saveViewOnly" class="checkbox-label">${t("View-only mode")}</label>
+      ${checkbox("saveViewOnly", t("View-only mode"))}
     </div>
   </div>
 
@@ -182,6 +184,9 @@ const TEMPLATE = /* html */ `
   </div>
 
   <div id="exportToPngTilesScreen" style="display: none" class="dialog">
+    <style>
+      #exportToPngTilesScreen div.label { display: inline-block; width: 5em; }
+    </style>
     <p>${t("Map will be split into tiles and downloaded as a single zip file. Avoid saving too large images")}</p>
     <div data-tip="${t("Number of columns")}" style="margin-bottom: 0.3em">
       <div class="label">${t("Columns")}:</div>

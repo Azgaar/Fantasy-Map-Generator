@@ -9,6 +9,7 @@ import { undraw } from "@/renderers/undraw";
 import { viewport } from "@/renderers/viewport/viewport";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
+import { checkbox } from "@/ui/elements/checkbox";
 import { applyGraphSize, fitMapToScreen, redrawMap } from "@/ui/map/canvas";
 import { resetZoom } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
@@ -64,8 +65,7 @@ function renderDialog(): void {
         </div>
       </div>
       <div data-tip="${t("Check to fit burg styles (icon and label size) to the submap scale")}">
-        <input type="checkbox" class="checkbox" id="submapRescaleBurgStyles" checked />
-        <label for="submapRescaleBurgStyles" class="checkbox-label">${t("Rescale burg styles")}</label>
+        ${checkbox("submapRescaleBurgStyles", t("Rescale burg styles"), "checked")}
       </div>
     </div>
   </div>`;

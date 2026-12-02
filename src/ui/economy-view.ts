@@ -22,8 +22,8 @@ import { rn } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
 export const ECONOMY_COLORS = {
-  positive: "#1b7a43", // money gained: income, surpluses, exports; the .positive class in index.css
-  negative: "#a34a14", // money paid out: costs, deficits, imports; the .negative class in index.css
+  positive: "#1b7a43", // money gained: income, surpluses, exports; the .positive class in ui/dialog/table.ts
+  negative: "#a34a14", // money paid out: costs, deficits, imports; the .negative class in ui/dialog/table.ts
   spent: "var(--header)", // a share of a state's taxes its expenses spend
   pocketed: "#b4b4b4", // the part officials pocket
   empty: "#e8e8e8"

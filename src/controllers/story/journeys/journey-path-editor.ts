@@ -106,7 +106,10 @@ export class JourneyPathEditor {
     const points = mode.kind === "draw" ? mode.points : seg.points;
 
     const dots = points
-      .map(([x, y]) => /* html */ `<circle cx="${x}" cy="${y}" fill="#fff" stroke="${color}"/>`)
+      .map(
+        ([x, y]) =>
+          /* html */ `<circle cx="${x}" cy="${y}" fill="#fff" stroke="${color}" style="r: calc(3 * var(--px)); stroke-width: var(--px)"/>`
+      )
       .join("");
     const preview =
       mode.kind === "draw" && points.length > 1

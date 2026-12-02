@@ -41,7 +41,7 @@ function cleanup(): void {
 }
 
 function renderDialog(): void {
-  const HTML = /* html */ `<div id="cellInfo" class="dialog stable">
+  const HTML = /* html */ `<div id="cellInfo" class="dialog stable" style="user-select: text">
     <p><b>${t("Cell")}:</b> <span id="infoCell"></span> <b>X:</b> <span id="infoX"></span> <b>Y:</b> <span id="infoY"></span></p>
     <p><b>${t("Latitude")}:</b> <span id="infoLat"></span></p>
     <p><b>${t("Longitude")}:</b> <span id="infoLon"></span></p>

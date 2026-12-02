@@ -28,24 +28,53 @@ function start() {
     overlayOpacity: 0.75,
     stagePadding: 4,
     stageRadius: 4,
+    // the popover carries its own style, gone with it when the tour ends
     onPopoverRender: popover => {
-      Object.assign(popover.wrapper.style, {
-        backgroundColor: "#ffffff",
-        color: "#000000",
-        border: "1px solid #cccccc",
-        fontFamily: "Georgia, serif"
-      });
-      popover.title.style.color = "#000000";
-      popover.title.style.borderBottomColor = "#cccccc";
-      popover.progress.style.color = "#666666";
-      popover.closeButton.style.color = "#000000";
-      for (const btn of [popover.previousButton, popover.nextButton]) {
-        Object.assign(btn.style, {
-          backgroundColor: "#f0f0f0",
-          border: "1px solid #cccccc",
-          color: "#000000"
-        });
-      }
+      if (popover.wrapper.querySelector("style")) return;
+      popover.wrapper.insertAdjacentHTML(
+        "afterbegin",
+        /* html */ `<style>
+        .fmg-tour.driver-popover {
+          background-color: #ffffff;
+          color: #000000;
+          border: 1px solid #cccccc;
+          border-radius: 4px;
+          font-family: Georgia, serif;
+        }
+        .fmg-tour .driver-popover-title {
+          color: #000000;
+          font-size: 1.1em;
+          border-bottom: 1px solid #cccccc;
+          padding-bottom: 0.4em;
+          margin-bottom: 0.5em;
+        }
+        .fmg-tour .driver-popover-description {
+          font-size: 0.9em;
+          line-height: 1.5;
+        }
+        .fmg-tour .driver-popover-progress-text {
+          color: #666666;
+          font-size: 0.8em;
+        }
+        .fmg-tour .driver-popover-close-btn {
+          color: #000000;
+        }
+        .fmg-tour .driver-popover-footer button {
+          background-color: #f0f0f0;
+          border: 1px solid #cccccc;
+          border-radius: 3px;
+          color: #000000;
+          cursor: pointer;
+        }
+        /* tooltip demo step: hide the overlay and restore all pointer events so the map is fully hoverable */
+        body.tour-free-roam .driver-overlay {
+          opacity: 0 !important;
+        }
+        body.tour-free-roam * {
+          pointer-events: auto !important;
+        }
+        </style>`
+      );
     },
     onDestroyed: () => {
       activeTour = null;

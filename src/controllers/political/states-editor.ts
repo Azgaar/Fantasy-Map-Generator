@@ -23,7 +23,7 @@ import { speak } from "@/services/speech";
 import type { LegendItem } from "@/types/legend";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
-import { closeEntityDialogs, nameEditButton, noteIcon, refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { closeEntityDialogs, nameEditButton, noteIcon, refreshEditors, speakButton } from "@/ui/dialog/dialog-helpers";
 import { applyLineHighlighting } from "@/ui/dialog/highlighting";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
 import { dialogState } from "@/ui/dialog/state";
@@ -44,6 +44,7 @@ import {
   renderProsperityPercent,
   STATE_FIGURES
 } from "@/ui/economy-view";
+import { checkbox } from "@/ui/elements/checkbox";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { createAnnexMode } from "@/ui/map/annex-mode";
 import { highlightElement, highlightOutline } from "@/ui/map/highlight";
@@ -349,12 +350,10 @@ function renderDialog(): void {
         <button id="statesRandomize" data-tip="${t("Randomize states Expansion value and re-calculate states and provinces")}" class="icon-shuffle"></button>
         <button id="statesRecalculate" data-tip="${t("Recalculate states based on current values of growth-related attributes")}" class="icon-retweet"></button>
         <div data-tip="${t("Allow states neutral distance, expansion and type changes to take an immediate effect")}" style="display: inline-block">
-          <input id="statesAutoChange" class="checkbox" type="checkbox" />
-          <label for="statesAutoChange" class="checkbox-label"><i>${t("auto-apply changes")}</i></label>
+          ${checkbox("statesAutoChange", `<i>${t("auto-apply changes")}</i>`)}
         </div>
         <div data-tip="${t("Allow system to change state labels when states data is change")}" style="display: inline-block">
-          <input id="adjustLabels" class="checkbox" type="checkbox" />
-          <label for="adjustLabels" class="checkbox-label"><i>${t("auto-change labels")}</i></label>
+          ${checkbox("adjustLabels", `<i>${t("auto-change labels")}</i>`)}
         </div>
       </div>
 
@@ -844,6 +843,9 @@ function editStateForm(state: number): void {
 function renderFormEditor(): void {
   Dialog.destroy("stateFormEditor");
   const formEditorHtml = /* html */ `<div id="stateFormEditor" class="dialog" data-state="0">
+      <style>
+        #stateFormEditor div.label { display: inline-block; width: 5.5em; padding: 0.3em 0; }
+      </style>
       <div>
         <div class="label">${t("Short name")}:</div>
         <span id="stateFormEditorName"></span>
@@ -881,7 +883,7 @@ function renderFormEditor(): void {
           spellcheck="false"
           style="width: 11em"
         />
-        <span id="stateFormEditorFullSpeak" data-tip="${sentences(t("Speak the name"), t("You can change voice and language in options"))}" class="speaker">🔊</span>
+        ${speakButton("stateFormEditorFullSpeak")}
         <span
           id="stateFormEditorFullRegenerate"
           data-tip="${t("Click to re-generate full name")}"
@@ -890,8 +892,7 @@ function renderFormEditor(): void {
         ></span>
       </div>
       <div data-tip="${t("Uncheck to not update state label on name change")}" style="padding-block: 0.2em">
-        <input id="stateFormEditorUpdateLabel" class="checkbox" type="checkbox" checked />
-        <label for="stateFormEditorUpdateLabel" class="checkbox-label"><i>${t("Update label on Apply")}</i></label>
+        ${checkbox("stateFormEditorUpdateLabel", `<i>${t("Update label on Apply")}</i>`, "checked")}
       </div>
     </div>`;
   ensureEl("dialogs").insertAdjacentHTML("beforeend", formEditorHtml);
@@ -1094,20 +1095,25 @@ function showStatesChart(): void {
 
   // prepare svg
   const chart = document.createElement("div");
-  chart.innerHTML = /* html */ `<select id="statesTreeType" style="display:block; margin-left:13px; font-size:11px">
+  chart.innerHTML = /* html */ `<style>
+    #statesTree { font-family: "Almendra SC" }
+    #statesTree text { pointer-events: none; user-select: none; stroke: none }
+    #statesTree circle { filter: url(#dropShadow05); stroke: #666666; stroke-width: 1 }
+    #statesTree circle.selected { stroke: #c13119; stroke-width: 2 }
+  </style>
+  <select id="statesTreeType" style="display:block; margin-left:13px; font-size:11px">
     <option value="area" selected>${t("Area")}</option>
     <option value="population">${t("Total population")}</option>
     <option value="rural">${t("Rural population")}</option>
     <option value="urban">${t("Urban population")}</option>
     <option value="burgs">${t("Number of burgs")}</option>
-  </select><div id='statesInfo' class='chartInfo'>&#8205;</div>`;
+  </select><div id='statesInfo' style="text-align: center; font-family: var(--sans-serif); font-style: italic; font-size: 12px">&#8205;</div>`;
 
   const svg = select(chart)
     .insert("svg", "#statesInfo")
     .attr("id", "statesTree")
     .attr("width", size)
     .attr("height", size)
-    .style("font-family", "Almendra SC")
     .attr("text-anchor", "middle")
     .attr("dominant-baseline", "central");
   const graph = svg.append("g").attr("transform", `translate(-50, 0)`);
@@ -1360,8 +1366,7 @@ function openStateMergeDialog(): void {
       s => /* html */ `
       <div data-id="${s.i}" style="cursor:default">
         <input type="radio" name="rulingState" value="${s.i}" />
-        <input id="selectState${s.i}" class="checkbox" type="checkbox" name="statesToMerge" value="${s.i}" />
-        <label for="selectState${s.i}" class="checkbox-label"><fill-box fill="${s.color}" disabled></fill-box>${stateEmblem(s.i)}${s.fullName}</label>
+        ${checkbox(`selectState${s.i}`, `<fill-box fill="${s.color}" disabled></fill-box>${stateEmblem(s.i)}${s.fullName}`, `name="statesToMerge" value="${s.i}"`)}
       </div>
     `
     )
@@ -1371,6 +1376,9 @@ function openStateMergeDialog(): void {
     id: "mergeStates",
     message: /* html */ `
     <form id='mergeStatesForm' style="overflow: hidden; display: flex; flex-direction: column; gap: 1em;">
+      <style>
+        #mergeStatesForm div[data-id].hovered { background-image: linear-gradient(to right, #dedede 100%, #f2f2f2 50%, #fcfcfc 0%) }
+      </style>
       <p style="margin:0">
         ${t("Check the checkbox next to each state you want to merge. Use the radio button to pick the ruling state that will absorb all others (its name, color, and capital will be kept). Hover over a row to highlight the state on the map.")}
       </p>

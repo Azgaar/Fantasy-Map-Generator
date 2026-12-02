@@ -1,6 +1,7 @@
 // The Style tab's editor
 import "@/ui/elements/slider-input";
 import type { z } from "zod";
+import { Controllers } from "@/controllers";
 import { VIGNETTE_PRESET_LABELS } from "@/data/id-labels";
 import { layerLabel } from "@/data/layer-labels";
 import { VIGNETTE_PRESETS } from "@/data/vignette-presets";
@@ -99,6 +100,13 @@ class StyleEditorController {
     this.groupSelect.addEventListener("change", () => this.render());
     ensureEl("styleElementTreeButton").addEventListener("click", () => this.elementsDialog.open());
     ensureEl("stylePreset").addEventListener("click", () => this.presetsDialog.open());
+    ensureEl("addStyleButton").addEventListener("click", () => void Controllers.StylePresetsEditor.openSaver());
+  }
+
+  private syncPresetLabel(): void {
+    const label = document.createElement("span");
+    label.textContent = StylePresetsService.displayName(StylePresetsService.current());
+    ensureEl("stylePreset").replaceChildren(label);
   }
 
   // the marks compare with the current preset; until it is loaded the form renders plain, then gets decorated
@@ -114,6 +122,7 @@ class StyleEditorController {
   }
 
   private render(): void {
+    this.syncPresetLabel();
     this.ensureBaseline();
     this.renderForm(this.selection());
     this.elementsDialog.refresh();

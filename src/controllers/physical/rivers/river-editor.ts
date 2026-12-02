@@ -9,6 +9,7 @@ import { redrawRiver as redrawRiverShape, setEditedRiver } from "@/renderers/dra
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
+import { addControlCells, addControlPoints } from "@/ui/map/control-points";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { getSegmentId } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -40,8 +41,8 @@ function open(id: string): void {
     ),
     true
   );
-  select(Layers.get("debug").find()).append("g").attr("id", "controlCells");
-  select(Layers.get("debug").find()).append("g").attr("id", "controlPoints");
+  addControlCells();
+  addControlPoints();
 
   renderDialog();
   ensureEl("riverEditor").dataset.entity = `river:${Number(id.slice(5))}`;
@@ -64,6 +65,13 @@ function renderDialog(): void {
   Dialog.destroy("riverEditor");
 
   const html = /* html */ `<div id="riverEditor" class="dialog">
+    <style>
+      #riverBody > div { padding: 0.1em; }
+      #riverBody div.label,
+      #riverBody input,
+      #riverBody select { display: inline-block; width: 7em; }
+      #riverBody div.label { line-height: 1.65em; }
+    </style>
     <div id="riverBody" style="padding-bottom: 0.3em">
       <div>
         <div class="label">${t("Name")}:</div>
@@ -270,7 +278,7 @@ function dragControlPoint(event: PointDrag): void {
 
 function redrawRiver(): void {
   const river = getRiver();
-  river.points = select("#controlPoints").selectAll("*").data() as Point[];
+  river.points = select("#controlPoints").selectAll("circle").data() as Point[];
   river.cells = river.points.map(([x, y]) => Pack.findCell(x, y)!);
 
   redrawRiverShape(river);
@@ -285,7 +293,7 @@ function addControlPoint(this: SVGElement, event: MouseEvent): void {
   const point: Point = [rn(x, 1), rn(y, 1)];
 
   const river = getRiver();
-  if (!river.points) river.points = select("#controlPoints").selectAll("*").data() as Point[];
+  if (!river.points) river.points = select("#controlPoints").selectAll("circle").data() as Point[];
 
   const index = getSegmentId(river.points, point, 2);
   river.points.splice(index, 0, point);
@@ -359,7 +367,7 @@ function changeWidthFactor(this: HTMLInputElement): void {
 }
 
 function showRiverElevationProfile(): void {
-  const points = (select("#controlPoints").selectAll("*").data() as Point[]).map(([x, y]) => Pack.findCell(x, y)!);
+  const points = (select("#controlPoints").selectAll("circle").data() as Point[]).map(([x, y]) => Pack.findCell(x, y)!);
   const river = getRiver();
   const riverLen = rn(river.length * options.map.units.distance.scale);
   void Controllers.ElevationProfile.open(points, riverLen, true);

@@ -25,6 +25,16 @@ export const findEl = <T extends Element = HTMLElement>(id: string): T | null =>
   return document.getElementById(id) as unknown as T | null;
 };
 
+/** Add a stylesheet to the document once, for rules inline styles can't express; see docs/architecture/ui-style-guide.md */
+export const addStyle = (name: string, css: string): void => {
+  const id = `${name}-style`;
+  if (document.getElementById(id)) return;
+  const style = document.createElement("style");
+  style.id = id;
+  style.textContent = css;
+  document.head.append(style);
+};
+
 type HtmlProps<K extends keyof HTMLElementTagNameMap> = Partial<Omit<HTMLElementTagNameMap[K], "style">> & {
   style?: string;
 };

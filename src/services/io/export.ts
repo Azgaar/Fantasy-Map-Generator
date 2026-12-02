@@ -451,6 +451,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     relocateRootFilter(cloneEl); // Firefox drops a root-svg filter when the svg is rasterized via an image
     if (options.app.mode && type === "mesh") updateMeshCells(clone);
     inlineStyle(clone);
+    clone.selectAll("#viewbox style").remove(); // the layers' own style tags are inlined above
 
     const referencedDefinitions = getReferencedDefinitions(cloneEl);
     // remove unused filters

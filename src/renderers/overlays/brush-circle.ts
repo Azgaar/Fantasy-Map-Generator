@@ -28,6 +28,9 @@ export function moveCircle(x: number, y: number, r = 20): void {
 function createCircle(): SVGCircleElement {
   const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
   circle.id = "brushCircle";
+  circle.setAttribute("fill", "none");
+  circle.setAttribute("stroke", "#373737");
+  circle.setAttribute("stroke-width", "1.5");
   circle.setAttribute("vector-effect", "non-scaling-stroke");
   return circle;
 }

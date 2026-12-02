@@ -12,7 +12,7 @@ import { drag, mean, select, stratify, tree, zoom } from "d3";
 import { Cultures } from "@/model/society/cultures-generator";
 import { Religions } from "@/model/society/religions-generator";
 import { Dialog } from "@/ui/dialog/dialog";
-
+import { checkbox } from "@/ui/elements/checkbox";
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
 import { abbreviate } from "@/utils/language-utils";
@@ -248,7 +248,13 @@ function appendStyleSheet(): void {
       stroke: #333333;
       stroke-dasharray: 5;
       stroke-dashoffset: 1000;
-      animation: dash 80s linear backwards;
+      animation: hierarchyTreeDash 80s linear backwards;
+    }
+
+    @keyframes hierarchyTreeDash {
+      to {
+        stroke-dashoffset: 0;
+      }
     }
   `;
 
@@ -271,7 +277,7 @@ function insertHtml(): void {
       </g>
     </svg>
 
-    <div id="hierarchyTree_details" class='chartInfo'>
+    <div id="hierarchyTree_details" style="text-align: center; font-family: var(--sans-serif); font-style: italic; font-size: 12px">
       <div id='hierarchyTree_infoLine' style="display: block">&#8205;</div>
       <div id='hierarchyTree_selected' style="display: none">
         <span><span id='hierarchyTree_selectedName'></span>. </span>
@@ -622,11 +628,12 @@ function selectElement(d: TreeNode): void {
       return /*html*/ `
         <div ${isChecked}>
           <input data-tip="${t("Set as primary origin")}" type="radio" name="primary" value="${i}" ${isPrimary} />
-          <input data-id="${i}" id="selectElementOrigin${i}" class="checkbox" type="checkbox" ${isChecked} />
-          <label data-tip="${t("Check to set as a secondary origin")}" for="selectElementOrigin${i}" class="checkbox-label">
-            <fill-box fill="${color}" size=".8em" disabled></fill-box>
-            ${code}: ${name}
-          </label>
+          ${checkbox(
+            `selectElementOrigin${i}`,
+            ` <fill-box fill="${color}" size=".8em" disabled></fill-box> ${code}: ${name}`,
+            `data-id="${i}" ${isChecked}`,
+            `data-tip="${t("Check to set as a secondary origin")}"`
+          )}
         </div>
       `;
     });

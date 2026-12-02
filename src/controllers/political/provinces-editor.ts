@@ -28,7 +28,7 @@ import { Csv } from "@/services/io/csv";
 import { speak } from "@/services/speech";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
-import { closeEntityDialogs, nameEditButton, noteIcon } from "@/ui/dialog/dialog-helpers";
+import { closeEntityDialogs, nameEditButton, noteIcon, speakButton } from "@/ui/dialog/dialog-helpers";
 import { applyLineHighlighting } from "@/ui/dialog/highlighting";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
 import { dialogState } from "@/ui/dialog/state";
@@ -47,6 +47,7 @@ import {
   prosperityTip,
   renderProsperityPercent
 } from "@/ui/economy-view";
+import { checkbox } from "@/ui/elements/checkbox";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { createAnnexMode } from "@/ui/map/annex-mode";
 import { highlightElement, highlightOutline } from "@/ui/map/highlight";
@@ -796,6 +797,9 @@ function editProvinceForm(province: number): void {
 function renderFormEditor(): void {
   Dialog.destroy("provinceFormEditor");
   const formEditorHtml = /* html */ `<div id="provinceFormEditor" class="dialog" data-province="0">
+      <style>
+        #provinceFormEditor div.label { display: inline-block; width: 5.5em; padding: 0.3em 0; }
+      </style>
       <div>
         <div class="label">${t("Short name")}:</div>
         <span id="provinceFormEditorName"></span>
@@ -863,7 +867,7 @@ function renderFormEditor(): void {
           spellcheck="false"
           style="width: 11em"
         />
-        <span id="provinceFormEditorFullSpeak" data-tip="${sentences(t("Speak the name"), t("You can change voice and language in options"))}" class="speaker">🔊</span>
+        ${speakButton("provinceFormEditorFullSpeak")}
         <span
           id="provinceFormEditorFullRegenerate"
           data-tip="${t("Click to re-generate full name")}"
@@ -967,12 +971,16 @@ function showChart(): void {
 
   // prepare svg
   const chart = document.createElement("div");
-  chart.innerHTML = /* html */ `<select id="provincesTreeType" style="display:block; margin-left:13px; font-size:11px">
+  chart.innerHTML = /* html */ `<style>
+    #provincesTree text { pointer-events: none; user-select: none; stroke: none; font-size: 11px }
+    #provincesTree .selected { stroke: #c13119; stroke-width: 2 }
+  </style>
+  <select id="provincesTreeType" style="display:block; margin-left:13px; font-size:11px">
     <option value="area" selected>${t("Area")}</option>
     <option value="population">${t("Total population")}</option>
     <option value="rural">${t("Rural population")}</option>
     <option value="urban">${t("Urban population")}</option>
-  </select><div id='provinceInfo' class='chartInfo'>&#8205;</div>`;
+  </select><div id='provinceInfo' style="text-align: center; font-family: var(--sans-serif); font-style: italic; font-size: 12px">&#8205;</div>`;
   const svg = select(chart)
     .insert("svg", "#provinceInfo")
     .attr("id", "provincesTree")
@@ -1316,8 +1324,7 @@ function openProvinceMergeDialog(): void {
       p => /* html */ `
     <div data-id="${p.i}" data-tip="${p.fullName || p.name}" style="cursor:default">
       <input type="radio" name="rulingProvince" value="${p.i}" />
-      <input id="selectProvince${p.i}" class="checkbox" type="checkbox" name="provincesToMerge" value="${p.i}" />
-      <label for="selectProvince${p.i}" class="checkbox-label"><fill-box fill="${p.color}" disabled></fill-box>${provinceEmblem(p.i)}${p.name}</label>
+      ${checkbox(`selectProvince${p.i}`, `<fill-box fill="${p.color}" disabled></fill-box>${provinceEmblem(p.i)}${p.name}`, `name="provincesToMerge" value="${p.i}"`)}
     </div>
   `
     )

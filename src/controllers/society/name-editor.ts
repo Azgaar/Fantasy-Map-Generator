@@ -12,8 +12,9 @@ import { Layers } from "@/renderers/layers";
 import { speak } from "@/services/speech";
 import type { Meaning, NameBase, Named, Pattern, PlaceRef, PlaceType, Token } from "@/types/names";
 import { Dialog } from "@/ui/dialog/dialog";
+import { speakButton } from "@/ui/dialog/dialog-helpers";
 import { tip } from "@/ui/tooltips";
-import { sentences, t } from "@/utils/i18n";
+import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
 import { NAMED_MODELS } from "./named-places";
@@ -138,7 +139,7 @@ async function open(options: NameEditorOptions): Promise<void> {
       <label for="nameEditorName">${t("Name")}</label>
       <div id="nameEditorField">
         <input id="nameEditorName" value="${escapeHtml(options.name)}" data-tip="${t("Type to rename")}" autocorrect="off" spellcheck="false" />
-        <span id="nameEditorSpeak" data-tip="${sentences(t("Speak the name"), t("You can change voice and language in options"))}" class="speaker">🔊</span>
+        ${speakButton("nameEditorSpeak")}
       </div>
       <span id="nameEditorReroll" data-tip="${t("Generate another name")}" class="icon-shuffle pointer"></span>
       ${options.generate ? meaningRows : ""}

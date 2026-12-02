@@ -85,6 +85,76 @@ addToolbarListeners();
 function renderTemplateEditor(): void {
   Dialog.destroy("templateEditor");
   const html = /* html */ `<div id="templateEditor" class="dialog stable">
+      <style>
+        #templateEditor > div {
+          margin: 1px 0;
+        }
+        #templateEditor #templateTools {
+          display: inline-block;
+          margin-bottom: -0.3em;
+        }
+        #templateEditor #templateTools > button {
+          width: 1.8em;
+          height: 1.6em;
+          margin: 1px;
+          padding: 0.1em 0.5em;
+          float: left;
+          font-size: 1.2em;
+          font-family: var(--monospace);
+        }
+        #templateEditor #templateBody > div {
+          border: 1px solid #a3a3a3;
+          border-radius: 1px;
+          background-image: linear-gradient(to right, #ffffff 0%, #fafafa 51%, #ebebeb 100%);
+          margin: 1px 1px;
+          padding: 0.1em 0.2em;
+          height: 1.2em;
+        }
+        #templateEditor #templateBody > div:hover {
+          border-color: #808080;
+          background-image: linear-gradient(to right, #fcfcfc 0%, #ededed 51%, #dedede 100%);
+        }
+        #templateEditor #templateBody > div > div {
+          display: inline-block;
+        }
+        #templateEditor #templateBody > div > span {
+          float: right;
+          margin-inline: 1px;
+        }
+        #templateEditor #templateBody > div > i {
+          float: right;
+        }
+        #templateEditor #templateBody input,
+        #templateEditor #templateBody select {
+          width: 4.5em;
+          height: 1em;
+          border: 0;
+          background-color: #ffffff95;
+          color: #05044d;
+          font-style: italic;
+          font-family: var(--monospace);
+        }
+        #templateEditor #templateBody select {
+          width: 8em;
+          height: 1.4em;
+          cursor: pointer;
+          font-size: 0.9em;
+        }
+        #templateEditor #templateBody .icon-resize-vertical {
+          cursor: row-resize;
+          font-size: 0.9em;
+          color: #555555;
+          margin: 1px 1px;
+          touch-action: none; /* a drag, not a scroll */
+        }
+        #templateEditor #templateBody .icon-check-empty,
+        #templateEditor #templateBody .icon-check {
+          width: 1.1em;
+          cursor: pointer;
+          color: #575957;
+          font-size: 0.9em;
+        }
+      </style>
       <div id="templateTop">
         <i>${t("Select template")}: </i>
         <select id="templateSelect" style="width: 16em" data-prev="templateCustom" data-tip="${t("Select base template")}">
@@ -220,6 +290,37 @@ function renderTemplateEditor(): void {
 function renderImageConverter(): void {
   Dialog.destroy("imageConverter");
   const editorHtml = /* html */ `<div id="imageConverter" class="dialog stable">
+      <style>
+        #heights .selectedCell {
+          stroke-width: 1;
+          stroke: #da3126;
+        }
+        #imageConverter .color-div {
+          width: 3em;
+          height: 1.5em;
+          border: 1px #999 solid;
+          cursor: pointer;
+        }
+        #imageConverter .color-div:hover {
+          border-color: red;
+        }
+        #imageConverter #colorsSelect div {
+          height: 1.7em;
+          display: inline-block;
+          cursor: pointer;
+        }
+        #imageConverter .hoveredColor {
+          box-shadow: 0 0 1px 1px #717171;
+        }
+        #imageConverter .selectedColor {
+          outline: 2px solid #f87b66;
+        }
+        #imageConverter .colorsContainer {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 0.2em 0.3em;
+        }
+      </style>
       <div id="convertImageButtons">
         <button id="convertImageLoad" data-tip="${t("Load image to convert")}" class="icon-upload"></button>
         <button
@@ -341,7 +442,7 @@ function showModeDialog(tool?: string): void {
     <p>${t("You can keep the data, but you won't be able to change the coastline.")}</p>
     <p>${t("Try risk mode to change the coastline and keep the data. The data will be restored as much as possible, but it can cause unpredictable errors.")}</p>
     <p>${t("Please {{- save}} before editing the heightmap!", {
-      save: `<span id="modeDialogSave" class="pseudoLink">${t("save the map")}</span>`
+      save: `<span id="modeDialogSave" style="cursor: pointer; text-decoration: underline">${t("save the map")}</span>`
     })}</p>
     <p style="margin-bottom: 0">${t("Check out {{- wiki}} for guidance.", {
       wiki: link("https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Heightmap-customization", t("wiki"))
@@ -695,6 +796,34 @@ function renderBrushesPanel(): void {
   Dialog.destroy("brushesPanel");
 
   const html = /* html */ `<div id="brushesPanel" class="dialog stable">
+    <style>
+      #brushesPanel > div {
+        margin: 2px 0;
+      }
+      /* the line tool's line and end point on the map */
+      line#brushCircle {
+        stroke: #373737;
+        stroke-width: 1.5px;
+        stroke-dasharray: 7;
+        stroke-linecap: butt;
+        fill: none;
+      }
+      .lineCircle {
+        r: calc(6 * var(--px));
+        stroke-width: calc(2 * var(--px));
+      }
+      #brushesPanel #brushesButtons > button {
+        padding: 0.3em;
+      }
+      #brushesPanel #brushesButtons svg {
+        pointer-events: none;
+      }
+      #brushesPanel #rescaleLower,
+      #brushesPanel #rescaleHigher,
+      #brushesPanel #rescaleModifier {
+        width: 3.7em;
+      }
+    </style>
     <div id="brushesButtons" style="display: inline-block">
       <button id="brushRaise" data-tip="${t("Raise brush: increase height of cells in radius by Power value")}">
         <svg viewBox="15 15 70 70" height="1em" width="1.6em">
@@ -1928,12 +2057,14 @@ function toggleHeightmapPreview(): void {
     existing.remove();
     return;
   }
-  const preview = document.createElement("canvas");
-  preview.id = "preview";
+  ensureEl("optionsContainer").insertAdjacentHTML(
+    "beforebegin",
+    `<canvas id="preview" style="position: absolute; bottom: 1em; left: 1em; cursor: pointer"></canvas>`
+  );
+  const preview = ensureEl<HTMLCanvasElement>("preview");
   const raster = Grid.getRaster();
   preview.width = raster.width;
   preview.height = raster.height;
-  document.body.insertBefore(preview, ensureEl("optionsContainer"));
   preview.addEventListener("mouseover", () => tip(t("Heightmap preview. Click to download a screen-sized image")));
   preview.addEventListener("click", downloadPreview);
   drawHeightmapPreview();

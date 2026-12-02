@@ -21,11 +21,8 @@ class StylePresetOperations {
     visit(value);
     if (!names.size) return;
     // loaded here, not at the top: they reach the app shell, which the operation registry must not
-    const [{ StylePresetsService: service }, { ensureGroupStyles }] = await Promise.all([
-      import("@/services/style-presets"),
-      import("@/controllers/style/style-preset")
-    ]);
-    this.ensureGroupStyles = ensureGroupStyles;
+    const { StylePresetsService: service } = await import("@/services/style-presets");
+    this.ensureGroupStyles = service.ensureGroupStyles;
     for (const name of names) {
       const custom = !service.isSystem(name);
       if (custom) this.loaded.delete(name); // Style Saver can overwrite or remove it; system files are fixed

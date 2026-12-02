@@ -48,14 +48,22 @@ function renderDialog(): void {
   Dialog.destroy("markerEditor");
 
   const html = /* html */ `<div id="markerEditor" class="dialog">
+    <style>
+      #markerBody div.label { display: inline-block; width: 5.5em; padding: 0.3em 0; }
+      #markerBody input:not([type]),
+      #markerBody select { width: 10.3em; }
+      #markerBody input[type="number"],
+      #markerIconSelect { width: 5em; }
+      #markerBody input[type="color"] { width: 5em; height: 1.6em; }
+    </style>
     <div id="markerBody" style="padding-bottom: 0.3em">
       <div data-tip="${t("Marker name, shown in the notes editor and overviews")}">
         <div class="label">${t("Name")}:</div>
-        <input id="markerName" style="width: 10.3em" />
+        <input id="markerName" />
       </div>
       <div data-tip="${sentences(t("Marker type"), t("Style changes will apply to all markers of the same type"), t("Leave blank if the marker is unique"))}">
         <div class="label">${t("Type")}:</div>
-        <input id="markerType" style="width: 10.3em" />
+        <input id="markerType" />
       </div>
       <div data-tip="${t("Marker tags (comma-separated)")}">
         <div class="label">${t("Tags")}:</div>
@@ -64,27 +72,26 @@ function renderDialog(): void {
           placeholder="${t("Tags")}"
           autocorrect="off"
           spellcheck="false"
-          style="width: 10.3em"
         />
       </div>
       <div data-tip="${t("Marker icon")}" style="display: flex; align-items: center">
         <div class="label">${t("Icon")}:</div>
         <div id="markerIcon" style="font-size: 1.5em; width: 3.7em; display: flex"></div>
-        <button id="markerIconSelect" style="width: 5em">${t("Select")}</button>
+        <button id="markerIconSelect">${t("Select")}</button>
       </div>
       <div data-tip="${t("Marker marker element and icon sizes in pixels")}">
         <div class="label">${t("Size")}:</div>
-        <input data-tip="${t("Marker element size in pixels")}" id="markerSize" type="number" min="1" max="500" style="width: 5em" />
-        <input data-tip="${t("Marker icon sizes in pixels")}" id="markerIconSize" type="number" min="1" max="50" step="0.1" style="width: 5em" />
+        <input data-tip="${t("Marker element size in pixels")}" id="markerSize" type="number" min="1" max="500" />
+        <input data-tip="${t("Marker icon sizes in pixels")}" id="markerIconSize" type="number" min="1" max="50" step="0.1" />
       </div>
       <div data-tip="${t("Marker icon shift (by X and by Y axis), percent. Set to 50 to position icon in center")}">
         <div class="label">${t("Icon shift")}:</div>
-        <input id="markerIconShiftX" type="number" min="0" max="100" step="1" style="width: 5em" />
-        <input id="markerIconShiftY" type="number" min="0" max="100" step="1" style="width: 5em" />
+        <input id="markerIconShiftX" type="number" min="0" max="100" step="1" />
+        <input id="markerIconShiftY" type="number" min="0" max="100" step="1" />
       </div>
       <div data-tip="${t("Marker pin shape")}">
         <div class="label">${t("Pin shape")}:</div>
-        <select id="markerPin" style="width: 10.3em">
+        <select id="markerPin">
           <option value="bubble">${t("Bubble")}</option>
           <option value="pin">${t("Pin")}</option>
           <option value="square">${t("Square")}</option>
@@ -102,13 +109,13 @@ function renderDialog(): void {
       </div>
       <div data-tip="${t("Pin fill and stroke colors")}">
         <div class="label">${t("Pin colors")}:</div>
-        <input id="markerFill" type="color" style="width: 5em; height: 1.6em" />
-        <input id="markerStroke" type="color" style="width: 5em; height: 1.6em" />
+        <input id="markerFill" type="color" />
+        <input id="markerStroke" type="color" />
       </div>
       <div data-tip="${t("Icon fill and stroke colors: they paint the parts the icon leaves uncolored. Emoji keep their own colors")}">
         <div class="label">${t("Icon colors")}:</div>
-        <input id="markerIconFill" type="color" style="width: 5em; height: 1.6em" />
-        <input id="markerIconStroke" type="color" style="width: 5em; height: 1.6em" />
+        <input id="markerIconFill" type="color" />
+        <input id="markerIconStroke" type="color" />
         <i id="markerIconPaintReset" data-tip="${t("Reset to default")}" class="icon-ccw pointer"></i>
       </div>
     </div>

@@ -7,6 +7,7 @@ import { redrawRoute as redrawRouteShape, setEditedRoute } from "@/renderers/dra
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
+import { addControlCells, addControlPoints } from "@/ui/map/control-points";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { getSegmentId } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -38,8 +39,8 @@ function open(id: string): void {
     ),
     true
   );
-  select(Layers.get("debug").find()).append("g").attr("id", "controlCells");
-  select(Layers.get("debug").find()).append("g").attr("id", "controlPoints");
+  addControlCells();
+  addControlPoints();
 
   renderDialog();
 
@@ -62,6 +63,12 @@ function renderDialog(): void {
   Dialog.destroy("routeEditor");
 
   const html = /* html */ `<div id="routeEditor" class="dialog">
+    <style>
+      #routeBody > div { padding: 0.1em; }
+      #routeBody div.label { display: inline-block; width: 7em; line-height: 1.65em; }
+      #routeBody input,
+      #routeBody select { display: inline-block; width: 10em; }
+    </style>
     <div id="routeBody" style="padding-bottom: 0.3em">
       <div>
         <div class="label">${t("Name")}:</div>

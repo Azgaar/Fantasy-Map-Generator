@@ -1,5 +1,6 @@
 // Heightmap editing tab: tools, options and statistics
 
+import { checkbox } from "@/ui/elements/checkbox";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 
@@ -16,19 +17,16 @@ const TEMPLATE = /* html */ `
   <div id="customizeOptions">
     <div data-tip="${t("Heightmap edit mode")}">${t("Edit mode")}: <span id="heightmapEditMode"></span></div>
     <div data-tip="${t("Render cells below sea level (with a height less than 20)")}">
-      <input id="renderOcean" class="checkbox" type="checkbox" />
-      <label for="renderOcean" class="checkbox-label">${t("Render ocean cells")}</label>
+      ${checkbox("renderOcean", t("Render ocean cells"))}
     </div>
     <div data-tip="${t("Show where water flows: arrows point downhill, hatching marks depressions that get filled, blue hatching marks the ones deep enough to become lakes")}">
-      <input id="showDrainage" class="checkbox" type="checkbox" />
-      <label for="showDrainage" class="checkbox-label">${t("Show drainage")}</label>
+      ${checkbox("showDrainage", t("Show drainage"))}
     </div>
     <div
       id="allowErosionBox"
       data-tip="${t("Regenerate rivers and allow water flow to change heights and form new lakes. Recommended")}"
     >
-      <input id="allowErosion" class="checkbox" type="checkbox" />
-      <label for="allowErosion" class="checkbox-label">${t("Allow water erosion")}</label>
+      ${checkbox("allowErosion", t("Allow water erosion"))}
     </div>
     <div
       data-tip="${t("Maximum number of iterations to fill depressions. Increase if rivers end without reaching a lake or the sea")}"

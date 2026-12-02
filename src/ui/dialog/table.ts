@@ -1,8 +1,335 @@
 import { isMobile } from "@/utils/environment";
 import { t } from "@/utils/i18n";
-import { findEl } from "@/utils/node-utils";
+import { addStyle, findEl } from "@/utils/node-utils";
 import { capitalize } from "@/utils/string-utils";
 import { dialogState } from "./state";
+
+// The rows every editor and overview lists, table-built or not: .table scrolls them, .header and .states are the rows,
+// .totalLine the footer; on an .editorDialog they are a grid by --table-columns. See docs/architecture/ui-style-guide.md#dialog-rows
+addStyle(
+  "dialog-rows",
+  /* css */ `
+  .table {
+    max-height: 65vh;
+    max-width: 75vw;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  @media screen and (max-width: 600px) {
+    .table {
+      max-width: unset;
+    }
+  }
+
+  .dialog::-webkit-scrollbar,
+  .table::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+    background-color: transparent;
+  }
+
+  .dialog::-webkit-scrollbar-thumb,
+  .table::-webkit-scrollbar-thumb {
+    background-color: #aaa;
+    border-radius: 6px;
+  }
+
+  .dialog::-webkit-scrollbar-thumb:hover,
+  .table::-webkit-scrollbar-thumb:hover {
+    background: #666;
+  }
+
+  .dialog {
+    max-width: 93vw;
+  }
+
+  .dialog > div {
+    width: max-content;
+  }
+
+  div.header {
+    display: grid;
+    width: 0;
+    font-weight: bold;
+    font-size: 0.9em;
+  }
+
+  .sortable {
+    cursor: pointer;
+  }
+
+  .totalLine {
+    color: #666666;
+    font-style: italic;
+    font-size: 0.9em;
+    margin-bottom: 3px;
+  }
+
+  .totalLine > div {
+    display: inline-block;
+  }
+
+  /* floor picked to fit a usable search input plus a couple of wrapped icon rows, shared by all six overview editors */
+  .editorFilters {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3em;
+    padding-block: 0.1em;
+    /* width:0 + min-width:100% fills the table-driven dialog width without contributing to it, same trick as the pagination footer */
+    width: 0;
+    min-width: 100%;
+  }
+
+  /* fixed label column (a text node + control per label, both grid items) so controls line up across rows */
+  .editorFilters label {
+    display: grid;
+    grid-template-columns: 5.5em 1fr;
+    align-items: center;
+    column-gap: 0.3em;
+  }
+
+  .editorFilters input[type="search"],
+  .editorFilters select {
+    width: 100%;
+    min-width: 3em;
+  }
+
+  .editorToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2em;
+    width: 0;
+    min-width: 100%;
+    /* max-content of a wrapping flex row ignores the wrap, so cap it to force real wrapping instead of setting the dialog's fit-content width */
+    max-width: 20em;
+  }
+
+  .editorToolbar > .editorToolbarPanel {
+    flex-basis: 100%;
+  }
+
+  .editorDialog .header,
+  .editorDialog .states {
+    display: grid;
+    grid-template-columns: var(--table-columns, auto);
+    align-items: center;
+  }
+
+  .editorDialog .header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    width: auto;
+    line-height: 0;
+    background: #f3f4f7;
+    border: 1px solid transparent;
+    padding: 0 0.2em;
+  }
+
+  /* a long label is cut with an ellipsis instead of spilling over the next column; the sort icon stays visible */
+  .editorDialog .header > [data-col] {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .editorDialog .header > [data-col] > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: normal;
+  }
+
+  .editorDialog .header > [data-col] > span[class*="icon-"] {
+    overflow: visible;
+    flex-shrink: 0;
+  }
+
+  /* cells size to their grid track, not their own content, so long values shrink instead of widening the row */
+  .editorDialog .states > * {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    width: auto;
+    min-width: 0;
+    /* resolves against the column track, so no cell can overflow into its neighbour */
+    max-width: 100%;
+    white-space: nowrap;
+  }
+
+  .editorDialog > .table {
+    width: auto;
+  }
+
+  /* flex items default to min-width:auto, so an <input>'s UA-default content width would otherwise ignore the cell's cap */
+  .editorDialog .states [data-col] input:not([type="checkbox"]),
+  .editorDialog .states [data-col] select {
+    min-width: 0;
+    flex: 1;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .editorDialog .states [data-col] select {
+    appearance: none;
+  }
+
+  .editorDialog .states [data-col] > div {
+    width: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  div.states {
+    border: 1px solid #d4d4d4;
+    background-image: linear-gradient(to right, #fafafa80 0%, #f0f0f080 50%, #c8c8c880 100%);
+    margin: 0.1em 0;
+    padding: 0 0.2em;
+    font-size: 0.9em;
+    line-height: 1.5em;
+  }
+
+  div.states:hover,
+  div.states.hovered {
+    border: 1px solid #c4c4c4;
+    background-image: linear-gradient(to right, #dedede 100%, #f2f2f2 50%, #fcfcfc 0%);
+  }
+
+  div.states > *,
+  div.states sup,
+  div.totalLine > div {
+    display: inline-block;
+  }
+
+  div.states > input:not([type="checkbox"]) {
+    background: none;
+    border: 0;
+  }
+
+  /* the fixed 7em only applies outside the migrated grid editors, where .editorDialog .states > * already sets width from the column track */
+  div.states > input:not([type="checkbox"]):not(.editorDialog *) {
+    width: 7em;
+  }
+
+  div.states div {
+    width: 3.2em;
+  }
+
+  div.states:hover .hiddenIcon {
+    visibility: visible !important;
+  }
+
+  div.states .icon-pencil,
+  div.states .icon-trash-empty,
+  div.states .icon-eye,
+  div.states .icon-pin,
+  div.states .icon-flag-empty,
+  div.states .icon-cw,
+  div.states .icon-lock,
+  div.states .icon-lock-open,
+  div.states .icon-target {
+    cursor: pointer;
+  }
+
+  div.states .icon-resize-vertical {
+    cursor: row-resize;
+    font-size: 0.9em;
+    touch-action: none; /* a drag, not a scroll */
+  }
+
+  div.states > [class^="icon-"] {
+    color: #6e5e66;
+    padding: 0;
+  }
+
+  div.states > .icon-arrows-cw {
+    color: #67575c;
+    font-size: 0.9em;
+    cursor: pointer;
+  }
+
+  div.states > .before {
+    color: #6e5e66;
+    padding: 0 1px 0 0;
+  }
+
+  div.states > .small {
+    font-size: 0.9em;
+  }
+
+  div.states > select {
+    width: 7em;
+    cursor: pointer;
+    border: 0;
+    background-color: transparent;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+
+  div.states span.inactive {
+    color: #c6c2c2;
+  }
+
+  div.states span.inactive:hover {
+    color: #abaaaa;
+  }
+
+  .coaIcon {
+    stroke-width: 3;
+    width: 1.4em;
+    height: 1.4em;
+    margin: -0.3em 0;
+  }
+
+  .coaIcon > use {
+    pointer-events: none;
+  }
+
+  .placeholder {
+    opacity: 0;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  div.states.selected {
+    border-color: #b28585;
+    background-image: linear-gradient(to right, #f2f2f2 0%, #ebe7e7 50%, #e5dadb 100%);
+  }
+
+  div.states.active {
+    border: 1px solid #c4c4c4;
+    background-image: linear-gradient(to right, #dedede 100%, #f2f2f2 50%, #fcfcfc 0%);
+  }
+
+  div.states.Self {
+    margin-bottom: 0.2em;
+    cursor: default !important;
+    padding: 0.2em 0 0 0.5em;
+    font-weight: bold;
+  }
+
+  /* money gained and paid out, ECONOMY_COLORS in ui/economy-view.ts */
+  .dialog-window .positive {
+    color: #1b7a43;
+  }
+
+  .dialog-window .negative {
+    color: #a34a14;
+  }
+
+  div.editorLine {
+    margin: 0.2em 0;
+    padding: 0 0.2em;
+    font-size: 0.9em;
+  }
+`
+);
 
 const EDITOR_PAGE_SIZE = 100;
 const EDITOR_PAGE_SIZE_MOBILE = 20;

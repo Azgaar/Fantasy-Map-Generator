@@ -1,7 +1,7 @@
 import { debounce } from "@/utils/common-utils";
 import { isMobile } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
-import { findEl } from "@/utils/node-utils";
+import { addStyle, findEl } from "@/utils/node-utils";
 import { onNotice } from "@/utils/notices";
 import { escapeHtml } from "@/utils/string-utils";
 
@@ -13,6 +13,28 @@ const TIP_BACKGROUND: Record<TipType, string> = {
   warn: "linear-gradient(0.1turn, #ffffff00, #be5d08cc, #ffffff00)",
   error: "linear-gradient(0.1turn, #ffffff00, #e11d1dcc, #ffffff00)"
 };
+
+// the tip line at the bottom; a tip's color is inline, the idle background is this rule's
+addStyle(
+  "tooltip",
+  /* css */ `
+  #tooltip {
+    position: fixed;
+    text-align: center;
+    bottom: 0.5vw;
+    width: 70%;
+    left: 15%;
+    cursor: default;
+    pointer-events: none;
+    text-shadow: 1px 1px 2px #1d0e0f;
+    color: #ffffff;
+    font-size: calc(12px + 0.5vw);
+    white-space: pre-line;
+    z-index: 99999;
+    background: linear-gradient(0.1turn, #ffffff00, #c71d1d66, #ffffff00);
+  }
+`
+);
 
 const getTooltip = () => findEl("tooltip"); // absent before the shell renders and in unit tests
 

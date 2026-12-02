@@ -159,30 +159,30 @@ function createRow(group: BurgGroup): string {
       <td data-tip="${t("Set population percentile: 0-100, where 90 means the burg must have a population higher than 90% of all burgs")}"><input type="number" name="percentile" min="0" max="100" step="any" value="${group.percentile || ""}" /></td>
       <td data-tip="${t("Select allowed biomes")}">
         <input type="hidden" name="biomes" value="${group.biomes || ""}">
-        <button type="button" name="biomes">${group.biomes ? t("Some") : t("All")}</button>
+        <button type="button" style="width: 100%" name="biomes">${group.biomes ? t("Some") : t("All")}</button>
       </td>
       <td data-tip="${t("Select allowed states")}">
         <input type="hidden" name="states" value="${group.states || ""}">
-        <button type="button" name="states">${group.states ? t("Some") : t("All")}</button>
+        <button type="button" style="width: 100%" name="states">${group.states ? t("Some") : t("All")}</button>
       </td>
       <td data-tip="${t("Select allowed cultures")}">
         <input type="hidden" name="cultures" value="${group.cultures || ""}">
-        <button type="button" name="cultures">${group.cultures ? t("Some") : t("All")}</button>
+        <button type="button" style="width: 100%" name="cultures">${group.cultures ? t("Some") : t("All")}</button>
       </td>
       <td data-tip="${t("Select allowed religions")}">
         <input type="hidden" name="religions" value="${group.religions || ""}">
-        <button type="button" name="religions">${group.religions ? t("Some") : t("All")}</button>
+        <button type="button" style="width: 100%" name="religions">${group.religions ? t("Some") : t("All")}</button>
       </td>
       <td data-tip="${t("Select allowed features")}" >
         <input type="hidden" name="features" value='${JSON.stringify(group.features || {})}'>
-        <button type="button" name="features">${Object.keys(group.features || {}).length ? t("Some") : t("Any")}</button>
+        <button type="button" style="width: 100%" name="features">${Object.keys(group.features || {}).length ? t("Some") : t("Any")}</button>
       </td>
       <td data-tip="${t("Number of burgs in group")}">${count}</td>
       <td data-tip="${t("Activate/deactivate group")}"><input type="checkbox" name="active" class="native" ${group.active && "checked"} /></td>
       <td data-tip="${t("Select group to be assigned if other groups are not passed")}"><input type="radio" name="isDefault" ${group.isDefault && "checked"}></td>
-      <td data-tip="${t("Assignment order: move group up or down")}"><button type="button" name="up" class="icon-up-big"></button></td>
-      <td data-tip="${t("Assignment order: move group up or down")}"><button type="button" name="down" class="icon-down-big"></button></td>
-      <td data-tip="${t("Remove")}"><button type="button" name="remove" class="icon-trash"></button></td>
+      <td data-tip="${t("Assignment order: move group up or down")}"><button type="button" style="width: 100%" name="up" class="icon-up-big"></button></td>
+      <td data-tip="${t("Assignment order: move group up or down")}"><button type="button" style="width: 100%" name="down" class="icon-down-big"></button></td>
+      <td data-tip="${t("Remove")}"><button type="button" style="width: 100%" name="remove" class="icon-trash"></button></td>
     </tr>`;
 }
 

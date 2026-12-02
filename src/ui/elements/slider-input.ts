@@ -1,16 +1,16 @@
 // <slider-input> — a range slider paired with a number input
-const style = /* css */ `
+import { addStyle } from "@/utils/node-utils";
+
+addStyle(
+  "slider-input",
+  /* css */ `
   slider-input {
     display: flex;
     align-items: center;
     gap: .4em;
   }
-`;
-
-const styleElement = document.createElement("style");
-styleElement.setAttribute("type", "text/css");
-styleElement.innerHTML = style;
-document.head.appendChild(styleElement);
+`
+);
 
 const template = document.createElement("template");
 template.innerHTML = /* html */ `

@@ -502,31 +502,27 @@ const TEMPLATE = /* html */ `
     </tr>
   </table>
   <p data-tip="${t("Open the map configurators or reset all options")}">${t("Configure")}:</p>
-  <div style="display: flex; flex-wrap: wrap; gap: 0.3em; margin: 0.3em 0.3em 0">
+  <div class="optionsActions">
     <button
       id="configureWorld"
-      style="flex: 1; min-width: max-content"
       data-tip="${t("Open the World Configurator to set the map position on the globe and the world climate")}"
     >
       ${t("Climate")}
     </button>
     <button
       id="setupLore"
-      style="flex: 1; min-width: max-content"
       data-tip="${t("Click to name the map, date its calendar and describe the world")}"
     >
       ${t("Lore")}
     </button>
     <button
       id="openAdvancedOptions"
-      style="flex: 1; min-width: max-content"
       data-tip="${t("Open advanced options: settings for experienced users")}"
     >
       ${t("Advanced")}
     </button>
     <button
       id="optionsReset"
-      style="flex: 1; min-width: max-content"
       data-tip="${t("Click to restore default options and reload the page")}"
     >
       ${t("Reset")}
