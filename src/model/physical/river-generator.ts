@@ -561,11 +561,23 @@ class RiverModule {
     const checkLakeMaxIteration = maxIterations * 0.85;
     const elevateLakeMaxIteration = maxIterations * 0.75;
 
+    const neighbors: number[][] = cells.c;
     const height = (i: number) => features[cells.f[i]].height || h[i]; // height of lake or specific cell
 
     const lakes = features.filter(feature => feature.type === "lake");
     const land = cells.i.filter((i: number) => h[i] >= 20 && !cells.b[i]); // exclude near-border cells
     land.sort((a: number, b: number) => h[a] - h[b]); // lowest cells go first
+
+    // a cell is rechecked only after its own or a neighbor's height changes
+    const dirty = new Uint8Array(h.length).fill(1);
+    const banks = new Map<number, number[]>(lakes.map(lake => [lake.i, []]));
+    for (const i of land) for (const c of neighbors[i]) banks.get(cells.f[c])?.push(i);
+    const touchNeighbors = (i: number) => {
+      for (const c of neighbors[i]) dirty[c] = 1;
+    };
+    const touchBanks = (lakeId: number) => {
+      for (const i of banks.get(lakeId)!) dirty[i] = 1;
+    };
 
     const progress = [];
     let depressions = Infinity;
@@ -573,8 +585,13 @@ class RiverModule {
     for (let iteration = 0; depressions && iteration < maxIterations; iteration++) {
       if (progress.length > 5 && sum(progress) > 0) {
         // bad progress, abort and set heights back
-        h = this.alterHeights();
-        depressions = progress[0];
+        this.alterHeights().forEach((height, i) => {
+          h[i] = height;
+        });
+        depressions = land.filter((i: number) => {
+          const minHeight = min(neighbors[i], height) as number;
+          return minHeight < 100 && h[i] <= minHeight;
+        }).length;
         break;
       }
 
@@ -587,25 +604,37 @@ class RiverModule {
           if (minHeight >= 100 || l.height > minHeight) continue;
 
           if (iteration > elevateLakeMaxIteration) {
-            l.shoreline.forEach((i: number) => {
+            for (const i of l.shoreline) {
               h[i] = cells.h[i];
-            });
+              dirty[i] = 1;
+              touchNeighbors(i);
+            }
             l.height = (min(l.shoreline.map((s: number) => h[s])) as number) - 1;
             l.closed = true;
+            touchBanks(l.i);
             continue;
           }
 
           depressions++;
           l.height = (minHeight as number) + 0.2;
+          touchBanks(l.i);
         }
       }
 
       for (const i of land) {
-        const minHeight = min(cells.c[i].map((c: number) => height(c))) as number;
+        if (!dirty[i]) continue;
+        dirty[i] = 0;
+
+        let minHeight = Infinity;
+        for (const c of neighbors[i]) {
+          const cellHeight = height(c);
+          if (cellHeight < minHeight) minHeight = cellHeight;
+        }
         if (minHeight >= 100 || h[i] > minHeight) continue;
 
         depressions++;
         h[i] = minHeight + 0.1;
+        touchNeighbors(i);
       }
 
       prevDepressions !== null && progress.push(depressions - prevDepressions);
