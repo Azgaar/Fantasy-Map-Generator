@@ -2106,6 +2106,7 @@
   "Near Coast": "해안 근처",
   "Near Coast Land": "해안 근처 육지",
   "Need": "필요",
+  "Needs development {{required}}, here {{level}}": "필요한 발전도: {{required}}, 이곳은 {{level}}",
   "Needs met": "충족된 필요",
   "Needs no development": "발전도가 필요 없음",
   "Needs one unit covers. Click the pencil to edit": "한 단위가 충족하는 필요. 연필을 클릭하여 편집",

@@ -2106,6 +2106,7 @@
   "Near Coast": "近岸",
   "Near Coast Land": "近岸陆地",
   "Need": "需要",
+  "Needs development {{required}}, here {{level}}": "需要发展程度 {{required}}，此处为 {{level}}",
   "Needs met": "需要满足度",
   "Needs no development": "无需发展程度",
   "Needs one unit covers. Click the pencil to edit": "一个单位可满足的需要。点击铅笔图标以编辑",

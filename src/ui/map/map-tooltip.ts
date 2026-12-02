@@ -8,6 +8,7 @@ import { TradeTraffic } from "@/model/economy/trade-traffic";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { MapEntities } from "@/model/map-entities";
+import { Development } from "@/model/society/development-generator";
 import { Notes } from "@/model/story/notes";
 import { convertTemperature, getCellPopulation, getFriendlyHeight, getFriendlyPrecipitation } from "@/model/units";
 import { goodBadge } from "@/renderers/draw-goods";
@@ -344,8 +345,15 @@ function getGoodsTip(target: SVGElement, cellId: number): string | undefined {
   if (icon) {
     const good = Goods.get(Number(icon.dataset.i));
     if (!good) return undefined;
-    const units = Output.ofCell(Number(icon.dataset.cell))[good.i] || 0; // 0 where the land is not developed enough
-    return t("Deposit production: {{- production}}", { production: badgeOf(good, `${units}`) });
+    const depositCell = Number(icon.dataset.cell);
+    const units = Output.ofCell(depositCell)[good.i] || 0;
+    const production = t("Deposit production: {{- production}}", { production: badgeOf(good, `${units}`) });
+    const level = Development.ofCell(depositCell);
+    if (units || !good.development || level >= good.development) return production;
+    return sentences(
+      production,
+      t("Needs development {{required}}, here {{level}}", { required: good.development, level })
+    );
   }
 
   if (target.closest("[data-layer=goods] > [data-group=goodsCells]")) {

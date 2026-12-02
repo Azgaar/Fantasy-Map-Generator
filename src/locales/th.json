@@ -2106,6 +2106,7 @@
   "Near Coast": "ใกล้ชายฝั่ง",
   "Near Coast Land": "แผ่นดินใกล้ชายฝั่ง",
   "Need": "ความจำเป็น",
+  "Needs development {{required}}, here {{level}}": "ต้องใช้ระดับการพัฒนา {{required}} ที่นี่ {{level}}",
   "Needs met": "ความจำเป็นที่ได้รับ",
   "Needs no development": "ไม่ต้องใช้ระดับการพัฒนา",
   "Needs one unit covers. Click the pencil to edit": "ความจำเป็นที่หนึ่งหน่วยตอบสนองได้ คลิกดินสอเพื่อแก้ไข",

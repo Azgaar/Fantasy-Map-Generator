@@ -2107,6 +2107,7 @@
   "Near Coast": "উপকূলের কাছে",
   "Near Coast Land": "উপকূলের কাছের ভূমি",
   "Need": "প্রয়োজন",
+  "Needs development {{required}}, here {{level}}": "উন্নয়ন {{required}} লাগে, এখানে {{level}}",
   "Needs met": "পূরণ হওয়া প্রয়োজন",
   "Needs no development": "কোনো উন্নয়ন লাগে না",
   "Needs one unit covers. Click the pencil to edit": "এক একক যে প্রয়োজন মেটায়। সম্পাদনা করতে পেন্সিলে ক্লিক করুন",

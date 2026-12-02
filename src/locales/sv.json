@@ -2107,6 +2107,7 @@
   "Near Coast": "Nära kust",
   "Near Coast Land": "Land nära kust",
   "Need": "Behov",
+  "Needs development {{required}}, here {{level}}": "Kräver utveckling {{required}}, här {{level}}",
   "Needs met": "Behov täckta",
   "Needs no development": "Kräver ingen utveckling",
   "Needs one unit covers. Click the pencil to edit": "Behov som en enhet täcker. Klicka på pennan för att redigera",

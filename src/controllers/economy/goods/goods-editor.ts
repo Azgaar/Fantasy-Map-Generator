@@ -70,7 +70,7 @@ const columns: EditorColumn<Good>[] = [
   {
     key: "produced",
     label: t("Produced"),
-    width: "7em",
+    width: "6em",
     sortBy: good => rn((production[good.i]?.burg ?? 0) + (production[good.i]?.cell ?? 0)),
     defaultSort: "desc",
     tip: sentences(t("Units made a day, in cells and burgs"), t("Click to sort"))
@@ -86,7 +86,7 @@ const columns: EditorColumn<Good>[] = [
   {
     key: "price",
     label: t("Price"),
-    width: "4.6em",
+    width: "5em",
     sortBy: good => good.value,
     tip: sentences(t("Base (initial) price"), t("Click to sort"))
   },
@@ -327,13 +327,13 @@ function renderGoodsPage(view: TableView<Good>) {
         </svg><span data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</span></div>
         <div data-col="type" data-tip="${t("Good types")}" class="goodType">${types.map(renderTypeBadge).join(" ")}</div>
         <div data-col="unit" data-tip="${t("Unit of production")}" class="goodUnit">${escapeHtml(good.unit ?? "")}</div>
-        <div data-col="produced" data-tip="${sentences(producedTip, t("Click to see states, provinces and burgs producing this good"))}" class="goodProduced pointer" style="text-align: right">
-          <div style="display: inline-block; width: 3em">${percentage ? `${rn(totalProduced ? (produced / totalProduced) * 100 : 0, 2)}%` : produced}</div>
-          <div style="display: inline-block; width: 0.4em; font-size: 1.5em;">⚒</div>
+        <div data-col="produced" data-tip="${sentences(producedTip, t("Click to see states, provinces and burgs producing this good"))}" class="goodProduced pointer" style="justify-content: flex-end; margin-right: 1em">
+          <span>${percentage ? `${rn(totalProduced ? (produced / totalProduced) * 100 : 0, 2)}%` : produced}</span>
+          <span style="font-size: 1.5em">⚒</span>
         </div>
-        <div data-col="stock" data-tip="${sentences(stockTip, t("Click to see breakdown by location"))}" class="goodStock pointer" style="text-align: right">
-          <div style="display: inline-block; width: 3em">${percentage ? `${rn(totalStock ? (stock / totalStock) * 100 : 0, 2)}%` : stock}</div>
-          <div style="display: inline-block; width: 0.4em; font-size: 1.2em;">⛁</div>
+        <div data-col="stock" data-tip="${sentences(stockTip, t("Click to see breakdown by location"))}" class="goodStock pointer" style="justify-content: flex-end; flex-end; margin-right: 1em">
+          <span>${percentage ? `${rn(totalStock ? (stock / totalStock) * 100 : 0, 2)}%` : stock}</span>
+          <span style="font-size: 1.2em">⛁</span>
         </div>
         <div data-col="price" data-tip="${sentences(t("Base (initial) price"), t("Click to compare prices across markets"))}" class="goodBasePrice pointer">🟡 ${good.value}</div>
         <div data-col="carriage" data-tip="${t("Carriage: price of one unit per decima")}">🟡 ${good.carriage}</div>
@@ -429,7 +429,7 @@ function openProducersDialog(goodId: number) {
   const producers = getProducers(goodId);
   let message = `<i style="color:#888">${t("Nothing produces {{good}}", { good: good.name })}</i>`;
   if (producers.length) {
-    const columns = "grid-template-columns: 1.6em 5em 9em 4em;";
+    const columns = "display: grid; grid-template-columns: 1.6em 5em 14em 4em;";
     const header = /*html*/ `
           <div class="header" style="${columns}">
             <div></div>
@@ -440,10 +440,10 @@ function openProducersDialog(goodId: number) {
     const rows = producers
       .map(
         ({ type, name, units, x, y }) => /*html*/ `
-          <div data-tip="${t("Click to zoom")}" class="states pointer" data-x="${x}" data-y="${y}">
+          <div data-tip="${t("Click to zoom")}" class="states pointer" style="${columns}" data-x="${x}" data-y="${y}">
             <div class="icon-dot-circled" style="width:1.6em"></div>
             <div style="width:5em">${type}</div>
-            <div style="width:9em">${escapeHtml(name)}</div>
+            <div style="width:12em">${escapeHtml(name)}</div>
             <div style="width:4em">${rn(units, 1)}</div>
           </div>`
       )
@@ -454,6 +454,7 @@ function openProducersDialog(goodId: number) {
   const text = Dialog.message({
     message,
     title: t("{{- good}} producers", { good: good.name }),
+    width: "fit-content",
     buttons: [{ label: t("Close") }]
   });
   for (const row of text.querySelectorAll<HTMLElement>(".states")) {
@@ -490,8 +491,9 @@ function openStockDialog(goodId: number) {
 
   let message = `<i style="color:#888">${t("No stock of {{good}} in any market", { good: good.name })}</i>`;
   if (sources.length) {
+    const columns = "display: grid; grid-template-columns: 1.6em 14em 4em;";
     const header = /*html*/ `
-      <div class="header" style="grid-template-columns: 1.6em 7em 4em;">
+      <div class="header" style="${columns}">
         <div></div>
         <div>${t("Location")}</div>
         <div>${t("Units")}</div>
@@ -500,10 +502,10 @@ function openStockDialog(goodId: number) {
       .sort((a, b) => b.stock - a.stock)
       .map(
         source => /*html*/ `
-        <div data-tip="${t("Click to zoom")}" class="states pointer" data-x="${source.x}" data-y="${source.y}">
-          <div class="icon-store" style="width:1em"></div>
-          <div style="width:7em;">${escapeHtml(source.name)}</div>
-          <div style="width:4em;">${source.stock}</div>
+        <div data-tip="${t("Click to zoom")}" class="states pointer" style="${columns}" data-x="${source.x}" data-y="${source.y}">
+          <div class="icon-store" style="width:1.6em"></div>
+          <div style="width:14em">${escapeHtml(source.name)}</div>
+          <div style="width:4em">${source.stock}</div>
         </div>`
       )
       .join("");
@@ -513,6 +515,7 @@ function openStockDialog(goodId: number) {
   const text = Dialog.message({
     message,
     title: t("{{- good}} stock", { good: good.name }),
+    width: "fit-content",
     buttons: [{ label: t("Close") }]
   });
   for (const row of text.querySelectorAll<HTMLElement>(".states")) {

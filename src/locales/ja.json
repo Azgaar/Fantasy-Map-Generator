@@ -2106,6 +2106,7 @@
   "Near Coast": "海岸付近",
   "Near Coast Land": "海岸付近の陸地",
   "Need": "必要",
+  "Needs development {{required}}, here {{level}}": "必要な発展度：{{required}}、ここは{{level}}",
   "Needs met": "満たした必要",
   "Needs no development": "発展度は不要",
   "Needs one unit covers. Click the pencil to edit": "1単位が満たす必要。鉛筆をクリックして編集",

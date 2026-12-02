@@ -2107,6 +2107,7 @@
   "Near Coast": "तट के पास",
   "Near Coast Land": "तट के पास की भूमि",
   "Need": "ज़रूरत",
+  "Needs development {{required}}, here {{level}}": "विकास {{required}} चाहिए, यहाँ {{level}}",
   "Needs met": "पूरी हुई ज़रूरतें",
   "Needs no development": "किसी विकास की ज़रूरत नहीं",
   "Needs one unit covers. Click the pencil to edit": "एक इकाई जो ज़रूरतें पूरी करती है. संपादित करने के लिए पेंसिल पर क्लिक करें",

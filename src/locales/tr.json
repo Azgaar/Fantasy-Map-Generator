@@ -2107,6 +2107,7 @@
   "Near Coast": "Kıyıya yakın",
   "Near Coast Land": "Kıyıya yakın kara",
   "Need": "İhtiyaç",
+  "Needs development {{required}}, here {{level}}": "Gelişmişlik {{required}} gerektirir, burada {{level}}",
   "Needs met": "Karşılanan ihtiyaçlar",
   "Needs no development": "Gelişmişlik gerektirmez",
   "Needs one unit covers. Click the pencil to edit": "Bir birimin karşıladığı ihtiyaçlar. Düzenlemek için kaleme tıkla",

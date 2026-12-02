@@ -2106,6 +2106,7 @@
   "Near Coast": "近海岸",
   "Near Coast Land": "近海岸陸地",
   "Need": "需要",
+  "Needs development {{required}}, here {{level}}": "需要發展程度 {{required}}，此處為 {{level}}",
   "Needs met": "需要滿足度",
   "Needs no development": "無需發展程度",
   "Needs one unit covers. Click the pencil to edit": "一單位可滿足的需要。點選鉛筆圖示編輯",

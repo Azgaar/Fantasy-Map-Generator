@@ -2109,6 +2109,7 @@
   "Near Coast": "Біля узбережжя",
   "Near Coast Land": "Суша біля узбережжя",
   "Need": "Потреба",
+  "Needs development {{required}}, here {{level}}": "Потребує розвитку {{required}}, тут {{level}}",
   "Needs met": "Потреби задоволено",
   "Needs no development": "Не потребує розвитку",
   "Needs one unit covers. Click the pencil to edit": "Потреби, які покриває одна одиниця. Клацніть олівець, щоб змінити",
