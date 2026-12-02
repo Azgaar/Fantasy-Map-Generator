@@ -16,7 +16,17 @@ import { applyOption, ensureEl } from "@/utils/node-utils";
 const DIALOG_ID = "unitsEditor";
 
 const TEMPLATE = /* html */ `
-    <div id="unitsBody" style="margin-left: 1.1em">
+    <style>
+      #unitsBody { margin-left: 1.1em; }
+      #unitsBody .unitsHeader { margin: 0.8em 0 0 -1.1em; font-weight: bold; font-style: italic; }
+      #unitsBody label { display: inline-block; width: 9em; }
+      #unitsBody > div > select,
+      #unitsBody > div > input[type="text"] { width: 14.4em; border: 1px solid #e9e9e9; }
+      #unitsBody input[type="range"] { width: 9em; }
+      #unitsBody i[data-locked] { color: #626573; font-size: 0.8em; cursor: pointer; position: fixed; margin: 0.4em 0 0 -0.9em; }
+      #unitsBottom { margin: 6px 0 0 6px; }
+    </style>
+    <div id="unitsBody">
       <div class="unitsHeader" style="margin-top: 0.4em">
         <span class="icon-map-signs"></span>
         <label>${t("Distance")}:</label>
@@ -61,7 +71,6 @@ const TEMPLATE = /* html */ `
       >
         <slider-input
           id="heightExponentInput"
-         
           min="1.5"
           max="2.2"
           step=".01"
@@ -110,7 +119,6 @@ const TEMPLATE = /* html */ `
       <div data-tip="${t("Set how many people are in one population point")}">
         <slider-input
           id="populationRateInput"
-         
           min="10"
           max="10000"
           step="10"

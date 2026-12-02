@@ -66,6 +66,11 @@ function renderDialog(): void {
   columns = getMilitaryColumns();
   Dialog.destroy("militaryOverview");
   const editorHtml = /* html */ `<div id="${dialogId}" class="dialog stable editorDialog">
+      <style>
+        #militaryBody div.states > input { -moz-appearance: textfield }
+        #militaryBody div.states > input,
+        #militaryBody div.states > div { width: 5em }
+      </style>
       <div id="militaryBody" class="table" data-type="absolute">
         ${renderEditorHeader({ dialogId, columns })}
       </div>

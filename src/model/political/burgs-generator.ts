@@ -68,6 +68,8 @@ export interface Burg {
   tags?: string[];
 }
 
+const BURG_STYLES = ["atlas", "illustrated", "watabou"] as const;
+
 // A burg that could become a port on a given water body.
 type PortCandidate = {
   burg: Burg;
@@ -78,12 +80,12 @@ type PortCandidate = {
 };
 
 class BurgModule {
-  /** the burg icons (styled subdirectories included) and the port anchors, drawn around the anchor at
+  /** one icon set per burg style (a subdirectory of `burgs/`) and the port anchors, drawn around the anchor at
    * 10 user units per em, so a `size` of 1 draws the plain circle 1em wide */
   readonly iconSets = [
-    { id: "burgs", group: "Settlements", em: 10, paint: BURG_PAINT },
-    { id: "ports", group: "Settlements", em: 10, paint: BURG_PAINT }
-  ] as const satisfies readonly IconSet[];
+    ...BURG_STYLES.map(style => ({ id: `burgs-${style}` as const, group: "Settlements", em: 10, paint: BURG_PAINT })),
+    { id: "ports" as const, group: "Settlements", em: 10, paint: BURG_PAINT }
+  ] satisfies readonly IconSet[];
 
   generate() {
     const { cells } = pack;

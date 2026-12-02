@@ -13,7 +13,7 @@ import { getLabelsIndex } from "@/renderers/labels/label-data";
 import { getGroupStyle } from "@/renderers/labels/label-groups";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
-
+import { checkbox } from "@/ui/elements/checkbox";
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -98,7 +98,7 @@ function renderDialog(): void {
         <label data-tip="${t("Groups referenced by labels but not defined here. Such labels are not rendered until they are reassigned to an existing group")}"><strong>${t("Missing groups")}:</strong> <span id="labelGroupsMissing"></span></label>
       </div>
       <div style="display:flex; gap:1.2em; align-items:center; margin:.6em 0 0">
-        <label data-tip="${t("Ignore zoom bounds and show all labels regardless of the current zoom level")}"><input id="labelsShowAll" class="checkbox" type="checkbox" ${options.app.labels.showAll ? "checked" : ""}><span class="checkbox-label">${t("Show all labels")} <small>[${t("slow")}]</small></span></label>
+        ${checkbox("labelsShowAll", `${t("Show all labels")} <small>[${t("slow")}]</small>`, options.app.labels.showAll ? "checked" : "", `data-tip="${t("Ignore zoom bounds and show all labels regardless of the current zoom level")}"`)}
         <div style="padding: 0.5em 0; font-style: italic;">${t("To change Burg Groups open {{- configurator}}.", { configurator: `<a id="labelGroupsBurgGroupsLink" style="text-decoration: underline;">${t("Burg Group Configurator")}</a>` })}</div>
       </div>
     </form>

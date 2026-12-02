@@ -13,7 +13,7 @@ import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-sch
 import type { GridGraph } from "@/types/grid-graph";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
-
+import { checkbox } from "@/ui/elements/checkbox";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { generateSeed } from "@/utils/probability-utils";
@@ -228,8 +228,7 @@ function insertHtml(): void {
               ${t("Redraw preview")}
             </label>
             <div>
-              <input id="heightmapSelectionRenderOcean" class="checkbox" type="checkbox" />
-              <label data-tip="${t("Draw heights of water cells")}" for="heightmapSelectionRenderOcean" class="checkbox-label">${t("Render ocean heights")}</label>
+              ${checkbox("heightmapSelectionRenderOcean", t("Render ocean heights"), "", `data-tip="${t("Draw heights of water cells")}"`)}
             </div>
             <div data-tip="${t("Color scheme used for heightmap preview")}">
               ${t("Color scheme")}

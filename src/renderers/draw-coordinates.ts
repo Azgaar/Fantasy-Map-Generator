@@ -9,7 +9,17 @@ const STEPS = [0.5, 1, 2, 5, 10, 15, 30]; // possible distances between the grat
 
 export function drawCoordinates(layer: Layer): void {
   const coordinates = select(layer.getEl());
-  coordinates.selectAll("*").remove(); // redraw every time: the label size depends on the zoom level
+  // redraw every time: the label size depends on the zoom level
+  coordinates.html(/* html */ `<style>
+    #coordinateLabels {
+      fill: #333333;
+      font-family: var(--monospace);
+      text-shadow: 0 0 4px white;
+      stroke-width: 0;
+      dominant-baseline: central;
+      text-anchor: middle;
+    }
+  </style>`);
 
   const { lonT, lonW, lonE, latN, latS } = options.map.geography.coordinates;
   const goal = lonT / viewport.scale / 10;

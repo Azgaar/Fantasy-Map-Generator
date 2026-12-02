@@ -7,7 +7,7 @@ import { undraw } from "@/renderers/undraw";
 import { Services } from "@/services";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
-
+import { checkbox } from "@/ui/elements/checkbox";
 import { applyGraphSize, fitMapToScreen, redrawMap } from "@/ui/map/canvas";
 import { resetZoom } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
@@ -90,10 +90,8 @@ function renderDialog(): void {
       </div>
       <div>${t("Mirror")}</div>
       <div style="display: flex; gap: 0.5em">
-        <input type="checkbox" class="checkbox" id="transformMirrorH" />
-        <label for="transformMirrorH" class="checkbox-label">${t("horizontally")}</label>
-        <input type="checkbox" class="checkbox" id="transformMirrorV" />
-        <label for="transformMirrorV" class="checkbox-label">${t("vertically")}</label>
+        ${checkbox("transformMirrorH", t("horizontally"))}
+        ${checkbox("transformMirrorV", t("vertically"))}
       </div>
     </div>
     <div id="transformPreview" style="position: relative; overflow: hidden; outline: 1px solid #666">

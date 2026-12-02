@@ -26,6 +26,7 @@ import "./seed";
 import { generate, regenerateMap, regeneratePrompt } from "./lifecycle";
 import "@/ui/dialog/dialog"; // tracks Shift for confirmations from boot
 import "@/ui/dialog/sorting";
+import "@/ui/elements/checkbox";
 import "@/ui/elements/fill-box";
 import "@/ui/elements/slider-input";
 import "@/controllers";

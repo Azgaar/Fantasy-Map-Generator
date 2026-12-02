@@ -18,7 +18,7 @@ import {
 import { Layers } from "@/renderers/layers";
 import { speak } from "@/services/speech";
 import { Dialog } from "@/ui/dialog/dialog";
-import { noteButton, refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { noteButton, refreshEditors, speakButton } from "@/ui/dialog/dialog-helpers";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -68,6 +68,17 @@ function bindRegiments(): void {
 function renderDialog(): void {
   Dialog.destroy("regimentEditor");
   const editorHtml = /* html */ `<div id="regimentEditor" class="dialog">
+    <style>
+      #regimentEditor div.label {
+        display: inline-block;
+        width: 5.5em;
+        padding: 0.3em 0;
+      }
+
+      #regimentEditor input[type="number"] {
+        width: 5em;
+      }
+    </style>
     <div id="regimentBody" style="padding-bottom: 0.3em">
       <div style="padding-bottom: 0.2em">
         <button id="regimentType" data-tip="${sentences(t("Regiment type (land or naval)"), t("Click to change"))}"></button>
@@ -78,12 +89,7 @@ function renderDialog(): void {
           spellcheck="false"
           style="width: 13em"
         />
-        <span
-          id="regimentNameSpeak"
-          data-tip="${sentences(t("Speak the name"), t("You can change voice and language in options"))}"
-          class="speaker"
-          >🔊</span
-        >
+        ${speakButton("regimentNameSpeak")}
         <i id="regimentNameRestore" data-tip="${t("Reset to default")}" class="icon-ccw pointer"></i>
       </div>
       <div data-tip="${t("Regiment icon")}" style="display: flex; align-items: center">
@@ -205,6 +211,38 @@ function drawBase(): void {
     .attr("id", "regimentBase")
     .attr("stroke", "#000")
     .attr("cursor", "move")
+    .html(
+      // the base and the rotation control keep their screen size; both go with the base
+      /* html */ `<style>
+    #regimentBase {
+      stroke-width: var(--px);
+    }
+
+    #regimentBase circle {
+      r: calc(5 * var(--px));
+    }
+
+    #regimentBase .regimentDragLine {
+      marker-end: url(#end-arrow);
+      stroke: #333333;
+      stroke-dasharray: calc(5 * var(--px));
+      stroke-dashoffset: calc(1000 * var(--px));
+      animation: regimentDragDash 80s linear backwards;
+    }
+
+    #rotationControl {
+      r: calc(4 * var(--px));
+      stroke-width: var(--px);
+      pointer-events: all;
+    }
+
+    @keyframes regimentDragDash {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    </style>`
+    )
     .on("mouseenter", () => tip(t("Regiment base. Drag to re-base the regiment"), true))
     .on("mouseleave", () => tip("", true));
 
@@ -436,8 +474,8 @@ async function attackRegimentOnClick(this: SVGGElement, event: MouseEvent): Prom
     .text("⚔️")
     .attr("font-size", 0)
     .attr("opacity", 1)
-    .style("dominant-baseline", "central")
-    .style("text-anchor", "middle")
+    .attr("dominant-baseline", "central")
+    .attr("text-anchor", "middle")
     .transition(attackTransition)
     .attr("font-size", 1000)
     .attr("opacity", 0.2)

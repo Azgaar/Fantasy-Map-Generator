@@ -297,7 +297,8 @@ state**._ A controller does **not** hold pure static data, services, or serializ
 `src/ui/` holds UI that is **not owned by one editor** and that several callers share rather than copy:
 
 - `ui/dialog/` — the `Dialog` window, dialog helpers, editor tables, sorting, line highlighting, the per-browser dialog state
-- `ui/elements/` — reusable custom elements with no map knowledge (`fill-box`, `slider-input`)
+- `ui/elements/` — reusable elements with no map knowledge (`fill-box`, `slider-input`, `checkbox`); how
+  components carry their styles is in the [UI style guide](./ui-style-guide.md)
 - `ui/tooltips.ts` — the tip line
 - `ui/map/` — interaction with the map canvas: pan and zoom, the default map events (`viewbox-events`),
   the hover tooltip, the brush (`map-brush`, which owns the size control, radius circle and gestures
@@ -516,11 +517,9 @@ A controller is the thin seam between a user action and the state.
 - **One object, lazily reached.** A controller exports a single named object —
   `export const StatesEditor = { open }` — and is reached through the `Controllers` registry
   (`Controllers.StatesEditor.open()`), never imported eagerly. See [Lazy module registry](#lazy-module-registry).
-- **Transient overlays own their styles.** A palette, popover, or bubble that lives only while
-  it is open may render its own `<style>` block next to its markup, scoped under its own id, so
-  the rules are created and removed with the element. Keep `src/index.css` for the shell and
-  for widgets whose markup is static in `src/index.html`. The omnibar is the reference case: its
-  stylesheet is one block in `omnibar.ts`, scoped under `#omnibar`.
+- **Styles live with the markup.** Inline styles first; a dialog's own `<style>` block, scoped under
+  its id, for what inline can't express; shared patterns as components. See the
+  [UI style guide](./ui-style-guide.md).
 
 ## Configurations and data
 

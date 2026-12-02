@@ -67,6 +67,9 @@ function renderDialog(): void {
   columns = getRegimentColumns();
   Dialog.destroy("regimentsOverview");
   const editorHtml = /* html */ `<div id="${dialogId}" class="dialog stable editorDialog">
+      <style>
+        #regimentsBody div.states > div { width: 5em }
+      </style>
       <div id="regimentsBody" class="table" data-type="absolute">
         ${renderEditorHeader({ dialogId, columns })}
       </div>

@@ -153,6 +153,21 @@ function open(id: number): void {
   const graph = document.createElement("div");
   graph.id = "temperatureGraph";
   graph.className = "dialog";
+  graph.innerHTML = /* html */ `<style>
+    #temperatureGraph svg {
+      display: block;
+    }
+
+    #temperatureGraph .epgrid line {
+      stroke: lightgrey;
+      stroke-opacity: 0.5;
+      shape-rendering: crispEdges;
+    }
+
+    #temperatureGraph .epgrid path {
+      stroke-width: 0;
+    }
+  </style>`;
   ensureEl("dialogs").append(graph);
   drawGraph();
   Dialog.open("temperatureGraph", {
@@ -168,28 +183,27 @@ function open(id: number): void {
     const chart = select(graph)
       .append("svg")
       .attr("width", chartWidth + xOffset + 30)
-      .attr("height", chartHeight + yOffset + legendSize)
-      .style("display", "block");
+      .attr("height", chartHeight + yOffset + legendSize);
 
     const legend = chart.append("g");
     const legendY = chartHeight + yOffset + legendSize * 0.8;
     const legendX = (n: number): number => xOffset + (chartWidth * (n - 1)) / 3;
     const legendTextX = (n: number): number => legendX(n) + 10;
-    legend.append("circle").attr("cx", legendX(1)).attr("cy", legendY).attr("r", 4).style("fill", "red");
+    legend.append("circle").attr("cx", legendX(1)).attr("cy", legendY).attr("r", 4).attr("fill", "red");
     legend
       .append("text")
       .attr("x", legendTextX(1))
       .attr("y", legendY)
       .attr("alignment-baseline", "central")
       .text(t("Day temperature"));
-    legend.append("circle").attr("cx", legendX(2)).attr("cy", legendY).attr("r", 4).style("fill", "orange");
+    legend.append("circle").attr("cx", legendX(2)).attr("cy", legendY).attr("r", 4).attr("fill", "orange");
     legend
       .append("text")
       .attr("x", legendTextX(2))
       .attr("y", legendY)
       .attr("alignment-baseline", "central")
       .text(t("Mean temperature"));
-    legend.append("circle").attr("cx", legendX(3)).attr("cy", legendY).attr("r", 4).style("fill", "blue");
+    legend.append("circle").attr("cx", legendX(3)).attr("cy", legendY).attr("r", 4).attr("fill", "blue");
     legend
       .append("text")
       .attr("x", legendTextX(3))
@@ -232,7 +246,7 @@ function open(id: number): void {
     axis.append("g").attr("transform", `translate(${xOffset}, ${yOffset})`).call(yAxis);
     axis.select("path.domain").attr("d", `M0.5,0.5 H${chartWidth + 0.5}`);
 
-    const curves = chart.append("g").attr("fill", "none").style("stroke-width", 2.5);
+    const curves = chart.append("g").attr("fill", "none").attr("stroke-width", 2.5);
     curves
       .append("path")
       .attr("d", getCurve(tempMean))

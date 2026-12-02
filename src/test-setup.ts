@@ -22,7 +22,9 @@ if (typeof document === "undefined") {
     readyState: "complete",
     addEventListener: () => {},
     getElementById: () => null,
-    querySelector: () => null
+    querySelector: () => null,
+    createElement: () => ({}), // addStyle at module load
+    head: { append: () => {} }
   };
 }
 

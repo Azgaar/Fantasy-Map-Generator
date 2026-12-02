@@ -16,6 +16,7 @@ import { getSceneLabel, redrawLabel } from "@/renderers/labels/labels-renderer";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
+import { addControlPoints } from "@/ui/map/control-points";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { showMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -257,9 +258,7 @@ function drawControlPointsAndLine(): void {
   if (!hasLabelPath()) return;
 
   const transform = label.dx || label.dy ? `translate(${label.dx || 0}, ${label.dy || 0})` : null;
-  select(Layers.get("debug").find())
-    .append("g")
-    .attr("id", "controlPoints")
+  addControlPoints()
     .attr("transform", transform)
     .append("path")
     .attr("d", getLabelPath(label))

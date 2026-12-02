@@ -1,13 +1,23 @@
 import { STYLE_PRESET_LABELS } from "@/data/id-labels";
+import { Labels } from "@/model/annotations/labels-generator";
+import { Routes } from "@/model/economy/routes-generator";
+import { Options } from "@/model/options/options-model";
+import { Lakes } from "@/model/physical/lakes";
+import { Rivers } from "@/model/physical/river-generator";
+import { Burgs } from "@/model/political/burgs-generator";
 import { Styles } from "@/model/styles/styles";
 import { getHeightUnitRatio, heightToMeters } from "@/model/units";
+import { applyVignetteOptions } from "@/renderers/draw-vignette";
+import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { getContourInterval } from "@/renderers/heightmap/heightmap-contours";
+import { StyleWriter } from "@/renderers/style-writer";
 import { isLegacyPreset, isStoreStyles, normalizeStyles, presetFromLegacy } from "@/services/io/styles-legacy";
 import { VERSION } from "@/services/versioning";
 import type { StylesData } from "@/types/styles";
-import { t } from "@/utils/i18n";
+import { tip } from "@/ui/tooltips";
+import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
-import { isValidJSON } from "@/utils/string-utils";
+import { escapeHtml, isValidJSON } from "@/utils/string-utils";
 
 export const SYSTEM_PRESETS = [
   "default",
@@ -112,6 +122,63 @@ async function load(name: string): Promise<{ name: string; styles: unknown; erro
   return { name: "default", styles: await fetchSystem("default"), error };
 }
 
+/** The preset by name; when it is gone or broken, the default with a tip saying so */
+async function loadOrDefault(name: string): Promise<{ name: string; styles: unknown }> {
+  const loaded = await load(name);
+  if (loaded.error) tip(sentences(escapeHtml(loaded.error), t("Applying default style")), false, "error", 8000);
+  return loaded;
+}
+
+// a group the preset doesn't cover takes the style of the default group of its type. It's left without a
+// style if there is none: getGroupStyle falls back to the built-in style, an empty one would win over it
+function fillMissingLabelGroups(): void {
+  for (const group of options.map.labels.groups) {
+    if (styles.labels.groups[group.name]) continue;
+    const defaultGroupStyle = styles.labels.groups[Labels.getFallbackGroup(group.type).name];
+    if (defaultGroupStyle) styles.labels.groups[group.name] = structuredClone(defaultGroupStyle);
+  }
+}
+
+/** Give every group the map knows a store entry: a preset and an opened map both go through here */
+function ensureGroupStyles(): void {
+  fillMissingLabelGroups();
+  Burgs.ensureBurgGroupStyles();
+  Routes.ensureRouteGroupStyles();
+  Lakes.ensureLakeGroupStyles();
+  Rivers.ensureRiverGroupStyles();
+}
+
+/** Put a preset record into the store and onto the map */
+function apply(presetJson: unknown): void {
+  const parsed = parse(presetJson);
+  if (!parsed) {
+    tip(t("The file is not a style preset - the current style is kept"), false, "error", 5000);
+    return;
+  }
+
+  Styles.set(parsed);
+  ensureGroupStyles();
+
+  StyleWriter.writeAll();
+  // the defs resources are renderer-owned; their appliers shape them from the store
+  applyVignetteOptions();
+
+  for (const { options } of [styles.heightmap.groups.landHeights, styles.heightmap.groups.oceanHeights]) {
+    HeightmapColorSchemes.ensure(options.scheme);
+  }
+}
+
+/** The start-up path: the previously selected default or custom style */
+async function applyOnLoad(): Promise<void> {
+  const desired = options.map.style.preset || "default";
+  const { name, styles: preset } = await loadOrDefault(desired);
+  apply(preset);
+  if (name !== desired) {
+    options.map.style.preset = name; // the fallback preset, if the stored one is gone
+    Options.save();
+  }
+}
+
 export const StylePresetsService = {
   isSystem,
   listCustom,
@@ -120,6 +187,10 @@ export const StylePresetsService = {
   isPreset,
   parse,
   load,
+  loadOrDefault,
+  apply,
+  applyOnLoad,
+  ensureGroupStyles,
   saveCustom: (name: string, json: string): void => localStorage.setItem(name, json),
   removeCustom: (name: string): void => localStorage.removeItem(name)
 };

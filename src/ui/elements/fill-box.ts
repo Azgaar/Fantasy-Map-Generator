@@ -2,8 +2,11 @@
 
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
+import { addStyle } from "@/utils/node-utils";
 
-const style = /* css */ `
+addStyle(
+  "fill-box",
+  /* css */ `
   fill-box:not([disabled]) {
     cursor: pointer;
   }
@@ -17,12 +20,8 @@ const style = /* css */ `
     stroke: #666666;
     stroke-width: 2;
   }
-`;
-
-const styleElement = document.createElement("style");
-styleElement.setAttribute("type", "text/css");
-styleElement.innerHTML = style;
-document.head.appendChild(styleElement);
+`
+);
 
 const template = document.createElement("template");
 template.innerHTML = /* html */ `

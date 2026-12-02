@@ -23,7 +23,28 @@ export function drawMesh(vertexIds: number[]): void {
     const [x, y] = vertices.p[id];
     return `<circle cx="${x}" cy="${y}"></circle>`;
   });
-  getGroup().innerHTML = polygons.join("") + circles.join("");
+  getGroup().innerHTML = /* html */ `
+    <style>
+      #vertices > circle {
+        r: calc(2.5 * var(--px));
+        fill: #ff0000;
+        stroke: #841f1f;
+        stroke-width: calc(0.5 * var(--px));
+        cursor: move;
+        opacity: 0.8;
+      }
+
+      #vertices > circle:hover {
+        stroke: #2c0808;
+      }
+
+      #vertices > polygon {
+        fill: none;
+        stroke: #808080;
+        stroke-width: var(--px);
+      }
+    </style>
+    ${polygons.join("")}${circles.join("")}`;
 }
 
 /** Remove the structure overlay */

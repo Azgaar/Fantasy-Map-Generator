@@ -334,7 +334,6 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
     chart
       .append("g")
       .attr("id", "epxgrid")
-      .attr("class", "epgrid")
       .attr("stroke-dasharray", "4 1")
       .attr("transform", `translate(${xOffset},${chartHeight + yOffset})`)
       .call(gridStyle);
@@ -342,7 +341,6 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
     chart
       .append("g")
       .attr("id", "epygrid")
-      .attr("class", "epgrid")
       .attr("stroke-dasharray", "4 1")
       .attr("transform", `translate(${xOffset},${yOffset})`)
       .call(gridStyle);

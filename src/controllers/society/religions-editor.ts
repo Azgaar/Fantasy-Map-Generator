@@ -23,6 +23,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { checkbox } from "@/ui/elements/checkbox";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
@@ -36,6 +37,7 @@ import { rn, si } from "@/utils/number-utils";
 import { errorText, parseTransform } from "@/utils/string-utils";
 
 const dialogId = "religionsEditor" as const;
+
 const CSV_COLUMNS = [
   "Id",
   "Name",
@@ -179,6 +181,15 @@ function onSearchInput(): void {
 function renderDialog(): void {
   Dialog.destroy("religionsEditor");
   const editorHtml = /* html */ `<div id="religionsEditor" class="dialog stable editorDialog">
+    <style>
+      #religionsEditor .totalLine > div {
+        margin-left: 12px;
+      }
+
+      #religionsEditor .states .icon-resize-full-alt {
+        padding-right: 2px;
+      }
+    </style>
     <div id="religionsBody" class="table" data-type="absolute">${renderEditorHeader({ dialogId, columns })}</div>
     <div id="religionsFilters" data-tip="${t("Apply a filter")}" class="editorFilters">
       <label for="religionsSearch" data-tip="${t("Filter by name, deity, form, type, or tag")}">
@@ -187,22 +198,22 @@ function renderDialog(): void {
     </div>
 
     <div id="religionsFooter" class="totalLine">
-      <div data-tip="${t("Total number of organized religions")}" style="margin-left: 12px">
+      <div data-tip="${t("Total number of organized religions")}">
         ${t("Organized", { context: "count" })}:&nbsp;<span id="religionsOrganized">0</span>
       </div>
-      <div data-tip="${t("Total number of heresies")}" style="margin-left: 12px">
+      <div data-tip="${t("Total number of heresies")}">
         ${t("Heresies")}:&nbsp;<span id="religionsHeresies">0</span>
       </div>
-      <div data-tip="${t("Total number of cults")}" style="margin-left: 12px">
+      <div data-tip="${t("Total number of cults")}">
         ${t("Cults")}:&nbsp;<span id="religionsCults">0</span>
       </div>
-      <div data-tip="${t("Total number of folk religions")}" style="margin-left: 12px">
+      <div data-tip="${t("Total number of folk religions")}">
         ${t("Folk", { context: "count" })}:&nbsp;<span id="religionsFolk">0</span>
       </div>
-      <div data-tip="${t("Total land area")}" style="margin-left: 12px" data-col="area">
+      <div data-tip="${t("Total land area")}" data-col="area">
         ${t("Land area")}:&nbsp;<span id="religionsFooterArea">0</span>
       </div>
-      <div data-tip="${t("Total number of believers (population)")}" style="margin-left: 12px" data-col="population">
+      <div data-tip="${t("Total number of believers (population)")}" data-col="population">
         ${t("Believers")}:&nbsp;<span id="religionsFooterPopulation">0</span>
       </div>
     </div>
@@ -224,8 +235,7 @@ function renderDialog(): void {
         data-tip="${t("Allow religion center, extent, and expansionism changes to take an immediate effect")}"
         class="editorToolbarPanel"
       >
-        <input id="religionsAutoChange" class="checkbox" type="checkbox" />
-        <label for="religionsAutoChange" class="checkbox-label"><i>${t("auto-apply changes")}</i></label>
+        ${checkbox("religionsAutoChange", `<i>${t("auto-apply changes")}</i>`)}
       </span>
     </div>
   </div>`;
@@ -343,7 +353,7 @@ function religionsEditorAddLines(view: TableView<Religion>): void {
           <div data-tip="${populationTip}" class="religionPopulation pointer">${si(population)}</div>
         </div>
         <div data-col="expansion">
-          <span class="icon-resize-full-alt placeholder" style="padding-right: 2px"></span>
+          <span class="icon-resize-full-alt placeholder"></span>
           <span class="religionExtent placeholder">n/a</span>
         </div>
         <div data-col="expansionism">
@@ -506,7 +516,7 @@ function getExpansionColumns(r: Religion): string {
     );
     return /* html */ `
       <div data-col="expansion">
-        <span data-tip="${folkTip}" class="icon-resize-full-alt" style="padding-right: 2px"></span>
+        <span data-tip="${folkTip}" class="icon-resize-full-alt"></span>
         <span data-tip="${folkTip}" class="religionExtent">${t("culture")}</span>
       </div>
       <div data-col="expansionism">
@@ -517,7 +527,7 @@ function getExpansionColumns(r: Religion): string {
 
   return /* html */ `
     <div data-col="expansion">
-      <span data-tip="${t("Potential religion extent")}" class="icon-resize-full-alt" style="padding-right: 2px"></span>
+      <span data-tip="${t("Potential religion extent")}" class="icon-resize-full-alt"></span>
       <select data-tip="${t("Potential religion extent")}" class="religionExtent">
         ${getExtentOptions(r.expansion)}
       </select>
@@ -764,7 +774,15 @@ function drawReligionCenters(): void {
     .append("g")
     .attr("id", "religionCenters")
     .attr("stroke", "#444444")
-    .style("cursor", "move");
+    .html(
+      /* html */ `<style>
+    #religionCenters {
+      font-size: var(--px);
+      stroke-width: calc(1.5 * var(--px));
+      cursor: move;
+    }
+    </style>`
+    );
 
   let data = pack.religions.filter(r => r.i && r.center && !r.removed);
   if (!filterState.showExtinct) data = data.filter(r => (r.cells ?? 0) > 0);

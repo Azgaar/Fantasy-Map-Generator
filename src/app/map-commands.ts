@@ -40,6 +40,7 @@ import { copyMapURL } from "@/services/url-params";
 import { confirmCleanupData } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { checkbox } from "@/ui/elements/checkbox";
 import { changeMapZoom, resetZoom } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
 import { isCtrlClick } from "@/utils/common-utils";
@@ -840,8 +841,7 @@ function confirmRegeneration(id: string, action: () => unknown): void {
     message: regenerationMessage(
       "",
       /* html */ `<div>
-        <input id="regenerateDontAsk" class="checkbox" type="checkbox" />
-        <label for="regenerateDontAsk" class="checkbox-label"><i>${t("Do not ask again")}</i></label>
+        ${checkbox("regenerateDontAsk", `<i>${t("Do not ask again")}</i>`)}
       </div>`
     ),
     confirm: t("Proceed"),
@@ -872,8 +872,7 @@ export function openEconomyRegeneration(preset: EconomyPart[]): void {
     message: regenerationMessage(
       /*html*/ `<div style="display: flex; flex-direction: column; gap: 0.3em;">${ECONOMY_PARTS.map(
         part => /* html */ `<div>
-      <input id="regeneratePart-${part}" class="checkbox" type="checkbox" ${preset.includes(part) ? "checked" : ""} />
-      <label for="regeneratePart-${part}" class="checkbox-label">${labels[part]}</label>
+      ${checkbox(`regeneratePart-${part}`, labels[part], preset.includes(part) ? "checked" : "")}
     </div>`
       ).join("")}</div>`
     ),

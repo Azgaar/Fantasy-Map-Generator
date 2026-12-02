@@ -20,9 +20,54 @@ import { highlightEmblemElement } from "@/ui/map/highlight";
 import { resolveTarget } from "@/ui/map/map-targets";
 import { showMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
-import { findEl, getPointer } from "@/utils/node-utils";
+import { addStyle, findEl, getPointer } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
+
+// the hovered entity's notes, top right
+addStyle(
+  "notes",
+  /* css */ `
+  #notes {
+    display: none;
+    position: fixed;
+    width: 28vw;
+    right: 1vw;
+    top: 1vw;
+    font-size: 1.2em;
+    border: 1px solid #5e4fa2;
+    background: rgba(255, 250, 228, 0.7);
+    box-shadow: 2px 2px 5px -3px #3a2804;
+  }
+
+  @media screen and (max-width: 600px) {
+    #notes {
+      width: 50vw;
+    }
+  }
+
+  #notesHeader {
+    font-weight: bold;
+    font-size: 1.3em;
+    padding: 16px 0 4px 12px;
+    border-bottom: 1px solid #5e4fa2;
+  }
+
+  #notesBody {
+    padding: 14px 12px;
+    max-height: 80vh;
+    overflow: auto;
+  }
+
+  #notesBody > iframe {
+    user-select: none;
+  }
+
+  #notesBody p {
+    margin: 4px;
+  }
+`
+);
 
 /**
  * Get the composed path of a node (including shadow DOM and window)

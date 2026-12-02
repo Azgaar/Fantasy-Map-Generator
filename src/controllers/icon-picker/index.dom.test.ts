@@ -48,7 +48,7 @@ test("a slot opens where its current icon is: a glyph on Emoji, a custom icon on
   expect(custom.pressed()).toEqual(["custom-1a2b3c4d"]);
 
   const none = open("");
-  expect(none.source()).toBe("burgs/atlas"); // no icon yet: the first built-in entry
+  expect(none.source()).toBe("burgs-atlas"); // no icon yet: the first built-in entry
   expect(none.dialog.querySelector(".current .name")!.textContent).toBe("None");
 });
 

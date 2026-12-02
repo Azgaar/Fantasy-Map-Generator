@@ -142,7 +142,8 @@ function closeAssistant(): void {
 
 const STYLES = /* html */ `
   <style>
-    #assistant { display: flex; flex-direction: column; gap: .5em; overflow: hidden; padding: .6em .7em .5em; font-family: var(--sans-serif); }
+    /* dialogs turn selection off to drag cleanly: the panel opts back in so answers can be copied */
+    #assistant { display: flex; flex-direction: column; gap: .5em; height: 100%; overflow: hidden; padding: .6em .7em .5em; font-family: var(--sans-serif); user-select: text; }
     #assistant > * { width: auto; }
     #assistant [hidden] { display: none !important; }
     #assistant button { cursor: pointer; font: inherit; }

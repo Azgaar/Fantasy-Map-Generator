@@ -7,16 +7,16 @@ Artwork lives in `src/assets/icons/` as standalone SVG files, one directory per 
 ```
 src/assets/icons/
   relief/{simple,colored,gray,illustrated,stickers}/<type>-<variant>.svg    set relief-<set>   id relief-simple-mount-1
-  burgs/<style>/<name>.svg                                         set burgs          id burgs-atlas-circle, burgs-watabou-capital
+  burgs/{atlas,illustrated,watabou}/<name>.svg                      set burgs-<style>  id burgs-atlas-circle, burgs-watabou-capital
   ports/<name>.svg                                                 set ports          id ports-anchor
   goods/<name>.svg                                                 set goods          id goods-wood
   charges/<category>/<name>.svg                                   set charges-<category> id charges-beasts-lionRampant
 ```
 
 **Symbol id = set id + `-` + file path within the set, with `/` as `-`.** Nothing composes ids by hand:
-`IconSets.symbolId(set, file)` is the one rule, `IconSets.setForId(id)` inverts it. Every burg style is a
-subdirectory (`burgs/atlas/`, `burgs/watabou/`, `burgs/illustrated/`), so a name carries its style and
-the picker groups by it.
+`IconSets.symbolId(set, file)` is the one rule, `IconSets.setForId(id)` inverts it. Every burg style is
+its own set (`burgs/atlas/`, `burgs/watabou/`, `burgs/illustrated/`), so a map loads only the styles its
+burg groups use.
 
 ## Defining a set
 
@@ -35,7 +35,7 @@ interface IconSet {
 
 - `Relief.iconSets` — one per relief set (`relief/<set>`), with `aliases` resolving the union slots the
   directory has no file for (`Relief.aliasSlots`).
-- `Burgs.iconSets` — `burgs` and `ports`, both `em: 10`.
+- `Burgs.iconSets` — one per burg style (`burgs-atlas`, …) and `ports`, all `em: 10`.
 - `Goods.iconSet` — `goods`.
 - `Emblems.iconSets` — one per charge category; `prepare` frames Armoria artwork and scopes internal ids.
 
@@ -57,7 +57,7 @@ To add:
 
 - **artwork to an existing set** — drop the file in the directory. No code changes. The picker (burgs, goods)
   or the union (relief) sees it.
-- **a burg style** — a subdirectory under `burgs/` like `atlas/`; its name becomes the picker heading.
+- **a burg style** — a subdirectory under `burgs/` like `atlas/` and its name in `BURG_STYLES` (`burgs-generator.ts`); the name becomes the picker heading.
 - **a relief set** — a directory under `relief/` and its name in `Relief.sets`.
 - **a relief type or variant** — extend `Relief.types`, provide artwork and a fallback, run the coverage tests.
 - **a new family** — give its model an `IconSet` and list the model in `IconSetRegistry.sets()` at its picker place; its
