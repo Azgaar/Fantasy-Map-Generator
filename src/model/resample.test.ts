@@ -29,3 +29,36 @@ it("resamples at the requested density and records it in the map", () => {
     vi.unstubAllGlobals();
   }
 });
+
+it("fills a wider extent beyond the old map with sea, keeping the old land", () => {
+  options = Options.getDefaultOptions();
+  options.map.graph = { width: 400, height: 300, points: 500, sampling: "square", jitter: 0.9 };
+  options.generation.graph.density = 1;
+  const parent = Grid.generate("old");
+  parent.cells.h.fill(50);
+  parent.cells.temp = new Int8Array(parent.points.length);
+  parent.cells.prec = new Uint8Array(parent.points.length);
+  const points = parent.points.map(([x, y]) => [x, y]);
+  vi.stubGlobal("grid", parent);
+  vi.stubGlobal("pack", { cells: { p: points, g: points.map((_, i) => i) }, rivers: [] });
+  Object.assign(Features, {
+    markupGrid: () => {
+      throw new Error("stop after resampling");
+    }
+  });
+  const project = (x: number, y: number): [number, number] => [x + 200, y];
+  const inverse = (x: number, y: number): [number, number] => [x - 200, y];
+
+  try {
+    expect(() => Resampler.process({ projection: project, inverse, scale: 1, width: 800, height: 300 })).toThrow(
+      "stop after resampling"
+    );
+    expect(options.map.graph.width).toBe(800);
+    grid.points.forEach(([x]: [number, number], cell: number) => {
+      const inside = x >= 200 && x <= 600;
+      expect(grid.cells.h[cell] >= 20).toBe(inside);
+    });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

@@ -480,6 +480,10 @@ No, but you could visually fog the other states by pinning the State you want on
 
 Map size in pixels is irrelevant, the detail is assigned by the points number: the more points, the more detail. If you mean the size of the map in km or miles, go to Tools -> Units and increase the '1 map pixel' distance scale. To change the number of cells on an existing map use the Transform tool
 
+### Can I change the size or aspect ratio of an existing map?
+
+Yes, set the new width and height in the Transform tool (Tools -> Create -> Transform). The current map stays in the center at the same scale: the added space becomes sea, and whatever falls outside a smaller frame is cut off. The points number is kept, so a larger frame makes the cells larger; raise Points by about the same factor as the area grows to keep the details
+
 ### Is there any way to remove capitals for states?
 
 Every state must have a capital, so it cannot be removed. You can only hide capitals visually: toggle off the whole Burg icons or Labels layer, or set the opacity of the capital group to 0 in the Style menu

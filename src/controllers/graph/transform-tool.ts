@@ -1,6 +1,7 @@
 import { cellsDensityColor, POINTS_BY_DENSITY } from "@/data/graph-density";
 import { registerMap } from "@/model/map-history";
 import { MapRestoration } from "@/model/map-restoration";
+import { Options } from "@/model/options/options-model";
 import { Resample } from "@/model/resample";
 import { Layers } from "@/renderers/layers";
 import { undraw } from "@/renderers/undraw";
@@ -14,7 +15,7 @@ import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { ensureEl, findEl } from "@/utils/node-utils";
-import { rn } from "@/utils/number-utils";
+import { minmax, rn } from "@/utils/number-utils";
 
 let mouseIsDown = false;
 let mouseX = 0;
@@ -52,6 +53,7 @@ function renderDialog(): void {
 
   const pointsValue = String(options.generation.graph.density);
   const cells = POINTS_BY_DENSITY[+pointsValue];
+  const { width, height } = options.map.graph;
 
   const html = /* html */ `<div id="transformTool" class="dialog">
     <div style="padding-top: 0.5em; width: 40em; font-weight: bold">
@@ -64,7 +66,7 @@ function renderDialog(): void {
         width: 100%;
         display: grid;
         grid-template-columns: 1fr 1fr;
-        grid-template-rows: repeat(5, 1fr);
+        grid-template-rows: repeat(6, 1fr);
         align-items: center;
       "
     >
@@ -72,6 +74,11 @@ function renderDialog(): void {
       <div>
         <input id="transformPointsInput" type="range" min="1" max="13" value="${pointsValue}" />
         <output id="transformPointsFormatted" style="color: ${cellsDensityColor(cells)}">${cells / 1000}K</output>
+      </div>
+      <div>${t("Map size")}</div>
+      <div>
+        <label>W: <input id="transformWidth" type="number" min="240" style="width: 5em" value="${width}" /></label>
+        <label>H: <input id="transformHeight" type="number" min="135" style="width: 5em" value="${height}" /></label>
       </div>
       <div>${t("Shift")}</div>
       <div>
@@ -117,13 +124,40 @@ function cleanup(): void {
   Dialog.destroy("transformTool");
 }
 
-async function loadPreview(): Promise<void> {
-  const width = Math.min(400, window.innerWidth * 0.5);
-  const previewScale = width / options.map.graph.width;
-  const height = options.map.graph.height * previewScale;
+/** The new map extent; values under an input's minimum are read as the minimum */
+function getSize(): [width: number, height: number] {
+  const read = (id: string) => {
+    const input = ensureEl<HTMLInputElement>(id);
+    return Math.max(Math.round(+input.value || 0), +input.min);
+  };
+  return [read("transformWidth"), read("transformHeight")];
+}
 
-  ensureEl("transformPreview").style.width = `${width}px`;
-  ensureEl("transformPreview").style.height = `${height}px`;
+/** Preview pixels per map pixel: the new extent fits the preview box */
+function getPreviewScale(): number {
+  const [width, height] = getSize();
+  return Math.min(400, window.innerWidth * 0.5) / Math.max(width, height);
+}
+
+/** The frame shows the new extent, the current map centered in it */
+function layoutPreview(): void {
+  const [width, height] = getSize();
+  const previewScale = getPreviewScale();
+  const frame = ensureEl("transformPreview").style;
+  frame.width = `${width * previewScale}px`;
+  frame.height = `${height * previewScale}px`;
+
+  const canvas = ensureEl("transformPreviewCanvas").style;
+  canvas.width = `${options.map.graph.width * previewScale}px`;
+  canvas.height = `${options.map.graph.height * previewScale}px`;
+  canvas.left = `${((width - options.map.graph.width) * previewScale) / 2}px`;
+  canvas.top = `${((height - options.map.graph.height) * previewScale) / 2}px`;
+}
+
+async function loadPreview(): Promise<void> {
+  layoutPreview();
+  const width = Math.min(400, window.innerWidth * 0.5);
+  const height = (options.map.graph.height * width) / options.map.graph.width;
 
   const urlOptions = { noWater: true, fullMap: true, noLabels: true, noScaleBar: true, noVignette: true, noIce: true };
   const url = await Services.ExportMap.getMapURL("png", urlOptions);
@@ -134,8 +168,6 @@ async function loadPreview(): Promise<void> {
   img.onload = () => {
     const $canvas = findEl<HTMLCanvasElement>("transformPreviewCanvas");
     if (!$canvas) return; // closed before the preview loaded
-    $canvas.style.width = `${width}px`;
-    $canvas.style.height = `${height}px`;
     $canvas.width = width * SCALE;
     $canvas.height = height * SCALE;
     $canvas.getContext("2d")?.drawImage(img, 0, 0, width * SCALE, height * SCALE);
@@ -150,8 +182,8 @@ function handlePointsInput(e: Event): void {
 }
 
 function handleInput(): void {
-  const width = Math.min(400, window.innerWidth * 0.5);
-  const previewScale = width / options.map.graph.width;
+  layoutPreview();
+  const previewScale = getPreviewScale();
 
   const angleDegrees = ensureEl<HTMLInputElement>("transformAngleInput").value;
   ensureEl<HTMLOutputElement>("transformAngleOutput").value = angleDegrees;
@@ -173,8 +205,7 @@ function handleInput(): void {
 }
 
 function handleMousedown(e: MouseEvent): void {
-  const width = Math.min(400, window.innerWidth * 0.5);
-  const previewScale = width / options.map.graph.width;
+  const previewScale = getPreviewScale();
 
   mouseIsDown = true;
   const shiftX = +ensureEl<HTMLInputElement>("transformShiftX").value;
@@ -191,8 +222,7 @@ function handleMousemove(e: MouseEvent): void {
   if (!mouseIsDown) return;
   e.preventDefault();
 
-  const width = Math.min(400, window.innerWidth * 0.5);
-  const previewScale = width / options.map.graph.width;
+  const previewScale = getPreviewScale();
 
   ensureEl<HTMLInputElement>("transformShiftX").value = String(Math.round(mouseX + e.clientX / previewScale));
   ensureEl<HTMLInputElement>("transformShiftY").value = String(Math.round(mouseY + e.clientY / previewScale));
@@ -214,13 +244,16 @@ function transformMap(): void {
       const globalPointsValue = String(options.generation.graph.density);
       if (transformPointsValue !== globalPointsValue) App.changeCellsDensity(+transformPointsValue);
 
-      const [projection, inverse] = getProjection();
+      const [width, height] = getSize();
+      const [projection, inverse] = getProjection(width, height);
+      relocateGeography(width, height);
 
+      undraw();
+      Resample.process({ projection, inverse, scale: 1, width, height });
+      Options.save();
       applyGraphSize();
       fitMapToScreen();
       resetZoom(0);
-      undraw();
-      Resample.process({ projection, inverse, scale: 1 });
     });
   } catch (error) {
     log.error(error);
@@ -237,9 +270,35 @@ function transformMap(): void {
   log.groupEnd();
 }
 
-function getProjection(): [(x: number, y: number) => [number, number], (x: number, y: number) => [number, number]] {
+/**
+ * The canvas grows or shrinks around the map: km per pixel are kept,
+ * so the latitude span follows the height and the map center keeps its place on the globe
+ */
+function relocateGeography(width: number, height: number): void {
+  const { geography, graph } = options.map;
+  if (width === graph.width && height === graph.height) return;
+
+  const { latT, latN, lonT, lonE } = geography.coordinates;
+  const centerLat = latN - latT / 2;
+  const centerLon = lonE - lonT / 2;
+
+  geography.mapSize = rn(Math.min((geography.mapSize * height) / graph.height, 100), 2);
+  const newLatT = (geography.mapSize / 100) * 180;
+  const newLonT = Math.min((width / height) * newLatT, 360);
+
+  const shift = (free: number, offset: number) => (free > 0 ? rn(minmax((offset / free) * 100, 0, 100), 2) : 50);
+  geography.latitude = shift(180 - newLatT, 90 - centerLat - newLatT / 2);
+  geography.longitude = shift(360 - newLonT, 180 - centerLon - newLonT / 2);
+}
+
+function getProjection(
+  width: number,
+  height: number
+): [(x: number, y: number) => [number, number], (x: number, y: number) => [number, number]] {
   const centerX = options.map.graph.width / 2;
   const centerY = options.map.graph.height / 2;
+  const newCenterX = width / 2;
+  const newCenterY = height / 2;
   const shiftX = +ensureEl<HTMLInputElement>("transformShiftX").value;
   const shiftY = +ensureEl<HTMLInputElement>("transformShiftY").value;
   const angle = (+ensureEl<HTMLInputElement>("transformAngleInput").value / 180) * Math.PI;
@@ -267,14 +326,14 @@ function getProjection(): [(x: number, y: number) => [number, number], (x: numbe
     if (mirrorH) x = -x;
     if (mirrorV) y = -y;
 
-    // uncenter the point and apply shift
-    return [x + centerX + shiftX, y + centerY + shiftY];
+    // center on the new canvas and apply shift
+    return [x + newCenterX + shiftX, y + newCenterY + shiftY];
   }
 
   function inverse(x: number, y: number): [number, number] {
     // undo shift and center the point
-    x -= centerX + shiftX;
-    y -= centerY + shiftY;
+    x -= newCenterX + shiftX;
+    y -= newCenterY + shiftY;
 
     // undo mirroring
     if (mirrorV) y = -y;
