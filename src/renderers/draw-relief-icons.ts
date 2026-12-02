@@ -2,6 +2,7 @@ import type { IconSetId } from "@/model/icon-sets";
 import { Icons } from "@/model/icons";
 import type { ReliefIcon } from "@/model/physical/relief-generator";
 import { Relief } from "@/model/physical/relief-generator";
+import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
 import {
   type Box,
@@ -53,9 +54,9 @@ export const redrawRelief = (): void => {
 /** the icon a rendered `<use>` stands for: `data-id` is its index in `pack.relief` as of the last draw */
 export const getReliefIcon = (dataId: string): ReliefIcon | undefined => pack.relief?.[Number(dataId)];
 
-export function removeRelief(): void {
+export function removeRelief(layer: Layer): void {
   scene.invalidate();
-  document.querySelector("#terrain")?.replaceChildren();
+  layer.getEl().replaceChildren();
 }
 
 function buildShapes(): ReliefShape[] {
@@ -79,7 +80,7 @@ function buildShapes(): ReliefShape[] {
 
 /** Keep the icons still in view, add the ones coming into it; the paint order stays the data order */
 function reconcileRelief({ root, bounds }: ViewportRenderContext): void {
-  const terrain = root.querySelectorAll<SVGGElement>("#terrain")[0]; // jsdom's querySelector finds the live id, not the clone's
+  const terrain = Layers.get("relief").find(root);
   if (!terrain) return;
   if (!scene.valid || !Layers.isOn("relief")) return void terrain.replaceChildren();
 

@@ -2,12 +2,15 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Grid } from "@/model/graph/grid-generator";
 import defaults from "@/model/styles/default-styles.json";
+import { Layer } from "@/renderers/layer";
 import { drawOcean } from "./draw-ocean";
+
+const ocean = new Layer({ id: "ocean", parent: "viewbox" });
 
 beforeEach(() => {
   document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">
     <defs id="deftemp"><path id="feature_1" d="M50,20H150V80H50Z" /></defs>
-    <g id="oceanPattern"></g><g id="oceanLayers"></g><g id="oceanWaves"></g><g id="oceanBands"></g>
+    <g id="ocean" data-layer="ocean"><g id="oceanPattern" data-group="oceanPattern"></g><g id="oceanLayers" data-group="oceanLayers"></g><g id="oceanWaves" data-group="oceanWaves"></g><g id="oceanBands" data-group="oceanBands"></g></g>
   </svg>`;
   const styles = structuredClone(defaults);
   styles.ocean.groups.oceanLayers.options.outline = "none";
@@ -49,14 +52,14 @@ afterEach(() => vi.unstubAllGlobals());
 describe("coastal band rendering", () => {
   test("redraws deterministically and removes bands and their mask when disabled", () => {
     styles.ocean.options.bands.render = true;
-    drawOcean();
+    drawOcean(ocean);
     const first = document.querySelector("#oceanBands")!.innerHTML;
-    drawOcean();
+    drawOcean(ocean);
     expect(document.querySelector("#oceanBands")!.innerHTML).toBe(first);
     expect(document.querySelectorAll("#coastal-bands-mask")).toHaveLength(1);
     expect(document.querySelectorAll("#coastal-bands-lines, #coastal-bands-shade")).toHaveLength(2);
     styles.ocean.options.bands.render = false;
-    drawOcean();
+    drawOcean(ocean);
     expect(document.querySelector("#oceanBands")!.childElementCount).toBe(0);
     expect(document.getElementById("coastal-bands-mask")).toBeNull();
     expect(document.querySelectorAll("#coastal-bands-lines, #coastal-bands-shade")).toHaveLength(0);
@@ -65,10 +68,10 @@ describe("coastal band rendering", () => {
 
   test("changing the ocean updates the background without baking its color into the bands", () => {
     styles.ocean.options.bands.render = true;
-    drawOcean();
+    drawOcean(ocean);
     const bands = document.querySelector("#oceanBands")!.innerHTML;
     styles.ocean.groups.base.attrs.fill = "#77705e";
-    drawOcean();
+    drawOcean(ocean);
     expect(document.querySelector("#oceanBase")?.getAttribute("fill")).toBe("#77705e");
     expect(document.querySelector("#oceanBands")!.innerHTML).toBe(bands);
   });
@@ -76,14 +79,14 @@ describe("coastal band rendering", () => {
 
 describe("coastal wave rendering", () => {
   test("redraws without duplicate resources and cleans up when disabled", () => {
-    drawOcean();
+    drawOcean(ocean);
     const first = document.querySelector("#oceanWaves")!.innerHTML;
-    drawOcean();
+    drawOcean(ocean);
     expect(document.querySelector("#oceanWaves")!.innerHTML).toBe(first);
     expect(document.querySelectorAll("#waves-mask")).toHaveLength(1);
     expect(document.querySelectorAll("#waves-fade")).toHaveLength(0);
     styles.ocean.groups.oceanWaves.options.render = false;
-    drawOcean();
+    drawOcean(ocean);
     expect(document.querySelector("#oceanWaves")!.childElementCount).toBe(0);
     expect(document.querySelectorAll("#waves-mask, #waves-fade")).toHaveLength(0);
     expect(document.querySelector("#oceanBase")).not.toBeNull();

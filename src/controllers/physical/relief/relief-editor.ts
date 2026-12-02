@@ -15,7 +15,6 @@ import { getReliefIcon, redrawRelief } from "@/renderers/draw-relief-icons";
 import { Layers } from "@/renderers/layers";
 import { moveCircle, removeCircle } from "@/renderers/overlays/brush-circle";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, showMainTip, tip } from "@/ui/tooltips";
 import { createBrushStroke } from "@/utils/brush-utils";
@@ -66,7 +65,7 @@ function open(element: SVGElement): void {
   Layers.show("relief");
 
   selectedIcon = getIconData(element);
-  select<SVGGElement, unknown>("#terrain")
+  select(Layers.get("relief").getEl())
     .call(drag<SVGGElement, unknown>().on("start", dragReliefIcon))
     .classed("draggable", true);
 
@@ -106,6 +105,35 @@ function renderDialog(): void {
       <input id="relief${name}Number" type="number" min="${min}" value="${value}" />
     </div>`;
   const html = /* html */ `<div id="reliefEditor" class="dialog">
+    <style>
+      #reliefEditor { display: flex; flex-direction: column; gap: 4px; }
+      #reliefEditor > div { width: auto; }
+      #reliefEditor [hidden] { display: none !important; }
+      #reliefEditor .reliefRow { display: flex; align-items: center; gap: 4px; }
+      #reliefEditor .reliefEditorLabel { flex: none; width: 4em; font-style: italic; }
+      #reliefEditor .reliefRow input[type="range"] { flex: 1; min-width: 0; }
+      #reliefEditor .reliefRow input[type="number"] { flex: none; width: 4em; }
+      #reliefEditor .reliefSet { display: flex; align-items: center; gap: 4px; margin-left: auto; min-width: 0; }
+      #reliefEditor .reliefSet .reliefEditorLabel { width: auto; }
+      #reliefEditorSet { min-width: 0; }
+      #reliefIconsDiv { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 3px; }
+      #reliefSetIcons { display: contents; }
+      #reliefIconsSeletionAny { text-anchor: middle; dominant-baseline: central; font-size: 12px; }
+      #reliefBottom { margin: 6px 0 0 6px; }
+      #reliefIconsDiv svg {
+        box-sizing: border-box;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        padding: 3px;
+        background-color: #e7e6e4;
+        border: 1px solid #a9a9a9;
+        border-radius: 2px;
+        cursor: pointer;
+      }
+      #reliefIconsDiv svg:hover { border-color: #5c5c5c; background-color: #eef6fb; }
+      #reliefIconsDiv svg.pressed { border-color: #b3352c; background-color: #f2f2f2; }
+    </style>
     <div id="reliefTools" class="reliefRow">
       <div class="reliefEditorLabel">${t("Mode")}:</div>
       <button id="reliefIndividual" data-tip="${t("Edit individual selected icon")}" class="icon-info pressed"></button>
@@ -503,7 +531,7 @@ function getIconData(element?: Element): ReliefIcon | null {
 function closeReliefEditor(): void {
   previewRequest++;
   const wasUsingBrush = !ensureEl("reliefIndividual").classList.contains("pressed");
-  select<SVGGElement, unknown>("#terrain").on(".drag", null).classed("draggable", false);
+  select(Layers.get("relief").find()).on(".drag", null).classed("draggable", false);
   selectedIcon = null;
   removeCircle();
   if (wasUsingBrush) applyDefaultViewboxEvents();

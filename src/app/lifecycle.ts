@@ -25,6 +25,7 @@ import { checkLoadParameters } from "@/services/url-params";
 import { cleanupData } from "@/services/versioning";
 import type { GridGraph } from "@/types/grid-graph";
 import { Dialog } from "@/ui/dialog/dialog";
+import { showReports } from "@/ui/dialog/dialog-helpers";
 import { applyGraphSize, fitMapToScreen } from "@/ui/map/canvas";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { invokeActiveZooming, resetZoom } from "@/ui/map/zoom";
@@ -148,6 +149,7 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
   fitMapToScreen();
   shouldShowLoading && hideLoading();
   clearMainTip();
+  if (generated) showReports();
 }, 250);
 
 /** Ask before throwing away a map the user has been working on for a while */

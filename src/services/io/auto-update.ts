@@ -57,6 +57,7 @@ import {
   type LegacySvg,
   labelGroupFromLegacy,
   lakeGroupFromSvg,
+  legacyGroupId,
   migrateStyles,
   normalizeStyles,
   restoreStrippedLayerStyles,
@@ -1526,7 +1527,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     function recoverLayersState(): LayersState {
       // legacy maps can hide layers with the `display` presentation attribute
       for (const layer of Layers.all) {
-        const el = findInSvg<SVGGElement>(layer.elementId);
+        const el = findInSvg<SVGGElement>(legacyGroupId(layer));
         if (el?.getAttribute("display") !== "none") continue;
         el.removeAttribute("display");
         el.style.display = "none";
@@ -1578,8 +1579,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
         Array.from(svg.querySelectorAll("#viewbox > *, #map > g"), (node, index) => [node.id, index])
       );
       const order = Layers.all
-        .filter(layer => positions.has(layer.elementId))
-        .sort((a, b) => positions.get(a.elementId)! - positions.get(b.elementId)!)
+        .filter(layer => positions.has(legacyGroupId(layer)))
+        .sort((a, b) => positions.get(legacyGroupId(a))! - positions.get(legacyGroupId(b))!)
         .map(layer => layer.id);
 
       return { order, active };
@@ -1590,7 +1591,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     // Old maps can have duplicate groups
     const groups = new Set<SVGGElement>();
     for (const layer of Layers.all) {
-      for (const group of svg.querySelectorAll<SVGGElement>(`#map g#${layer.elementId}`)) {
+      for (const group of svg.querySelectorAll<SVGGElement>(`#map g#${legacyGroupId(layer)}`)) {
         groups.add(group);
         for (const child of group.querySelectorAll<SVGGElement>("g[id]")) groups.add(child);
       }
@@ -1608,7 +1609,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
 
     const declared = new Set<string>();
     for (const layer of Layers.all) {
-      declared.add(layer.elementId);
+      declared.add(legacyGroupId(layer));
       for (const child of layer.children) declared.add(child.id);
       for (const id of LEGACY_LAYER_CHILDREN[layer.id] ?? []) declared.add(id);
     }

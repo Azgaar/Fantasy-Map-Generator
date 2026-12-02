@@ -1,5 +1,6 @@
 // The brush radius circle, drawn on #debug while a brush tool is active
 
+import { Layers } from "@/renderers/layers";
 import { findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 
@@ -12,7 +13,8 @@ const DASHES = 16; // dashes and gaps around the circle, whatever its radius
  * @param {number} r - The circle radius
  */
 export function moveCircle(x: number, y: number, r = 20): void {
-  const circle = findEl("brushCircle") ?? findEl("debug")?.insertAdjacentElement("afterbegin", createCircle());
+  const circle =
+    findEl("brushCircle") ?? Layers.get("debug").find()?.insertAdjacentElement("afterbegin", createCircle());
   if (!circle) return;
 
   circle.setAttribute("cx", String(x));
@@ -26,6 +28,9 @@ export function moveCircle(x: number, y: number, r = 20): void {
 function createCircle(): SVGCircleElement {
   const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
   circle.id = "brushCircle";
+  circle.setAttribute("fill", "none");
+  circle.setAttribute("stroke", "#373737");
+  circle.setAttribute("stroke-width", "1.5");
   circle.setAttribute("vector-effect", "non-scaling-stroke");
   return circle;
 }

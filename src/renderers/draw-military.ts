@@ -2,9 +2,11 @@ import { color, easeSinInOut, select } from "d3";
 import { Icons } from "@/model/icons";
 import type { Regiment } from "@/model/political/military-generator";
 import { Military } from "@/model/political/military-generator";
+import type { Layer } from "@/renderers/layer";
+import { Layers } from "@/renderers/layers";
 import { viewport, zoomFontSize } from "@/renderers/viewport/viewport";
 import { log } from "@/utils/logger";
-import { ensureEl, findEl } from "@/utils/node-utils";
+import { findEl } from "@/utils/node-utils";
 import { lerp, rn } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
@@ -63,7 +65,7 @@ export function regimentContent(regiment: Regiment): string {
   );
 }
 
-export const drawMilitary = (): void => {
+export const drawMilitary = (layer: Layer): void => {
   log.time("drawMilitary");
 
   const markup: string[] = [];
@@ -72,7 +74,7 @@ export const drawMilitary = (): void => {
     const visible = (state.military || []).filter(regiment => !regiment.hidden);
     if (visible.length) markup.push(armyMarkup(state.i, visible));
   }
-  ensureEl("military").innerHTML = markup.join("");
+  layer.getEl().innerHTML = markup.join("");
 
   log.timeEnd("drawMilitary");
 };
@@ -84,7 +86,10 @@ export const drawRegiment = (reg: Regiment, stateId: number): void => {
 
   const army = findEl(`army${stateId}`);
   if (army) army.insertAdjacentHTML("beforeend", regimentMarkup(reg, stateId));
-  else ensureEl("military").insertAdjacentHTML("beforeend", armyMarkup(stateId, [reg]));
+  else
+    Layers.get("military")
+      .find()
+      ?.insertAdjacentHTML("beforeend", armyMarkup(stateId, [reg]));
 };
 
 function armyMarkup(stateId: number, regiments: Regiment[]): string {

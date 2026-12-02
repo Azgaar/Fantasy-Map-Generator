@@ -264,7 +264,7 @@ function renderDialog(): void {
           ${t("Burgs")}:&nbsp;<span id="burgsFooterBurgs">${t("{{shown}} of {{total}}", { shown: 0, total: 0 })}</span>
         </div>
         <div data-tip="${t("Average population")}" style="margin-left: 12px" data-col="population">
-          ${t("Avg population")}:&nbsp;<span id="burgsFooterPopulation">0</span>
+          ${t("Avg population")}:&nbsp;<span id="burgsFooterPopulation" style="line-height: 1.4em">0</span>
         </div>
         <div data-tip="${EconomyTerms.prosperity()}" style="margin-left: 12px" data-col="prosperity">
           ${t("Avg prosperity")}:&nbsp;<span id="burgsFooterProsperity">0</span>
@@ -309,7 +309,9 @@ function renderDialog(): void {
   applyLineHighlighting(dialogId, ({ target, cellId }) => {
     const burgId = pack.cells.burg[cellId];
     if (burgId) return burgId;
-    const burg = target.closest<SVGElement>("#labels [data-label-type='burg'][data-id], #burgIcons [data-id]");
+    const burg = target.closest<SVGElement>(
+      "[data-layer=labels] [data-label-type='burg'][data-id], [data-layer=burgIcons] [data-id]"
+    );
     return burg ? Number(burg.dataset.id) : undefined;
   });
 
@@ -563,12 +565,12 @@ function burgChangeTags(this: HTMLInputElement): void {
 
 function burgHighlightOn(event: Event): void {
   const burg = +(event.target as HTMLElement).dataset.id!;
-  const label = select("#labels").select(`[data-label-type='burg'][data-id='${burg}']`);
+  const label = select(Layers.get("labels").find()).select(`[data-label-type='burg'][data-id='${burg}']`);
   if (label.size()) label.classed("drag", true);
 }
 
 function burgHighlightOff(): void {
-  select("#labels").selectAll("text[data-label-type='burg'].drag").classed("drag", false);
+  select(Layers.get("labels").find()).selectAll("text[data-label-type='burg'].drag").classed("drag", false);
 }
 
 function zoomIntoBurg(this: HTMLElement): void {
@@ -711,7 +713,7 @@ function showBurgsChart(): void {
       <option value="cultures">${t("Group by culture")}</option>
       <option value="parent">${t("Group by province and state")}</option>
       <option value="provinces">${t("Group by province")}</option>
-    </select><div id='burgsInfo' class='chartInfo'>&#8205;</div>`;
+    </select><div id='burgsInfo' style='text-align: center; font-family: var(--sans-serif); font-style: italic; font-size: 12px'>&#8205;</div>`;
   const svg = select(chart)
     .insert("svg", "#burgsInfo")
     .attr("id", "burgsTree")

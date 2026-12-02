@@ -1,11 +1,12 @@
 import { easeBounceOut, easeLinear, easeSinIn, interpolateString, select, transition } from "d3";
+import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
 import { minmax } from "@/utils/number-utils";
 import { parseTransform } from "@/utils/string-utils";
 import { zoomTo } from "./zoom";
 
-const debugLayer = () => select<SVGGElement, unknown>("#debug");
+const debugLayer = () => select(Layers.get("debug").find());
 
 function getBBox(element: Element): DOMRect {
   const attr = (name: string) => Number.parseFloat(element.getAttribute(name) || "0") || 0;
@@ -52,6 +53,11 @@ export function highlightArea(box: Box, zoom?: number, transformAttr: string | n
     .attr("width", box.width + padding * 2)
     .attr("height", box.height + padding * 2)
     .classed("highlighted", true)
+    .attr("fill", "none")
+    .attr("stroke", "#0da6ff")
+    .attr("stroke-width", 3)
+    .attr("stroke-dasharray", "6 6")
+    .attr("vector-effect", "non-scaling-stroke")
     .attr("transform", transformAttr)
     .transition(enter)
     .attr("x", box.x)

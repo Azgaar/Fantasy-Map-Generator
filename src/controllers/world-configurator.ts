@@ -12,7 +12,7 @@ import { Temperature } from "@/model/physical/temperature-generator";
 import { convertTemperature, getKmInDistanceUnit } from "@/model/units";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
-
+import { checkbox } from "@/ui/elements/checkbox";
 import { bindPinIcons } from "@/ui/pin-icons";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -35,8 +35,7 @@ function open(): void {
     title: t("Configure World"),
     buttons: [{ label: t("Update world"), onClick: updateWorld, tip: t("Apply current settings to the map") }],
     footer: /* html */ `<div data-tip="${t("Automatically update world on input changes and button clicks")}">
-      <input id="wcAutoChange" class="checkbox" type="checkbox" checked />
-      <label for="wcAutoChange" class="checkbox-label"><i>${t("auto-apply changes")}</i></label>
+      ${checkbox("wcAutoChange", `<i>${t("auto-apply changes")}</i>`, "checked")}
     </div>`
   });
 }
@@ -59,8 +58,15 @@ function createDialogHtml(): string {
   </div>`;
 
   return /* html */ `<div id="worldConfigurator" class="dialog stable">
+    <style>
+      #worldControls > div { margin: 1px 0; padding: 2px 0; }
+      #worldControls input[type="number"] { border: 1px solid #e5e5e5; padding: 0px; width: 4em; }
+      #worldControls i[data-locked] { color: #626573; font-size: 0.8em; cursor: pointer; }
+      #globeWindArrows path { stroke-width: 1.7px; fill: none; stroke: #6072a3; pointer-events: none; }
+      #globeWindArrows circle { fill: #fff; fill-opacity: 0; stroke-opacity: 0.05; }
+    </style>
     <div style="display: flex">
-      <div id="worldControls">
+      <div id="worldControls" style="width: 18em; display: inline-block; vertical-align: top">
         ${temperatureControl("temperatureEquator", t("Equator"), t("Set temperature at equator"))}
         ${temperatureControl("temperatureNorthPole", t("North Pole"), t("Set the North Pole average yearly temperature"))}
         ${temperatureControl("temperatureSouthPole", t("South Pole"), t("Set the South Pole average yearly temperature"))}
@@ -133,7 +139,7 @@ function createDialogHtml(): string {
         <div data-tip="${t("Map coordinates on globe")}"><i>${t("Coords")}:</i> <span id="mapCoordinates"></span></div>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end">
-        <svg id="globe" width="22em" viewBox="-20 -25 240 240">
+        <svg id="globe" width="22em" viewBox="-20 -25 240 240" style="stroke: black; stroke-width: 1">
           <defs>
             <linearGradient id="temperatureGradient" x1="0" x2="0" y1="0" y2="1">
               <stop id="grad90" offset="0%" stop-color="blue" />
@@ -145,7 +151,7 @@ function createDialogHtml(): string {
               <stop id="grad-90" offset="100%" stop-color="blue" />
             </linearGradient>
           </defs>
-          <g id="globeNoteLines">
+          <g id="globeNoteLines" style="stroke-dasharray: 5; stroke: #bbb">
             <line x1="5" x2="220" y1="0" y2="0" />
             <line x1="5" x2="220" y1="13" y2="13" />
             <line x1="5" x2="220" y1="49.5" y2="49.5" />
@@ -154,7 +160,7 @@ function createDialogHtml(): string {
             <line x1="5" x2="220" y1="187" y2="187" />
             <line x1="5" x2="220" y1="200" y2="200" />
           </g>
-          <g id="globeWindArrows" data-tip="${t("Click to change wind direction")}" stroke-linejoin="round">
+          <g id="globeWindArrows" style="fill: none; stroke: #6072a3; cursor: pointer" data-tip="${t("Click to change wind direction")}" stroke-linejoin="round">
             <circle cx="210" cy="6" r="12" />
             <path data-tier="0" d="M210,11 v-10 l-3,3 m6,0 l-3,-3" transform="rotate(225 210 6)" />
             <circle cx="210" cy="30" r="12" />
@@ -168,11 +174,11 @@ function createDialogHtml(): string {
             <circle cx="210" cy="194" r="12" />
             <path data-tier="5" d="M210,199 v-10 l-3,3 m6,0 l-3,-3" transform="rotate(315 210 194)" />
           </g>
-          <g id="globaAxisLabels">
+          <g id="globaAxisLabels" style="font-style: italic; font-size: 9px; font-family: var(--monospace); stroke: none; fill: #001754">
             <text x="82%" y="-4%">${t("wind")}</text>
             <text x="-8%" y="-4%">${t("Latitude")}</text>
           </g>
-          <g id="globeLatLabels">
+          <g id="globeLatLabels" style="font-size: 9px; font-family: var(--monospace); stroke: none; fill: #001754">
             <text x="-15" y="5">90°</text>
             <text x="-15" y="18">60°</text>
             <text x="-15" y="53">30°</text>
@@ -182,11 +188,11 @@ function createDialogHtml(): string {
             <text x="-15" y="204">90°</text>
           </g>
           <circle id="globeGradient" cx="100" cy="100" r="100" fill="url(#temperatureGradient)" stroke="none" />
-          <line id="globePrimeMeridian" x1="100" x2="100" y1="0" y2="200" />
-          <line id="globeEquator" x1="1" x2="200" y1="100" y2="100" />
+          <line id="globePrimeMeridian" x1="100" x2="100" y1="0" y2="200" style="stroke: blue; stroke-width: 1.4" />
+          <line id="globeEquator" x1="1" x2="200" y1="100" y2="100" style="stroke: red; stroke-width: 1.4" />
           <circle id="globeOutline" cx="100" cy="100" r="100" fill="none" />
-          <path id="globeGraticule" />
-          <path id="globeArea" />
+          <path id="globeGraticule" style="fill: none; stroke-width: 0.2" />
+          <path id="globeArea" style="fill: white; fill-opacity: 0.3" />
         </svg>
         <button id="restoreWinds" data-tip="${t("Click to restore default (Earth-based) wind directions")}">
           ${t("Restore winds")}

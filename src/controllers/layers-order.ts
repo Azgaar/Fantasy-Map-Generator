@@ -29,7 +29,7 @@ function open(): void {
   const rows = ensureEl(DIALOG_ID).querySelector<HTMLElement>(".rows")!;
   rows.addEventListener("click", event => {
     const eye = (event.target as HTMLElement).closest<HTMLElement>(".eye");
-    const id = eye?.closest<HTMLElement>(".row")?.dataset.layer;
+    const id = eye?.closest<HTMLElement>(".row")?.dataset.layerId;
     if (id && Layers.has(id)) Layers.toggle(id);
   });
   sortableList(rows, { items: ".row", handle: ".icon-resize-vertical", onReorder: move });
@@ -61,7 +61,7 @@ function render(): void {
     .map(layer => {
       const { label } = LAYER_TOGGLES.get(layer.id)!;
       const on = Layers.isOn(layer.id);
-      return /* html */ `<div class="row${on ? "" : " off"}" data-layer="${layer.id}">
+      return /* html */ `<div class="row${on ? "" : " off"}" data-layer-id="${layer.id}">
         <span class="icon-resize-vertical" data-tip="${t("Drag to reorder")}"></span>
         <span class="name">${label}</span>
         <span class="eye ${on ? "icon-eye" : "icon-eye-off"}" data-tip="${t("Toggle {{- layer}}", { layer: label })}"></span>
@@ -72,8 +72,8 @@ function render(): void {
 
 /** The row above is drawn right over the moved layer; none means the moved layer goes on top */
 function move(row: HTMLElement): void {
-  const id = row.dataset.layer;
-  const before = (row.previousElementSibling as HTMLElement | null)?.dataset.layer;
+  const id = row.dataset.layerId;
+  const before = (row.previousElementSibling as HTMLElement | null)?.dataset.layerId;
   if (id && Layers.has(id)) Layers.move(id, before && Layers.has(before) ? before : undefined);
 }
 

@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from "vitest";
 import type { Route } from "@/model/economy/routes-generator";
-import type { Layer } from "@/renderers/layers";
+import type { Layer } from "@/renderers/layer";
 import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 
 const mocks = vi.hoisted(() => ({ layerOn: true }));
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => mocks.layerOn } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => mocks.layerOn }
+}));
 
 import "@/model/styles/styles";
 import { Routes } from "@/model/economy/routes-generator";
@@ -31,7 +33,7 @@ const getPath = vi.fn(({ points }: { points: number[][] }) => `M${points.map(([x
 beforeEach(() => {
   mocks.layerOn = true;
   document.body.innerHTML = /* html */ `<svg id="map">
-      <g id="routes"><g data-group="roads"></g><g data-group="trails"></g><g data-group="searoutes"></g></g>
+      <g id="routes" data-layer="routes"><g data-group="roads"></g><g data-group="trails"></g><g data-group="searoutes"></g></g>
     </svg>`;
   globalThis.pack = { routes: [route(1, 0), route(2, 500), route(3, 0, "trails")] } as never;
   Object.assign(Routes, { getPath });
@@ -123,7 +125,7 @@ test("redraw picks up new paths and removed routes", () => {
 
 test("erasing the layer keeps the groups, which carry the user's styles", () => {
   drawRoutes(routesLayer);
-  removeRoutes();
+  removeRoutes(routesLayer);
   expect(document.querySelectorAll("#routes path")).toHaveLength(0);
   expect(document.querySelectorAll("#routes > g")).toHaveLength(3);
 

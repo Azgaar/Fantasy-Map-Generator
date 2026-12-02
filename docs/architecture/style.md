@@ -94,7 +94,7 @@ mirrors the DOM tree: every `groups` entry addresses one `data-group` child of i
 
 ### Formats
 
-A string attr is an SVG attribute and stays one — `Styles.write` applies it without a redraw. The
+A string attr is an SVG attribute and stays one — `StyleWriter.write` applies it without a redraw. The
 packed ones are not split into options; instead the schema pins the format
 (`src/model/styles/styles-formats.ts`) and the control that knows the format parses it into parts and
 composes it back. The store never holds a half-written string.
@@ -156,11 +156,15 @@ the control's.
 Styles.defaults; // the parsed default preset (src/model/styles/default-styles.json), deep-readonly
 Styles.parse(json); // unknown → Styles: per-section validation, repair from defaults, one warning
 Styles.set(record); // replace the global wholesale
-Styles.write(...elements); // walk the element's tree and put every attr on its data-layer/data-group element
-Styles.writeAll(); // write every element
-Styles.writeAttr(path); // set or remove the one attribute at [element, …, "attrs", name]
 Styles.setValue("ocean.groups.base.attrs.fill", "#0d2240"); // set one value the schema accepts; draws nothing
-Styles.apply(...elements); // write + Layers.draw
+```
+
+The store touches no DOM. `StyleWriter` (`src/renderers/style-writer.ts`) projects it onto the SVG:
+
+```ts
+StyleWriter.write(...elements); // walk the element's tree and put every attr on its data-layer/data-group element
+StyleWriter.writeAll(); // write every element
+StyleWriter.writeAttr(path); // set or remove the one attribute at [element, …, "attrs", name]
 ```
 
 - **`parse` repairs, never rejects.** Each top-level section is validated on its own; an invalid one
@@ -172,7 +176,7 @@ Styles.apply(...elements); // write + Layers.draw
 - **`writeAttr` is the edit path.** The zoom (`invokeActiveZooming`) rewrites a few attrs on every
   zoom step — the states halo `stroke-width` — so rewriting a whole layer after
   one edit would snap those back to the stored value. An edit writes exactly one attribute;
-  `Styles.write` of whole elements is the preset-apply and load path, and both are followed by
+  `StyleWriter.write` of whole elements is the preset-apply and load path, and both are followed by
   `invokeActiveZooming`.
 - **Defs resources are renderer-owned.** The vignette mask rect and the heightmap colour schemes
   are shaped from the store by their renderer's applier (`applyVignetteOptions`,
@@ -188,7 +192,7 @@ and the style saved in a `.map` all use the schema; there is no second format.
 - **In the `.map`** the record is `JSON.stringify(styles)` at `data[48]`; `options.map.style.preset`
   keeps the preset _name_ the record was derived from. The name is config (it survives regeneration,
   see [configuration.md](./configuration.md)); the record is map state. Load runs the auto-update
-  migrations over `data[48]`, `Styles.parse`s and `set`s it, draws the layers, `Styles.write`s every
+  migrations over `data[48]`, `Styles.parse`s and `set`s it, draws the layers, `StyleWriter.write`s every
   element and runs the defs appliers.
 - **System presets** are the fifteen names in `SYSTEM_PRESETS`: `default` ships in the bundle, the
   rest are fetched from `public/styles/<name>.json`. `public/images/style-presets/<name>.avif` is each
@@ -209,7 +213,7 @@ rest. It reads no map state and shows no UI.
 2. `Styles.set`, then fill what the preset cannot know: label groups it lacks take the style of
    their type's fallback group, and `Burgs` / `Routes` / `Lakes` ensure every group of the map has a
    style.
-3. `Styles.write` of every element, the defs appliers, the relief icon set and size, the heightmap
+3. `StyleWriter.write` of every element, the defs appliers, the relief icon set and size, the heightmap
    colour schemes.
 
 `change(name)` stores the name in `options.map.style.preset`, applies, redraws all active layers and
@@ -317,7 +321,7 @@ closed set of names) and run by `style-editor/effects.ts`.
 `effectAt(path)` takes the effect declared nearest to the store path — on the field, else on a node
 above it — and falls back to the store convention:
 
-- an `attrs` path → `write`: `Styles.writeAttr(path)`, the one attribute onto its element, no redraw
+- an `attrs` path → `write`: `StyleWriter.writeAttr(path)`, the one attribute onto its element, no redraw
 - an `options` path → `draw`: `Layers.draw(layer)`, the renderer reads the store again
 
 The declared ones: `draw` on an attr whose renderer bakes it into the drawing (the grid, rulers,

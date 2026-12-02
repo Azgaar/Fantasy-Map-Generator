@@ -67,6 +67,7 @@ import {
 import { BattleWeatherView } from "@/renderers/battle/draw-battle-weather";
 import { getRegimentStep, moveRegiment } from "@/renderers/draw-military";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
+import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { VERSION } from "@/services/versioning";
 import type { Point } from "@/types/global";
@@ -742,13 +743,21 @@ class BattleScreenController {
       </div>
       <div id="battleLog" class="dialog"><div id="battleLogList"></div></div>
       <div id="regimentSelectorScreen" class="dialog">
-        <div id="regimentSelectorHeader" class="header">
+        <style>
+          div#regimentSelectorBody > div { display: grid; grid-template-columns: 10em 16em 5em 6em; align-items: center; padding: 0.15em 0.2em; border: 1px solid transparent; cursor: pointer }
+          div#regimentSelectorBody > div:hover { border-color: #ccc }
+          div#regimentSelectorBody > div.selected { border-color: #b28585; background-color: #f6ecec }
+          div#regimentSelectorBody > div.inactive { background-color: #eee; color: #aaa; cursor: default }
+          div#regimentSelectorBody > div > span { overflow: hidden; padding-right: 0.6em; text-overflow: ellipsis; white-space: nowrap; pointer-events: none }
+          div#regimentSelectorBody > div > span > svg { width: 0.9em; height: 0.9em; margin-right: 0.4em; vertical-align: -0.05em }
+        </style>
+        <div id="regimentSelectorHeader" class="header" style="grid-template-columns: 10em 16em 5em 6em; width: auto; padding: 0 calc(0.2em + 1px) 0.2em">
           <div data-tip="${t("Click to sort")}" class="sortable alphabetically" data-sortby="state">${t("State")}&nbsp;</div>
           <div data-tip="${t("Click to sort")}" class="sortable alphabetically" data-sortby="regiment">${t("Regiment")}&nbsp;</div>
           <div data-tip="${t("Click to sort")}" class="sortable" data-sortby="total">${t("Total")}&nbsp;</div>
           <div data-tip="${t("Click to sort")}" class="sortable icon-sort-number-up" data-sortby="distance">${t("Distance")}&nbsp;</div>
         </div>
-        <div id="regimentSelectorBody" class="table"></div>
+        <div id="regimentSelectorBody" class="table" style="max-height: 50vh; font-size: 0.9em"></div>
       </div>`;
     ensureEl("dialogs").insertAdjacentHTML("beforeend", editorHtml);
     applySortingByHeader("battleScreen", "regimentSelectorHeader");
@@ -2326,7 +2335,7 @@ class BattleScreenController {
           regiment.u[unit] = Math.max(Military.getTroops(regiment.u[unit]) - died, 0) / scale;
         }
         regiment.a = sum(Object.values(regiment.u), points => Military.getTroops(points)) / scale;
-        select<SVGGElement, unknown>("#military")
+        select(Layers.get("military").find())
           .select(`g#regiment${regiment.state}-${regiment.i} text.regimentTotal`)
           .text(Military.getTotal(regiment));
       }

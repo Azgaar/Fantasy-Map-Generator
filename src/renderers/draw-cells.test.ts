@@ -5,10 +5,13 @@ import { setViewportSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import "./draw-cells";
 
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => true, draw: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => true, draw: vi.fn() }
+}));
 
 beforeEach(() => {
-  document.body.innerHTML = '<svg id="map"><g id="cells"><g id="cellIndexes"></g></g></svg>';
+  document.body.innerHTML =
+    '<svg id="map"><g id="cells" data-layer="cells"><g id="cellIndexes" data-group="cellIndexes"></g></g></svg>';
   Styles.set(Styles.parse(Styles.defaults));
   options.app.mode = null;
   globalThis.grid = { spacing: 10 } as unknown as typeof grid;

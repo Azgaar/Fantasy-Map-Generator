@@ -8,7 +8,7 @@ import { fonts } from "@/services/fonts";
 import { Csv } from "@/services/io/csv";
 import { speak } from "@/services/speech";
 import { Dialog } from "@/ui/dialog/dialog";
-
+import { speakButton } from "@/ui/dialog/dialog-helpers";
 import { highlightElement } from "@/ui/map/highlight";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
@@ -122,7 +122,7 @@ function renderDialog(): void {
         <strong>${t("Element")}:</strong>
         <select id="notesSelect" data-tip="${t("Select the element the note belongs to")}"></select>
         <strong id="notesName" data-tip="${t("The element name, edited in the element's own editor")}"></strong>
-        <span id="notesNameSpeak" data-tip="${sentences(t("Speak the name"), t("You can change voice and language in options"))}" class="speaker">🔊</span>
+        ${speakButton("notesNameSpeak")}
       </div>
       ${getToolbarHtml("notesToolbar")}
       <div id="notesLegend" class="notes-legend"></div>

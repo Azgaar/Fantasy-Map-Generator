@@ -1,14 +1,15 @@
 // The Style tab's editor
 import "@/ui/elements/slider-input";
 import type { z } from "zod";
+import { Controllers } from "@/controllers";
 import { VIGNETTE_PRESET_LABELS } from "@/data/id-labels";
 import { layerLabel } from "@/data/layer-labels";
 import { VIGNETTE_PRESETS } from "@/data/vignette-presets";
 import { Options } from "@/model/options/options-model";
-import { Styles } from "@/model/styles/styles";
 import { styleMeta, stylesSchema } from "@/model/styles/styles-schema";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
 import { type LayerId, Layers } from "@/renderers/layers";
+import { StyleWriter } from "@/renderers/style-writer";
 import { StylePresetsService } from "@/services/style-presets";
 import type { StyleElement, StyleSelection } from "@/types/styles";
 import { App } from "@/ui/app-commands";
@@ -20,7 +21,7 @@ import { Baseline } from "./baseline";
 import { CUSTOM_CONTROLS, fontSample, updateGridSizeReadout } from "./controls";
 import { destroyControlDialogs, ElementsDialog, PresetSelector } from "./dialogs";
 import { runEffect } from "./effects";
-import { elementFor, type GroupEntry, groupEntriesFor, hasGroups, listElements } from "./elements";
+import { type GroupEntry, groupEntriesFor, hasGroups, listElements } from "./elements";
 import { cardPreview, NEUTRAL, type PreviewValues, sampleColor } from "./preview";
 import { type FieldSpec, row, SchemaForm, STANDARD_CONTROLS } from "./schema-form";
 
@@ -63,7 +64,7 @@ class StyleEditorController {
   open(element?: string, group?: string): void {
     this.wire();
     if (element) {
-      this.elementSelect.value = elementFor(element);
+      this.elementSelect.value = element;
       if (group) this.groupSelect.replaceChildren(new Option(group, group, true, true));
       else this.groupSelect.replaceChildren();
     }
@@ -99,6 +100,13 @@ class StyleEditorController {
     this.groupSelect.addEventListener("change", () => this.render());
     ensureEl("styleElementTreeButton").addEventListener("click", () => this.elementsDialog.open());
     ensureEl("stylePreset").addEventListener("click", () => this.presetsDialog.open());
+    ensureEl("addStyleButton").addEventListener("click", () => void Controllers.StylePresetsEditor.openSaver());
+  }
+
+  private syncPresetLabel(): void {
+    const label = document.createElement("span");
+    label.textContent = StylePresetsService.displayName(StylePresetsService.current());
+    ensureEl("stylePreset").replaceChildren(label);
   }
 
   // the marks compare with the current preset; until it is loaded the form renders plain, then gets decorated
@@ -114,6 +122,7 @@ class StyleEditorController {
   }
 
   private render(): void {
+    this.syncPresetLabel();
     this.ensureBaseline();
     this.renderForm(this.selection());
     this.elementsDialog.refresh();
@@ -270,7 +279,7 @@ class StyleEditorController {
         if (!preset) return;
         Object.assign(styles.vignette.attrs, preset.attrs);
         Object.assign(styles.vignette.options, preset.options);
-        Styles.write("vignette");
+        StyleWriter.write("vignette");
         applyVignetteOptions();
         this.renderForm(sel);
       });

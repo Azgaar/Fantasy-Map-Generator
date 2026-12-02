@@ -1,4 +1,3 @@
-import { Controllers } from "@/controllers";
 import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
 import { Routes } from "@/model/economy/routes-generator";
@@ -19,12 +18,14 @@ import { Hatches } from "@/renderers/hatches";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
 import { applyPerformanceSettings } from "@/renderers/performance";
+import { StyleWriter } from "@/renderers/style-writer";
 import { TradeAnimation } from "@/renderers/trade-animation";
 import { undraw } from "@/renderers/undraw";
 import { Services } from "@/services";
 import { declareFont, fonts } from "@/services/fonts";
 import { BrowserSaves } from "@/services/io/browser-saves";
 import { MapRepair } from "@/services/io/map-repair";
+import { StylePresetsService } from "@/services/style-presets";
 import { focusOn, generateMapOnLoad } from "@/services/url-params";
 import { clearCache, compareVersions, isValidVersion, parseMapVersion, VERSION } from "@/services/versioning";
 import { App } from "@/ui/app-commands";
@@ -280,7 +281,6 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     Options.applyLoaded(settings);
     if (new URL(window.location.href).searchParams.get("view") === "1") options.map.viewOnly = true;
     App.syncOptionInputs();
-    await Controllers.StylePresetsEditor.init(); // the preset row follows the loaded map
 
     log.group(options.map.seed ? `Loaded Map ${options.map.seed}` : "Loaded Map");
     isLogGroupOpen = true;
@@ -382,7 +382,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
 
     const styleRecord = data[48] ? safeParseJSON(data[48]) : undefined; // data[48] should be already migrated by auto-update
     Styles.set(Styles.parse(styleRecord));
-    await Controllers.StylePresetsEditor.ensureGroupStyles();
+    StylePresetsService.ensureGroupStyles();
 
     Icons.syncCustom();
 
@@ -407,7 +407,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
 
     await Layers.loadIcons();
     Layers.drawAll();
-    Styles.writeAll();
+    StyleWriter.writeAll();
     applyVignetteOptions(); // the vignette mask is renderer-owned; its applier shapes it from the store
     applyPerformanceSettings();
     applyDefaultViewboxEvents();

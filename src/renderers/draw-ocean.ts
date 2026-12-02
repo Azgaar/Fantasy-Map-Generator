@@ -1,6 +1,7 @@
 import { curveBasisClosed, line } from "d3";
 import { Grid } from "@/model/graph/grid-generator";
 import { Ocean } from "@/model/physical/ocean-generator";
+import type { Layer } from "@/renderers/layer";
 import { log } from "@/utils/logger";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -13,10 +14,10 @@ import { cacheOceanLayer, clearOceanCache } from "./ocean-cache";
  * The two full-graph rects the rings are drawn over: the textured pattern fill and the flat base
  * colour. The ocean layer is permanent, so both are in place from the first draw onwards; each
  * draw re-sizes them, which is what keeps them covering the graph after a canvas resize.
- * They are born after the startup Styles.write, so they take their own attrs from the store
+ * They are born after the startup StyleWriter.write, so they take their own attrs from the store
  */
-function drawOceanBase(): void {
-  const pattern = ensureEl("oceanPattern");
+function drawOceanBase(layer: Layer): void {
+  const pattern = layer.getChild("oceanPattern");
   if (!pattern.querySelector(":scope > pattern")) {
     const tile = createSvgEl("pattern", { id: "oceanic", width: "100", height: "100", patternUnits: "userSpaceOnUse" });
     const image = createSvgEl("image", { id: "oceanicPattern", "data-group": "pattern", width: "100", height: "100" });
@@ -31,7 +32,7 @@ function drawOceanBase(): void {
     prepend(pattern, createSvgEl("rect", { fill: "url(#oceanic)" }));
   sizeToGraph(patternRect);
 
-  const layers = ensureEl("oceanLayers");
+  const layers = layer.getChild("oceanLayers");
   const baseRect =
     layers.querySelector<SVGRectElement>("#oceanBase") ??
     prepend(layers, createSvgEl("rect", { id: "oceanBase", "data-group": "base" })); // the style store addresses it by group
@@ -66,12 +67,12 @@ function sizeToGraph(rect: SVGRectElement): void {
 }
 
 /** the ocean outline rings, stacked from the coast outwards so the overlap deepens the shade */
-export function drawOcean(): void {
-  removeOcean();
-  drawOceanBase();
-  drawCoastalWaves();
-  drawCoastalBands();
-  const oceanLayers = ensureEl<SVGGElement>("oceanLayers");
+export function drawOcean(layer: Layer): void {
+  removeOcean(layer);
+  drawOceanBase(layer);
+  drawCoastalWaves(layer.getChild("oceanWaves"));
+  drawCoastalBands(layer.getChild("oceanBands"));
+  const oceanLayers = layer.getChild("oceanLayers");
 
   const limits = Ocean.getLimits(styles.ocean.groups.oceanLayers.options.outline);
   if (!limits.length) return;
@@ -91,24 +92,23 @@ export function drawOcean(): void {
 }
 
 /** drop the rings, waves and bands, keeping the two full-graph rects drawOceanBase owns */
-export function removeOcean(): void {
-  for (const path of Array.from(document.querySelectorAll("#oceanLayers path"))) path.remove();
-  removeCoastalWaves();
-  removeCoastalBands();
+export function removeOcean(layer: Layer): void {
+  for (const path of Array.from(layer.getChild("oceanLayers").querySelectorAll("path"))) path.remove();
+  removeCoastalWaves(layer.getChild("oceanWaves"));
+  removeCoastalBands(layer.getChild("oceanBands"));
 }
 
-function removeCoastalWaves(): void {
+function removeCoastalWaves(group: SVGGElement): void {
   clearOceanCache("oceanWaves");
-  ensureEl("oceanWaves").replaceChildren();
+  group.replaceChildren();
   findEl("waves-mask")?.remove();
 }
 
 /** sparse wave dashes clipped to the sea, with a clear gap along the coast */
-function drawCoastalWaves(): void {
-  removeCoastalWaves();
+function drawCoastalWaves(group: SVGGElement): void {
+  removeCoastalWaves(group);
   const { options: waveOptions, attrs } = styles.ocean.groups.oceanWaves;
   if (!waveOptions.render) return;
-  const group = ensureEl<SVGGElement>("oceanWaves");
 
   log.time("drawCoastalWaves");
   const { width, height } = options.map.graph;

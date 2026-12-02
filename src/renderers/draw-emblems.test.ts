@@ -19,7 +19,9 @@ const mocks = vi.hoisted(() => ({
   layerOn: true
 }));
 
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => mocks.layerOn } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => mocks.layerOn }
+}));
 
 vi.mock("@/renderers/emblems/renderer", () => ({ EmblemRenderer: mocks.emblemRenderer }));
 vi.mock("@/renderers/viewport/viewport-renderer", async importOriginal => {
@@ -49,7 +51,10 @@ vi.mock("d3", async importOriginal => {
 });
 
 import "@/model/styles/styles";
+import { Layer } from "@/renderers/layer";
 import { drawEmblems, redrawEmblem, removeEmblem, renderEmblemDefinitions } from "./draw-emblems";
+
+const emblemsLayer = new Layer({ id: "emblems", parent: "viewbox" });
 
 function renderViewport(): void {
   mocks.reconcile?.({ root: document, bounds: mocks.bounds });
@@ -58,10 +63,10 @@ function renderViewport(): void {
 beforeEach(() => {
   document.body.innerHTML = /* html */ `
     <svg>
-      <g id="emblems">
-        <g id="burgEmblems" data-size="1"></g>
-        <g id="provinceEmblems" data-size="1"></g>
-        <g id="stateEmblems" data-size="1"></g>
+      <g id="emblems" data-layer="emblems">
+        <g id="burgEmblems" data-group="burgEmblems" data-size="1"></g>
+        <g id="provinceEmblems" data-group="provinceEmblems" data-size="1"></g>
+        <g id="stateEmblems" data-group="stateEmblems" data-size="1"></g>
       </g>
       <g id="coas"></g>
     </svg>
@@ -98,7 +103,7 @@ beforeEach(() => {
 describe("viewport emblem rendering", () => {
   it("retries a full draw when an emblem is added during the deferred collision pass", () => {
     mocks.deferTimeout = true;
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     pack.provinces.push({ i: 1, center: 1, coa: { shield: "heater", t1: "gules" } } as Province);
     redrawEmblem("province", 1);
@@ -111,7 +116,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("only materializes and renders definitions for emblems inside the viewport", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     const uses = document.querySelectorAll<SVGUseElement>("#stateEmblems use");
     expect(uses).toHaveLength(1);
@@ -130,7 +135,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("shows out-of-range emblem groups only when showAll is enabled", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     mocks.bounds.scale = 0.1;
     renderViewport();
@@ -144,7 +149,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("keeps an edited emblem scene and DOM in sync", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
     expect(document.querySelector("#stateEmblems use[data-i='1']")).not.toBeNull();
 
     pack.states[1].coa.size = 0;
@@ -155,7 +160,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("keeps the definition of an emblem hidden by a zero size, as the editors render the same one", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     pack.states[1].coa.size = 0;
     redrawEmblem("state", 1);
@@ -163,7 +168,7 @@ describe("viewport emblem rendering", () => {
 
     // a later reconcile and a full redraw must not free it either
     renderViewport();
-    drawEmblems();
+    drawEmblems(emblemsLayer);
     expect(mocks.emblemRenderer.remove).not.toHaveBeenCalled();
 
     pack.states[1].coa.size = 1;
@@ -172,7 +177,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("frees the definition once the entity itself loses its coat of arms", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     pack.states[1] = { i: 1, removed: true } as unknown as (typeof pack.states)[number];
     renderViewport();
@@ -181,7 +186,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("materializes an emblem added after the scene was built", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     pack.provinces.push({ i: 1, center: 1, coa: { shield: "heater", t1: "gules" } } as Province);
     redrawEmblem("province", 1);
@@ -191,7 +196,7 @@ describe("viewport emblem rendering", () => {
 
   it("removes a province emblem when the province is removed", () => {
     pack.provinces.push({ i: 1, center: 1, coa: { shield: "heater", t1: "gules" } } as Province);
-    drawEmblems();
+    drawEmblems(emblemsLayer);
     expect(document.querySelector("#provinceEmblems use[data-i='1']")).not.toBeNull();
 
     pack.provinces[1] = { i: 1, removed: true } as Province;
@@ -201,7 +206,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("does not rematerialize an entity removed after the scene was built", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
     expect(document.querySelector("#stateEmblems use[data-i='1']")).not.toBeNull();
 
     pack.states[1] = { i: 1, removed: true } as (typeof pack.states)[number];
@@ -214,7 +219,7 @@ describe("viewport emblem rendering", () => {
   it("removes definitions for invalid entities during reconciliation", () => {
     document.querySelector("#coas")!.innerHTML = '<g id="stateCOA1"></g><g id="provinceCOA1"></g>';
     pack.provinces.push({ i: 1, center: 1, coa: { shield: "heater", t1: "gules" } } as Province);
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     pack.states[1] = { i: 1, removed: true } as (typeof pack.states)[number];
     pack.provinces[1] = { i: 1, removed: true } as Province;
@@ -225,7 +230,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("frees the shields panning left behind, sparing the ones still on screen", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
     const coas = document.getElementById("coas")!;
     // shields rendered for emblems the view has since left behind, plus the two that are still referenced
     for (let i = 0; i < 250; i++) coas.insertAdjacentHTML("beforeend", `<g id="burgCOA${i}"></g>`);
@@ -241,7 +246,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("keeps the shields on hand while the view is showing them", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
     const coas = document.getElementById("coas")!;
     for (let i = 0; i < 250; i++) {
       coas.insertAdjacentHTML("beforeend", `<g id="burgCOA${i}"></g>`);
@@ -255,18 +260,18 @@ describe("viewport emblem rendering", () => {
 
   it("removes definitions for entities omitted by a full redraw", () => {
     document.querySelector("#coas")!.innerHTML = '<g id="stateCOA1"></g><g id="stateCOA2"></g>';
-    drawEmblems();
+    drawEmblems(emblemsLayer);
     expect(document.getElementById("stateCOA1")).not.toBeNull();
 
     pack.states[1] = { i: 1, removed: true } as (typeof pack.states)[number];
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     expect(document.getElementById("stateCOA1")).toBeNull();
     expect(document.getElementById("stateCOA2")).not.toBeNull();
   });
 
   it("removes an emblem from the viewport scene through the renderer API", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     removeEmblem("state", 1);
     renderViewport();
@@ -285,7 +290,7 @@ describe("viewport emblem rendering", () => {
 
   it("persists the moved position on the COA belonging to the dragged use", () => {
     Object.assign(mocks.bounds, { x1: 600 });
-    drawEmblems();
+    drawEmblems(emblemsLayer);
     const use = document.querySelector<SVGUseElement>("#stateEmblems use[data-i='2']")!;
 
     pack.states[2].coa.x = 125;
@@ -311,7 +316,7 @@ describe("viewport emblem rendering", () => {
     pack.states[1].coa.y = 50;
     pack.cells.p[2] = [50, 50];
 
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     const restored = document.querySelector<SVGUseElement>("#stateEmblems use[data-i='1']")!;
     const fontSize = Number(document.querySelector("#stateEmblems")!.getAttribute("font-size"));
@@ -320,7 +325,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("updates an emblem when its pole changes without replacing the COA", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     pack.states[1].pole = [75, 75];
     renderViewport();
@@ -332,7 +337,7 @@ describe("viewport emblem rendering", () => {
   });
 
   it("persists an edited size on the COA across viewport rematerialization", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
 
     pack.states[1].coa.size = 2.5;
     redrawEmblem("state", 1);
@@ -348,7 +353,7 @@ describe("viewport emblem rendering", () => {
     expect(document.querySelector("#stateEmblems use[data-i='1']")?.getAttribute("width")).toBe("2.5em");
   });
   it("does not rematerialize emblems while the layer is off", () => {
-    drawEmblems();
+    drawEmblems(emblemsLayer);
     expect(document.querySelectorAll("#stateEmblems > use")).toHaveLength(1);
 
     // Layers.hide clears the declared parent groups before the next viewport render

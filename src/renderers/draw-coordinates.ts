@@ -1,4 +1,5 @@
 import { geoEquirectangular, geoGraticule, geoPath, select } from "d3";
+import type { Layer } from "@/renderers/layer";
 import { viewport } from "@/renderers/viewport/viewport";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -6,9 +7,19 @@ import { round } from "@/utils/string-utils";
 
 const STEPS = [0.5, 1, 2, 5, 10, 15, 30]; // possible distances between the graticule lines, in degrees
 
-export function drawCoordinates(): void {
-  const coordinates = select(ensureEl<SVGGElement>("coordinates"));
-  coordinates.selectAll("*").remove(); // redraw every time: the label size depends on the zoom level
+export function drawCoordinates(layer: Layer): void {
+  const coordinates = select(layer.getEl());
+  // redraw every time: the label size depends on the zoom level
+  coordinates.html(/* html */ `<style>
+    #coordinateLabels {
+      fill: #333333;
+      font-family: var(--monospace);
+      text-shadow: 0 0 4px white;
+      stroke-width: 0;
+      dominant-baseline: central;
+      text-anchor: middle;
+    }
+  </style>`);
 
   const { lonT, lonW, lonE, latN, latS } = options.map.geography.coordinates;
   const goal = lonT / viewport.scale / 10;

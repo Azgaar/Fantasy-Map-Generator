@@ -1,4 +1,4 @@
-import type { Layer } from "@/renderers/layers";
+import type { Layer } from "@/renderers/layer";
 
 export function drawCoastline(layer: Layer): void {
   const groups = Array.from(layer.getEl().children);

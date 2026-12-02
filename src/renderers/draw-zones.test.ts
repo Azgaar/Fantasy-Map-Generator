@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
+import { Layer } from "@/renderers/layer";
 import { drawZones, zonesFilter } from "./draw-zones";
+
+const layer = new Layer({ id: "zones", parent: "viewbox" });
 
 // neighbours kept inside each zone so getVertexPath finds no border and returns an empty path
 const neighbours = [[], [2], [1], [4], [3], [6], [5], [8], [7]];
 
 beforeEach(() => {
-  document.body.innerHTML = /* html */ `<svg><g id="zones"></g></svg>`;
+  document.body.innerHTML = /* html */ `<svg><g id="zones" data-layer="zones"></g></svg>`;
   globalThis.pack = {
     cells: { c: neighbours },
     zones: [
@@ -24,7 +27,7 @@ const drawnIds = () => Array.from(document.querySelectorAll("#zones path"), path
 
 describe("drawZones", () => {
   it("draws every zone that is neither hidden nor empty", () => {
-    drawZones();
+    drawZones(layer);
 
     expect(drawnIds()).toEqual(["0", "1", "2"]);
   });
@@ -34,7 +37,7 @@ describe("drawZones", () => {
     zonesFilter.type = "Rebels";
     expect(document.getElementById("zonesFilterType")).toBeNull();
 
-    drawZones();
+    drawZones(layer);
 
     expect(drawnIds()).toEqual(["2"]);
   });
@@ -42,7 +45,7 @@ describe("drawZones", () => {
   it("still excludes a hidden zone whose type is selected", () => {
     zonesFilter.type = "Disease";
 
-    drawZones();
+    drawZones(layer);
 
     expect(drawnIds()).toEqual([]);
   });

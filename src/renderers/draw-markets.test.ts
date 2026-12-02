@@ -5,7 +5,9 @@ import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { getIsolines } from "@/utils/path-utils";
 
 const mocks = vi.hoisted(() => ({ layerOn: true }));
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => mocks.layerOn } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => mocks.layerOn }
+}));
 vi.mock("@/utils/path-utils", async importOriginal => ({
   ...(await importOriginal<typeof import("@/utils/path-utils")>()),
   getIsolines: vi.fn()
@@ -32,7 +34,7 @@ function territory(x: number, y = 0, size = 100): { polygons: [number, number][]
 
 beforeEach(() => {
   mocks.layerOn = true;
-  document.body.innerHTML = '<svg id="map"><g id="markets"></g></svg>';
+  document.body.innerHTML = '<svg id="map"><g id="markets" data-layer="markets"></g></svg>';
   globalThis.pack = {
     cells: { market: new Uint16Array([1, 2]) },
     markets: [

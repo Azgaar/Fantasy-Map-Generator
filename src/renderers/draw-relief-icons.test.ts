@@ -1,17 +1,20 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from "vitest";
 import { Styles } from "@/model/styles/styles";
+import { StyleWriter } from "@/renderers/style-writer";
 import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { drawRelief } from "./draw-relief-icons";
 
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => true, draw: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => true, draw: vi.fn() }
+}));
 vi.mock("@/model/icons", () => ({
   Icons: { areSettled: () => true, href: (id: string) => `#${id}` }
 }));
 
 beforeEach(() => {
-  document.body.innerHTML = '<svg id="map"><g id="viewbox"><g id="terrain" data-layer="relief"></g></g></svg>';
+  document.body.innerHTML = '<svg id="map"><g id="viewbox"><g id="relief" data-layer="relief"></g></g></svg>';
   Styles.set(Styles.parse(Styles.defaults));
   globalThis.pack = { relief: [{ type: "mount", x: 10, y: 20, s: 4 }] } as unknown as typeof pack;
   setViewportSize(1000, 1000);
@@ -21,14 +24,14 @@ beforeEach(() => {
 test("the style size scales the drawn icon about its anchor without touching the data", async () => {
   styles.relief.options.size = 1;
   await drawRelief();
-  let use = document.querySelector("#terrain use")!;
+  let use = document.querySelector("#relief use")!;
   expect(use.getAttribute("x")).toBe("10");
   expect(use.getAttribute("y")).toBe("20");
   expect(use.getAttribute("width")).toBe("4");
 
   styles.relief.options.size = 2;
   await drawRelief();
-  use = document.querySelector("#terrain use")!;
+  use = document.querySelector("#relief use")!;
   expect(use.getAttribute("x")).toBe("8"); // 10 - (8 - 4) / 2
   expect(use.getAttribute("y")).toBe("18"); // 20 - (8 - 4) / 2: the anchor stays at (12, 22)
   expect(use.getAttribute("width")).toBe("8");
@@ -48,7 +51,7 @@ test("a bigger icon above a smaller one stays behind it, at any size", async () 
   for (const size of [1, 0.5, 3]) {
     styles.relief.options.size = size;
     await drawRelief();
-    const uses = Array.from(document.querySelectorAll("#terrain use"));
+    const uses = Array.from(document.querySelectorAll("#relief use"));
     expect(uses, `size ${size}`).toHaveLength(2);
     // the drawn anchor is the data anchor at every size, so the array order stays the paint order
     const anchors = uses.map(use => Number(use.getAttribute("y")) + Number(use.getAttribute("height")) / 2);
@@ -63,7 +66,7 @@ test("a library icon draws itself; a type draws its pinned or the style's set", 
     { icon: "custom-a", x: 0, y: 0, s: 4 }
   ];
   await drawRelief();
-  const hrefs = Array.from(document.querySelectorAll("#terrain use"), use => use.getAttribute("href"));
+  const hrefs = Array.from(document.querySelectorAll("#relief use"), use => use.getAttribute("href"));
   expect(hrefs).toEqual(["#relief-simple-mount-2", "#relief-gray-mount-1", "#custom-a"]);
 });
 
@@ -75,12 +78,12 @@ test("relief stroke color is a group attribute shared by mixed sets without repl
     { type: "grass", x: 30, y: 30, s: 18, set: "illustrated" }
   ];
   await drawRelief();
-  const terrain = document.querySelector("#terrain")!;
+  const terrain = document.querySelector("#relief")!;
   const uses = Array.from(terrain.querySelectorAll("use"));
   expect(uses).toHaveLength(3);
   for (const color of ["#aabbcc", "#23343f"]) {
     styles.relief.attrs.stroke = color;
-    Styles.writeAttr(["relief", "attrs", "stroke"]);
+    StyleWriter.writeAttr(["relief", "attrs", "stroke"]);
     expect(terrain.getAttribute("stroke")).toBe(styles.relief.attrs.stroke);
     expect(Array.from(terrain.querySelectorAll("use"))).toEqual(uses);
     for (const use of uses) {
@@ -97,14 +100,14 @@ test("a pan keeps the drawn icons and puts the new ones in paint order between t
   styles.relief.options.size = 1;
   setViewportSize(400, 1000);
   await drawRelief();
-  const ids = () => Array.from(document.querySelectorAll("#terrain use"), use => Number(use.getAttribute("data-id")));
+  const ids = () => Array.from(document.querySelectorAll("#relief use"), use => Number(use.getAttribute("data-id")));
   expect(ids()).toEqual([0, 2, 4, 6, 8]);
-  const kept = document.querySelector('#terrain use[data-id="4"]');
+  const kept = document.querySelector('#relief use[data-id="4"]');
 
   setViewportSize(1000, 1000);
   ViewportLayers.renderNow();
   expect(ids()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  expect(document.querySelector('#terrain use[data-id="4"]')).toBe(kept);
+  expect(document.querySelector('#relief use[data-id="4"]')).toBe(kept);
 
   setViewportTransform(1, -500, 0); // the left column leaves the view
   ViewportLayers.renderNow();

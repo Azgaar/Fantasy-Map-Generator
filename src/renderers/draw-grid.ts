@@ -1,8 +1,8 @@
 import { select } from "d3";
-import { ensureEl } from "@/utils/node-utils";
+import type { Layer } from "@/renderers/layer";
 
-export function drawGrid(): void {
-  const gridOverlay = select(ensureEl<SVGGElement>("gridOverlay"));
+export function drawGrid(layer: Layer): void {
+  const gridOverlay = select(layer.getEl());
   gridOverlay.selectAll("*").remove();
 
   const { type, scale, dx, dy } = styles.grid.options;

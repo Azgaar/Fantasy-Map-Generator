@@ -37,6 +37,12 @@ function renderDialog(): void {
   Dialog.destroy("lakeEditor");
 
   const html = /* html */ `<div id="lakeEditor" class="dialog">
+    <style>
+      #lakeBody > div { padding: 0.1em; }
+      #lakeBody div.label { display: inline-block; width: 7em; line-height: 1.65em; }
+      #lakeBody input { display: inline-block; width: 7em; }
+      #lakeBody select { min-width: 7em; }
+    </style>
     <div id="lakeBody" style="padding-bottom: 0.3em">
       <div>
         <div class="label">${t("Name")}:</div>
@@ -44,7 +50,7 @@ function renderDialog(): void {
         ${nameEditButton("lakeNameEdit")}
       </div>
       <div data-tip="${t("Lake subtype. Generators read it: burgs cannot port on dry, frozen or lava lakes")}">
-        <div class="label" style="width: 7em">${t("Subtype")}:</div>
+        <div class="label">${t("Subtype")}:</div>
         <select id="lakeSubtype" data-tip="${t("Select lake subtype")}">
           ${LAKE_SUBTYPES.map(subtype => `<option value="${subtype}">${FEATURE_SUBTYPE_LABELS[subtype] ?? subtype}</option>`).join("")}
         </select>

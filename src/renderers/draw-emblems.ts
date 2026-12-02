@@ -3,11 +3,12 @@ import type { Burg } from "@/model/political/burgs-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import type { State } from "@/model/political/states-generator";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
+import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
 import { Scene, ViewportLayers, type ViewportRenderContext } from "@/renderers/viewport/viewport-renderer";
 import type { Emblem } from "@/types/emblems";
 import { log } from "@/utils/logger";
-import { ensureEl, findEl } from "@/utils/node-utils";
+import { findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
 
 export type EmblemType = "state" | "province" | "burg";
@@ -53,7 +54,7 @@ const scenes: Record<EmblemType, Scene<EmblemData>> = {
   province: new Scene(),
   state: new Scene()
 };
-const layer = ViewportLayers.register({ id: "emblems", render: reconcileEmblems });
+const viewportLayer = ViewportLayers.register({ id: "emblems", render: reconcileEmblems });
 const sizes: Record<EmblemType, number> = { burg: 0, province: 0, state: 0 };
 const reconcileListeners = new Set<() => void>();
 // unreferenced shields tolerated before a sweep is worth scanning the document for
@@ -71,7 +72,7 @@ function getEmblemSize(type: EmblemType, count: number): number {
   return rn((startSize / countMod) * sizeMod);
 }
 
-export function drawEmblems(): void {
+export function drawEmblems(layer: Layer): void {
   log.time("drawEmblems");
   const version = ++drawVersion;
   isDrawPending = true;
@@ -111,14 +112,14 @@ export function drawEmblems(): void {
       // the snapshot was taken before an edit landed: rebuild it from the current data
       needsFullRedraw = false;
       log.timeEnd("drawEmblems");
-      drawEmblems();
+      drawEmblems(layer);
       return;
     }
 
     const ticks = Math.ceil(Math.log(simulation.alphaMin()) / Math.log(1 - simulation.alphaDecay()));
     for (let i = 0; i < ticks; i++) simulation.tick();
 
-    for (const type of TYPES) ensureEl(GROUPS[type]).setAttribute("font-size", String(sizes[type]));
+    for (const type of TYPES) layer.getChild(GROUPS[type]).setAttribute("font-size", String(sizes[type]));
     for (const type of TYPES) {
       const next = nodes.filter(node => node.type === type);
       const scene = scenes[type];
@@ -128,7 +129,7 @@ export function drawEmblems(): void {
       }
       scene.replace(next);
     }
-    layer.render();
+    viewportLayer.render();
     log.timeEnd("drawEmblems");
   });
 }
@@ -171,7 +172,7 @@ export function redrawEmblems(entities: Iterable<readonly [EmblemType, number]>)
     changed = true;
   }
 
-  if (changed) layer.render();
+  if (changed) viewportLayer.render();
 }
 
 /** Remove an entity from the viewport scene and its materialized output. */
@@ -179,7 +180,7 @@ export function removeEmblem(type: EmblemType, i: number): void {
   const id = getId(type, i);
   if (isDrawPending) needsFullRedraw = true;
   scenes[type].remove(id);
-  document.querySelector(`#${GROUPS[type]} > use[data-i="${i}"]`)?.remove();
+  Layers.get("emblems").find(document, GROUPS[type])?.querySelector(`:scope > use[data-i="${i}"]`)?.remove();
   EmblemRenderer.remove(id);
 }
 
@@ -192,9 +193,9 @@ function invalidateEmblems(): void {
 }
 
 /** Layer teardown: drop the scenes so the next draw rebuilds them from the current data. */
-export function removeEmblems(): void {
+export function removeEmblems(layer: Layer): void {
   invalidateEmblems();
-  for (const type of TYPES) findEl(GROUPS[type])?.replaceChildren();
+  for (const type of TYPES) layer.getChild(GROUPS[type]).replaceChildren();
   evictUnreferencedDefinitions(); // the layer holds nothing now, so only open dialogs keep a shield alive
 }
 
@@ -209,12 +210,12 @@ export function subscribeToEmblemReconciliation(listener: () => void): () => voi
  * leave the live defs holding every emblem on the map, and the next save would serialize them all.
  */
 export async function renderEmblemDefinitions(root: ParentNode): Promise<() => void> {
-  const uses = Array.from(root.querySelectorAll<SVGUseElement>("#emblems use[data-i]"));
+  const uses = Array.from(Layers.get("emblems").find(root)?.querySelectorAll<SVGUseElement>("use[data-i]") ?? []);
   const transient: string[] = [];
 
   await Promise.allSettled(
     uses.map(use => {
-      const type = getType(use.parentElement?.id);
+      const type = getType(use.parentElement?.dataset.group);
       const i = Number(use.dataset.i);
       if (type === null) return undefined;
       const id = getId(type, i);
@@ -233,7 +234,9 @@ function releaseTransientDefinitions(ids: string[]): void {
   if (!ids.length) return;
 
   const materialized = new Set(
-    Array.from(document.querySelectorAll<SVGUseElement>("#emblems use[data-i]"), use => use.getAttribute("href"))
+    Array.from(Layers.get("emblems").find()?.querySelectorAll<SVGUseElement>("use[data-i]") ?? [], use =>
+      use.getAttribute("href")
+    )
   );
   for (const id of ids) if (!materialized.has(`#${id}`)) EmblemRenderer.remove(id);
 }
@@ -243,7 +246,7 @@ function reconcileEmblems(context: ViewportRenderContext): void {
   let shown = 0;
 
   for (const type of TYPES) {
-    const group = context.root.querySelector<SVGGElement>(`#${GROUPS[type]}`);
+    const group = Layers.get("emblems").find(context.root, GROUPS[type]);
     if (!group) continue;
     const scene = scenes[type];
     if (!scene.valid) continue;

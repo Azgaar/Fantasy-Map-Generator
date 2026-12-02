@@ -1,4 +1,4 @@
-import type { Layer } from "@/renderers/layers";
+import type { Layer } from "@/renderers/layer";
 import { findEl } from "@/utils/node-utils";
 
 export function drawVignette(layer: Layer): void {

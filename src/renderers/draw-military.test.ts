@@ -2,6 +2,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import "@/model/styles/styles";
 import type { Regiment } from "@/model/political/military-generator";
+import { Layer } from "@/renderers/layer";
 import { drawMilitary, drawRegiment, moveRegiment, updateRegimentIcon } from "./draw-military";
 
 vi.mock("@/model/icons", () => ({
@@ -9,7 +10,7 @@ vi.mock("@/model/icons", () => ({
 }));
 
 beforeEach(() => {
-  document.body.innerHTML = '<svg><g id="military"></g></svg>';
+  document.body.innerHTML = '<svg><g id="military" data-layer="military"></g></svg>';
   styles.military.options.boxSize = 5;
   globalThis.pack = { states: [{ i: 0 }, { i: 1, color: "#888888", military: [] }] } as never;
 });
@@ -37,7 +38,7 @@ test("a regiment is drawn around its point, the same on bulk draw, single draw a
   pack.states[1].military = [regiment];
   const group = () => document.querySelector<SVGGElement>("#regiment1-1")!;
 
-  drawMilitary();
+  drawMilitary(new Layer({ id: "military", parent: "viewbox" }));
   const frame = box();
   expect(group().getAttribute("transform")).toBe("translate(50 50) rotate(30)");
   expect(group().querySelector("svg")!.getAttribute("height")).toBe("0.1em"); // the box height in the layer font

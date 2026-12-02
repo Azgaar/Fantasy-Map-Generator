@@ -23,6 +23,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { checkbox } from "@/ui/elements/checkbox";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
@@ -36,6 +37,7 @@ import { rn, si } from "@/utils/number-utils";
 import { errorText, parseTransform } from "@/utils/string-utils";
 
 const dialogId = "religionsEditor" as const;
+
 const CSV_COLUMNS = [
   "Id",
   "Name",
@@ -179,6 +181,15 @@ function onSearchInput(): void {
 function renderDialog(): void {
   Dialog.destroy("religionsEditor");
   const editorHtml = /* html */ `<div id="religionsEditor" class="dialog stable editorDialog">
+    <style>
+      #religionsEditor .totalLine > div {
+        margin-left: 12px;
+      }
+
+      #religionsEditor .states .icon-resize-full-alt {
+        padding-right: 2px;
+      }
+    </style>
     <div id="religionsBody" class="table" data-type="absolute">${renderEditorHeader({ dialogId, columns })}</div>
     <div id="religionsFilters" data-tip="${t("Apply a filter")}" class="editorFilters">
       <label for="religionsSearch" data-tip="${t("Filter by name, deity, form, type, or tag")}">
@@ -187,22 +198,22 @@ function renderDialog(): void {
     </div>
 
     <div id="religionsFooter" class="totalLine">
-      <div data-tip="${t("Total number of organized religions")}" style="margin-left: 12px">
+      <div data-tip="${t("Total number of organized religions")}">
         ${t("Organized", { context: "count" })}:&nbsp;<span id="religionsOrganized">0</span>
       </div>
-      <div data-tip="${t("Total number of heresies")}" style="margin-left: 12px">
+      <div data-tip="${t("Total number of heresies")}">
         ${t("Heresies")}:&nbsp;<span id="religionsHeresies">0</span>
       </div>
-      <div data-tip="${t("Total number of cults")}" style="margin-left: 12px">
+      <div data-tip="${t("Total number of cults")}">
         ${t("Cults")}:&nbsp;<span id="religionsCults">0</span>
       </div>
-      <div data-tip="${t("Total number of folk religions")}" style="margin-left: 12px">
+      <div data-tip="${t("Total number of folk religions")}">
         ${t("Folk", { context: "count" })}:&nbsp;<span id="religionsFolk">0</span>
       </div>
-      <div data-tip="${t("Total land area")}" style="margin-left: 12px" data-col="area">
+      <div data-tip="${t("Total land area")}" data-col="area">
         ${t("Land area")}:&nbsp;<span id="religionsFooterArea">0</span>
       </div>
-      <div data-tip="${t("Total number of believers (population)")}" style="margin-left: 12px" data-col="population">
+      <div data-tip="${t("Total number of believers (population)")}" data-col="population">
         ${t("Believers")}:&nbsp;<span id="religionsFooterPopulation">0</span>
       </div>
     </div>
@@ -224,8 +235,7 @@ function renderDialog(): void {
         data-tip="${t("Allow religion center, extent, and expansionism changes to take an immediate effect")}"
         class="editorToolbarPanel"
       >
-        <input id="religionsAutoChange" class="checkbox" type="checkbox" />
-        <label for="religionsAutoChange" class="checkbox-label"><i>${t("auto-apply changes")}</i></label>
+        ${checkbox("religionsAutoChange", `<i>${t("auto-apply changes")}</i>`)}
       </span>
     </div>
   </div>`;
@@ -343,7 +353,7 @@ function religionsEditorAddLines(view: TableView<Religion>): void {
           <div data-tip="${populationTip}" class="religionPopulation pointer">${si(population)}</div>
         </div>
         <div data-col="expansion">
-          <span class="icon-resize-full-alt placeholder" style="padding-right: 2px"></span>
+          <span class="icon-resize-full-alt placeholder"></span>
           <span class="religionExtent placeholder">n/a</span>
         </div>
         <div data-col="expansionism">
@@ -506,7 +516,7 @@ function getExpansionColumns(r: Religion): string {
     );
     return /* html */ `
       <div data-col="expansion">
-        <span data-tip="${folkTip}" class="icon-resize-full-alt" style="padding-right: 2px"></span>
+        <span data-tip="${folkTip}" class="icon-resize-full-alt"></span>
         <span data-tip="${folkTip}" class="religionExtent">${t("culture")}</span>
       </div>
       <div data-col="expansionism">
@@ -517,7 +527,7 @@ function getExpansionColumns(r: Religion): string {
 
   return /* html */ `
     <div data-col="expansion">
-      <span data-tip="${t("Potential religion extent")}" class="icon-resize-full-alt" style="padding-right: 2px"></span>
+      <span data-tip="${t("Potential religion extent")}" class="icon-resize-full-alt"></span>
       <select data-tip="${t("Potential religion extent")}" class="religionExtent">
         ${getExtentOptions(r.expansion)}
       </select>
@@ -559,13 +569,13 @@ const religionHighlightOn = debounce((event: HighlightSource) => {
   if (options.app.mode) return;
 
   const animate = transition().duration(2000).ease(easeSinIn);
-  select("#relig")
+  select(Layers.get("religions").find())
     .select(`#religion${religionId}`)
     .raise()
     .transition(animate)
     .attr("stroke-width", 2.5)
     .attr("stroke", "#d0240f");
-  select("#debug")
+  select(Layers.get("debug").find())
     .select(`#religionsCenter${religionId}`)
     .raise()
     .transition(animate)
@@ -578,8 +588,16 @@ function religionHighlightOff(event: HighlightSource): void {
   const $el = ensureEl("religionsBody").querySelector(`div[data-id='${religionId}']`);
   if ($el) $el.classList.remove("active");
 
-  select("#relig").select(`#religion${religionId}`).transition().attr("stroke-width", null).attr("stroke", null);
-  select("#debug").select(`#religionsCenter${religionId}`).transition().attr("r", "4em").attr("stroke", null);
+  select(Layers.get("religions").find())
+    .select(`#religion${religionId}`)
+    .transition()
+    .attr("stroke-width", null)
+    .attr("stroke", null);
+  select(Layers.get("debug").find())
+    .select(`#religionsCenter${religionId}`)
+    .transition()
+    .attr("r", "4em")
+    .attr("stroke", null);
 }
 
 function religionChangeColor(this: FillBoxElement): void {
@@ -589,8 +607,8 @@ function religionChangeColor(this: FillBoxElement): void {
   const callback = (newFill: string) => {
     this.fill = newFill;
     pack.religions[religionId].color = newFill;
-    select("#relig").select(`#religion${religionId}`).attr("fill", newFill);
-    select("#debug").select(`#religionsCenter${religionId}`).attr("fill", newFill);
+    select(Layers.get("religions").find()).select(`#religion${religionId}`).attr("fill", newFill);
+    select(Layers.get("debug").find()).select(`#religionsCenter${religionId}`).attr("fill", newFill);
   };
 
   void Controllers.ColorPicker.open(currentFill, callback);
@@ -740,9 +758,9 @@ function religionRemovePrompt(this: HTMLElement): void {
 }
 
 function removeReligion(religionId: number): void {
-  select("#relig").select(`#religion${religionId}`).remove();
-  select("#relig").select(`#religion-gap${religionId}`).remove();
-  select("#debug").select(`#religionsCenter${religionId}`).remove();
+  select(Layers.get("religions").find()).select(`#religion${religionId}`).remove();
+  select(Layers.get("religions").find()).select(`#religion-gap${religionId}`).remove();
+  select(Layers.get("debug").find()).select(`#religionsCenter${religionId}`).remove();
 
   Religions.remove(religionId);
 
@@ -750,13 +768,21 @@ function removeReligion(religionId: number): void {
 }
 
 function drawReligionCenters(): void {
-  const debugLayer = select("#debug");
+  const debugLayer = select(Layers.get("debug").find());
   debugLayer.select("#religionCenters").remove();
   const religionCenters = debugLayer
     .append("g")
     .attr("id", "religionCenters")
     .attr("stroke", "#444444")
-    .style("cursor", "move");
+    .html(
+      /* html */ `<style>
+    #religionCenters {
+      font-size: var(--px);
+      stroke-width: calc(1.5 * var(--px));
+      cursor: move;
+    }
+    </style>`
+    );
 
   let data = pack.religions.filter(r => r.i && r.center && !r.removed);
   if (!filterState.showExtinct) data = data.filter(r => (r.cells ?? 0) > 0);
@@ -992,7 +1018,7 @@ function editReligionNote(this: HTMLElement): void {
 
 function highlightReligion(this: HTMLElement): void {
   const religionId = +(this.closest(".states") as HTMLElement).dataset.id!;
-  const el = select("#relig").select(`#religion${religionId}`).node() as Element | null;
+  const el = select(Layers.get("religions").find()).select(`#religion${religionId}`).node() as Element | null;
   if (el) highlightElement(el, 4);
 }
 
@@ -1018,7 +1044,7 @@ function recalculateReligions(must?: boolean): void {
 }
 
 function closeReligionsEditor(): void {
-  select("#debug").select("#religionCenters").remove();
+  select(Layers.get("debug").find()).select("#religionCenters").remove();
   if (options.app.mode === "addReligion") exitAddReligionMode();
   Controllers.ColorPicker.close();
   Dialog.destroy("religionsEditor");

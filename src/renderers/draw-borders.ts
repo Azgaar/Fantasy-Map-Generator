@@ -1,7 +1,8 @@
 import { select } from "d3";
+import type { Layer } from "@/renderers/layer";
 import { log } from "@/utils/logger";
 
-const bordersRenderer = () => {
+const bordersRenderer = (layer: Layer) => {
   log.time("drawBorders");
   const { cells, vertices } = pack;
 
@@ -71,9 +72,9 @@ const bordersRenderer = () => {
     }
   }
 
-  select("#map").select("#borders").attr("fill", "none").selectAll("path").remove();
-  select("#map").select("#stateBorders").append("path").attr("d", statePath.join(" "));
-  select("#map").select("#provinceBorders").append("path").attr("d", provincePath.join(" "));
+  select(layer.getEl()).attr("fill", "none").selectAll("path").remove();
+  select(layer.getChild("stateBorders")).append("path").attr("d", statePath.join(" "));
+  select(layer.getChild("provinceBorders")).append("path").attr("d", provincePath.join(" "));
 
   function getBorder({
     type,

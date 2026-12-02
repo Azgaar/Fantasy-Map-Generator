@@ -7,7 +7,7 @@ import { Services } from "@/services";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
 import { Dialog } from "@/ui/dialog/dialog";
-
+import { checkbox } from "@/ui/elements/checkbox";
 import { overlayMainTip, tip } from "@/ui/tooltips";
 import { downloadFile } from "@/utils/file-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -245,37 +245,30 @@ function renderOptionsDialog(): void {
           </div>
         </div>
         <div data-tip="${t("Toggle 3d labels")}" style="margin: 0.6em 0 0.3em -0.2em">
-          <input id="options3dMeshLabels3d" class="checkbox" type="checkbox" />
-          <label for="options3dMeshLabels3d" class="checkbox-label"><i>${t("Show labels as sprites")}</i></label>
+          ${checkbox("options3dMeshLabels3d", `<i>${t("Show labels as sprites")}</i>`)}
         </div>
         <div data-tip="${t("Toggle sky mode")}" style="margin: 0.6em 0 0.3em -0.2em">
-          <input id="options3dMeshSkyMode" class="checkbox" type="checkbox" />
-          <label for="options3dMeshSkyMode" class="checkbox-label"><i>${t("Show sky and extend water")}</i></label>
+          ${checkbox("options3dMeshSkyMode", `<i>${t("Show sky and extend water")}</i>`)}
         </div>
         <div
           data-tip="${t("Increases the polygon count to smooth the sharp points. Please note that it can take some time to calculate")}"
           style="margin: 0.6em 0 0.3em -0.2em"
         >
-          <input id="options3dSubdivide" class="checkbox" type="checkbox" />
-          <label for="options3dSubdivide" class="checkbox-label"
-            ><i>${t("Smooth geometry")} <small style="color: darkred">[${t("slow")}]</small></i></label
-          >
+          ${checkbox("options3dSubdivide", `<i>${t("Smooth geometry")} <small style="color: darkred">[${t("slow")}]</small></i>`)}
         </div>
 
         <div
           data-tip="${t("Texture the terrain as a satellite image. Replaces the standard map texture")}"
           style="margin: 0.6em 0 0.3em -0.2em"
         >
-          <input id="options3dSatellite" class="checkbox" type="checkbox" />
-          <label for="options3dSatellite" class="checkbox-label"><i>${t("Satellite texture")}</i></label>
+          ${checkbox("options3dSatellite", `<i>${t("Satellite texture")}</i>`)}
         </div>
 
         <div
           data-tip="${t("Bake procedural erosion detail into the 3D terrain. Visual only, the map data is not changed")}"
           style="margin: 0.6em 0 0.3em -0.2em"
         >
-          <input id="options3dErosion" class="checkbox" type="checkbox" />
-          <label for="options3dErosion" class="checkbox-label"><i>${t("Erode terrain")}</i></label>
+          ${checkbox("options3dErosion", `<i>${t("Erode terrain")}</i>`)}
         </div>
 
         <div id="options3dErosionSection" style="display: none">
@@ -313,8 +306,7 @@ function renderOptionsDialog(): void {
         </div>
 
         <div data-tip="${t("Toggle wireframe mode")}" style="margin: 0.6em 0 0.3em -0.2em">
-          <input id="options3dMeshWireframeMode" class="checkbox" type="checkbox" />
-          <label for="options3dMeshWireframeMode" class="checkbox-label"><i>${t("Show wireframe")}</i></label>
+          ${checkbox("options3dMeshWireframeMode", `<i>${t("Show wireframe")}</i>`)}
         </div>
         <div data-tip="${t("Set sky and water color")}" id="options3dColorSection" style="display: none">
           <span>${t("Sky")}:</span

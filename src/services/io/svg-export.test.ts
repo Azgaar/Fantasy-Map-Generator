@@ -19,7 +19,8 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("SVG editor label compatibility", () => {
   it("gives each curved line its own text path with the accumulated baseline offset", () => {
-    const svg = makeSvg(`<g id="labels"><text id="stateLabel1" transform="translate(5,8)" opacity="0.6">
+    const svg =
+      makeSvg(`<g id="labels" data-layer="labels"><text id="stateLabel1" transform="translate(5,8)" opacity="0.6">
       <textPath href="#curve" startOffset="35%" font-size="160%" text-anchor="middle">
         <tspan x="0" dy="-1em">Holy State</tspan><tspan x="0" dy="1em">of</tspan><tspan x="0" dy="1em">Echily</tspan>
       </textPath></text></g>`);
@@ -46,7 +47,7 @@ describe("SVG editor label compatibility", () => {
   });
 
   it("leaves single-line paths, positioned text and unfamiliar line markup intact", () => {
-    const svg = makeSvg(`<g id="labels"><text><textPath href="#p">Single</textPath></text>
+    const svg = makeSvg(`<g id="labels" data-layer="labels"><text><textPath href="#p">Single</textPath></text>
       <text x="40" y="50">Town</text><text><textPath href="#q"><tspan x="5" dy="2px">One</tspan>
       <tspan x="5" dy="4px">Two</tspan></textPath></text></g>`);
     const before = svg.outerHTML;
@@ -56,7 +57,7 @@ describe("SVG editor label compatibility", () => {
 
   it("materializes displayed case without changing path references or non-label text", () => {
     const svg =
-      makeSvg(`<g id="labels"><text><textPath href="#CaseSensitive"><tspan>Échily</tspan></textPath></text></g>
+      makeSvg(`<g id="labels" data-layer="labels"><text><textPath href="#CaseSensitive"><tspan>Échily</tspan></textPath></text></g>
       <text id="scale">Miles</text>`);
     vi.spyOn(window, "getComputedStyle").mockReturnValue({ textTransform: "uppercase" } as CSSStyleDeclaration);
     resolveLabelCase(svg);

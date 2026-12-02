@@ -205,7 +205,7 @@ Roles, by layer:
 
 - **State** — the `styles` global, complete by construction: `Styles.parse` repairs an invalid or
   missing section from the defaults, so no read site carries a fallback. Serialized whole into the `.map`.
-- **Renderers** — read `styles.<element>.options` when drawing; `Styles.write` puts `attrs` onto the
+- **Renderers** — read `styles.<element>.options` when drawing; `StyleWriter.write` puts `attrs` onto the
   elements they drew, addressed by `data-layer` / `data-group`, never by element id.
 - **Controllers** — `Controllers.StyleEditor` is a form built from the schema at open time: it
   mutates the store and runs the change's effect (write the one attr, or redraw the layer).
@@ -297,7 +297,8 @@ state**._ A controller does **not** hold pure static data, services, or serializ
 `src/ui/` holds UI that is **not owned by one editor** and that several callers share rather than copy:
 
 - `ui/dialog/` — the `Dialog` window, dialog helpers, editor tables, sorting, line highlighting, the per-browser dialog state
-- `ui/elements/` — reusable custom elements with no map knowledge (`fill-box`, `slider-input`)
+- `ui/elements/` — reusable elements with no map knowledge (`fill-box`, `slider-input`, `checkbox`); how
+  components carry their styles is in the [UI style guide](./ui-style-guide.md)
 - `ui/tooltips.ts` — the tip line
 - `ui/map/` — interaction with the map canvas: pan and zoom, the default map events (`viewbox-events`),
   the hover tooltip, the brush (`map-brush`, which owns the size control, radius circle and gestures
@@ -398,17 +399,20 @@ controller that owns the interaction, or let the caller pass the behavior down: 
 `utils/registry.ts` takes its loading feedback from the registry that builds it, and the minimap
 follows the camera through `onViewportChange` in `ui/map/zoom.ts` rather than being called by it.
 
-Two seams carry what still has to travel up:
+Three seams carry what still has to travel up:
 
 - **`notify`** (`utils/notices.ts`): a model or renderer message for the user; `ui/tooltips` shows it.
+- **`report`** (`utils/notices.ts`): a generator's message for the end of a pipeline run, such as an
+  extreme-climate warning. A run starts with an empty list; once the map is drawn, `showReports`
+  (`ui/dialog/dialog-helpers.ts`) shows every report of the run in one window. A tooltip notice would
+  be overwritten before the map appears.
 - **`App`** (`ui/app-commands.ts`): the composition root's commands — generate or regenerate the map,
   sync the options panel, open a tab, the command catalog — bound by `app/index.ts` at start-up, so a
   controller or a service calls `App.regeneratePrompt()` without importing `app/`.
 
-A few direct upward imports are accepted where a seam would only add indirection: the style store
-redraws through the layers registry (`Styles.apply` → `Layers.draw`), the options model keeps custom
-icons in `services/local-db`, and the legend positions are stored with the dialog layouts in
-`ui/dialog/state`.
+A few direct upward imports are accepted where a seam would only add indirection: the options model
+keeps custom icons in `services/local-db`, and the legend positions are stored with the dialog layouts
+in `ui/dialog/state`.
 
 ---
 
@@ -513,11 +517,9 @@ A controller is the thin seam between a user action and the state.
 - **One object, lazily reached.** A controller exports a single named object —
   `export const StatesEditor = { open }` — and is reached through the `Controllers` registry
   (`Controllers.StatesEditor.open()`), never imported eagerly. See [Lazy module registry](#lazy-module-registry).
-- **Transient overlays own their styles.** A palette, popover, or bubble that lives only while
-  it is open may render its own `<style>` block next to its markup, scoped under its own id, so
-  the rules are created and removed with the element. Keep `src/index.css` for the shell and
-  for widgets whose markup is static in `src/index.html`. The omnibar is the reference case: its
-  stylesheet is one block in `omnibar.ts`, scoped under `#omnibar`.
+- **Styles live with the markup.** Inline styles first; a dialog's own `<style>` block, scoped under
+  its id, for what inline can't express; shared patterns as components. See the
+  [UI style guide](./ui-style-guide.md).
 
 ## Configurations and data
 
@@ -638,8 +640,20 @@ permanent child elements and static attributes, and the `draw` / `erase` functio
 The active set and the layer order are serialized with the map (`data[50]`) and re-applied with
 `Layers.restore` on load; the load then draws every layer from the map data, as generation does.
 `restore` tolerates version skew in both directions: unknown ids are ignored, and layers
-the file predates slot in after their registration-order predecessor. A layer id never changes, while
-its svg group id is the registry's own: a file carries no groups for the load to adopt.
+the file predates slot in after their registration-order predecessor. A layer id never changes, and
+it is also the id of the layer's svg group; a file carries no groups for the load to adopt. The ids
+older files gave some groups (`terrs`, `regions`, `ruler`, …) live only in the migrations that read
+those files (`legacyGroupId` in `services/io/styles-legacy.ts`).
+
+Code reaches a layer's group through its `Layer`, never by a hand-written element id:
+
+- `draw` and `erase` use the `Layer` they are given; any other code asks `Layers.get(id)`.
+- `getEl()` and `getChild(id)` return the live group or a declared child and throw when it is missing;
+  `find(root?, child?)` returns `null` instead, and also searches another root, such as an export
+  clone, by `data-layer` and `data-group`. On the live map each is a hash lookup.
+- Selectors that stay strings — `closest()`, CSS, queries on an export clone — use
+  `[data-layer="…"]` and `[data-group="…"]`. In live code, get the group first and query inside it:
+  an attribute selector at the document root walks the whole map.
 
 ---
 

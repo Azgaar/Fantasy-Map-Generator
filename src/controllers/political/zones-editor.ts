@@ -129,7 +129,7 @@ function renderDialog(): void {
     onUpdate: () => Dialog.update(dialogId, { width: "fit-content", position })
   });
   applyLineHighlighting("zonesEditor", ({ target }) => {
-    const zone = target.closest<SVGElement>("#zones [id^='zone']");
+    const zone = target.closest<SVGElement>("[data-layer=zones] [id^='zone']");
     return zone && /^zone\d+$/.test(zone.id) ? Number(zone.id.slice(4)) : undefined;
   });
 
@@ -309,12 +309,12 @@ function renderZonesPage(view: TableView<ZoneRow>): void {
 
 function zoneHighlightOn(this: HTMLElement): void {
   const zoneId = this.dataset.id;
-  select<SVGGElement, unknown>("#zones").select(`#zone${zoneId}`).style("outline", "1px solid red");
+  select(Layers.get("zones").find()).select(`#zone${zoneId}`).style("outline", "1px solid red");
 }
 
 function zoneHighlightOff(this: HTMLElement): void {
   const zoneId = this.dataset.id;
-  select<SVGGElement, unknown>("#zones").select(`#zone${zoneId}`).style("outline", null);
+  select(Layers.get("zones").find()).select(`#zone${zoneId}`).style("outline", null);
 }
 
 function filterZonesByType(): void {
@@ -405,7 +405,7 @@ function toggleFog(zone: Zone, cl: DOMTokenList): void {
   cl.toggle("inactive");
 
   if (inactive) {
-    const path = select<SVGGElement, unknown>("#zones").select(`#zone${zone.i}`).attr("d");
+    const path = select(Layers.get("zones").find()).select(`#zone${zone.i}`).attr("d");
     fog(`focusZone${zone.i}`, path);
   } else {
     unfog(`focusZone${zone.i}`);
@@ -462,13 +462,13 @@ function downloadZonesData(): void {
 function changeDescription(zone: Zone, value: string): void {
   if (!value.trim()) return;
   Zones.rename(zone.i, value);
-  select<SVGGElement, unknown>("#zones").select(`#zone${zone.i}`).attr("data-description", zone.name);
+  select(Layers.get("zones").find()).select(`#zone${zone.i}`).attr("data-description", zone.name);
 }
 
 function changeType(zone: Zone, value: string): void {
   if (!value.trim()) return;
   Zones.setType(zone.i, value);
-  select<SVGGElement, unknown>("#zones").select(`#zone${zone.i}`).attr("data-type", zone.type);
+  select(Layers.get("zones").find()).select(`#zone${zone.i}`).attr("data-type", zone.type);
 }
 
 function changePopulation(zone: Zone): void {
@@ -537,7 +537,7 @@ function zoneRemove(zone: Zone): void {
     confirm: t("Remove"),
     onConfirm: () => {
       Zones.remove(zone.i);
-      select<SVGGElement, unknown>("#zones").select(`#zone${zone.i}`).remove();
+      select(Layers.get("zones").find()).select(`#zone${zone.i}`).remove();
       unfog(`focusZone${zone.i}`);
       zonesTable.refresh();
     }

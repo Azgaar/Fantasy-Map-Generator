@@ -154,7 +154,7 @@ function renderDialog(journey: Journey): void {
   ensureEl("dialogs").insertAdjacentHTML("beforeend", html);
 
   applyLineHighlighting(dialogId, ({ target }) => {
-    const path = target.closest<SVGElement>("#journeys path[id^='segment']");
+    const path = target.closest<SVGElement>("[data-layer=journeys] path[id^='segment']");
     if (!path) return undefined;
     const [journeyId, segmentId] = path.id.slice("segment".length).split("_").map(Number);
     return journeyId === editingJourneyId ? segmentId : undefined;

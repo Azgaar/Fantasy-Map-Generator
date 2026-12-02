@@ -6,7 +6,6 @@ import type { Point } from "@/model/graph/voronoi";
 import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
@@ -20,7 +19,7 @@ import { rn } from "@/utils/number-utils";
 type MeasurerEl = Selection<SVGGElement, unknown, null, undefined>;
 type MeasurerDragEvent<E extends Element = SVGGElement> = D3DragEvent<E, unknown, unknown>;
 
-const rulerLayer = () => ensureEl<SVGGElement>("ruler");
+const rulerLayer = () => Layers.get("rulers").getEl();
 function measurerDrag<E extends Element>() {
   return drag<E, unknown>().container(rulerLayer);
 }
@@ -32,7 +31,7 @@ function open(): void {
   Layers.show("rulers");
 
   renderDialog();
-  select("#ruler").classed("editable", true); // interactive cursor while the editor is open
+  select(Layers.get("rulers").find()).classed("editable", true); // interactive cursor while the editor is open
   redraw();
 
   Dialog.open("measurersEditor", {
@@ -69,7 +68,7 @@ function renderDialog(): void {
 
 function onClose(): void {
   if (ensureEl("measurersBottom").querySelector(".pressed")) exitDrawingMode();
-  select("#ruler").classed("editable", false);
+  select(Layers.get("rulers").find()).classed("editable", false);
   Layers.draw("rulers");
   Dialog.destroy("measurersEditor");
 }
@@ -78,7 +77,7 @@ function onClose(): void {
 function redraw(): void {
   Layers.draw("rulers");
 
-  const groups = document.querySelectorAll<SVGGElement>("#ruler > g");
+  const groups = Layers.get("rulers").find()?.querySelectorAll<SVGGElement>(":scope > g") ?? [];
   groups.forEach((node, index) => {
     const measurer = pack.measurers[index];
     if (measurer) WIRERS[measurer.type](measurer, select(node));
@@ -110,7 +109,7 @@ function onListClick(event: Event): void {
   } else if (target.matches("[data-zoom]")) {
     const [x, y] = measurer.points[Math.floor(measurer.points.length / 2)];
     zoomTo(x, y, viewport.scale, 800);
-    highlightElement(document.querySelectorAll("#ruler > g")[index], 2);
+    highlightElement(rulerLayer().children[index], 2);
   }
 }
 

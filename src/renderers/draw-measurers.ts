@@ -1,8 +1,9 @@
-import { curveCatmullRom, curveCatmullRomClosed, line, polygonArea, select } from "d3";
+import { curveCatmullRom, curveCatmullRomClosed, line, polygonArea, type Selection, select } from "d3";
 import polylabel from "polylabel";
 import type { Measurer, MeasurerType } from "@/model/annotations/measurers-generator";
 import type { Point } from "@/model/graph/voronoi";
 import { getArea, getAreaUnit, getDistance } from "@/model/units";
+import type { Layer } from "@/renderers/layer";
 import { last } from "@/utils/array-utils";
 import { rn, si } from "@/utils/number-utils";
 import { round } from "@/utils/string-utils";
@@ -20,25 +21,28 @@ function getMeasurerStyle(): MeasurerStyle {
   return { strokeWidth: toScreen(attrs["stroke-width"] ?? 1), dasharray: attrs["stroke-dasharray"] ?? "none" };
 }
 
-export function drawMeasurers(): void {
+export function drawMeasurers(layer: Layer): void {
   const fontSize = parseFloat(styles.rulers.attrs["font-size"] ?? "") || 20;
-  select("#ruler").style("font-size", toScreen(fontSize)).selectAll("*").remove();
+  const group = select(layer.getEl());
+  group.style("font-size", toScreen(fontSize)).selectAll("*").remove();
   if (!pack.measurers) return;
   const style = getMeasurerStyle();
-  for (const measurer of pack.measurers) RENDERERS[measurer.type](measurer, style);
+  for (const measurer of pack.measurers) RENDERERS[measurer.type](measurer, style, group);
 }
 
-const RENDERERS: Record<MeasurerType, (measurer: Measurer, style: MeasurerStyle) => void> = {
+type Group = Selection<SVGGElement, unknown, null, undefined>;
+
+const RENDERERS: Record<MeasurerType, (measurer: Measurer, style: MeasurerStyle, group: Group) => void> = {
   Ruler: renderRuler,
   Opisometer: renderPathMeasurer,
   RouteOpisometer: renderPathMeasurer,
   Planimeter: renderPlanimeter
 };
 
-function renderRuler(measurer: Measurer, { strokeWidth, dasharray }: MeasurerStyle): void {
+function renderRuler(measurer: Measurer, { strokeWidth, dasharray }: MeasurerStyle, group: Group): void {
   const points = measurer.points.join(" ");
 
-  const el = select("#ruler").append<SVGGElement>("g").attr("class", "ruler");
+  const el = group.append<SVGGElement>("g").attr("class", "ruler");
   el.append("polyline")
     .attr("points", points)
     .attr("class", "white")
@@ -72,10 +76,10 @@ function renderRuler(measurer: Measurer, { strokeWidth, dasharray }: MeasurerSty
   el.append("text").attr("dx", ".35em").attr("dy", "-.45em").attr("x", x).attr("y", y).text(getDistance(length));
 }
 
-function renderPathMeasurer(measurer: Measurer, { strokeWidth, dasharray }: MeasurerStyle): void {
+function renderPathMeasurer(measurer: Measurer, { strokeWidth, dasharray }: MeasurerStyle, group: Group): void {
   const path = round(openCurveGen(measurer.points) || "");
 
-  const el = select("#ruler").append<SVGGElement>("g").attr("class", "opisometer");
+  const el = group.append<SVGGElement>("g").attr("class", "opisometer");
   const white = el
     .append<SVGPathElement>("path")
     .attr("d", path)
@@ -98,10 +102,10 @@ function renderPathMeasurer(measurer: Measurer, { strokeWidth, dasharray }: Meas
   el.append("text").attr("dx", ".35em").attr("dy", "-.45em").attr("x", x2).attr("y", y2).text(getDistance(length));
 }
 
-function renderPlanimeter(measurer: Measurer, { strokeWidth, dasharray }: MeasurerStyle): void {
+function renderPlanimeter(measurer: Measurer, { strokeWidth, dasharray }: MeasurerStyle, group: Group): void {
   const path = round(closedCurveGen(measurer.points) || "");
 
-  const el = select("#ruler").append<SVGGElement>("g").attr("class", "planimeter");
+  const el = group.append<SVGGElement>("g").attr("class", "planimeter");
   el.append("path")
     .attr("d", path)
     .attr("class", "planimeter")

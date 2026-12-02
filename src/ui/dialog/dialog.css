@@ -1,6 +1,10 @@
 /* Dialog window chrome. Nothing outside this file styles these classes.
    Linked before index.css, so the app's own rules of equal weight still win */
 
+#dialogs {
+  background-color: var(--bg-dialogs);
+}
+
 .dialog-window {
   position: absolute;
   top: 0;

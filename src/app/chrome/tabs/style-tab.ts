@@ -1,5 +1,5 @@
 // Style tab shell: the preset row, the element and group selects and the form container. The rows are
-// rendered by Controllers.StyleEditor from the styles schema; the preset row is wired by StylePresetsEditor
+// rendered by Controllers.StyleEditor from the styles schema; the preset row too
 
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";

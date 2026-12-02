@@ -27,11 +27,11 @@ import { Grid } from "@/model/graph/grid-generator";
 import type { Vertices } from "@/model/graph/voronoi";
 import { getHeightUnitRatio, heightToMeters, metersToHeight } from "@/model/units";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
+import type { Layer } from "@/renderers/layer";
 import type { GridGraph } from "@/types/grid-graph";
 import { SEA_LEVEL } from "@/utils/height-utils";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
-import { ensureEl } from "@/utils/node-utils";
 import { notify } from "@/utils/notices";
 import { rn } from "@/utils/number-utils";
 import { round } from "@/utils/string-utils";
@@ -90,7 +90,7 @@ function getContourLabelsMarkup(labels: ContourLabel[], fontSize: number, fill: 
     stroke-linejoin="round" paint-order="stroke" font-size="${fontSize}" text-anchor="middle">${texts.join("")}</g>`;
 }
 
-export const drawHeightmap = (): void => {
+export const drawHeightmap = (layer: Layer): void => {
   if (options.app.mode === "heightmap")
     return void notify(t("The Layer control is not available in the heightmap edit mode"), "error");
 
@@ -259,8 +259,8 @@ export const drawHeightmap = (): void => {
     }
   }
 
-  ensureEl("oceanHeights").innerHTML = oceanMarkup.join("");
-  ensureEl("landHeights").innerHTML = landMarkup.join("");
+  layer.getChild("oceanHeights").innerHTML = oceanMarkup.join("");
+  layer.getChild("landHeights").innerHTML = landMarkup.join("");
 
   // connect vertices to chain: specific case for heightmap
   function connectVertices(

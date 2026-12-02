@@ -55,7 +55,12 @@ export function showSeedHistoryDialog(): void {
 
   const text = Dialog.message({
     title: t("Seed history"),
-    message: /* html */ `<ol style="margin: 0; padding-left: 1.5em">${lines.join("")}</ol>`
+    id: "seedHistory",
+    message: /* html */ `<style>
+        #seedHistory .optionsSeedRestore { font-size: 12px; cursor: pointer; margin-right: 2px; }
+        #seedHistory .optionsSeedRestore:hover { color: blue; }
+      </style>
+      <ol style="margin: 0; padding-left: 1.5em">${lines.join("")}</ol>`
   });
   for (const button of text.querySelectorAll<HTMLElement>(".optionsSeedRestore")) {
     button.addEventListener("click", () => restoreSeed(Number(button.dataset.index)));

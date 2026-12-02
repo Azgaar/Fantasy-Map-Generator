@@ -11,11 +11,11 @@ import type { State } from "@/model/political/states-generator";
 import { type EmblemType, redrawEmblem, subscribeToEmblemReconciliation } from "@/renderers/draw-emblems";
 import { colors } from "@/renderers/emblems/colors";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
+import { Layers } from "@/renderers/layers";
 import { cloneEmblem, emblemURL, loadEmblemIcons } from "@/services/io/emblem-image";
 import { getFileName } from "@/services/io/file-name";
 import type { Emblem, EmblemCharge, HeraldicEmblem } from "@/types/emblems";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { highlightEmblemElement } from "@/ui/map/highlight";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { openURL } from "@/utils/common-utils";
@@ -290,7 +290,7 @@ function renderDialog(): void {
 function defineEmblemData(target: SVGElement): void {
   const parent = target.parentNode as SVGElement;
   const type: EmblemType =
-    parent.id === "burgEmblems" ? "burg" : parent.id === "provinceEmblems" ? "province" : "state";
+    parent.dataset.group === "burgEmblems" ? "burg" : parent.dataset.group === "provinceEmblems" ? "province" : "state";
   const i = +target.dataset.i!;
   const entity = getEmblemEntity(type, i);
   if (!entity) throw new Error(`Cannot edit ${type} emblem ${i}`);
@@ -893,7 +893,7 @@ function dragEmblem(this: SVGUseElement, event: EmblemDragEvent): void {
     const size = Number.parseFloat(this.getAttribute("width") || "1");
     const shift = (categotySize * size) / 2;
 
-    const type = getEmblemType(this.parentElement?.id);
+    const type = getEmblemType(this.parentElement?.dataset.group);
     const i = Number(this.dataset.i);
     const entity = type && Number.isInteger(i) ? getEmblemEntity(type, i) : undefined;
     if (!type || !entity) return;
@@ -928,7 +928,7 @@ function setCurrentEmblem(type: EmblemType, i: number): boolean {
 }
 
 function makeEmblemsDraggable(): void {
-  select<SVGElement, unknown>("#emblems")
+  select(Layers.get("emblems").find())
     .selectAll<SVGUseElement, unknown>("use")
     .call(drag<SVGUseElement, unknown>().on("drag", dragEmblem))
     .classed("draggable", true);
@@ -937,10 +937,7 @@ function makeEmblemsDraggable(): void {
 function closeEmblemEditor(): void {
   unsubscribeFromReconciliation?.();
   unsubscribeFromReconciliation = undefined;
-  select<SVGElement, unknown>("#emblems")
-    .selectAll<SVGUseElement, unknown>("use")
-    .on(".drag", null)
-    .attr("class", null);
+  select(Layers.get("emblems").find()).selectAll<SVGUseElement, unknown>("use").on(".drag", null).attr("class", null);
   currentEl = null!;
   Dialog.destroy("emblemEditor");
 }

@@ -2,14 +2,15 @@
 // and the shareable link. Deep links come from the wiki, from shared maps and from MFCG
 import { leastIndex, select } from "d3";
 import type { GenerationConfig } from "@/app/lifecycle";
-import { Controllers } from "@/controllers";
 import { registerMap } from "@/model/map-history";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
 import { getRequestedMapSize } from "@/services/map-size";
+import { StylePresetsService } from "@/services/style-presets";
 import { App } from "@/ui/app-commands";
 import { toggleAssistant } from "@/ui/assistant-bubble";
+import { showReports } from "@/ui/dialog/dialog-helpers";
 import { fitMapToScreen } from "@/ui/map/canvas";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
@@ -65,7 +66,7 @@ export async function checkLoadParameters(): Promise<void> {
 
 /** The start-up path: style, world, layers, then wherever the URL says to look */
 export async function generateMapOnLoad(config?: GenerationConfig): Promise<void> {
-  await Controllers.StylePresetsEditor.applyOnLoad(); // the previously selected default or custom style
+  await StylePresetsService.applyOnLoad(); // the previously selected default or custom style
   const generated = await App.generate(config);
   App.applyLayersPreset();
   await Layers.loadIcons();
@@ -74,6 +75,7 @@ export async function generateMapOnLoad(config?: GenerationConfig): Promise<void
   fitMapToScreen();
   focusOn();
   toggleAssistant();
+  if (generated) showReports();
 }
 
 /** Apply the layer and viewport parameters once the map exists */
@@ -161,7 +163,9 @@ function findBurgForMFCG(params: URLSearchParams): void {
   if (name && name !== "null") burg.name = name;
 
   // highlight the renamed label until the user notices it
-  const label = select<SVGTextElement, unknown>(`#labels [data-label-type='burg'][data-id='${burgId}']`);
+  const label = select(Layers.get("labels").find()).select<SVGTextElement>(
+    `[data-label-type='burg'][data-id='${burgId}']`
+  );
   if (!label.empty()) {
     label
       .text(burg.name ?? "")

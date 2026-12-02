@@ -1,6 +1,6 @@
 import { Coastline } from "@/model/physical/coastline-generator";
 import type { Feature } from "@/model/physical/features-generator";
-import type { Layer } from "@/renderers/layers";
+import type { Layer } from "@/renderers/layer";
 import { log } from "@/utils/logger";
 import { ensureEl, findEl } from "@/utils/node-utils";
 

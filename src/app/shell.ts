@@ -47,8 +47,7 @@ const SHELL_TEXT: [string, string | null, string | null][] = [
   ["#searchButton", t("Search", { context: "button" }), t("Search map and commands")],
   ["#heightmapFinalize > div", null, t("Drag to move the pane")],
   ["#finalizeHeightmap", t("Exit Customization"), t("Finalize the heightmap and exit the edit mode")],
-  ["#assistantBubble", null, t("Azgaar Assistant")],
-  ["#mapOverlay", t("Drop a map file to open"), null]
+  ["#assistantBubble", null, t("Azgaar Assistant")]
 ];
 
 function translateShell(): void {
@@ -114,12 +113,19 @@ function onChunkLoadError(): void {
 
 /** Dropping a .map or .gz anywhere on the window opens it. Pull request from @evyatron */
 function addDragToUpload(): void {
+  ensureEl("tooltip").insertAdjacentHTML(
+    "afterend",
+    /* html */ `<div
+      id="mapOverlay"
+      style="display: none; position: absolute; inset: 0; align-items: center; justify-content: center; z-index: 10; pointer-events: none; text-align: center; background: rgba(0, 0, 0, 0.5); font-size: 2.4em; color: #fff5da; text-shadow: 0px 1px 4px #4c3a35"
+    >${t("Drop a map file to open")}</div>`
+  );
   const overlay = () => ensureEl("mapOverlay");
 
   document.addEventListener("dragover", event => {
     event.stopPropagation();
     event.preventDefault();
-    overlay().style.display = null as unknown as string;
+    overlay().style.display = "flex";
   });
 
   document.addEventListener("dragleave", () => {
@@ -145,7 +151,7 @@ function addDragToUpload(): void {
       });
     }
 
-    mapOverlay.style.display = null as unknown as string;
+    mapOverlay.style.display = "flex";
     mapOverlay.innerHTML = `${t("Uploading")}<span>.</span><span>.</span><span>.</span>`;
     Dialog.closeAll();
     Services.Load.uploadMap(file, () => {

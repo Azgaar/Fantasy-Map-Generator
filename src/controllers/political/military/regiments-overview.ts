@@ -11,7 +11,6 @@ import { Layers } from "@/renderers/layers";
 import { Csv } from "@/services/io/csv";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
 import { dialogState } from "@/ui/dialog/state";
 import {
@@ -68,6 +67,9 @@ function renderDialog(): void {
   columns = getRegimentColumns();
   Dialog.destroy("regimentsOverview");
   const editorHtml = /* html */ `<div id="${dialogId}" class="dialog stable editorDialog">
+      <style>
+        #regimentsBody div.states > div { width: 5em }
+      </style>
       <div id="regimentsBody" class="table" data-type="absolute">
         ${renderEditorHeader({ dialogId, columns })}
       </div>
@@ -336,7 +338,8 @@ function regimentHighlightOn(event: Event): void {
   const state = +target.dataset.s!;
   const id = +target.dataset.id!;
   if (options.app.mode || !state) return;
-  select<SVGGElement, unknown>(`#military > g > g#regiment${state}-${id}`)
+  select(Layers.get("military").find())
+    .select<SVGGElement>(`:scope > g > g#regiment${state}-${id}`)
     .transition()
     .duration(2000)
     .style("fill", "#ff0000");
@@ -346,7 +349,8 @@ function regimentHighlightOff(event: Event): void {
   const target = event.target as HTMLElement;
   const state = +target.dataset.s!;
   const id = +target.dataset.id!;
-  select<SVGGElement, unknown>(`#military > g > g#regiment${state}-${id}`)
+  select(Layers.get("military").find())
+    .select<SVGGElement>(`:scope > g > g#regiment${state}-${id}`)
     .transition()
     .duration(1000)
     .style("fill", null);

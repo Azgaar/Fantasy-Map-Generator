@@ -32,18 +32,18 @@ test("converts only the SVG root, preserving artwork, metadata and sizing", () =
 });
 
 test("symbol ids derive from the set and the file path; every set is a directory of the same format", () => {
-  expect(IconSets.symbolId("burgs", "watabou/capital")).toBe("burgs-watabou-capital");
+  expect(IconSets.symbolId("burgs-watabou", "capital")).toBe("burgs-watabou-capital");
   expect(IconSets.files("ports")).toEqual(["anchor", "harbor"]);
-  expect(IconSets.files("burgs").includes("watabou/capital")).toBe(true);
+  expect(IconSets.files("burgs-watabou").includes("capital")).toBe(true);
   expect(IconSets.files("goods").includes("salted-fish")).toBe(true);
   expect(IconSets.files("relief-simple").includes("mount-1")).toBe(true);
-  expect(IconSets.setForId("burgs-watabou-capital")).toBe("burgs");
+  expect(IconSets.setForId("burgs-watabou-capital")).toBe("burgs-watabou");
   expect(IconSets.setForId("ports-anchor")).toBe("ports");
   expect(IconSets.setForId("relief-gray-hill-2")).toBe("relief-gray");
   expect(IconSets.setForId("custom-goods-abc")).toBeUndefined();
   expect(IconSets.setForId("glyph-1f3f0")).toBeUndefined();
   expect(() => IconSets.get("markers" as never)).toThrow("Unknown icon set");
-  expect(IconSets.fileOf("burgs-watabou-capital")).toEqual({ set: "burgs", file: "watabou/capital" });
+  expect(IconSets.fileOf("burgs-watabou-capital")).toEqual({ set: "burgs-watabou", file: "capital" });
   expect(IconSets.fileOf("custom-goods-abc")).toBeUndefined();
   for (const set of [...Relief.iconSets, ...Burgs.iconSets, Goods.iconSet]) {
     const symbols = IconSets.symbols(set, directory(IconSets.folder(set.id)));
@@ -71,7 +71,7 @@ test("anchored art keeps its anchor-relative frame and may overflow it", () => {
   expect(IconSets.anchorSymbol('<symbol id="burgs-x" viewBox="-6 -6 12 12"><path d="M0 0"/></symbol>')).toBe(
     '<symbol overflow="visible" id="burgs-x" viewBox="-6 -6 12 12"><path d="M0 0"/></symbol>'
   );
-  const symbols = IconSets.symbols(IconSets.get("burgs"), directory("burgs"));
+  const symbols = IconSets.symbols(IconSets.get("burgs-watabou"), directory("burgs/watabou"));
   expect(symbols.includes('<symbol overflow="visible" id="burgs-watabou-capital" viewBox="-6.2 -19.3 12.6 20.8"')).toBe(
     true
   );

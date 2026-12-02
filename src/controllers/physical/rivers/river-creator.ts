@@ -4,7 +4,7 @@ import { Pack } from "@/model/graph/pack-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
-
+import { addControlCells } from "@/ui/map/control-points";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
@@ -24,7 +24,7 @@ function open(): void {
   Layers.show("cells");
 
   tip(t("Click to add river point, click again to remove"), true);
-  select("#debug").append("g").attr("id", "controlCells");
+  addControlCells();
   select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", onCellClick);
 
   creatorCells = [];
@@ -95,7 +95,7 @@ function removeCell(cell: number): void {
 }
 
 function drawCells(cells: number[]): void {
-  select("#debug")
+  select(Layers.get("debug").find())
     .select("#controlCells")
     .selectAll(`polygon`)
     .data(cells)
@@ -121,7 +121,7 @@ function addRiver(): void {
 }
 
 function closeRiverCreator(): void {
-  select("#debug").select("#controlCells").remove();
+  select(Layers.get("debug").find()).select("#controlCells").remove();
   applyDefaultViewboxEvents();
   clearMainTip();
 

@@ -3,6 +3,7 @@ import { Pack } from "@/model/graph/pack-generator";
 import { type EntityRef, MapEntities } from "@/model/map-entities";
 import { Layers } from "@/renderers/layers";
 import * as Connection from "@/services/assistant/provider/connection";
+import { resolveTarget } from "@/ui/map/map-targets";
 import { openEntity, revealEntity } from "@/ui/map/reveal";
 import { openEditor } from "@/ui/map/viewbox-events";
 import { t } from "@/utils/i18n";
@@ -57,7 +58,7 @@ class ContextMenuController {
       if (!rows.has(key) && MapEntities.get(ref)) rows.set(key, { ref, element });
     };
     for (const element of document.elementsFromPoint(clientX, clientY)) {
-      const ref = MapEntities.resolveTarget(element);
+      const ref = resolveTarget(element);
       if (ref) add(ref, element);
     }
     const top = rows.values().next().value; // the topmost entity drawn here, if any
@@ -239,7 +240,7 @@ class ContextMenuController {
   /** The entity's own shown element; a territory's is its label, which opens the label editor instead */
   private element(ref: EntityRef): Element | undefined {
     const element = this.hidden(ref) ? null : findEl(MapEntities.getElementId(ref) ?? "");
-    return element && !element.closest("#labels") ? element : undefined;
+    return element && !element.closest("[data-layer=labels]") ? element : undefined;
   }
 
   private hidden(ref: EntityRef): boolean {

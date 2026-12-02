@@ -1,4 +1,4 @@
-import type { Layer } from "@/renderers/layers";
+import type { Layer } from "@/renderers/layer";
 
 export function drawTexture(layer: Layer): void {
   const element = layer.getEl();

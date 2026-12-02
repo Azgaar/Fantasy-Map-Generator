@@ -125,6 +125,11 @@ function open(): void {
 function renderDialog(): void {
   Dialog.destroy(dialogId);
   const html = /* html */ `<div id="${dialogId}" class="dialog stable editorDialog">
+      <style>
+        #${dialogId} .biomeRelief { display: inline-flex; align-items: center; gap: 0.15em; font-size: 1.2em; }
+        #${dialogId} .biomeRelief svg { width: 1em; height: 1em; overflow: visible; pointer-events: none; }
+        #${dialogId} .biomeRelief small { font-size: 0.6em; opacity: 0.7; }
+      </style>
       ${renderEditorHeader({ dialogId, columns })}
       <div id="biomesBody" class="table" data-type="absolute"></div>
       <div id="biomesFooter" class="totalLine">
@@ -279,7 +284,7 @@ function biomesEditorAddLines(view: TableView<Biome>, statistics: BiomeStatistic
         </div>
         <div data-col="habitability" class="hide">
           <span data-tip="${t("Biome habitability percent")}">%</span>
-          <input data-tip="${sentences(t("Biome habitability percent"), t("Click and type to change"))}" type="number" min="0" max="9999" class="biomeHabitability" value=${habitability} />
+          <input data-tip="${sentences(t("Biome habitability percent"), t("Click and type to change"))}" type="number" min="0" max="9999" class="biomeHabitability" value=${habitability} style="width: 4em; -moz-appearance: textfield" />
         </div>
         <div data-col="development" class="hide">
           <input data-tip="${sentences(t("What the biome adds to its people's development, in points, negative for harsh lands"), t("Regenerate development in the Development Editor to apply"))}" type="number" min="-50" max="50" step="1" class="biomeDevelopment" value=${biome.development ?? 0} />
@@ -345,13 +350,22 @@ function editReliefPool(el: HTMLElement): void {
 function biomeHighlightOn(event: Event): void {
   const biome = +(event.target as HTMLElement).dataset.id!;
   const animate = transition().duration(2000).ease(easeSinIn);
-  select(`#biomes > #biome${biome}`).raise().transition(animate).attr("stroke-width", 2).attr("stroke", "#cd4c11");
+  select(Layers.get("biomes").find())
+    .select(`:scope > #biome${biome}`)
+    .raise()
+    .transition(animate)
+    .attr("stroke-width", 2)
+    .attr("stroke", "#cd4c11");
 }
 
 function biomeHighlightOff(event: Event): void {
   const biome = +(event.target as HTMLElement).dataset.id!;
   const color = pack.biomes[biome].color;
-  select(`#biomes > #biome${biome}`).transition().attr("stroke-width", 0.7).attr("stroke", color);
+  select(Layers.get("biomes").find())
+    .select(`:scope > #biome${biome}`)
+    .transition()
+    .attr("stroke-width", 0.7)
+    .attr("stroke", color);
 }
 
 function biomeChangeColor(fillBox: FillBoxElement): void {

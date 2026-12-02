@@ -4,6 +4,7 @@ import { getGroupStyle, writeGroupStyle } from "@/renderers/labels/label-groups"
 import { createLabelElements } from "@/renderers/labels/label-markup";
 import type { LabelData } from "@/renderers/labels/labels";
 import { getVisibleLabels } from "@/renderers/labels/labels-renderer";
+import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
 
@@ -359,7 +360,7 @@ function getDisplayedBurgIconBounds(): Map<number, LabelBounds> {
 
   const inverse = screenMatrix.inverse();
   const boundsByBurg = new Map<number, LabelBounds>();
-  const icons = document.querySelectorAll<SVGGraphicsElement>("#burgIcons use[data-id]");
+  const icons = Layers.get("burgIcons").find()?.querySelectorAll<SVGGraphicsElement>("use[data-id]") ?? [];
   for (const icon of icons) {
     const id = Number(icon.dataset.id);
     const rect = icon.getBoundingClientRect();
@@ -470,7 +471,7 @@ class LabelMeasurementSandbox {
     this.root.setAttribute("viewBox", `0 0 ${options.map.graph.width} ${options.map.graph.height}`);
     this.root.setAttribute("aria-hidden", "true");
     this.root.style.cssText = `position:fixed;left:0;top:0;width:${options.map.graph.width}px;height:${options.map.graph.height}px;overflow:visible;opacity:0;pointer-events:none;z-index:-1`;
-    const renderedLabels = document.querySelector<SVGGElement>("#labels");
+    const renderedLabels = Layers.get("labels").find();
     const fontSize =
       renderedLabels?.getAttribute("font-size") || (renderedLabels && getComputedStyle(renderedLabels).fontSize);
     if (fontSize) this.root.setAttribute("font-size", fontSize);

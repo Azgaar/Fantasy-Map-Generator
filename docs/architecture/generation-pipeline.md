@@ -44,6 +44,9 @@ new Pipeline<Id, TContext>(name, steps).run(context): Promise<void>;
   `` `${pipelineName} failed at step "${id}": ${reason}` `` with the original error as `cause`.
   [`parseError`](../../src/utils/common-utils.ts) walks the `cause` chain, so the generation error
   dialog shows both the phase and the underlying stack.
+- **Messages wait for the end.** A step tells the user something with `report` (`utils/notices.ts`);
+  a run starts by dropping stale reports, and the caller of a run that succeeded shows its reports in
+  one window once the map is drawn (`showReports` in `ui/dialog/dialog-helpers.ts`).
 
 There is deliberately no declared dependency graph. An earlier design gave each step a `dependsOn`
 list; in practice it always named the immediately preceding step — the real sequence has never been

@@ -1,7 +1,7 @@
 // Pick which entities (biomes, states, cultures, religions) something is limited to; an empty list allows all
 
 import { Dialog } from "@/ui/dialog/dialog";
-
+import { checkbox } from "@/ui/elements/checkbox";
 import { tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -48,8 +48,7 @@ export function pickLimitation({
   const rows = entries.map(
     item => /* html */ `<div style="break-inside: avoid; display: flex; align-items: center; gap: .2em">
       ${badge ? badge(item) : `<span style="color:${escapeHtml(item.color ?? "")}">⬤</span>`}
-      <input data-i="${item.i}" id="limitation${item.i}" type="checkbox" class="checkbox" ${allowed?.includes(item.i) || (!exact && !allowed?.length) ? "checked" : ""}>
-      <label for="limitation${item.i}" class="checkbox-label">${escapeHtml(item.fullName || item.name)}</label>
+      ${checkbox(`limitation${item.i}`, escapeHtml(item.fullName || item.name), `data-i="${item.i}" ${allowed?.includes(item.i) || (!exact && !allowed?.length) ? "checked" : ""}`)}
     </div>`
   );
   const columns = Math.min(4, Math.ceil(entries.length / ROWS_PER_COLUMN));
@@ -58,8 +57,7 @@ export function pickLimitation({
     "beforeend",
     /* html */ `<div id="${DIALOG_ID}" class="dialog"><b>${escapeHtml(heading)}:</b>
       <div style="margin-top: .3em">
-        <input id="limitationAll" type="checkbox" class="checkbox">
-        <label for="limitationAll" class="checkbox-label">${t("All")}</label>
+        ${checkbox("limitationAll", t("All"))}
       </div>
       <div class="limitationList" style="margin-top: .3em; columns: ${columns}; column-gap: 1.5em">${rows.join("")}</div>
     </div>`

@@ -1,6 +1,7 @@
 // Map mode shared by the states and provinces editors: click the annexing entity, then the ones it absorbs
 import { select } from "d3";
 import { Pack } from "@/model/graph/pack-generator";
+import { Layers } from "@/renderers/layers";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { ensureEl, getPointer } from "@/utils/node-utils";
 import { applyDefaultViewboxEvents } from "./viewbox-events";
@@ -30,7 +31,7 @@ export function createAnnexMode(config: AnnexModeOptions) {
   let parent = 0;
   const staged = new Set<number>();
 
-  const preview = () => select("#debug").select("g.annex-preview");
+  const preview = () => select(Layers.get("debug").find()).select("g.annex-preview");
 
   function toggle(): void {
     if (active) finish();
@@ -41,7 +42,7 @@ export function createAnnexMode(config: AnnexModeOptions) {
     active = true;
     options.app.mode = "annex";
     ensureEl(buttonId).classList.add("pressed");
-    select("#debug").append("g").attr("class", "annex-preview");
+    select(Layers.get("debug").find()).append("g").attr("class", "annex-preview");
     tip(tips.start, true);
     select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", onClick);
     setRowsInert(true);

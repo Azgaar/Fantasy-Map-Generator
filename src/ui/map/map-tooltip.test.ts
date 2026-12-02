@@ -2,7 +2,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MapEntities } from "@/model/map-entities";
 
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: vi.fn(() => false) } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: vi.fn(() => false) }
+}));
 vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), showMainTip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
 vi.mock("@/ui/map/highlight", () => ({ highlightEmblemElement: vi.fn() }));
 
@@ -12,7 +14,7 @@ import { showMapTooltip, showNotes } from "./map-tooltip";
 
 beforeEach(() => {
   document.body.innerHTML = `
-    <svg id="map"><g id="viewbox"><g id="markers"><g id="marker0"><g><g><path/></g></g></g></g><g id="cultures"><polygon id="cell1"/></g><g id="journeys"><g><g><path id="segment0_1"/></g></g></g><g id="labels"><g><g><text id="label1" data-label-type="state" data-id="1">Ovis</text></g></g></g></g></svg>
+    <svg id="map"><g id="viewbox"><g id="markers" data-layer="markers"><g id="marker0"><g><g><path/></g></g></g></g><g id="cultures"><polygon id="cell1"/></g><g id="journeys" data-layer="journeys"><g><g><path id="segment0_1"/></g></g></g><g id="labels" data-layer="labels"><g><g><text id="label1" data-label-type="state" data-id="1">Ovis</text></g></g></g></g></svg>
     <div id="notes"><div id="notesHeader"></div><div id="notesBody"></div></div>
   `;
   globalThis.pack = {

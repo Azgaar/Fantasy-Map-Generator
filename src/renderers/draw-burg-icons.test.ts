@@ -4,7 +4,9 @@ import { setViewportSize, setViewportTransform } from "@/renderers/viewport/view
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 
 const mocks = vi.hoisted(() => ({ layerOn: true }));
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => mocks.layerOn } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => mocks.layerOn }
+}));
 // set art is anchored at its frame's corner here, so a group's translate is its shift alone
 vi.mock("@/model/icon-sets", () => ({ IconSets: { setForId: () => undefined } }));
 vi.mock("@/model/icons", () => ({
@@ -23,7 +25,7 @@ beforeEach(() => {
   setViewportSize(100, 100);
   setViewportTransform(1, 0, 0);
   document.body.innerHTML = `<svg id="map">
-      <g id="burgIcons"></g>
+      <g id="burgIcons" data-layer="burgIcons"></g>
     </svg>`;
   globalThis.pack = { burgs: [{}, { i: 1, group: "town", x: 10, y: 10 }] } as never;
   styles.burgIcons.groups.town.groups.icons.options.size = 3;

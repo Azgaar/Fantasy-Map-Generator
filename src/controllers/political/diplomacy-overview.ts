@@ -185,7 +185,7 @@ function renderDiplomacyPage(view: TableView<State>): void {
     const name = state.fullName!.length < 23 ? state.fullName : state.name;
     EmblemRenderer.trigger(`stateCOA${state.i}`, state.coa);
 
-    lines += /* html */ `<div class="states" data-id=${state.i} data-name="${name}" data-relations="${relation}">
+    lines += /* html */ `<div class="states" data-id=${state.i} data-name="${name}" data-relations="${relation}" style="cursor: pointer">
       <div data-col="name" data-tip="${tipSelect}"><svg class="coaIcon" viewBox="0 0 200 200"><use href="#stateCOA${state.i}"></use></svg><span>${name}</span></div>
       <div data-col="relations" data-tip="${tipText}">
         <fill-box fill="${color}" size=".9em"></fill-box>
@@ -212,9 +212,9 @@ function stateHighlightOn(event: Event): void {
   if (!Layers.isOn("states")) return;
   const state = +(event.target as HTMLElement).dataset.id!;
   if (options.app.mode || !state) return;
-  const d = select<SVGGElement, unknown>("#regions").select(`#state${state}`).attr("d");
+  const d = select(Layers.get("states").find()).select(`#state${state}`).attr("d");
 
-  const path = select("#debug")
+  const path = select(Layers.get("debug").find())
     .append("path")
     .attr("class", "highlight")
     .attr("d", d)
@@ -234,7 +234,7 @@ function stateHighlightOn(event: Event): void {
 }
 
 function stateHighlightOff(): void {
-  select("#debug")
+  select(Layers.get("debug").find())
     .selectAll<SVGElement, unknown>(".highlight")
     .each(function () {
       select(this).transition().duration(1000).attr("opacity", 0).remove();
@@ -306,7 +306,27 @@ function showMatrix(): void {
 function renderMatrix(): void {
   Dialog.destroy("diplomacyMatrix");
   const matrixHtml = /* html */ `<div id="diplomacyMatrix" class="dialog">
-      <div id="diplomacyMatrixBody" class="matrix-table"></div>
+      <style>
+        #diplomacyMatrixBody::-webkit-scrollbar { width: 6px; height: 6px; background-color: transparent }
+        #diplomacyMatrixBody::-webkit-scrollbar-thumb { background-color: #aaa; border-radius: 6px }
+        #diplomacyMatrixBody::-webkit-scrollbar-thumb:hover { background: #666 }
+        #diplomacyMatrixBody > table { text-align: center; border-collapse: collapse; font-size: smaller }
+        #diplomacyMatrixBody > table th,
+        #diplomacyMatrixBody > table td { border: 1px solid var(--dark-solid); height: 2em; padding: 0.2em; position: relative }
+        #diplomacyMatrixBody > table th { background-color: #302a2a; color: #ffffff }
+        #diplomacyMatrixBody > table td:hover { outline: 2px solid var(--dark-solid); outline-offset: -1px; z-index: 1 }
+        #diplomacyMatrixBody > table td.Ally { background-color: #73ec73; color: #000000 }
+        #diplomacyMatrixBody > table td.Friendly { background-color: #d4f8aa }
+        #diplomacyMatrixBody > table td.Neutral { background-color: #d8d9d3 }
+        #diplomacyMatrixBody > table td.Suspicion { background-color: #eeafaa }
+        #diplomacyMatrixBody > table td.Enemy { background-color: #ffa39c; color: #af0d23 }
+        #diplomacyMatrixBody > table td.Unknown { background-color: #c1bfbf }
+        #diplomacyMatrixBody > table td.Rival { background-color: #bd845c }
+        #diplomacyMatrixBody > table td.Vassal { background-color: #87cefa }
+        #diplomacyMatrixBody > table td.Suzerain { background-color: #8f8fe1 }
+        #diplomacyMatrixBody > table td.x { background-color: #d4ca94 }
+      </style>
+      <div id="diplomacyMatrixBody" style="max-height: 80vh; max-width: 85vw; scrollbar-width: thin; overflow: auto"></div>
     </div>`;
   ensureEl("dialogs").insertAdjacentHTML("beforeend", matrixHtml);
 }
@@ -329,7 +349,7 @@ function closeDiplomacyOverview(): void {
   clearMainTip();
   const selected = ensureEl("diplomacyBodySection").querySelector("div.Self");
   if (selected) selected.classList.remove("Self");
-  select("#debug").selectAll(".highlight").remove();
+  select(Layers.get("debug").find()).selectAll(".highlight").remove();
   removeRelationsMark();
   Layers.draw("states");
   Dialog.destroy(dialogId);

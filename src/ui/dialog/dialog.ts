@@ -5,6 +5,7 @@ import { ensureEl, findEl } from "@/utils/node-utils";
 import { minmax } from "@/utils/number-utils";
 import { type DialogPosition, placeBox } from "./position";
 import { dialogState } from "./state";
+import "./table"; // the rows of dialog content
 
 type DialogButton = { label: string; onClick: (event: MouseEvent) => void; tip?: string; className?: string };
 type MessageButton = Omit<DialogButton, "onClick"> & { onClick?: (event: MouseEvent) => unknown }; // false keeps the window open

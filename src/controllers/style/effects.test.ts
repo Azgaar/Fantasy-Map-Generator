@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("@/model/styles/styles", () => ({ Styles: { writeAttr: vi.fn(), write: vi.fn() } }));
-vi.mock("@/renderers/layers", () => ({ Layers: { draw: vi.fn() } }));
+vi.mock("@/renderers/style-writer", () => ({ StyleWriter: { writeAttr: vi.fn(), write: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
+}));
 vi.mock("@/ui/map/zoom", () => ({ invokeActiveZooming: vi.fn() }));
 
 import { Relief } from "@/model/physical/relief-generator";
-import { Styles } from "@/model/styles/styles";
 import { Layers } from "@/renderers/layers";
+import { StyleWriter } from "@/renderers/style-writer";
 import type { StyleSelection } from "@/types/styles";
 import { effectAt, runEffect } from "./effects";
 
@@ -46,21 +48,21 @@ describe("effectAt", () => {
 describe("runEffect", () => {
   test("relief stroke edits only write the group attribute", () => {
     run("relief.attrs.stroke");
-    expect(Styles.writeAttr).toHaveBeenCalledWith(["relief", "attrs", "stroke"]);
+    expect(StyleWriter.writeAttr).toHaveBeenCalledWith(["relief", "attrs", "stroke"]);
     expect(Layers.draw).not.toHaveBeenCalled();
     expect(relief.generate).not.toHaveBeenCalled();
   });
 
   test("an attr writes its one attribute, no redraw", () => {
     run("landmass.attrs.fill");
-    expect(Styles.writeAttr).toHaveBeenCalledWith(["landmass", "attrs", "fill"]);
+    expect(StyleWriter.writeAttr).toHaveBeenCalledWith(["landmass", "attrs", "fill"]);
     expect(Layers.draw).not.toHaveBeenCalled();
   });
 
   test("an option redraws the selection's layer, no write", () => {
     run("texture.options.x");
     expect(Layers.draw).toHaveBeenCalledWith("texture");
-    expect(Styles.writeAttr).not.toHaveBeenCalled();
+    expect(StyleWriter.writeAttr).not.toHaveBeenCalled();
   });
 
   test("relief options reach the generator", () => {
@@ -74,11 +76,11 @@ describe("runEffect", () => {
 
   test("label typography is written, then the labels are laid out again; a paint attr only writes", () => {
     run("labels.groups.state.attrs.font-family", { group: "state" });
-    expect(Styles.writeAttr).toHaveBeenCalledWith(["labels", "groups", "state", "attrs", "font-family"]);
+    expect(StyleWriter.writeAttr).toHaveBeenCalledWith(["labels", "groups", "state", "attrs", "font-family"]);
     expect(Layers.draw).toHaveBeenCalledWith("labels");
     vi.clearAllMocks();
     run("labels.groups.city.attrs.fill", { group: "city" });
-    expect(Styles.writeAttr).toHaveBeenCalledWith(["labels", "groups", "city", "attrs", "fill"]);
+    expect(StyleWriter.writeAttr).toHaveBeenCalledWith(["labels", "groups", "city", "attrs", "fill"]);
     expect(Layers.draw).not.toHaveBeenCalled();
   });
 });

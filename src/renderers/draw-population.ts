@@ -1,30 +1,29 @@
 import { easeSinIn, extent, hsl, select, transition } from "d3";
 import { getCellPopulation } from "@/model/units";
+import type { Layer } from "@/renderers/layer";
 import { log } from "@/utils/logger";
-import { ensureEl } from "@/utils/node-utils";
 import { getIsolines } from "@/utils/path-utils";
 import { buildFillPaths } from "./isoline-fills";
 
 type Bar = [x: number, base: number, top: number];
 
-export function drawPopulation(): void {
-  select(ensureEl<SVGGElement>("population")).selectAll("line").remove();
-  ensureEl("populationCells").innerHTML = "";
+export function drawPopulation(layer: Layer): void {
+  select(layer.getEl()).selectAll("line").remove();
+  layer.getChild("populationCells").innerHTML = "";
 
-  if (styles.population.options.type === "cells") drawCells();
-  else drawBars();
+  if (styles.population.options.type === "cells") drawCells(layer);
+  else drawBars(layer);
 }
 
-function drawBars(): void {
+function drawBars(layer: Layer): void {
   const { cells, burgs } = pack;
-  const population = select(ensureEl<SVGGElement>("population"));
   const show = transition().duration(2000).ease(easeSinIn);
   const modifier = styles.population.options.barHeight ?? 1;
 
   const rural: Bar[] = Array.from(cells.i as ArrayLike<number>)
     .filter(i => cells.pop[i] > 0)
     .map(i => [cells.p[i][0], cells.p[i][1], cells.p[i][1] - (cells.pop[i] / 5) * modifier]);
-  appendBars(population.select("#rural"), rural, show, 0);
+  appendBars(layer.getChild("rural"), rural, show, 0);
 
   const urban: Bar[] = burgs
     .filter(burg => burg.i && !burg.removed)
@@ -33,16 +32,11 @@ function drawBars(): void {
       burg.y!,
       burg.y! - (burg.population! / 5) * options.map.units.population.urbanization.rate * modifier
     ]);
-  appendBars(population.select("#urban"), urban, show, 500);
+  appendBars(layer.getChild("urban"), urban, show, 500);
 }
 
-function appendBars(
-  group: ReturnType<typeof select>,
-  bars: Bar[],
-  show: ReturnType<typeof transition>,
-  delay: number
-): void {
-  group
+function appendBars(element: SVGGElement, bars: Bar[], show: ReturnType<typeof transition>, delay: number): void {
+  select(element)
     .selectAll("line")
     .data(bars)
     .enter()
@@ -57,7 +51,7 @@ function appendBars(
 }
 
 // hue goes from blue (rural) to red (urban) by the urban share; the denser, the darker (log scale from the least to the most populated cell)
-function drawCells(): void {
+function drawCells(layer: Layer): void {
   log.time("drawPopulationCells");
   const { cells } = pack;
 
@@ -80,7 +74,7 @@ function drawCells(): void {
 
   const colors = Array.from(palette.keys());
   const isolines = getIsolines(pack, cellId => cellColors[cellId] || null, { fill: true, waterGap: true });
-  ensureEl("populationCells").innerHTML = buildFillPaths("populationCell", isolines, index => colors[index - 1]);
+  layer.getChild("populationCells").innerHTML = buildFillPaths("populationCell", isolines, index => colors[index - 1]);
 
   log.timeEnd("drawPopulationCells");
 }

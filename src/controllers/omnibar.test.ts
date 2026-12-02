@@ -12,8 +12,15 @@ const mocks = vi.hoisted(() => ({
   labels: vi.fn(() => []),
   tip: vi.fn()
 }));
-vi.mock("@/renderers/layers", () => ({
-  Layers: { draw: vi.fn(), show: mocks.show, toggle: mocks.toggle, has: () => true, isOn: () => false }
+vi.mock("@/renderers/layers", async () => ({
+  Layers: {
+    ...(await import("@/renderers/layers.testing")).layerLookup,
+    draw: vi.fn(),
+    show: mocks.show,
+    toggle: mocks.toggle,
+    has: () => true,
+    isOn: () => false
+  }
 }));
 vi.mock("@/app/chrome/tabs/layers-tab", () => ({
   LAYER_TOGGLES: new Map([["rivers", { label: "Rivers" }]]),

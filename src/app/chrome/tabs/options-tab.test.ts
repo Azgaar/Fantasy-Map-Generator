@@ -8,7 +8,9 @@ import { toggleAssistant } from "@/ui/assistant-bubble";
 import { Dialog } from "@/ui/dialog/dialog";
 import { setMapZoom, setZoomExtent } from "@/ui/map/zoom";
 
-vi.mock("@/renderers/layers", () => ({ Layers: { draw: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
+}));
 vi.mock("@/ui/map/zoom", () => ({
   applyZoomFontSize: vi.fn(),
   constrainZoom: vi.fn(),

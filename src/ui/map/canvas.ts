@@ -10,13 +10,13 @@ import { findEl } from "@/utils/node-utils";
 export function applyGraphSize(): void {
   const { width, height } = options.map.graph;
 
-  const cover = (selector: string, child: string) =>
-    select(selector).selectAll(child).attr("x", 0).attr("y", 0).attr("width", width).attr("height", height);
+  const cover = (group: SVGGElement | null) =>
+    select(group).selectAll("rect").attr("x", 0).attr("y", 0).attr("width", width).attr("height", height);
 
-  cover("#landmass", "rect");
-  cover("#oceanPattern", "rect");
-  cover("#oceanLayers", "rect");
-  cover("#fogging", "rect");
+  cover(Layers.get("landmass").find());
+  cover(Layers.get("ocean").find(document, "oceanPattern"));
+  cover(Layers.get("ocean").find(document, "oceanLayers"));
+  cover(Layers.get("fogging").find());
   select("#deftemp").select("mask#fog > rect").attr("width", width).attr("height", height);
   select("#deftemp").select("mask#water > rect").attr("width", width).attr("height", height);
 }

@@ -1,103 +1,19 @@
-// Style presets: the preset row on the Style tab, applying a preset to the map, the Style Saver dialog
+// Style presets: changing and removing presets from the gallery, the Style Saver dialog
 
 import { Controllers } from "@/controllers";
-import { Labels } from "@/model/annotations/labels-generator";
-import { Routes } from "@/model/economy/routes-generator";
 import { CustomIcons } from "@/model/icons";
 import { Options } from "@/model/options/options-model";
-import { Lakes } from "@/model/physical/lakes";
-import { Rivers } from "@/model/physical/river-generator";
-import { Burgs } from "@/model/political/burgs-generator";
-import { Styles } from "@/model/styles/styles";
-import { applyVignetteOptions } from "@/renderers/draw-vignette";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
 import { IconsArchive } from "@/services/io/icons-archive";
 import { CUSTOM_PREFIX, LEGACY_PREFIX, StylePresetsService } from "@/services/style-presets";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { invokeActiveZooming } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
 import { openURL } from "@/utils/common-utils";
 import { downloadFile, uploadFile } from "@/utils/file-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
-import { escapeHtml, isValidJSON } from "@/utils/string-utils";
-
-let wired = false;
-
-/** Make the preset row follow the map's preset */
-function init(): void {
-  if (!wired) {
-    wired = true;
-    ensureEl("addStyleButton").addEventListener("click", openSaver);
-  }
-  syncLabel();
-}
-
-function syncLabel(): void {
-  const label = document.createElement("span");
-  label.textContent = StylePresetsService.displayName(StylePresetsService.current());
-  ensureEl("stylePreset").replaceChildren(label);
-}
-
-/** Put a preset record into the store and onto the map. Used by load and by every UI path */
-function applyPreset(presetJson: unknown): void {
-  const parsed = StylePresetsService.parse(presetJson);
-  if (!parsed) {
-    tip(t("The file is not a style preset - the current style is kept"), false, "error", 5000);
-    return;
-  }
-
-  Styles.set(parsed);
-  ensureGroupStyles();
-
-  Styles.writeAll();
-  // the defs resources are renderer-owned; their appliers shape them from the store
-  applyVignetteOptions();
-
-  for (const { options } of [styles.heightmap.groups.landHeights, styles.heightmap.groups.oceanHeights]) {
-    HeightmapColorSchemes.ensure(options.scheme);
-  }
-}
-
-// a group the preset doesn't cover takes the style of the default group of its type. It's left without a
-// style if there is none: getGroupStyle falls back to the built-in style, an empty one would win over it
-function fillMissingLabelGroups(): void {
-  for (const group of options.map.labels.groups) {
-    if (styles.labels.groups[group.name]) continue;
-    const defaultGroupStyle = styles.labels.groups[Labels.getFallbackGroup(group.type).name];
-    if (defaultGroupStyle) styles.labels.groups[group.name] = structuredClone(defaultGroupStyle);
-  }
-}
-
-/** Give every group the map knows a store entry: a preset and an opened map both go through here */
-export function ensureGroupStyles(): void {
-  fillMissingLabelGroups();
-  Burgs.ensureBurgGroupStyles();
-  Routes.ensureRouteGroupStyles();
-  Lakes.ensureLakeGroupStyles();
-  Rivers.ensureRiverGroupStyles();
-}
-
-// the preset by name; when it is gone or broken, the default with a tip saying so
-async function loadPreset(name: string): Promise<{ name: string; styles: unknown }> {
-  const loaded = await StylePresetsService.load(name);
-  if (loaded.error) tip(sentences(escapeHtml(loaded.error), t("Applying default style")), false, "error", 8000);
-  return loaded;
-}
-
-/** The start-up path: the previously selected default or custom style */
-async function applyOnLoad(): Promise<void> {
-  const desired = options.map.style.preset || "default";
-  const { name, styles: preset } = await loadPreset(desired);
-  applyPreset(preset);
-  if (name !== desired) {
-    options.map.style.preset = name; // the fallback preset, if the stored one is gone
-    Options.save();
-  }
-  init();
-}
+import { isValidJSON } from "@/utils/string-utils";
 
 const CONFIRMED_KEY = "fmg-style-change-confirmed"; // session-scoped: ask once per session
 
@@ -117,15 +33,14 @@ function requestChange(name: string): void {
 }
 
 async function change(desired: string): Promise<void> {
-  const { name, styles: preset } = await loadPreset(desired);
+  const { name, styles: preset } = await StylePresetsService.loadOrDefault(desired);
   options.map.style.preset = name;
   Options.save();
   await applyWithUiRefresh(preset);
 }
 
 async function applyWithUiRefresh(preset: unknown): Promise<void> {
-  applyPreset(preset);
-  syncLabel();
+  StylePresetsService.apply(preset);
   await Layers.loadIcons();
   Layers.drawAll(); // a style change can affect any layer, so redraw the active ones
   invokeActiveZooming();
@@ -288,10 +203,6 @@ function remove(name: string): void {
 }
 
 export const StylePreset = {
-  init,
-  applyOnLoad,
-  applyPreset,
-  ensureGroupStyles,
   requestChange,
   change,
   openSaver,

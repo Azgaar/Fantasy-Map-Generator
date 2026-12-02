@@ -24,7 +24,9 @@ const { Controllers } = vi.hoisted(() => ({
 }));
 vi.mock("@/controllers", () => ({ Controllers }));
 vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }));
-vi.mock("@/renderers/layers", () => ({ Layers: { show: vi.fn(), draw: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, show: vi.fn(), draw: vi.fn() }
+}));
 vi.mock("@/renderers/draw-relief-icons", () => ({ redrawRelief: vi.fn(), getReliefIcon: vi.fn() }));
 
 /** One fast swipe along y=50: mousedown at x0, a single mousemove to x1, mouseup */
@@ -43,7 +45,7 @@ async function swipe(x0: number, x1: number): Promise<void> {
 }
 
 async function openBulkMode(button: "reliefBulkAdd" | "reliefBulkRemove"): Promise<ReliefIconType> {
-  ReliefEditor.open(document.querySelector("#terrain")!);
+  ReliefEditor.open(document.querySelector("#relief")!);
   await Promise.resolve();
   document.getElementById(button)!.click();
   const icon = document.querySelector<SVGElement>("#reliefIconsDiv svg[data-type]")!;
@@ -55,7 +57,7 @@ async function openBulkMode(button: "reliefBulkAdd" | "reliefBulkRemove"): Promi
 
 beforeEach(() => {
   document.body.innerHTML =
-    '<div id="dialogs"></div><div id="tooltip"></div><svg id="map"><g id="viewbox"><g id="terrain"></g></g><g id="debug"></g></svg>';
+    '<div id="dialogs"></div><div id="tooltip"></div><svg id="map"><g id="viewbox"><g id="relief" data-layer="relief"></g></g><g id="debug" data-layer="debug"></g></svg>';
   options.app.mode = null;
   globalThis.styles = Styles.parse(undefined);
   vi.spyOn(Pack, "findCell").mockReturnValue(0);

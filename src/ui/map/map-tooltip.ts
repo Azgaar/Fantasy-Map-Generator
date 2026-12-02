@@ -17,11 +17,57 @@ import type { Good } from "@/types/economy";
 import type { Point } from "@/types/global";
 import { developmentTip } from "@/ui/development-view";
 import { highlightEmblemElement } from "@/ui/map/highlight";
+import { resolveTarget } from "@/ui/map/map-targets";
 import { showMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
-import { findEl, getPointer } from "@/utils/node-utils";
+import { addStyle, findEl, getPointer } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
+
+// the hovered entity's notes, top right
+addStyle(
+  "notes",
+  /* css */ `
+  #notes {
+    display: none;
+    position: fixed;
+    width: 28vw;
+    right: 1vw;
+    top: 1vw;
+    font-size: 1.2em;
+    border: 1px solid #5e4fa2;
+    background: rgba(255, 250, 228, 0.7);
+    box-shadow: 2px 2px 5px -3px #3a2804;
+  }
+
+  @media screen and (max-width: 600px) {
+    #notes {
+      width: 50vw;
+    }
+  }
+
+  #notesHeader {
+    font-weight: bold;
+    font-size: 1.3em;
+    padding: 16px 0 4px 12px;
+    border-bottom: 1px solid #5e4fa2;
+  }
+
+  #notesBody {
+    padding: 14px 12px;
+    max-height: 80vh;
+    overflow: auto;
+  }
+
+  #notesBody > iframe {
+    user-select: none;
+  }
+
+  #notesBody p {
+    margin: 4px;
+  }
+`
+);
 
 /**
  * Get the composed path of a node (including shadow DOM and window)
@@ -55,7 +101,7 @@ let currentNoteId: string | null = null; // currently displayed note, to not rer
 export function showNotes(event: Event): void {
   if (findEl("notesEditor")) return;
 
-  const ref = MapEntities.resolveTarget(event.target instanceof Element ? event.target : null);
+  const ref = resolveTarget(event.target instanceof Element ? event.target : null);
   const id = ref && MapEntities.key(ref);
   const note = ref && Notes.get(ref);
 
@@ -100,7 +146,7 @@ export function showMapTooltip(point: Point, event: Event, cellId: number, gridC
   const path = (event.composedPath ? event.composedPath() : getComposedPath(target)) as HTMLElement[];
   if (!path[path.length - 8]) return;
 
-  const group = path[path.length - 7].id;
+  const group = path[path.length - 7].dataset?.layer ?? ""; // the hovered layer
   const isLand = pack.cells.h[cellId] >= 20;
 
   const elementTip = getElementTip({ group, target, event, path, cellId });
@@ -132,7 +178,7 @@ interface TipContext {
  */
 function getElementTip({ group, target, event, path, cellId }: TipContext): string | undefined {
   const parent = target.parentNode as SVGElement;
-  const burgElement = target.closest<SVGElement>("[data-label-type='burg'][data-id], #burgIcons [data-id]");
+  const burgElement = target.closest<SVGElement>("[data-label-type='burg'][data-id], [data-layer=burgIcons] [data-id]");
   if (burgElement) {
     const burgId = Number(burgElement.dataset.id);
     const burg = pack.burgs[burgId];
@@ -145,21 +191,21 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
     return withHint(sentences(name, `${t("Population")}: ${population}`));
   }
 
-  const labelElement = target.closest<SVGElement>("#labels [data-label-type]");
+  const labelElement = target.closest<SVGElement>("[data-layer=labels] [data-label-type]");
   if (labelElement) return withHint(escapeHtml(getLabelText(labelElement)));
 
   if (group === "military")
-    return withHint(escapeHtml(target.closest<SVGElement>("#military > g > g")?.dataset.name ?? ""));
+    return withHint(escapeHtml(target.closest<SVGElement>("[data-layer=military] > g > g")?.dataset.name ?? ""));
 
   if (group === "emblems" && target.tagName === "use") return getEmblemTip(target, parent, event);
 
   if (group === "rivers") {
-    const ref = MapEntities.resolveTarget(target);
+    const ref = resolveTarget(target);
     return withHint(escapeHtml(ref ? MapEntities.getName(ref) : ""));
   }
 
   if (group === "routes") {
-    const ref = MapEntities.resolveTarget(target);
+    const ref = resolveTarget(target);
     if (ref && MapEntities.get(ref)) {
       const name = MapEntities.getName(ref);
       return withHint(name ? escapeHtml(name) : undefined);
@@ -167,12 +213,12 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
     return undefined;
   }
 
-  if (group === "terrain" || group === "ice") return withHint();
+  if (group === "relief" || group === "ice") return withHint();
 
   if (group === "markers")
     return withHint(undefined, t("Click to edit the Marker. Hold Shift to not close the assosiated note"));
 
-  if (group === "ruler")
+  if (group === "rulers")
     return findEl("measurersEditor") ? t("Drag the measurer or its points to edit") : t("Measurers Editor");
 
   // markets and goods swallow the tip even when there is nothing to say, layer values are not shown below them
@@ -220,9 +266,9 @@ function getLabelText(labelElement: SVGElement): string {
 
 function getEmblemTip(target: SVGElement, parent: SVGElement, event: Event): string | undefined {
   const [elements, type] =
-    parent.id === "burgEmblems"
+    parent.dataset.group === "burgEmblems"
       ? ([pack.burgs, "burg"] as const)
-      : parent.id === "provinceEmblems"
+      : parent.dataset.group === "provinceEmblems"
         ? ([pack.provinces, "province"] as const)
         : ([pack.states, "state"] as const);
 
@@ -292,9 +338,9 @@ function getTrafficTip(target: SVGElement, cellId: number): string | undefined {
 }
 
 function getGoodsTip(target: SVGElement, cellId: number): string | undefined {
-  if (target.closest("#goodsTraffic")) return getTrafficTip(target, cellId);
+  if (target.closest("[data-layer=goods] > [data-group=goodsTraffic]")) return getTrafficTip(target, cellId);
 
-  const icon = target.closest<SVGElement>("#goodsIcons [data-i]");
+  const icon = target.closest<SVGElement>("[data-layer=goods] > [data-group=goodsIcons] [data-i]");
   if (icon) {
     const good = Goods.get(Number(icon.dataset.i));
     if (!good) return undefined;
@@ -302,14 +348,14 @@ function getGoodsTip(target: SVGElement, cellId: number): string | undefined {
     return t("Deposit production: {{- production}}", { production: badgeOf(good, `${units}`) });
   }
 
-  if (target.closest("#goodsCells")) {
+  if (target.closest("[data-layer=goods] > [data-group=goodsCells]")) {
     const production = listGoods(Object.entries(Output.ofCell(cellId)))
       .map(({ badge }) => badge)
       .join(" ");
     return t("Cell rural production: {{- production}}", { production });
   }
 
-  if (target.closest("#goodsBurgs")) {
+  if (target.closest("[data-layer=goods] > [data-group=goodsBurgs]")) {
     const burgEl = target.closest<SVGElement>("[data-id]");
     const burg = burgEl && pack.burgs[Number(burgEl.dataset.id)];
     if (!burg || burg.removed) return undefined;

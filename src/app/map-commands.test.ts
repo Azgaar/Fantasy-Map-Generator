@@ -12,7 +12,9 @@ const mocks = vi.hoisted(() => ({
   syncPorts: vi.fn(),
   collectStatistics: vi.fn()
 }));
-vi.mock("@/renderers/layers", () => ({ Layers: { draw: mocks.draw, toggle: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: mocks.draw, toggle: vi.fn() }
+}));
 vi.mock("@/ui/dialog/dialog-helpers", async importOriginal => ({
   ...(await importOriginal<typeof import("@/ui/dialog/dialog-helpers")>()),
   closeEntityDialogs: vi.fn(),
