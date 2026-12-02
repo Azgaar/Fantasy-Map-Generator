@@ -61,7 +61,6 @@ export const OCEAN_SUBTYPES = ["ocean", "sea", "gulf"] as const;
 export const NON_NAVIGABLE_LAKE_SUBTYPES = new Set<string>(["dry", "frozen", "lava"]);
 
 class FeatureModule {
-  private DEEPER_LAND = 3;
   private LANDLOCKED = 2;
   private LAND_COAST = 1;
   private UNMARKED = 0;
@@ -286,11 +285,6 @@ class FeatureModule {
             distanceField[cellId] = this.LAND_COAST;
             distanceField[neighborId] = this.WATER_COAST;
             if (!haven[cellId]) defineHaven(cellId);
-          } else if (land && isNeibLand) {
-            if (distanceField[neighborId] === this.UNMARKED && distanceField[cellId] === this.LAND_COAST)
-              distanceField[neighborId] = this.LANDLOCKED;
-            else if (distanceField[cellId] === this.UNMARKED && distanceField[neighborId] === this.LAND_COAST)
-              distanceField[cellId] = this.LANDLOCKED;
           }
 
           if (!featureIds[neighborId] && land === isNeibLand) {
@@ -309,7 +303,7 @@ class FeatureModule {
     this.markup({
       distanceField,
       neighbors,
-      start: this.DEEPER_LAND,
+      start: this.LANDLOCKED,
       increment: 1
     }); // markup pack land
     this.markup({

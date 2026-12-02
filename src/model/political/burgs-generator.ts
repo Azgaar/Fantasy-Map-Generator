@@ -1,4 +1,4 @@
-import { quadtree } from "d3";
+import { bisectLeft, quadtree } from "d3";
 import { CULTURE_TYPES, type CultureType, DEFAULT_CULTURE_TYPE } from "@/data/culture-types";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Routes } from "@/model/economy/routes-generator";
@@ -119,8 +119,8 @@ class BurgModule {
           burgsQuadtree.add([x, y]);
         }
 
-        // reset if all cells were checked
-        if (i === sorted.length - 1) {
+        // reset if all cells were checked and capitals are still missing
+        if (i === sorted.length - 1 && burgs.length <= capitalsNumber) {
           log.warn("Cannot place capitals with current spacing. Trying again with reduced spacing");
           burgsQuadtree = quadtree();
           i = -1;
@@ -210,8 +210,7 @@ class BurgModule {
 
     if (port) return "Naval";
 
-    const haven = cells.haven[cellId];
-    if (haven !== undefined && features[cells.f[haven]].type === "lake") return "Lake";
+    if (cells.t[cellId] === 1 && features[cells.f[cells.haven[cellId]]].type === "lake") return "Lake"; // only coastal cells have a haven
 
     if (cells.h[cellId] > 60) return "Highland";
 
@@ -398,7 +397,7 @@ class BurgModule {
     return [tx, ty];
   }
 
-  private definePopulation(burg: Burg) {
+  definePopulation(burg: Burg) {
     const cellId = burg.cell;
     let population = pack.cells.s[cellId] / 5;
     if (burg.capital) population *= 1.5;
@@ -598,7 +597,7 @@ class BurgModule {
       }
 
       if (group.percentile) {
-        const index = populations.indexOf(burg.population as number);
+        const index = bisectLeft(populations, burg.population as number);
         const isFit = index >= Math.floor((populations.length * group.percentile) / 100);
         if (!isFit) continue;
       }
@@ -618,11 +617,7 @@ class BurgModule {
       this.defineFeatures(burg);
     });
 
-    const populations = pack.burgs
-      .filter(b => b.i && !b.removed)
-      .map(b => b.population as number)
-      .sort((a: number, b: number) => a - b); // ascending
-
+    const populations = this.getSortedPopulations();
     pack.burgs.forEach(burg => {
       if (!burg.i || burg.removed) return;
       this.defineGroup(burg, populations);
@@ -825,11 +820,7 @@ class BurgModule {
     this.defineEmblem(burg);
     this.defineFeatures(burg);
 
-    const populations = pack.burgs
-      .filter(b => b.i && !b.removed)
-      .map(b => b.population as number)
-      .sort((a: number, b: number) => a - b); // ascending
-    this.defineGroup(burg, populations);
+    this.defineGroup(burg, this.getSortedPopulations());
     Object.assign(burg, Toponyms.burg(burg));
 
     pack.burgs.push(burg);
@@ -961,9 +952,7 @@ class BurgModule {
     if (group) {
       burg.group = group;
     } else {
-      const validBurgs = pack.burgs.filter(b => b.i && !b.removed);
-      const populations = validBurgs.map(b => b.population as number).sort((a, b) => a - b);
-      this.defineGroup(burg, populations);
+      this.defineGroup(burg, this.getSortedPopulations());
     }
   }
 
@@ -1137,6 +1126,14 @@ class BurgModule {
     if (typeof url !== "string" || !/^https?:\/\//i.test(url.trim()))
       throw new Error("The link must be an http(s) URL");
     burg.link = url.trim();
+  }
+
+  /** populations of the living burgs, ascending: what group percentiles are counted against */
+  private getSortedPopulations(): number[] {
+    return pack.burgs
+      .filter(b => b.i && !b.removed)
+      .map(b => b.population as number)
+      .sort((a, b) => a - b);
   }
 
   private living(burgId: number): Burg {

@@ -12,7 +12,6 @@ interface Quad<T> {
 
 /**
  * Searches a quadtree for all data points within a given radius
- * Based on https://bl.ocks.org/lwthatcher/b41479725e0ff2277c7ac90df2de2b5e
  * @param x - the x coordinate of the search center
  * @param y - the y coordinate of the search center
  * @param radius - the search radius
@@ -20,9 +19,35 @@ interface Quad<T> {
  * @returns the data points within the radius, closest quadrants first
  */
 export const findAllInQuadtree = <T>(x: number, y: number, radius: number, tree: Quadtree<T>): T[] => {
+  const result: T[] = [];
+  searchQuadtree(x, y, radius, tree, data => {
+    result.push(data);
+    return false;
+  });
+  return result;
+};
+
+/** The first data point within the radius that fits, in the order `findAllInQuadtree` lists them */
+export const findInQuadtree = <T>(
+  x: number,
+  y: number,
+  radius: number,
+  tree: Quadtree<T>,
+  fits: (data: T) => boolean
+): T | undefined => {
+  let found: T | undefined;
+  searchQuadtree(x, y, radius, tree, data => {
+    if (fits(data)) found = data;
+    return found !== undefined;
+  });
+  return found;
+};
+
+/** Visits the data points within the radius, closest quadrants first, until `visit` returns true. Based on https://bl.ocks.org/lwthatcher/b41479725e0ff2277c7ac90df2de2b5e */
+const searchQuadtree = <T>(x: number, y: number, radius: number, tree: Quadtree<T>, visit: (data: T) => boolean) => {
   const root = tree.root();
   const extent = tree.extent();
-  if (!root || !extent) return [];
+  if (!root || !extent) return;
 
   const getX = tree.x();
   const getY = tree.y();
@@ -37,7 +62,6 @@ export const findAllInQuadtree = <T>(x: number, y: number, radius: number, tree:
   const y3 = y + radius;
   const radius2 = radius * radius;
 
-  const result: T[] = [];
   const isInternalNode = <T>(node: QuadtreeNode<T>): node is QuadtreeInternalNode<T> => node.length !== undefined;
 
   let quad = quads.pop();
@@ -76,7 +100,7 @@ export const findAllInQuadtree = <T>(x: number, y: number, radius: number, tree:
       if (dx * dx + dy * dy < radius2) {
         let leaf: QuadtreeLeaf<T> | undefined = node;
         while (leaf) {
-          result.push(leaf.data);
+          if (visit(leaf.data)) return;
           leaf = leaf.next;
         }
       }
@@ -84,6 +108,4 @@ export const findAllInQuadtree = <T>(x: number, y: number, radius: number, tree:
 
     quad = quads.pop();
   }
-
-  return result;
 };

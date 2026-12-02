@@ -1,6 +1,5 @@
 // The initial graph: points on a sampling lattice and their Voronoi diagram
 import Alea from "alea";
-import { min } from "d3";
 import type { MapData } from "@/model/options/options-schema";
 import type { Point } from "@/types/global";
 import type { GridCells, GridGraph } from "@/types/grid-graph";
@@ -201,35 +200,42 @@ class GridModule {
     const { c, b } = cells;
     const h = Uint8Array.from(cells.h); // lakes form in turn: an earlier one is the water a later check can reach
     const lakes: number[][] = [];
+    const checked = new Uint32Array(h.length); // id of the search that checked the cell
+    const drainsAt = new Uint16Array(h.length).fill(0xffff); // lowest threshold a search from the cell reached water at
 
     for (const i of cells.i) {
       if (b[i] || h[i] < SEA_LEVEL) continue;
-      if (h[i] > (min(c[i].map(neibId => h[neibId])) as number)) continue;
+      if (c[i].some(n => h[n] < h[i])) continue;
 
       let deep = true;
       const threshold = h[i] + elevationLimit;
       const queue = [i];
-      const checked: boolean[] = [];
-      checked[i] = true;
+      const visited = [i];
+      checked[i] = i + 1;
 
       // check if elevated cell can potentially pour to water
       while (deep && queue.length) {
         const q = queue.pop() as number;
 
         for (const n of c[q]) {
-          if (checked[n]) continue;
+          if (checked[n] === i + 1) continue;
           if (h[n] >= threshold) continue;
-          if (h[n] < SEA_LEVEL) {
+          if (h[n] < SEA_LEVEL || drainsAt[n] <= threshold) {
             deep = false;
             break;
           }
 
-          checked[n] = true;
+          checked[n] = i + 1;
           queue.push(n);
+          visited.push(n);
         }
       }
 
-      if (!deep) continue;
+      if (!deep) {
+        // lakes only add water, so cells that reached it still do in later checks
+        for (const n of visited) if (drainsAt[n] > threshold) drainsAt[n] = threshold;
+        continue;
+      }
       const lakeCells = [i, ...c[i].filter(n => h[n] === h[i])];
       for (const cell of lakeCells) h[cell] = 19;
       lakes.push(lakeCells);

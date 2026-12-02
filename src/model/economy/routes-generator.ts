@@ -458,7 +458,7 @@ class RoutesModule {
     for (let i = 0; i < segment.length; i++) {
       const cellId = segment[i];
       const nextCellId = segment[i + 1];
-      if (nextCellId) {
+      if (nextCellId !== undefined) {
         this.connections.add(pairKey(cellId, nextCellId));
         this.connections.add(pairKey(nextCellId, cellId));
       }
@@ -679,25 +679,31 @@ class RoutesModule {
 
   // merge routes so that the last cell of one route is the first cell of the next route
   private mergeRoutes(routes: Route[]): Route[] {
-    let routesMerged = 0;
+    const byStart = new Map<number, number[]>(); // route indices by first cell, ascending
+    routes.forEach(({ cells }, index) => {
+      const start = cells!.at(0)!;
+      byStart.get(start)?.push(index) ?? byStart.set(start, [index]);
+    });
 
-    for (let i = 0; i < routes.length; i++) {
-      const thisRoute = routes[i];
-      if (thisRoute.merged) continue;
+    for (let routesMerged = 1; routesMerged; ) {
+      routesMerged = 0;
+      for (let i = 0; i < routes.length; i++) {
+        const thisRoute = routes[i];
+        if (thisRoute.merged) continue;
 
-      for (let j = i + 1; j < routes.length; j++) {
-        const nextRoute = routes[j];
-        if (nextRoute.merged) continue;
-
-        if (nextRoute.cells!.at(0) === thisRoute.cells!.at(-1)) {
+        // the next unmerged route after the last one joined that starts where this one ends
+        for (let j = i; ; ) {
+          const next = byStart.get(thisRoute.cells!.at(-1)!)?.find(k => k > j && !routes[k].merged);
+          if (next === undefined) break;
           routesMerged++;
-          thisRoute.cells = thisRoute.cells!.concat(nextRoute.cells!.slice(1));
-          nextRoute.merged = true;
+          thisRoute.cells = thisRoute.cells!.concat(routes[next].cells!.slice(1));
+          routes[next].merged = true;
+          j = next;
         }
       }
     }
 
-    return routesMerged ? this.mergeRoutes(routes) : routes;
+    return routes;
   }
 
   private createRoutesData(routes: Route[]) {
@@ -819,7 +825,7 @@ class RoutesModule {
     for (let i = 0; i < pathCells.length; i++) {
       const currentCell = pathCells[i];
       const nextCellId = pathCells[i + 1];
-      if (nextCellId) addConnection(currentCell, nextCellId, routeId);
+      if (nextCellId !== undefined) addConnection(currentCell, nextCellId, routeId);
     }
 
     return newRoute as Route;
@@ -1017,7 +1023,7 @@ class RoutesModule {
     if (points.length < 4) return undefined;
 
     function getBurgName() {
-      const priority = [points.at(-1), points.at(0), points.slice(1, -1).reverse()];
+      const priority = [points.at(-1), points.at(0), ...points.slice(1, -1).reverse()];
       for (const [_x, _y, cellId] of priority as [number, number, number][]) {
         const burgId = pack.cells.burg[cellId];
         if (burgId) return getAdjective(pack.burgs[burgId].name!);

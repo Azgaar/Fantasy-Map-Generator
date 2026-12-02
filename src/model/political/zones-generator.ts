@@ -325,7 +325,7 @@ class ZonesModule {
         cells.c[i].some(c => cells.religion[c] === religion.i)
     );
     const startCell = ra(targetBorderCells);
-    if (!startCell) return;
+    if (startCell === undefined) return;
 
     const targetReligionId = cells.religion[startCell];
     const proselytismCells: number[] = [];
@@ -657,7 +657,7 @@ class ZonesModule {
     if (!volcanoe) return;
     usedCells[volcanoe.cell] = 1;
 
-    if (volcanoe.note) volcanoe.note = volcanoe.note.replace("Active volcano", "Erupting volcano");
+    if (volcanoe.note) volcanoe.note = volcanoe.note.replace(/^(Dormant|Active) volcano/, "Erupting volcano");
     const name = volcanoe.name ? `${volcanoe.name.replace(" Volcano", "")} Eruption` : "Volcano Eruption";
 
     const cellsArray: number[] = [];

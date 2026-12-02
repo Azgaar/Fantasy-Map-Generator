@@ -84,9 +84,12 @@ class AppropriationModule {
     return SoundRules.capitalize(adapted, joining);
   }
 
-  /** Whether a base's names have every letter of a name, marks aside */
+  /** Whether a base's names or its own words have every letter of a name, marks aside: Laxrill of lax, salmon */
   writes(name: string, base: NameBase): boolean {
-    const plain = new Set(this.profileOf(base).letters.map(plainOf));
+    const words = NameBases.lineage(base).flatMap(({ lexicon }) => Object.values(lexicon ?? {}).flat());
+    const plain = new Set(
+      [...this.profileOf(base).letters, ...words.flatMap(({ form }) => [...form.toLowerCase()])].map(plainOf)
+    );
     return [...name.toLowerCase().normalize("NFC")].every(
       letter => !/\p{L}/u.test(letter) || plain.has(plainOf(letter))
     );

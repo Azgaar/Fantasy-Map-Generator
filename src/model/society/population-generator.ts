@@ -1,10 +1,9 @@
 import { max, mean, median, sum } from "d3";
 import { Pack } from "@/model/graph/pack-generator";
-import type { Burg } from "@/model/political/burgs-generator";
+import { type Burg, Burgs } from "@/model/political/burgs-generator";
 import { Development } from "@/model/society/development-generator";
 import { isWater } from "@/utils/height-utils";
 import { normalize, rn } from "@/utils/number-utils";
-import { gauss } from "@/utils/probability-utils";
 
 // suitability bonus (or penalty) for a coastal cell, by what it is coastal to
 const COAST_SCORES: Record<string, number> = {
@@ -72,15 +71,7 @@ class PopulationModule {
     this.rankCells();
     Development.resettle(wasPeopled);
 
-    pack.burgs.forEach(burg => {
-      if (!burg.i || burg.removed || burg.lock) return;
-      const cellId = burg.cell;
-
-      burg.population = rn(Math.max(pack.cells.s[cellId] / 8 + burg.i / 1000 + (cellId % 100) / 1000, 0.1), 3);
-      if (burg.capital) burg.population *= 1.3;
-      if (burg.port) burg.population *= 1.3;
-      burg.population = rn(burg.population * gauss(2, 3, 0.6, 20, 3), 3);
-    });
+    for (const burg of pack.burgs) if (burg.i && !burg.removed && !burg.lock) Burgs.definePopulation(burg);
   }
 
   /** Land cells passing a test */

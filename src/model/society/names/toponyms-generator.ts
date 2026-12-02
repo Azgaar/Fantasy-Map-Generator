@@ -397,7 +397,7 @@ class ToponymsGenerator {
   ): Coined {
     const base = NameBases.resolve(baseId ?? pack.cultures[cultureId].base);
     const meaning = capital.meaning && Meanings.coinedIn(capital.meaning, base);
-    const people = this.getPeopleRoot(cultureId);
+    const people = this.getPeopleRoot(cultureId, base);
     const root = () => this.getCapitalRoot(meaning) ?? (people && P(OWN_PEOPLE) ? people : this.getLandRoot(base));
     const water = meaning?.pattern === "generic-of" ? meaning.tokens[1] : undefined;
     return this.coinLand(base, taken, this.getSite(capital), root, { size, water, after: meaning?.after });
@@ -689,10 +689,10 @@ class ToponymsGenerator {
   }
 
   // a state's own people, where no other state is named after them: Shwazen, or Portuz of Portuzian
-  private getPeopleRoot(cultureId: number): Token | undefined {
+  private getPeopleRoot(cultureId: number, base: NameBase): Token | undefined {
     const name = cultureId ? pack.cultures[cultureId].name : "";
     if (!/^\p{L}{3,}$/u.test(name)) return undefined;
-    const root: Token = `~${name.replace(ADJECTIVE, "")}`;
+    const root = Meanings.rootIn(name.replace(ADJECTIVE, ""), base); // as the base says it: Efratic is Evratik
     return pack.states.some(({ meaning, removed }) => !removed && meaning?.tokens[0] === root) ? undefined : root;
   }
 

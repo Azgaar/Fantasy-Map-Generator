@@ -1,5 +1,5 @@
 import Alea from "alea";
-import { range as d3Range, leastIndex, mean } from "d3";
+import { leastIndex, mean } from "d3";
 import { heightmapTemplates } from "@/data/heightmap-templates";
 import { Lattice } from "@/model/graph/lattice";
 import type { MapData } from "@/model/options/options-schema";
@@ -175,34 +175,8 @@ class HeightmapModule {
       const { grid } = this;
       if (!this.heights || !grid) return;
 
-      // get main ridge
-      const getRange = (cur: number, end: number) => {
-        const range = [cur];
-        const p = grid.points;
-        used[cur] = 1;
-
-        while (cur !== end) {
-          let min = Infinity;
-          grid.cells.c[cur].forEach((e: number) => {
-            if (used[e]) return;
-            let diff = (p[end][0] - p[e][0]) ** 2 + (p[end][1] - p[e][1]) ** 2;
-            // compare against the top of the [0,1) range to keep seeded generation identical to the legacy `> 0.85`/`> 0.8` checks
-            if (Math.random() > 1 - randomness) diff = diff / 2;
-            if (diff < min) {
-              min = diff;
-              cur = e;
-            }
-          });
-          if (min === Infinity) return range;
-          range.push(cur);
-          used[cur] = 1;
-        }
-
-        return range;
-      };
-
       const used = new Uint8Array(this.heights.length);
-      let h = lim(getNumberInRange(height));
+      const h = lim(getNumberInRange(height));
 
       if (rangeX && rangeY) {
         // find start and end points
@@ -225,42 +199,8 @@ class HeightmapModule {
         endCellId = Lattice.findSlot(endX, endY, grid);
       }
 
-      const range = getRange(startCellId as number, endCellId as number);
-
-      // add height to ridge and cells around
-      let queue = range.slice();
-      let i = 0;
-      while (queue.length) {
-        const frontier = queue.slice();
-        queue = [];
-        i++;
-        frontier.forEach((i: number) => {
-          if (!this.heights) return;
-          this.heights[i] = lim(this.heights[i] + h * (Math.random() * 0.3 + 0.85));
-        });
-        h = h ** this.linePower - 1;
-        if (h < 2) break;
-        frontier.forEach((f: number) => {
-          grid.cells.c[f].forEach((i: number) => {
-            if (!used[i]) {
-              queue.push(i);
-              used[i] = 1;
-            }
-          });
-        });
-      }
-
-      // generate prominences
-      range.forEach((cur: number, d: number) => {
-        if (d % 6 !== 0) return;
-        for (const _l of d3Range(i)) {
-          const index = leastIndex(grid.cells.c[cur], (a: number, b: number) => this.heights![a] - this.heights![b]);
-          if (index === undefined) continue;
-          const min = grid.cells.c[cur][index]; // downhill cell
-          this.heights![min] = (this.heights![cur] * 2 + this.heights![min]) / 3;
-          cur = min;
-        }
-      });
+      const range = this.getRidge(startCellId as number, endCellId as number, used, randomness);
+      this.addProminences(range, this.spreadRidge(range, h, 1, used));
     };
 
     const desiredRangeCount = getNumberInRange(count);
@@ -282,34 +222,8 @@ class HeightmapModule {
       const { grid } = this;
       if (!this.heights || !grid) return;
 
-      // get main ridge
-      const getRange = (cur: number, end: number) => {
-        const range = [cur];
-        const p = grid.points;
-        used[cur] = 1;
-
-        while (cur !== end) {
-          let min = Infinity;
-          grid.cells.c[cur].forEach((e: number) => {
-            if (used[e]) return;
-            let diff = (p[end][0] - p[e][0]) ** 2 + (p[end][1] - p[e][1]) ** 2;
-            // compare against the top of the [0,1) range to keep seeded generation identical to the legacy `> 0.85`/`> 0.8` checks
-            if (Math.random() > 1 - randomness) diff = diff / 2;
-            if (diff < min) {
-              min = diff;
-              cur = e;
-            }
-          });
-          if (min === Infinity) return range;
-          range.push(cur);
-          used[cur] = 1;
-        }
-
-        return range;
-      };
-
       const used = new Uint8Array(this.heights.length);
-      let h = lim(getNumberInRange(height));
+      const h = lim(getNumberInRange(height));
 
       if (rangeX && rangeY) {
         // find start and end points
@@ -337,42 +251,8 @@ class HeightmapModule {
         endCellId = Lattice.findSlot(endX, endY, grid);
       }
 
-      const range = getRange(startCellId as number, endCellId as number);
-
-      // add height to ridge and cells around
-      let queue = range.slice(),
-        i = 0;
-      while (queue.length) {
-        const frontier = queue.slice();
-        queue = [];
-        i++;
-        frontier.forEach((i: number) => {
-          this.heights![i] = lim(this.heights![i] - h * (Math.random() * 0.3 + 0.85));
-        });
-        h = h ** this.linePower - 1;
-        if (h < 2) break;
-        frontier.forEach((f: number) => {
-          grid.cells.c[f].forEach((i: number) => {
-            if (!used[i]) {
-              queue.push(i);
-              used[i] = 1;
-            }
-          });
-        });
-      }
-
-      // generate prominences
-      range.forEach((cur: number, d: number) => {
-        if (d % 6 !== 0) return;
-        for (const _l of d3Range(i)) {
-          const index = leastIndex(grid.cells.c[cur], (a: number, b: number) => this.heights![a] - this.heights![b]);
-          if (index === undefined) continue;
-          const min = grid.cells.c[cur][index]; // downhill cell
-          //debug.append("circle").attr("cx", p[min][0]).attr("cy", p[min][1]).attr("r", 1);
-          this.heights![min] = (this.heights![cur] * 2 + this.heights![min]) / 3;
-          cur = min;
-        }
-      });
+      const range = this.getRidge(startCellId as number, endCellId as number, used, randomness);
+      this.addProminences(range, this.spreadRidge(range, h, -1, used));
     };
 
     const desiredTroughCount = getNumberInRange(count);
@@ -433,7 +313,6 @@ class HeightmapModule {
           used[e] = 1;
           query.push(e);
           this.heights![e] **= exp;
-          if (this.heights![e] > 100) this.heights![e] = 5;
         });
       });
       range = query.slice();
@@ -610,14 +489,13 @@ class HeightmapModule {
       img.onerror = () => fail(`Cannot load heightmap ${id}`);
       img.onload = () => {
         if (!ctx) return fail("Could not get canvas context");
-        this.heights = this.heights || new Uint8Array(cellsX * cellsY);
         ctx.drawImage(img, 0, 0, cellsX, cellsY);
         const imageData = ctx.getImageData(0, 0, cellsX, cellsY);
         this.setGraph(graph, config);
         this.getHeightsFromImageData(imageData.data);
         canvas.remove();
         img.remove();
-        resolve(this.heights);
+        resolve(this.heights!); // set by setGraph
       };
       img.src = `./heightmaps/${id}.png`;
     });
@@ -625,6 +503,76 @@ class HeightmapModule {
 
   getHeights() {
     return this.heights;
+  }
+
+  /** cells from start to end, each the neighbour closest to the end, sometimes a random closer one */
+  private getRidge(start: number, end: number, used: Uint8Array, randomness: number): number[] {
+    const { points, cells } = this.grid!;
+    const ridge = [start];
+    used[start] = 1;
+
+    for (let cur = start; cur !== end; ) {
+      let min = Infinity;
+      for (const e of cells.c[cur]) {
+        if (used[e]) continue;
+        let diff = (points[end][0] - points[e][0]) ** 2 + (points[end][1] - points[e][1]) ** 2;
+        // compare against the top of the [0,1) range to keep seeded generation identical to the legacy `> 0.85`/`> 0.8` checks
+        if (Math.random() > 1 - randomness) diff = diff / 2;
+        if (diff < min) {
+          min = diff;
+          cur = e;
+        }
+      }
+      if (min === Infinity) break;
+      ridge.push(cur);
+      used[cur] = 1;
+    }
+
+    return ridge;
+  }
+
+  /** raise (sign 1) or lower (sign -1) the ridge and rings of cells around it, fading out; returns the number of rings */
+  private spreadRidge(ridge: number[], height: number, sign: 1 | -1, used: Uint8Array): number {
+    const { cells } = this.grid!;
+    const heights = this.heights!;
+    let h = height;
+    let queue = ridge.slice();
+    let rings = 0;
+
+    while (queue.length) {
+      const frontier = queue;
+      queue = [];
+      rings++;
+      for (const i of frontier) heights[i] = lim(heights[i] + sign * h * (Math.random() * 0.3 + 0.85));
+      h = h ** this.linePower - 1;
+      if (h < 2) break;
+      for (const f of frontier) {
+        for (const i of cells.c[f]) {
+          if (used[i]) continue;
+          queue.push(i);
+          used[i] = 1;
+        }
+      }
+    }
+
+    return rings;
+  }
+
+  /** every 6th ridge cell sends a spur downhill */
+  private addProminences(ridge: number[], length: number): void {
+    const { cells } = this.grid!;
+    const heights = this.heights!;
+
+    ridge.forEach((cur, d) => {
+      if (d % 6 !== 0) return;
+      for (let step = 0; step < length; step++) {
+        const index = leastIndex(cells.c[cur], (a: number, b: number) => heights[a] - heights[b]);
+        if (index === undefined) continue;
+        const min = cells.c[cur][index]; // downhill cell
+        heights[min] = (heights[cur] * 2 + heights[min]) / 3;
+        cur = min;
+      }
+    });
   }
 }
 

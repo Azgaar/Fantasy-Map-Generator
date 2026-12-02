@@ -1724,10 +1724,10 @@ class CulturesGenerator {
     const defineCultureType = (i: number) => {
       if (this.cells.h[i] < 70 && [1, 2, 4].includes(this.cells.biome[i])) return "Nomadic"; // high penalty in forest biomes and near coastline
       if (this.cells.h[i] > 50) return "Highland"; // no penalty for hills and mountains, high for other elevations
-      const f = pack.features[this.cells.f[this.cells.haven[i]]]; // opposite feature
-      if (f.type === "lake" && f.cells > 5) return "Lake"; // low water cross penalty and high for growth not along coastline
+      const f = this.cells.t[i] === 1 ? pack.features[this.cells.f[this.cells.haven[i]]] : null; // opposite feature, coastal cells only
+      if (f?.type === "lake" && f.cells > 5) return "Lake"; // low water cross penalty and high for growth not along coastline
       if (
-        (this.cells.harbor[i] && f.type !== "lake" && P(0.1)) ||
+        (this.cells.harbor[i] && f?.type !== "lake" && P(0.1)) ||
         (this.cells.harbor[i] === 1 && P(0.6)) ||
         (pack.features[this.cells.f[i]].subtype === "isle" && P(0.4))
       )
@@ -1915,19 +1915,6 @@ class CulturesGenerator {
       if (type === "Highland") return 0; // no penalty for highlanders on highlands
       if (h >= 67) return 200; // general mountains crossing penalty
       if (h >= 44) return 30; // general hills crossing penalty
-      return 0;
-    };
-
-    const getRiverCost = (riverId: number, cellId: number, type: string) => {
-      if (type === "River") return riverId ? 0 : 100; // penalty for river cultures
-      if (!riverId) return 0; // no penalty for others if there is no river
-      return minmax(cells.fl[cellId] / 10, 20, 100); // river penalty from 20 to 100 based on flux
-    };
-
-    const getTypeCost = (t: number, type: string) => {
-      if (t === 1) return type === "Naval" || type === "Lake" ? 0 : type === "Nomadic" ? 60 : 20; // penalty for coastline
-      if (t === 2) return type === "Naval" || type === "Nomadic" ? 30 : 0; // low penalty for land level 2 for Navals and nomads
-      if (t !== -1) return type === "Naval" || type === "Lake" ? 100 : 0; // penalty for mainland for navals
       return 0;
     };
 
@@ -2135,3 +2122,18 @@ class CulturesGenerator {
 }
 
 export const Cultures = new CulturesGenerator();
+
+/** Expansion cost of crossing a cell's river, for cultures and states of the culture type */
+export function getRiverCost(riverId: number, cellId: number, type: string): number {
+  if (type === "River") return riverId ? 0 : 100; // penalty for river cultures
+  if (!riverId) return 0; // no penalty for others if there is no river
+  return minmax(pack.cells.fl[cellId] / 10, 20, 100); // river penalty from 20 to 100 based on flux
+}
+
+/** Expansion cost of a cell by its distance to water, for cultures and states of the culture type */
+export function getTypeCost(t: number, type: string): number {
+  if (t === 1) return type === "Naval" || type === "Lake" ? 0 : type === "Nomadic" ? 60 : 20; // penalty for coastline
+  if (t === 2) return type === "Naval" || type === "Nomadic" ? 30 : 0; // low penalty for land level 2 for Navals and nomads
+  if (t !== -1) return type === "Naval" || type === "Lake" ? 100 : 0; // penalty for mainland for navals
+  return 0;
+}

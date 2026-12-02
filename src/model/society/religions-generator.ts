@@ -1259,7 +1259,7 @@ class ReligionsModule {
       if (cells.religion[r.center] === r.i) return; // in area
       const firstCell = cells.i.find(i => cells.religion[i] === r.i);
       const cultureHome = pack.cultures[r.culture]?.center;
-      if (firstCell)
+      if (firstCell !== undefined)
         r.center = firstCell; // move center, otherwise it's an extinct religion
       else if (r.type === "Folk" && cultureHome) r.center = cultureHome; // reset extinct culture centers
     });

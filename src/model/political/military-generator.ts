@@ -8,7 +8,7 @@ import type { MilitaryUnit } from "@/types/military";
 import { nth } from "@/utils/language-utils";
 import { rn, si } from "@/utils/number-utils";
 import { ra, rand } from "@/utils/probability-utils";
-import { findAllInQuadtree } from "@/utils/quadtree";
+import { findInQuadtree } from "@/utils/quadtree";
 import { requireName, requireOneOf } from "@/utils/validation-utils";
 import { getUnitPower } from "./military-units";
 import { levies, type State, States } from "./states-generator";
@@ -549,13 +549,8 @@ class MilitaryModule {
       }
       if (node.t > expected) return;
       const r = (expected - node.t) * (node.s ? 25 : 50); // search radius
-      const candidates = findAllInQuadtree(node.x, node.y, r, tree);
-      for (const c of candidates) {
-        if (c.t < expected && mergeable(node, c)) {
-          merge(node, c);
-          break;
-        }
-      }
+      const candidate = findInQuadtree(node.x, node.y, r, tree, c => c.t < expected && mergeable(node, c));
+      if (candidate) merge(node, candidate);
     });
 
     return nodes.filter(n => n.t).sort((a, b) => b.t - a.t);
@@ -618,9 +613,8 @@ class MilitaryModule {
     const raised = new Set(states);
     for (const state of this.livingStates()) if (!raised.has(state)) placed.addAll(state.military ?? []);
     const blocked = (x: number, y: number) =>
-      findAllInQuadtree(x, y, width, placed).some(
-        o => Math.abs(o.x - x) < width && Math.abs(o.y - y) < REGIMENT_SIZE * 3
-      );
+      findInQuadtree(x, y, width, placed, o => Math.abs(o.x - x) < width && Math.abs(o.y - y) < REGIMENT_SIZE * 3) !==
+      undefined;
     const deploy = (regiment: Regiment, lines: number[][], feature: number) => {
       const { x, y } = regiment;
       const distance = (i: number) => (p[i][0] - x) ** 2 + (p[i][1] - y) ** 2;

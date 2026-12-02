@@ -166,7 +166,7 @@ class RiverModule {
     const river = rivers.find(candidate => candidate.i === riverId);
     const source = riverCells[0];
     const mouth = riverCells[riverCells.length - 2];
-    const defaultWidthFactor = rn(1 / (grid.points.length / 10000) ** 0.25, 2);
+    const defaultWidthFactor = this.getDefaultWidthFactor();
     const widthFactor =
       river?.widthFactor || (!parent || parent === riverId ? defaultWidthFactor * 1.2 : defaultWidthFactor);
     const sourceWidth = river?.sourceWidth || this.getSourceWidth(cells.fl[source]);
@@ -370,7 +370,7 @@ class RiverModule {
       cells.conf = new Uint16Array(cells.i.length);
       pack.rivers = [];
 
-      const defaultWidthFactor = rn(1 / (options.map.graph.points / 10000) ** 0.25, 2);
+      const defaultWidthFactor = this.getDefaultWidthFactor();
       const mainStemWidthFactor = defaultWidthFactor * 1.2;
 
       for (const key in riversData) {
@@ -774,6 +774,11 @@ class RiverModule {
   }
 
   /** rivers shorter than this are the map's small ones */
+  /** rivers are thinner on denser graphs */
+  private getDefaultWidthFactor(): number {
+    return rn(1 / (options.map.graph.points / 10000) ** 0.25, 2);
+  }
+
   private getSmallLength(): number {
     const threshold = Math.ceil(pack.rivers.length * 0.15);
     return pack.rivers.map(r => r.length || 0).sort((a, b) => a - b)[threshold];
@@ -898,7 +903,7 @@ class RiverModule {
 
     const source = cellIds[0];
     const mouth = parent === riverId ? cellIds[cellIds.length - 1] : cellIds[cellIds.length - 2];
-    const widthFactor = 1.2 * rn(1 / (options.map.graph.points / 10000) ** 0.25, 2);
+    const widthFactor = 1.2 * this.getDefaultWidthFactor();
     const river = {
       i: riverId,
       source,
