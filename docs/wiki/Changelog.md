@@ -27,14 +27,13 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Routes: named after burgs along the way, not only at the ends
 - Population: regeneration sizes burgs the same way as a new map
 - Generator: faster rivers, lakes and provinces on big maps; faster adding and moving of burgs
-- Generator: states, provinces, religions and markers keep their size and frequency at any points numbers
 - Burgs: an icebound island gets a port if it would have none
 - Markers: the same seed gives the same markers within a session
 - States: recalculation keeps the provinces of locked states; regenerated capitals stay apart
 - Provinces: ratio 0 makes no provinces
 - Religions: organized religions grow from the folk religion of kin cultures; no "Neutrals" in religion names
 - Cultures: an added culture does not repeat one already on the map
-- Zones: eruptions pick a random volcano
+- Burgs: towns settle along rivers and coasts
 
 **[1.160.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.160.0) - 2026-11-30**:
 

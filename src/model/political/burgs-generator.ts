@@ -143,8 +143,7 @@ class BurgModule {
     };
 
     const generateTowns = () => {
-      const randomize = (score: number) => score * gauss(1, 3, 0, 20, 3);
-      const score = new Int16Array(cells.s.map(randomize));
+      const score = new Int16Array(cells.s.map(townScore));
       const sorted = populatedCells.sort((a, b) => score[b] - score[a]);
 
       const burgsNumber = getTownsNumber();
@@ -880,7 +879,7 @@ class BurgModule {
 
     for (const market of pack.markets ?? []) market.centerBurgId = newIds.get(market.centerBurgId) ?? 0;
 
-    const score = new Int16Array(cells.s.map(value => value * Math.random()));
+    const score = new Int16Array(cells.s.map(townScore));
     const sorted = cells.i.filter(i => score[i] > 0 && cells.culture[i]).sort((a, b) => score[b] - score[a]);
     const statesCount = states.filter(state => state.i && !state.removed).length;
     const burgsCount =
@@ -1166,5 +1165,8 @@ class BurgModule {
 }
 
 export const Burgs = new BurgModule();
+
+/** a cell's suitability with some noise, good sites staying ahead */
+const townScore = (suitability: number) => suitability * gauss(1, 0.35, 0.3, 2, 3);
 
 export type BurgIconSetId = (typeof Burgs.iconSets)[number]["id"];
