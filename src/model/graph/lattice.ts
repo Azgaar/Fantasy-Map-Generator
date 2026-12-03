@@ -38,6 +38,13 @@ interface LatticeSteps {
   neighborDistance: number;
 }
 
+/** a translation that maps every slot onto a slot */
+export interface LatticeShift {
+  rows: number;
+  x: number;
+  y: number;
+}
+
 const SQRT3 = Math.sqrt(3);
 const HEX_SIDE = Math.sqrt(2 / SQRT3); // hexagon across-flats width with an area of 1
 
@@ -122,6 +129,28 @@ class LatticeModule {
     const row = Math.max(0, Math.floor(Math.min(y / dy, cellsY - 1)));
     const col = Math.max(0, Math.floor(Math.min((x - this.getRowShift(row, rowOffset)) / dx, cellsX - 1)));
     return row * cellsX + col;
+  }
+
+  /** the whole lattice step closest to the offset: the lattice maps onto itself under it */
+  snapShift(x: number, y: number, { sampling, spacing }: LatticeGraph): LatticeShift {
+    const { dx, dy, rowOffset, triangleShift } = this.getSteps(sampling, spacing);
+    const rows = Math.round(y / dy);
+    const half = rows & 1 ? rowOffset : 0; // 2 × rowOffset = dx, so either parity lands half a column over
+    let cols = Math.round((x - half) / dx);
+    if (triangleShift && (rows + cols) & 1) cols += (x - half) / dx > cols ? 1 : -1; // keep triangle orientation
+    return { rows, x: cols * dx + half, y: rows * dy };
+  }
+
+  /** the slot a lattice shift moves the slot to, -1 off the map */
+  shiftSlot(slot: number, shift: LatticeShift, { sampling, spacing, cellsX, cellsY }: LatticeGraph): number {
+    const row = Math.floor(slot / cellsX);
+    const toRow = row + shift.rows;
+    if (toRow < 0 || toRow >= cellsY) return -1;
+    const { dx, rowOffset } = this.getSteps(sampling, spacing);
+    const rowShift = this.getRowShift(toRow, rowOffset) - this.getRowShift(row, rowOffset);
+    const toCol = (slot % cellsX) + Math.round((shift.x - rowShift) / dx);
+    if (toCol < 0 || toCol >= cellsX) return -1;
+    return toRow * cellsX + toCol;
   }
 
   /** even rows move left and odd rows right by half the offset, so offset lattices stay centred */

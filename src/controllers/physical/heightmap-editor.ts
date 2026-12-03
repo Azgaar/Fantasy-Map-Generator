@@ -15,6 +15,7 @@ import {
 } from "d3";
 import RgbQuant from "rgbquant";
 import { Controllers } from "@/controllers";
+import { HeightmapMoveTool } from "@/controllers/physical/heightmap/heightmap-move-tool";
 import { placeImage } from "@/controllers/physical/image-placement";
 import { heightmapTemplates } from "@/data/heightmap-templates";
 import { ErasePipeline } from "@/model/generation-pipeline";
@@ -561,7 +562,7 @@ function moveCursor(this: SVGElement, event: Event): void {
     return;
   }
 
-  if (pressed.id === "brushFill") {
+  if (pressed.id === "brushFill" || pressed.id === "brushMove") {
     removeCircle();
     return;
   }
@@ -769,6 +770,7 @@ function restoreHistory(step: number): void {
   setHistoryButtonsDisabled(edits.n <= 1, edits.n >= edits.length);
   if (edits[edits.n - 1] === undefined) return;
   grid.cells.h = edits[edits.n - 1].slice();
+  HeightmapMoveTool.clear(); // the selection border would sit where the terrain no longer is
   mockHeightmap();
   updateStatistics();
   redrawDerivedViews();
@@ -794,6 +796,17 @@ function openBrushesPanel(): void {
 
 function renderBrushesPanel(): void {
   Dialog.destroy("brushesPanel");
+
+  // moved terrain leaves burgs, rivers and labels behind, so Risk mode has no Move tool
+  const moveButton =
+    ensureEl("heightmapEditMode").innerHTML === "risk"
+      ? ""
+      : /* html */ `<button id="brushMove" data-tip="${t("Move: select an area, then drag it to a new place. Shift + drag selects with a lasso, Alt + drag moves a copy")}">
+        <svg viewBox="0 0 100 100" height="1em" width="1.6em">
+          <path d="M8 8 h54 v54 h-54z" fill="none" stroke="#000" stroke-width="6" stroke-dasharray="12 8" />
+          <path d="M40 40 L92 92 M92 92 h-24 M92 92 v-24" fill="none" stroke="#000" stroke-width="7" />
+        </svg>
+      </button>`;
 
   const html = /* html */ `<div id="brushesPanel" class="dialog stable">
     <style>
@@ -871,6 +884,7 @@ function renderBrushesPanel(): void {
           <path d="M0 90 L100 10" fill="none" stroke="#000" stroke-width="7"></path>
         </svg>
       </button>
+      ${moveButton}
     </div>
     <div id="brushesSliders" style="display: none">
       <div data-tip="${sentences(t("Change brush size"), t("Shortcut: + to increase; – to decrease"))}">
@@ -893,6 +907,13 @@ function renderBrushesPanel(): void {
       <div data-tip="${t("Change line randomness. Zero makes the line as straight as possible")}">
         <slider-input id="heightmapLineRandomness" min="0" max="100" value="30">
           <div style="width: 5.5em">${t("Randomness")}:</div>
+        </slider-input>
+      </div>
+    </div>
+    <div id="moveSlider" style="display: none">
+      <div data-tip="${t("Rings of cells along the moved area's edge that blend into the ground under them. Zero pastes a hard edge")}">
+        <slider-input id="heightmapMoveFeather" min="0" max="5" value="1">
+          <div style="width: 3.5em">${t("Feather")}:</div>
         </slider-input>
       </div>
     </div>
@@ -985,9 +1006,11 @@ function exitBrushMode(): void {
   select<SVGElement, unknown>("#viewbox").on("touchmove mousemove", moveCursor);
   select(Layers.get("debug").find()).selectAll("#brushCircle, .lineCircle").remove();
   removeCircle();
+  HeightmapMoveTool.stop();
 
   ensureEl("brushesSliders").style.display = "none";
   ensureEl("lineSlider").style.display = "none";
+  ensureEl("moveSlider").style.display = "none";
 }
 
 function toggleBrushMode(event: Event): void {
@@ -1009,6 +1032,12 @@ function toggleBrushMode(event: Event): void {
   if (button.id === "brushLine") {
     ensureEl("lineSlider").style.display = "block";
     select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", placeLinearFeature);
+  } else if (button.id === "brushMove") {
+    ensureEl("moveSlider").style.display = "block";
+    HeightmapMoveTool.start(heights => {
+      grid.cells.h = heights;
+      updateHeightmap();
+    });
   } else if (button.id === "brushFill") {
     ensureEl("brushesSliders").style.display = "block";
     select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", applyFillBrush);

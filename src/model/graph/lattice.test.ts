@@ -189,3 +189,29 @@ describe("Lattice.findSlot", () => {
     expect(points.map(([x, y]) => Lattice.findSlot(x, y, graph))).toEqual(points.map((_, cellId) => cellId));
   });
 });
+
+describe("Lattice.shiftSlot", () => {
+  it.each(SAMPLINGS)("moves every slot of %s by the snapped offset", sampling => {
+    const { points, cellsX, cellsY } = place(sampling, 0);
+    const graph = { sampling, spacing: getSpacing(10000), cellsX, cellsY };
+
+    for (const [x, y] of [
+      [37, 0],
+      [0, -53],
+      [-91.4, 66.2],
+      [13.1, 12.7],
+      [250, -180]
+    ]) {
+      const shift = Lattice.snapShift(x, y, graph);
+      let moved = 0;
+      points.forEach(([px, py], slot) => {
+        const target = Lattice.shiftSlot(slot, shift, graph);
+        if (target === -1) return;
+        moved++;
+        expect(points[target][0]).toBeCloseTo(px + shift.x, 1);
+        expect(points[target][1]).toBeCloseTo(py + shift.y, 1);
+      });
+      expect(moved).toBeGreaterThan(points.length / 2);
+    }
+  });
+});

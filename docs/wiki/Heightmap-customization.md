@@ -128,6 +128,13 @@ Once you are satisfied with the heightmap, click **Exit Customization** in the b
   - **Disrupt**: drag to randomize the height of cells in radius based on the Power value.
   - **Fill**: click an enclosed water area or a same-height land area to create a cone-shaped blob.
   - **Line**: select two points to change the heights along a line — useful for ridges and trenches.
+  - **Move**: cut terrain out and drag it elsewhere, like a selection in an image editor. Not available in _Risk_ mode, because burgs, rivers and labels would stay behind.
+    - Drag to select a rectangle, or <kbd>Shift</kbd> + drag to draw a lasso. Click outside the selection to clear it.
+    - Drag the selection to move it. Hold <kbd>Alt</kbd> to move a copy and leave the terrain in place.
+    - The move snaps to whole cells, so the terrain keeps its exact heights. The area left behind is filled from the ground around it.
+    - **Feather** (0–5) blends that many rings along the moved area's edge into the ground it lands on; 0 pastes a hard edge.
+    - Drag again to nudge: the result is the same as one long drag. Each drag is one undo step.
+    - <kbd>Escape</kbd> cancels a drag in progress, otherwise clears the selection.
 
 ### Sliders
   - **Size**: brush radius (1–100). Shortcut: <kbd>+</kbd> / <kbd>-</kbd>, or <kbd>[</kbd> / <kbd>]</kbd>.

@@ -104,6 +104,10 @@ Water must be able to flow to the sea, so when you finish a heightmap edit, clos
 
 Open Tools -> Heightmap and pick an edit mode, then use the brushes on the top right with a small radius. If the elevation is already right and you only dislike the outline, reshape the cells themselves with the Wrap Tool (Tools -> Create -> Wrap, or Shift + W)
 
+### How do I move or copy an island, a mountain range or any other area?
+
+Open Tools -> Heightmap in Erase or Keep mode and pick the Move tool in the brushes on the top right. Drag a rectangle (or Shift + drag a lasso) to select the area, then drag it to the new place; hold Alt to move a copy instead. The area left behind is filled from the land or sea around it, and Feather sets how softly the edge blends in. It moves heights only, so the tool is not available in Risk mode, where burgs, rivers and labels would stay behind
+
 ### How do I change borders on a small scale?
 
 To give land to another state, province, culture, religion, biome or zone, open its editor, click the brush button and paint over the cells. To only reshape the border line, use Tools -> Create -> Wrap (Shift + W)
