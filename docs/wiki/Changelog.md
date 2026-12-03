@@ -12,6 +12,8 @@ Check out [Dev board](https://github.com/users/Azgaar/projects/3/views/1?sumFiel
 
 Current version of the Fantasy Map Generator is the latest `master` branch. You can download it here: https://github.com/Azgaar/Fantasy-Map-Generator/archive/refs/heads/master.zip. Also see [the wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Q&A#can-i-use-the-generator-offline).
 
+**[1.161.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.161.0) - 2026-12-05**:
+
 - Transform Tool: ability to change map size
 - River generator: depression fill performance improvement
 - Generator: faster routes, icebergs and culture placement on big maps
@@ -31,7 +33,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Markers: the same seed gives the same markers within a session
 - States: recalculation keeps the provinces of locked states; regenerated capitals stay apart
 - Provinces: ratio 0 makes no provinces
-- Religions: organized religions grow from the folk religion of kin cultures; no "Neutrals" in religion names
+- Religions: organized religions grow from the folk religion of kin cultures
 - Cultures: an added culture does not repeat one already on the map
 - Burgs: towns settle along rivers and coasts
 
