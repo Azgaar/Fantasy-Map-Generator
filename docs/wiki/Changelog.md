@@ -36,6 +36,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Provinces: ratio 0 makes no provinces
 - Religions: organized religions grow from the folk religion of kin cultures
 - Cultures: an added culture does not repeat one already on the map
+- Cultures: culture names generation fix
 - Burgs: towns settle along rivers and coasts
 
 **[1.160.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.160.0) - 2026-11-30**:

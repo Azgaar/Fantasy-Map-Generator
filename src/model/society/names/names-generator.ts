@@ -1,5 +1,6 @@
 import type { Corpus, NameBase } from "@/types/names";
 import { sentences, t } from "@/utils/i18n";
+import { isVowel } from "@/utils/language-utils";
 import { log } from "@/utils/logger";
 import { notify } from "@/utils/notices";
 import { ra, seeded } from "@/utils/probability-utils";
@@ -147,7 +148,7 @@ class NamesGenerator {
     }
   }
 
-  /** What a people of a base is called: the stem of a place name no culture of the map is called by */
+  /** What a people of a base is called: the English demonym of a stem no culture of the map is called by */
   getPeople(id: string): string {
     const taken = new Set(pack.cultures.map(({ name }) => name));
     if (id === "robotic") {
@@ -157,8 +158,9 @@ class NamesGenerator {
     }
     for (let attempt = 0; ; attempt++) {
       const stem = this.getStem(id);
-      const isWhole = stem.length >= PEOPLE_NAME || Corpora.isSyllabic(stem);
-      if ((isWhole && !taken.has(stem)) || attempt >= PEOPLE_TRIES) return stem;
+      const isSyllabic = Corpora.isSyllabic(stem);
+      const name = isSyllabic ? stem : this.getDemonym(stem);
+      if (((stem.length >= PEOPLE_NAME || isSyllabic) && !taken.has(name)) || attempt >= PEOPLE_TRIES) return name;
     }
   }
 
@@ -180,6 +182,22 @@ class NamesGenerator {
       .filter(Boolean)
       .map(word => word[0].toUpperCase())
       .join("");
+  }
+
+  // what a people of a land is called in English, -ian or its forms after a vowel: Kefla Keflan, Toledo Toledan, Skar Skarian
+  private getDemonym(word: string): string {
+    if (/(?<=.{3})(?:ian|ese|ish)$/.test(word)) return word; // one already, as Hessian
+    const name = word.slice(0, -1) + word.slice(-1).normalize("NFD").replace(/\p{M}/gu, ""); // Lahtä is Lahtan
+    if (/a$/.test(name)) return `${name}n`;
+    if (/[iou]e$/.test(name)) return name.replace(/e$/, "an"); // Alainian, Peruan
+    if (/[^aeiouy]e$/.test(name)) {
+      const root = name.slice(0, -1);
+      return [...root.toLowerCase()].some(isVowel) ? `${root}ian` : `${name}an`; // Spje keeps its only vowel: Spjean
+    }
+    if (/[^aeiou]y$/.test(name)) return `${name.slice(0, -1)}ian`;
+    if (/o$/.test(name)) return `${name.slice(0, -1)}an`;
+    if (isVowel(name.slice(-1))) return `${name}an`;
+    return `${name}ian`;
   }
 }
 

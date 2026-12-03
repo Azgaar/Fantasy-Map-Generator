@@ -332,7 +332,27 @@ describe("loading", () => {
 });
 
 describe("Names.getPeople", () => {
-  it("is a stem of four letters at least that no culture is called by", async () => {
+  it.each([
+    ["Skar", "Skarian"],
+    ["Kefla", "Keflan"],
+    ["Toledo", "Toledan"],
+    ["Italy", "Italian"],
+    ["Monse", "Monsian"],
+    ["Spje", "Spjean"],
+    ["Alainie", "Alainian"],
+    ["Perue", "Peruan"],
+    ["Sevi", "Sevian"],
+    ["Lahtä", "Lahtan"],
+    ["Moran", "Moranian"],
+    ["Hessian", "Hessian"]
+  ])("calls the people of %s %s", async (stem, people) => {
+    await NameBases.load(["english"]);
+    vi.stubGlobal("pack", { cultures: [] });
+    vi.spyOn(Names, "getStem").mockReturnValue(stem);
+    expect(Names.getPeople("english")).toBe(people);
+  });
+
+  it("is a demonym of four letters at least that no culture is called by", async () => {
     await NameBases.load(["english"]);
     vi.stubGlobal("pack", { cultures: [] });
     for (let i = 0; i < 20; i++) {

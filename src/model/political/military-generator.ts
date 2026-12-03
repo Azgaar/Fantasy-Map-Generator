@@ -5,7 +5,6 @@ import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
 import { Events, type WarEvent } from "@/model/story/events";
 import type { MilitaryUnit } from "@/types/military";
-import { nth } from "@/utils/language-utils";
 import { rn, si } from "@/utils/number-utils";
 import { ra, rand } from "@/utils/probability-utils";
 import { findInQuadtree } from "@/utils/quadtree";
@@ -667,7 +666,7 @@ class MilitaryModule {
         : cells.burg[r.cell] && pack.burgs[cells.burg[r.cell]]
           ? pack.burgs[cells.burg[r.cell]].name
           : null;
-    const number = nth(regiments.filter(reg => reg.n === r.n && reg.i < r.i).length + 1);
+    const number = this.ordinal(regiments.filter(reg => reg.n === r.n && reg.i < r.i).length + 1);
     const form = r.n ? "Fleet" : "Regiment";
     return `${number}${proper ? ` (${proper}) ` : ` `}${form}`;
   }
@@ -729,6 +728,11 @@ class MilitaryModule {
     return Object.keys(regiment.u)
       .filter(name => regiment.u[name] > 0)
       .map(name => options.map.military.units.find(unit => unit.name === name)?.type);
+  }
+
+  // 1st, 2nd, 3rd, 11th
+  private ordinal(n: number): string {
+    return n + (["st", "nd", "rd"][((((n + 90) % 100) - 10) % 10) - 1] || "th");
   }
 
   private getNominalPower(stateId: number): number {

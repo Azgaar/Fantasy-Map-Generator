@@ -99,7 +99,7 @@ A numeral stands in the modifier slot: `modifier-generic: three, tower` gives Th
 
 Rivers and lakes are named before burgs so a burg can be named after them. States are named after capitals, so capitals are named first; the states take their names once they have expanded. A religion that needs a burg's name before the burg has one names it on the spot (`Toponyms.nameOf`); that name says nothing of the burg's size.
 
-Routes, markers and religions have no meanings. A sea belongs to no culture, so its meaning is never appropriated or regenerated with one, but the Name Editor says it in any base. Gods, founders of religions, merchant houses and travellers bear personal names of their culture's base (`Names.getCulturePerson`), a woman's as often as a place's founder does; among gods women are halfway from there to a half (`Names.getCultureDeity`), and a culture with no name of its own is called by a stem, as a people is (`Names.getPeople`).
+Routes, markers and religions have no meanings. A sea belongs to no culture, so its meaning is never appropriated or regenerated with one, but the Name Editor says it in any base. Gods, founders of religions, merchant houses and travellers bear personal names of their culture's base (`Names.getCulturePerson`), a woman's as often as a place's founder does; among gods women are halfway from there to a half (`Names.getCultureDeity`), and a culture with no name of its own, as in the Random set, is called by a stem with an English -ian ending (`Names.getPeople`): Skar is Skarian, Kefla Keflan, Toledo Toledan, Italy Italian.
 
 ### Lands and islands
 

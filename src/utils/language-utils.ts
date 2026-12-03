@@ -182,13 +182,6 @@ export const getAdjective = (nounToBeAdjective: string) => {
 };
 
 /**
- * Get the ordinal suffix for a given number.
- * @param n - The number.
- * @returns The number with its ordinal suffix.
- */
-export const nth = (n: number) => n + (["st", "nd", "rd"][((((n + 90) % 100) - 10) % 10) - 1] || "th");
-
-/**
  * Generate an abbreviation for a given name, avoiding restricted codes.
  * @param name - The name to be abbreviated.
  * @param restricted - An array of restricted abbreviations to avoid (default is an empty array).
