@@ -528,6 +528,12 @@ ija\+ov => ij+ev | join
 in\+?in(?=a$) => in | join
 (?<=[^aeiou])[aeo]\+(?=[aeiou]) => + | join
 (?<=\p{L}{2})[iu]\+(?=ov|ij) => + | join
+(?<=[^aeiour])v\+ani$ => vani | join
+([bpmv])\+ani$ => $1ljani | join
+([nl])\+ani$ => $1jani | join
+[kc]\+ani$ => čani | join
+g\+ani$ => žani | join
+h\+ani$ => šani | join
 c\+ov => č+ev | join
 lazar\+ov => lazar+ev | join
 (?<=car|par|vodar|ribar|lončar|grnčar|mlinar|ovčar|kožar|tesar|stražar|guslar|brodar|bačvar|gusar|gospodar)\+ov => +ev | join
@@ -607,22 +613,22 @@ first: \*$ => o'`,
 # settlements
 city: ^ovac 9, ^ovo 5, ^ovica 2, ^j 3, +grad 7, Grad 3, Varoš/f
 town: ^ovac 14, ^ovo 6, ^ovica 6, ^ovci 3, ^j 4, +grad 3, Trg 2, Varoš/f 3, Pazar
-village: ^ovci 10, ^ovići 9, ^ovac 6, ^ovo 6, ^ova 3, ^ovica 3, +selo 2, /f, /n, Selo 4
+village: ^ovci 10, ^ovići 9, ^ovac 6, ^ovo 6, ^ova 3, ^ovica 3, +selo 2, /f, /n, Selo 4, Mahala 2
 hamlet: ^ovica 6, ^ovići 6, ^ovo 4, ^ova 4, ^ovik 4, ^ovci 3, /f, Katun 3, Zaselak 2
 
 # places
-home: Selište 4, Kućište 3, Dvorište 2, Dom
+home: Selište 4, Kućište 3, Dvorište 2, Dom, Kuće/fpl
 farm: Salaš 4, Majur 3, Pojata 3
 hall: Dvor 4, Dvori 3, Dvorac
 field: Polje 5, Poljana 3, Njive/fpl 2, Njiva, +polje 6
-wood: Lug 4, Šuma 2, Dubrava 3, Zalužje 3, Podlužje 2
+wood: Lug 4, Šuma 2, Dubrava 3, Zalužje 3, Podlužje 2, Gaj 2, Šumarice/fpl
 hill: Brdo 5, Hum 4, Zabrđe 4, Podbrđe 2, Glavica 3, Čuka 2, +brdo 5
 ford: Brod 5, Gaz 3, Brodac 2
-fort: Grad 2, Gradac 4, Gradište 5, Gradina 4, Podgrađe 2, +grad 5
+fort: Grad 2, Gradac 4, Gradište 5, Gradina 4, Podgrađe 2, Tvrđava 2, Tvrđa, +grad 5
 bridge: Most 6, Ćuprija 2
 harbour: Luka 5, Pristan 3
-valley: Dolina 2, Dolac 4, Dolovi 2, Župa 3, +dol 5
-market: Trg 4, Trgovište 4, Pazar 3, Sajmište 2
+valley: Dolina 2, Dolac 4, Dolovi 2, Kotlina 2, +dol 5
+market: Trg 4, Trgovište 4, Pazar 3, Pazarište 2, Sajmište 2, Vašarište 2
 castle: Grad 3, Gradac 3, Kaštel 3, Dvorac, +grad 4
 mouth: Ušće 5, Ustje
 mount: Gora 5, Planina 3, Zagorje 4, Podgorica 3, Međugorje 2, Podgora, +gora 4
@@ -631,15 +637,15 @@ island: Ostrvo 3, Otok 4, Ostrovo 2, Otočac 2, Ada 2
 lake: Jezero 5, Jezerce 2, Zajezerje 2, Jezera/npl
 haven: Luka 4, Zaton 3
 marsh: Bara 5, Bare/fpl 3, Blato 4, Zablaće 4, Mlaka 3
-spring: Vrelo 4, Izvor 3, Studenac 4, Kladenac 3, Vrutak 2, Vrela/npl
+spring: Vrelo 4, Izvor 3, Studenac 4, Kladenac 3, Vrutak 2, Vrela/npl, Banja 4, Toplice/fpl 2, Sopot 3, Sopotnica 2
 meadow: Livada 4, Livade/fpl 3, Luka 3, Luke/fpl
 grove: Gaj 5, Dubrava 4, Lug 3
 bank: Breg 4, Zarečje 4, Porečje 2, Obala
-mill: Vodenica 4, Mlin 4, Mlini 2, Mlinište 2
+mill: Vodenica 4, Mlin 4, Mlini 2, Mlinovi 2, Mlinište 2
 bay: Zaton 4, Uvala 3, Draga 3, Zaliv
 cape: Rt 3, Nos 2
 cliff: Stena 4, Litica 3, Greben 2
-tower: Kula 5, Pirg 2, Kulina 2
+tower: Kula 5, Pirg 2, Kulina 2, Stup 3
 ridge: Kosa 4, Greben 3, Sleme 3
 pass: Klanac 4, Prevoj 2, Vratnik 3
 heath: Ledina 4, Vresište 3
@@ -654,8 +660,8 @@ river: Reka 4, ^ica 3, ^ovica 3, ^nica 4, /f 4
 brook: Potok 5, Rečica 3, ^ica 4, ^nica 3
 water: Voda 4, ^nica 3, ^ica 2, /f 2
 keep: Kula 4, Kaštel 2
-hold: Utvrda 3, Gradina 2
-watch: Straža 5, Stražište 2
+hold: Utvrda 3, Gradina 2, Tvrđava 2
+watch: Straža 5, Stražište 2, Karaula 3, Čardak 2
 rest: Počivalo 4
 end: Krajište 4, Kraj 2
 landing: Pristan 4, Skela 2
@@ -681,7 +687,7 @@ heart: Srce
 eye: Oko 4
 hand: Ruka, Šaka
 finger: Prst
-claw: Kandža
+claw: Kandža, Pandža
 head: Glava 4, Glavica 3
 point: Rt 3, Šiljak 2
 reef: Hrid/f 3, Greben 3
@@ -698,7 +704,7 @@ spire: Šiljak 2, Igla
 cave: Pećina 5, Peć/f 2, Špilja 2
 forge: Kovačnica 3, Samokov 4
 barrow: Humka 4, Gomila 4, Mogila 3
-grave: Grob 3, Groblje 2
+grave: Grob 3, Groblje 2, Grobnica, Mramorje 2, Stećci
 shrine: Krst 4, Kapela 3, Krstac
 hermitage: Skit 3, Isposnica 3, Kelija 3
 crossing: Brod 4, Gaz 3, Prelaz
@@ -763,7 +769,7 @@ eagle: orl^ 6, orlov*poss 2
 deer: jelen^ 5, košut^ 3, srn^ 2, jelenov*poss, košutin*poss, srnin*poss
 horse: konj^ 4, kobil^ 3, konjsk* 2, konjev*poss, kobilin*poss
 ox: bik^ 3, vol^ 2, volovsk*
-sheep: ovčar^ 3, ovn^, ovčj*soft 2
+sheep: ovčar^ 3, ovc^ 2, ovn^, ovčj*soft 2
 goat: koz^ 4, jarc^ 2, kozj*soft 3, kozin*poss, jarcov*poss
 fox: lis^ 5, lisičj*soft 2
 boar: vepr^ 5, veprov*poss
@@ -775,22 +781,22 @@ gull: galeb^ 4, galebov*poss
 fish: rib^ 4, ribn*
 otter: vidr^ 5, vidrin*poss
 stone: kamen^ 5, kamen* 3
-iron: gvozd^ 4, gvozden* 3
+iron: gvozd^ 4, gvozden* 3, želez^ 3, železn* 2
 copper: bakr^ 3, bakarn* 2
 silver: srebr^ 4, srebrn* 2
 gold: zlat^ 4, zlatn* 2
 salt: sol^ 3, slan* 4
 sand: pesk^ 4, peščan* 3
 clay: glin^ 4, ilov^
-chalk: kreč^ 3
-cold: studen* 4, hladn* 3, studen^
+chalk: kreč^ 3, kred^
+cold: studen* 4, hladn* 3, studen^, mrzl*
 warm: topl* 4, topl^
 dry: suv* 4
 wet: mokr* 4
 wind: vetren* 2, vetr^ 2
 mist: maglovit* 2, magl^ 2
 snow: snežn*
-storm: olujn*
+storm: olujn*, burn* 2
 quiet: tih* 3, mirn*
 wild: divlj*soft
 fair: lep* 4, krasn*
@@ -798,7 +804,7 @@ holy: svet*
 free: slobodn*
 king: kralj^ 4, kraljev*poss 4, car^ 3, carev*poss 4
 queen: caričin*poss 3, kraljičin*poss
-lord: ban^ 5, knež^ 5, banov*poss 2, knežev*poss 2, vojvodin*poss 2
+lord: ban^ 5, knež^ 5, župan^ 3, knjaž^ 2, banov*poss 2, knežev*poss 2, županov*poss, vojvodin*poss 2
 priest: pop^ 6, popov*poss 4
 merchant: trgovačk* 2, kupc^ 2
 hunter: lovc^ 3, lovačk*
@@ -833,7 +839,9 @@ moss: mahovit* 2, mahov^
 amber: jantar^
 pearl: biser^ 4, bisern*, biserov*poss
 glass: staklen*
+crystal: kristaln*
 tin: kositren*
+bronze: bronzan*
 steel: čeličn*
 coal: ugljen^ 3
 flint: kremen^ 5, kremenov*poss
@@ -879,14 +887,14 @@ barren: gol* 3, jalov* 3
 bleak: pust*
 proud: gord* 2, ponosn*
 rich: bogat*
-poor: ubog*
+poor: ubog*, siromašn*
 cursed: proklet*
 blessed: blažen*
 narrow: usk* 3, tesn* 2
 steep: strm*
 flat: ravn* 4, ravn^
 round: okrugl* 2, obl* 2
-swift: brz*
+swift: brz*, hitr* 2
 clear: bistr* 4, bistr^ 3, čist*
 true: vern*
 dead: mrtv*
@@ -952,9 +960,9 @@ monk: kaluđer^ 4, kaluđersk* 2, kaluđerov*poss
 hermit: pustinjačk*
 witch: veštičj*soft 2, vilin*poss 2
 giant: divsk*, div^ 2
-ghost: vampir^
+ghost: duh^ 2, utvar^ 2, vampir^
 god: božj*soft 2, bog^ 2
-devil: đavolj*soft 3, vražj*soft 3, vrag^ 2
+devil: đavolj*soft 3, vražj*soft 3, vrag^ 2, šejtan^
 robber: hajduk^ 4, hajdučk* 4, hajdukov*poss
 beggar: prosjačk*
 pilgrim: hadžijin*poss
@@ -964,31 +972,35 @@ miller: mlinar^ 5, mlinarev*poss
 weaver: tkačk*
 potter: lončar^ 5, grnčar^ 4, lončarev*poss, grnčarev*poss
 tanner: kožar^ 3
-carpenter: tesar^ 3
+carpenter: tesar^ 3, stolar^ 2
 cooper: bačvar^ 3
 archer: strelc^ 4, strelčev*poss
 warden: stražar^ 3
-warrior: vojnik^ 3, vojničk*, vojnikov*poss
-elder: starc^ 5, starčev*poss
-orphan: sirotinsk*
+warrior: vojnik^ 3, ratnik^ 2, vojničk*, vojnikov*poss
+elder: starc^ 5, starešin^ 2, starčev*poss
+orphan: sirot^ 3, sirotinsk*
 fool: budal^
 crone: bab^ 3, babin*poss 5
+brother: brat^ 3, bratsk*
 sister: sestrin*poss
 sword: mač^ 3, mačev*poss
 axe: sekir^ 3
-hammer: mlat^
+hammer: mlat^, čekić^
 arrow: strel^
 bell: zvon^ 4, zvonov*poss
 harp: guslar^ 3
 cup: pehar^
 wheel: kolar^ 4
 anchor: sidr^
+sail: jedr^
 boat: lađ^ 2
 ship: brodsk*
 candle: sveć^
 ring: prsten^ 3
+feast: gozb^ 2
 cross: krst^ 5, krstov*poss
 treasure: blag^ 2
+skull: lobanj^
 feather: per^
 wing: kril^ 3
 gallows: vešal^
@@ -1005,6 +1017,8 @@ five: Pet/many
 seven: Sedam/many
 nine: Devet/many
 ten: Deset/many
+hundred: Sto/many
+thousand: Hiljadu/many
 
 # lands
 land: ^ovina 6, ^ija 5, ^ska 4, Zemlja 2
@@ -1013,7 +1027,9 @@ march: ^ovina, ^ska, Krajina 2
 domain: ^ovina 2, Banovina, Kneževina, Župa
 country: ^ska 2, ^ija 2, Zemlja, Župa
 coast: ^ska, Primorje 2
-isles: ^ska, Ostrva/npl 2
+crown: Kruna
+folk: ^ani 2
+isles: ^ska, Ostrva/npl 2, Otoci
 `,
 
   settled: 0.9,
