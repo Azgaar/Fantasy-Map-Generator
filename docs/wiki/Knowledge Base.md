@@ -106,7 +106,7 @@ Open Tools -> Heightmap and pick an edit mode, then use the brushes on the top r
 
 ### How do I move or copy an island, a mountain range or any other area?
 
-Open Tools -> Heightmap in Erase or Keep mode and pick the Move tool in the brushes on the top right. Drag a rectangle (or Shift + drag a lasso) to select the area, then drag it to the new place; hold Alt to move a copy instead. The area left behind is filled from the land or sea around it, and Feather sets how softly the edge blends in. It moves heights only, so the tool is not available in Risk mode, where burgs, rivers and labels would stay behind
+Open Tools -> Heightmap and pick the Move tool in the brushes on the top right. Drag a rectangle (or Shift + drag a lasso) to select the area, then drag it to the new place; hold Alt to move a copy instead. The area left behind is filled from the land or sea around it, and Feather sets how softly the edge blends in. It moves heights only, so in Risk mode burgs, rivers and labels stay where they are, and each burg keeps a land cell under it
 
 ### How do I change borders on a small scale?
 

@@ -797,11 +797,7 @@ function openBrushesPanel(): void {
 function renderBrushesPanel(): void {
   Dialog.destroy("brushesPanel");
 
-  // moved terrain leaves burgs, rivers and labels behind, so Risk mode has no Move tool
-  const moveButton =
-    ensureEl("heightmapEditMode").innerHTML === "risk"
-      ? ""
-      : /* html */ `<button id="brushMove" data-tip="${t("Move: select an area, then drag it to a new place. Shift + drag selects with a lasso, Alt + drag moves a copy")}">
+  const moveButton = /* html */ `<button id="brushMove" data-tip="${t("Move: select an area, then drag it to a new place. Shift + drag selects with a lasso, Alt + drag moves a copy")}">
         <svg viewBox="0 0 100 100" height="1em" width="1.6em">
           <path d="M8 8 h54 v54 h-54z" fill="none" stroke="#000" stroke-width="6" stroke-dasharray="12 8" />
           <path d="M40 40 L92 92 M92 92 h-24 M92 92 v-24" fill="none" stroke="#000" stroke-width="7" />

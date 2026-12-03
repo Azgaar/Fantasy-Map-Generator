@@ -41,9 +41,8 @@ cell. Nothing is resampled: the moved terrain is cell-exact.
 
 - A `brushMove` button in `#brushesButtons`, next to Line. It shows a Feather slider (0–5 rings, default 1)
   in place of the radius and power sliders.
-- **Hidden in Risk mode.** The tool moves heights only. Burgs, rivers, routes and labels stay where they
-  are, so moving a continent in Risk mode would strand everything on it. Erase and Keep have no such
-  entities to strand.
+- Available in every mode. The tool moves heights only: in Risk mode burgs, rivers, routes and labels stay
+  where they are and are restored onto the new heights on exit, as after any other brush.
 - In Keep mode the existing land filter applies through `updateHeightmap`, which reverts any cell crossing
   height 20: terrain moves within land, the coastline holds.
 
