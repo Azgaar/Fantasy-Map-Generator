@@ -17,7 +17,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { highlightArea } from "@/ui/map/highlight";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -318,9 +318,9 @@ function triggerAllRoutesRemove(): void {
   const toRemove = pack.routes.filter((route: Route) => !route.lock);
   if (!toRemove.length) {
     if (!pack.routes.length) {
-      tip(t("There are no routes to remove"), false, "error");
+      toast(t("There are no routes to remove"), "error");
     } else {
-      tip(t("All routes are locked. Unlock routes to remove them, or use Lock all to unlock first."), false, "error");
+      toast(t("All routes are locked. Unlock routes to remove them, or use Lock all to unlock first."), "error");
     }
     return;
   }
@@ -341,9 +341,9 @@ function triggerAllRoutesRemove(): void {
       const routesToRemove = pack.routes.filter((route: Route) => !route.lock);
       if (!routesToRemove.length) {
         if (!pack.routes.length) {
-          tip(t("There are no routes to remove"), false, "error");
+          toast(t("There are no routes to remove"), "error");
         } else {
-          tip(t("All routes are now locked; nothing was removed."), false, "error");
+          toast(t("All routes are now locked; nothing was removed."), "error");
         }
         return;
       }

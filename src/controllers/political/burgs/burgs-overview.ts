@@ -34,8 +34,9 @@ import {
   prosperityTip,
   renderProsperityPercent
 } from "@/ui/economy-view";
+import { Tooltip } from "@/ui/hover-tooltip";
 import { zoomTo } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -603,11 +604,11 @@ function openBurgEditor(this: HTMLElement): void {
 function triggerBurgRemove(this: HTMLElement): void {
   const burgId = +(this.closest(".states") as HTMLElement).dataset.id!;
   if (pack.burgs[burgId].capital) {
-    tip(sentences(t("You cannot remove the capital"), t("You must change the state capital first")), false, "error");
+    toast(sentences(t("You cannot remove the capital"), t("You must change the state capital first")), "error");
     return;
   }
   if (pack.markets?.some(m => m.centerBurgId === burgId)) {
-    tip(t("You cannot remove a market center burg. Please remove the market first"), false, "error");
+    toast(t("You cannot remove a market center burg. Please remove the market first"), "error");
     return;
   }
 
@@ -692,7 +693,7 @@ function showBurgsChart(): void {
     });
   const data: BubbleDatum[] = [...states, ...burgs];
   if (data.length < 2) {
-    tip(t("No burgs to show"), false, "error");
+    toast(t("No burgs to show"), "error");
     return;
   }
 
@@ -749,7 +750,7 @@ function showBurgsChart(): void {
 
     ensureEl("burgsInfo").innerHTML = /* html */ `${name}. ${parent}. ${`${t("Population")}: ${population}`}`;
     burgHighlightOn(ev);
-    tip(t("Click to zoom"));
+    Tooltip.show(t("Click to zoom"), ev.target as Element);
   }
 
   function hideInfo(ev: MouseEvent): void {
@@ -759,7 +760,7 @@ function showBurgsChart(): void {
     select(ev.target as SVGCircleElement)
       .transition()
       .attr("stroke", null);
-    tip("");
+    Tooltip.hide(ev.target as Element);
   }
 
   function updateChart(this: HTMLSelectElement): void {

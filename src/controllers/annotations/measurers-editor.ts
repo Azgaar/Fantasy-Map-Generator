@@ -9,7 +9,8 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { last } from "@/utils/array-utils";
 import { getSegmentId } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -184,7 +185,7 @@ function toggleRouteOpisometerMode(this: HTMLElement): void {
     const cell = Pack.findCell(event.x, event.y)!;
     if (!Routes.isConnected(cell) && !event.sourceEvent.shiftKey) {
       exitDrawingMode();
-      tip(t("Must start in a cell with a route in it"), false, "error");
+      toast(t("Must start in a cell with a route in it"), "error");
       return;
     }
 
@@ -204,7 +205,7 @@ function startDrawingMode(button: HTMLElement, tipText: string, onStart: (event:
     return;
   }
 
-  tip(tipText, true);
+  StatusLine.pin("measurer", tipText);
   exitPressedButtons();
   button.classList.add("pressed");
   select<SVGElement, unknown>("#viewbox")
@@ -214,7 +215,7 @@ function startDrawingMode(button: HTMLElement, tipText: string, onStart: (event:
 
 function exitDrawingMode(): void {
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("measurer");
   exitPressedButtons();
 }
 

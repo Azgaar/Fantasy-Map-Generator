@@ -1,7 +1,7 @@
 import { Goods } from "@/model/economy/goods-generator";
 import { convertTemperature, getHeight } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { Catalog, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -182,7 +182,7 @@ function createDefaultCondition(): DistCondition {
 function open(onApply: (distribution: string) => void, initialExpression = "") {
   const parsed = parseExpression(initialExpression);
   if (initialExpression && !parsed) {
-    tip(t("This distribution is too complex for the visual editor"), false, "error", 5000);
+    toast(t("This distribution is too complex for the visual editor"), "error");
     return; // a blank builder would replace it on Apply
   }
   const groups: DistCondition[][] = parsed ?? [[createDefaultCondition()]];

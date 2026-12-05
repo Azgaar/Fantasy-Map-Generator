@@ -13,7 +13,7 @@ import { speak } from "@/services/speech";
 import type { Meaning, NameBase, Named, Pattern, PlaceRef, PlaceType, Token } from "@/types/names";
 import { Dialog } from "@/ui/dialog/dialog";
 import { speakButton } from "@/ui/dialog/dialog-helpers";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
@@ -300,7 +300,7 @@ async function changeBase(): Promise<void> {
   await NameBases.load([select.value]);
   if (!editing || !select.isConnected) return; // closed meanwhile
   if (!NameBases.find(select.value))
-    tip(t("Namesbase {{base}} is not defined", { base: select.selectedOptions[0].text }), false, "error");
+    toast(t("Namesbase {{base}} is not defined", { base: select.selectedOptions[0].text }), "error");
   showVariant();
 }
 
@@ -320,7 +320,7 @@ function rerollName(): void {
     return;
   }
   if (!isWhole(draft)) {
-    tip(t("Fill in the meaning or select a proper name"), false, "error");
+    toast(t("Fill in the meaning or select a proper name"), "error");
     return;
   }
 
@@ -335,7 +335,7 @@ function rerollName(): void {
   }).filter(({ name }) => name !== getName().value);
   const next = drawn.find(({ whole }) => whole) ?? drawn[0];
   if (!next) {
-    tip(t("The name base has no other way to say it"), false, "warn");
+    toast(t("The name base has no other way to say it"), "warn");
     return;
   }
   draft.salt = next.salt;
@@ -362,7 +362,7 @@ function apply(): boolean {
     ? t("Name cannot be empty")
     : (!isWhole(draft) || gloss === "") && t("Fill in the meaning or select a proper name");
   if (problem) {
-    tip(problem, false, "error");
+    toast(problem, "error");
     return false;
   }
   if (name !== options.name) delete draft.own; // the own name of the old one

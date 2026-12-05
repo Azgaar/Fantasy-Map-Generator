@@ -8,7 +8,8 @@ import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
 import { addControlCells, addControlPoints } from "@/ui/map/control-points";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { getSegmentId } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
@@ -30,14 +31,14 @@ function open(id: string): void {
   setEditedRoute(Number(id.slice(5))); // keep the route rendered while it is edited
   selectedRoute = select<SVGElement, unknown>(`#${id}`).on("click", addControlPoint);
 
-  tip(
+  StatusLine.pin(
+    "routeEditor",
     sentences(
       t("Drag control points to change the route"),
       t("Click on point to remove it"),
       t("Click on the route to add additional control point"),
       t("For major changes please create a new route instead")
-    ),
-    true
+    )
   );
   addControlCells();
   addControlPoints();
@@ -232,7 +233,7 @@ function handleControlPointClick(this: SVGCircleElement): void {
 
   function splitRoute(): void {
     if (index < 1 || index > route.points.length - 2)
-      return void tip(t("A route cannot be split at its end point"), false, "error");
+      return void toast(t("A route cannot be split at its end point"), "error");
     const newRouteId = Routes.split(route.i, index);
     drawControlPoints(route.points);
     drawCells(route.points);
@@ -289,18 +290,13 @@ function openJoinRoutesDialog(): void {
             const selectedRouteId = +text.querySelector("select")!.value;
             const selectedRoute = pack.routes.find((r: Route) => r.i === selectedRouteId) as Route;
             joinRoutes(route, selectedRoute);
-            tip(t("Routes joined"), false, "success", 5000);
+            toast(t("Routes joined"), "success");
           }
         }
       ]
     });
   } else {
-    tip(
-      t("No routes to join with. Route must start or end at current route's start or end cell"),
-      false,
-      "error",
-      4000
-    );
+    toast(t("No routes to join with. Route must start or end at current route's start or end cell"), "error");
   }
 }
 
@@ -415,7 +411,7 @@ function closeRouteEditor(): void {
 
   selectedRoute.on("click", null);
   setEditedRoute(null);
-  clearMainTip();
+  StatusLine.unpin("routeEditor");
 
   if (isCellsLayerForced) Layers.hide("cells");
   isCellsLayerForced = false;

@@ -10,11 +10,13 @@ import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
 import { addControlCells, addControlPoints } from "@/ui/map/control-points";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { getSegmentId } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
+import { errorText } from "@/utils/string-utils";
 
 let selectedRiver: Selection<SVGElement, unknown, HTMLElement, unknown>;
 
@@ -32,14 +34,14 @@ function open(id: string): void {
   setEditedRiver(Number(id.slice(5))); // keep the river rendered while it is edited
   selectedRiver = select<SVGElement, unknown>(`#${id}`).on("click", addControlPoint);
 
-  tip(
+  StatusLine.pin(
+    "riverEditor",
     sentences(
       t("Drag control points to change the river course"),
       t("Click on point to remove it"),
       t("Click on river to add additional control point"),
       t("For major changes please create a new river instead")
-    ),
-    true
+    )
   );
   addControlCells();
   addControlPoints();
@@ -302,7 +304,7 @@ function addControlPoint(this: SVGElement, event: MouseEvent): void {
 }
 
 function removeControlPoint(this: SVGCircleElement): void {
-  if (getRiver().cells.length <= 2) return void tip(t("A path needs at least two points."), false, "error");
+  if (getRiver().cells.length <= 2) return void toast(t("A path needs at least two points."), "error");
   this.remove();
   redrawRiver();
 
@@ -345,7 +347,7 @@ function changeParent(this: HTMLInputElement): void {
   try {
     Rivers.setParent(r.i, +this.value);
   } catch (error) {
-    tip((error as Error).message, false, "error");
+    toast(errorText(error), "error");
     this.value = String(r.parent || r.i);
     return;
   }
@@ -398,7 +400,7 @@ function closeRiverEditor(): void {
 
   selectedRiver.on("click", null);
   setEditedRiver(null);
-  clearMainTip();
+  StatusLine.unpin("riverEditor");
 
   if (isCellsLayerForced) Layers.hide("cells");
   isCellsLayerForced = false;

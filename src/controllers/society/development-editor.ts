@@ -23,7 +23,7 @@ import {
   renderEditorHeader,
   type TableView
 } from "@/ui/dialog/table";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { groupByValue } from "@/utils/array-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -313,7 +313,7 @@ function applyChanges(changes: ReadonlyMap<number, number>): void {
   for (const [level, cells] of groupByValue(changes)) Development.setCells(level, cells);
   if (!changes.size) return;
   if (findEl(dialogId)) refresh();
-  tip(t("Regenerate the economy to see the effect on production"), false, "info");
+  toast(t("Regenerate the economy to see the effect on production"));
 }
 
 function confirmRegenerate(): void {

@@ -24,7 +24,6 @@ vi.mock("@/ui/dialog/limitation-picker", () => ({
   limitationTip: () => "",
   pickLimitation: ({ onApply }: { onApply: (allowed: number[]) => void }) => onApply(limitation.allowed)
 }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => true, show: vi.fn() }
 }));

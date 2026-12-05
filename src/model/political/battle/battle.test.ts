@@ -712,6 +712,7 @@ describe("battle surrender", () => {
     Battles.intervene(b, { tick: b.tick, kind: "order", side: "defenders", order: "attack" });
     expect(b.defenders.phase).toBe("surrendering");
     expect(run(b).result!.winner).toBe("attackers");
+    expect(b.result!.status[1]).toBe("defenders surrendered");
   });
 
   it("has prisoners take up arms again once friends stand by them with no foe at hand, or the foe turns to run", () => {
@@ -742,6 +743,12 @@ describe("battle surrender", () => {
     Battles.intervene(b, { tick: b.tick, kind: "order", side: "defenders", order: "retreat" });
     for (let i = 0; i < ROUND_TICKS * 2 && held.status === "surrendered"; i++) Battles.tick(b);
     expect(held.status).toBe("ready"); // nobody holds them any more
+  });
+
+  it("words a retreat ordered before any losses as a withdrawal, not a defeat", () => {
+    const b = battle([regiment(1, even)], [regiment(2, even)]);
+    Battles.intervene(b, { tick: 0, kind: "order", side: "attackers", order: "retreat" });
+    expect(run(b).result).toEqual({ winner: "defenders", status: ["attackers withdrew", "defenders held the field"] });
   });
 
   it("frees the prisoners of the side that holds the field", () => {

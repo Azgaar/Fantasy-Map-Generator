@@ -4,7 +4,7 @@ import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
 import { VERSION } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 
@@ -19,7 +19,7 @@ const typeMap = {
 
 function exportToJson(type: ExportJsonType): void {
   if (options.app.mode) {
-    tip(t("Data cannot be exported when edit mode is active, please exit the mode and retry"), false, "error");
+    toast(t("Data cannot be exported when edit mode is active, please exit the mode and retry"), "error");
     return;
   }
   Dialog.closeAll(undefined, { keepMessages: true });
@@ -32,7 +32,7 @@ function exportToJson(type: ExportJsonType): void {
   link.download = `${getFileName(type)}.json`;
   link.href = URL;
   link.click();
-  tip(savedMessage(link.download), true, "success", 7000);
+  toast(savedMessage(link.download), "success");
   window.URL.revokeObjectURL(URL);
   log.timeEnd("exportToJson");
 }

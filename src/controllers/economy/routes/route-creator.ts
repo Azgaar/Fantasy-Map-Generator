@@ -8,7 +8,8 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { addControlCells, addControlPoints } from "@/ui/map/control-points";
 import { stopMapPlacement } from "@/ui/map/map-placement";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
@@ -26,7 +27,7 @@ function open(defaultGroup?: string): void {
   isCellsLayerForced = !Layers.isOn("cells");
   Layers.show("cells");
 
-  tip(t("Click to add route point"), true);
+  StatusLine.pin("routeCreator", t("Click to add route point"));
   addControlCells();
   addControlPoints();
   select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", onClick);
@@ -129,7 +130,7 @@ function drawRoute(points: number[][]): void {
 function completeCreation(): void {
   const points = creatorPoints;
   if (points.length < 2) {
-    tip(t("Add at least 2 points"), false, "error");
+    toast(t("Add at least 2 points"), "error");
     return;
   }
 
@@ -147,7 +148,7 @@ function closeRouteCreator(): void {
   setTempRoute(null);
 
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("routeCreator");
 
   if (isCellsLayerForced) Layers.hide("cells");
   isCellsLayerForced = false;

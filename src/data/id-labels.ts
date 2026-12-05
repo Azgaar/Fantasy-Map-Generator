@@ -368,7 +368,10 @@ export const BATTLE_OUTCOME_LABELS: Record<string, string> = {
   defeat: t("Defeat"),
   "disastrous defeat": t("Disastrous defeat"),
   "disorderly retreat": t("Disorderly retreat"),
-  "raised the siege": t("Raised the siege")
+  "raised the siege": t("Raised the siege"),
+  withdrew: t("Withdrew"),
+  surrendered: t("Surrendered"),
+  "held the field": t("Held the field")
 };
 
 export const BATTLE_STATUS_LABELS: Record<string, string> = {

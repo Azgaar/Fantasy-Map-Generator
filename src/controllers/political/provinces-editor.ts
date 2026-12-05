@@ -53,7 +53,8 @@ import { createAnnexMode } from "@/ui/map/annex-mode";
 import { highlightElement, highlightOutline } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { groupByValue, unique } from "@/utils/array-utils";
 import { getRandomColor } from "@/utils/color-utils";
 import { isLand } from "@/utils/height-utils";
@@ -652,7 +653,7 @@ function declareProvinceIndependence(provinceId: number): [number, number] | und
     removeEmblem("province", provinceId);
     return [oldStateId, newStateId];
   } catch (error) {
-    tip(errorText(error), false, "error");
+    toast(errorText(error), "error");
   }
 }
 
@@ -673,7 +674,7 @@ function changePopulation(province: number): void {
   const p = pack.provinces[province];
   const cells = pack.cells.i.filter(i => pack.cells.province[i] === province);
   if (!cells.length) {
-    tip(t("No cells, cannot change population"), false, "error");
+    toast(t("No cells, cannot change population"), "error");
     return;
   }
   const rural = rn(p.rural! * options.map.units.population.scale);
@@ -715,7 +716,7 @@ function changePopulation(province: number): void {
     try {
       Provinces.setPopulation(province, +ruralPop.value || 0, +urbanPop.value || 0);
     } catch (error) {
-      tip(errorText(error), false, "error");
+      toast(errorText(error), "error");
       return;
     }
     Layers.draw("population");
@@ -1155,11 +1156,7 @@ function openPaintEditor(): void {
       if (!isLand(cell, pack) || !pack.cells.state[cell]) return false;
       if (pack.cells.state[cell] !== pack.provinces[nextProvince].state) return false;
       if (!currentProvince || cell !== pack.provinces[currentProvince].center) return true;
-      tip(
-        t("Province center cannot be assigned to a different region. Please remove the province first"),
-        false,
-        "error"
-      );
+      toast(t("Province center cannot be assigned to a different region. Please remove the province first"), "error");
       return false;
     },
     dontOverrideControl: true,
@@ -1184,7 +1181,7 @@ function enterAddProvinceMode(this: HTMLElement): void {
 
   options.app.mode = "addProvince";
   this.classList.add("pressed");
-  tip(t("Click on the map to place a new province center"), true);
+  StatusLine.pin("provinceAdd", t("Click on the map to place a new province center"));
   select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", addProvince);
   ensureEl("provincesBodySection")
     .querySelectorAll<HTMLElement>("div > input, select, span, svg")
@@ -1199,7 +1196,7 @@ function addProvince(this: SVGElement, event: MouseEvent): void {
   try {
     province = Provinces.add(x, y);
   } catch (error) {
-    tip(errorText(error), false, "error");
+    toast(errorText(error), "error");
     return;
   }
   if (event.shiftKey === false) exitAddProvinceMode();
@@ -1217,7 +1214,7 @@ function addProvince(this: SVGElement, event: MouseEvent): void {
 function exitAddProvinceMode(): void {
   options.app.mode = null;
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("provinceAdd");
   ensureEl("provincesBodySection")
     .querySelectorAll<HTMLElement>("div > input, select, span, svg")
     .forEach(e => {
@@ -1352,7 +1349,7 @@ function openProvinceMergeDialog(): void {
           const formData = new FormData(ensureEl<HTMLFormElement>("mergeProvincesForm"));
           const primaryProvinceId = Number(formData.get("rulingProvince"));
           if (!primaryProvinceId) {
-            tip(t("Please select a province to merge into"), false, "error");
+            toast(t("Please select a province to merge into"), "error");
             return false;
           }
 
@@ -1361,7 +1358,7 @@ function openProvinceMergeDialog(): void {
             .map(Number)
             .filter(provinceId => provinceId !== primaryProvinceId);
           if (!provincesToMergeIds.length) {
-            tip(t("Please select several provinces to merge"), false, "error");
+            toast(t("Please select several provinces to merge"), "error");
             return false;
           }
 

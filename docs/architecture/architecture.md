@@ -299,9 +299,12 @@ state**._ A controller does **not** hold pure static data, services, or serializ
 - `ui/dialog/` — the `Dialog` window, dialog helpers, editor tables, sorting, line highlighting, the per-browser dialog state
 - `ui/elements/` — reusable elements with no map knowledge (`fill-box`, `slider-input`, `checkbox`); how
   components carry their styles is in the [UI style guide](./ui-style-guide.md)
-- `ui/tooltips.ts` — the tip line
+- `ui/hover-tooltip.ts` — the floating tooltip by the pointer for every `data-tip` outside the map
+- `ui/status-line.ts` — the line at the bottom: what the pointer is over on the map (`StatusLine.readout`), else the hint of the mode on (`StatusLine.pin(key, …)` / `unpin(key)`)
+- `ui/toasts.ts` — `toast(message, type?)`: action results, warnings and input mistakes; errors stay until clicked
+- `ui/error-dialog.ts` — `showError(error, context?)` for a failed operation, and the uncaught-error report installed at boot
 - `ui/map/` — interaction with the map canvas: pan and zoom, the default map events (`viewbox-events`),
-  the hover tooltip, the brush (`map-brush`, which owns the size control, radius circle and gestures
+  the map hover, the brush (`map-brush`, which owns the size control, radius circle and gestures
   while each tool supplies what a stroke does), placement, `reveal`, and map modes such as `annex-mode`,
   which the States and Provinces editors both drive with their own merge logic
 
@@ -393,15 +396,15 @@ The `Controllers` and `Services` registries are lazy handles, not eager dependen
 dispatch through them (`viewbox-events` opens an editor on click), the model and renderers may not.
 Type-only imports (`import type { LayerId }`) carry no runtime dependency and may cross.
 
-So `states-editor` imports `tip` from `ui/tooltips`, but a **model or a renderer module that wants
-to show a tooltip may not** — that import would point up the stack. Move the message to the
+So `states-editor` imports `toast` from `ui/toasts`, but a **model or a renderer module that wants
+to show a message may not** — that import would point up the stack. Move the message to the
 controller that owns the interaction, or let the caller pass the behavior down: `createRegistry` in
 `utils/registry.ts` takes its loading feedback from the registry that builds it, and the minimap
 follows the camera through `onViewportChange` in `ui/map/zoom.ts` rather than being called by it.
 
 Three seams carry what still has to travel up:
 
-- **`notify`** (`utils/notices.ts`): a model or renderer message for the user; `ui/tooltips` shows it.
+- **`notify`** (`utils/notices.ts`): a model or renderer message for the user; `ui/toasts` shows it.
 - **`report`** (`utils/notices.ts`): a generator's message for the end of a pipeline run, such as an
   extreme-climate warning. A run starts with an empty list; once the map is drawn, `showReports`
   (`ui/dialog/dialog-helpers.ts`) shows every report of the run in one window. A tooltip notice would

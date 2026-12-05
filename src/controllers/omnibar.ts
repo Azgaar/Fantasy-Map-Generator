@@ -6,7 +6,7 @@ import type { LayerId } from "@/renderers/layers";
 import { Layers } from "@/renderers/layers";
 import { App } from "@/ui/app-commands";
 import { openEntity, reveal, revealEntity } from "@/ui/map/reveal";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
@@ -592,7 +592,7 @@ class OmnibarController {
         else this.navigate(result.target); // the entity has no editor, so reveal it instead
       }
     } catch {
-      tip(t("Could not open the search result. Please try again."), false, "error");
+      toast(t("Could not open the search result. Please try again."), "error");
     } finally {
       this.busy = false;
     }
@@ -629,7 +629,7 @@ class OmnibarController {
   }
 
   private report(message: string, type?: "warn" | "error"): void {
-    if (type) tip(message, false, type, 4000);
+    if (type) toast(message, type);
     else if (this.status) this.status.textContent = message;
   }
 

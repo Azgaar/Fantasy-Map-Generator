@@ -92,7 +92,8 @@ import { cleanupData, VERSION } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { invokeActiveZooming, resetZoom, setMapZoom, setTranslateExtent, setZoomExtent, zoomTo } from "@/ui/map/zoom";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import * as arrayUtils from "@/utils/array-utils";
 import * as colorUtils from "@/utils/color-utils";
 import * as commonUtils from "@/utils/common-utils";
@@ -225,8 +226,8 @@ const FMG = {
   Controllers,
   Services,
 
-  tip,
-  clearMainTip,
+  toast,
+  StatusLine,
   Dialog,
   zoomTo,
   resetZoom,

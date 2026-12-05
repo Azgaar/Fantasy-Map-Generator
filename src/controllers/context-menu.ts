@@ -82,6 +82,11 @@ class ContextMenuController {
         <span class="${icon}"></span><span class="name">${escapeHtml(name || kind)}</span>${name ? `<span class="kind">${escapeHtml(kind)}</span>` : ""}
       </button>`;
     });
+    const regiment = this.rows.find(({ ref }) => ref.type === "regiment")?.ref;
+    if (regiment && MapEntities.get(regiment) && !options.app.mode)
+      rows.push(/* html */ `<button type="button" role="menuitem" data-action="attack">
+        <span class="icon-button-melee"></span><span class="name">${t("Attack foreign regiment")}</span>
+      </button>`);
     if (Connection.isConnected())
       rows.push(/* html */ `<button type="button" role="menuitem" data-action="ask">
         <span class="icon-help"></span><span class="name">${t("What's there?")}</span>
@@ -128,7 +133,7 @@ class ContextMenuController {
           opacity: 0.55;
         }
 
-        #contextMenu button[data-action="ask"] {
+        #contextMenu button[data-index] + button[data-action] {
           margin-top: 0.25em;
           border-top: 1px solid color-mix(in srgb, var(--bg-main) 22%, transparent);
         }
@@ -223,11 +228,22 @@ class ContextMenuController {
       this.ask();
       return;
     }
+    if (button.dataset.action === "attack") {
+      this.attack();
+      return;
+    }
 
     const row = this.rowOf(button);
     this.close();
     if (!row || (row.element && openEditor(row.element))) return;
     if (!openEntity(row.ref)) revealEntity(row.ref);
+  }
+
+  /** Pick the regiment and wait for a click on the one it is to attack */
+  private attack(): void {
+    const regiment = this.rows.find(({ ref }) => ref.type === "regiment")?.ref;
+    this.close();
+    if (regiment) Controllers.RegimentEditor.attack(`#${MapEntities.getElementId(regiment)}`);
   }
 
   private ask(): void {

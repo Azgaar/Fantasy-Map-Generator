@@ -172,6 +172,14 @@ Search the existing issues first, then report at https://github.com/Azgaar/Fanta
 
 Say what happened, what you expected and how to repeat it, for example: "Load the attached map, rename Northport to Southport, save and reload: the name is Northport again." Add the FMG version, browser and OS, the .map file in a ZIP and any error text or screenshots
 
+### An Error window opened. What should I do?
+
+It means an operation failed, such as an export or an autosave. Press Copy in the window to put the error details, the FMG version and your browser on the clipboard, then paste them into a bug report on GitHub or in #fmg-bugs on Discord. Save the map first if you can. Mistakes like clicking where a burg can't be placed show as a short red message above the bottom line instead, and need no report
+
+### Where do tooltips and messages show?
+
+Hover a control to see its tooltip next to the pointer. On the map, the line at the bottom of the screen describes what the pointer is over: a burg, a label, or the active layer's value in the cell, such as its biome or height; over nothing to describe, it shows the hint of the tool in use. Results of actions and warnings appear above that line for a few seconds, errors stay until clicked; hover one to keep it, click it to close it. Options -> Interface settings -> Tooltip size scales all of them
+
 ### Does telling the assistant about a bug submit it to GitHub?
 
 No, chatting only gets advice. To file a report on Discord use /bug or /idea, or the message menu's Apps -> Report this as a bug. A moderator reviews it before it reaches GitHub; follow the GitHub link you get. You can also use the GitHub forms directly
@@ -1050,7 +1058,7 @@ Yes, press Space and type a name: states, burgs, rivers, markers and most other 
 
 ### What does right-click on the map do? How do I reach something hidden under another element?
 
-It lists everything at that spot across all layers, including what is hidden under other elements or on hidden layers. Click a row to open its editor. Shift + right-click opens the browser's own menu
+It lists everything at that spot across all layers, including what is hidden under other elements or on hidden layers. Click a row to open its editor. On a regiment, Attack foreign regiment starts a battle: click the regiment to attack. Shift + right-click opens the browser's own menu
 
 ### How do I undo a point while drawing a journey path?
 

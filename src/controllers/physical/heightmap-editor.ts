@@ -38,7 +38,8 @@ import { dialogState } from "@/ui/dialog/state";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { redrawTracedImage, resetZoom } from "@/ui/map/zoom";
 import { sortableList } from "@/ui/sortable-list";
-import { clearMainTip, showMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { changeViewMode } from "@/ui/view-mode-switch";
 import { last } from "@/utils/array-utils";
 import { createBrushStroke } from "@/utils/brush-utils";
@@ -465,7 +466,7 @@ function enterHeightmapEditMode(mode: string, tool?: string): void {
 
   options.app.mode = "heightmap";
   Dialog.closeAll();
-  tip(t("Heightmap edit mode is active. Click on “Exit Customization” to finalize the heightmap"), true);
+  pinModeHint();
 
   ensureEl("options")
     .querySelectorAll<HTMLElement>(".tabcontent")
@@ -551,7 +552,6 @@ function moveCursor(this: SVGElement, event: Event): void {
   ensureEl("heightmapInfoY").innerHTML = String(rn(y));
   ensureEl("heightmapInfoCell").innerHTML = String(cell);
   ensureEl("heightmapInfoHeight").innerHTML = `${grid.cells.h[cell]} (${getFriendlyHeight(grid.cells.h[cell])})`;
-  if (ensureEl("tooltip").dataset.main) showMainTip();
 
   // move radius circle if drag mode is active (brushes panel may not be the open tool)
   const pressed = findEl("brushesButtons")?.querySelector<HTMLElement>("button.pressed");
@@ -578,7 +578,7 @@ function getFriendlyHeight(h: number): string {
 // Exit customization mode
 async function finalizeHeightmap(): Promise<void> {
   if (select<SVGElement, unknown>("#viewbox").select("#heights").selectAll("*").size() < 200) {
-    tip(t("Insufficient land area. There should be at least 200 land cells!"), false, "error");
+    toast(t("Insufficient land area. There should be at least 200 land cells!"), "error");
     return;
   }
 
@@ -596,7 +596,7 @@ async function finalizeHeightmap(): Promise<void> {
 
   Dialog.closeAll();
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("heightmap");
   resetZoom();
 
   findEl("preview")?.remove();
@@ -617,7 +617,7 @@ async function finalizeHeightmap(): Promise<void> {
     // the editor is exited anyway, so the user isn't stuck in it; a Risk edit leaves the map as it was
     log.error(error);
     const failed = t("Failed to apply the edited heightmap: {{error}}", { error: (error as Error).message });
-    tip(mode === "risk" ? sentences(failed, t("The map is unchanged")) : failed, false, "error", 6000);
+    toast(mode === "risk" ? sentences(failed, t("The map is unchanged")) : failed, "error");
   }
   riskBaseHeights = null;
 
@@ -654,11 +654,18 @@ function restoreRiskedData(): void {
   select(Layers.get("ice").find()).selectAll("*").remove();
 }
 
+/** The mode's hint, with the number of cells the last edit changed */
+function pinModeHint(changed?: number): void {
+  const hint = t("Heightmap edit mode is active. Click on “Exit Customization” to finalize the heightmap");
+  const count = changed === undefined ? [] : [t("Cells changed: {{cells}}", { cells: changed })];
+  StatusLine.pin("heightmap", sentences(hint, ...count));
+}
+
 // trigger heightmap redraw and history update if at least 1 cell is changed
 function updateHeightmap(): void {
   const prev = last(edits);
   const changed = grid.cells.h.reduce((s: number, h: number, i: number) => (h !== prev[i] ? s + 1 : s), 0);
-  tip(t("Cells changed: {{cells}}", { cells: changed }));
+  pinModeHint(changed);
   if (!changed) return;
 
   const cellTypeFilter = findEl<HTMLSelectElement>("cellTypeFilter")?.value ?? filterState.cellType;
@@ -1077,7 +1084,7 @@ function placeLinearFeature(this: SVGElement, event: MouseEvent): void {
 
   const power = ensureEl<HTMLInputElement>("heightmapLinePower").valueAsNumber;
   if (power === 0) {
-    tip(t("Power should not be zero"), false, "error");
+    toast(t("Power should not be zero"), "error");
     return;
   }
 
@@ -1116,21 +1123,21 @@ function applyFillBrush(this: SVGElement, event: MouseEvent): void {
 
   const cellTypeFilter = ensureEl<HTMLSelectElement>("cellTypeFilter").value;
   if (cellTypeFilter === "water") {
-    tip(t("Fill brush is not available with 'only water cells' filter"), false, "error");
+    toast(t("Fill brush is not available with 'only water cells' filter"), "error");
     return;
   }
   if (cellTypeFilter === "land" && isWaterFill) {
-    tip(t("Land filter is active, water areas cannot be filled"), false, "error");
+    toast(t("Land filter is active, water areas cannot be filled"), "error");
     return;
   }
 
   const { selection, reachedBorder } = collectFillSelection(start, isWaterFill, startHeight);
   if (selection.length < MIN_FILL_CELLS) {
-    tip(t("No enclosed area found to fill"), false, "error");
+    toast(t("No enclosed area found to fill"), "error");
     return;
   }
   if (isWaterFill && reachedBorder) {
-    tip(t("Selected water area is open to map border and is not enclosed"), false, "error");
+    toast(t("Selected water area is open to map border and is not enclosed"), "error");
     return;
   }
 
@@ -1302,7 +1309,7 @@ function changeHeightForSelection(selection: number[], start: number): void {
 function cellTypeFilterChange(): void {
   const cellTypeFilter = ensureEl<HTMLSelectElement>("cellTypeFilter");
   if (cellTypeFilter.value === "land" && ensureEl("heightmapEditMode").innerHTML === "keep") {
-    tip(t("You cannot change the coastline in 'Keep' edit mode"), false, "error");
+    toast(t("You cannot change the coastline in 'Keep' edit mode"), "error");
     cellTypeFilter.value = "all";
   }
   filterState.cellType = cellTypeFilter.value as typeof filterState.cellType;
@@ -1329,11 +1336,11 @@ function rescaleWithCondition(): void {
   const operator = ensureEl<HTMLSelectElement>("conditionSign").value;
   const operand = ensureEl<HTMLInputElement>("rescaleModifier").valueAsNumber;
   if (Number.isNaN(operand)) {
-    tip(t("Operand should be a number"), false, "error");
+    toast(t("Operand should be a number"), "error");
     return;
   }
   if ((operator === "add" || operator === "subtract") && !Number.isInteger(operand)) {
-    tip(t("Operand should be an integer"), false, "error");
+    toast(t("Operand should be an integer"), "error");
     return;
   }
 
@@ -1369,16 +1376,16 @@ function disruptAllHeights(): void {
 function startFromScratch(): void {
   const cellTypeFilter = ensureEl<HTMLSelectElement>("cellTypeFilter").value;
   if (cellTypeFilter === "land") {
-    tip(t("Not allowed when 'only land cells' filter is set"), false, "error");
+    toast(t("Not allowed when 'only land cells' filter is set"), "error");
     return;
   }
   if (cellTypeFilter === "water") {
-    tip(t("Not allowed when 'only water cells' filter is set"), false, "error");
+    toast(t("Not allowed when 'only water cells' filter is set"), "error");
     return;
   }
   const someHeights = grid.cells.h.some((h: number) => h);
   if (!someHeights) {
-    tip(t("Heightmap is already cleared, please do not click twice if not required"), false, "error");
+    toast(t("Heightmap is already cleared, please do not click twice if not required"), "error");
     return;
   }
 
@@ -1616,7 +1623,7 @@ function changeTemplate(template: string): void {
 
   const steps = templateString.split("\n");
   if (!steps.length) {
-    tip(t("Heightmap template: no steps defined"), false, "error");
+    toast(t("Heightmap template: no steps defined"), "error");
     return;
   }
 
@@ -1704,7 +1711,7 @@ function pickTemplateFile(): void {
 function uploadTemplate(dataLoaded: string): void {
   const steps = dataLoaded.split(/\r?\n/).filter(Boolean);
   if (!steps.length) {
-    tip(t("Cannot parse the template, please check the file"), false, "error");
+    toast(t("Cannot parse the template, please check the file"), "error");
     return;
   }
   ensureEl("templateBody").innerHTML = "";
@@ -1750,8 +1757,8 @@ function openImageConverter(): void {
 
   setOverlayOpacity(0);
   lockEditTools(true);
-  clearMainTip();
-  tip(t("Image Converter is opened. Upload image and assign height value for each color"), false, "warn"); // main tip
+  StatusLine.unpin("heightmap");
+  toast(t("Image Converter is opened. Upload image and assign height value for each color"), "warn"); // main tip
 
   // remove all heights
   grid.cells.h = new Uint8Array(grid.cells.i.length);
@@ -1922,7 +1929,7 @@ function autoAssing(type: string): void {
     heightsFromImage(+ensureEl<HTMLInputElement>("convertColors").value);
     unassigned = colorsUnassignedContainer.querySelectorAll<HTMLElement>("div");
     if (!unassigned.length) {
-      tip(t("No unassigned colors. Please load an image and click the button again"), false, "error");
+      toast(t("No unassigned colors. Please load an image and click the button again"), "error");
       return;
     }
   }
@@ -2009,7 +2016,7 @@ function setOverlayOpacity(v: number): void {
 
 function applyConversion(): void {
   if (ensureEl("colorsAssignedContainer").childElementCount < 3) {
-    tip(t("Please assign colors to heights first"), false, "error");
+    toast(t("Please assign colors to heights first"), "error");
     return;
   }
 
@@ -2043,7 +2050,7 @@ function restoreImageConverterState(): void {
   ensureEl("colorsUnassigned").style.display = "none";
   ensureEl("colorsSelectValue").innerHTML = ensureEl("colorsSelectFriendly").innerHTML = "0";
   select<SVGElement, unknown>("#viewbox").style("cursor", "default").on(".drag", null);
-  tip(t("Heightmap edit mode is active. Click on “Exit Customization” to finalize the heightmap"), true);
+  pinModeHint();
   Dialog.destroy("imageConverter");
   openBrushesPanel();
 }
@@ -2090,7 +2097,7 @@ function toggleHeightmapPreview(): void {
   const raster = Grid.getRaster();
   preview.width = raster.width;
   preview.height = raster.height;
-  preview.addEventListener("mouseover", () => tip(t("Heightmap preview. Click to download a screen-sized image")));
+  preview.dataset.tip = t("Heightmap preview. Click to download a screen-sized image");
   preview.addEventListener("click", downloadPreview);
   drawHeightmapPreview();
 }

@@ -5,7 +5,7 @@ import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { MapBrush } from "@/ui/map/map-brush";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { findVertices, VertexBrush } from "./vertex-brush";
@@ -52,7 +52,10 @@ function open(): void {
   render();
   addListeners();
   brush.attach();
-  tip(t("Wrap tool: drag to reshape cells, Shift + drag to resize the brush, Space + drag to pan the map"), true);
+  StatusLine.pin(
+    "wrap",
+    t("Wrap tool: drag to reshape cells, Shift + drag to resize the brush, Space + drag to pan the map")
+  );
   updateControls();
 }
 
@@ -272,7 +275,7 @@ function cleanup(): void {
   brush = null;
 
   removeMesh();
-  clearMainTip();
+  StatusLine.unpin("wrap");
   history = [];
   index = 0;
   baseline.clear();

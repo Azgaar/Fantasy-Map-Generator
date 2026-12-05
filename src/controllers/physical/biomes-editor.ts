@@ -25,7 +25,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { groupByValue } from "@/utils/array-utils";
 import { getRandomColor } from "@/utils/color-utils";
 import { openURL } from "@/utils/common-utils";
@@ -398,7 +398,7 @@ function biomeChangeHabitability(el: HTMLInputElement): void {
   const failed = Number.isNaN(+el.value) || +el.value < 0 || +el.value > 9999;
   if (failed) {
     el.value = String(pack.biomes[biome].habitability);
-    tip(t("Please provide a valid number in range 0-9999"), false, "error");
+    toast(t("Please provide a valid number in range 0-9999"), "error");
     return;
   }
   Biomes.setHabitability(biome, +el.value);
@@ -415,7 +415,7 @@ function editBiomeNote(el: HTMLElement): void {
 function openWiki(el: HTMLElement): void {
   const biomeName = el.closest<HTMLElement>(".biomes")?.dataset.name;
   if (biomeName === "Custom" || !biomeName) {
-    tip(t("Please fill in the biome name"), false, "error");
+    toast(t("Please fill in the biome name"), "error");
     return;
   }
 
@@ -478,7 +478,7 @@ function addCustomBiome(): void {
   try {
     Biomes.add("Custom", getRandomColor(), 50);
   } catch {
-    tip(t("Maximum number of biomes reached (255), data cleansing is required"), false, "error");
+    toast(t("Maximum number of biomes reached (255), data cleansing is required"), "error");
     return;
   }
 
