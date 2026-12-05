@@ -8,7 +8,7 @@ Goods are placed one by one in random order. The first deposit of a good lands o
 
 A cell holds at most one good. Glacier cells are skipped entirely while the Glacier biome habitability is `0`.
 
-A deposit yields its cell's population in units a day, counting up to 10 population points, times the good's multipliers. Because the counts are per map, a deposit yields more on a bigger map: the yield is multiplied by the map's cells ÷ 5,000. Deposits raise their cells' attraction for settlers, so people tend to live near them. A deposit on an empty cell yields nothing.
+A deposit yields its cell's population in units a day, counting up to 10 population points, times the good's multipliers. Because the counts are per map, a deposit yields more on a bigger map: the yield is multiplied by the map's cells ÷ 5,000. Deposits raise their cells' attraction for settlers, so people tend to live near them: more on fertile land, little in deserts or tundra, and only up to a limit however valuable the good. A deposit on an empty cell yields nothing.
 
 The good's editor can also place deposits by output: set how many units a day its deposits should yield, and they are re-placed the same way until they yield it.
 
