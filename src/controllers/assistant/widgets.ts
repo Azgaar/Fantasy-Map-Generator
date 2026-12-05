@@ -10,7 +10,7 @@ import type { Emblem } from "@/types/emblems";
 import type { Point } from "@/types/global";
 import { App } from "@/ui/app-commands";
 import { clearEntityMarks, markEntities, openEntity as openEditor, reveal, revealEntity } from "@/ui/map/reveal";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { type LinkResolver, renderMarkdown } from "@/utils/markdown";
 import { findEl } from "@/utils/node-utils";
@@ -366,7 +366,7 @@ function openEntity(key: string): void {
   const ref = MapEntities.resolveKey(key);
   if (!ref) return;
   if (revealEntity(ref, panel()) || openEditor(ref)) return;
-  tip(t("This element has no map location"), false, "warn", 4000);
+  toast(t("This element has no map location"), "warn");
 }
 
 function runCommand(id: string): void {
@@ -380,7 +380,7 @@ function toggleMarks(widget: Of<"entities">): void {
   }
   const refs = widget.entities.flatMap(key => MapEntities.resolveKey(key) ?? []);
   marked = markEntities(refs, panel()) ? widget : null;
-  if (!marked) tip(t("These entities have no map location"), false, "warn", 4000);
+  if (!marked) toast(t("These entities have no map location"), "warn");
 }
 
 function clearMarks(): void {

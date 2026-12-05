@@ -3,7 +3,7 @@
 import { CustomIcons, Icons } from "@/model/icons";
 import { Dialog } from "@/ui/dialog/dialog";
 
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
@@ -135,7 +135,7 @@ export function openPositioner(id: string): void {
     const fitted = await IconPictures.fit(icon);
     if (!dialog.isConnected) return;
     show(toFrame(fitted));
-    tip(t("The frame is fitted to the picture"), false, "success", 2000);
+    toast(t("The frame is fitted to the picture"), "success");
   });
 
   let applied = false;

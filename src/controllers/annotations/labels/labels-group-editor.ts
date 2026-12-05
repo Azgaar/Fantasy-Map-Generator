@@ -14,7 +14,7 @@ import { getGroupStyle } from "@/renderers/labels/label-groups";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 
@@ -237,7 +237,7 @@ function onBodyClick(event: Event): void {
 function removeRow(row: HTMLTableRowElement): void {
   const rows = ensureEl("labelGroupsBody").children;
   if (rows.length < 2) {
-    tip(t("At least one group should be defined"), false, "error");
+    toast(t("At least one group should be defined"), "error");
     return;
   }
 
@@ -286,7 +286,7 @@ function submitForm(event: Event): void {
   if (!validateForm()) return;
 
   const rows = Array.from(ensureEl("labelGroupsBody").children) as HTMLTableRowElement[];
-  if (!rows.length) return void tip(t("At least one group should be defined"), false, "error");
+  if (!rows.length) return void toast(t("At least one group should be defined"), "error");
 
   const newGroupNames = new Set<string>();
   rows.forEach(row => {

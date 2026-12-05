@@ -38,7 +38,7 @@ The **1 map pixel** slider decides how many distance units one map pixel represe
 
 ### Altitude
 
-The altitude section has a dropdown to select the name of the unit used for height and a slider. This measures sea depth, mountains, lake depth and more. When you click on layers preset → heightmap, the map tooltip will show the heights in the unit that you choose in altitude.
+The altitude section has a dropdown to select the name of the unit used for height and a slider. This measures sea depth, mountains, lake depth and more. When you click on layers preset → heightmap, the status line at the bottom will show the heights in the unit that you choose in altitude.
 
 The dropdown has these units to choose from:
 

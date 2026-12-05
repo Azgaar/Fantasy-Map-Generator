@@ -1,4 +1,4 @@
-import { loadingTip } from "@/ui/tooltips";
+import { loadingTip } from "@/ui/status-line";
 import { createRegistry } from "@/utils/registry";
 
 export const Controllers = createRegistry(

@@ -49,7 +49,7 @@ async function dragBrush(
 
 beforeEach(() => {
   document.body.innerHTML =
-    '<div id="dialogs"><div id="parentDialog" class="dialog"></div></div><div id="tooltip"></div><svg><g id="viewbox"></g><g id="debug" data-layer="debug"></g></svg>';
+    '<div id="dialogs"><div id="parentDialog" class="dialog"></div></div><div id="statusLine"></div><svg><g id="viewbox"></g><g id="debug" data-layer="debug"></g></svg>';
   options.app.mode = null;
   vi.spyOn(Pack, "findCell").mockReturnValue(3);
   globalThis.pack = {

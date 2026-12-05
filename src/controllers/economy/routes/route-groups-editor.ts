@@ -4,7 +4,7 @@ import { Routes } from "@/model/economy/routes-generator";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 
@@ -75,11 +75,11 @@ function addGroup(): void {
       .replace(/ /g, "_")
       .replace(/[^\w\s]/gi, "");
 
-    if (!group) return tip(t("Invalid group name"), false, "error");
+    if (!group) return toast(t("Invalid group name"), "error");
     if (!group.startsWith("route-")) group = `route-${group}`;
     if (Object.hasOwn(styles.routes.groups, group))
-      return tip(t("Element with this name already exists. Provide a unique name"), false, "error");
-    if (Number.isFinite(+group.charAt(0))) return tip(t("Group name should start with a letter"), false, "error");
+      return toast(t("Element with this name already exists. Provide a unique name"), "error");
+    if (Number.isFinite(+group.charAt(0))) return toast(t("Group name should start with a letter"), "error");
 
     // the store is authoritative: seed an entry so style edits and presets can address the group
     const template = styles.routes.groups.roads || Object.values(styles.routes.groups)[0];

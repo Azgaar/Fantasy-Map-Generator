@@ -25,7 +25,6 @@ vi.mock("@/ui/map/reveal", () => ({
   markEntities: mocks.mark,
   clearEntityMarks: mocks.clear
 }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
 vi.mock("@/renderers/draw-goods", () => ({ goodBadge: ({ icon }: { icon: string }) => `<use href="#${icon}"/>` }));
 vi.mock("@/services/io/export", () => ({ ExportMap: { getRegionImage: mocks.image } }));
 

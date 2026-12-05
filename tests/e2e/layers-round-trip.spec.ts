@@ -40,7 +40,7 @@ test.describe("layers round-trip", () => {
     await page.goto("/?seed=other-seed&width=1280&height=720");
     await waitForMap(page);
     await page.locator("#mapToLoad").setInputFiles({ name: "round-trip.map", mimeType: "text/plain", buffer });
-    await expect(page.locator("#tooltip")).toContainText("Map is successfully loaded", { timeout: 120000 });
+    await expect(page.locator("#toasts")).toContainText("Map is successfully loaded", { timeout: 120000 });
 
     const after = await page.evaluate(() => FMG.Layers.state);
     expect(after).toEqual(before);

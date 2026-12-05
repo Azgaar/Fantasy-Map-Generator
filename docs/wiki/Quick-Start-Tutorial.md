@@ -72,7 +72,7 @@ Let’s move to the settings overview. Open the Menu and click on the _Options_ 
 
 Interface settings:
 * _Interface size_: size of the control panes. If the GUI size is too small, please also check out browser's zoom level (<kbd>Ctrl +</kbd>, <kbd>Ctrl -</kbd>).
-* _Tooltip size_: size of the tooltips displayed at the bottom of the screen.
+* _Tooltip size_: size of the tooltips by the pointer, the messages and the status line at the bottom of the screen.
 * _Theme color_: main color of the control panes.
 * _Transparency_: opacity of the control panes.
 * _Azgaar Assistant_: show or hide the call bubble in the bottom right corner. The Assistant answers questions about using the Generator. Connect your own AI key or local model to ask about the open map and get note and name changes proposed for you to apply.

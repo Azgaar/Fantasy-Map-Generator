@@ -35,7 +35,7 @@ test("failure is atomic, reported once, cached across redraws, and explicitly re
   await Icons.load("goods");
   expect(log).toHaveBeenCalledExactlyOnceWith("Failed to load goods icons", error);
   expect(notify).toHaveBeenCalledTimes(1);
-  expect(notify).toHaveBeenCalledWith(expect.stringContaining("goods"), "error", 8000);
+  expect(notify).toHaveBeenCalledWith(expect.stringContaining("goods"), "error");
   expect(append).toHaveBeenCalledTimes(1);
 
   // an explicit demand starts a fresh attempt

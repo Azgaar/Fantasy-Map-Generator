@@ -16,9 +16,11 @@ import { getSceneLabel, redrawLabel } from "@/renderers/labels/labels-renderer";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
+import { Tooltip } from "@/ui/hover-tooltip";
 import { addControlPoints } from "@/ui/map/control-points";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { showMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -242,15 +244,13 @@ function showTopButtons(): void {
 }
 
 function showEditorTips(event: MouseEvent | TouchEvent): void {
-  showMainTip();
   const target = event.target as SVGElement;
-  const parent = target.parentNode as Element | null;
-  if (target.closest(`#${label.id}`)) {
-    tip(t("Drag to move the label"));
-  } else if (parent?.id === "controlPoints") {
-    if (target.tagName === "circle") tip(t("Drag to move, click to delete the control point"));
-    if (target.tagName === "path") tip(t("Click to add a control point"));
-  }
+  const isControl = (target.parentNode as Element | null)?.id === "controlPoints";
+  if (target.closest(`#${label.id}`)) StatusLine.readout(t("Drag to move the label"));
+  else if (isControl && target.tagName === "circle")
+    StatusLine.readout(t("Drag to move, click to delete the control point"));
+  else if (isControl && target.tagName === "path") StatusLine.readout(t("Click to add a control point"));
+  else StatusLine.readout("");
 }
 
 function drawControlPointsAndLine(): void {
@@ -405,10 +405,9 @@ function changeText(): void {
   const input = ensureEl<HTMLInputElement>("labelText").value;
   label.text = input;
   applyLabelChanges();
-  if (label.type === "state")
-    tip(t("Use States Editor to change the actual state name, not just a label"), false, "warn");
+  if (label.type === "state") toast(t("Use States Editor to change the actual state name, not just a label"), "warn");
   if (label.type === "province")
-    tip(t("Use Provinces Editor to change the actual province name, not just a label"), false, "warn");
+    toast(t("Use Provinces Editor to change the actual province name, not just a label"), "warn");
 }
 
 // a new text for a label, in a name base
@@ -480,7 +479,7 @@ function changeStartOffset(this: HTMLInputElement): void {
 
   label.startOffset = +value;
   applyLabelChanges();
-  tip(t("Label offset: {{value}}%", { value }));
+  Tooltip.show(t("Label offset: {{value}}%", { value }), this);
 }
 
 function changeStartOffsetFromValue(this: HTMLInputElement): void {
@@ -491,19 +490,19 @@ function changeStartOffsetFromValue(this: HTMLInputElement): void {
 
   label.startOffset = value;
   applyLabelChanges();
-  tip(t("Label offset: {{value}}%", { value }));
+  Tooltip.show(t("Label offset: {{value}}%", { value }), this);
 }
 
 function changeRelativeSize(this: HTMLInputElement): void {
   label.fontSize = +this.value;
   applyLabelChanges();
-  tip(t("Label relative size: {{value}}%", { value: this.value }));
+  Tooltip.show(t("Label relative size: {{value}}%", { value: this.value }), this);
 }
 
 function changeLetterSpacingSize(this: HTMLInputElement): void {
   label.letterSpacing = +this.value;
   applyLabelChanges();
-  tip(t("Label letter-spacing size: {{value}}px", { value: this.value }));
+  Tooltip.show(t("Label letter-spacing size: {{value}}px", { value: this.value }), this);
 }
 
 // An empty path means the label is explicitly rendered as a plain text, so it won't fall back to the default geometry

@@ -28,7 +28,7 @@ devtools show its styles on the element itself.
 4. **Static shell markup** (`src/index.html`) stays bare: ids, classes and data attributes. It keeps
    only the loading screen, start states (`display: none`, `opacity: 0`) and the map's SVG `<defs>`
    (patterns, masks, markers); no new styles go there. The module that runs an element owns its stylesheet —
-   the options panel in `app/chrome/options-panel.ts`, the tip line in `ui/tooltips.ts` and the notes
+   the options panel in `app/chrome/options-panel.ts`, the status line in `ui/status-line.ts` and the notes
    box in `ui/map/map-tooltip.ts`; an element only one module uses is created there, as `app/shell.ts`
    does with the drop overlay.
 5. **`src/index.css`** holds the theme tokens, element defaults (`input`, `select`, `button`…), the
@@ -84,7 +84,7 @@ Fixed colors: text `#333`, secondary text `#666`, money gained `#1b7a43` and spe
 - **Secondary text** is `font-size: 0.9em`, often italic and `#666`: totals, hints, units.
 - **Icons** are the `icon-*` font classes (`assets/icons.css`). A clickable icon is a `<span>` with
   `class="icon-x pointer"` and a `data-tip`.
-- **Tooltips** are `data-tip="…"` on the element (`ui/tooltips.ts`), never `title`.
+- **Tooltips** are `data-tip="…"` on the element or an ancestor (`ui/hover-tooltip.ts`), never `title`.
 - **Labels and values** in an entity editor are rows of `<div class="label">` then the value; the
   dialog's `<style>` sets the label width: `#lakeEditor div.label { display: inline-block; width: 7em }`.
 

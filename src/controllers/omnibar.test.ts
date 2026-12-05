@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   toggle: vi.fn(),
   zoom: vi.fn((_x: number, _y: number, _scale: number, _duration: number, onEnd?: () => void) => onEnd?.()),
   labels: vi.fn(() => []),
-  tip: vi.fn()
+  toast: vi.fn()
 }));
 vi.mock("@/renderers/layers", async () => ({
   Layers: {
@@ -44,7 +44,7 @@ vi.mock("@/ui/map/zoom", () => ({ zoomTo: mocks.zoom }));
 vi.mock("@/renderers/viewport/viewport", () => ({ viewport: { width: 1000, height: 800, scale: 1 } }));
 vi.mock("@/renderers/labels/label-data", () => ({ getLabelsIndex: mocks.labels }));
 vi.mock("@/ui/dialog/dialog-helpers", () => ({ closeEntityDialogs: vi.fn(), refreshEditors: vi.fn() }));
-vi.mock("@/ui/tooltips", () => ({ tip: mocks.tip, loadingTip: { start: vi.fn(), end: vi.fn() } }));
+vi.mock("@/ui/toasts", () => ({ toast: mocks.toast }));
 vi.mock("@/controllers", () => ({
   Controllers: new Proxy(
     {},
@@ -341,7 +341,7 @@ describe("Omnibar public behavior", () => {
     key("Enter");
     expect(mocks.open).toHaveBeenCalledWith(1);
     expect(mocks.zoom).not.toHaveBeenCalled();
-    expect(mocks.tip).not.toHaveBeenCalled();
+    expect(mocks.toast).not.toHaveBeenCalled();
   });
 
   it("reports an editor that fails to load instead of failing silently", async () => {
@@ -351,7 +351,7 @@ describe("Omnibar public behavior", () => {
     search("Copper");
     key("Enter");
     await vi.waitFor(() =>
-      expect(mocks.tip).toHaveBeenCalledWith(expect.stringContaining("Could not open"), false, "error")
+      expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining("Could not open"), "error")
     );
   });
 
@@ -495,7 +495,7 @@ describe("Omnibar public behavior", () => {
 
     key("Enter");
     await vi.waitFor(() => expect(mocks.toggle).toHaveBeenCalledWith("rivers"));
-    expect(mocks.tip).not.toHaveBeenCalled();
+    expect(mocks.toast).not.toHaveBeenCalled();
   });
 
   it("navigates results with arrows and keeps Tab inside the palette", () => {

@@ -50,7 +50,8 @@ import { createAnnexMode } from "@/ui/map/annex-mode";
 import { highlightElement, highlightOutline } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { groupByValue } from "@/utils/array-utils";
 import { isLand } from "@/utils/height-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -901,7 +902,7 @@ function renderFormEditor(): void {
 function changePopulation(stateId: number): void {
   const state = pack.states[stateId];
   if (!state.cells) {
-    tip(t("No cells, cannot change population"), false, "error");
+    toast(t("No cells, cannot change population"), "error");
     return;
   }
 
@@ -955,7 +956,7 @@ function changePopulation(stateId: number): void {
     try {
       States.setPopulation(stateId, +ruralPop.value || 0, +urbanPop.value || 0);
     } catch (error) {
-      tip(errorText(error), false, "error");
+      toast(errorText(error), "error");
       return;
     }
     Layers.draw("population");
@@ -1077,7 +1078,7 @@ function togglePercentageMode(): void {
 function showStatesChart(): void {
   const statesData = pack.states.filter(s => !s.removed);
   if (statesData.length < 2) {
-    tip(t("No states to show"), false, "error");
+    toast(t("No states to show"), "error");
     return;
   }
 
@@ -1314,7 +1315,7 @@ function enterAddStateMode(this: HTMLElement): void {
   }
   options.app.mode = "addState";
   this.classList.add("pressed");
-  tip(t("Click on the map to create a new capital or promote an existing burg"), true);
+  StatusLine.pin("stateAdd", t("Click on the map to create a new capital or promote an existing burg"));
   select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", addState);
   ensureEl("statesBodySection")
     .querySelectorAll<HTMLElement>("div > input, select, span, svg")
@@ -1330,7 +1331,7 @@ function addState(this: SVGElement, event: MouseEvent): void {
   try {
     stateId = States.add(x, y);
   } catch (error) {
-    tip(errorText(error), false, "error");
+    toast(errorText(error), "error");
     return;
   }
   if (event.shiftKey === false) exitAddStateMode();
@@ -1345,7 +1346,7 @@ function addState(this: SVGElement, event: MouseEvent): void {
 function exitAddStateMode(): void {
   options.app.mode = null;
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("stateAdd");
   ensureEl("statesBodySection")
     .querySelectorAll<HTMLElement>("div > input, select, span, svg")
     .forEach(e => {
@@ -1398,7 +1399,7 @@ function openStateMergeDialog(): void {
 
           const rulingStateId = Number(formData.get("rulingState"));
           if (!rulingStateId) {
-            tip(t("Please select a state to merge into"), false, "error");
+            toast(t("Please select a state to merge into"), "error");
             return false;
           }
 
@@ -1407,7 +1408,7 @@ function openStateMergeDialog(): void {
             .map(Number)
             .filter(stateId => stateId !== rulingStateId);
           if (!statesToMerge.length) {
-            tip(t("Please select several states to merge"), false, "error");
+            toast(t("Please select several states to merge"), "error");
             return false;
           }
 

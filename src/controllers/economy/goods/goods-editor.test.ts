@@ -11,7 +11,6 @@ vi.mock("@/renderers/layers", async () => ({
     isOn: () => false
   }
 }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), clearMainTip: vi.fn() }));
 vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }));
 vi.mock("@/model/icons", () => ({ Icons: { retry: vi.fn(), href: (id: string) => `#${id}` } }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));

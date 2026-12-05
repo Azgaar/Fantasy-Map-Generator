@@ -7,7 +7,7 @@ import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteButton } from "@/ui/dialog/dialog-helpers";
 import { clearEntityMarks, markEntities } from "@/ui/map/reveal";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { errorText, escapeHtml } from "@/utils/string-utils";
@@ -252,7 +252,7 @@ function change(patch: EventPatch): void {
   try {
     Events.update(eventId, patch);
   } catch (error) {
-    tip(errorText(error), false, "error", 5000);
+    toast(errorText(error), "error");
   }
   fill();
   Chronicle.refresh("start" in patch || "parent" in patch ? eventId : undefined); // moved in the list: brought into view
@@ -323,7 +323,7 @@ function readDate(field: DateField): string | null | undefined {
     }
   }
   if (Dates.isValid(parts)) return Dates.write(parts);
-  tip(t("The calendar has no such day"), false, "error", 4000);
+  toast(t("The calendar has no such day"), "error");
   return undefined;
 }
 
@@ -355,7 +355,7 @@ function onClick(event: MouseEvent): void {
 /** Zoom to the event's place and mark it for a moment */
 function focus(event: MapEvent): void {
   if (!markEntities([{ type: "event", id: event.i }]))
-    return void tip(t("The event has no place on the map"), false, "warn", 3000);
+    return void toast(t("The event has no place on the map"), "warn");
   clearTimeout(unmark);
   unmark = window.setTimeout(() => {
     clearEntityMarks();
@@ -388,7 +388,7 @@ function changeParent(name: string): void {
   const parent = getParentCandidates(name).find(event => event.name === name.trim());
   if (!name.trim() || parent) change({ parent: parent?.i ?? null });
   else {
-    tip(t("No event of that name can hold this one"), false, "error", 4000);
+    toast(t("No event of that name can hold this one"), "error");
     fill();
   }
 }

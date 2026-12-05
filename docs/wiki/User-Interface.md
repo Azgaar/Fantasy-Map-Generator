@@ -95,19 +95,14 @@ In general, whoever wants to generate a map with fixed characteristics, he shoul
 
 The map, that can be presented in several view mode.
 
-Click an element on the map to open its editor. Right-click a spot to open the context menu: it lists everything at that spot across all layers — what is drawn there first (emblems, relief icons, ice, goods and measurers included), then what the cell holds (burg, river, routes, markers, zones, journeys, regiments, its resource and the goods its burg produces) and the areas it belongs to (feature, market, province, state, culture, religion, biome). Click a row to open its editor or, for an entity without one, to show it on the map. Rows on hidden layers are dimmed; clicking one turns its layer on and shows the entity. With your own AI key or a local model connected, **What's there?** asks the [Assistant](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Assistant) about the place. Shift + right-click opens the browser's own menu. The menu doesn't open in customization modes such as heightmap editing or annexing.
+Click an element on the map to open its editor. Right-click a spot to open the context menu: it lists everything at that spot across all layers — what is drawn there first (emblems, relief icons, ice, goods and measurers included), then what the cell holds (burg, river, routes, markers, zones, journeys, regiments, its resource and the goods its burg produces) and the areas it belongs to (feature, market, province, state, culture, religion, biome). Click a row to open its editor or, for an entity without one, to show it on the map. Rows on hidden layers are dimmed; clicking one turns its layer on and shows the entity. When a regiment is there, **Attack foreign regiment** picks it and waits for a click on the regiment to attack, see [Battle Simulator](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Battle-Simulator). With your own AI key or a local model connected, **What's there?** asks the [Assistant](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Assistant) about the place. Shift + right-click opens the browser's own menu. The menu doesn't open in customization modes such as heightmap editing or annexing.
 
-### Bottom label tooltip
+### Tooltips, status line and messages
 
-When moving over a certain element (on the map or in the windows), a description of it will appear below.
-
-In addition, if it is relevant, a description of what can be done with the control will appear.
-
-In addition, if it is relevant, a shortcut for activating the control will appear.
-
-For example, when going over the layer control of the rivers:
-
-![image](https://github.com/user-attachments/assets/edc9e00f-70a0-4e6a-89cd-f8bf0545a0c3)
+- **Tooltip.** Hover a control to see what it does in a small box next to the pointer, with its keyboard shortcut if it has one. On a touch screen, tap a control to see its tooltip for a few seconds.
+- **Status line.** The line at the bottom of the screen describes what the pointer is over on the map: a burg, a label, a route or another map element, else the active data layer's value in the cell: biome, height, temperature, precipitation, population, culture, religion, or state and province. When the pointer is over nothing to describe, it shows the hint of the tool in use, such as how to paint or where to click to add a burg.
+- **Messages.** The result of an action or a warning shows above the status line for a few seconds. An error stays until you click it. Hover a message to keep it on screen, click it to close it.
+- **Errors.** When an operation fails, an _Error_ window says what went wrong. Its _Copy_ button puts the details on the clipboard, ready for a [bug report](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Reporting-bugs-and-ideas).
 
 ### Opening the tab menu
 
@@ -278,7 +273,7 @@ Available presets: Political map, Cultural map, Religions map, Provinces map, Bi
 
 This layer shows the division of the land into biomes.
 
-When this layer is on, when hovering a cell, its biome will be displayed in the tooltip. Biome is a term from the field of ecology that describes a large-scale ecosystem that is characterized by environmental conditions such as climate, the type of soil, and the flora and fauna that characterize it. For example, tropical rainforests, deserts, tundra, savannas, etc. Each of the biomes is characterized by a unique ecosystem of living species found in it naturally and in the environmental conditions that prevail there.
+When this layer is on, when hovering a cell, its biome will be displayed in the status line at the bottom. Biome is a term from the field of ecology that describes a large-scale ecosystem that is characterized by environmental conditions such as climate, the type of soil, and the flora and fauna that characterize it. For example, tropical rainforests, deserts, tundra, savannas, etc. Each of the biomes is characterized by a unique ecosystem of living species found in it naturally and in the environmental conditions that prevail there.
 
 Default biomes, in generator order:
 
@@ -308,7 +303,7 @@ This layer shows the icons of the burgs. When this layer is on, when hovering a 
 
 ## Heightmap
 
-This layer shows the topographical map. When this layer is on, when hovering a cell, its height will be displayed in the tooltip. A topographic map describes the height (relative to sea level) of the map at the various points (cells). All secondary data (rivers, cities, countries, markers, etc.) depend on the topographical map, so it is of great importance.
+This layer shows the topographical map. When this layer is on, when hovering a cell, its height will be displayed in the status line at the bottom. A topographic map describes the height (relative to sea level) of the map at the various points (cells). All secondary data (rivers, cities, countries, markers, etc.) depend on the topographical map, so it is of great importance.
 
 Each cell is associated with a height, which is a number between 0 and 100.
 
@@ -488,7 +483,7 @@ The higher the number of layers, the more uneven the map will look.
 
 The smaller the number of layers, the more uniform the map will look, when neighboring height cells will be the same color more likely.
 
-Note: this does not affect the height of the map cells, only the display. If you hover neighboring cells on the map, you will see that although they appear to have the same height because of the color, the bottom tooltip will show a different height.
+Note: this does not affect the height of the map cells, only the display. If you hover neighboring cells on the map, you will see that although they appear to have the same height because of the color, the status line at the bottom will show a different height.
 
 Increasing the reduction rate value increases the performance of fmg.
 
@@ -562,7 +557,7 @@ Map size, the cell grid, Provinces ratio, Size variety and Growth rate are in [A
 
 Below the map settings, the Options tab holds settings that apply immediately and are not tied to map generation:
 
-- Interface size and Tooltip size: scale the menu and the bottom tooltip.
+- Interface size and Tooltip size: scale the menu, and the tooltips, messages and status line.
 - Theme color and Transparency: the color and opacity of the dialogs.
 - Azgaar Assistant: show or hide the call bubble in the bottom right corner. The panel answers questions about the Generator and, with your own key or local model, the open map.
 - Viewport size: the size of the map window on screen, in pixels. It is independent of the map size (in Advanced options): it is how much of the map you see at once. The button on the left fits it back to the browser window, which is what it follows until you set a size by hand.

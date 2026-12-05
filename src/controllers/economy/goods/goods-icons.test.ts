@@ -13,12 +13,6 @@ import { GoodsEditor } from "./goods-editor";
 vi.mock("@/model/icons", () => ({
   Icons: { retry: vi.fn().mockResolvedValue(undefined), href: (id: string) => `#${id}`, name: (id: string) => id }
 }));
-vi.mock("@/ui/tooltips", () => ({
-  tip: vi.fn(),
-  clearMainTip: vi.fn(),
-  showMainTip: vi.fn(),
-  loadingTip: { start: vi.fn(), end: vi.fn() }
-}));
 
 beforeEach(() => {
   vi.mocked(Icons.retry).mockClear();

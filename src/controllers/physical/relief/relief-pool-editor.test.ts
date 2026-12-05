@@ -22,7 +22,6 @@ vi.mock("@/model/icons", () => ({
 vi.mock("@/controllers", () => ({
   Controllers: { IconPicker: { open: ({ onPick }: { onPick: (id: string) => void }) => onPick(picked.id) } }
 }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => true, show: vi.fn() }
 }));

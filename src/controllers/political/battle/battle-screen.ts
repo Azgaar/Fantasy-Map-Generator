@@ -74,7 +74,9 @@ import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { applySorting, applySortingByHeader } from "@/ui/dialog/sorting";
-import { clearMainTip, showElementTip, showMainTip, tip } from "@/ui/tooltips";
+import { Tooltip } from "@/ui/hover-tooltip";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { getColorDistance } from "@/utils/color-utils";
 import { getLatitude, wiki } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -163,7 +165,8 @@ const STYLE = /* css */ `
   .battlePicker > button:not(:disabled)::after { content: "▾"; margin-left: 0.4em; }
   .battleMenu { position: absolute; bottom: 100%; left: 0; z-index: 5; display: flex; flex-direction: column; min-width: 100%; border: 1px solid #999; background: #fff; }
   #battleLayout .battleMenu > button { padding: 0.3em 0.9em 0.3em 0.5em; border: 0; border-radius: 0; background: none; text-align: left; }
-  #battleLayout .battleMenu > button:hover { background: #eee; }
+  #battleLayout .battleMenu > button:hover:not(:disabled) { background: #eee; }
+  #battleLayout .battleMenu > button:disabled { opacity: 0.5; cursor: default; }
   #battleLayout .battleMenu > button.current { font-weight: bold; }
 
   /* who fights whom, and how the scales stand */
@@ -403,12 +406,7 @@ class BattleScreenController {
       this.closeBattleScreen(); // not left in the battle mode, which blocks the map
       throw error;
     }
-    tip(
-      t("Drag a box to pick troops, drag them to move, turn them by the handle, then start the battle"),
-      true,
-      "info",
-      8000
-    );
+    toast(t("Drag a box to pick troops, drag them to move, turn them by the handle, then start the battle"), "info");
   }
 
   /** Watch a past battle again from its replay: no orders and no apply, nothing on the map moves */
@@ -439,14 +437,14 @@ class BattleScreenController {
     const event = Events.get(eventId);
     if (event?.type !== "battle" || !event.replay || this.recording) return;
     const label = t("Playing the battle out");
-    tip(label, true, "info");
+    StatusLine.pin("battleReplay", label);
     this.recording = true;
     const battle = await BattleReplays.play(event.replay, share =>
-      tip(`${label}: ${Math.round(share * 100)}%`, true, "info")
+      StatusLine.pin("battleReplay", `${label}: ${Math.round(share * 100)}%`)
     ).finally(() => {
       this.recording = false;
     });
-    clearMainTip();
+    StatusLine.unpin("battleReplay");
     if (options.app.mode || Events.get(eventId) !== event) return; // the map changed, or a battle opened, while it played out
     const content = document.createElement("div");
     content.className = "battleRecord"; // its style is kept to it
@@ -626,6 +624,30 @@ class BattleScreenController {
     if (hidden && Military.getRegimentPower(defender) < Military.getRegimentPower(attacker) * AMBUSH_ODDS)
       return "ambush";
     return "field";
+  }
+
+  /** The types the regiments and the place allow, the current one always; a field battle is the fallback of land troops */
+  private getFittingTypes(b: Battle): Set<BattleType> {
+    const [attackers, defenders] = SIDES.map(side =>
+      b[side].regiments.flatMap(regiment => this.regiments.get(this.regimentKey(regiment)) ?? [])
+    );
+    const afloat = (regiments: Regiment[]): boolean => regiments.every(regiment => regiment.n);
+    const ashore = (regiments: Regiment[]): boolean => regiments.some(regiment => !regiment.n);
+    const flying = (regiments: Regiment[]): boolean =>
+      regiments.every(regiment => Military.getUnitTypes(regiment).every(type => type === "aviation"));
+    const fleets = attackers.filter(regiment => regiment.n);
+    const burg = pack.burgs[pack.cells.burg[b.cell]];
+
+    const types = new Set<BattleType>([b.type]);
+    if (!afloat(attackers) || !afloat(defenders)) types.add("field");
+    if (fleets.length && defenders.some(regiment => regiment.n)) types.add("naval");
+    if (flying(attackers) && flying(defenders)) types.add("air");
+    if (burg?.i && ashore(defenders) && (ashore(attackers) || burg.port)) types.add("siege"); // ships besiege a port only
+    if (!burg?.i && ashore(attackers) && ashore(defenders)) types.add("ambush");
+    if (fleets.length && ashore(defenders)) types.add("bombardment");
+    if (fleets.some(fleet => Military.getUnitTypes(fleet).some(type => type !== "naval")) && ashore(defenders))
+      types.add("landing"); // ships carrying troops
+    return types;
   }
 
   private renderDialog(): void {
@@ -827,7 +849,6 @@ class BattleScreenController {
     });
     screen.addEventListener("pointerleave", () => {
       this.pointer = null;
-      showMainTip();
     });
 
     for (const side of SIDES) {
@@ -1428,7 +1449,7 @@ class BattleScreenController {
     const text = under?.closest<HTMLElement | SVGElement>("[data-tip]")?.dataset.tip ?? "";
     if (text === this.shownTip) return;
     this.shownTip = text;
-    showElementTip(under);
+    Tooltip.showFor(under);
   }
 
   /** A tick on; true when it brought an event the battle pauses at */
@@ -1520,8 +1541,10 @@ class BattleScreenController {
     type.textContent = BATTLE_TYPE_LABELS[b.type];
     type.disabled = started || watching; // the ground is of the type the battle began as
     type.dataset.tip = type.disabled ? t("Battle type") : sentences(t("Battle type"), t("Click to change"));
-    for (const button of type.nextElementSibling!.children) {
-      button.classList.toggle("current", (button as HTMLElement).dataset.type === b.type);
+    const fitting = type.disabled ? null : this.getFittingTypes(b);
+    for (const button of type.nextElementSibling!.children as HTMLCollectionOf<HTMLButtonElement>) {
+      button.classList.toggle("current", button.dataset.type === b.type);
+      button.disabled = fitting !== null && !fitting.has(button.dataset.type as BattleType);
     }
     const weather = ensureEl<HTMLButtonElement>("battleWeather");
     weather.className = `icon-button-${b.weather}`;
@@ -1736,14 +1759,16 @@ class BattleScreenController {
     const el = ensureEl("battleSummary");
     el.innerHTML = this.getSummary(b);
     el.hidden = false;
-    if (this.watching && !BattleReplays.matches(b, this.watching)) tip(RECORD_DIFFERS(), true, "warn", 8000);
+    if (this.watching && !BattleReplays.matches(b, this.watching)) toast(RECORD_DIFFERS(), "warn");
   }
 
   /** `appliable`: the battle on screen can still be applied */
   /** `event`: the past battle it is played from */
   private readonly getSummary = (b: Battle, appliable = !this.watching, event = this.watching): string => {
     const { winner, status } = Battles.getResult(b);
-    const headline = winner ? (winner === "attackers" ? t("Attackers win") : t("Defenders win")) : t("No victor");
+    const winners = winner ? [...new Set(b[winner].regiments.map(regiment => regiment.state))] : [];
+    const states = list(winners.map(state => this.stateName(state, event)));
+    const headline = winner ? t("{{states}} wins", { states, count: winners.length }) : t("No victor");
     return /* html */ `<div class="${winner ?? ""}">
         <button class="battleSummaryClose icon-cancel" data-action="close" data-tip="${t("Close the summary to look at the battlefield")}"></button>
         <header>
@@ -2054,7 +2079,7 @@ class BattleScreenController {
       const row = (event.target as HTMLElement).closest<HTMLElement>("#regimentSelectorBody > div");
       if (!row) return;
       if (row.dataset.why) {
-        tip(row.dataset.why, false, "error");
+        toast(row.dataset.why, "error");
         return;
       }
       row.classList.toggle("selected");
@@ -2063,7 +2088,7 @@ class BattleScreenController {
     const addSideClicked = (): void => {
       const selected = body.querySelectorAll<HTMLElement>(".selected");
       if (!selected.length) {
-        tip(t("Please select a regiment first"), false, "error");
+        toast(t("Please select a regiment first"), "error");
         return;
       }
 
@@ -2343,12 +2368,7 @@ class BattleScreenController {
 
     const shown = status[winner === "defenders" ? 1 : 0]; // as the side that holds the field sees it
     const by = winner ? `${this.stateName(b[winner].regiments[0].state)}: ` : ""; // whose it is
-    tip(
-      t("{{battle}} is over. {{result}}", { battle: b.name, result: by + getOutcomeLabel(shown) }),
-      true,
-      "success",
-      4000
-    );
+    toast(t("{{battle}} is over. {{result}}", { battle: b.name, result: by + getOutcomeLabel(shown) }), "success");
     this.closeBattleScreen();
     refreshEditors(); // the battle is in the history and the regiments lost troops
   }

@@ -5,7 +5,7 @@ import { Controllers } from "@/controllers";
 import { ARROW_TIP_KEY } from "@/services/versioning";
 import { makeDraggable } from "@/ui/draggable";
 import { resetZoom } from "@/ui/map/zoom";
-import { clearMainTip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
 import { changeViewMode } from "@/ui/view-mode-switch";
 import { addStyle, ensureEl, findEl } from "@/utils/node-utils";
 
@@ -475,7 +475,7 @@ const TAB_CONTENT: Record<string, string> = {
 
 function showOptions(event?: Event): void {
   if (!localStorage.getItem(ARROW_TIP_KEY)) {
-    clearMainTip();
+    StatusLine.unpin("firstVisit");
     localStorage.setItem(ARROW_TIP_KEY, "true");
     ensureEl("optionsTrigger").classList.remove("glow");
   }
@@ -540,7 +540,7 @@ function initialize(): void {
   makeDraggable(ensureEl("heightmapFinalize"), "div");
 
   if (localStorage.getItem(ARROW_TIP_KEY)) {
-    clearMainTip();
+    StatusLine.unpin("firstVisit");
     ensureEl("optionsTrigger").classList.remove("glow");
   }
 

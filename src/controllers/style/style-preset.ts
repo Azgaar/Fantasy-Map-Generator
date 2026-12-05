@@ -7,8 +7,9 @@ import { Layers } from "@/renderers/layers";
 import { IconsArchive } from "@/services/io/icons-archive";
 import { CUSTOM_PREFIX, LEGACY_PREFIX, StylePresetsService } from "@/services/style-presets";
 import { Dialog } from "@/ui/dialog/dialog";
+import { showError } from "@/ui/error-dialog";
 import { invokeActiveZooming } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { openURL } from "@/utils/common-utils";
 import { downloadFile, uploadFile } from "@/utils/file-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -98,13 +99,13 @@ function openSaver(): void {
   const save = () => {
     const json = jsonInput.value;
     const desiredName = nameInput.value;
-    if (!json) return tip(t("Please provide a style JSON"), false, "error");
-    if (!isValidJSON(json)) return tip(t("JSON string is not valid, please check the format"), false, "error");
+    if (!json) return toast(t("Please provide a style JSON"), "error");
+    if (!isValidJSON(json)) return toast(t("JSON string is not valid, please check the format"), "error");
     if (!StylePresetsService.isPreset(JSON.parse(json)))
-      return tip(t("The JSON is not a style preset - nothing was saved"), false, "error", 5000);
-    if (!desiredName) return tip(t("Please provide a preset name"), false, "error");
+      return toast(t("The JSON is not a style preset - nothing was saved"), "error");
+    if (!desiredName) return toast(t("Please provide a preset name"), "error");
     if (nameStatus() === "default")
-      return tip(t("You cannot overwrite default preset, please change the name"), false, "error");
+      return toast(t("You cannot overwrite default preset, please change the name"), "error");
 
     const name = CUSTOM_PREFIX + desiredName;
     options.map.style.preset = name;
@@ -112,16 +113,16 @@ function openSaver(): void {
     StylePresetsService.saveCustom(name, json);
     StylePresetsService.removeCustom(LEGACY_PREFIX + desiredName); // the saved preset replaces a legacy one
     void applyWithUiRefresh(JSON.parse(json));
-    tip(t("Style preset is saved and applied"), false, "success", 4000);
+    toast(t("Style preset is saved and applied"), "success");
     Dialog.close("styleSaver");
   };
 
   const download = () => {
     const json = jsonInput.value;
     const name = nameInput.value;
-    if (!json) return tip(t("Please provide a style JSON"), false, "error");
-    if (!isValidJSON(json)) return tip(t("JSON string is not valid, please check the format"), false, "error");
-    if (!name) return tip(t("Please provide a preset name"), false, "error");
+    if (!json) return toast(t("Please provide a style JSON"), "error");
+    if (!isValidJSON(json)) return toast(t("JSON string is not valid, please check the format"), "error");
+    if (!name) return toast(t("Please provide a preset name"), "error");
     downloadFile(json, `${name}.json`, "application/json");
     offerCustomIcons(json, name);
   };
@@ -129,12 +130,12 @@ function openSaver(): void {
   const upload = () => {
     const fileName = fileInput.files?.[0]?.name.replace(/\.[^.]*$/, "") ?? "";
     uploadFile(fileInput, data => {
-      if (!data) return tip(sentences(t("Cannot load the file"), t("Please check the data format")), false, "error");
-      if (!isValidJSON(data)) return tip(t("Loaded data is not a valid JSON, please check the format"), false, "error");
+      if (!data) return toast(sentences(t("Cannot load the file"), t("Please check the data format")), "error");
+      if (!isValidJSON(data)) return toast(t("Loaded data is not a valid JSON, please check the format"), "error");
       jsonInput.value = JSON.stringify(JSON.parse(data), null, 2);
       nameInput.value = fileName;
       checkName();
-      tip(t("Style preset is uploaded"), false, "success", 4000);
+      toast(t("Style preset is uploaded"), "success");
     });
   };
 
@@ -178,7 +179,7 @@ function offerCustomIcons(json: string, name: string): void {
       try {
         downloadFile(await IconsArchive.pack(icons), `${name} icons.zip`, "application/zip");
       } catch (error) {
-        tip((error as Error).message, false, "error", 6000);
+        showError(error);
       }
     }
   });
@@ -186,7 +187,7 @@ function offerCustomIcons(json: string, name: string): void {
 
 /** Remove a custom preset; when it is the current one, the map falls back to default */
 function remove(name: string): void {
-  if (StylePresetsService.isSystem(name)) return void tip(t("Cannot remove system preset"), false, "error");
+  if (StylePresetsService.isSystem(name)) return void toast(t("Cannot remove system preset"), "error");
 
   Dialog.confirm({
     title: t("Remove"),

@@ -57,7 +57,7 @@ async function openBulkMode(button: "reliefBulkAdd" | "reliefBulkRemove"): Promi
 
 beforeEach(() => {
   document.body.innerHTML =
-    '<div id="dialogs"></div><div id="tooltip"></div><svg id="map"><g id="viewbox"><g id="relief" data-layer="relief"></g></g><g id="debug" data-layer="debug"></g></svg>';
+    '<div id="dialogs"></div><div id="statusLine"></div><svg id="map"><g id="viewbox"><g id="relief" data-layer="relief"></g></g><g id="debug" data-layer="debug"></g></svg>';
   options.app.mode = null;
   globalThis.styles = Styles.parse(undefined);
   vi.spyOn(Pack, "findCell").mockReturnValue(0);

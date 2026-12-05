@@ -15,8 +15,9 @@ import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
+import { showError } from "@/ui/error-dialog";
 import { restoreFeatureMaskBounds } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { unique } from "@/utils/array-utils";
 import { getCoordinates } from "@/utils/common-utils";
 import { downloadFile, getBase64 } from "@/utils/file-utils";
@@ -25,6 +26,7 @@ import { log } from "@/utils/logger";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { connectVertices } from "@/utils/path-utils";
+import { errorText } from "@/utils/string-utils";
 import {
   convertBlurFilters,
   getReferencedDefinitions,
@@ -71,15 +73,10 @@ async function exportToSvg(): Promise<void> {
     link.click();
 
     const message = savedMessage(link.download);
-    tip(message, true, "success", 5000);
+    toast(message, "success");
   } catch (error) {
     log.error(error);
-    tip(
-      t("SVG export failed: {{error}}", { error: (error as Error)?.message || t("Unknown error") }),
-      true,
-      "error",
-      5000
-    );
+    showError(error, t("SVG export failed: {{error}}", { error: errorText(error) }));
   } finally {
     log.timeEnd("exportToSvg");
   }
@@ -118,15 +115,10 @@ async function exportToPng(): Promise<void> {
     }, 1000);
 
     const message = `${savedMessage(link.download)}. ${t("You can set image scale in options")}`;
-    tip(message, true, "success", 5000);
+    toast(message, "success");
   } catch (error) {
     log.error(error);
-    tip(
-      t("PNG export failed: {{error}}", { error: (error as Error)?.message || t("Unknown error") }),
-      true,
-      "error",
-      5000
-    );
+    showError(error, t("PNG export failed: {{error}}", { error: errorText(error) }));
   } finally {
     log.timeEnd("exportToPng");
   }
@@ -190,16 +182,11 @@ async function exportToJpeg(): Promise<void> {
     link.download = `${getFileName()}.jpeg`;
     link.href = window.URL.createObjectURL(blob);
     link.click();
-    tip(savedMessage(link.download), true, "success", 7000);
+    toast(savedMessage(link.download), "success");
     window.setTimeout(() => window.URL.revokeObjectURL(link.href), 5000);
   } catch (error) {
     log.error(error);
-    tip(
-      t("JPEG export failed: {{error}}", { error: (error as Error)?.message || t("Unknown error") }),
-      true,
-      "error",
-      5000
-    );
+    showError(error, t("JPEG export failed: {{error}}", { error: errorText(error) }));
   } finally {
     log.timeEnd("exportToJpeg");
   }
@@ -285,12 +272,7 @@ async function exportToPngTiles(): Promise<void> {
     .catch((error: Error) => {
       log.error(error);
       status.innerHTML = t("Tiles export failed");
-      tip(
-        t("PNG tiles export failed: {{error}}", { error: error?.message || t("Unknown error") }),
-        true,
-        "error",
-        5000
-      );
+      showError(error, t("PNG tiles export failed: {{error}}", { error: errorText(error) }));
     });
 
   // promisified img.onload

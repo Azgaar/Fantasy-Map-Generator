@@ -9,10 +9,9 @@ import {
 } from "@/renderers/overlays/paint-overlay";
 import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { MapBrush } from "@/ui/map/map-brush";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 
@@ -107,7 +106,10 @@ function open(config: OpenPaintEditorOptions): void {
       onClose: cancel
     });
 
-    tip(t("Click to select, drag to paint. Shift + drag resizes the brush, Space + drag pans the map"), true);
+    StatusLine.pin(
+      "paint",
+      t("Click to select, drag to paint. Shift + drag resizes the brush, Space + drag pans the map")
+    );
   } catch (error) {
     close(config.onClose);
     throw error;
@@ -219,7 +221,7 @@ function showCellTip([x, y]: Point): void {
       return item.lock ? `${item.name} (${t("locked")})` : item.name;
     })
     .filter((name): name is string => Boolean(name));
-  tip(names.join(", ") || t("No assignment"));
+  StatusLine.readout(names.join(", ") || t("No assignment"));
 }
 
 function selectItem(id: number): boolean {
@@ -341,7 +343,7 @@ function cleanup(): void {
   removePaintOverlay();
   brush?.detach();
   brush = null;
-  clearMainTip();
+  StatusLine.unpin("paint");
   if (options.app.mode === "paint") options.app.mode = null;
 }
 

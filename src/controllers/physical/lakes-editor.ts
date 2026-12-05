@@ -8,7 +8,7 @@ import { getArea, getAreaUnit, getHeight } from "@/model/units";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { si } from "@/utils/number-utils";
@@ -210,7 +210,7 @@ function toggleNewGroupInput(): void {
 
 function createNewGroup(this: HTMLInputElement): void {
   if (!this.value) {
-    tip(t("Invalid group name"));
+    toast(t("Invalid group name"), "error");
     return;
   }
   const group = this.value
@@ -219,12 +219,12 @@ function createNewGroup(this: HTMLInputElement): void {
     .replace(/[^\w\s]/gi, "");
 
   if (Object.hasOwn(styles.lakes.groups, group)) {
-    tip(t("Element with this name already exists. Provide a unique name"), false, "error");
+    toast(t("Element with this name already exists. Provide a unique name"), "error");
     return;
   }
 
   if (Number.isFinite(+group.charAt(0))) {
-    tip(t("Group name should start with a letter"), false, "error");
+    toast(t("Group name should start with a letter"), "error");
     return;
   }
 
@@ -253,7 +253,7 @@ function createNewGroup(this: HTMLInputElement): void {
 function removeLakeGroup(): void {
   const group = getLake().group;
   if (isStockGroup(group)) {
-    tip(t("This is one of the default groups, it cannot be removed"), false, "error");
+    toast(t("This is one of the default groups, it cannot be removed"), "error");
     return;
   }
 

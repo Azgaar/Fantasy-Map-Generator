@@ -14,7 +14,7 @@ import { StyleWriter } from "@/renderers/style-writer";
 import { isLegacyPreset, isStoreStyles, normalizeStyles, presetFromLegacy } from "@/services/io/styles-legacy";
 import { VERSION } from "@/services/versioning";
 import type { StylesData } from "@/types/styles";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { escapeHtml, isValidJSON } from "@/utils/string-utils";
@@ -125,7 +125,7 @@ async function load(name: string): Promise<{ name: string; styles: unknown; erro
 /** The preset by name; when it is gone or broken, the default with a tip saying so */
 async function loadOrDefault(name: string): Promise<{ name: string; styles: unknown }> {
   const loaded = await load(name);
-  if (loaded.error) tip(sentences(escapeHtml(loaded.error), t("Applying default style")), false, "error", 8000);
+  if (loaded.error) toast(sentences(escapeHtml(loaded.error), t("Applying default style")), "warn");
   return loaded;
 }
 
@@ -152,7 +152,7 @@ function ensureGroupStyles(): void {
 function apply(presetJson: unknown): void {
   const parsed = parse(presetJson);
   if (!parsed) {
-    tip(t("The file is not a style preset - the current style is kept"), false, "error", 5000);
+    toast(t("The file is not a style preset - the current style is kept"), "error");
     return;
   }
 

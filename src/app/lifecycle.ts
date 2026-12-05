@@ -22,14 +22,16 @@ import { declareDefaultFonts } from "@/services/fonts";
 import { adoptLegacyIconSlots } from "@/services/io/styles-legacy";
 import { registerServiceWorker } from "@/services/platform";
 import { checkLoadParameters } from "@/services/url-params";
-import { cleanupData } from "@/services/versioning";
+import { cleanupData, VERSION } from "@/services/versioning";
 import type { GridGraph } from "@/types/grid-graph";
 import { Dialog } from "@/ui/dialog/dialog";
 import { showReports } from "@/ui/dialog/dialog-helpers";
+import { reportUncaughtErrors } from "@/ui/error-dialog";
 import { applyGraphSize, fitMapToScreen } from "@/ui/map/canvas";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { invokeActiveZooming, resetZoom } from "@/ui/map/zoom";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { debounce, parseError } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
@@ -39,6 +41,7 @@ import { findEl } from "@/utils/node-utils";
 export async function boot(): Promise<void> {
   stashCallbackToken(); // before anything reads the URL: the OAuth fragment is not a load parameter
   registerServiceWorker();
+  reportUncaughtErrors(VERSION);
   initShell();
   declareDefaultFonts();
 
@@ -95,7 +98,7 @@ export async function generate(config?: GenerationConfig): Promise<boolean> {
     return true;
   } catch (error) {
     log.error(error);
-    clearMainTip();
+    StatusLine.clear();
 
     Dialog.message({
       message: /* html */ `${t("An error has occurred on map generation. Please retry.")}<br>${t("If error is critical, clear the stored data and try again.")}
@@ -148,14 +151,14 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
 
   fitMapToScreen();
   shouldShowLoading && hideLoading();
-  clearMainTip();
+  StatusLine.clear();
   if (generated) showReports();
 }, 250);
 
 /** Ask before throwing away a map the user has been working on for a while */
 export function regeneratePrompt(config?: GenerationConfig): void {
   if (options.app.mode) {
-    tip(t("New map cannot be generated when edit mode is active, please exit the mode and retry"), false, "error");
+    toast(t("New map cannot be generated when edit mode is active, please exit the mode and retry"), "error");
     return;
   }
 

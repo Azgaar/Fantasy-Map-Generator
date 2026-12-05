@@ -5,7 +5,7 @@ import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { Csv } from "@/services/io/csv";
 import type { Named, PlaceType } from "@/types/names";
 import { Dialog } from "@/ui/dialog/dialog";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { errorText, escapeHtml } from "@/utils/string-utils";
 
@@ -158,7 +158,7 @@ async function update(
   if (failed.length) {
     const lines = failed.map(({ id, column, reason }) => `${escapeHtml(id)} ${column}: ${reason}`);
     Dialog.message({ message: `${t("Some values were not applied")}<br>${lines.join("<br>")}` });
-  } else tip(t("Data is updated"), false, "success", 4000);
+  } else toast(t("Data is updated"), "success");
   return true;
 }
 

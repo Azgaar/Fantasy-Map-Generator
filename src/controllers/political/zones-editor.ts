@@ -24,7 +24,7 @@ import {
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { sortableList } from "@/ui/sortable-list";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { unique } from "@/utils/array-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -474,7 +474,7 @@ function changeType(zone: Zone, value: string): void {
 function changePopulation(zone: Zone): void {
   const landCells = zone.cells.filter(i => pack.cells.h[i] >= 20);
   if (!landCells.length) {
-    tip(t("Zone does not have any land cells, cannot change population"), false, "error");
+    toast(t("Zone does not have any land cells, cannot change population"), "error");
     return;
   }
 
@@ -522,7 +522,7 @@ function changePopulation(zone: Zone): void {
     try {
       Zones.setPopulation(zone.i, +ruralPop.value || 0, +urbanPop.value || 0);
     } catch (error) {
-      tip(errorText(error), false, "error");
+      toast(errorText(error), "error");
       return;
     }
     Layers.draw("population");

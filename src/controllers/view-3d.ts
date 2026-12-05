@@ -8,7 +8,8 @@ import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
-import { overlayMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { downloadFile } from "@/utils/file-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -36,20 +37,13 @@ const create = (canvas: HTMLCanvasElement, type = "viewMesh") =>
     m => m.create(canvas, type),
     () => {
       hideLoading();
-      notify(t("Cannot load 3d library"), "error", 4000);
+      notify(t("Cannot load 3d library"), "error");
       return false;
     }
   );
-// the bake, textures and satellite pass take seconds on big maps; pinned over any edit-mode hint until the scene is
-// on screen, then that hint is back
-let restoreTip: (() => void) | null = null;
-const showLoading = () => {
-  restoreTip ??= overlayMainTip(`${t("Loading")}…`);
-};
-const hideLoading = () => {
-  restoreTip?.();
-  restoreTip = null;
-};
+// the bake, textures and satellite pass take seconds on big maps; pinned over any edit-mode hint until the scene is on screen
+const showLoading = () => StatusLine.pin("view3dLoading", `${t("Loading")}…`);
+const hideLoading = () => StatusLine.unpin("view3dLoading");
 const redraw = () => loadRenderer().then(m => m.redraw());
 const update = () => loadRenderer().then(m => m.update());
 const stop = () => loadRenderer().then(m => m.stop());
@@ -78,7 +72,7 @@ const saveScreenshot = async () => {
   link.download = `${getFileName()}.jpeg`;
   link.href = url;
   link.click();
-  tip(savedMessage(t("Screenshot")), true, "success", 7000);
+  toast(savedMessage(t("Screenshot")), "success");
 };
 const saveOBJ = async () =>
   downloadFile(await (await loadRenderer()).exportOBJ(), `${getFileName()}.obj`, "text/plain;charset=UTF-8");
@@ -132,15 +126,15 @@ async function open(type: string): Promise<void> {
   if (!started) return enterStandard();
 
   canvas.style.display = "block";
-  canvas.onmouseenter = () => {
-    const help = [
-      t("Drag to pan"),
-      t("Scroll to zoom"),
-      t("Right-click drag to rotate"),
-      t("O to toggle options")
-    ].join(" • ");
-    +canvas.dataset.hovered! > 2 ? tip("") : tip(help);
+  canvas.dataset.tip = [
+    t("Drag to pan"),
+    t("Scroll to zoom"),
+    t("Right-click drag to rotate"),
+    t("O to toggle options")
+  ].join(" • ");
+  canvas.onmouseleave = () => {
     canvas.dataset.hovered = String((+canvas.dataset.hovered! | 0) + 1);
+    if (+canvas.dataset.hovered > 2) delete canvas.dataset.tip; // learnt by now
   };
 
   if (type === "heightmap3DView") {
@@ -531,7 +525,7 @@ function onToggleErosion(): void {
   const enabled = !options.app.threeD.erosion;
   ensureEl("options3dErosionSection").style.display = enabled ? "block" : "none";
   ensureEl<HTMLInputElement>("options3dSubdivide").disabled = enabled; // dense geometry: subdivision ignored
-  if (enabled) tip(t("Baking eroded terrain..."), false, "warn", 4000);
+  if (enabled) toast(t("Baking eroded terrain..."), "warn");
   void toggleErosion();
 }
 
@@ -552,7 +546,7 @@ function onChangeErosionRiverDepth(this: HTMLInputElement): void {
 }
 
 function onToggleSatellite(): void {
-  if (!options.app.threeD.satellite) tip(t("Baking satellite texture..."), false, "warn", 4000);
+  if (!options.app.threeD.satellite) toast(t("Baking satellite texture..."), "warn");
   void toggleSatellite();
 }
 

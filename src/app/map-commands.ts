@@ -42,7 +42,7 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { checkbox } from "@/ui/elements/checkbox";
 import { changeMapZoom, resetZoom } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { isCtrlClick } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -975,8 +975,8 @@ function regeneratePopulation(): void {
 
 function regenerateStates(): void {
   const { warning, error } = States.regenerate();
-  if (error) return void tip(error, false, "error");
-  if (warning) tip(warning, false, "warn");
+  if (error) return void toast(error, "error");
+  if (warning) toast(warning, "warn");
 
   Production.regenerate(); // the new states tax the deals
   Military.regenerate(); // after the economy, as armies are equipped from what their states consume
