@@ -7,6 +7,9 @@ import { isWater } from "@/utils/height-utils";
 import { rn } from "@/utils/number-utils";
 
 const RIVER_SCORE = 25; // suitability bonus of the smallest river
+const GOOD_SCORE = 4; // suitability bonus per doubling of a deposit's value
+const MAX_GOOD_SCORE = 20; // a deposit attracts no more than this however valuable
+const MIN_GOOD_LAND = 0.25; // share of the deposit bonus on the least habitable land
 
 // suitability bonus (or penalty) for a coastal cell, by what it is coastal to
 const COAST_SCORES: Record<string, number> = {
@@ -29,9 +32,10 @@ class PopulationModule {
     cells.pop = new Float32Array(cells.i.length); // cell population array
 
     const meanArea = mean(cells.area)!; // to adjust population by cell area
-    const goodValues: number[] = [];
-    for (const { i, value } of options.map.goods) goodValues[i] = value;
-    const getGoodValue = (i: number) => (cells.good?.[i] ? (goodValues[cells.good[i]] ?? 0) : 0);
+    const goodScores: number[] = [];
+    for (const { i, value } of options.map.goods)
+      goodScores[i] = Math.min(GOOD_SCORE * Math.log2(1 + Math.max(value, 0)), MAX_GOOD_SCORE);
+    const getGoodScore = (i: number) => (cells.good?.[i] ? (goodScores[cells.good[i]] ?? 0) : 0);
 
     for (const i of cells.i) {
       if (isWater(i, pack)) continue; // no population in water
@@ -54,11 +58,11 @@ class PopulationModule {
 
       cells.s[i] = score / 5; // general population rate
 
-      // add bonus for goods around
+      // add bonus for goods around, less on poor land
       if (cells.good && (cells.good[i] || cells.c[i].some(c => cells.good[c]))) {
-        const cellGood = getGoodValue(i);
-        const neighborGoods = mean(cells.c[i].map(c => getGoodValue(c)))!;
-        cells.s[i] += (cellGood ? cellGood + 10 : 0) + neighborGoods;
+        const goods = getGoodScore(i) + mean(cells.c[i].map(c => getGoodScore(c)))!;
+        const land = MIN_GOOD_LAND + (1 - MIN_GOOD_LAND) * Math.min(biomes[cells.biome[i]].habitability / 100, 1);
+        cells.s[i] += goods * land;
       }
 
       // cell rural population is suitability adjusted by cell area

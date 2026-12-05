@@ -69,17 +69,29 @@ describe("hover tooltip", () => {
     vi.useRealTimers();
   });
 
-  test("every control waits, the shown tooltip staying until the next one is due", () => {
+  test("waits on a control, then a shown tooltip changes at once", () => {
     pointer("pointerover", document.getElementById("a")!);
     vi.advanceTimersByTime(400);
     expect(shown()).toBe("");
     vi.advanceTimersByTime(150);
     expect(shown()).toBe("Add");
 
+    pointer("pointerover", document.getElementById("plain")!);
+    vi.advanceTimersByTime(300); // still shown while leaving
     pointer("pointerover", document.getElementById("b")!);
-    vi.advanceTimersByTime(400);
-    expect(shown()).toBe("Add");
-    vi.advanceTimersByTime(150);
+    expect(shown()).toBe("Remove");
+  });
+
+  test("once the tooltip has hidden the next control waits again", () => {
+    pointer("pointerover", document.getElementById("a")!);
+    vi.advanceTimersByTime(550);
+    pointer("pointerover", document.getElementById("plain")!);
+    vi.advanceTimersByTime(550);
+    expect(shown()).toBe("");
+
+    pointer("pointerover", document.getElementById("b")!);
+    expect(shown()).toBe("");
+    vi.advanceTimersByTime(550);
     expect(shown()).toBe("Remove");
   });
 

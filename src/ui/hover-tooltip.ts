@@ -5,8 +5,8 @@ import { sentences, t } from "@/utils/i18n";
 import { addStyle } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
-const SHOW_DELAY = 500; // ms on a control before its tooltip shows
-const HIDE_DELAY = 500; // ms a tooltip stays after the pointer leaves its control, until the next one is due
+const SHOW_DELAY = 500; // ms on a control before its tooltip shows, unless one is shown already
+const HIDE_DELAY = 500; // ms a tooltip stays after the pointer leaves its control
 const TOUCH_TIME = 3000; // ms a tapped control's tooltip stays
 const OFFSET = { x: 14, y: 18 }; // from the pointer
 const MARGIN = 4; // to the window edge
@@ -83,7 +83,10 @@ class HoverTooltip {
   hide(owner?: Element): void {
     if (owner && this.owner !== owner) return;
     this.cancelPending();
-    this.conceal();
+    this.stayShown();
+    if (!this.owner) return;
+    this.owner = null;
+    if (this.element) this.element.hidden = true;
   }
 
   /** Shown text, for tests */
@@ -128,8 +131,9 @@ class HoverTooltip {
     if (this.touch) {
       this.display(message, holder, true);
       this.hideTimer = window.setTimeout(() => this.hide(), TOUCH_TIME);
+    } else if (this.owner) {
+      this.display(message, holder, false); // a shown tooltip changes at once
     } else {
-      if (this.owner) this.hideLater(); // shown until the new one is due
       this.pending = holder;
       this.showTimer = window.setTimeout(() => {
         this.pending = null;
@@ -166,14 +170,7 @@ class HoverTooltip {
   private hideLater(): void {
     if (this.leaving) return;
     this.leaving = true;
-    this.hideTimer = window.setTimeout(() => this.conceal(), HIDE_DELAY); // the next control's tooltip still comes
-  }
-
-  private conceal(): void {
-    this.stayShown();
-    if (!this.owner) return;
-    this.owner = null;
-    if (this.element) this.element.hidden = true;
+    this.hideTimer = window.setTimeout(() => this.hide(), HIDE_DELAY);
   }
 
   private stayShown(): void {

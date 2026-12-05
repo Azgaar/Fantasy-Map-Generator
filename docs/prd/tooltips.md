@@ -58,7 +58,7 @@ The migration ships in slices. Each slice leaves the app working, and `tip()` re
 
 1. As a map editor, I want a control's help shown next to my pointer, so that I read it without looking away from the control.
 2. As a map editor, I want the tooltip to wait a moment before it appears, so that moving across a dialog does not flash a box at every control.
-3. As a map editor, I want the shown tooltip to stay until the next control's tooltip is due, so that moving across a row of buttons does not flicker.
+3. As a map editor, I want the next tooltip to appear at once while one is already showing, so that I can scan a row of buttons quickly.
 4. As a map editor, I want the tooltip to disappear when I click, scroll, type or leave the control, so that it never covers what I am working on.
 5. As a map editor, I want the tooltip to stay inside the window, flipping to the other side of the pointer near an edge, so that it is never cut off.
 6. As a map editor, I want long help text wrapped to a readable width, so that a paragraph does not become one very long line.
@@ -137,7 +137,7 @@ All four surfaces live in `ui/`, since controllers, services and `app/` all use 
 - `Tooltip.show(message, owner)`: show formatted text by the pointer while it stays over the owner (chart bars, graphs, the hierarchy tree).
 - `Tooltip.hide()`.
 - Automatic `data-tip` handling: one delegated pointer listener on the document replaces the per-container `mousemove` listeners and the explicit `showDataTip` wiring. It builds the tip text as today: the clipped value first, then `data-tip` (or the parent's), the shortcut on desktop, the Shift+Click hint on remove controls, the lock explanation on lock icons. `data-no-clipped-tip` still opts out.
-- Timing: 500 ms delay on every control. After the pointer leaves the control the tooltip stays where it is for 500 ms, so a brief slip off the control does not hide it and the next control's tooltip replaces it without a gap. There is no instant "warm" switch: nearly every element has a tip, so it would never cool down and the delay would apply only once.
+- Timing: 500 ms delay while no tooltip is shown; a shown tooltip changes at once to the next control's. After the pointer leaves the control the tooltip stays where it is for 500 ms, so a brief slip off the control does not hide it; reaching another control in that time changes it at once. Once hidden, the next control waits again.
 - Placement: 14 px right and 18 px below the pointer. It flips horizontally or vertically if it would leave the viewport, and follows the pointer while over the same element.
 - Hidden on `pointerdown`, `wheel`, `keydown`, window `blur`, 500 ms after leaving the element, and when the element is removed from the page.
 - Not shown inside the map (`#map`): a `data-tip` there (legend, scale bar, regiment handles, culture centres) goes to `StatusLine.readout`.
@@ -200,7 +200,7 @@ The rules every migrated `tip()` call follows:
 Tests check what the user sees: the text and position of the surface, and when it appears or goes. They do not check internal state. Test files sit next to the module and use jsdom, as `ui/tooltips.test.ts` and `ui/map/map-tooltip.test.ts` already do. Timers use Vitest's fake timers.
 
 - **Tip markup:** keeps formatting and badges; drops scripts, event attributes, `url()` styles, foreign `<use>` references, and unknown tags (keeping their text). Ported from the current tooltip tests.
-- **Hover tooltip:** the text built for a `data-tip` element (clipped value first, shortcut, remove hint, lock tip); the show delay on every control; the hide delay; hidden on `pointerdown`; map tips sent to the status line; flipped near the right and bottom edges.
+- **Hover tooltip:** the text built for a `data-tip` element (clipped value first, shortcut, remove hint, lock tip); the show delay with no tooltip shown and the instant change of a shown one; the hide delay; hidden on `pointerdown`; map tips sent to the status line; flipped near the right and bottom edges.
 - **Status line:** pin and unpin order, including unpinning a covered pin and re-pinning in place; the readout shown over the pins; `clear`.
 - **Toasts:** errors staying until clicked, hover pause, the cap of 4, de-duplication of a repeated message.
 - **Error dialog:** the global handler ignores other-origin errors and shows a repeated message once.
