@@ -1026,7 +1026,7 @@ Yes. Your goods carry over to new maps and survive a page reload. Only multiplie
 
 ### Can I place a resource where I want? How to assign goods to cells manually?
 
-Yes. Open Tools -> Goods, click the brush button and paint the good on the map; each cell holds one good. To change where a good appears on generation, edit its spread function: https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Goods-spread-functions
+Yes. Open Tools -> Goods, click the brush button and paint the good on the map; each cell holds one good. To change where a good appears on generation, edit its distribution: https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Economy#deposits-and-distributions
 
 ### Where can I compare prices between markets?
 
