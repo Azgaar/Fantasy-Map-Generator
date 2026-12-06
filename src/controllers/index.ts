@@ -91,7 +91,8 @@ export const Controllers = createRegistry(
     StabilityOverview: () => import("@/controllers/political/stability-overview").then(m => m.StabilityOverview),
     StateBudgetEditor: () =>
       import("@/controllers/economy/entities/state-budget-editor").then(m => m.StateBudgetEditor),
-    StatesEditor: () => import("@/controllers/political/states-editor").then(m => m.StatesEditor),
+    StateEditor: () => import("@/controllers/political/state-editor").then(m => m.StateEditor),
+    StatesOverview: () => import("@/controllers/political/states-overview").then(m => m.StatesOverview),
     StyleEditor: () => import("@/controllers/style").then(m => m.StyleEditor),
     StylePresetsEditor: () => import("@/controllers/style/style-preset").then(m => m.StylePreset),
     SubmapTool: () => import("@/controllers/graph/submap-tool").then(m => m.SubmapTool),

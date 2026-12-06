@@ -667,7 +667,7 @@ function updateStatesPostRelease(oldStates: number[], newStates: number[]): void
 
   unfog();
   Dialog.closeAll();
-  void Controllers.StatesEditor.open();
+  void Controllers.StatesOverview.open();
 }
 
 function changePopulation(province: number): void {

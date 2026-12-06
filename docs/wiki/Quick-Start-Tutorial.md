@@ -66,7 +66,7 @@ Let’s move to the settings overview. Open the Menu and click on the _Options_ 
 * _Heightmap_: template to be applied on heightmap generation. Basically a type of the landmass: high island, continents, archipelago etc. You can create your own template or change the existing in the _Template Editor_ (part of the _Heightmap Editor_ tools).
 * _Cultures number_: the number of cultures to be generated. Cultures can be edited via the _Cultures Editor_.
 * _Cultures set_: a set of cultures to be used for map generation. Can be a list of real-world-like or fantasy cultures.
-* _States number_: the number of countries (_states_) to be generated. States can be edited via the _States Editor_.
+* _States number_: the number of countries (_states_) to be generated. States are listed in the _States Overview_; click a state's line or its label on the map to edit it.
 * _Burgs number_: the number of burgs (settlements) to be generated. If there is not enough suitable space for the requested number, the Generator will place fewer. Set it to `auto` to let the Generator decide.
 * _Religions number_: the number of religions to be generated. Controls only the number of organized religions and cults. Religions can be edited via the _Religions Editor_.
 

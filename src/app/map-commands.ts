@@ -129,10 +129,10 @@ export const MAP_COMMANDS: MapCommand[] = [
   },
   {
     id: "editStatesButton",
-    name: t("States Editor"),
+    name: t("States Overview"),
     link: true,
     aliases: "countries kingdoms nations",
-    run: () => Controllers.StatesEditor.open()
+    run: () => Controllers.StatesOverview.open()
   },
   {
     id: "overviewBurgsButton",
@@ -479,7 +479,7 @@ export const MAP_COMMANDS: MapCommand[] = [
     name: t("States bubble chart"),
     link: true,
     aliases: "countries kingdoms area population bubble",
-    run: () => Controllers.StatesEditor.showChart()
+    run: () => Controllers.StatesOverview.showChart()
   },
   {
     id: "showProvincesChart",

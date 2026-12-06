@@ -94,12 +94,11 @@ export function openEditor(element: Element): boolean {
   if (label) {
     const id = Number(label.dataset.id);
     const type = label.dataset.labelType as LabelType;
-    if (type === "burg") {
-      const burgEditor = findEl("burgEditor");
-      const isBurgEditorOpen = burgEditor?.dataset.burgId === String(id);
-      if (isBurgEditorOpen) Controllers.LabelsEditor.open(type, id);
-      else Controllers.BurgEditor.open(id);
-    } else Controllers.LabelsEditor.open(type, id);
+    // a burg's or a state's label opens its editor; a second click, the label's
+    const isEditorOpen = findEl(`${type}Editor`)?.dataset.entity === `${type}:${id}`;
+    if (type === "burg" && !isEditorOpen) Controllers.BurgEditor.open(id);
+    else if (type === "state" && !isEditorOpen) Controllers.StateEditor.open(id);
+    else Controllers.LabelsEditor.open(type, id);
     return true;
   }
 

@@ -177,9 +177,10 @@ class ProposalLifecycle {
     const entity = ref && (MapEntities.get(ref) as { name?: string; fullName?: string } | undefined);
     if (!ref || !entity) return;
     const value = entity.name ?? "";
-    if (ref.type === "state" || ref.type === "province") {
-      const full = findEl<HTMLInputElement>(`${ref.type}FormEditorFull`);
-      if (full && findEl(`${ref.type}FormEditor`)?.dataset[ref.type] === String(ref.id))
+    if (ref.type === "state") return; // refreshEditors showed the State Editor anew
+    if (ref.type === "province") {
+      const full = findEl<HTMLInputElement>("provinceFormEditorFull");
+      if (full && findEl("provinceFormEditor")?.dataset.province === String(ref.id))
         full.value = entity.fullName ?? value;
     } else {
       const dialog = findEl(`${ref.type}Editor`);

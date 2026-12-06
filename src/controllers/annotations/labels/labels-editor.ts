@@ -405,7 +405,7 @@ function changeText(): void {
   const input = ensureEl<HTMLInputElement>("labelText").value;
   label.text = input;
   applyLabelChanges();
-  if (label.type === "state") toast(t("Use States Editor to change the actual state name, not just a label"), "warn");
+  if (label.type === "state") toast(t("Open Edit State to change the actual state name, not just a label"), "warn");
   if (label.type === "province")
     toast(t("Use Provinces Editor to change the actual province name, not just a label"), "warn");
 }

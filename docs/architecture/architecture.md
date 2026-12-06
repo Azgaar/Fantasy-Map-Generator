@@ -135,7 +135,7 @@ Responsibilities:
 Examples:
 
 - River editor
-- States editor
+- States Overview
 - Burg editor
 - Religion editor
 - Province editor
@@ -282,7 +282,7 @@ schema (`model/options/`), icon references (`icons`, `icon-sets`) and the entity
 textbook MVC "controller." It holds three kinds of UI:
 
 - **Editors** — user-driven mutations of world data (`coastline-editor`,
-  `cultures-editor`, `states-editor`). These are the "C" of the conceptual model.
+  `cultures-editor`, `states-overview`). These are the "C" of the conceptual model.
 - **Tools** — interactive map tools and workflows.
 - **Overviews / visualizations** — read-only views that _present_ map state without
   mutating it (`market-overview`, `charts-overview`, `production-chains`,
@@ -396,7 +396,7 @@ The `Controllers` and `Services` registries are lazy handles, not eager dependen
 dispatch through them (`viewbox-events` opens an editor on click), the model and renderers may not.
 Type-only imports (`import type { LayerId }`) carry no runtime dependency and may cross.
 
-So `states-editor` imports `toast` from `ui/toasts`, but a **model or a renderer module that wants
+So `states-overview` imports `toast` from `ui/toasts`, but a **model or a renderer module that wants
 to show a message may not** — that import would point up the stack. Move the message to the
 controller that owns the interaction, or let the caller pass the behavior down: `createRegistry` in
 `utils/registry.ts` takes its loading feedback from the registry that builds it, and the minimap
@@ -518,8 +518,8 @@ A controller is the thin seam between a user action and the state.
 - **Safe to re-enter.** Opening a panel twice must be harmless: wire one-time handlers once
   and keep per-session state minimal and local.
 - **One object, lazily reached.** A controller exports a single named object —
-  `export const StatesEditor = { open }` — and is reached through the `Controllers` registry
-  (`Controllers.StatesEditor.open()`), never imported eagerly. See [Lazy module registry](#lazy-module-registry).
+  `export const StatesOverview = { open }` — and is reached through the `Controllers` registry
+  (`Controllers.StatesOverview.open()`), never imported eagerly. See [Lazy module registry](#lazy-module-registry).
 - **Styles live with the markup.** Inline styles first; a dialog's own `<style>` block, scoped under
   its id, for what inline can't express; shared patterns as components. See the
   [UI style guide](./ui-style-guide.md).
@@ -597,7 +597,7 @@ two typed registries — `Controllers` (built in `src/controllers/index.ts`) and
 `src/services/index.ts`) — backed by one factory in `src/utils/registry.ts`.
 
 - **One export per module (the convention).** Each registered module exports a single named
-  object whose properties are its public methods — `export const StatesEditor = { open }`,
+  object whose properties are its public methods — `export const StatesOverview = { open }`,
   `export const Save = { toStorage, toMachine, toDropbox, prepareMapData, writeToStorage }`. The registry key matches
   that export name. A module exposing data or a nested object wraps it in a method facade (e.g.
   `CloudStorage` wraps the Dropbox provider) so it fits the dispatch contract.

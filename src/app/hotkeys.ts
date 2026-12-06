@@ -62,7 +62,7 @@ function handleKeyup(event: KeyboardEvent): void {
   else if (ctrl && code === "KeyY") findEl("redo")?.click();
   else if ((shift || altShift) && code === "KeyH") Controllers.HeightmapEditor.open();
   else if ((shift || altShift) && code === "KeyB") Controllers.BiomesEditor.open();
-  else if ((shift || altShift) && code === "KeyS") Controllers.StatesEditor.open();
+  else if ((shift || altShift) && code === "KeyS") Controllers.StatesOverview.open();
   else if ((shift || altShift) && code === "KeyP") Controllers.ProvincesEditor.open();
   else if ((shift || altShift) && code === "KeyD") Controllers.DiplomacyOverview.open();
   else if ((shift || altShift) && code === "KeyL") Controllers.LabelsOverview.open();

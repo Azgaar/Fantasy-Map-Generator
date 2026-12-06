@@ -105,7 +105,7 @@ Gunpowder needs development 30 and artillery 36, which only the leading cultures
 Set its level in the Development column of the Cultures editor, then press Regenerate in the Development Editor. To change a few places only, paint them with the brush.
 
 **Why is my state called a Tribe or a Shamanate?**
-Its capital stands before the Bronze Age, under 12, so its people know no kingdoms: monarchies become Tribes, Chiefdoms or Hordes, republics Tribal Councils, unions Clans Unions and theocracies Shamanates. Rename its form in the States editor if you want another.
+Its capital stands before the Bronze Age, under 12, so its people know no kingdoms: monarchies become Tribes, Chiefdoms or Hordes, republics Tribal Councils, unions Clans Unions and theocracies Shamanates. Change its form in Edit State (click the state's label or its line in the States Overview) if you want another.
 
 **Why is my burg so poor?**
 A burg in a backward region cannot make advanced goods and picks its trade after the developed ones. Its Economy Overview shows what it makes and what it lacks.

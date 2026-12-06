@@ -62,8 +62,10 @@ const diplomacyTable = initEditorTable<State>({
 let selectedDiplomacyId = 0;
 const isEditing = (): boolean => Boolean(findEl("diplomacyEditor"));
 
-function open(): void {
+/** Open with the relations of the state, or of the one shown last */
+function open(stateId?: number): void {
   if (options.app.mode) return;
+  if (stateId) selectedDiplomacyId = stateId;
   if (pack.states.filter(s => s.i && !s.removed).length < 2) {
     toast(t("There should be at least 2 states to edit the diplomacy"), "error");
     return;

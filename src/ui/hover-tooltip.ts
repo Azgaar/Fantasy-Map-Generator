@@ -5,7 +5,7 @@ import { sentences, t } from "@/utils/i18n";
 import { addStyle } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
-const SHOW_DELAY = 500; // ms on a control before its tooltip shows, unless one is shown already
+const SHOW_DELAY = 1000; // ms on a control before its tooltip shows, unless one is shown already
 const HIDE_DELAY = 500; // ms a tooltip stays after the pointer leaves its control
 const TOUCH_TIME = 3000; // ms a tapped control's tooltip stays
 const OFFSET = { x: 14, y: 18 }; // from the pointer

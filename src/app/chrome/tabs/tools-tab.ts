@@ -87,7 +87,7 @@ const TEMPLATE = /* html */ `
     <button id="overviewJourneysButton" data-tip="${t("Journeys Overview")}" data-shortcut="Shift + J">
       ${t("Journeys")}
     </button>
-    <button id="editStatesButton" data-tip="${t("States Editor")}" data-shortcut="Shift + S">
+    <button id="editStatesButton" data-tip="${t("States Overview")}" data-shortcut="Shift + S">
       ${t("States")}
     </button>
     <button id="editTradeAnimationButton" data-tip="${t("Trade Animation Editor")}">

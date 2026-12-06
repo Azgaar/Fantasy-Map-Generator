@@ -6,7 +6,7 @@ vi.mock("@/app/chrome/options-panel", () => ({ hideOptions: vi.fn(), toggleOptio
 vi.mock("@/controllers", () => ({
   Controllers: {
     Omnibar: { open: mocks.open },
-    StatesEditor: { open: mocks.edit },
+    StatesOverview: { open: mocks.edit },
     MarkerCreator: { toggle: mocks.edit }
   }
 }));

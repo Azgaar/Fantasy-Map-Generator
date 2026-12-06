@@ -290,7 +290,7 @@ To make your map cover more distance, go to Tools -> Units and increase the '1 m
 
 ### How do you encourage countries to grow land territory first before expanding across the sea?
 
-Open the States Editor and set the state type to Nomadic: nomads have a huge sea and lake crossing penalty. Then open the regeneration menu (cog button) in the same editor and click on 'Recalculate states'. The type is inherited from the state's culture on generation, so you may want to change the culture type in the Cultures Editor as well
+Open the States Overview and set the state type to Nomadic: nomads have a huge sea and lake crossing penalty. Then open the regeneration menu (cog button) in the same dialog and click on 'Recalculate states'. The type is inherited from the state's culture on generation, so you may want to change the culture type in the Cultures Editor as well
 
 ### What is Azgaar's Fantasy Map Generator?
 
@@ -350,7 +350,7 @@ A linked icon is loaded from its website each time, so it is missing offline, wh
 
 ### How can I create a new country?
 
-To create a new country open the States editor: Go to "Tools" -> "States". Look for a button to add a new state at the bottom of State Editor. Click on it and then click on a map to place a new state there. You can adjust the borders of your country using the States editor brush tool
+To create a new country open the States Overview: Go to "Tools" -> "States". Look for a button to add a new state at the bottom of the States Overview. Click on it and then click on a map to place a new state there. You can adjust the borders of your country using the States Overview brush tool
 
 ### How can I invade one country to another?
 
@@ -558,11 +558,11 @@ The tool and created maps are availalbe for free under the MIT license, see the 
 
 ### Is there a way to covert a state into a province of another state?
 
-Using States Editor you can paint with the color of other state in that region. Alternatively in Provinces Editor you can make the province independent and then merge that state into another one in States Editor
+Using States Overview you can paint with the color of other state in that region. Alternatively in Provinces Editor you can make the province independent and then merge that state into another one in States Overview
 
 ### How to change borders?
 
-State borders can be changed using Tools => States Editor. You can paint with a brush with the state that wins that terrain
+State borders can be changed using Tools => States Overview. You can paint with a brush with the state that wins that terrain
 
 ### Is there any way to import an image so it can generate the terrain? I have a map made already.
 
@@ -634,7 +634,7 @@ In Style, Dash array makes a line dashed: the numbers are dash and gap lengths, 
 
 ### How can I place states without filling whole map?
 
-Lower Growth rate in Options -> Configure -> Advanced: states expand less and leave neutral land. On an existing map, use the same slider in the States Editor's regenerate menu (cog button) and press Recalculate states. You can also lower individual states' Expansion
+Lower Growth rate in Options -> Configure -> Advanced: states expand less and leave neutral land. On an existing map, use the same slider in the States Overview's regenerate menu (cog button) and press Recalculate states. You can also lower individual states' Expansion
 
 ### How can i create lakes?
 
@@ -702,11 +702,11 @@ Please use the Units Editor. It's available in Tools
 
 ### Can you create a name of a Castillian kingdom?
 
-Go to the "Tools" menu and select "States". There, you can find the specific state you want to rename, click on its name, and use the available options to regenerate the name. If you want to change the culture, do it first using States Editor as well
+Click the state label on the map, or the state's line in Tools -> States, to open the Edit State dialog. Click the pencil next to the name and use the available options to regenerate it. If you want to change the culture, do it first in the same dialog
 
 ### Can I auto generate borders instead of manually painting them in after battles?
 
-No, this feature is not supported. You can only adjust borders manually using the States Editor
+No, this feature is not supported. You can only adjust borders manually using the States Overview
 
 ### Is it possible to change the Heightmap in risk mode without regenerating the rivers?
 
@@ -946,7 +946,7 @@ A land's technology from 1 to 100 (0 where nobody lives), from hunter-gatherers 
 
 ### Why is my state called a Tribe, a Chiefdom or a Shamanate?
 
-Its capital's development is under 12, before the Bronze Age, so its people know no kingdoms: monarchies become Tribes, Chiefdoms or Paramount Chiefdoms (Hordes for nomads), republics Tribal Councils, unions Clans Unions and theocracies Shamanates. Change the form in the States editor, or raise the culture's level in the Cultures editor and regenerate development and states. See https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Development
+Its capital's development is under 12, before the Bronze Age, so its people know no kingdoms: monarchies become Tribes, Chiefdoms or Paramount Chiefdoms (Hordes for nomads), republics Tribal Councils, unions Clans Unions and theocracies Shamanates. Change the form in Edit State (click the state's label), or raise the culture's level in the Cultures editor and regenerate development and states. See https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Development
 
 ### Why can't a burg make tools, glass or gunpowder?
 

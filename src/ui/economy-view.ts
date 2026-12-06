@@ -491,7 +491,7 @@ const prosperityCells = (accounts: Pick<StateAccounts, "living" | "prosperity">)
   percent(accounts.living.rural?.prosperity)
 ];
 
-/** The state's economy figures, in its economy dialog's CSV and the States Editor's */
+/** The state's economy figures, in its economy dialog's CSV and the States Overview's */
 export const STATE_FIGURES = [
   "Economy",
   "Known For",

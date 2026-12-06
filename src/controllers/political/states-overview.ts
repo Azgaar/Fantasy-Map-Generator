@@ -1,6 +1,5 @@
 import { type HierarchyCircularNode, max, pack as packLayout, select, stratify } from "d3";
 import { Controllers } from "@/controllers";
-import { offerNamesIn } from "@/controllers/society/named-places";
 import { EXPENSES } from "@/data/expenses";
 import { CULTURE_TYPE_LABELS, EXPENSE_LABELS } from "@/data/id-labels";
 import { Accounts } from "@/model/economy/accounts";
@@ -8,7 +7,7 @@ import { Corruption } from "@/model/economy/corruption";
 import { Pack } from "@/model/graph/pack-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Stability } from "@/model/political/stability";
-import { STATE_FORMS, type State, States } from "@/model/political/states-generator";
+import { type State, States } from "@/model/political/states-generator";
 import { Development } from "@/model/society/development-generator";
 import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
@@ -19,11 +18,10 @@ import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { Csv } from "@/services/io/csv";
-import { speak } from "@/services/speech";
 import type { LegendItem } from "@/types/legend";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
-import { closeEntityDialogs, nameEditButton, noteIcon, refreshEditors, speakButton } from "@/ui/dialog/dialog-helpers";
+import { closeEntityDialogs, noteIcon, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { applyLineHighlighting } from "@/ui/dialog/highlighting";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
 import { dialogState } from "@/ui/dialog/state";
@@ -55,12 +53,11 @@ import { toast } from "@/ui/toasts";
 import { groupByValue } from "@/utils/array-utils";
 import { isLand } from "@/utils/height-utils";
 import { sentences, t } from "@/utils/i18n";
-import { getAdjective } from "@/utils/language-utils";
-import { applyOption, ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { errorText, escapeHtml } from "@/utils/string-utils";
 
-const dialogId = "statesEditor" as const;
+const dialogId = "statesOverview" as const;
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 
 let filterState: { search: string };
@@ -311,10 +308,10 @@ function open(): void {
   statesTable.reset();
 
   Dialog.open(dialogId, {
-    title: t("States Editor"),
+    title: t("States Overview"),
     resizable: false,
     position,
-    onClose: closeStatesEditor
+    onClose: closeStatesOverview
   });
 }
 
@@ -339,7 +336,7 @@ function renderDialog(): void {
     </div>
 
     <div id="statesBottom" class="editorToolbar">
-      <button id="statesEditorRefresh" data-tip="${t("Refresh")}" class="icon-cw"></button>
+      <button id="statesOverviewRefresh" data-tip="${t("Refresh")}" class="icon-cw"></button>
       <button id="statesEditStyle" data-tip="${t("Edit style in Style Editor")}" class="icon-adjust"></button>
       <button id="statesLegend" data-tip="${t("Toggle Legend box")}" class="icon-list-bullet"></button>
       <button id="statesPercentage" data-tip="${t("Toggle percentage / absolute values views")}" class="icon-percent"></button>
@@ -380,7 +377,7 @@ function renderDialog(): void {
 
   ensureEl("statesSearch").addEventListener("input", onSearchInput);
 
-  ensureEl("statesEditorRefresh").addEventListener("click", refreshStatesEditor);
+  ensureEl("statesOverviewRefresh").addEventListener("click", refreshStatesOverview);
   ensureEl("statesEditStyle").addEventListener("click", () => void Controllers.StyleEditor.open("states"));
   ensureEl("statesLegend").addEventListener("click", toggleLegend);
   ensureEl("statesPercentage").addEventListener("click", togglePercentageMode);
@@ -403,22 +400,22 @@ function renderDialog(): void {
     if (!row) return; // guards clicks originating in the generated header, which is now a sibling inside this container
     const stateId = Number(row.dataset.id);
     if ($element.tagName === "FILL-BOX") stateChangeFill($element as FillBoxElement);
-    else if (classList.contains("stateForm")) editStateForm(stateId);
-    else if (classList.contains("name")) editStateName(stateId);
+    else if (classList.contains("name") && !stateId) editNeutralsName();
     else if (classList.contains("coaIcon"))
       void Controllers.EmblemsEditor.open("state", `stateCOA${stateId}`, pack.states[stateId]);
     else if (classList.contains("icon-star-empty")) stateCapitalZoomIn(stateId);
     else if (classList.contains("icon-dot-circled")) Controllers.BurgsOverview.open({ stateId });
-    else if (classList.contains("statePopulation")) changePopulation(stateId);
     else if ($element.closest(".stateEconomy")) Controllers.EconomyOverview.open("state", stateId);
     else if ($element.closest(".stateStability")) Controllers.StabilityOverview.open(stateId);
     else if (classList.contains("icon-book")) void Controllers.NotesEditor.open({ type: "state", id: stateId });
     else if (classList.contains("icon-pin")) toggleFog(stateId, classList);
     else if (classList.contains("icon-target"))
       highlightElement(select(Layers.get("states").find()).select(`#state${stateId}`).node() as Element, 4);
-    else if (classList.contains("icon-trash-empty")) stateRemovePrompt(stateId);
+    else if (classList.contains("icon-trash-empty")) void Controllers.StateEditor.remove(stateId);
     else if (classList.contains("icon-lock") || classList.contains("icon-lock-open"))
       updateLockStatus(stateId, classList);
+    else if (stateId && !$element.closest("input:not([readonly]), select, [data-col='tags']"))
+      void Controllers.StateEditor.open(stateId); // the rest of the line opens the state
   });
 
   ensureEl("statesBodySection").addEventListener("change", ev => {
@@ -427,8 +424,7 @@ function renderDialog(): void {
     const line = $element.closest(".states") as HTMLElement | null;
     if (!line) return;
     const state = +line.dataset.id!;
-    if (classList.contains("stateCulture")) stateChangeCulture(state, line, $element.value);
-    else if (classList.contains("cultureType")) stateChangeType(state, line, $element.value);
+    if (classList.contains("cultureType")) stateChangeType(state, line, $element.value);
     else if (classList.contains("statePower")) stateChangeExpansionism(state, line, $element.value);
     else if (classList.contains("stateTags")) stateChangeTags(state, line, $element);
   });
@@ -449,7 +445,7 @@ function stateChangeTags(stateId: number, line: HTMLElement, input: HTMLInputEle
   if (filterState.search) statesTable.refresh();
 }
 
-function closeStatesEditor(): void {
+function closeStatesOverview(): void {
   if (options.app.mode === "addState") exitAddStateMode();
   statesAnnex.exit();
   Controllers.ColorPicker.close();
@@ -457,7 +453,7 @@ function closeStatesEditor(): void {
   development = [];
 }
 
-function refreshStatesEditor(): void {
+function refreshStatesOverview(): void {
   States.collectStatistics();
   if (Dialog.isOpen(dialogId)) statesTable.refresh();
 }
@@ -485,8 +481,7 @@ function renderStatesPage(view: TableView<State>): void {
     const populationTip = sentences(
       `${t("Total population")}: ${si(population)}`,
       `${t("Rural population")}: ${si(rural)}`,
-      `${t("Urban population")}: ${si(urban)}`,
-      t("Click to edit")
+      `${t("Urban population")}: ${si(urban)}`
     );
     const focused = select("#deftemp").select(`#fog #focusState${s.i}`).size();
     const treasuryTip = sentences(
@@ -535,7 +530,7 @@ function renderStatesPage(view: TableView<State>): void {
           <span class="icon-star-empty placeholder"></span>
           <div class="stateCapital placeholder"></div>
         </div>
-        <select class="stateCulture placeholder" data-col="culture">${getCultureOptions(0)}</select>
+        <div class="placeholder" data-col="culture"></div>
         <div data-col="burgs">
           <span data-tip="${t("Click to overview neutral burgs")}" class="icon-dot-circled pointer" style="padding-right: 1px"></span>
           <div data-tip="${t("Number of burgs")}" class="stateBurgs">${s.burgs}</div>
@@ -550,7 +545,7 @@ function renderStatesPage(view: TableView<State>): void {
         </div>
         <div data-col="population">
           <span data-tip="${populationTip}" class="icon-male"></span>
-          <div data-tip="${populationTip}" class="statePopulation pointer">${si(population)}</div>
+          <div data-tip="${populationTip}" class="statePopulation">${si(population)}</div>
         </div>
         <div data-tip="${t("Neutrals collect no taxes")}" class="stateTreasury placeholder" data-col="treasury"></div>
         <div data-tip="${t("Neutrals collect no taxes")}" class="placeholder" data-col="burden"></div>
@@ -609,16 +604,14 @@ function renderStatesPage(view: TableView<State>): void {
       data-tags="${Tags.format(s.tags)}"
     >
       <fill-box fill="${s.color}" data-col="color"></fill-box>
-      <input data-tip="${sentences(t("Name"), t("Click to change"))}" class="stateName name pointer" value="${s.name}" readonly data-col="name" />
+      <input data-tip="${sentences(t("Name"), t("Click to edit"))}" class="stateName name pointer" value="${s.name}" readonly data-col="name" />
       <svg data-tip="${t("Edit Emblem")}" class="coaIcon pointer" viewBox="0 0 200 200" data-col="emblem"><use href="#stateCOA${s.i}"></use></svg>
-      <input data-tip="${sentences(t("Form name"), t("Click to change"))}" class="stateForm name pointer" value="${s.formName || ""}" readonly data-col="form" />
+      <input data-tip="${sentences(t("Form name"), t("Click to edit"))}" class="stateForm name pointer" value="${s.formName || ""}" readonly data-col="form" />
       <div data-col="capital">
         <span data-tip="${sentences(t("State capital"), t("Click to zoom"))}" class="icon-star-empty pointer"></span>
         <div data-tip="${t("Capital name")}" class="stateCapital">${escapeHtml(capital ?? "")}</div>
       </div>
-      <select data-tip="${sentences(t("Dominant culture"), t("Click to change"))}" class="stateCulture" data-col="culture">${getCultureOptions(
-        s.culture
-      )}</select>
+      <div data-tip="${t("Dominant culture")}" class="stateCulture" data-col="culture">${escapeHtml(pack.cultures[s.culture].name)}</div>
       <div data-col="burgs">
         <span data-tip="${t("Click to overview state burgs")}" style="padding-right: 1px" class="icon-dot-circled pointer"></span>
         <div data-tip="${t("Number of burgs")}" class="stateBurgs">${s.burgs}</div>
@@ -633,7 +626,7 @@ function renderStatesPage(view: TableView<State>): void {
       </div>
       <div data-col="population">
         <span data-tip="${populationTip}" class="icon-male"></span>
-        <div data-tip="${populationTip}" class="statePopulation pointer">${si(population)}</div>
+        <div data-tip="${populationTip}" class="statePopulation">${si(population)}</div>
       </div>
       <div data-tip="${treasuryTip}" class="stateTreasury stateEconomy pointer" data-col="treasury">🟡 ${si(s.economy.treasury)}</div>
       <div data-tip="${sentences(t("Tax burden: the taxes' share of the product"), EconomyTerms.open())}" class="stateEconomy pointer" data-col="burden">${burden === null ? "—" : `${rn(burden, 1)}%`}</div>
@@ -710,16 +703,6 @@ function renderStatesPage(view: TableView<State>): void {
   Dialog.update(dialogId, { width: "fit-content", position });
 }
 
-function getCultureOptions(culture: number): string {
-  let options = "";
-  pack.cultures.forEach(c => {
-    if (!c.removed) {
-      options += `<option ${c.i === culture ? "selected" : ""} value="${c.i}">${c.name}</option>`;
-    }
-  });
-  return options;
-}
-
 function getTypeOptions(type: string | number): string {
   let options = "";
   const types = ["Generic", "River", "Lake", "Naval", "Nomadic", "Hunting", "Highland"];
@@ -760,225 +743,14 @@ function stateChangeFill(fillBox: FillBoxElement): void {
   void Controllers.ColorPicker.open(currentFill, callback);
 }
 
-function editStateName(state: number): void {
-  const s = pack.states[state];
-  void Controllers.NameEditor.openPlace("state", state, {
-    owner: dialogId,
-    full: state ? { name: s.fullName ?? s.name, edit: () => editStateForm(state) } : undefined,
-    onApply: () => {
-      Layers.draw("labels");
-      refreshStatesEditor();
-    }
-  });
-}
-
-function editStateForm(state: number): void {
-  renderFormEditor();
-  const s = pack.states[state];
-  const selectForm = ensureEl<HTMLSelectElement>("stateFormEditorSelect");
-  const customForm = ensureEl<HTMLInputElement>("stateFormEditorCustom");
-  const fullInput = ensureEl<HTMLInputElement>("stateFormEditorFull");
-  ensureEl("stateFormEditor").dataset.state = String(state);
-  ensureEl("stateFormEditorName").textContent = s.name;
-  applyOption(selectForm, s.formName || "");
-  fullInput.value = s.fullName || "";
-
-  Dialog.open("stateFormEditor", {
-    resizable: false,
-    title: t("Form and full name"),
-    buttons: [
-      {
-        label: t("Apply"),
-        onClick: () => {
-          applyFormChange();
-          Dialog.close("stateFormEditor");
-        }
-      },
-      { label: t("Cancel"), onClick: () => Dialog.close("stateFormEditor") }
-    ],
-    position: { my: "center", at: "center", of: "svg" }
-  });
-
-  ensureEl("stateFormEditorNameEdit").addEventListener("click", () => {
-    applyFormChange(); // the name's dialog shows the full name as it is stored
-    Dialog.close("stateFormEditor");
-    editStateName(state);
-  });
-  ensureEl("stateFormEditorAdd").addEventListener("click", addCustomForm);
-  customForm.addEventListener("change", addCustomForm);
-  ensureEl("stateFormEditorFullRegenerate").addEventListener("click", regenerateFullName);
-  ensureEl("stateFormEditorFullSpeak").addEventListener("click", () => speak(fullInput.value));
-
-  function addCustomForm() {
-    const value = customForm.value;
-    const addModeActive = customForm.style.display === "inline-block";
-    customForm.style.display = addModeActive ? "none" : "inline-block";
-    selectForm.style.display = addModeActive ? "inline-block" : "none";
-    if (value && addModeActive) applyOption(selectForm, value);
-    customForm.value = "";
-  }
-
-  function regenerateFullName() {
-    const form = selectForm.value;
-    const $regen = ensureEl("stateFormEditorFullRegenerate");
-    const tick = +$regen.dataset.tick!;
-    $regen.dataset.tick = String(tick + 1);
-    fullInput.value = !form ? s.name : tick % 2 ? `${getAdjective(s.name)} ${form}` : `${form} of ${s.name}`;
-  }
-
-  function applyFormChange() {
-    const formName = selectForm.value;
-    const fullName = fullInput.value.trim();
-    const changed = formName !== (s.formName ?? "") || fullName !== s.fullName;
-
-    if (formName !== (s.formName ?? "")) States.setForm(s.i, formName);
-    if (fullName && fullName !== s.fullName) States.setFullName(s.i, fullName);
-    if (changed && ensureEl<HTMLInputElement>("stateFormEditorUpdateLabel").checked) {
-      if (s.label?.text) delete s.label.text;
-      Layers.draw("labels");
-    }
-    refreshStatesEditor();
-  }
-}
-
-function renderFormEditor(): void {
-  Dialog.destroy("stateFormEditor");
-  const formEditorHtml = /* html */ `<div id="stateFormEditor" class="dialog" data-state="0">
-      <style>
-        #stateFormEditor div.label { display: inline-block; width: 5.5em; padding: 0.3em 0; }
-      </style>
-      <div>
-        <div class="label">${t("Short name")}:</div>
-        <span id="stateFormEditorName"></span>
-        ${nameEditButton("stateFormEditorNameEdit")}
-      </div>
-      <div data-tip="${t("Select form name")}">
-        <div data-tip="${t("Form name")}" class="label">${t("Form name")}:</div>
-        <select id="stateFormEditorSelect" style="width: 11em">
-          <option value="">${t("blank")}</option>
-          ${Object.entries(STATE_FORMS)
-            .map(
-              ([form, names]) =>
-                `<optgroup label="${form}">${names.map(name => `<option value="${name}">${name}</option>`).join("")}</optgroup>`
-            )
-            .join("")}
-        </select>
-        <input
-          id="stateFormEditorCustom"
-          placeholder="${t("Enter custom form name")}"
-          data-tip="${t("Enter custom form name")}"
-          style="display: none; width: 11em"
-        />
-        <span
-          id="stateFormEditorAdd"
-          data-tip="${t("Click to add custom state form name to the list")}"
-          class="icon-plus pointer"
-        ></span>
-      </div>
-      <div>
-        <div data-tip="${t("Full name")}" class="label">${t("Full name")}:</div>
-        <input
-          id="stateFormEditorFull"
-          data-tip="${t("Type to change the full name")}"
-          autocorrect="off"
-          spellcheck="false"
-          style="width: 11em"
-        />
-        ${speakButton("stateFormEditorFullSpeak")}
-        <span
-          id="stateFormEditorFullRegenerate"
-          data-tip="${t("Click to re-generate full name")}"
-          data-tick="0"
-          class="icon-arrows-cw pointer"
-        ></span>
-      </div>
-      <div data-tip="${t("Uncheck to not update state label on name change")}" style="padding-block: 0.2em">
-        ${checkbox("stateFormEditorUpdateLabel", `<i>${t("Update label on Apply")}</i>`, "checked")}
-      </div>
-    </div>`;
-  ensureEl("dialogs").insertAdjacentHTML("beforeend", formEditorHtml);
-}
-
-function changePopulation(stateId: number): void {
-  const state = pack.states[stateId];
-  if (!state.cells) {
-    toast(t("No cells, cannot change population"), "error");
-    return;
-  }
-
-  const rural = rn((state.rural || 0) * options.map.units.population.scale);
-  const urban = rn(
-    (state.urban || 0) * options.map.units.population.scale * options.map.units.population.urbanization.rate
-  );
-  const total = rural + urban;
-  const format = (n: number) => Number(n).toLocaleString();
-
-  Dialog.message({
-    message: /* html */ `<div>
-    <i>${t("Change population of all cells assigned to the state")}</i>
-    <div style="margin: 0.5em 0">
-      ${t("Rural")}: <input type="number" min="0" step="1" id="ruralPop" value=${rural} style="width:6em" />
-      ${t("Urban")}: <input type="number" min="0" step="1" id="urbanPop" value=${urban} style="width:6em" />
-    </div>
-    <div>${t("Total population")}: ${format(total)} ⇒ <span id="totalPop">${format(total)}</span>
-      (<span id="totalPopPerc">100</span>%)
-    </div>
-  </div>`,
-    title: t("Change state population"),
-    width: "24em",
-    buttons: [
-      {
-        label: t("Apply"),
-        onClick: () => {
-          applyPopulationChange();
-        }
-      },
-      { label: t("Cancel") }
-    ]
-  });
-
-  const ruralPop = ensureEl<HTMLInputElement>("ruralPop");
-  const urbanPop = ensureEl<HTMLInputElement>("urbanPop");
-  const totalPop = ensureEl("totalPop");
-  const totalPopPerc = ensureEl("totalPopPerc");
-
-  const update = () => {
-    const totalNew = ruralPop.valueAsNumber + urbanPop.valueAsNumber;
-    if (Number.isNaN(totalNew)) return;
-    totalPop.innerHTML = format(totalNew);
-    totalPopPerc.innerHTML = String(rn((totalNew / total) * 100));
-  };
-
-  ruralPop.oninput = () => update();
-  urbanPop.oninput = () => update();
-
-  function applyPopulationChange() {
-    try {
-      States.setPopulation(stateId, +ruralPop.value || 0, +urbanPop.value || 0);
-    } catch (error) {
-      toast(errorText(error), "error");
-      return;
-    }
-    Layers.draw("population");
-    refreshStatesEditor();
-  }
+function editNeutralsName(): void {
+  void Controllers.NameEditor.openPlace("state", 0, { owner: dialogId, onApply: refreshStatesOverview });
 }
 
 function stateCapitalZoomIn(state: number): void {
   const capital = pack.states[state].capital;
   const { x, y } = pack.burgs[capital];
   zoomTo(x, y, 8, 2000);
-}
-
-function stateChangeCulture(state: number, line: HTMLElement, value: string): void {
-  const s = pack.states[state];
-  const { base } = pack.cultures[s.culture];
-  States.setCulture(state, +value);
-  line.dataset.base = String(+value);
-  offerNamesIn([{ type: "state", id: state }], base, () => {
-    refreshStatesEditor();
-    Layers.draw("labels");
-  });
 }
 
 function stateChangeType(state: number, line: HTMLElement, value: string): void {
@@ -1001,29 +773,6 @@ function toggleFog(state: number, cl: DOMTokenList): void {
   const id = `focusState${state}`;
   cl.contains("inactive") ? fog(id, path) : unfog(id);
   cl.toggle("inactive");
-}
-
-function stateRemovePrompt(state: number): void {
-  if (options.app.mode) return;
-
-  Dialog.confirm({
-    title: t("Remove"),
-    message: `${t("Are you sure you want to remove the state?")}<br>${t("This action cannot be reverted")}`,
-    confirm: t("Remove"),
-    onConfirm: () => stateRemove(state)
-  });
-}
-
-function stateRemove(stateId: number): void {
-  unfog(`focusState${stateId}`);
-  removeEmblem("state", stateId);
-  for (const province of pack.states[stateId].provinces || []) removeEmblem("province", province);
-  States.remove(stateId);
-  closeEntityDialogs();
-  select(Layers.get("debug").find()).selectAll(".highlight").remove();
-
-  Layers.draw("burgIcons", "labels", "military", "borders", "provinces", "states");
-  refreshEditors(); // this one, and the history and relations, which changed too
 }
 
 function toggleLegend(): void {
@@ -1248,7 +997,7 @@ function recalculateStates(must?: boolean): void {
     Layers.draw("labels");
   }
 
-  refreshStatesEditor();
+  refreshStatesOverview();
 }
 
 function randomizeStatesExpansion(): void {
@@ -1305,7 +1054,7 @@ function applyStatesPaint(changes: ReadonlyMap<number, number>, adjustLabels: bo
     for (const stateId of affectedStates) delete pack.states[stateId].label;
     Layers.draw("labels");
   }
-  if (findEl(dialogId)) refreshStatesEditor();
+  if (findEl(dialogId)) refreshStatesOverview();
 }
 
 function enterAddStateMode(this: HTMLElement): void {
@@ -1627,7 +1376,7 @@ async function uploadStatesCsv(text: string): Promise<void> {
   if (!updated) return;
 
   Layers.draw("states", "borders", "burgIcons", "labels", "provinces", "military", "emblems", "population");
-  refreshStatesEditor();
+  refreshStatesOverview();
 }
 
 function updateLockStatus(stateId: number, classList: DOMTokenList): void {
@@ -1637,4 +1386,4 @@ function updateLockStatus(stateId: number, classList: DOMTokenList): void {
   classList.toggle("icon-lock");
 }
 
-export const StatesEditor = { open, showChart: showStatesChart, refresh: refreshStatesEditor };
+export const StatesOverview = { open, showChart: showStatesChart, refresh: refreshStatesOverview };
