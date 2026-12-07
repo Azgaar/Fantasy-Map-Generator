@@ -4,6 +4,7 @@ import { drawBiomes } from "@/renderers/draw-biomes";
 import { drawBorders } from "@/renderers/draw-borders";
 import { drawBurgIcons, getBurgIconSets } from "@/renderers/draw-burg-icons";
 import { drawCells } from "@/renderers/draw-cells";
+import { drawClimate } from "@/renderers/draw-climate";
 import { drawCoastline } from "@/renderers/draw-coastline";
 import { drawCoordinates } from "@/renderers/draw-coordinates";
 import { drawCultures } from "@/renderers/draw-cultures";
@@ -288,6 +289,7 @@ const mapLayers = [
     draw: drawLakes
   }),
   new Layer({ id: "biomes", parent: "viewbox", draw: drawBiomes }),
+  new Layer({ id: "climate", parent: "viewbox", draw: drawClimate }),
   new Layer({
     id: "cells",
     parent: "viewbox",

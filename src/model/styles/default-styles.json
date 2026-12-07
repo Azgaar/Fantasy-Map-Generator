@@ -5,6 +5,12 @@
       "filter": null
     }
   },
+  "climate": {
+    "attrs": {
+      "opacity": 0.6,
+      "filter": null
+    }
+  },
   "borders": {
     "groups": {
       "stateBorders": {

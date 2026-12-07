@@ -503,6 +503,7 @@ export const stylesSchema = z.strictObject({
         }
       })
   }),
+  climate: z.strictObject({ attrs: z.strictObject({ opacity, filter }) }),
   coastline: z.strictObject({
     groups: z.strictObject({
       sea_island: variant(coastline, { label: t("Sea island") }),

@@ -224,6 +224,7 @@ const LAYERS_TO_REDRAW = [
   "provinces",
   "borders",
   "biomes",
+  "climate",
   "cultures",
   "religions",
   "zones",

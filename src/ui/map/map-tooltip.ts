@@ -1,4 +1,5 @@
 import { select } from "d3";
+import { CLIMATE_ZONES, getClimateZone } from "@/data/climate-zones";
 import { FEATURE_SUBTYPE_LABELS } from "@/data/id-labels";
 import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
@@ -403,6 +404,10 @@ function showLayerTip(point: Point, cellId: number, gridCellId: number, isLand: 
   if (Layers.isOn("biomes") && cells.biome[cellId]) {
     const biomeId = cells.biome[cellId];
     return void tip(`${t("Biome")}: ${escapeHtml(pack.biomes[biomeId].name)}`);
+  }
+  if (Layers.isOn("climate") && isLand) {
+    const zone = CLIMATE_ZONES[getClimateZone(grid.cells.temp[gridCellId]) - 1];
+    return void tip(`${t("Climate zone")}: ${zone.name}`);
   }
   if (Layers.isOn("religions") && cells.religion[cellId]) {
     const religionId = cells.religion[cellId];
