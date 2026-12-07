@@ -71,7 +71,7 @@ describe("hover tooltip", () => {
 
   test("waits on a control, then a shown tooltip changes at once", () => {
     pointer("pointerover", document.getElementById("a")!);
-    vi.advanceTimersByTime(400);
+    vi.advanceTimersByTime(900);
     expect(shown()).toBe("");
     vi.advanceTimersByTime(150);
     expect(shown()).toBe("Add");
@@ -84,33 +84,33 @@ describe("hover tooltip", () => {
 
   test("once the tooltip has hidden the next control waits again", () => {
     pointer("pointerover", document.getElementById("a")!);
-    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(1050);
     pointer("pointerover", document.getElementById("plain")!);
-    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(1050);
     expect(shown()).toBe("");
 
     pointer("pointerover", document.getElementById("b")!);
     expect(shown()).toBe("");
-    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(1050);
     expect(shown()).toBe("Remove");
   });
 
   test("leaving before the delay shows nothing", () => {
     pointer("pointerover", document.getElementById("a")!);
     pointer("pointerover", document.getElementById("plain")!);
-    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(1050);
     expect(shown()).toBe("");
   });
 
   test("a click or leaving the control hides it", () => {
     const button = document.getElementById("a")!;
     pointer("pointerover", button);
-    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(1050);
     pointer("pointerdown", button);
     expect(shown()).toBe("");
 
     pointer("pointerover", document.getElementById("b")!);
-    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(1050);
     expect(shown()).toBe("Remove");
     pointer("pointerover", document.getElementById("plain")!);
     vi.advanceTimersByTime(400);
@@ -121,7 +121,7 @@ describe("hover tooltip", () => {
 
   test("coming back before it hides keeps it", () => {
     pointer("pointerover", document.getElementById("a")!);
-    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(1050);
     pointer("pointerover", document.getElementById("plain")!);
     vi.advanceTimersByTime(300);
     pointer("pointerover", document.getElementById("a")!);
@@ -140,7 +140,7 @@ describe("hover tooltip", () => {
   test("a tip on the map goes to the status line, not by the pointer", () => {
     const line = () => document.getElementById("statusLine")!.textContent;
     pointer("pointerover", document.querySelector("#scaleBar rect")!);
-    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(1050);
     expect(shown()).toBe("");
     expect(line()).toBe("Units Editor");
 
@@ -167,14 +167,14 @@ describe("hover tooltip", () => {
 
   test("hiding another owner's tooltip leaves a control's alone", () => {
     pointer("pointerover", document.getElementById("a")!);
-    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(1050);
     Tooltip.hide(document.getElementById("b")!);
     expect(shown()).toBe("Add");
   });
 
   test("stays inside the window", () => {
     pointer("pointerover", document.getElementById("a")!, { clientX: window.innerWidth - 5, clientY: 10 });
-    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(1050);
     const element = document.getElementById("hoverTooltip")!;
     Object.defineProperty(element, "offsetWidth", { value: 100, configurable: true });
     pointer("pointermove", document.getElementById("a")!, { clientX: window.innerWidth - 5, clientY: 10 });
