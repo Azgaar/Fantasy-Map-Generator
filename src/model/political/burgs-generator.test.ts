@@ -535,21 +535,29 @@ describe("BurgsModule.getPreview — Watabou river and coast", () => {
     vi.stubGlobal("options", {
       map: {
         seed: "1",
-        units: { population: { scale: 1000, urbanization: { rate: 1, density: 10 } } },
+        nameBases: [{ id: "fmg-test", name: "English" }],
+        units: {
+          population: { scale: 1000, urbanization: { rate: 1, density: 10 } },
+          distance: { scale: 1, unit: "km" },
+          height: { exponent: 2 }
+        },
         burgs: {
           groups: [
             { name: "city", preview: "watabou-city" },
-            { name: "village", preview: "watabou-village" }
+            { name: "village", preview: "watabou-village" },
+            { name: "magna", preview: "magna-urbis" }
           ]
         }
       }
     });
     Object.assign(Routes, { isCrossroad: () => false, getConnectivityRate: () => 0 });
-    vi.stubGlobal("grid", { cells: { temp: [20] } });
+    vi.stubGlobal("grid", { cells: { temp: [20], prec: [9] } });
     // River 5 passes coastal cell 1 and meets the sea at cell 2; cell 4 is a riverless coast.
     vi.stubGlobal("pack", {
       cells: {
         r: [5, 5, 5, 0, 0],
+        t: [2, 1, 1, -1, 1],
+        h: [38, 38, 38, 10, 38],
         haven: [0, 3, 3, 0, 3],
         biome: [6, 6, 6, 0, 6],
         f: [0, 0, 0, 1, 0],
@@ -563,13 +571,61 @@ describe("BurgsModule.getPreview — Watabou river and coast", () => {
           [2, 0]
         ]
       },
-      features: [{ cells: 4 }],
-      rivers: [{ i: 5, mouth: 2 }]
+      features: [{ cells: 4 }, { type: "ocean" }],
+      vertices: {},
+      cultures: [{ name: "Velian", base: "fmg-test", type: "River" }],
+      rivers: [
+        {
+          i: 5,
+          mouth: 2,
+          cells: [],
+          points: [
+            [-4, 0],
+            [4, 0]
+          ],
+          width: 0.06
+        }
+      ]
     });
     await import("./burgs-generator");
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it("uses a bounded fragment for Magna Urbis and surveys only when the editor asks for it", () => {
+    const burg: Burg = { i: 1, cell: 0, x: 0, y: 0, name: "Île & Co", group: "magna", population: 2.5, MFCG: "00101" };
+    const shallow = Burgs.getPreview(burg);
+    const detailed = Burgs.getPreview(burg, { localGeometry: true });
+    const link = new URL(detailed.link!);
+    const preview = new URL(detailed.preview!);
+    expect(detailed.interactive).toBe(true);
+    expect(link.origin + link.pathname).toBe("https://magna-urbis.org/embed.html");
+    expect(link.searchParams.has("burg")).toBe(false);
+    expect(link.searchParams.has("preview")).toBe(false);
+    expect(preview.searchParams.get("preview")).toBe("1");
+    expect(preview.hash).toBe(link.hash);
+    const payload = new URLSearchParams(link.hash.slice(1)).get("burg")!;
+    expect(payload.length).toBeLessThan(65_536);
+    expect(JSON.parse(payload)).toMatchObject({
+      format: "fmg-burg-v1",
+      i: 1,
+      name: "Île & Co",
+      population: 2500,
+      mfcgSeed: "00101",
+      precipitation: 900,
+      culture: { name: "Velian", base: "English", type: "River" },
+      river: true,
+      network: { rivers: [{ id: 5, town: true }] }
+    });
+    const shallowPayload = new URLSearchParams(new URL(shallow.link!).hash.slice(1)).get("burg")!;
+    expect(JSON.parse(shallowPayload)).not.toHaveProperty("network");
+
+    const custom = "https://example.com/preview.png";
+    expect(Burgs.getPreview({ ...burg, link: custom }, { localGeometry: true })).toEqual({
+      link: custom,
+      preview: custom
+    });
+  });
 
   it.each([
     { name: "coastal port before the river mouth", cell: 1, port: 3, river: "1", coast: "1" },

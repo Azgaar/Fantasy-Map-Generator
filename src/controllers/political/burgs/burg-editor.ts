@@ -26,6 +26,7 @@ import { ensureEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { MAX_ZOOM, PAN_ZOOM_IDENTITY, type PanZoom, panBy, zoomAt } from "@/utils/pan-zoom-utils";
 import { errorText } from "@/utils/string-utils";
+import { mountMagnaUrbisOverlay } from "./magna-urbis-overlay";
 
 let selected: Selection<SVGElement, unknown, null, undefined> | null = null;
 let selectedId: number | null = null;
@@ -34,6 +35,8 @@ let previewMaxZoom = MAX_ZOOM;
 let previewCommittedK = 1;
 let previewSettleTimer = 0;
 let previewLayoutLocked = false;
+let previewLink: string | null = null;
+let disposePreviewOverlay: (() => void) | undefined;
 
 function open(id: number | string): void {
   if (options.app.mode) return;
@@ -66,6 +69,12 @@ function renderDialog(): void {
         #burgBody input { width: 9em; }
         #burgEditor .burgFeature { padding: 1px; }
         #burgPreviewObject > iframe { position: absolute; border: none; pointer-events: none; transform-origin: 0 0; }
+        #burgPreviewObject > iframe[data-interactive] { inset: 0; width: 100%; height: 100%; pointer-events: auto; }
+        #burgPreviewObject > iframe[data-interactive]:popover-open {
+          position: fixed; inset: 0; margin: auto; padding: 0;
+          width: min(90vw, 1040px); height: min(82dvh, 780px); max-width: none; max-height: none;
+          box-shadow: 0 8px 32px #241e3355;
+        }
         #burgEditor .burgFeature.inactive { color: #ddd }
         #burgEditor .burgFeature.inactive:hover { color: #abaaaa }
       </style>
@@ -588,6 +597,7 @@ function previewPointFromEvent(event: MouseEvent): { x: number; y: number } {
 }
 
 function onPreviewWheel(event: WheelEvent): void {
+  if (disposePreviewOverlay) return;
   event.preventDefault();
   const factor = Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.05 : event.deltaMode ? 1 : 0.002));
   previewTransform = zoomAt(
@@ -601,12 +611,13 @@ function onPreviewWheel(event: WheelEvent): void {
 }
 
 function onPreviewDoubleClick(event: MouseEvent): void {
+  if (disposePreviewOverlay) return;
   previewTransform = zoomAt(previewTransform, previewPointFromEvent(event), 2, getPreviewViewport(), previewMaxZoom);
   applyPreviewTransform();
 }
 
 function onPreviewPointerDown(event: PointerEvent): void {
-  if (previewTransform.k <= 1) return;
+  if (disposePreviewOverlay || previewTransform.k <= 1) return;
   event.preventDefault();
   const container = ensureEl("burgPreviewObject");
   container.setPointerCapture(event.pointerId);
@@ -647,7 +658,16 @@ function getPreviewTextureBudgetK(): number {
 }
 
 function updateBurgPreview(burg: Burg): void {
-  const preview = Burgs.getPreview(burg).preview;
+  const { preview, link, interactive } = Burgs.getPreview(burg, { localGeometry: true });
+  previewLink = link;
+  const container = ensureEl("burgPreviewObject");
+  if (interactive && container.querySelector("iframe")?.getAttribute("src") === preview) return;
+
+  disposePreviewOverlay?.();
+  disposePreviewOverlay = undefined;
+  clearTimeout(previewSettleTimer);
+  container.replaceChildren();
+  ensureEl("burgPreviewReset").hidden = !!interactive;
   if (!preview) {
     ensureEl("burgPreviewSection").style.display = "none";
     return;
@@ -656,12 +676,22 @@ function updateBurgPreview(burg: Burg): void {
   ensureEl("burgPreviewSection").style.display = "block";
 
   // recreate the element to force reload (Chrome bug)
-  const container = ensureEl("burgPreviewObject");
-  container.innerHTML = "";
   const frame = document.createElement("iframe");
+  frame.title = t("Burg preview");
   frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+  if (interactive) {
+    frame.dataset.interactive = "";
+    frame.sandbox.add("allow-popups", "allow-popups-to-escape-sandbox");
+    frame.allow = "cross-origin-isolated";
+    frame.referrerPolicy = "no-referrer";
+  }
   frame.src = preview;
   container.insertBefore(frame, null);
+  if (interactive) {
+    container.style.cursor = "default";
+    disposePreviewOverlay = mountMagnaUrbisOverlay(frame);
+    return;
+  }
 
   previewLayoutLocked = preview.includes("watabou.github.io");
   if (previewLayoutLocked) {
@@ -678,10 +708,7 @@ function updateBurgPreview(burg: Burg): void {
 }
 
 function openBurgLink(): void {
-  const id = getSelectedId();
-  const burg = pack.burgs[id];
-  const link = Burgs.getPreview(burg).link;
-  if (link) openURL(link);
+  if (previewLink) openURL(previewLink);
 }
 
 function setCustomPreview(): void {
@@ -793,6 +820,9 @@ function editBurgGroups(): void {
 }
 
 function closeBurgEditor(): void {
+  disposePreviewOverlay?.();
+  disposePreviewOverlay = undefined;
+  previewLink = null;
   clearTimeout(previewSettleTimer);
   if (ensureEl("burgRelocate").classList.contains("pressed")) toggleRelocateBurg();
   selected = null;

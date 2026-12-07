@@ -25,6 +25,7 @@ import { minmax, normalize, rn } from "@/utils/number-utils";
 import { each, gauss, P } from "@/utils/probability-utils";
 import { safeParseJSON } from "@/utils/string-utils";
 import { requireAdjustments, requireName, requireOneOf } from "@/utils/validation-utils";
+import { createMagnaUrbisLinks } from "./magna-urbis/links";
 
 const BUILDINGS = ["citadel", "plaza", "shanty", "temple", "walls"] as const;
 
@@ -786,18 +787,22 @@ class BurgModule {
     return { link, preview: `${link}&preview=1` };
   }
 
-  getPreview(burg: Burg): { link: string | null; preview: string | null } {
+  getPreview(
+    burg: Burg,
+    { localGeometry = false }: { localGeometry?: boolean } = {}
+  ): { link: string | null; preview: string | null; interactive?: true } {
+    if (burg.link) return { link: burg.link, preview: burg.link };
+    const provider = options.map.burgs.groups.find(group => group.name === burg.group)?.preview;
+    if (provider === "magna-urbis")
+      return createMagnaUrbisLinks(burg, this.createWatabouCityLinks(burg).link, localGeometry);
     const previewGeneratorsMap: Record<string, (burg: Burg) => { link: string | null; preview: string | null }> = {
       "watabou-city": (burg: Burg) => this.createWatabouCityLinks(burg),
       "watabou-village": (burg: Burg) => this.createWatabouVillageLinks(burg),
       "watabou-dwelling": (burg: Burg) => this.createWatabouDwellingLinks(burg)
     };
-    if (burg.link) return { link: burg.link, preview: burg.link };
+    if (!provider || !Object.hasOwn(previewGeneratorsMap, provider)) return { link: null, preview: null };
 
-    const group = options.map.burgs.groups.find(group => group.name === burg.group);
-    if (!group?.preview || !previewGeneratorsMap[group.preview]) return { link: null, preview: null };
-
-    return previewGeneratorsMap[group.preview](burg);
+    return previewGeneratorsMap[provider](burg);
   }
 
   /** Found a burg on a free land cell at a map point; returns its id */

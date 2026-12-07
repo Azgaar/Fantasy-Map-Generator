@@ -152,6 +152,7 @@ function createRow(group: BurgGroup): string {
           <option value="watabou-city" ${group.preview === "watabou-city" ? "selected" : ""}>Watabou City</option>
           <option value="watabou-village" ${group.preview === "watabou-village" ? "selected" : ""}>Watabou Village</option>
           <option value="watabou-dwelling" ${group.preview === "watabou-dwelling" ? "selected" : ""}>Watabou Dwelling</option>
+          <option value="magna-urbis" ${group.preview === "magna-urbis" ? "selected" : ""}>Magna Urbis</option>
         </select>
       </td>
       <td data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}"><input type="number" name="min" min="0" step="any" value="${group.min || ""}" /></td>
