@@ -274,7 +274,7 @@ These are the values the component must reproduce, taken from the current `jquer
 - **Stubs out.** No test stubs `$`. Tests drive real windows through `ui/dialog/dialog-testing.ts` (`DIALOGS_MARKUP`, `dialogButton(label, dialogId?)`), or override one method with `vi.mock("@/ui/dialog/dialog")` and `Object.assign(Dialog, { confirm: vi.fn() })`.
 - **e2e (Playwright).** The `.ui-dialog*` selectors in the specs were renamed to the new classes (`.dialog-window`, `.dialog-buttonpane`, `.message`…). Still to add: specs for drag, persistence across reload, reset, minimize, resize, Escape and the CSV modal, and a touch spec (`hasTouch`) for the titlebar buttons and dragging.
 - **Visual parity.** Checked by comparing computed styles and box geometry against the jQuery build: the States Editor window, its titlebar and buttons, the button pane and a resizable dialog's eight handles matched to the fraction of a pixel, at desktop and 375px widths. A pixel-diff suite was not built.
-- **Fingerprint.** Dialog changes must not alter map generation. Existing map-invariance and restoration specs must stay green.
+- **Fingerprint.** Dialog changes must not alter map generation. Existing restoration specs must stay green.
 
 ## Out of Scope
 

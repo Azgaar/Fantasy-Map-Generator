@@ -6,6 +6,7 @@ import { dragLegendBox, legendBoxFromEvent } from "@/renderers/draw-legend";
 import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
 import type { Deal } from "@/types/economy";
+import { StatusLine } from "@/ui/status-line";
 import { debounce } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
@@ -25,12 +26,14 @@ export function applyDefaultViewboxEvents(): void {
     .on("touchmove mousemove", onMouseMove);
 
   select(Layers.get("legend").getEl())
-    .attr("data-tip", sentences(t("Drag to change the position"), t("Click to hide the legend box")))
+    .on("pointerover", () =>
+      StatusLine.readout(sentences(t("Drag to change the position"), t("Click to hide the legend box")))
+    )
     .on("click", hideLegendBox)
     .call(drag<SVGGElement, unknown>().on("start", dragLegendBox));
 
   select(Layers.get("scaleBar").find())
-    .attr("data-tip", t("Units Editor"))
+    .on("pointerover", () => StatusLine.readout(t("Units Editor")))
     .on("click", () => Controllers.UnitsEditor.open());
 }
 

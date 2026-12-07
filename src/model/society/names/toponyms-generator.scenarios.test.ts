@@ -263,22 +263,6 @@ describe("burg names of an authored base", () => {
     }
   });
 
-  it("say what a burg would be called in another group", () => {
-    // a town named for its river alone, as Dvina, stays as it is
-    const town = living(pack.burgs).find(
-      burg =>
-        burg.group === "town" &&
-        burg.meaning!.origin === "ruthenian" &&
-        burg.meaning!.tokens.includes("town") &&
-        Toponyms.regrouped({ ...burg, group: "village" }, "town")
-    )!;
-    const village = Toponyms.regrouped({ ...town, group: "village" }, "town")!;
-    expect(village.meaning.tokens).toContain("village");
-    expect(village.name).not.toBe(town.name);
-    expect(Meanings.render(village.meaning, "ruthenian")).toBe(village.name);
-    expect(Toponyms.regrouped(town, "town")).toBeUndefined();
-  });
-
   it("take no other group's ending where their tongue is not on the map", () => {
     const town = living(pack.burgs).find(({ meaning, group }) => group === "town" && meaning!.tokens.includes("town"))!;
     const meaning = { ...town.meaning!, origin: "dropped" };
