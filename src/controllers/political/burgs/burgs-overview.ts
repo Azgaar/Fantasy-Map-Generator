@@ -239,7 +239,8 @@ function open(filters: Filters = {}): void {
     title: t("Burgs Overview"),
     onClose: closeBurgsOverview,
     width: "fit-content",
-    position
+    position,
+    onRefresh: refreshBurgsEditor
   });
 }
 

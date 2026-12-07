@@ -109,7 +109,7 @@ function removeGroup(group: string): void {
       Routes.remove(...pack.routes.filter((r: Route) => r.group === group).map(route => route.i));
       if (!DEFAULT_GROUPS.includes(group)) delete styles.routes.groups[group];
       Layers.draw("routes", "labels", "goods", "trade");
-      findEl("routesOverviewRefresh")?.click();
+      Dialog.refresh("routesOverview");
       addLines();
     }
   });

@@ -311,7 +311,8 @@ function open(): void {
     title: t("States Overview"),
     resizable: false,
     position,
-    onClose: closeStatesOverview
+    onClose: closeStatesOverview,
+    onRefresh: refreshStatesOverview
   });
 }
 

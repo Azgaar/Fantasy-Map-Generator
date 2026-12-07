@@ -137,7 +137,8 @@ function open(): void {
     title: t("Rivers Overview"),
     width: "fit-content",
     position,
-    onClose: closeRiversOverview
+    onClose: closeRiversOverview,
+    onRefresh: riversTable.refresh
   });
 }
 

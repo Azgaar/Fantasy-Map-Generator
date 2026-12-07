@@ -119,7 +119,12 @@ function open(): void {
   currentBiomeStatistics = biomesCollectStatistics();
   biomesTable.reset();
 
-  Dialog.open(dialogId, { title: t("Biomes Editor"), onClose: closeBiomesEditor, position });
+  Dialog.open(dialogId, {
+    title: t("Biomes Editor"),
+    onClose: closeBiomesEditor,
+    position,
+    onRefresh: refreshBiomesEditor
+  });
 }
 
 function renderDialog(): void {

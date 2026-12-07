@@ -83,7 +83,8 @@ function open(): void {
   Dialog.open(dialogId, {
     title: t("Markers Overview"),
     onClose: closeMarkersOverview,
-    position
+    position,
+    onRefresh: markersTable.refresh
   });
 }
 

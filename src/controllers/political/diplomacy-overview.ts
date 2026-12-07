@@ -86,7 +86,8 @@ function open(stateId?: number): void {
     title: t("Diplomacy Overview"),
     width: "fit-content",
     onClose: closeDiplomacyOverview,
-    position
+    position,
+    onRefresh: refreshDiplomacyOverview
   });
 }
 

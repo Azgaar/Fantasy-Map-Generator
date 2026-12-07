@@ -58,7 +58,8 @@ function open(): void {
     title: t("Military Overview"),
     width: "fit-content",
     onClose: closeMilitaryOverview,
-    position
+    position,
+    onRefresh: refreshMilitaryOverview
   });
 }
 

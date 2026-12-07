@@ -87,7 +87,6 @@ export async function generate(config?: GenerationConfig): Promise<boolean> {
       if (jitter !== undefined) options.map.graph.jitter = jitter;
       options.map.graph.sampling = precreatedGraph.sampling;
     }
-    applyGraphSize(); // TODO: DOM change, not part of generation
 
     await GenerationPipeline.run({ graph: precreatedGraph });
     Hatches.sync(); // drops the previous map's derived hatchings
@@ -142,6 +141,7 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
   resetZoom(1000);
   undraw();
   const generated = await generate(typeof config === "string" ? undefined : config);
+  applyGraphSize();
   await Layers.loadIcons();
   Layers.drawAll();
   if (generated) registerMap();

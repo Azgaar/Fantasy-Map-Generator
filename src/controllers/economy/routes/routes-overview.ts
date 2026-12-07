@@ -97,7 +97,8 @@ function open(): void {
     title: t("Routes Overview"),
     width: "fit-content",
     position,
-    onClose: closeRoutesOverview
+    onClose: closeRoutesOverview,
+    onRefresh: routesTable.refresh
   });
 }
 

@@ -141,7 +141,8 @@ function open(marketId: number): void {
   Dialog.open(dialogId, {
     title: t("{{- market}} Market Deals", { market: Markets.getName(market) }),
     position,
-    onClose: closeMarketDeals
+    onClose: closeMarketDeals,
+    onRefresh: marketDealsTable.refresh
   });
 }
 

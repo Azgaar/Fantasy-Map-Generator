@@ -169,7 +169,8 @@ function open(): void {
     title: t("Religions Editor"),
     width: "fit-content",
     onClose: closeReligionsEditor,
-    position
+    position,
+    onRefresh: refreshReligionsEditor
   });
 }
 

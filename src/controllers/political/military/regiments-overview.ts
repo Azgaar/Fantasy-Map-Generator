@@ -60,7 +60,8 @@ function open(state?: number): void {
     title: t("Regiments Overview"),
     width: "fit-content",
     onClose: closeRegimentsOverview,
-    position
+    position,
+    onRefresh: refreshRegimentsOverview
   });
 }
 

@@ -54,8 +54,6 @@ import { generateSeed } from "@/utils/probability-utils";
 // the palette the image converter paints heights with: spectral, blue-low to red-high
 const heightColor = scaleSequential(interpolateSpectral);
 
-// Legacy app prompt shadows the DOM built-in (same pattern as burg-editor / route-groups-editor). TODO: replace with dialog
-
 type FilterState = { cellType: "all" | "land" | "water" };
 const dialogId = "heightmapEditor";
 const EDITOR_OPTIONS = ["renderOcean", "showDrainage", "allowErosion"] as const; // the customization menu checkboxes

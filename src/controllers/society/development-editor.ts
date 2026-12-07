@@ -95,7 +95,7 @@ function open(): void {
   statistics = collectDevelopmentStatistics();
   erasTable.reset();
 
-  Dialog.open(dialogId, { title: t("Development Editor"), onClose: close, position });
+  Dialog.open(dialogId, { title: t("Development Editor"), onClose: close, position, onRefresh: refresh });
   if (overlayShown) drawDevelopmentOverlay();
 }
 

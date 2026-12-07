@@ -77,6 +77,8 @@ export const si = (n: number): string => {
  * @param {[number, number]} p2 - Second point [x2, y2]
  * @returns {number} - Squared distance between p1 and p2
  */
-export const distanceSquared = ([x1, y1]: [number, number], [x2, y2]: [number, number]) => {
+type XY = readonly [number, number, ...number[]]; // a point, or a point carrying more, such as a cell id
+
+export const distanceSquared = ([x1, y1]: XY, [x2, y2]: XY) => {
   return (x1 - x2) ** 2 + (y1 - y2) ** 2;
 };

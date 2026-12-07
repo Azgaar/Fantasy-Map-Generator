@@ -98,8 +98,13 @@ function open(eventId?: number): void {
   table.reset();
   if (event) reveal(event);
 
-  Dialog.open(dialogId, { title: t("Chronicle"), position, onClose });
+  Dialog.open(dialogId, { title: t("Chronicle"), position, onClose, onRefresh: refreshChronicle });
   if (event) void Controllers.ChronicleRecordEditor.open(event.i);
+}
+
+function refreshChronicle(): void {
+  table.refresh();
+  if (findEl(editorId)) void Controllers.ChronicleRecordEditor.refresh();
 }
 
 function renderDialog(): void {
@@ -140,10 +145,7 @@ function renderDialog(): void {
   ensureEl("chronicleSearch").addEventListener("input", onFilterChange);
   ensureEl("chronicleType").addEventListener("change", onFilterChange);
   ensureEl("chronicleState").addEventListener("change", onFilterChange);
-  ensureEl("chronicleRefresh").addEventListener("click", () => {
-    table.refresh();
-    if (findEl(editorId)) void Controllers.ChronicleRecordEditor.refresh();
-  });
+  ensureEl("chronicleRefresh").addEventListener("click", refreshChronicle);
   ensureEl("chronicleAdd").addEventListener("click", add);
   ensureEl("chronicleToggleAll").addEventListener("click", toggleAll);
   ensureEl("chronicleDownload").addEventListener("click", download);

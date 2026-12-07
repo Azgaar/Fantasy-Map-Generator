@@ -1,6 +1,6 @@
 import { select } from "d3";
 import { Controllers } from "@/controllers";
-import { Routes } from "@/model/economy/routes-generator";
+import { type RoutePoint, Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { setTempRoute } from "@/renderers/draw-routes";
 import { Layers } from "@/renderers/layers";
@@ -14,7 +14,7 @@ import { t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
 
-let creatorPoints: number[][] = [];
+let creatorPoints: RoutePoint[] = [];
 
 let isCellsLayerForced = false; // the cells layer is turned on for the editing mode
 
@@ -84,7 +84,7 @@ function onClick(this: SVGElement, event: MouseEvent): void {
   const x = minmax(px, 0, options.map.graph.width); // a route point must be on the map
   const y = minmax(py, 0, options.map.graph.height);
   const cellId = Pack.findCell(x, y);
-  const point = [rn(x, 2), rn(y, 2), cellId!];
+  const point: RoutePoint = [rn(x, 2), rn(y, 2), cellId!];
   creatorPoints.push(point);
 
   drawRoute(creatorPoints);
@@ -106,7 +106,7 @@ function removePoint(pointString: string): void {
   ensureEl("routeCreatorBody").querySelector(`[data-point='${pointString}']`)?.remove();
 }
 
-function drawRoute(points: number[][]): void {
+function drawRoute(points: RoutePoint[]): void {
   select(Layers.get("debug").find())
     .select("#controlCells")
     .selectAll("polygon")

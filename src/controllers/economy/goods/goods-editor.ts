@@ -177,7 +177,8 @@ function open(goodId?: number): void {
   Dialog.open("goodsEditor", {
     title: t("Goods Editor"),
     onClose: closeGoodsEditor,
-    position
+    position,
+    onRefresh: goodsTable.refresh
   });
 }
 

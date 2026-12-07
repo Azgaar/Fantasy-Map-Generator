@@ -101,7 +101,12 @@ function open(): void {
   renderDialog();
   journeysTable.reset();
 
-  Dialog.open(dialogId, { title: t("Journeys Overview"), position, onClose: onClose });
+  Dialog.open(dialogId, {
+    title: t("Journeys Overview"),
+    position,
+    onClose: onClose,
+    onRefresh: journeysTable.refresh
+  });
 }
 
 function renderDialog(): void {

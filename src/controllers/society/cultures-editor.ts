@@ -225,7 +225,8 @@ function open(): void {
     title: t("Cultures Editor"),
     width: "fit-content",
     onClose: closeCulturesEditor,
-    position
+    position,
+    onRefresh: refreshCulturesEditor
   });
 }
 

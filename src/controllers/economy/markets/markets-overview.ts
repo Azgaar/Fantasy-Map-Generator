@@ -94,7 +94,8 @@ function open(): void {
     title: t("Markets Overview"),
     width: "auto",
     onClose: closeMarketsOverview,
-    position
+    position,
+    onRefresh: marketsTable.refresh
   });
 }
 

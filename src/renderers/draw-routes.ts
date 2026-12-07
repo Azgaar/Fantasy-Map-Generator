@@ -1,4 +1,4 @@
-import type { Route } from "@/model/economy/routes-generator";
+import type { Route, RoutePoint } from "@/model/economy/routes-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
@@ -67,7 +67,7 @@ export function setEditedRoute(routeId: number | null): void {
 }
 
 const TEMP_ID = "routeTemp";
-export function setTempRoute(route: { group: string; points: number[][] } | null): void {
+export function setTempRoute(route: { group: string; points: RoutePoint[] } | null): void {
   tempRoute = route && route.points.length > 1 ? buildShape({ ...route, i: -1 } as Route, TEMP_ID) : null;
   viewportLayer.render();
 }

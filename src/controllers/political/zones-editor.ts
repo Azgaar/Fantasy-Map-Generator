@@ -73,7 +73,8 @@ function open(): void {
   Dialog.open("zonesEditor", {
     title: t("Zones Editor"),
     onClose: closeZonesEditor,
-    position
+    position,
+    onRefresh: zonesTable.refresh
   });
 }
 

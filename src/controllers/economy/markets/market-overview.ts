@@ -90,7 +90,8 @@ function open(marketId: number): void {
     title: t("Market Stock: {{- market}}", { market: Markets.getName(market) }),
     width: "auto",
     onClose: closeMarketOverview,
-    position
+    position,
+    onRefresh: marketOverviewTable.refresh
   });
 }
 

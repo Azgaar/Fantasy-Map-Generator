@@ -57,7 +57,8 @@ function open(id: number): void {
     width: "min(28em, calc(100vw - 20px))",
     maxHeight: window.innerHeight - 20, // all sections open can outgrow the screen
     position: { my: "left top", at: "left+10 top+10", of: "svg" },
-    onClose: close
+    onClose: close,
+    onRefresh: refreshKeepingEdit
   });
   window.addEventListener("resize", fitHeight);
 }

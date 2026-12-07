@@ -235,7 +235,8 @@ function open(): void {
     title: t("Provinces Editor"),
     width: "fit-content",
     onClose: closeProvincesEditor,
-    position
+    position,
+    onRefresh: refreshProvincesEditor
   });
 }
 
