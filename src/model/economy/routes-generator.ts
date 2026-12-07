@@ -210,6 +210,14 @@ class RoutesModule {
   private riverEdges: Map<number, Map<number, RiverEdge>> = new Map();
   private riversById: Map<number, River> = new Map();
   private riverGeometryCache: Map<number, { points: Point[]; anchorIndices: number[] }> = new Map();
+  private impassable = new Uint8Array(0); // cells of impassable zones
+
+  private markImpassableCells(): void {
+    this.impassable = new Uint8Array(pack.cells.h.length);
+    for (const zone of pack.zones ?? []) {
+      if (zone.impassable) for (const cell of zone.cells) this.impassable[cell] = 1;
+    }
+  }
 
   /** Rename a route */
   rename(routeId: number, name: string): void {
@@ -236,6 +244,7 @@ class RoutesModule {
     Math.random = Alea(randomSeed ?? options.map.seed);
     this.connections.clear();
     this.buildRiverEdges();
+    this.markImpassableCells();
     lockedRoutes.forEach((route: Route) => {
       this.addConnections(route.points.map(p => p[2]));
     });
@@ -313,6 +322,7 @@ class RoutesModule {
 
   getLandPathCost(current: number, next: number) {
     if (pack.cells.h[next] < 20) return Infinity; // ignore water cells
+    if (this.impassable[next]) return Infinity;
 
     const habitability = pack.biomes[pack.cells.biome[next]].habitability;
     if (!habitability) return Infinity; // inhabitable cells are not passable (e.g. glacier)
@@ -329,6 +339,7 @@ class RoutesModule {
 
   getWaterPathCost(current: number, next: number) {
     const { h, r, p, t, g } = pack.cells;
+    if (this.impassable[next]) return Infinity;
     const connectionModifier = this.connections.has(pairKey(current, next)) ? 0.5 : 1;
 
     if (h[next] >= 20) {
@@ -418,6 +429,7 @@ class RoutesModule {
    * haven, navigable rivers are passable, colder seas are not, and existing routes are cheap.
    */
   findWaterPath(start: number, exit: number): number[] | null {
+    this.markImpassableCells();
     return findPath(start, this.createWaterExitCheck(exit), this.getWaterPathCost.bind(this), pack);
   }
 
@@ -807,6 +819,7 @@ class RoutesModule {
 
   // connect cell with routes system by land
   connect(cellId: number): Route | undefined {
+    this.markImpassableCells();
     const getCost = this.createCostEvaluator({ isWater: false });
     const isExit = (c: number) => isLand(c, pack) && this.isConnected(c);
     const pathCells = findPath(cellId, isExit, getCost, pack);
@@ -886,6 +899,7 @@ class RoutesModule {
     if (from === to) throw new Error("A route connects two different burgs");
 
     const isWater = group === "searoutes";
+    this.markImpassableCells();
     const cells = isWater
       ? this.findWaterPath(from.cell, to.cell)
       : findPath(from.cell, (next: number) => next === to.cell, this.getLandPathCost.bind(this), pack);
