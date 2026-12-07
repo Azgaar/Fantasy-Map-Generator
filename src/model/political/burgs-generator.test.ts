@@ -516,7 +516,7 @@ describe("BurgsModule.generate", () => {
   });
 });
 
-describe("BurgsModule.getPreview — Watabou river and coast", () => {
+describe("BurgsModule.getPreview", () => {
   const params = (burg: Pick<Burg, "cell"> & Partial<Burg>) => {
     const { link, preview } = Burgs.getPreview({
       i: 1,
@@ -592,7 +592,7 @@ describe("BurgsModule.getPreview — Watabou river and coast", () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("uses a bounded fragment for Magna Urbis and surveys only when the editor asks for it", () => {
+  it("builds Magna Urbis links with local geometry only when requested", () => {
     const burg: Burg = { i: 1, cell: 0, x: 0, y: 0, name: "Île & Co", group: "magna", population: 2.5, MFCG: "00101" };
     const shallow = Burgs.getPreview(burg);
     const detailed = Burgs.getPreview(burg, { localGeometry: true });
