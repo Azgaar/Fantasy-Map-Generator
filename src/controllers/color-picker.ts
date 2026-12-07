@@ -1,4 +1,4 @@
-// The fill picker: a Chrome-like color dialog; a fill is a color, optionally drawn as a hatching pattern
+// The fill picker: a Chrome-like color dialog; a fill is a color, optionally drawn as a hatching pattern on a background
 import { color, hsl, rgb } from "d3";
 import { Hatches } from "@/renderers/hatches";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -11,7 +11,11 @@ const DIALOG = "colorPicker";
 const PRESETS = Array.from({ length: 12 }, (_, i) => hsl(i * 30, 0.7, 0.7).formatHex());
 // clean, tileable hatchings shown by default; the rest stay for maps that already use them
 const BASIC_HATCHES = [0, 1, 2, 3, 4, 5, 6, 8, 9, 11].map(i => `hatch${i}`);
-const [MIN_TILE, MAX_TILE] = [50, 200]; // tile size range in %, as Hatches accept it
+// pattern transforms with their ranges, as HATCH_FILL accepts them
+const OPTIONS = {
+  size: { min: 25, max: 1000, unit: "%" },
+  angle: { min: 0, max: 180, unit: "°" }
+};
 const FORMATS = ["hex", "rgb", "hsl"] as const;
 let format: (typeof FORMATS)[number] = "hex";
 
@@ -45,10 +49,13 @@ const STYLE = /* css */ `
   #${DIALOG} .expand { padding: 0; }
   #${DIALOG} .swatches svg, #${DIALOG} .preview svg { display: block; width: 100%; height: 100%; }
   #${DIALOG} .patterns { position: absolute; }
-  #${DIALOG} .tile-size { display: flex; grid-column: 1 / -1; align-items: center; gap: .4em; }
-  #${DIALOG} .tile-size slider-input { flex: 1; }
-  #${DIALOG} .tile-size input[type=range] { flex: 1; min-width: 0; }
-  #${DIALOG} .tile-size input[type=number] { width: 4.5em; }
+  #${DIALOG} .option { display: grid; grid-column: 1 / -1; grid-template-columns: 5em 1fr 1em; align-items: center; gap: .4em; }
+  #${DIALOG} .option slider-input { display: flex; gap: .4em; }
+  #${DIALOG} .option input[type=range] { flex: 1; min-width: 0; }
+  #${DIALOG} .option input[type=number] { width: 4.5em; }
+  #${DIALOG} .hatches .swatch:not([data-hatch=""]) svg { background: var(--background, none); }
+  #${DIALOG} .background { display: flex; align-items: center; gap: .4em; }
+  #${DIALOG} .background input { width: 3em; height: 1.5em; padding: 0; }
 `;
 
 const EYEDROPPER_ICON = /* html */ `<svg viewBox="0 0 16 16"><path d="M13.4 2.6a2 2 0 0 0-2.8 0L8.9 4.3 8.2 3.6 7.1 4.7l.7.7L2.5 10.7V13.5h2.8l5.3-5.3.7.7 1.1-1.1-.7-.7 1.7-1.7a2 2 0 0 0 0-2.8ZM4.7 12H4v-.7l5-5 .7.7Z"/></svg>`;
@@ -63,14 +70,15 @@ function open(fill: string, callback: (fill: string) => void): void {
   close();
   const hatched = Hatches.parse(fill);
   let pattern = hatched?.hatch ?? ""; // "" for a solid color
-  let tileSize = hatched?.size ?? 100;
-  let { h: hue, s: saturation, v: value } = toHsv(hatched?.color || normalize(fill) || PRESETS[0]);
+  const transform = { size: hatched?.size ?? 100, angle: hatched?.angle ?? 0 };
+  const colors = { color: hatched?.color || normalize(fill) || PRESETS[0], background: hatched?.background ?? "" };
+  let { h: hue, s: saturation, v: value } = toHsv(colors.color);
   if (Number.isNaN(hue)) hue = 0;
 
-  ensureEl("dialogs").insertAdjacentHTML("beforeend", renderDialog(tileSize));
+  ensureEl("dialogs").insertAdjacentHTML("beforeend", renderDialog(transform));
   const dialog = ensureEl(DIALOG);
   const find = <T extends Element = HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
-  const [area, handle, hueSlider, preview, inputs, patterns, solid, tileSlider] = [
+  const [area, handle, hueSlider, preview, inputs, patterns, solid, hatchGrid, background, clearBackground] = [
     find(".area"),
     find(".handle"),
     find<HTMLInputElement>(".hue"),
@@ -78,7 +86,9 @@ function open(fill: string, callback: (fill: string) => void): void {
     find(".inputs"),
     find<SVGSVGElement>(".patterns"),
     find<SVGRectElement>(`[data-hatch=""] rect`),
-    find<HTMLInputElement>(".tile-size slider-input")
+    find(".hatches"),
+    find<HTMLInputElement>(".background input"),
+    find<HTMLButtonElement>(".background button")
   ];
 
   const render = (fields = true) => {
@@ -86,13 +96,16 @@ function open(fill: string, callback: (fill: string) => void): void {
     area.style.setProperty("--hue", toHex(hue, 1, 1));
     Object.assign(handle.style, { left: `${saturation * 100}%`, top: `${(1 - value) * 100}%`, background: hex });
     hueSlider.value = String(Math.round(hue));
-    patterns.style.color = hex; // the hatching swatches draw in the current color
+    patterns.style.color = colors.color; // the hatching swatches draw in the current colors
+    hatchGrid.style.setProperty("--background", colors.background || "none");
     const base = pattern && findEl<SVGPatternElement>(pattern);
-    const current = base && Hatches.recolor(base, "picker-current", "currentColor", tileSize); // the selection as scaled
+    const current = base && Hatches.recolor(base, "picker-current", { ...colors, ...transform });
     if (current) find("#picker-current").replaceWith(current);
-    preview.setAttribute("fill", current ? "url(#picker-current)" : hex);
-    solid.setAttribute("fill", hex);
-    for (const input of tileSlider.querySelectorAll("input")) input.disabled = !pattern;
+    preview.setAttribute("fill", current ? "url(#picker-current)" : colors.color);
+    solid.setAttribute("fill", colors.color);
+    for (const input of hatchGrid.querySelectorAll<HTMLInputElement>(".option input")) input.disabled = !pattern;
+    background.value = colors.background || "#ffffff";
+    clearBackground.disabled = !pattern || !colors.background;
     if (fields) {
       const elements = inputs.querySelectorAll("input");
       getFields(hex, hue).forEach((field, i) => {
@@ -108,8 +121,8 @@ function open(fill: string, callback: (fill: string) => void): void {
   };
 
   const pick = (fields = true) => {
-    const hex = toHex(hue, saturation, value);
-    const picked = pattern ? Hatches.fill(pattern, hex, tileSize) : hex;
+    colors.color = toHex(hue, saturation, value);
+    const picked = pattern ? Hatches.fill({ hatch: pattern, ...colors, ...transform }) : colors.color;
     render(fields);
     Hatches.ensure(picked);
     callback(picked);
@@ -121,6 +134,15 @@ function open(fill: string, callback: (fill: string) => void): void {
     [saturation, value] = [hsv.s, hsv.v];
     pick(fields);
   };
+
+  background.addEventListener("input", () => {
+    colors.background = background.value;
+    pick();
+  });
+  clearBackground.addEventListener("click", () => {
+    colors.background = "";
+    pick();
+  });
 
   const pickFromArea = (event: PointerEvent) => {
     const { left, top, width, height } = area.getBoundingClientRect();
@@ -142,16 +164,20 @@ function open(fill: string, callback: (fill: string) => void): void {
     pick();
   });
 
-  tileSlider.addEventListener("input", event => {
-    const size = Math.round(tileSlider.valueAsNumber);
-    // skip the inner controls' events slider-input re-dispatches, and numbers still being typed
-    if (event.target !== tileSlider || !(size >= MIN_TILE && size <= MAX_TILE)) return;
-    tileSize = size;
-    pick();
-  });
-  tileSlider.addEventListener("change", () => {
-    tileSlider.value = String(tileSize);
-  });
+  for (const slider of dialog.querySelectorAll<HTMLInputElement>(".option slider-input")) {
+    const key = slider.dataset.option as keyof typeof OPTIONS;
+    const { min, max } = OPTIONS[key];
+    slider.addEventListener("input", event => {
+      const number = Math.round(slider.valueAsNumber);
+      // skip the inner controls' events slider-input re-dispatches, and numbers still being typed
+      if (event.target !== slider || !(number >= min && number <= max)) return;
+      transform[key] = number;
+      pick();
+    });
+    slider.addEventListener("change", () => {
+      slider.value = String(transform[key]);
+    });
+  }
 
   // typing updates the map live but leaves the fields alone; committing a field normalizes them in place
   inputs.addEventListener("input", () => {
@@ -199,7 +225,6 @@ function open(fill: string, callback: (fill: string) => void): void {
     }
   });
 
-  const hatchGrid = find(".hatches");
   const expandButton = find(".expand");
   const expand = (expanded: boolean) => {
     hatchGrid.classList.toggle("expanded", expanded);
@@ -207,7 +232,13 @@ function open(fill: string, callback: (fill: string) => void): void {
     expandButton.dataset.tip = expanded ? t("Show only the basic hatchings") : t("Show all hatchings");
   };
   expandButton.addEventListener("click", () => expand(!hatchGrid.classList.contains("expanded")));
-  expand(Boolean(pattern) && (!BASIC_HATCHES.includes(pattern) || tileSize !== 100));
+  expand(
+    Boolean(pattern) &&
+      (!BASIC_HATCHES.includes(pattern) ||
+        transform.size !== 100 ||
+        Boolean(transform.angle) ||
+        Boolean(colors.background))
+  );
 
   buildFields();
   render();
@@ -220,9 +251,17 @@ function open(fill: string, callback: (fill: string) => void): void {
   });
 }
 
-function renderDialog(tileSize: number): string {
+function renderDialog(transform: Record<keyof typeof OPTIONS, number>): string {
   const bases = Hatches.bases();
-  const previews = bases.map(base => Hatches.recolor(base, `picker-${base.id}`, "currentColor").outerHTML).join("");
+  const previews = bases
+    .map(base => Hatches.recolor(base, `picker-${base.id}`, { color: "currentColor" }).outerHTML)
+    .join("");
+  const option = (key: keyof typeof OPTIONS, label: string) => {
+    const { min, max, unit } = OPTIONS[key];
+    return /* html */ `<label class="option extra">${label}
+      <slider-input data-option="${key}" min="${min}" max="${max}" step="1" value="${transform[key]}"></slider-input><span>${unit}</span>
+    </label>`;
+  };
   const swatch = (data: string, fill: string, hint: string, extra = false) =>
     /* html */ `<button class="swatch${extra ? " extra" : ""}" ${data} data-tip="${hint}"><svg><rect width="100%" height="100%" fill="${fill}" /></svg></button>`;
   const colors = PRESETS.map(color => swatch(`data-color="${color}"`, color, t("Click to fill with the color")));
@@ -253,9 +292,12 @@ function renderDialog(tileSize: number): string {
     <div class="swatches hatches">
       ${swatch(`data-hatch=""`, "", t("Click to fill with the color"))}${BASIC_HATCHES.map(hatch).join("")}
       <button class="expand"></button>${extras.map(hatch).join("")}
-      <label class="tile-size extra">${t("Tile size")}
-        <slider-input min="${MIN_TILE}" max="${MAX_TILE}" step="1" value="${tileSize}"></slider-input><span>%</span>
-      </label>
+      ${option("size", t("Tile size"))}${option("angle", t("Rotation"))}
+      <div class="option extra">${t("Background")}
+        <span class="background">
+          <input type="color" data-tip="${t("Click to change")}" /><button class="icon-cancel" data-tip="${t("Clear")}"></button>
+        </span>
+      </div>
     </div>
   </div>`;
 }

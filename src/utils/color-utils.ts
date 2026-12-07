@@ -33,8 +33,9 @@ export const requireColor = (value: unknown): string => {
   return hex;
 };
 
-/** A hatching fill: base pattern, optional HEX color and tile size in %, "url(#hatch3-c0392b-s150)" */
-export const HATCH_FILL = /^url\(#(hatch\d+)(?:-([\da-f]{6}))?(?:-s([5-9]\d|1\d\d|200))?\)$/;
+/** A hatching fill: base pattern, optional HEX ink, then background, rotation 1-180° and tile size 25-1000%, "url(#hatch3-c0392b-f2e6d0-r30-s150)" */
+export const HATCH_FILL =
+  /^url\(#(hatch\d+)(?:-([\da-f]{6})(?:-([\da-f]{6}))?)?(?:-r([1-9]\d?|1[0-7]\d|180))?(?:-s(2[5-9]|[3-9]\d|[1-9]\d\d|1000))?\)$/;
 
 /** A HEX color or a hatching pattern reference, as the fill picker gives them */
 export const requireFill = (value: unknown): string =>

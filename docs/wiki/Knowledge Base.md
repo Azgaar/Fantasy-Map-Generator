@@ -662,7 +662,7 @@ Open Tools -> States and click a state's color box to open the Color Picker; pic
 
 ### Can I fill a state or zone with hatching? Can hatching be colored?
 
-Yes. In the Color Picker click a hatching pattern in the row below the preset colors, then pick a color above to color the hatching. Click the selected pattern again to go back to a solid fill
+Yes. In the Color Picker click a hatching pattern in the row below the preset colors, then pick a color above to color the hatching. The first swatch of that row goes back to a solid fill. The arrow button at the end of the row shows all patterns and the extended options: tile size (25–1000%), rotation (0–180°) and a background color. The background color fills the gaps between the lines, so a chess board or a striped pattern gets two colors; the cross next to it removes the background
 
 ### How to change all emblems in a state?
 

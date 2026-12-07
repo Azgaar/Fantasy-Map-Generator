@@ -16,7 +16,8 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 
 - Tooltips redesign
 - State Editor
-- Chronicle: wars, alliances and vassalages can be set ongoing or ended by hand; moving a start past the end moves the end
+- Chronicle: events can be set ongoing or ended by hand
+- Color picker: multi-color hatchings
 
 **[1.161.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.161.0) - 2026-12-03**:
 
