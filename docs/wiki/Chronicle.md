@@ -27,11 +27,11 @@ Under the list, _Search_ finds events by name and tag (`#siege` for tags alone),
 
 The pencil of a row opens the event's record, where every field is saved as you change it:
 
-- **Name**, **Start** and **End**: a date is a year (negative before the era), and optionally a month, a day and a time. A year alone stays a year alone. Leave the end empty for an event still going on. While the end equals the start, changing the start moves both, and a battle that took some minutes or hours keeps its length when you move its start. A war, alliance or vassalage that is going on ends through the relation of its states, not here.
-- **Type**: _Event_, _War_, _Battle_, _Alliance_ or _Vassalage_. The fields below the tags follow the type at once, and the event keeps its name, dates, note and states. For a battle you click its place on the map. A battle you played and a war, alliance or vassalage that is going on keep their type.
+- **Name**, **Start** and **End**: a date is a year (negative before the era), and optionally a month, a day and a time. A year alone stays a year alone. Leave the end empty for an event still going on. While the end equals the start, changing the start moves both, and a battle that took some minutes or hours keeps its length when you move its start. A war can go on by hand too, such as one front of a larger war; it still ends when its two leaders make peace. An alliance or vassalage goes on only through the relation of its states, not here.
+- **Type**: _Event_, _War_, _Battle_, _Alliance_ or _Vassalage_. The fields below the tags follow the type at once, and the event keeps its name, dates, note and states. For a battle you click its place on the map. A battle you played and an alliance or vassalage that is going on keep their type.
 - **Part of**: the event it belongs to, found by name as you type, wars first; empty it for none.
 - **Tags**: your own labels, typed as free text and comma-separated, as in other editors. What the app makes comes tagged with what it is (`war`, `battle`, `siege`…); a war is tagged `war` alone, as its sort is in its name; change or remove those tags as you like.
-- **Attackers** and **Defenders**, **States** or **Suzerain** and **Vassal**: each state is shown with its emblem; add a state from the list, remove it with its cross. The leaders of an ongoing war cannot change; a played battle keeps what was fought.
+- **Attackers** and **Defenders**, **States** or **Suzerain** and **Vassal**: each state is shown with its emblem; add a state from the list, remove it with its cross. A played battle keeps what was fought.
 
 The buttons under the fields: the **book** opens the event's note in the Notes Editor, which lists event notes too; the **target** zooms to a battle's place and marks it for a moment; the **pin** picks the place of a battle you wrote again; the **page** shows a played battle's summary and the **play** button replays it; the **bin** removes the event.
 

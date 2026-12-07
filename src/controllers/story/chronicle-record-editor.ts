@@ -1,7 +1,14 @@
 // The Chronicle Record Editor: one event of the Chronicle, each field saved as it is changed. See docs/prd/events.md#the-chronicle
 import { Controllers } from "@/controllers";
 import { type DateParts, Dates } from "@/model/story/dates";
-import { type EventPatch, Events, type EventType, isSided, type MapEvent } from "@/model/story/events";
+import {
+  type EventPatch,
+  Events,
+  type EventType,
+  goesOnByRelation,
+  isSided,
+  type MapEvent
+} from "@/model/story/events";
 import { Tags } from "@/model/tags";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -45,9 +52,8 @@ function open(id: number, rename = false): void {
 
 const getEvent = (): MapEvent | undefined => Events.get(eventId ?? -1);
 
-/** A war, an alliance or a vassalage that is going on follows the relation of its states */
-const isOngoingRelation = (event: MapEvent): boolean =>
-  event.type !== "custom" && event.type !== "battle" && event.end === undefined;
+/** An alliance or a vassalage that is going on follows the relation of its states */
+const isOngoingRelation = (event: MapEvent): boolean => goesOnByRelation(event.type) && event.end === undefined;
 
 const isPlayed = (event: MapEvent): boolean => event.type === "battle" && Boolean(event.replay);
 
@@ -173,12 +179,13 @@ function fill(): void {
       : t("What the event is: the fields below follow it");
   fillDate("start", event.start, false);
   fillDate("end", event.end, ongoing);
+  const canGoOn = ongoing || !goesOnByRelation(event.type);
+  control<HTMLInputElement>("end.year").placeholder = canGoOn ? t("ongoing") : "";
   control<HTMLInputElement>("parent").value = Events.get(event.parent ?? -1)?.name ?? "";
   control<HTMLInputElement>("tags").value = Tags.format(event.tags);
 
   if (isSided(event)) {
-    for (const key of ["attackers", "defenders"] as const)
-      fillStates(key, event[key], index => played || (ongoing && index === 0), !played);
+    for (const key of ["attackers", "defenders"] as const) fillStates(key, event[key], () => played, !played);
     if (event.type === "battle") control<HTMLSelectElement>("winner").value = event.winner ?? "";
   } else if (event.type === "alliance") {
     fillStateSelect("ally0", event.states[0], ongoing);
@@ -200,7 +207,7 @@ function fillDate(field: DateField, date: string | undefined, locked: boolean): 
   };
   const pad = (value: number) => String(value).padStart(2, "0");
   const time = parts.hour === undefined ? "" : `${pad(parts.hour)}:${pad(parts.minute ?? 0)}`;
-  set("year", parts.year, false).placeholder = field === "end" ? t("ongoing") : "";
+  set("year", parts.year, false);
   set("month", parts.month, parts.year === undefined);
   set("day", parts.day, parts.month === undefined).max = String(Dates.monthDays(parts.month ?? 1));
   set("time", time, parts.day === undefined);

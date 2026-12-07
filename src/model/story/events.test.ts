@@ -184,9 +184,19 @@ describe("Events: relations set by hand", () => {
     expect(war.end).toBeUndefined();
     States.setRelation(1, 2, "Neutral");
     expect(pack.events).toEqual([]); // begun and dropped in one sitting
-    expect(() => Events.add({ type: "war", name: "Mine", start: "100", attackers: [1], defenders: [2] })).toThrow(
+    expect(() => Events.add({ type: "alliance", name: "Mine", start: "100", states: [1, 2] })).toThrow(
       "give it an end"
     );
+  });
+
+  it("lets a war set by hand go on and end, still ended by the peace of its leaders", () => {
+    const id = Events.add({ type: "war", name: "Western Front", start: "100", attackers: [1], defenders: [2, 3] });
+    Events.update(id, { end: "110" });
+    Events.update(id, { end: null, attackers: [3], defenders: [2] }); // ongoing again, under new leaders
+    expect(Events.get(id)!.end).toBeUndefined();
+    pack.states[3].diplomacy![2] = pack.states[2].diplomacy![3] = "Enemy";
+    States.setRelation(3, 2, "Neutral");
+    expect(Events.get(id)!.end).toBe("120");
   });
 
   it("keeps the start, name and battles of a war ended and declared again", () => {
@@ -315,8 +325,9 @@ describe("Events: dates, notes and renumbering", () => {
   });
 
   it("keeps the kind of an ongoing relation and of a played battle, and wants an end for a relation set by hand", () => {
-    const ongoing = Events.add({ type: "war", name: "War", start: "100", attackers: [1], defenders: [2], auto: true });
+    const ongoing = Events.add({ type: "alliance", name: "Pact", start: "100", states: [1, 2], auto: true });
     expect(() => Events.update(ongoing, { type: "custom" })).toThrow("keeps its kind");
+    expect(() => Events.update(ongoing, { end: "110" })).toThrow("ends through the relation");
     const open = Events.add({ type: "custom", name: "Plague", start: "100" });
     expect(() => Events.update(open, { type: "alliance" })).toThrow("give the event an end first");
     const played = Events.add({
