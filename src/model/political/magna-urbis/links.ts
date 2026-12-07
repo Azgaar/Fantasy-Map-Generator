@@ -4,7 +4,7 @@ import { NameBases } from "@/model/society/names/name-bases";
 import { getKmInDistanceUnit, heightToMeters } from "@/model/units";
 import { Catalog } from "@/utils/i18n";
 import { fmgCityNetwork } from "./network";
-import { fmgOceanShore } from "./shore";
+import { fmgWaterShore } from "./shore";
 
 const EMBED_URL = "https://magna-urbis.org/embed.html";
 const MAX_PAYLOAD_LENGTH = 65_536;
@@ -21,8 +21,7 @@ export function createMagnaUrbisLinks(burg: Burg, cityLink: string, localGeometr
   hints.set("name", (name ?? "").slice(0, 256));
   hints.set("seed", mfcgSeed);
 
-  const water = cells.t[cell] === 1 ? pack.features[cells.f[cells.haven[cell]]]?.type : undefined;
-  const coast = water === "ocean" && hints.get("coast") === "1" ? { sea: Number(hints.get("sea")), water } : null;
+  const coast = fmgWaterShore(pack, cell, x, y, undefined, false) ?? null;
   const base = {
     format: "fmg-burg-v1",
     i,
@@ -53,7 +52,7 @@ export function createMagnaUrbisLinks(burg: Burg, cityLink: string, localGeometr
     const extentKm = Math.min(40, Math.max(1.5, Math.round(6 * (population / 2500) ** 0.45) / 2));
     const survey = JSON.stringify({
       ...base,
-      coast: fmgOceanShore(pack, cell, x, y, kmPerUnit) ?? coast,
+      coast: fmgWaterShore(pack, cell, x, y, kmPerUnit) ?? coast,
       network: fmgCityNetwork(pack, cell, x, y, kmPerUnit, extentKm * 0.55, riverCourse)
     });
     if (survey.length <= MAX_PAYLOAD_LENGTH) payload = survey;

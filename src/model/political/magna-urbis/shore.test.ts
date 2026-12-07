@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { fmgOceanShore } from "./shore";
+import { fmgWaterShore } from "./shore";
 
-describe("fmgOceanShore", () => {
+describe("fmgWaterShore", () => {
   const p: [number, number][] = [
     [-5, -2],
     [-3, -1],
@@ -30,9 +30,21 @@ describe("fmgOceanShore", () => {
   };
 
   it("adds the real shore distance and sample scale when the map scale is known", () => {
-    const shore = fmgOceanShore(graph, 0, 0, 0.8, 2)?.shore;
+    const shore = fmgWaterShore(graph, 0, 0, 0.8, 2)?.shore;
     expect(shore?.km).toBeCloseTo(1.6 * Math.cos(Math.atan(1.3 / 3)), 3);
     expect(shore?.unitKm).toBe(10);
-    expect(fmgOceanShore(graph, 0, 0, 0.8)?.shore).not.toHaveProperty("km");
+    expect(fmgWaterShore(graph, 0, 0, 0.8)?.shore).not.toHaveProperty("km");
+  });
+
+  it("measures a lakeshore from its haven and keeps the bearing without a shore survey", () => {
+    const lake = {
+      ...graph,
+      features: [
+        { type: "island", vertices: [] },
+        { type: "lake", vertices: graph.features[0].vertices }
+      ]
+    };
+    expect(fmgWaterShore(lake, 0, 0, 0.8, 2)).toMatchObject({ water: "lake", shore: { unitKm: 10 } });
+    expect(fmgWaterShore({ ...lake, vertices: undefined }, 0, 0, 0.8)).toEqual({ water: "lake", sea: 0.3908 });
   });
 });
