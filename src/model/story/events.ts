@@ -143,9 +143,6 @@ const isRelationType = (type: EventType): type is RelationType =>
   type === "war" || type === "alliance" || type === "vassalage";
 const isRelation = (event: MapEvent): event is RelationEvent => isRelationType(event.type);
 
-/** An alliance or a vassalage goes on only as the relation of its states; a war can also go on by hand */
-export const goesOnByRelation = (type: EventType): boolean => type === "alliance" || type === "vassalage";
-
 /** A war or a battle: an event with attackers and defenders */
 export const isSided = (event: MapEvent): event is SidedEvent => event.type === "war" || event.type === "battle";
 
@@ -252,10 +249,6 @@ class EventsModel {
     const index = this.index();
     const added = { ...event, i: index.lastId + 1 } as MapEvent;
     this.validate(added);
-    if (goesOnByRelation(added.type) && !added.auto && added.end === undefined)
-      throw new Error(
-        "An alliance or vassalage added by hand is over: give it an end. An ongoing one follows a relation"
-      );
     if (added.tags) added.tags = Tags.parse(added.tags);
     this.insert(added);
     index.lastId = added.i;
@@ -269,7 +262,6 @@ class EventsModel {
     const event = this.require(id);
     this.checkPatch(event, patch);
     const next = this.patched(event, patch);
-    this.guardRelation(event, next);
     this.validate(next);
     this.replace(event, next);
   }
@@ -613,26 +605,6 @@ class EventsModel {
     return (attacker === a && defender === b) || (attacker === b && defender === a);
   }
 
-  /** An ongoing alliance or vassalage changes only through diplomacy; an ended one cannot be reopened */
-  private guardRelation(event: MapEvent, next: MapEvent): void {
-    if (!goesOnByRelation(event.type) && !goesOnByRelation(next.type)) return;
-    if (event.end !== undefined) {
-      if (next.end === undefined)
-        throw new Error("An alliance or vassalage that is over cannot be made ongoing: set the relation instead");
-      return;
-    }
-    if (next.end !== undefined)
-      throw new Error("An ongoing alliance or vassalage ends through the relation of its states");
-    if (event.type === "alliance" && next.type === "alliance" && next.states.join() !== event.states.join())
-      throw new Error("An ongoing alliance follows the relation of its states");
-    if (
-      event.type === "vassalage" &&
-      next.type === "vassalage" &&
-      (next.suzerain !== event.suzerain || next.vassal !== event.vassal)
-    )
-      throw new Error("An ongoing vassalage follows the relation of its states");
-  }
-
   // the list
 
   private readonly order = (a: MapEvent, b: MapEvent): number => Dates.compare(a.start, b.start) || a.i - b.i;
@@ -680,21 +652,21 @@ class EventsModel {
     return next;
   }
 
-  /** The end after the start moved: an instant moves whole, a same-day event keeps its minutes, a longer one its end */
+  /** The end after the start moved: an instant moves whole, a same-day event keeps its minutes, a longer one its end
+   * until the start passes it: then the end keeps its years from the start, or ends as it begins within one year */
   private moveEnd(start: string, end: string, moved: string): string {
     if (end === start) return moved;
     const minutes = Dates.minutesBetween(start, end);
-    if (minutes === null || minutes >= 1440) return end;
-    return Dates.minutesBetween(moved, moved) === null ? moved : Dates.addMinutes(moved, minutes);
+    if (minutes !== null && minutes < 1440)
+      return Dates.minutesBetween(moved, moved) === null ? moved : Dates.addMinutes(moved, minutes);
+    if (Dates.compareLoosely(end, moved) >= 0) return end;
+    const shifted = Dates.shift(end, Dates.year(moved) - Dates.year(start));
+    return Dates.compareLoosely(shifted, moved) >= 0 ? shifted : moved;
   }
 
   /** The event as another kind: name, dates, parent, note and states are kept, the old kind's tag is replaced */
   private retype(event: MapEvent, type: EventType): MapEvent {
     if (event.type === "battle" && event.replay) throw new Error("A played battle stays a battle: its replay is one");
-    if (goesOnByRelation(event.type) && event.end === undefined)
-      throw new Error("An ongoing alliance or vassalage follows the relation of its states and keeps its kind");
-    if (goesOnByRelation(type) && event.end === undefined)
-      throw new Error("An alliance or vassalage set by hand is over: give the event an end first");
 
     const { i, name, start, end, parent, note } = event;
     const tags = new Set([type, ...(event.tags ?? [])]);

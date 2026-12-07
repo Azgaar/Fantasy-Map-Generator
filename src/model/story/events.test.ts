@@ -184,12 +184,9 @@ describe("Events: relations set by hand", () => {
     expect(war.end).toBeUndefined();
     States.setRelation(1, 2, "Neutral");
     expect(pack.events).toEqual([]); // begun and dropped in one sitting
-    expect(() => Events.add({ type: "alliance", name: "Mine", start: "100", states: [1, 2] })).toThrow(
-      "give it an end"
-    );
   });
 
-  it("lets a war set by hand go on and end, still ended by the peace of its leaders", () => {
+  it("lets a relation set by hand go on and end, still ended when its states' relation changes", () => {
     const id = Events.add({ type: "war", name: "Western Front", start: "100", attackers: [1], defenders: [2, 3] });
     Events.update(id, { end: "110" });
     Events.update(id, { end: null, attackers: [3], defenders: [2] }); // ongoing again, under new leaders
@@ -197,6 +194,12 @@ describe("Events: relations set by hand", () => {
     pack.states[3].diplomacy![2] = pack.states[2].diplomacy![3] = "Enemy";
     States.setRelation(3, 2, "Neutral");
     expect(Events.get(id)!.end).toBe("120");
+
+    const pact = Events.add({ type: "alliance", name: "Pact", start: "100", states: [1, 2] });
+    Events.update(pact, { states: [1, 4] });
+    Events.update(pact, { type: "custom" });
+    expect(Events.get(pact)).toMatchObject({ type: "custom", states: [1, 4] });
+    expect(Events.get(pact)!.end).toBeUndefined();
   });
 
   it("keeps the start, name and battles of a war ended and declared again", () => {
@@ -321,15 +324,15 @@ describe("Events: dates, notes and renumbering", () => {
     const long = Events.add({ ...base, start: "120-03-14", end: "120-05-01" });
     Events.update(long, { start: "120-03-10" });
     expect(Events.get(long)).toMatchObject({ start: "120-03-10", end: "120-05-01" });
-    expect(() => Events.update(long, { start: "120-06-01" })).toThrow("cannot end before it began");
+    Events.update(long, { start: "120-06-01" }); // passed within the year: it ends as it begins
+    expect(Events.get(long)).toMatchObject({ start: "120-06-01", end: "120-06-01" });
+    const war = Events.add({ ...base, start: "486", end: "490-05" });
+    Events.update(war, { start: "495" }); // passed: the end keeps its years
+    expect(Events.get(war)).toMatchObject({ start: "495", end: "499-05" });
+    expect(() => Events.update(war, { end: "494" })).toThrow("cannot end before it began");
   });
 
-  it("keeps the kind of an ongoing relation and of a played battle, and wants an end for a relation set by hand", () => {
-    const ongoing = Events.add({ type: "alliance", name: "Pact", start: "100", states: [1, 2], auto: true });
-    expect(() => Events.update(ongoing, { type: "custom" })).toThrow("keeps its kind");
-    expect(() => Events.update(ongoing, { end: "110" })).toThrow("ends through the relation");
-    const open = Events.add({ type: "custom", name: "Plague", start: "100" });
-    expect(() => Events.update(open, { type: "alliance" })).toThrow("give the event an end first");
+  it("keeps the kind of a played battle", () => {
     const played = Events.add({
       ...war("100"),
       type: "battle",

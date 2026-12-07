@@ -247,7 +247,7 @@ The kinds of event are a closed list, and a short one on purpose. A kind exists 
 
 - **A change of type keeps what every kind has**: the name, the dates, the parent, the note, and the tags but for the tag of the old kind, which gives way to the new one's. The states are carried over: the first to the attackers, the suzerain or the first ally, the others to the other side.
 - **A battle needs its place**: on a change to a battle the user clicks its place on the map, and it is a battle once it has one.
-- **Some events keep their type**: a played battle, whose replay is a battle, and an alliance or a vassalage that is going on, which follows a relation. A change to an alliance or a vassalage needs an end, as one set by hand is over.
+- **A played battle keeps its type**: its replay is a battle.
 
 **Tags are the classification the user works with**, and they are optional. What users will want to add (a coronation, a plague, a founding, a treaty, a schism, an earthquake) differs from any other custom event only in what it is called, so nobody has to foresee these: they are tags.
 
@@ -528,17 +528,16 @@ A small dialog with a labelled field for each thing an event holds, as the marke
 ```
 
 - **Name**: a text input.
-- **Type**: a select: Event, War, Battle, Alliance, Vassalage. The fields and buttons under the tags are those of the type and change with it (see [Kinds and tags](#kinds-and-tags)). Disabled for an event that keeps its type.
+- **Type**: a select: Event, War, Battle, Alliance, Vassalage. The fields and buttons under the tags are those of the type and change with it (see [Kinds and tags](#kinds-and-tags)). Disabled for a played battle.
 - **Start and end**: a year (a number, negative before the era), a month (a select with an empty choice), a day (a number) and a time (the browser's time input), on one line of even height. Empty parts are left out of the stored date, so a year alone stays a year alone; a day can be given only once the month is, and a time once the day is. An empty end year means the event is still going on.
-  - An alliance or a vassalage that is going on is tied to the relation of its states: it begins and ends through the relations, not here. So its end cannot be set here, the end of one that is over can be dated but not emptied, and one added by hand is always over: it is added with an end. Otherwise the list would show an alliance between states at war.
-  - A war's end is the user's: one can go on by hand, such as a front of a larger war, which the relations of its states never show (they are kept by pairs). It still follows its leaders: their peace ends it, and their war takes it as theirs instead of beginning another.
-  - While an event's end is the same as its start, a change of the start moves the end with it, so a battle is dated in one step. An event that took under a day, such as a played battle, keeps its length when its start moves; once the start gives no time, it ends as it begins.
+  - The end is the user's for every kind: a war, an alliance or a vassalage can be set going on or ended here, such as a front of a larger war, which the relations of its states never show (they are kept by pairs). The relations still act on it when they change: a war ends with its leaders' peace, an alliance or a vassalage when its pair's relation turns, and a pair's new relation takes a matching event going on as its own instead of beginning another.
+  - While an event's end is the same as its start, a change of the start moves the end with it, so a battle is dated in one step. An event that took under a day, such as a played battle, keeps its length when its start moves; once the start gives no time, it ends as it begins. A longer event keeps its end until the start passes it; then the end keeps its years from the start, or the event ends as it begins when it passed within one year.
 - **Part of**: a text input that suggests events by name as the user types, wars first, and is emptied for none. A select of every event would not do with thousands of them. Any event can be part of any other, except itself and its own parts. Changing it moves the row under its new parent at once.
 - **Tags**: a plain text input, comma-separated as in other editors.
 - **States**, for a custom event: the states it concerns, added from a select and removed one by one.
 - **Who**, where the event has sides, with state names as they are now, each with its emblem. A state is added from a select and removed one by one.
   - A war: the attackers and the defenders. The first of each side leads it. Any state can be added or removed, which is also how a state that left a war is taken out of it.
-  - An alliance: its two states. A vassalage: its suzerain and its vassal. Both are fixed while it is going on.
+  - An alliance: its two states. A vassalage: its suzerain and its vassal.
   - A battle: its sides and its winner. A played battle's are what was fought and are not edited.
 - **Buttons** under the fields, icons as in other editors:
   - **Notes** opens the Notes Editor on the event's note. It is not opened with the record; when it is already open, it follows the record being edited.
@@ -617,7 +616,7 @@ A good test here checks what a caller or a user can observe: the events a call l
 - **Notes on events**: a note set on an event of each kind is read back through the notes store and listed by the Notes Editor; removing the event removes it.
 - **Whose an event is**: an event the app made carries `auto` and loses it on any change by the user; a war begun by a relation and dropped is removed when it holds none of the user's work, and kept and ended when the user renamed it, tagged it, wrote a note on it, played a battle in it or put an event of their own under it; regenerating relations and states removes no event of the user's.
 - **Political acts**: each of the four acts leaves one event with its name, states and tag; the act done twice for the same subject leaves one; an event the user edited is not rewritten by a later act; a merge writes one event however many capitals it unseats; map restoration moving a capital writes none; the name stands after the state is renamed.
-- **Events added by hand**: an event is added plain and given its type in its record, which brings the tag and the fields of the type; a change of type keeps the name, the dates, the parent, the note and the states; an alliance and a vassalage set so are over and cannot be made ongoing, a war can; a battle takes its place from a click on the map; a played battle and an ongoing alliance or vassalage keep their type; a hand-written war is picked for a regiment's founding note like any other.
+- **Events added by hand**: an event is added plain and given its type in its record, which brings the tag and the fields of the type; a change of type keeps the name, the dates, the parent, the note and the states; any of them can be made ongoing; a battle takes its place from a click on the map; a played battle keeps its type; a hand-written war is picked for a regiment's founding note like any other.
 - **Reproducibility**: a per-stage fingerprint of a seeded map against a worktree of the base branch differs only in the places listed under Reproducibility.
 - **The Chronicle** is checked in the browser: it lists, filters, searches and sorts, with the filters in one row under the list, the type as a column and a filter, and the tags hidden until asked for; a year before the era reads "45 BWE" with the full wording as its tooltip and sorts before year 1; a war opens to show its battles and closes again; a search finds a battle in a closed war and shows it under that war; the count includes parts; Edit opens the record and marks its row; a name and a date typed there are in `pack.events` at once, the row follows, and the next field keeps the focus; a changed "Part of" moves the row; an emptied end makes the event ongoing; a custom event is added, tagged, given states and removed; a `#tag` search finds it; removing a war asks first and takes its battles with it; only battles have a Replay button, disabled but for a played one, which it opens in the Battle Simulator; the Note button of a row opens the Notes Editor on the event; an added event opens as a plain one and its record changes its fields with its Type; a battle opens its summary and focuses the map; the Notes button opens the Notes Editor on the event.
 
@@ -629,7 +628,6 @@ A good test here checks what a caller or a user can observe: the events a call l
 - Kinds of event defined by the user. Tags cover what users call their events.
 - A place for a custom event.
 - Battles on the map: no marker and no layer. A battle is found in the Chronicle and its place shown by focusing on it.
-- Making an alliance or a vassalage that is going on by hand in the Chronicle. That is done by setting the relation.
 - Time progression and simulation over time. This PRD only keeps the format open for it: a future "advance time" raises the current year and adds events, and changes none that exist.
 - Looking at the map as it was in an earlier year.
 - A calendar of the map's own: month names and lengths, weeks, leap years, more than one era.
