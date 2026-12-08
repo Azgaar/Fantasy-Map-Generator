@@ -4,31 +4,50 @@ import type { Layer } from "@/renderers/layer";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
 
+import { createPrimitivePresentation } from "./primitive-presentation";
+
+export const precipitationPresentation = createPrimitivePresentation("precipitation", root => {
+  select(root).selectAll("circle").remove();
+  select(root).selectAll("text").attr("opacity", 1);
+  for (const [x, y, radius] of getPrecipitationCircles()) {
+    select(root).append("circle").attr("cx", x).attr("cy", y).attr("r", radius);
+  }
+});
+
+export function getPrecipitationCircles(): [number, number, number][] {
+  const { cells, points } = grid;
+  const modifier = (options.map.graph.points / 10000) ** 0.25;
+  return Array.from(cells.i as ArrayLike<number>)
+    .filter(i => cells.h[i] >= 20 && cells.prec[i])
+    .map(i => [points[i][0], points[i][1], rn(Math.sqrt(cells.prec[i] / 4) / modifier, 2)]);
+}
+
+export function removePrecipitation(layer: Layer): void {
+  precipitationPresentation.clear();
+  select(layer.getEl()).selectAll("*").interrupt().remove();
+}
+
 export function drawPrecipitation(layer: Layer): void {
   log.time("drawPrecipitation");
-  const { cells, points } = grid;
-
   const prec = select(layer.getEl());
-  prec.selectAll("*").remove();
+  prec.selectAll("*").interrupt().remove();
 
   const show = transition().duration(800).ease(easeSinIn);
   drawWindDirections(prec);
   prec.selectAll("text").attr("opacity", 0).transition(show).attr("opacity", 1);
 
-  const cellsNumberModifier = (options.map.graph.points / 10000) ** 0.25;
-  const data = Array.from(cells.i as ArrayLike<number>).filter(i => cells.h[i] >= 20 && cells.prec[i]);
-  const getRadius = (precipitation: number) => rn(Math.sqrt(precipitation / 4) / cellsNumberModifier, 2);
-
-  prec
-    .selectAll("circle")
-    .data(data)
-    .enter()
-    .append("circle")
-    .attr("cx", cellId => points[cellId][0])
-    .attr("cy", cellId => points[cellId][1])
-    .attr("r", 0)
-    .transition(show)
-    .attr("r", cellId => getRadius(cells.prec[cellId]));
+  if (!precipitationPresentation.render()) {
+    prec
+      .selectAll("circle")
+      .data(getPrecipitationCircles())
+      .enter()
+      .append("circle")
+      .attr("cx", ([x]) => x)
+      .attr("cy", ([, y]) => y)
+      .attr("r", 0)
+      .transition(show)
+      .attr("r", ([, , radius]) => radius);
+  }
 
   log.timeEnd("drawPrecipitation");
 }

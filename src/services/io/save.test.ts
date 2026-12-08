@@ -2,8 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/services/fonts", () => ({ getUsedFonts: vi.fn(() => []) }));
-vi.mock("@/services", () => ({ Services: { Cloud: { save: vi.fn() } } }));
+vi.mock("@/services", () => ({ Services: { Cloud: { save: vi.fn(), connect: vi.fn() } } }));
 
+import { Services } from "@/services";
 import { DIALOGS_MARKUP, dialogButton } from "@/ui/dialog/dialog-testing";
 import { notifySaveOutcome, Save } from "./save";
 
@@ -106,5 +107,61 @@ describe("Save.toMachine", () => {
     dialogButton("Retry").click();
     await Promise.resolve();
     expect(picker).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("Save.toDropbox", () => {
+  beforeEach(() => {
+    vi.mocked(Services.Cloud.connect).mockReset();
+    vi.mocked(Services.Cloud.save).mockClear();
+  });
+
+  it("authenticates before touching map data and reports authentication failure", async () => {
+    let reads = 0;
+    vi.stubGlobal(
+      "pack",
+      new Proxy(
+        {},
+        {
+          get() {
+            reads++;
+            throw new Error("Serialization ran before authentication");
+          }
+        }
+      )
+    );
+    vi.mocked(Services.Cloud.connect).mockRejectedValue(new Error("Sign-in blocked"));
+    await Save.toDropbox();
+    expect(Services.Cloud.connect).toHaveBeenCalledOnce();
+    expect(reads).toBe(0);
+    expect(Services.Cloud.save).not.toHaveBeenCalled();
+    expect(document.querySelector(".dialog-message")?.textContent).toContain("Sign-in blocked");
+  });
+
+  it("treats a cancelled sign-in as cancellation without serializing or uploading", async () => {
+    let reads = 0;
+    vi.stubGlobal(
+      "pack",
+      new Proxy(
+        {},
+        {
+          get() {
+            reads++;
+            throw new Error("Unexpected serialization");
+          }
+        }
+      )
+    );
+    vi.mocked(Services.Cloud.connect).mockRejectedValue(new DOMException("Cancelled", "AbortError"));
+    await Save.toDropbox();
+    expect(reads).toBe(0);
+    expect(Services.Cloud.save).not.toHaveBeenCalled();
+    expect(document.querySelector(".message")).toBeNull();
+  });
+
+  it("refuses edit mode before starting authentication", async () => {
+    options.app.mode = "heightmap";
+    await Save.toDropbox();
+    expect(Services.Cloud.connect).not.toHaveBeenCalled();
   });
 });

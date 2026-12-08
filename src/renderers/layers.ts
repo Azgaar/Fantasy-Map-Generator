@@ -20,8 +20,8 @@ import { drawMarkets, removeMarkets } from "@/renderers/draw-markets";
 import { drawMeasurers } from "@/renderers/draw-measurers";
 import { drawMilitary } from "@/renderers/draw-military";
 import { drawOcean, removeOcean } from "@/renderers/draw-ocean";
-import { drawPopulation } from "@/renderers/draw-population";
-import { drawPrecipitation } from "@/renderers/draw-precipitation";
+import { drawPopulation, removePopulation } from "@/renderers/draw-population";
+import { drawPrecipitation, removePrecipitation } from "@/renderers/draw-precipitation";
 import { drawProvinces } from "@/renderers/draw-provinces";
 import { drawRelief, getReliefIconSets, removeRelief } from "@/renderers/draw-relief-icons";
 import { drawReligions } from "@/renderers/draw-religions";
@@ -374,12 +374,18 @@ const mapLayers = [
     draw: () => TradeAnimation.start(),
     erase: () => TradeAnimation.stop()
   }),
-  new Layer({ id: "precipitation", parent: "viewbox", draw: drawPrecipitation }),
+  new Layer({
+    id: "precipitation",
+    parent: "viewbox",
+    draw: drawPrecipitation,
+    erase: removePrecipitation
+  }),
   new Layer({
     id: "population",
     parent: "viewbox",
     children: ["rural", "urban", "populationCells"].map(id => ({ id, tag: "g" })),
-    draw: drawPopulation
+    draw: drawPopulation,
+    erase: removePopulation
   }),
   new Layer({
     id: "emblems",
