@@ -6,6 +6,7 @@ import type { ReliefIcon, ReliefIconType } from "@/model/physical/relief-generat
 import { Relief } from "@/model/physical/relief-generator";
 import { Styles } from "@/model/styles/styles";
 import { getReliefIcon } from "@/renderers/draw-relief-icons";
+import { Dialog } from "@/ui/dialog/dialog";
 import { dialogButton } from "@/ui/dialog/dialog-testing";
 import { ReliefEditor } from "./relief-editor";
 
@@ -65,7 +66,66 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  Dialog.close("reliefEditor");
   vi.restoreAllMocks();
+});
+
+describe("ReliefEditor data selection", () => {
+  it("keeps the selected data identity after reordering and resizing", () => {
+    const first: ReliefIcon = { type: "hill", x: 10, y: 20, s: 5 };
+    const selected: ReliefIcon = { type: "mount", x: 40, y: 50, s: 10 };
+    pack.relief = [first, selected];
+    ReliefEditor.openIcon(selected);
+    document.getElementById("reliefMoveBack")!.click();
+    const size = document.getElementById("reliefSizeNumber") as HTMLInputElement;
+    size.value = "20";
+    size.dispatchEvent(new Event("input"));
+    expect(pack.relief[0]).toBe(selected);
+    expect(selected).toEqual({ type: "mount", x: 35, y: 45, s: 20 });
+    expect(first.s).toBe(5);
+  });
+
+  it("reports individual and bulk modes and releases the session on close", () => {
+    const icon: ReliefIcon = { type: "mount", x: 1, y: 2, s: 3 };
+    pack.relief = [icon];
+    const onModeChange = vi.fn(),
+      onClose = vi.fn();
+    ReliefEditor.openIcon(icon, { onModeChange, onClose });
+    document.getElementById("reliefBulkAdd")!.click();
+    document.getElementById("reliefBulkRemove")!.click();
+    document.getElementById("reliefIndividual")!.click();
+    expect(onModeChange.mock.calls.map(([mode]) => mode)).toEqual([true, false, false, true]);
+    Dialog.close("reliefEditor");
+    expect(onClose).toHaveBeenCalledOnce();
+    ReliefEditor.openIcon(icon);
+    Dialog.close("reliefEditor");
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("ignores data that has been removed or belongs to a previous world", () => {
+    const onModeChange = vi.fn();
+    ReliefEditor.openIcon({ type: "mount", x: 1, y: 2, s: 3 }, { onModeChange, onClose: vi.fn() });
+    expect(Dialog.isOpen("reliefEditor")).toBe(false);
+    expect(onModeChange).not.toHaveBeenCalled();
+  });
+
+  it("preserves the presentation session when selecting another icon through SVG fallback", () => {
+    const first: ReliefIcon = { type: "hill", x: 10, y: 20, s: 5 };
+    const second: ReliefIcon = { type: "mount", x: 40, y: 50, s: 10 };
+    pack.relief = [first, second];
+    const onModeChange = vi.fn(),
+      onClose = vi.fn();
+    ReliefEditor.openIcon(first, { onModeChange, onClose });
+    document.getElementById("reliefBulkRemove")!.click();
+    vi.mocked(getReliefIcon).mockReturnValue(second);
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.dataset.id = "1";
+    ReliefEditor.open(use);
+    expect(onModeChange.mock.calls.map(([mode]) => mode)).toEqual([true, false, true]);
+    expect((document.getElementById("reliefSizeNumber") as HTMLInputElement).value).toBe("10");
+    Dialog.close("reliefEditor");
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("ReliefEditor bulk brushes", () => {

@@ -4,6 +4,7 @@ import { GraphOverride } from "@/model/graph/graph-override";
 import { mapHistory } from "@/model/map-history";
 import { Notes } from "@/model/story/notes";
 import { Layers } from "@/renderers/layers";
+import { cloneMapSvg } from "@/renderers/map-snapshot";
 import { restoreOceanVectors } from "@/renderers/ocean-cache";
 import { Services } from "@/services";
 import { getUsedFonts } from "@/services/fonts";
@@ -17,7 +18,6 @@ import { link, parseError } from "@/utils/common-utils";
 import { isElectron } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
-import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { type SaveOutcome, saveToFileSystem } from "./save-to-file";
 
@@ -32,7 +32,11 @@ const toStorage = (): Promise<void> =>
 const toMachine = (overwrite = false, viewOnly = false): Promise<void> =>
   save(() => writeToMachine(overwrite, viewOnly));
 const toDropbox = (viewOnly = false): Promise<void> =>
-  save(() => writeToDropbox(prepareMapData(viewOnly), mapFileName(viewOnly)));
+  save(async () => {
+    // Sign in before serialization can consume the browser's transient user activation.
+    await Services.Cloud.connect();
+    await writeToDropbox(prepareMapData(viewOnly), mapFileName(viewOnly));
+  });
 
 // a view-only copy never takes the editable file's name
 const mapFileName = (viewOnly: boolean): string => `${getFileName()}${viewOnly ? " view" : ""}.map`;
@@ -46,6 +50,7 @@ async function save(write: Writer): Promise<void> {
   try {
     await write();
   } catch (error) {
+    if ((error as { name?: string } | null)?.name === "AbortError") return;
     log.error(error);
     const saveError = error instanceof Error ? error : new Error(String(error));
     Dialog.message({
@@ -98,8 +103,11 @@ function prepareMapData(viewOnly = false): string {
   const graphOverride = JSON.stringify(GraphOverride.state);
 
   // TEMPORARY SAFETY MEASURE for the next few versions: record 5 keeps the svg no current map reads; drop this block then
-  const cloneEl = ensureEl("map").cloneNode(true) as SVGSVGElement;
+  const cloneEl = cloneMapSvg();
 
+  cloneEl.querySelectorAll("[data-native-primitives]").forEach(node => {
+    node.remove();
+  });
   restoreOceanVectors(cloneEl);
   restoreFeatureMaskBounds(cloneEl);
 

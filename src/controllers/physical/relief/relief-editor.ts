@@ -25,6 +25,11 @@ import { findAllInQuadtree } from "@/utils/quadtree";
 import { fitReliefArt, reliefArtHtml } from "./relief-previews";
 
 let selectedIcon: ReliefIcon | null = null;
+interface ReliefEditingSession {
+  onModeChange: (individual: boolean) => void;
+  onClose: () => void;
+}
+let editingSession: ReliefEditingSession | undefined;
 
 let previewRequest = 0;
 const setsHtml = (): string =>
@@ -60,11 +65,17 @@ function matchesTypeTile(icon: ReliefIcon, symbol: string | undefined): boolean 
 }
 
 function open(element: SVGElement): void {
+  openIcon(getIconData(element), editingSession);
+}
+
+function openIcon(icon: ReliefIcon | null, session?: ReliefEditingSession): void {
   if (options.app.mode) return;
+  if (icon && !pack.relief.includes(icon)) return;
   Dialog.closeAll(".stable");
   Layers.show("relief");
 
-  selectedIcon = getIconData(element);
+  editingSession = session;
+  selectedIcon = icon;
   select(Layers.get("relief").getEl())
     .call(drag<SVGGElement, unknown>().on("start", dragReliefIcon))
     .classed("draggable", true);
@@ -203,6 +214,7 @@ function dragReliefIcon(event: D3DragEvent<SVGGElement, unknown, unknown>): void
   const dy = icon.y - event.y;
 
   event.on("drag", (dragEvent: D3DragEvent<SVGGElement, unknown, unknown>) => {
+    if (!Dialog.isOpen("reliefEditor") || !pack.relief.includes(icon)) return;
     icon.x = rn(dx + dragEvent.x, 2);
     icon.y = rn(dy + dragEvent.y, 2);
     redrawRelief();
@@ -210,9 +222,9 @@ function dragReliefIcon(event: D3DragEvent<SVGGElement, unknown, unknown>): void
 }
 
 function restoreEditMode(): void {
-  if (!ensureEl("reliefTools").querySelector("button.pressed")) enterIndividualMode();
-  else if (ensureEl("reliefBulkAdd").classList.contains("pressed")) enterBulkAddMode();
+  if (ensureEl("reliefBulkAdd").classList.contains("pressed")) enterBulkAddMode();
   else if (ensureEl("reliefBulkRemove").classList.contains("pressed")) enterBulkRemoveMode();
+  else enterIndividualMode();
 }
 
 function updateReliefIconSelected(set: ReliefSet): void {
@@ -252,6 +264,7 @@ function enterIndividualMode(): void {
   updateReliefSizeInput();
   applyDefaultViewboxEvents();
   clearMainTip();
+  editingSession?.onModeChange(true);
 }
 
 function enterBulkAddMode(): void {
@@ -277,6 +290,7 @@ function enterBulkAddMode(): void {
     .call(drag<SVGElement, unknown>().on("start", dragToAdd))
     .on("touchmove mousemove", moveBrush);
   tip(t("Drag to place relief icons within radius"), true);
+  editingSession?.onModeChange(false);
 }
 
 type BrushDrag = D3DragEvent<SVGElement, unknown, unknown>;
@@ -348,6 +362,7 @@ function enterBulkRemoveMode(): void {
     .call(drag<SVGElement, unknown>().on("start", dragToRemove))
     .on("touchmove mousemove", moveBrush);
   tip(t("Drag to remove relief icons in radius"), true);
+  editingSession?.onModeChange(false);
 }
 
 function dragToRemove(this: SVGElement, event: BrushDrag): void {
@@ -537,6 +552,9 @@ function closeReliefEditor(): void {
   if (wasUsingBrush) applyDefaultViewboxEvents();
   clearMainTip();
   Dialog.destroy("reliefEditor");
+  const session = editingSession;
+  editingSession = undefined;
+  session?.onClose();
 }
 
-export const ReliefEditor = { open };
+export const ReliefEditor = { open, openIcon };

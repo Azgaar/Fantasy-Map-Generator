@@ -13,6 +13,12 @@ async function start(): Promise<void> {
   await Catalog.load(language).catch(error => log.error("Interface strings failed to load", error));
   document.title = t("Azgaar's Fantasy Map Generator");
   const { boot } = await import("./app");
+  if (
+    (import.meta.env.DEV || import.meta.env.VITE_WEBGL_PROTOTYPE === "true") &&
+    new URLSearchParams(location.search).get("renderer") !== "svg"
+  ) {
+    await import("./experiments/native-tiles/drive");
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else void boot();
 }

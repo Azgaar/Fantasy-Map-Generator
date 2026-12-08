@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Styles } from "@/model/styles/styles";
+import { Layers } from "@/renderers/layers";
 import { StyleWriter } from "@/renderers/style-writer";
 import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
-import { drawRelief } from "./draw-relief-icons";
+import { drawRelief, installReliefPresentation, removeRelief } from "./draw-relief-icons";
 
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => true, draw: vi.fn() }
@@ -112,4 +113,56 @@ test("a pan keeps the drawn icons and puts the new ones in paint order between t
   setViewportTransform(1, -500, 0); // the left column leaves the view
   ViewportLayers.renderNow();
   expect(ids()).toEqual([1, 3, 5, 7, 9]);
+});
+
+let uninstall: (() => void) | undefined;
+afterEach(() => {
+  uninstall?.();
+  uninstall = undefined;
+});
+test("a live presentation never replaces vectors in export clones", async () => {
+  await drawRelief();
+  const clear = vi.fn();
+  uninstall = installReliefPresentation({
+    render: root => {
+      root.innerHTML = "<foreignObject/>";
+      return true;
+    },
+    invalidate: vi.fn(),
+    clear
+  });
+  const clone = document.querySelector("#map")!.cloneNode(true) as SVGSVGElement;
+  ViewportLayers.renderTo(clone);
+  expect(clone.querySelector("foreignObject")).toBeNull();
+  expect(clone.querySelectorAll("#relief use")).toHaveLength(1);
+  expect(document.querySelector("#relief foreignObject")).not.toBeNull();
+  expect(clear).not.toHaveBeenCalled();
+});
+
+test("declining native presentation preserves the ordinary SVG path", async () => {
+  await drawRelief();
+  uninstall = installReliefPresentation({ render: () => false, invalidate: vi.fn(), clear: vi.fn() });
+  expect(document.querySelectorAll("#relief use")).toHaveLength(1);
+});
+
+test("redraw invalidates native data, removal releases it, and uninstall restores vectors", async () => {
+  await drawRelief();
+  const invalidate = vi.fn(),
+    clear = vi.fn();
+  uninstall = installReliefPresentation({
+    render: root => {
+      root.innerHTML = "<foreignObject/>";
+      return true;
+    },
+    invalidate,
+    clear
+  });
+  await drawRelief();
+  expect(invalidate).toHaveBeenCalledOnce();
+  removeRelief(Layers.get("relief"));
+  expect(clear).toHaveBeenCalledOnce();
+  expect(document.querySelector("#relief")!.childElementCount).toBe(0);
+  await drawRelief();
+  uninstall();
+  expect(document.querySelectorAll("#relief use")).toHaveLength(1);
 });

@@ -9,6 +9,7 @@ import { renderEmblemDefinitions } from "@/renderers/draw-emblems";
 import { drawScaleBar } from "@/renderers/draw-scalebar";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
+import { cloneMapSvg } from "@/renderers/map-snapshot";
 import { restoreOceanVectors } from "@/renderers/ocean-cache";
 import { viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
@@ -390,7 +391,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     fullMap = false,
     region
   } = config;
-  const cloneEl = ensureEl("map").cloneNode(true) as SVGSVGElement;
+  const cloneEl = cloneMapSvg();
   restoreOceanVectors(cloneEl);
   restoreFeatureMaskBounds(cloneEl);
   cloneEl.id = "fantasyMap";

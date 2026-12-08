@@ -3,6 +3,9 @@
   publish = "dist"
   environment = { NODE_VERSION = "24" }
 
+[context.deploy-preview.environment]
+  VITE_WEBGL_PROTOTYPE = "true"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

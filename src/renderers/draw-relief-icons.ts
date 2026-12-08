@@ -28,6 +28,28 @@ const layer = ViewportLayers.register({ id: "relief", render: reconcileRelief })
 const rendered = new WeakMap<Element, ReliefShape>();
 let frameId: number | null = null;
 
+interface ReliefPresentation {
+  render: (terrain: SVGGElement) => boolean;
+  invalidate: () => void;
+  clear: () => void;
+}
+let presentation: ReliefPresentation | undefined;
+
+/** An opt-in live presentation; clones always materialize vector relief. */
+export function installReliefPresentation(next: ReliefPresentation): () => void {
+  if (presentation) throw new Error("A relief presentation is already installed");
+  presentation = next;
+  layer.render();
+  return () => {
+    if (presentation !== next) return;
+    presentation = undefined;
+    next.clear();
+    layer.render();
+  };
+}
+
+export const renderReliefNow = (): void => layer.render();
+
 /** the icon sets the layer draws with */
 export const getReliefIconSets = (): IconSetId[] =>
   Relief.requiredIconSets(pack.relief ?? [], styles.relief.options.set);
@@ -39,6 +61,7 @@ export async function drawRelief(): Promise<void> {
   if (!Icons.areSettled(sets)) await Icons.loadAll(sets); // settled icons draw at once, within the caller's log group
 
   log.time("drawRelief");
+  presentation?.invalidate();
   layer.render();
   log.timeEnd("drawRelief");
 }
@@ -56,6 +79,7 @@ export const getReliefIcon = (dataId: string): ReliefIcon | undefined => pack.re
 
 export function removeRelief(layer: Layer): void {
   scene.invalidate();
+  presentation?.clear();
   layer.getEl().replaceChildren();
 }
 
@@ -82,7 +106,11 @@ function buildShapes(): ReliefShape[] {
 function reconcileRelief({ root, bounds }: ViewportRenderContext): void {
   const terrain = Layers.get("relief").find(root);
   if (!terrain) return;
-  if (!scene.valid || !Layers.isOn("relief")) return void terrain.replaceChildren();
+  if (!scene.valid || !Layers.isOn("relief")) {
+    if (root === document) presentation?.clear();
+    return void terrain.replaceChildren();
+  }
+  if (root === document && presentation?.render(terrain)) return;
 
   const shapes = root === document ? scene.values() : buildShapes(); // an export takes the data and style as they are now
   const visible: ReliefShape[] = [];

@@ -19,6 +19,13 @@ let pendingScaleChange = false;
 let pendingPositionChange = false;
 let isViewChanged = false;
 const viewportListeners = new Set<() => void>();
+const settledListeners = new Set<() => void>();
+
+/** Restore temporary presentations once an input gesture has finished. */
+export function onViewportSettled(listener: () => void): () => void {
+  settledListeners.add(listener);
+  return () => settledListeners.delete(listener);
+}
 
 /** Call `listener` after each camera frame until the returned function is called */
 export function onViewportChange(listener: () => void): () => void {
@@ -75,6 +82,7 @@ function handleZoomPerFrame(): void {
 
 /** Rewrite map content once zoom gesture settles */
 function handleZoomEnd(): void {
+  for (const listener of settledListeners) listener();
   if (!isViewChanged) return;
   isViewChanged = false;
 

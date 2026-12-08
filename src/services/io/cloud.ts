@@ -8,6 +8,7 @@
 //   initialize(): restore access tokens from storage if possible, else authenticate
 
 import type { Dropbox, sharing } from "dropbox";
+import { Dialog } from "@/ui/dialog/dialog";
 import { tip } from "@/ui/tooltips";
 import { isElectron } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
@@ -54,6 +55,7 @@ interface DropboxProvider {
   list(): Promise<CloudFile[]>;
   auth(): Promise<void>;
   signIn(): Promise<void>;
+  requestSignIn(): Promise<void>;
   setDropBoxToken(tokens: DropboxTokens): Promise<void>;
   returnError(errorDescription: string): void;
   getLink(path: string): Promise<string>;
@@ -88,6 +90,7 @@ const dropbox: DropboxProvider = {
   },
 
   initialize() {
+    if (this.api) return Promise.resolve();
     const token = getToken(this.name);
     if (!token) return this.auth();
     const refreshToken = getRefreshToken(this.name) || undefined;
@@ -136,10 +139,36 @@ const dropbox: DropboxProvider = {
 
   /** Sign in once for every caller that asks while a sign-in runs: they share the one popup */
   auth() {
-    this.pendingAuth ??= this.signIn().finally(() => {
+    this.pendingAuth ??= this.requestSignIn().finally(() => {
       this.pendingAuth = null;
     });
     return this.pendingAuth;
+  },
+
+  requestSignIn() {
+    if (!navigator.userActivation || navigator.userActivation.isActive || isElectron()) return this.signIn();
+    // A delayed request (for example a 401 response) needs a fresh click to open a popup.
+    return new Promise<void>((resolve, reject) => {
+      let started = false;
+      Dialog.message({
+        id: "dropboxSignIn",
+        title: t("Dropbox"),
+        message: t("Sign in to Dropbox to continue"),
+        buttons: [
+          {
+            label: t("Sign in"),
+            onClick: () => {
+              started = true;
+              this.signIn().then(resolve, reject);
+            }
+          },
+          { label: t("Cancel") }
+        ],
+        onClose: () => {
+          if (!started) reject(new DOMException("Dropbox sign-in cancelled", "AbortError"));
+        }
+      });
+    });
   },
 
   async signIn() {

@@ -4,27 +4,53 @@ import type { Layer } from "@/renderers/layer";
 import { log } from "@/utils/logger";
 import { getIsolines } from "@/utils/path-utils";
 import { buildFillPaths } from "./isoline-fills";
+import { createPrimitivePresentation } from "./primitive-presentation";
 
 type Bar = [x: number, base: number, top: number];
 
-export function drawPopulation(layer: Layer): void {
-  select(layer.getEl()).selectAll("line").remove();
-  layer.getChild("populationCells").innerHTML = "";
+export const populationPresentation = createPrimitivePresentation("population", root => {
+  if (styles.population.options.type === "cells") return;
+  select(root).selectAll("line").interrupt().remove();
+  const { rural, urban } = getPopulationBars();
+  for (const [id, bars] of [
+    ["rural", rural],
+    ["urban", urban]
+  ] as const) {
+    select(root)
+      .select(`[data-group="${id}"]`)
+      .selectAll("line")
+      .data(bars)
+      .enter()
+      .append("line")
+      .attr("x1", ([x]) => x)
+      .attr("x2", ([x]) => x)
+      .attr("y1", ([, base]) => base)
+      .attr("y2", ([, , top]) => top);
+  }
+});
 
-  if (styles.population.options.type === "cells") drawCells(layer);
-  else drawBars(layer);
+export function removePopulation(layer: Layer): void {
+  populationPresentation.clear();
+  for (const id of ["rural", "urban", "populationCells"]) {
+    select(layer.getChild(id)).selectAll("*").interrupt().remove();
+  }
 }
 
-function drawBars(layer: Layer): void {
-  const { cells, burgs } = pack;
-  const show = transition().duration(2000).ease(easeSinIn);
-  const modifier = styles.population.options.barHeight ?? 1;
+export function drawPopulation(layer: Layer): void {
+  select(layer.getEl()).selectAll("line").interrupt().remove();
+  layer.getChild("populationCells").innerHTML = "";
 
+  const native = populationPresentation.render();
+  if (styles.population.options.type === "cells") drawCells(layer);
+  else if (!native) drawBars(layer);
+}
+
+export function getPopulationBars(): { rural: Bar[]; urban: Bar[] } {
+  const { cells, burgs } = pack;
+  const modifier = styles.population.options.barHeight ?? 1;
   const rural: Bar[] = Array.from(cells.i as ArrayLike<number>)
     .filter(i => cells.pop[i] > 0)
     .map(i => [cells.p[i][0], cells.p[i][1], cells.p[i][1] - (cells.pop[i] / 5) * modifier]);
-  appendBars(layer.getChild("rural"), rural, show, 0);
-
   const urban: Bar[] = burgs
     .filter(burg => burg.i && !burg.removed)
     .map(burg => [
@@ -32,6 +58,13 @@ function drawBars(layer: Layer): void {
       burg.y!,
       burg.y! - (burg.population! / 5) * options.map.units.population.urbanization.rate * modifier
     ]);
+  return { rural, urban };
+}
+
+function drawBars(layer: Layer): void {
+  const show = transition().duration(2000).ease(easeSinIn);
+  const { rural, urban } = getPopulationBars();
+  appendBars(layer.getChild("rural"), rural, show, 0);
   appendBars(layer.getChild("urban"), urban, show, 500);
 }
 
