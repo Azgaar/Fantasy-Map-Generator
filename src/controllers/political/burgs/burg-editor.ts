@@ -663,7 +663,7 @@ function updateBurgPreview(burg: Burg): void {
   frame.src = preview;
   container.insertBefore(frame, null);
 
-  previewLayoutLocked = preview.includes("watabou.github.io");
+  previewLayoutLocked = new URL(frame.src).hostname === "watabou.github.io";
   if (previewLayoutLocked) {
     const supersample = Math.max(1, Math.min(4, getPreviewTextureBudgetK()));
     previewCommittedK = supersample;
