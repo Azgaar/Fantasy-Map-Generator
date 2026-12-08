@@ -795,10 +795,11 @@ class BurgModule {
       "magna-urbis": (burg: Burg) => createMagnaUrbisLinks(burg, this.createWatabouCityLinks(burg).link)
     };
     if (burg.link) return { link: burg.link, preview: burg.link };
-    const provider = options.map.burgs.groups.find(group => group.name === burg.group)?.preview;
-    if (!provider || !Object.hasOwn(previewGeneratorsMap, provider)) return { link: null, preview: null };
 
-    return previewGeneratorsMap[provider](burg);
+    const group = options.map.burgs.groups.find(group => group.name === burg.group);
+    if (!group?.preview || !previewGeneratorsMap[group.preview]) return { link: null, preview: null };
+
+    return previewGeneratorsMap[group.preview](burg);
   }
 
   /** Found a burg on a free land cell at a map point; returns its id */

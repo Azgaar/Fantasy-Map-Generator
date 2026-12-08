@@ -655,8 +655,10 @@ function updateBurgPreview(burg: Burg): void {
 
   ensureEl("burgPreviewSection").style.display = "block";
 
-  // recreate the element to force reload (Chrome bug)
   const container = ensureEl("burgPreviewObject");
+  if (container.querySelector("iframe")?.getAttribute("src") === preview) return;
+
+  // recreate the element to force reload (Chrome bug)
   container.innerHTML = "";
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts allow-same-origin");

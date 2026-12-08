@@ -56,7 +56,7 @@ export function createMagnaUrbisLinks(burg: Burg, cityLink: string) {
   {
     const unitKm = getKmInDistanceUnit();
     const kmPerUnit = unitKm ? options.map.units.distance.scale * unitKm : undefined;
-    // Sample the area around the burg that the v1 receiver can use at full extent.
+    // Bound the geographic sample around the burg.
     const extentKm = Math.min(40, Math.max(1.5, Math.round(6 * (population / 2500) ** 0.45) / 2));
     const survey = JSON.stringify({
       ...base,
