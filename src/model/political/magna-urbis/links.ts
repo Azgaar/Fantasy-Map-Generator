@@ -3,6 +3,7 @@ import type { Burg } from "@/model/political/burgs-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import { getKmInDistanceUnit, heightToMeters } from "@/model/units";
 import { Catalog } from "@/utils/i18n";
+import { sampleFmgCurve } from "./curve";
 import { fmgCityNetwork } from "./network";
 import { fmgWaterShore } from "./shore";
 
@@ -31,7 +32,14 @@ export function createMagnaUrbisLinks(burg: Burg, cityLink: string, localGeometr
     mfcg: watabou.href,
     capital: Boolean(burg.capital),
     port: Boolean(burg.port),
+    citadel: Boolean(burg.citadel),
+    walls: Boolean(burg.walls),
+    plaza: Boolean(burg.plaza),
+    temple: Boolean(burg.temple),
+    shanty: Boolean(burg.shanty),
+    type: burg.type || null,
     river: Boolean(cells.r[cell]),
+    confluence: Boolean(cells.conf?.[cell]),
     coast,
     elevation: heightToMeters(cells.h[cell]),
     temperature: grid.cells.temp[gridCell],
@@ -53,7 +61,7 @@ export function createMagnaUrbisLinks(burg: Burg, cityLink: string, localGeometr
     const survey = JSON.stringify({
       ...base,
       coast: fmgWaterShore(pack, cell, x, y, kmPerUnit) ?? coast,
-      network: fmgCityNetwork(pack, cell, x, y, kmPerUnit, extentKm * 0.55, riverCourse)
+      network: fmgCityNetwork(pack, cell, x, y, kmPerUnit, extentKm * 0.55, riverCourse, sampleFmgCurve)
     });
     if (survey.length <= MAX_PAYLOAD_LENGTH) payload = survey;
   }
