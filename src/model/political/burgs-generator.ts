@@ -787,19 +787,15 @@ class BurgModule {
     return { link, preview: `${link}&preview=1` };
   }
 
-  getPreview(
-    burg: Burg,
-    { localGeometry = false }: { localGeometry?: boolean } = {}
-  ): { link: string | null; preview: string | null; interactive?: true } {
-    if (burg.link) return { link: burg.link, preview: burg.link };
-    const provider = options.map.burgs.groups.find(group => group.name === burg.group)?.preview;
-    if (provider === "magna-urbis")
-      return createMagnaUrbisLinks(burg, this.createWatabouCityLinks(burg).link, localGeometry);
+  getPreview(burg: Burg): { link: string | null; preview: string | null } {
     const previewGeneratorsMap: Record<string, (burg: Burg) => { link: string | null; preview: string | null }> = {
       "watabou-city": (burg: Burg) => this.createWatabouCityLinks(burg),
       "watabou-village": (burg: Burg) => this.createWatabouVillageLinks(burg),
-      "watabou-dwelling": (burg: Burg) => this.createWatabouDwellingLinks(burg)
+      "watabou-dwelling": (burg: Burg) => this.createWatabouDwellingLinks(burg),
+      "magna-urbis": (burg: Burg) => createMagnaUrbisLinks(burg, this.createWatabouCityLinks(burg).link)
     };
+    if (burg.link) return { link: burg.link, preview: burg.link };
+    const provider = options.map.burgs.groups.find(group => group.name === burg.group)?.preview;
     if (!provider || !Object.hasOwn(previewGeneratorsMap, provider)) return { link: null, preview: null };
 
     return previewGeneratorsMap[provider](burg);

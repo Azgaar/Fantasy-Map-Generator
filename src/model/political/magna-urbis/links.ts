@@ -10,7 +10,7 @@ import { fmgWaterShore } from "./shore";
 const EMBED_URL = "https://magna-urbis.org/embed.html";
 const MAX_PAYLOAD_LENGTH = 65_536;
 
-export function createMagnaUrbisLinks(burg: Burg, cityLink: string, localGeometry: boolean) {
+export function createMagnaUrbisLinks(burg: Burg, cityLink: string) {
   const { cells } = pack;
   const { i, cell, name, x, y } = burg;
   const gridCell = cells.g[cell];
@@ -53,7 +53,7 @@ export function createMagnaUrbisLinks(burg: Burg, cityLink: string, localGeometr
   };
 
   let payload = JSON.stringify(base);
-  if (localGeometry) {
+  {
     const unitKm = getKmInDistanceUnit();
     const kmPerUnit = unitKm ? options.map.units.distance.scale * unitKm : undefined;
     // Sample the area around the burg that the v1 receiver can use at full extent.
@@ -71,7 +71,7 @@ export function createMagnaUrbisLinks(burg: Burg, cityLink: string, localGeometr
   url.hash = new URLSearchParams({ burg: payload }).toString();
   const link = url.href;
   url.searchParams.set("preview", "1");
-  return { link, preview: url.href, interactive: true as const };
+  return { link, preview: url.href };
 }
 
 function riverCourse(river: Pick<River, "cells" | "points"> & Partial<Pick<River, "sourceWidth" | "widthFactor">>) {

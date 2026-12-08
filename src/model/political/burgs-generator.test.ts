@@ -592,13 +592,12 @@ describe("BurgsModule.getPreview", () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("builds Magna Urbis links with local geometry only when requested", () => {
+  it("builds a standard Magna Urbis preview with geographic context", () => {
     const burg: Burg = { i: 1, cell: 0, x: 0, y: 0, name: "Île & Co", group: "magna", population: 2.5, MFCG: "00101" };
-    const shallow = Burgs.getPreview(burg);
-    const detailed = Burgs.getPreview(burg, { localGeometry: true });
+    const detailed = Burgs.getPreview(burg);
     const link = new URL(detailed.link!);
     const preview = new URL(detailed.preview!);
-    expect(detailed.interactive).toBe(true);
+    expect(detailed).not.toHaveProperty("interactive");
     expect(link.origin + link.pathname).toBe("https://magna-urbis.org/embed.html");
     expect(link.searchParams.has("burg")).toBe(false);
     expect(link.searchParams.has("preview")).toBe(false);
@@ -617,11 +616,8 @@ describe("BurgsModule.getPreview", () => {
       river: true,
       network: { rivers: [{ id: 5, town: true }] }
     });
-    const shallowPayload = new URLSearchParams(new URL(shallow.link!).hash.slice(1)).get("burg")!;
-    expect(JSON.parse(shallowPayload)).not.toHaveProperty("network");
-
     const custom = "https://example.com/preview.png";
-    expect(Burgs.getPreview({ ...burg, link: custom }, { localGeometry: true })).toEqual({
+    expect(Burgs.getPreview({ ...burg, link: custom })).toEqual({
       link: custom,
       preview: custom
     });
