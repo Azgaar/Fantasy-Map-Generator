@@ -9,7 +9,7 @@ import { replaceWholeWord } from "@/utils/language-utils";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
 import { meander, projectToNearestEdge } from "@/utils/path-utils";
-import { each, rw } from "@/utils/probability-utils";
+import { each, rw, seeded } from "@/utils/probability-utils";
 import { round } from "@/utils/string-utils";
 import { requireName, requireOneOf } from "@/utils/validation-utils";
 import { Features } from "./features-generator";
@@ -779,7 +779,9 @@ class RiverModule {
   getType({ i, length, parent }: River, smallLength = this.getSmallLength()) {
     const isSmall = length < smallLength;
     const isFork = each(3)(i) && parent && parent !== i;
-    return rw(this.riverTypes[isFork ? "fork" : "main"][isSmall ? "small" : "big"]);
+    const weights = this.riverTypes[isFork ? "fork" : "main"][isSmall ? "small" : "big"];
+    // a river's own sequence: draws made before it must not shift its type
+    return seeded([options.map.seed, "riverType", i].join("|"), () => rw(weights));
   }
 
   /** rivers shorter than this are the map's small ones */

@@ -170,6 +170,21 @@ describe("RiverModule.rename", () => {
   });
 });
 
+describe("RiverModule.getType", () => {
+  it("gives a river the same type whatever was drawn before it", async () => {
+    await import("./river-generator");
+    const saved = globalThis.options;
+    globalThis.options = { map: { seed: "flake" } } as any;
+    const types = (skip: number) =>
+      [1, 2, 4, 5, 7, 8].map(i => {
+        for (let n = 0; n < skip; n++) Math.random();
+        return Rivers.getType({ i, length: 1, parent: i } as any, 10);
+      });
+    expect(types(0)).toEqual(types(3));
+    globalThis.options = saved;
+  });
+});
+
 describe("locked rivers", () => {
   type LockedRiver = import("./river-generator").LockedRiver;
   type River = import("./river-generator").River;
