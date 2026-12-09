@@ -34,6 +34,28 @@ describe("Pipeline", () => {
     expect(order).toEqual(["a:start", "a:end", "b"]);
   });
 
+  test("a draw made elsewhere while an async step waits does not shift the steps after it", async () => {
+    const ambient = Math.random;
+    const drawsAfter = async (drawDuringPause: boolean) => {
+      let n = 0;
+      Math.random = () => ++n;
+      const drawn: number[] = [];
+      const pipeline = new Pipeline("test", [
+        { id: "load", run: () => new Promise(resolve => setTimeout(resolve, 5)) },
+        { id: "next", run: () => drawn.push(Math.random()) }
+      ]);
+      const running = pipeline.run(undefined);
+      if (drawDuringPause) Math.random(); // an analytics script, say
+      await running;
+      return drawn;
+    };
+    try {
+      expect(await drawsAfter(true)).toEqual(await drawsAfter(false));
+    } finally {
+      Math.random = ambient;
+    }
+  });
+
   test("passes the context through to every step", async () => {
     const seen: number[] = [];
     const pipeline = new Pipeline<string, { value: number }>("test", [
