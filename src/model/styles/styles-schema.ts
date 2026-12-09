@@ -645,7 +645,16 @@ export const stylesSchema = z.strictObject({
       type: choice(GRID_TYPES, { label: t("Type"), tip: t("Select grid overlay type") }),
       scale: number({ label: t("Scale"), range: [0.1, 10], step: 0.01, tip: t("Set grid cells scale multiplier") }),
       dx: shift("x", 100, 1, t("Shift by x axis in pixels")),
-      dy: shift("y", 100, 1, t("Shift by y axis in pixels"))
+      dy: shift("y", 100, 1, t("Shift by y axis in pixels")),
+      fontSize: range(0, 20, {
+        label: t("Numbers"),
+        step: 0.5,
+        tip: sentences(
+          t("Font size of the tile numbers, column first: 0102 is column 1, row 2"),
+          t("Hex and square grids only"),
+          t("Set to 0 to hide the numbers")
+        )
+      }).default(0)
     })
   }),
   heightmap: z.strictObject({ groups: z.strictObject({ landHeights, oceanHeights }) }),
