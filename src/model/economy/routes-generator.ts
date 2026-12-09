@@ -212,14 +212,7 @@ class RoutesModule {
   private riverEdges: Map<number, Map<number, RiverEdge>> = new Map();
   private riversById: Map<number, River> = new Map();
   private riverGeometryCache: Map<number, { points: Point[]; anchorIndices: number[] }> = new Map();
-  private impassable = new Uint8Array(0); // cells of impassable zones
-
-  private markImpassableCells(): void {
-    this.impassable = new Uint8Array(pack.cells.h.length);
-    for (const zone of pack.zones ?? []) {
-      if (zone.impassable) for (const cell of zone.cells) this.impassable[cell] = 1;
-    }
-  }
+  private impassable: Uint8Array = new Uint8Array(0);
 
   /** Rename a route */
   rename(routeId: number, name: string): void {
@@ -246,13 +239,22 @@ class RoutesModule {
     Math.random = Alea(randomSeed ?? options.map.seed);
     this.connections.clear();
     this.buildRiverEdges();
-    this.markImpassableCells();
+    this.impassable = this.getImpassableCells();
     lockedRoutes.forEach((route: Route) => {
       this.addConnections(route.points.map(p => p[2]));
     });
 
     pack.routes = this.createRoutesData(lockedRoutes);
     pack.cells.routes = this.buildLinks(pack.routes);
+  }
+
+  /** Mask of the cells of impassable zones: no route or land journey crosses them */
+  getImpassableCells(): Uint8Array {
+    const mask = new Uint8Array(pack.cells.h.length);
+    for (const zone of pack.zones ?? []) {
+      if (zone.impassable) for (const cell of zone.cells) mask[cell] = 1;
+    }
+    return mask;
   }
 
   private sortBurgsByFeature(burgs: Burg[]) {
@@ -431,7 +433,11 @@ class RoutesModule {
    * haven, navigable rivers are passable, colder seas are not, and existing routes are cheap.
    */
   findWaterPath(start: number, exit: number): number[] | null {
-    this.markImpassableCells();
+    this.impassable = this.getImpassableCells();
+    return this.findWaterCells(start, exit);
+  }
+
+  private findWaterCells(start: number, exit: number): number[] | null {
     return findPath(start, this.createWaterExitCheck(exit), this.getWaterPathCost.bind(this), pack);
   }
 
@@ -819,9 +825,13 @@ class RoutesModule {
     return pack.routes.length ? Math.max(...pack.routes.map(r => r.i)) + 1 : 0;
   }
 
-  // connect cell with routes system by land
-  connect(cellId: number): Route | undefined {
-    this.markImpassableCells();
+  /** Give each cell off the routes system a trail to it by land */
+  connect(...cellIds: number[]): void {
+    this.impassable = this.getImpassableCells();
+    for (const cellId of cellIds) this.connectCell(cellId);
+  }
+
+  private connectCell(cellId: number): void {
     const getCost = this.createCostEvaluator({ isWater: false });
     const isExit = (c: number) => isLand(c, pack) && this.isConnected(c);
     const pathCells = findPath(cellId, isExit, getCost, pack);
@@ -848,8 +858,6 @@ class RoutesModule {
       const nextCellId = pathCells[i + 1];
       if (nextCellId !== undefined) addConnection(currentCell, nextCellId, routeId);
     }
-
-    return newRoute;
   }
 
   areConnected(from: number, to: number): boolean {
@@ -901,9 +909,9 @@ class RoutesModule {
     if (from === to) throw new Error("A route connects two different burgs");
 
     const isWater = group === "searoutes";
-    this.markImpassableCells();
+    this.impassable = this.getImpassableCells();
     const cells = isWater
-      ? this.findWaterPath(from.cell, to.cell)
+      ? this.findWaterCells(from.cell, to.cell)
       : findPath(from.cell, (next: number) => next === to.cell, this.getLandPathCost.bind(this), pack);
     if (!cells) throw new Error(`There is no ${isWater ? "water" : "land"} path from burg ${from.i} to burg ${to.i}`);
 

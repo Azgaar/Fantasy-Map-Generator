@@ -182,9 +182,7 @@ class MapRestorationModule {
 
   /** A burg placed off the restored roads cannot trade: it takes a road to them */
   private reconnectBurgs(): void {
-    for (const burg of pack.burgs) {
-      if (burg.i && !burg.removed && !Routes.isConnected(burg.cell)) Routes.connect(burg.cell);
-    }
+    Routes.connect(...pack.burgs.filter(burg => burg.i && !burg.removed).map(burg => burg.cell));
   }
 
   private linkCells(parent: PackedGraph, inverse: Projection, radius: number): CellLinks {

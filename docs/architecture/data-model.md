@@ -455,6 +455,7 @@ Zones data is stored as an array of objects with `i` not necessary equal to the 
 - `cells`: `number[]` - array of zone cells
 - `lock`: `boolean` - `true` if zone is locked (not affected by regeneration). Optional
 - `hidden`: `boolean` - `true` if zone is hidden (not displayed). Optional
+- `impassable`: `boolean` - `true` if routes and land journeys go around the zone's cells. Optional
 - `note`: `string` - optional. The user's note (legend) about the zone, as html. Removed with it
 
 ## Ice

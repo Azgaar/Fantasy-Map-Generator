@@ -407,12 +407,10 @@ function toggleVisibility(zone: Zone): void {
 function togglePassage(zone: Zone): void {
   Zones.setImpassable(zone.i, !zone.impassable);
   zonesTable.refresh();
-  tip(
+  toast(
     zone.impassable
       ? t("Zone is impassable: regenerate routes to make them go around it")
-      : t("Zone is passable: regenerate routes to let them cross it"),
-    true,
-    "info"
+      : t("Zone is passable: regenerate routes to let them cross it")
   );
 }
 
