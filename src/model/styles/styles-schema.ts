@@ -150,6 +150,60 @@ const shift = (axis: "x" | "y", reach: number, step: number, tip: string) =>
   number({ label: axis === "x" ? t("Shift x") : t("Shift y"), range: [-reach, reach], step, tip });
 
 // --- feature parts ----------------------------------------------------------------------------------
+// numbers over cells or grid tiles: size is a share of the cell, shifts are in font sizes
+const indexes = (tip?: string) =>
+  meta(
+    z.strictObject({
+      attrs: z.strictObject({
+        opacity,
+        fill: solidColor({ label: t("Color"), tip: t("Set fill color") }),
+        "font-family": fontFamily,
+        stroke: strokeGroup.stroke,
+        "stroke-opacity": strokeGroup["stroke-opacity"],
+        "stroke-width": meta(z.number().min(0), {
+          group: t("Stroke"),
+          label: t("Width"),
+          range: [0, 2],
+          step: 0.01,
+          tip: t("Set stroke width")
+        }).default(0),
+        filter,
+        mask: clip
+      }),
+      options: z.strictObject({
+        show: flag({ label: t("Indexes"), tip }),
+        size: number({ label: t("Size"), range: [0.05, 1], step: 0.01 }),
+        dx: number({
+          label: t("Shift x"),
+          range: [-5, 5],
+          step: 0.05,
+          tip: t("Horizontal shift (positive moves right)")
+        }),
+        dy: number({
+          label: t("Shift y"),
+          range: [-5, 5],
+          step: 0.05,
+          tip: t("Vertical shift (positive moves down)")
+        })
+      })
+    }),
+    { gate: "options.show", label: t("Indexes") }
+  );
+
+const indexesDefault = ({ size, dy }: { size: number; dy: number }) => ({
+  attrs: {
+    opacity: null,
+    fill: "#808080",
+    "font-family": "Arial",
+    stroke: "#ffffff",
+    "stroke-opacity": null,
+    "stroke-width": 0,
+    filter: null,
+    mask: null
+  },
+  options: { show: false, size, dx: 0, dy }
+});
+
 const borders = z.strictObject({
   attrs: z.strictObject({
     stroke,
@@ -445,63 +499,9 @@ export const stylesSchema = z.strictObject({
     attrs: z.strictObject({ ...strokeGroup, filter, mask: clip }),
     groups: z
       .strictObject({
-        cellIndexes: meta(
-          z.strictObject({
-            attrs: z.strictObject({
-              opacity,
-              fill: solidColor({ label: t("Color"), tip: t("Set fill color") }),
-              "font-family": fontFamily,
-              stroke: strokeGroup.stroke,
-              "stroke-opacity": strokeGroup["stroke-opacity"],
-              "stroke-width": meta(z.number().min(0), {
-                group: t("Stroke"),
-                label: t("Width"),
-                range: [0, 2],
-                step: 0.01,
-                tip: t("Set stroke width")
-              }).default(0),
-              filter,
-              mask: clip
-            }),
-            options: z.strictObject({
-              show: flag({ label: t("Indexes"), tip: t("Render cell ID numbers") }),
-              size: number({
-                label: t("Size"),
-                range: [0.05, 1],
-                step: 0.01
-              }),
-              dx: number({
-                label: t("Shift x"),
-                range: [-5, 5],
-                step: 0.05,
-                tip: t("Horizontal shift (positive moves right)")
-              }),
-              dy: number({
-                label: t("Shift y"),
-                range: [-5, 5],
-                step: 0.05,
-                tip: t("Vertical shift (positive moves down)")
-              })
-            })
-          }),
-          { gate: "options.show", label: t("Indexes") }
-        )
+        cellIndexes: indexes(t("Render cell ID numbers"))
       })
-      .default({
-        cellIndexes: {
-          attrs: {
-            opacity: null,
-            fill: "#808080",
-            "font-family": "Arial",
-            stroke: "#ffffff",
-            "stroke-opacity": null,
-            "stroke-width": 0,
-            filter: null,
-            mask: null
-          },
-          options: { show: false, size: 0.15, dx: 0, dy: 0 }
-        }
-      })
+      .default({ cellIndexes: indexesDefault({ size: 0.15, dy: 0 }) })
   }),
   coastline: z.strictObject({
     groups: z.strictObject({
@@ -645,17 +645,13 @@ export const stylesSchema = z.strictObject({
       type: choice(GRID_TYPES, { label: t("Type"), tip: t("Select grid overlay type") }),
       scale: number({ label: t("Scale"), range: [0.1, 10], step: 0.01, tip: t("Set grid cells scale multiplier") }),
       dx: shift("x", 100, 1, t("Shift by x axis in pixels")),
-      dy: shift("y", 100, 1, t("Shift by y axis in pixels")),
-      fontSize: range(0, 20, {
-        label: t("Numbers"),
-        step: 0.5,
-        tip: sentences(
-          t("Font size of the tile numbers, column first: 0102 is column 1, row 2"),
-          t("Hex and square grids only"),
-          t("Set to 0 to hide the numbers")
-        )
-      }).default(0)
-    })
+      dy: shift("y", 100, 1, t("Shift by y axis in pixels"))
+    }),
+    groups: z
+      .strictObject({
+        gridIndexes: indexes()
+      })
+      .default({ gridIndexes: indexesDefault({ size: 0.25, dy: -1 }) })
   }),
   heightmap: z.strictObject({ groups: z.strictObject({ landHeights, oceanHeights }) }),
   ice: z.strictObject({ attrs: z.strictObject({ opacity, fill, ...strokeGroup, filter }) }),

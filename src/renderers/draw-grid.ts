@@ -1,5 +1,8 @@
-import { type Selection, select } from "d3";
+import { select } from "d3";
+import { writeIndexes } from "@/renderers/indexes";
 import type { Layer } from "@/renderers/layer";
+import { Layers } from "@/renderers/layers";
+import { ViewportLayers, type ViewportRenderContext } from "@/renderers/viewport/viewport-renderer";
 import { rn } from "@/utils/number-utils";
 
 /** Tile centers of a pattern, in its units: the first center, the steps, and the shift of odd rows (x) or columns (y) */
@@ -17,13 +20,16 @@ const TILE_LAYOUTS: Record<string, TileLayout> = {
   pointyHex: { x: 0, y: 14.45, width: 25, height: 21.7, oddRowX: 12.5, oddColumnY: 0 },
   flatHex: { x: 7.25, y: 12.5, width: 21.7, height: 25, oddRowX: 0, oddColumnY: -12.5 }
 };
-const MAX_NUMBERS = 20000; // more tiles are too small to read and too slow to draw
+const TILE_SIZE = 25; // pattern units of a tile, the base of the numbers' size
+const MAX_NUMBERS = 20000; // more tiles in view are too small to read and too slow to draw
+
+const indexes = ViewportLayers.register({ id: "gridIndexes", render: reconcileIndexes });
 
 export function drawGrid(layer: Layer): void {
-  const gridOverlay = select(layer.getEl());
-  gridOverlay.selectAll("*").remove();
+  const gridOverlay = layer.getEl();
+  gridOverlay.querySelector(":scope > rect")?.remove();
 
-  const { type, scale, dx, dy, fontSize } = styles.grid.options;
+  const { type, scale, dx, dy } = styles.grid.options;
   const { attrs } = styles.grid;
   const pattern = `#pattern_${type || "pointyHex"}`;
 
@@ -34,67 +40,61 @@ export function drawGrid(layer: Layer): void {
     .attr("stroke-linecap", attrs["stroke-linecap"])
     .attr("patternTransform", `scale(${scale}) translate(${dx} ${dy})`);
 
-  gridOverlay
-    .append("rect")
+  select(gridOverlay)
+    .insert("rect", ":first-child")
     .attr("width", options.map.graph.width)
     .attr("height", options.map.graph.height)
     .attr("fill", `url(${pattern})`)
     .attr("stroke", "none");
-
-  const layout = TILE_LAYOUTS[type || "pointyHex"];
-  if (fontSize && layout) drawNumbers(gridOverlay, layout, fontSize, attrs.stroke || "#808080");
+  indexes.render();
 }
 
-/** Number the tiles whose centers are on the map as CCRR, counted from the top left one */
-function drawNumbers(
-  gridOverlay: Selection<SVGGElement, unknown, null, undefined>,
-  layout: TileLayout,
-  fontSize: number,
-  color: string
-): void {
-  const { scale, dx, dy } = styles.grid.options;
-  const { width, height } = options.map.graph;
-  const parity = (index: number) => Math.abs(index % 2);
-  const [columnFrom, columnTo] = [
-    Math.floor((-dx - layout.x) / layout.width) - 1,
-    Math.ceil((width / scale - dx) / layout.width)
-  ];
-  const [rowFrom, rowTo] = [
-    Math.floor((-dy - layout.y) / layout.height) - 1,
-    Math.ceil((height / scale - dy) / layout.height)
-  ];
-  if ((columnTo - columnFrom) * (rowTo - rowFrom) > MAX_NUMBERS) return;
+/** Number the tiles in view as CCRR, counted from the map's top left tile */
+function reconcileIndexes({ root, bounds }: ViewportRenderContext): void {
+  const group = Layers.get("grid").find(root, "gridIndexes");
+  if (!group) return;
+  const { show, size, dx, dy } = styles.grid.groups.gridIndexes.options;
+  const layout = TILE_LAYOUTS[styles.grid.options.type || "pointyHex"];
+  if (!show || !layout || !Layers.isOn("grid")) return void group.replaceChildren();
 
-  const tiles: { column: number; row: number; x: number; y: number }[] = [];
+  const { scale, dx: shiftX, dy: shiftY } = styles.grid.options;
+  const { width, height } = options.map.graph;
+  const startX = layout.x + shiftX;
+  const startY = layout.y + shiftY;
+  const [firstColumn, lastColumn] = span(width / scale, startX, layout.width, layout.oddRowX);
+  const [firstRow, lastRow] = span(height / scale, startY, layout.height, layout.oddColumnY);
+  const digits = Math.max(2, String(Math.max(lastColumn - firstColumn, lastRow - firstRow) + 1).length);
+  const pad = (value: number) => String(value).padStart(digits, "0");
+
+  const fontSize = rn(TILE_SIZE * scale * size, 2);
+  const margin = TILE_SIZE * scale + fontSize * Math.max(Math.abs(dx), Math.abs(dy));
+  const x0 = Math.max(0, bounds.x0 - margin);
+  const x1 = Math.min(width, bounds.x1 + margin);
+  const y0 = Math.max(0, bounds.y0 - margin);
+  const y1 = Math.min(height, bounds.y1 + margin);
+  const columnFrom = Math.max(firstColumn, Math.floor((x0 / scale - startX - Math.abs(layout.oddRowX)) / layout.width));
+  const columnTo = Math.min(lastColumn, Math.ceil((x1 / scale - startX) / layout.width));
+  const rowFrom = Math.max(firstRow, Math.floor((y0 / scale - startY - Math.abs(layout.oddColumnY)) / layout.height));
+  const rowTo = Math.min(lastRow, Math.ceil((y1 / scale - startY + Math.abs(layout.oddColumnY)) / layout.height));
+  if ((columnTo - columnFrom + 1) * (rowTo - rowFrom + 1) > MAX_NUMBERS) return void group.replaceChildren();
+
+  const markup: string[] = [];
   for (let column = columnFrom; column <= columnTo; column++) {
     for (let row = rowFrom; row <= rowTo; row++) {
-      const x = scale * (layout.x + column * layout.width + parity(row) * layout.oddRowX + dx);
-      const y = scale * (layout.y + row * layout.height + parity(column) * layout.oddColumnY + dy);
-      if (x >= 0 && x <= width && y >= 0 && y <= height) tiles.push({ column, row, x, y });
+      const x = scale * (startX + column * layout.width + (row & 1) * layout.oddRowX);
+      const y = scale * (startY + row * layout.height + (column & 1) * layout.oddColumnY);
+      if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      const number = pad(column - firstColumn + 1) + pad(row - firstRow + 1);
+      markup.push(`<text x="${rn(x, 2)}" y="${rn(y, 2)}">${number}</text>`);
     }
   }
-  if (!tiles.length) return;
 
-  const firstColumn = Math.min(...tiles.map(tile => tile.column));
-  const firstRow = Math.min(...tiles.map(tile => tile.row));
-  const lastNumber = Math.max(...tiles.map(tile => Math.max(tile.column - firstColumn, tile.row - firstRow) + 1));
-  const digits = Math.max(2, String(lastNumber).length);
-  const pad = (value: number) => String(value).padStart(digits, "0");
-  const lift = 7 * scale; // toward the tile's top, off its center
+  writeIndexes(group, markup, fontSize, dx, dy);
+}
 
-  gridOverlay
-    .append("g")
-    .attr("id", "gridNumbers")
-    .attr("font-size", fontSize)
-    .attr("fill", color)
-    .attr("stroke", "none")
-    .attr("text-anchor", "middle")
-    .attr("dominant-baseline", "central")
-    .selectAll("text")
-    .data(tiles)
-    .enter()
-    .append("text")
-    .attr("x", tile => rn(tile.x, 2))
-    .attr("y", tile => rn(tile.y - lift, 2))
-    .text(tile => pad(tile.column - firstColumn + 1) + pad(tile.row - firstRow + 1));
+/** First and last tile index along an axis with a center in [0, length], where odd lines are shifted by `odd` */
+function span(length: number, start: number, step: number, odd: number): [number, number] {
+  const first = (shift: number) => Math.ceil((-start - shift) / step);
+  const last = (shift: number) => Math.floor((length - start - shift) / step);
+  return [Math.min(first(0), first(odd)), Math.max(last(0), last(odd))];
 }

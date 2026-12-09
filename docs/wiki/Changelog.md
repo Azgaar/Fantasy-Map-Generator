@@ -19,10 +19,10 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Chronicle: events can be set ongoing or ended by hand
 - Color picker: multi-color hatchings
 - Zones Editor: mark a zone as impassable so routes go around it
+- Grid: tile numbers for hex and square grids
 
 **[1.161.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.161.0) - 2026-12-03**:
 
-- Grid: optional tile numbers for hex and square grids (Style > Grid > Numbers)
 - Heightmap Editor: Move tool
 - Transform Tool: ability to change map size
 - River generator: depression fill performance improvement

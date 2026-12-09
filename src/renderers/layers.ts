@@ -34,6 +34,7 @@ import { drawTexture } from "@/renderers/draw-texture";
 import { drawVignette } from "@/renderers/draw-vignette";
 import { drawZones } from "@/renderers/draw-zones";
 import { drawHeightmap } from "@/renderers/heightmap/draw-heightmap";
+import { INDEXES_ATTRS } from "@/renderers/indexes";
 import { drawLabels, removeLabels } from "@/renderers/labels/labels-renderer";
 import { drawFogging } from "@/renderers/overlays/fogging";
 import { TradeAnimation } from "@/renderers/trade-animation";
@@ -291,22 +292,15 @@ const mapLayers = [
   new Layer({
     id: "cells",
     parent: "viewbox",
-    children: [
-      {
-        id: "cellIndexes",
-        tag: "g",
-        // the stroke is a halo under the digits; the cells' own dashes don't apply to it
-        attrs: {
-          "paint-order": "stroke",
-          "stroke-linejoin": "round",
-          "stroke-dasharray": "none",
-          "pointer-events": "none"
-        }
-      }
-    ],
+    children: [{ id: "cellIndexes", tag: "g", attrs: INDEXES_ATTRS }],
     draw: drawCells
   }),
-  new Layer({ id: "grid", parent: "viewbox", draw: drawGrid }),
+  new Layer({
+    id: "grid",
+    parent: "viewbox",
+    children: [{ id: "gridIndexes", tag: "g", attrs: INDEXES_ATTRS }],
+    draw: drawGrid
+  }),
   new Layer({ id: "coordinates", parent: "viewbox", draw: drawCoordinates }),
   new Layer({
     id: "compass",
