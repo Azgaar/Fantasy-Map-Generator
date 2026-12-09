@@ -389,7 +389,7 @@ describe("land pathfinding respects terrain", () => {
     ];
 
     const { points } = Journeys.findPath(START, END, "land", { avoidRoads: true });
-    expect(points.at(-1)[2]).toBe(END);
+    expect(points.at(-1)?.[2]).toBe(END);
     expect(points.some(([, , cellId]: any) => blocked.includes(cellId))).toBe(false);
   });
 
