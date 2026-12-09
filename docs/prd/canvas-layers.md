@@ -2,6 +2,39 @@
 
 **Status: draft.**
 
+## Recommended Implementation
+
+What the experiments so far conclude ([Done](#done)). The evidence is below; R1, R2 and R8 still set the numbers.
+
+- **Cull first, keep SVG where culling works.** Labels, burg icons, markers, routes and rivers stay SVG
+  (barrulus's fork). The ocean `<image>` cache (#1967) stays until a GPU ocean replaces it.
+- **GPU from map data, never from SVG bitmaps.** Producing bitmaps from SVG stays slow (raster view); a CSS
+  camera only wins when the CPU rasters.
+- **Raw WebGL2 in one small module.** Every working prototype is raw WebGL2: khalidibnwalid's whole terrain in
+  about 550 lines, #2066's relief in one instanced draw. WebGPU gains little on fragment-bound passes, and
+  three.js waits until the 3D view shares the renderer ([R3](#r3-gpu-api-and-library)).
+- **Main thread, in the camera frame.** `zoom.ts` writes the SVG transforms and draws the GPU layers in the
+  same callback. No worker-owned canvas, no overscanned pixel cache (#2066).
+- **One element per layer.** A GPU layer is its own canvas in the layer stack, never in a `foreignObject`
+  (#1352, #2066). Adjacent terrain layers share one canvas and one pass, toggled by uniforms (khalidibnwalid).
+- **Render scale is the gesture lever.** While the camera moves, GPU layers draw at 1×; full DPR returns on
+  settle, after about 150 ms.
+- **Cell layers read data textures:** the cell-id raster, attribute textures and a coast distance field from a
+  CPU distance transform. Edits update texels; hover and selection are uniforms.
+- **Layers in order**, each behind a switch and kept only if it beats SVG in GPU time:
+  1. Ocean bands and waves: a shader over the coast distance field.
+  2. Texture, heightmap and biomes, in the same pass over the cell-id raster.
+  3. Relief: #2066's draw (instanced sprites, one call), culled on the CPU first, with a texture array
+     rasterized at runtime from every symbol in use, built-in or custom, and rebuilt when a style changes the
+     art. It must beat the keyed SVG reconcile, not #2066's older baseline.
+- **Precipitation and population stay SVG:** they are cheap there (#2066).
+- **Clicks from data.** Cells through the pack quadtree; icons through #2066's `<use>` stand-ins and
+  `elementFromPoint`, which keep the editors' drag.
+- **Export from the SVG renderers** (R7): the one place a GPU layer has a second renderer.
+- **Not to repeat:** per-style SVG fallbacks for a GPU layer, mode switches and comparison panels in shipped
+  code (#2066); unculled CPU work per frame and an order-dependent split of `#map` (barrulus's fork); a mesh
+  rebuilt on every draw and pre-baked atlases (#1352); speed judged on CPU raster or by frame intervals.
+
 ## Problem Statement
 
 Big maps with heavy styles are slow to navigate. On an Apple M1 Pro at DPR 2, a 10k-cell map on Frostbite
@@ -28,10 +61,9 @@ The preferred shape, to be confirmed by the [required investigations](#required-
   canvas.
 - **Speed over quality during gestures.** While the camera moves, GPU layers draw at a lower render scale and with less detail; on settle they redraw at full scale. Alternatives: [R8](#r8-gesture-frames).
 - **Data as textures.** A GPU layer reads map data from textures: a cell-id raster and per-cell attributes. Its frame cost depends on pixels, not on cell count; an edit updates a few texels; hover is a uniform.
-- **One GPU renderer.** A three.js `WebGPURenderer` draws every canvas layer, switching its `CanvasTarget` per
-  layer, so pipelines and textures are shared. WebGPU on Chrome (about 90% of users), its automatic WebGL2
-  fallback elsewhere, slower but working; later the same renderer serves the 3D view. Alternatives:
-  [R3](#r3-gpu-api-and-library).
+- **Raw WebGL2.** One small map renderer module draws every canvas layer, one context per canvas, with no
+  library. It runs on every browser FMG supports, and a pass over data textures gains little from WebGPU.
+  Alternatives: [R3](#r3-gpu-api-and-library).
 - **Editing.** Editors keep their SVG feedback in `#debug`, the top SVG layer. A canvas layer answers clicks
   from map data, not from the DOM ([R6](#r6-hit-testing-from-data)).
 
@@ -76,8 +108,9 @@ SVG-shaped migrations, and alternative renderers become possible.
 | Ocean bands and waves cached as an `<image>`                   | [#1967](https://github.com/Azgaar/Fantasy-Map-Generator/pull/1967), merged                     | Pan frame 53–164 ms → 22–31 ms on five presets (SwiftShader). Ocean-only. Stays for Vector                                               |
 | Camera as a CSS transform with `will-change` during pans       | Local experiment, not kept                                                                     | −70% pan painting in `npm run benchmark`, which rasters on the CPU. On a GPU: no gain, and Atlas and Cinderwood pans at 2× twice as slow |
 | Raster view: whole map and tiles rasterized from SVG snapshots | Branch `raster-view` (local), reverted from master                                             | Pans at display rate once bitmaps exist (8.8 ms vs 33.8 ms on Frostbite), but producing them stays slow. Worse than Vector in practice   |
-| Relief through three.js in a `foreignObject`                   | [#1352](https://github.com/Azgaar/Fantasy-Map-Generator/pull/1352), draft                      | Stale; `foreignObject` brings Safari, pointer and export problems                                                                        |
+| Relief through three.js in a `foreignObject`                   | [#1352](https://github.com/Azgaar/Fantasy-Map-Generator/pull/1352), draft                      | Stale. Dropped `foreignObject` after a day for one canvas above the whole SVG; pre-baked PNG atlases; the mesh rebuilt on every draw     |
 | GPU burg icons, SDF burg labels, `LayerHost`                   | barrulus's fork, June–August 2026                                                              | All removed; see below                                                                                                                   |
+| Relief, precipitation, population on raw WebGL2                | [#2066](https://github.com/Azgaar/Fantasy-Map-Generator/pull/2066), prototype                  | Works on 30k icons with editing and export; no consistent smoothness win measured; see below                                             |
 | One fragment shader over per-cell data textures                | [khalidibnwalid/map-generator](https://github.com/khalidibnwalid/map-generator), measured live | Feels instant. Main thread about 1 ms a frame, GPU 4–5 ms at 1×; forced to DPR 2, 16–19 ms. The speed comes mostly from rendering at 1×  |
 
 #### Raster view, in more detail
@@ -163,14 +196,52 @@ Chrome, 1024×768 viewport at DPR 2, with GPU timer queries around its draw call
   - Ocean bands as a shader over a coast distance texture work. The field comes from a CPU distance transform;
     no compute shader was needed.
 
+#### Relief prototype (#2066)
+
+barrulus's comparison panel on 1.161.0, checked by its author on a 99,846-point map with 30,491 relief icons
+(Chromium 158, 1200×800 at DPR 2). Its timings predate the keyed SVG relief reconcile of 2026-11-30 (zoom long
+frames 1,610 → 194 ms), so they do not compare with today's SVG.
+
+- **How it draws.** Raw WebGL2, one instanced draw call for every icon (x, y, size, texture layer), no CPU
+  culling. Each `<symbol>` in use is rasterized at startup into a 512 px mipmapped texture array; a relief stroke
+  color change rebuilds it. Simple and Colored sets only; custom icons, other sets, filters and masks fall back
+  to SVG.
+- **Four modes compared.**
+
+  | Mode     | How                                                                                 | Result                                                                          |
+  | -------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+  | WebGL    | Main thread draws in the camera callback, in the same frame as the SVG              | The default                                                                     |
+  | Worker   | A worker owns the canvas and draws on its own                                       | Relief trailed the SVG layers; dropped                                          |
+  | Prepared | A worker packs instance data, the main thread draws                                 | Felt promising; no measured gain                                                |
+  | Cached   | A 2× overscanned canvas (61 MB) moved as pixels while panning, redrawn after settle | Fewer draws; felt promising, but timed runs showed no consistent smoothness win |
+
+- **`foreignObject` cost.** The canvas sat in the relief slot inside `#viewbox`, its transform rewritten every
+  frame to cancel the camera. Smooth wheel zoom needed a "zoom surface" that moved every layer above relief into
+  a temporary fixed SVG for the gesture; profiling also tried forcing the canvas onto its own compositing layer.
+- **Hit testing.** A click scans icon bounds, inserts temporary `<use>` stand-ins in the layer slot and asks
+  `elementFromPoint`: hits follow the artwork's shape, and the stand-in takes the editor's drag. Bulk brushes
+  fell back to SVG.
+- **Precipitation and population.** Circles and bars as analytic shapes in the shader (distance with `fwidth`
+  antialiasing), no textures. They work, but neither layer is expensive in SVG.
+- **Export.** Clones get vectors built from data, never the canvas: R7's shape.
+- **Lessons.**
+  - A GPU layer draws on the main thread, in the camera frame. A worker-owned canvas moves out of step with the
+    SVG layers.
+  - Worker preparation and pixel caching added code without a measured win over one instanced call.
+  - `foreignObject` needs DOM surgery to zoom smoothly.
+  - Each SVG fallback is a second renderer to keep aligned, as barrulus's fork found.
+
 #### Settled
 
-| Question             | Options                                                              | Choice                                                                                                                                                                     |
-| -------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Raster or GPU-native | SVG raster caching; textures of SVG bitmaps; GPU rendering from data | GPU from data, per layer                                                                                                                                                   |
-| WebGPU only          | WebGPU only; WebGPU with a WebGL2 fallback                           | A WebGL2 fallback is required: WebGPU is missing on older Safari, parts of Firefox and older tablets. A slower fallback is acceptable, as about 90% of users are on Chrome |
-| Speed or quality     | Full quality every frame; speed first, quality on settle             | Speed first. Gesture frames may drop render scale and detail; full quality returns on settle                                                                               |
-| Parity with SVG      | Pixel parity; visual parity                                          | Visual parity at settled views, within a tolerance. A GPU layer may look simpler than its SVG renderer while speed is the priority                                         |
+| Question                  | Options                                                                | Choice                                                                                                                                                                |
+| ------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Raster or GPU-native      | SVG raster caching; textures of SVG bitmaps; GPU rendering from data   | GPU from data, per layer                                                                                                                                              |
+| WebGPU only               | WebGPU only; WebGPU with a WebGL2 fallback; WebGL2 only                | WebGL2 only: WebGPU is missing on older Safari, parts of Firefox and older tablets, and gains little on these passes. WebGPU returns only with a measured gain        |
+| Speed or quality          | Full quality every frame; speed first, quality on settle               | Speed first. Gesture frames may drop render scale and detail; full quality returns on settle                                                                          |
+| Parity with SVG           | Pixel parity; visual parity                                            | Visual parity at settled views, within a tolerance. A GPU layer may look simpler than its SVG renderer while speed is the priority                                    |
+| Where a GPU layer draws   | A worker's `OffscreenCanvas`; the main thread in the camera frame      | The main thread, in the camera frame: a worker-drawn layer trails the SVG ones (#2066)                                                                                |
+| Canvas in `foreignObject` | One SVG root with canvases inside; separate elements                   | Separate elements: #1352 dropped it after a day, #2066 needed DOM surgery to zoom smoothly                                                                            |
+| Icon artwork              | Pre-baked PNG atlases; textures built at runtime from the icon symbols | Runtime from symbols: custom icons cannot be pre-baked, and one path serves built-in and custom icons alike. A style change that alters the art rebuilds the textures |
 
 ### Required investigations
 
@@ -182,11 +253,11 @@ candidate's GPU approach then gets a GPU-time budget in nanoseconds per device p
 
 Expected first candidates:
 
-| Layer                      | Why SVG is slow                                           | GPU approach                                                  |
-| -------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
-| Ocean bands and waves      | Full-map masks re-rendered every frame                    | A shader over a distance-to-coast texture                     |
-| Texture, heightmap, biomes | Large textured or filtered fills                          | A pass over the cell-id raster and attribute textures (below) |
-| Relief, zoomed out         | Thousands of icons on screen at once; culling cannot help | Instanced sprites from an icon atlas                          |
+| Layer                      | Why SVG is slow                                           | GPU approach                                                                 |
+| -------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Ocean bands and waves      | Full-map masks re-rendered every frame                    | A shader over a distance-to-coast texture                                    |
+| Texture, heightmap, biomes | Large textured or filtered fills                          | A pass over the cell-id raster and attribute textures (below)                |
+| Relief, zoomed out         | Thousands of icons on screen at once; culling cannot help | Instanced sprites from a texture array built from the symbols in use (#2066) |
 
 Not expected: labels, burg icons, markers, routes and rivers. Culling already keeps them cheap.
 
@@ -207,14 +278,14 @@ with per-vertex attributes stay the alternative when the raster looks blocky up 
 
 How SVG and GPU layers share one z-order that users reorder freely.
 
-| Option                                 | How                                                                           | For                                                                                                                   | Against                                                                                                                   |
-| -------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| A. One element per layer (preferred)   | A container with one SVG root or canvas per layer                             | No grouping logic; reorder moves one element; the browser merges consecutive SVG roots into shared compositing layers | One backing store per visible canvas (about 23 MB at 1600×900, DPR 2); in WebGL2 one context per canvas, at most about 16 |
-| B. Grouped runs                        | Consecutive layers of one kind share an element; regroup on reorder or toggle | Fewest canvases and contexts                                                                                          | The `LayerHost` problem: a split that depends on order, two code paths, reconciliation on every reorder                   |
-| C. GPU layers in one canvas, SVG above | All GPU layers in one canvas at the bottom, one SVG root on top               | One canvas, one context, simplest compositing                                                                         | Constrains order: no SVG layer may sit between GPU layers, so users cannot reorder freely                                 |
-| D. Everything on the GPU               | One canvas for the whole map; SVG only for editor feedback and export         | Fastest; one renderer, shareable with the 3D view                                                                     | Every layer and style option rewritten; the end state of many iterations, not a start                                     |
-| E. `foreignObject`                     | A canvas inside the SVG at the layer's slot                                   | Keeps one SVG root                                                                                                    | Safari bugs with transformed `foreignObject`, pointer quirks, export special cases (#1352)                                |
-| F. three.js DOM overlays               | `CSS3DRenderer` or `SVGRenderer` around one canvas                            | Comes with three.js                                                                                                   | Overlays sit wholly above or below the canvas; no interleaving                                                            |
+| Option                                 | How                                                                           | For                                                                                                                   | Against                                                                                                                    |
+| -------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| A. One element per layer (preferred)   | A container with one SVG root or canvas per layer                             | No grouping logic; reorder moves one element; the browser merges consecutive SVG roots into shared compositing layers | One backing store per visible canvas (about 23 MB at 1600×900, DPR 2); in WebGL2 one context per canvas, at most about 16  |
+| B. Grouped runs                        | Consecutive layers of one kind share an element; regroup on reorder or toggle | Fewest canvases and contexts                                                                                          | The `LayerHost` problem: a split that depends on order, two code paths, reconciliation on every reorder                    |
+| C. GPU layers in one canvas, SVG above | All GPU layers in one canvas at the bottom, one SVG root on top               | One canvas, one context, simplest compositing                                                                         | Constrains order: no SVG layer may sit between GPU layers, so users cannot reorder freely                                  |
+| D. Everything on the GPU               | One canvas for the whole map; SVG only for editor feedback and export         | Fastest; one renderer, shareable with the 3D view                                                                     | Every layer and style option rewritten; the end state of many iterations, not a start                                      |
+| E. `foreignObject` (ruled out)         | A canvas inside the SVG at the layer's slot                                   | Keeps one SVG root                                                                                                    | Safari bugs with transformed `foreignObject`, pointer quirks, export special cases (#1352); zoom needs DOM surgery (#2066) |
+| F. three.js DOM overlays               | `CSS3DRenderer` or `SVGRenderer` around one canvas                            | Comes with three.js                                                                                                   | Overlays sit wholly above or below the canvas; no interleaving                                                             |
 
 To measure for A, B and C: frame time and GPU memory with 1, 4, 8 and 15 canvases; context behaviour of the
 WebGL2 fallback; reorder and toggle cost; GPU time of adjacent GPU layers as separate full-screen passes against
@@ -227,22 +298,20 @@ generator draws all its terrain layers in one pass, toggled by uniforms.
 
 #### R3. GPU API and library
 
-| Option                                | For                                                                                                                                                        | Against                                                                                                                |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| three.js `WebGPURenderer` (preferred) | Already a dependency (3D view); WebGPU with an automatic WebGL2 fallback; `CanvasTarget` lets one renderer draw many canvases; can serve the 3D view later | 3D scene graph for 2D work; adds about 150 KB gzipped to startup (it loads lazily today); its WebGPU API still changes |
-| Raw WebGL2                            | Small, stable, no dependency; barrulus's code as prior art                                                                                                 | No WebGPU; one context per canvas; a second backend later means a rewrite                                              |
-| Raw WebGPU plus raw WebGL2            | Full control on both                                                                                                                                       | Two renderers to write and keep consistent                                                                             |
-| PixiJS v8                             | 2D-first; WebGPU and WebGL backends; sprites, polygons and text built in                                                                                   | A new production dependency; not shareable with the 3D view                                                            |
-| Thin wrappers (regl, TWGL)            | Less boilerplate over WebGL2                                                                                                                               | WebGL2 only                                                                                                            |
-
-To verify: three.js's WebGL2 fallback with `CanvasTarget` (one context per canvas, copies, or neither); frame
-time of the same layer on WebGPU and on the fallback; startup cost and whether the GPU path can load lazily
-on first use; instancing and polygon throughput for R1's candidates.
+| Option                     | For                                                                                                                                                        | Against                                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Raw WebGL2 (preferred)     | Small, stable, no dependency, runs everywhere; every working prototype used it (barrulus, khalidibnwalid, #2066)                                           | No WebGPU; one context per canvas, textures not shared between canvases; a second backend later means a rewrite        |
+| three.js `WebGPURenderer`  | Already a dependency (3D view); WebGPU with an automatic WebGL2 fallback; `CanvasTarget` lets one renderer draw many canvases; can serve the 3D view later | 3D scene graph for 2D work; adds about 150 KB gzipped to startup (it loads lazily today); its WebGPU API still changes |
+| Raw WebGPU plus raw WebGL2 | Full control on both                                                                                                                                       | Two renderers to write and keep consistent                                                                             |
+| PixiJS v8                  | 2D-first; WebGPU and WebGL backends; sprites, polygons and text built in                                                                                   | A new production dependency; not shareable with the 3D view                                                            |
+| Thin wrappers (regl, TWGL) | Less boilerplate over WebGL2                                                                                                                               | WebGL2 only                                                                                                            |
 
 A pass over data textures needs little from a library: texture uploads, one quad, uniforms. khalidibnwalid's
-whole map is about 550 lines of raw WebGL2, and WebGPU gains little for a single fragment-bound pass. Raw WebGL2
-is competitive on speed and size; three.js stays preferred only if sharing the renderer with the 3D view is
-worth its startup cost.
+whole map is about 550 lines of raw WebGL2, #2066's relief one instanced draw, and WebGPU gains little for a
+fragment-bound pass. three.js becomes worth its startup cost only once the 3D view shares the renderer.
+
+To verify: instancing and polygon throughput for R1's candidates; whether the GPU module loads lazily on first
+use.
 
 #### R4. Text
 
@@ -255,17 +324,19 @@ Labels stay SVG unless R1 shows they dominate after culling.
 | GPU SDF text (`troika-three-text` with three.js)        | Sharp at any zoom; small sizes and large glyph sets need care; needs font files, not CSS font names       | Shaped once, scaled freely; cheap per frame, provided layout is culled first                    |
 | Polotno's [render-tag](https://polotno.com/render-tag/) | Rich HTML/CSS text into Canvas 2D, including text on a path                                               | A layout engine per block: suits the legend or notes, not thousands of labels re-sized per zoom |
 
-#### R5. WebGPU across many canvases
+#### R5. WebGL2 across many canvases
 
-Part of R2 and R3, measured on its own: one device configured for many canvases, sharing pipelines and
-textures. Frame time and memory as canvases are added, on Chrome and on the WebGL2 fallback.
+Part of R2 and R3, measured on its own: one WebGL2 context per GPU canvas, each with its own programs and
+textures. Frame time, memory and context limits as canvases are added, on Chrome, Safari and Firefox. Adjacent
+GPU layers sharing one canvas keep the count low.
 
 #### R6. Hit testing from data
 
 A canvas layer has no DOM nodes to click. A spatial index over its features answers the same clicks,
 tooltips and drags the SVG did, with the same priority between layers. Cell layers need little: the pack
 quadtree already finds the cell under the cursor, and the hovered or selected cell, state or province reaches
-the shader as a uniform.
+the shader as a uniform. Icon layers can follow #2066: temporary `<use>` stand-ins under the cursor and
+`elementFromPoint` give hits shaped like the artwork, and the stand-in carries the editor's drag.
 
 #### R7. Export from renderers
 
@@ -277,12 +348,12 @@ the export resolution, as khalidibnwalid's poster export does: faster and sharpe
 
 Perceived speed is decided while the camera moves. Options, combinable:
 
-| Option                       | How                                                                                                                  | For                                                         | Against                                                     |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
-| Lower render scale (default) | GPU layers draw at 1× or below while moving, at full scale on settle                                                 | 4× fewer pixels at DPR 2; khalidibnwalid's main lever       | Softer image while moving; a visible refine on settle       |
-| Less detail                  | Shaders skip fine noise and small features while moving                                                              | Free to add                                                 | Small gain in khalidibnwalid's shader                       |
-| Reproject the last frame     | Keep the settled frame as a texture and transform it while moving; redraw on settle or when the zoom leaves 0.4–2.5× | Constant cost per frame, however heavy the layer            | Empty edges when panning past the frame; stale when zooming |
-| Adaptive scale               | Pick the gesture scale from the last frames' GPU time to hold the display rate                                       | Holds the frame rate on weak GPUs; full quality where cheap | A feedback loop to tune; scale may flicker                  |
+| Option                       | How                                                                                                                  | For                                                         | Against                                                                                                                                                               |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lower render scale (default) | GPU layers draw at 1× or below while moving, at full scale on settle                                                 | 4× fewer pixels at DPR 2; khalidibnwalid's main lever       | Softer image while moving; a visible refine on settle                                                                                                                 |
+| Less detail                  | Shaders skip fine noise and small features while moving                                                              | Free to add                                                 | Small gain in khalidibnwalid's shader                                                                                                                                 |
+| Reproject the last frame     | Keep the settled frame as a texture and transform it while moving; redraw on settle or when the zoom leaves 0.4–2.5× | Constant cost per frame, however heavy the layer            | Empty edges when panning past the frame; stale when zooming. For cheap layers no gain: #2066's 2× overscan cost 61 MB with no consistent smoothness win in timed runs |
+| Adaptive scale               | Pick the gesture scale from the last frames' GPU time to hold the display rate                                       | Holds the frame rate on weak GPUs; full quality where cheap | A feedback loop to tune; scale may flicker                                                                                                                            |
 
 To measure: GPU time and felt smoothness of each at DPR 2 on the heavy presets; the settle delay
 (khalidibnwalid uses 150 ms); whether the settled frame needs full DPR or a cap.
@@ -297,7 +368,7 @@ To measure: GPU time and felt smoothness of each at DPR 2 on the heavy presets; 
 | 3. Map renderer    | The GPU renderer singleton (R3's choice), the shared camera, gesture frames (R8), map data as textures, hit testing from data (R6). No layer moved yet                                                                                       | Phase 2, R3, R5, R6, R8 |
 | 4. First GPU layer | R1's top candidate, likely ocean bands and waves, behind a per-layer switch; visual parity with its SVG renderer; measured against it in GPU time                                                                                            | Phase 3, R1             |
 | 5. More layers     | One at a time, each kept only if the measurement shows a clear gain                                                                                                                                                                          | Phase 4                 |
-| Later              | The 3D view on the same renderer; WebGPU compute for fields the CPU makes slowly                                                                                                                                                             | Phase 3                 |
+| Later              | three.js or WebGPU once the 3D view shares the renderer; WebGPU compute for fields the CPU makes slowly                                                                                                                                      | Phase 3                 |
 
 Each phase ships on its own and leaves the map working. Phase 2 changes no pixels, so a regression there is a
 structure problem, not a rendering one.
@@ -316,14 +387,14 @@ structure problem, not a rendering one.
    depend on how a layer is drawn.
 6. As a map author, I want my old `.map` files to open and my SVG exports to look the same, so that the change
    costs me nothing.
-7. As a map author on a browser without WebGPU, I want the map to work, slower, so that nobody is locked out.
+7. As a map author on an older browser or a weak GPU, I want the map to work, so that nobody is locked out.
 
 ## Implementation Decisions
 
 - **The layers registry decides the element.** A layer declares whether it is drawn as SVG or on the GPU. The
   registry creates the element, keeps the order and toggles visibility; nothing else touches the stack.
-- **A map renderer singleton** owns the GPU renderer, the per-layer canvas targets and the shared camera. A
-  GPU layer gives it a draw function and its data; it does not own a context.
+- **A map renderer singleton** owns the WebGL2 contexts, one per GPU canvas, and the shared camera. A GPU
+  layer gives it a draw function and its data; it does not own a context.
 - **The camera** stays in `zoom.ts`. Per frame it writes the SVG transforms and asks the map renderer to draw.
   Input handlers only update the camera; drawing happens once per animation frame.
 - **Speed first.** The map renderer owns the render scale: lower while the camera moves, full on settle
@@ -342,8 +413,7 @@ structure problem, not a rendering one.
 - Every performance claim comes from headed Chromium on a GPU at DPR 2, against the current SVG path, with
   interleaved rounds and medians. `npm run benchmark` rasters on the CPU and only guards page work.
 - Perceived performance is judged on gesture frames: the 95th-percentile frame during pan and zoom, main-thread
-  time per frame, and GPU time per layer from timer queries (`EXT_disjoint_timer_query_webgl2`, WebGPU
-  timestamp queries). Frame intervals alone can hide GPU cost.
+  time per frame, and GPU time per layer from timer queries (`EXT_disjoint_timer_query_webgl2`). Frame intervals alone can hide GPU cost.
 - The browser stays visible during a run: a hidden or occluded page throttles animation frames.
 - One browser and one preset per run: the measurements are heavy enough to stall the machine.
 - A GPU layer is compared with its SVG renderer at settled views by a perceptual diff with a tolerance.
@@ -353,7 +423,8 @@ structure problem, not a rendering one.
 
 ## Out of Scope
 
-- Raster caching of SVG in any form, and textures made from SVG bitmaps.
+- Raster caching of SVG in any form, and textures made from SVG bitmaps of the map. Icon artwork rasterized
+  once into sprite textures is not caching and stays in scope.
 - GPU labels and burg icons, unless R1 shows they dominate after culling.
 - Rendering the 3D view with the same renderer. Planned later, not in this work.
 
