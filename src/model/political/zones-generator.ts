@@ -20,6 +20,7 @@ export interface Zone {
   cells: number[];
   color: string;
   hidden?: boolean;
+  impassable?: boolean; // routes do not cross its cells
   note?: string;
   tags?: string[];
 }
@@ -71,6 +72,13 @@ class ZonesModule {
     const zone = this.living(zoneId);
     if (hidden) zone.hidden = true;
     else delete zone.hidden;
+  }
+
+  /** Mark a zone as impassable for routes, or passable again */
+  setImpassable(zoneId: number, impassable: boolean): void {
+    const zone = this.living(zoneId);
+    if (impassable) zone.impassable = true;
+    else delete zone.impassable;
   }
 
   /** Add a zone over a list of cell ids; returns its id */

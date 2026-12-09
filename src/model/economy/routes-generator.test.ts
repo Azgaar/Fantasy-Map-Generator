@@ -235,6 +235,13 @@ describe("RoutesModule.findWaterPath", () => {
     expect(Routes.findWaterPath(0, 4)).toBe(null);
   });
 
+  it("goes around impassable zones", () => {
+    setupTwoPortsPack(0);
+    globalThis.pack.zones = [{ i: 0, name: "Wall", type: "Wall", color: "red", cells: [3], impassable: true }];
+    Routes.sync();
+    expect(Routes.findWaterPath(0, 4)).toEqual([0, 1, 2, 4]);
+  });
+
   it("getWaterPoints anchors the path at the burg positions, not the cell centres", () => {
     const points = Routes.getWaterPoints([0, 1, 3, 4]);
     expect(points.at(0)).toEqual([2, 1, 0]);
