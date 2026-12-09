@@ -13,7 +13,7 @@ import { toggleAssistant } from "@/ui/assistant-bubble";
 import { showReports } from "@/ui/dialog/dialog-helpers";
 import { fitMapToScreen } from "@/ui/map/canvas";
 import { zoomTo } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { ensureEl } from "@/utils/node-utils";
@@ -177,7 +177,7 @@ function findBurgForMFCG(params: URLSearchParams): void {
   }
 
   zoomTo(burg.x, burg.y, 8, 1600);
-  tip(t("Here stands the glorious city of {{burg}}", { burg: burg.name }), true, "success", 15000);
+  toast(t("Here stands the glorious city of {{burg}}", { burg: burg.name }), "success");
 }
 
 /** Copy a link that reproduces the current map: the seed, the canvas size and whether options are pinned */
@@ -188,6 +188,6 @@ export function copyMapURL(): void {
 
   navigator.clipboard
     .writeText(location.host + location.pathname + search)
-    .then(() => tip(t("Map URL is copied to clipboard"), false, "success", 3000))
-    .catch(error => tip(t("Could not copy URL: {{error}}", { error: String(error) }), false, "error", 5000));
+    .then(() => toast(t("Map URL is copied to clipboard"), "success"))
+    .catch(error => toast(t("Could not copy URL: {{error}}", { error: String(error) }), "error"));
 }

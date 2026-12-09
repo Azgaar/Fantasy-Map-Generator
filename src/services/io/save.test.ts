@@ -5,11 +5,12 @@ vi.mock("@/services/fonts", () => ({ getUsedFonts: vi.fn(() => []) }));
 vi.mock("@/services", () => ({ Services: { Cloud: { save: vi.fn() } } }));
 
 import { DIALOGS_MARKUP, dialogButton } from "@/ui/dialog/dialog-testing";
+import { shownToasts } from "@/ui/toasts";
 import { notifySaveOutcome, Save } from "./save";
 
 beforeEach(() => {
   window.dispatchEvent(new Event("map:generated"));
-  document.body.innerHTML = `<div id="tooltip"></div>${DIALOGS_MARKUP}`;
+  document.body.innerHTML = DIALOGS_MARKUP;
   localStorage.clear();
   options.app.mode = null;
   vi.useFakeTimers();
@@ -21,32 +22,33 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const lastToast = () => shownToasts().at(-1) ?? "";
+
 describe("save feedback", () => {
   it("renders the chosen filename as text", () => {
     const filename = "<img src=x onerror=alert(1)>&世界.map";
     notifySaveOutcome({ type: "saved", filename });
-    const tooltip = document.getElementById("tooltip")!;
-    expect(tooltip.textContent).toBe(`Map is saved to “${filename}”`);
-    expect(tooltip.querySelector("img")).toBeNull();
+    expect(lastToast()).toBe(`Map is saved to “${filename}”`);
+    expect(document.querySelector("#toasts img")).toBeNull();
   });
 
   it("keeps cancellation silent", () => {
     notifySaveOutcome({ type: "cancelled" });
-    expect(document.getElementById("tooltip")!.textContent).toBe("");
+    expect(lastToast()).toBe("");
   });
 
   it("explains the browser fallback once", () => {
     notifySaveOutcome({ type: "downloaded-fallback" });
-    expect(document.getElementById("tooltip")!.textContent).toContain("download settings");
+    expect(lastToast()).toContain("download settings");
     notifySaveOutcome({ type: "downloaded-fallback" });
-    expect(document.getElementById("tooltip")!.textContent).not.toContain("download settings");
-    expect(document.getElementById("tooltip")!.textContent).toContain("Map is saved");
+    expect(lastToast()).not.toContain("download settings");
+    expect(lastToast()).toContain("Map is saved");
   });
 
   it("preserves desktop feedback without browser advice", () => {
     vi.stubGlobal("electron", { isElectron: true });
     notifySaveOutcome({ type: "downloaded-fallback" });
-    expect(document.getElementById("tooltip")!.textContent).toBe("Map is saved");
+    expect(lastToast()).toBe("Map is saved");
     expect(localStorage.getItem("savePickerFallbackNoticeShown")).toBeNull();
   });
 
@@ -55,7 +57,7 @@ describe("save feedback", () => {
       throw new Error("Storage blocked");
     });
     expect(() => notifySaveOutcome({ type: "downloaded-fallback" })).not.toThrow();
-    expect(document.getElementById("tooltip")!.textContent).toContain("Map is saved");
+    expect(lastToast()).toContain("Map is saved");
   });
 });
 
@@ -66,7 +68,7 @@ describe("Save.toMachine", () => {
     vi.stubGlobal("showSaveFilePicker", picker);
     await Save.toMachine();
     expect(picker).not.toHaveBeenCalled();
-    expect(document.getElementById("tooltip")!.textContent).toContain("view-only");
+    expect(lastToast()).toContain("view-only");
   });
 
   it("suggests a view-only copy its own filename", async () => {
@@ -83,7 +85,7 @@ describe("Save.toMachine", () => {
     vi.stubGlobal("showSaveFilePicker", picker);
     await Save.toMachine();
     expect(picker).not.toHaveBeenCalled();
-    expect(document.getElementById("tooltip")!.textContent).toContain("EDIT mode");
+    expect(lastToast()).toContain("EDIT mode");
   });
 
   it("cancels without attempting serialization or showing an error dialog", async () => {
@@ -91,7 +93,7 @@ describe("Save.toMachine", () => {
     await Save.toMachine();
     expect(window.showSaveFilePicker).toHaveBeenCalledOnce();
     expect(document.querySelector(".message")).toBeNull();
-    expect(document.getElementById("tooltip")!.textContent).toBe("");
+    expect(lastToast()).toBe("");
   });
 
   it("shows the existing error dialog for a picker failure and retries with a new picker", async () => {

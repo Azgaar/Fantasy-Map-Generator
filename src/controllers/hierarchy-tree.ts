@@ -13,12 +13,14 @@ import { Cultures } from "@/model/society/cultures-generator";
 import { Religions } from "@/model/society/religions-generator";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
-import { tip } from "@/ui/tooltips";
+import { showError } from "@/ui/error-dialog";
+import { Tooltip } from "@/ui/hover-tooltip";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { abbreviate } from "@/utils/language-utils";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { minmax } from "@/utils/number-utils";
-import { escapeHtml } from "@/utils/string-utils";
+import { errorText } from "@/utils/string-utils";
 
 type HierarchyElement = {
   i: number;
@@ -95,11 +97,10 @@ function open(props: OpenProps): void {
   model = props.type === "cultures" ? Cultures : Religions;
   validElements = cleanupOrigins(dataElements);
   if (validElements.filter(d => !d.shadow).length < 3) {
-    tip(
+    toast(
       props.type === "cultures"
         ? t("Not enough cultures to show hierarchy")
         : t("Not enough religions to show hierarchy"),
-      false,
       "error"
     );
     clearTreeState();
@@ -361,7 +362,7 @@ function setOrigins(id: number, origins: number[]): boolean {
     model.setOrigins(id, sanitized.length ? sanitized : [0]);
     return true;
   } catch (error) {
-    tip(error instanceof Error ? error.message : String(error), false, "error", 4000);
+    toast(errorText(error), "error");
     return false;
   }
 }
@@ -375,7 +376,7 @@ function getRoot(): TreeNode | null {
     oldRoot = root;
     return root;
   } catch (error) {
-    tip(sentences(t("Hierarchy data issue"), escapeHtml(String(error))), false, "error", 6000);
+    showError(error, t("Hierarchy data issue"));
     return oldRoot;
   }
 }
@@ -574,8 +575,8 @@ function selectElement(d: TreeNode): void {
 
   ensureEl<HTMLInputElement>("hierarchyTree_selectedCode").onchange = function () {
     const input = this as HTMLInputElement;
-    if (input.value.length > 3) return tip(t("Abbreviation must be 3 characters or less"), false, "error", 3000);
-    if (!input.value.length) return tip(t("Abbreviation cannot be empty"), false, "error", 3000);
+    if (input.value.length > 3) return toast(t("Abbreviation must be 3 characters or less"), "error");
+    if (!input.value.length) return toast(t("Abbreviation cannot be empty"), "error");
 
     model.setCode(dataElement.i, input.value);
     node.select("text").text(dataElement.code || "");
@@ -691,11 +692,7 @@ function handleNoteEnter(this: SVGGElement, _event: MouseEvent, d: TreeNode): vo
   onNodeEnter(d);
 
   ensureEl("hierarchyTree_infoLine").textContent = getDescription(d.data);
-  if (d.data.shadow) {
-    tip(t("Ancestry"));
-  } else {
-    tip(t("Drag to other node to add parent, click to edit"));
-  }
+  Tooltip.show(d.data.shadow ? t("Ancestry") : t("Drag to other node to add parent, click to edit"), this);
 }
 
 function handleNodeExit(this: SVGGElement, _event: MouseEvent, d: TreeNode): void {
@@ -703,7 +700,7 @@ function handleNodeExit(this: SVGGElement, _event: MouseEvent, d: TreeNode): voi
   onNodeLeave(d);
 
   ensureEl("hierarchyTree_infoLine").innerHTML = "&#8205;";
-  tip("");
+  Tooltip.hide(this);
 }
 
 function dragToReorigin(event: D3DragEvent<SVGGElement, TreeNode, TreeNode>, from: TreeNode): void {

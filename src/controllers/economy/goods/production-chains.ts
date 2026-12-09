@@ -5,7 +5,7 @@ import { goodIconLines } from "@/renderers/draw-goods";
 import type { Good } from "@/types/economy";
 import { Dialog } from "@/ui/dialog/dialog";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { C_12 } from "@/utils/color-utils";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -125,13 +125,13 @@ function open(): void {
   void Icons.retry("goods");
   const goods = [...(options.map.goods as Good[])];
   if (!goods.length) {
-    tip(t("No goods available"), true, "warn");
+    toast(t("No goods available"), "warn");
     return;
   }
 
   const layout = buildLayout(goods);
   if (!layout.nodes.length) {
-    tip(t("No production chains found: add manufactured goods with recipes first."), true, "warn");
+    toast(t("No production chains found: add manufactured goods with recipes first."), "warn");
     return;
   }
 

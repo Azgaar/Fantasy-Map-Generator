@@ -1,17 +1,32 @@
 import { HATCH_FILL } from "@/utils/color-utils";
 import { findEl } from "@/utils/node-utils";
 
-// Derived hatchings: a base pattern from #defs-hatching recolored and scaled on demand, "url(#hatch3-c0392b-s150)"
+// Derived hatchings: a base pattern from #defs-hatching recolored, put on a background, rotated and scaled on demand.
+// The fill names it whole, "url(#hatch47-c0392b-f2e6d0-r30-s150)": base, ink, background, angle in °, tile size in %
 const BASE_ID = /^hatch\d+$/;
 const BLACK = "#000000";
 const DEFAULT_SIZE = 100;
+const DEFAULT_ANGLE = 0;
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/** A hatching fill: base pattern id, HEX ink, HEX background ("" for none), rotation in ° and tile size in % */
+export type Hatching = { hatch: string; color: string; background: string; angle: number; size: number };
+type Look = Pick<Hatching, "color"> & Partial<Hatching>;
 
 class HatchPatterns {
-  /** The fill for a hatching in a HEX color and tile size in %; black at 100% is the base pattern itself */
-  fill(hatch: string, color: string, size = DEFAULT_SIZE): string {
-    const colorId = color === BLACK ? "" : `-${color.slice(1)}`;
+  /** The fill for a hatching; black ink with no background, unrotated at 100% is the base pattern itself */
+  fill({
+    hatch,
+    color = BLACK,
+    background = "",
+    angle = DEFAULT_ANGLE,
+    size = DEFAULT_SIZE
+  }: Partial<Hatching> & { hatch: string }): string {
+    const colors = background ? [color, background] : color === BLACK ? [] : [color];
+    const colorsId = colors.map(hex => `-${hex.slice(1)}`).join("");
+    const angleId = angle === DEFAULT_ANGLE ? "" : `-r${angle}`;
     const sizeId = size === DEFAULT_SIZE ? "" : `-s${size}`;
-    return `url(#${hatch}${colorId}${sizeId})`;
+    return `url(#${hatch}${colorsId}${angleId}${sizeId})`;
   }
 
   /** The base patterns, without the derived copies appended next to them */
@@ -19,25 +34,44 @@ class HatchPatterns {
     return this.#patterns().filter(({ id }) => BASE_ID.test(id));
   }
 
-  /** Split a hatching fill into its base pattern id, HEX color and tile size; null for any other fill */
-  parse(fill: string): { hatch: string; color: string; size: number } | null {
+  /** Split a hatching fill into its parts; null for any other fill */
+  parse(fill: string): Hatching | null {
     const match = fill.match(HATCH_FILL);
     if (!match) return null;
-    return { hatch: match[1], color: match[2] ? `#${match[2]}` : BLACK, size: match[3] ? +match[3] : DEFAULT_SIZE };
+    const [, hatch, color, background, angle, size] = match;
+    return {
+      hatch,
+      color: color ? `#${color}` : BLACK,
+      background: background ? `#${background}` : "",
+      angle: angle ? +angle : DEFAULT_ANGLE,
+      size: size ? +size : DEFAULT_SIZE
+    };
   }
 
-  /** Copy a base hatching pattern drawing with `color` instead of black, its tile scaled to `size` % */
-  recolor(base: SVGPatternElement, id: string, color: string, size = DEFAULT_SIZE): SVGPatternElement {
+  /** Copy a base pattern drawing with `color` over `background`, its tile turned by `angle` and scaled to `size` % */
+  recolor(
+    base: SVGPatternElement,
+    id: string,
+    { color, background = "", angle = DEFAULT_ANGLE, size = DEFAULT_SIZE }: Look
+  ): SVGPatternElement {
     const pattern = base.cloneNode(true) as SVGPatternElement;
     pattern.id = id;
     for (const element of pattern.querySelectorAll<SVGElement>("*")) {
       if (element.style.stroke) element.style.stroke = color;
       if (element.style.fill) element.style.fill = color;
     }
-    if (size !== DEFAULT_SIZE) {
-      const transform = pattern.getAttribute("patternTransform") ?? "";
-      pattern.setAttribute("patternTransform", `${transform} scale(${size / DEFAULT_SIZE})`.trim());
+    if (background) {
+      const rect = document.createElementNS(SVG_NS, "rect");
+      for (const side of ["width", "height"]) rect.setAttribute(side, base.getAttribute(side)!);
+      rect.setAttribute("fill", background);
+      pattern.prepend(rect);
     }
+    const transforms = [
+      angle !== DEFAULT_ANGLE && `rotate(${angle})`,
+      base.getAttribute("patternTransform"),
+      size !== DEFAULT_SIZE && `scale(${size / DEFAULT_SIZE})`
+    ].filter(Boolean);
+    if (transforms.length) pattern.setAttribute("patternTransform", transforms.join(" "));
     return pattern;
   }
 
@@ -48,7 +82,7 @@ class HatchPatterns {
     const id = fill.slice(5, -1);
     const base = findEl<SVGPatternElement>(parsed.hatch);
     if (!base || findEl(id)) return;
-    base.parentElement!.append(this.recolor(base, id, parsed.color, parsed.size));
+    base.parentElement!.append(this.recolor(base, id, parsed));
   }
 
   /** Create the derived patterns the map data uses and remove the ones it no longer does */

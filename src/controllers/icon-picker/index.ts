@@ -8,12 +8,12 @@ import { getFileName } from "@/services/io/file-name";
 import { IconsArchive } from "@/services/io/icons-archive";
 import type { IconSet } from "@/types/icons";
 import { Dialog } from "@/ui/dialog/dialog";
-
-import { tip } from "@/ui/tooltips";
+import { showError } from "@/ui/error-dialog";
+import { toast } from "@/ui/toasts";
 import { createFileInput, downloadFile } from "@/utils/file-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
-import { capitalize, escapeHtml } from "@/utils/string-utils";
+import { capitalize, errorText, escapeHtml } from "@/utils/string-utils";
 import { IconPictures, type PictureProfile } from "./pictures";
 import { closePositioner, openPositioner } from "./positioner";
 
@@ -196,7 +196,7 @@ function open({ current, onPick, live = false, preferCustom, profile = "icon" }:
         pick(id);
       }
     } catch (error) {
-      if (isOpen()) tip((error as Error).message, false, "error", 6000);
+      if (isOpen()) toast(errorText(error), "error");
     } finally {
       dialog.classList.remove("busy");
     }
@@ -233,10 +233,10 @@ function open({ current, onPick, live = false, preferCustom, profile = "icon" }:
           unchanged && t("Already here: {{unchanged}}", { unchanged }),
           invalid && t("Invalid, skipped: {{invalid}}", { invalid })
         ];
-        tip(sentences(t("Custom icons imported"), counts.filter(Boolean).join(", ")), false, "success", 5000);
+        toast(sentences(t("Custom icons imported"), counts.filter(Boolean).join(", ")), "success");
         if (conflicts.length) askToReplace(conflicts);
       })
-      .catch(error => isOpen() && tip((error as Error).message, false, "error", 6000))
+      .catch(error => isOpen() && toast(errorText(error), "error"))
       .finally(() => dialog.classList.remove("busy"));
   };
   const askToReplace = (conflicts: CustomIcon[]) => {
@@ -253,7 +253,7 @@ function open({ current, onPick, live = false, preferCustom, profile = "icon" }:
         for (const { id } of conflicts) closePositioner(id);
         IconsArchive.replace(conflicts);
         if (isOpen()) refreshCustom();
-        tip(t("Custom icons replaced: {{icons}}", { icons: conflicts.length }), false, "success", 4000);
+        toast(t("Custom icons replaced: {{icons}}", { icons: conflicts.length }), "success");
       }
     });
   };
@@ -282,7 +282,7 @@ function open({ current, onPick, live = false, preferCustom, profile = "icon" }:
   const actions: Record<string, () => void> = {
     link: () => void addPicture(() => IconPictures.fromLink(linkValue())),
     upload,
-    exportAll: () => void exportAll().catch(error => tip((error as Error).message, false, "error", 6000)),
+    exportAll: () => void exportAll().catch(error => showError(error)),
     importArchive: () => pickFile(".zip,application/zip", importArchive),
     stopReplacing: () => setReplacing(null),
     position: () => openPositioner(current),

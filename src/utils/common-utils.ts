@@ -42,7 +42,11 @@ export const clipPoly = (points: [number, number][], graphWidth: number, graphHe
  * @param step - Step size for segment search (default is 10)
  * @returns The segment ID (1-indexed)
  */
-export const getSegmentId = (points: [number, number][], point: [number, number], step: number = 10): number => {
+export const getSegmentId = (
+  points: readonly (readonly [number, number, ...number[]])[],
+  point: readonly [number, number, ...number[]],
+  step = 10
+): number => {
   if (points.length === 2) return 1;
 
   let minSegment = 1;

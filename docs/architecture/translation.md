@@ -6,7 +6,7 @@ reasoning are in [the PRD](../prd/translation.md); this page is the contributor'
 ## Writing interface text
 
 - Wrap every string a user reads in `t()` from `@/utils/i18n`: labels, tooltips, dialog titles and
-  buttons, `tip()` messages, alerts. The key is the English text itself: `t("Rivers Overview")`.
+  buttons, toasts, status-line hints, alerts. The key is the English text itself: `t("Rivers Overview")`.
 - Keys must be **literal strings**. `t(label)` cannot be extracted; put the `t()` where the literal is.
 - A string is plain text: no markup and no outer spaces. Markup goes around it in code
   (`` `<p class="empty">${t("No rules")}</p>` ``) or into a raw placeholder; a link inside a sentence

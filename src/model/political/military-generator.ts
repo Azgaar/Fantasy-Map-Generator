@@ -695,8 +695,13 @@ class MilitaryModule {
     return equipped;
   }
 
-  /** A state's upkeep, 0 (powerless) to 1 (fully kept); 1 before the run or levying nothing */
+  /** A state's upkeep, 0 (powerless) to 1 (fully kept): the user's if set, else computed */
   getUpkeep(stateId: number): number {
+    return pack.states[stateId]?.upkeep ?? this.getComputedUpkeep(stateId);
+  }
+
+  /** Military spending against its need; 1 before the run or levying nothing */
+  getComputedUpkeep(stateId: number): number {
     const state = pack.states[stateId];
     if (!state || !levies(state) || !pack.deals?.length) return 1;
     const need = this.getUpkeepNeed(stateId);
@@ -862,6 +867,15 @@ class MilitaryModule {
       for (const unit of Object.keys(regiment.u)) regiment.u[unit] = rn(regiment.u[unit] * change, 3);
       regiment.a = sum(Object.values(regiment.u));
     }
+  }
+
+  /** Fix a state's upkeep, 0–1, over the computed one; null computes it again */
+  setUpkeep(stateId: number, upkeep: number | null): void {
+    const state = pack.states[stateId];
+    if (!stateId || !state || state.removed) throw new Error(`State ${stateId} does not exist`);
+    if (upkeep === null) return void delete state.upkeep;
+    if (typeof upkeep !== "number" || !(upkeep >= 0 && upkeep <= 1)) throw new Error("The upkeep must be from 0 to 1");
+    state.upkeep = upkeep;
   }
 
   /** Make a regiment a fleet or a land regiment */

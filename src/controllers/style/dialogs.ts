@@ -11,7 +11,7 @@ import { VERSION } from "@/services/versioning";
 import type { StyleElement, StyleSelection } from "@/types/styles";
 import { Dialog } from "@/ui/dialog/dialog";
 
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { toHEX } from "@/utils/color-utils";
 import { link } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -460,12 +460,12 @@ export function openAddFontDialog(onAdded: (family: string) => void): void {
   const add = async () => {
     const family = nameInput.value.trim();
     const src = urlInput.value.trim();
-    if (!family) return tip(t("Please provide a font name"), false, "error");
+    if (!family) return toast(t("Please provide a font name"), "error");
     const exists =
       method.value === "fontURL"
         ? fonts.some(font => font.family === family && font.src === `url('${src}')`)
         : fonts.some(font => font.family === family);
-    if (exists) return tip(t("The font is already added"), false, "error");
+    if (exists) return toast(t("The font is already added"), "error");
 
     const added =
       method.value === "fontURL"
@@ -575,7 +575,7 @@ export function openSchemeBuilder(current: string, onCreate: (stops: string) => 
         label: t("Create"),
         onClick: () => {
           const name = stops.join(",");
-          if (HeightmapColorSchemes.has(name)) return tip(t("This scheme already exists"), false, "error");
+          if (HeightmapColorSchemes.has(name)) return toast(t("This scheme already exists"), "error");
           HeightmapColorSchemes.add(name);
           onCreate(name);
           Dialog.close("heightmapSchemeDialog");
@@ -618,7 +618,7 @@ export function openTextureUrlDialog(onApply: (url: string) => void): void {
       {
         label: t("Apply"),
         onClick: () => {
-          if (!input.value) return tip(t("Please provide a valid URL"), false, "error");
+          if (!input.value) return toast(t("Please provide a valid URL"), "error");
           onApply(input.value);
           Dialog.close("textureUrlDialog");
         }

@@ -9,7 +9,6 @@ vi.mock("@/renderers/layers", async () => ({
     isOn: () => false
   }
 }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), clearMainTip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
 vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }));
 vi.mock("@/ui/dialog/highlighting", () => ({ applyLineHighlighting: vi.fn() }));
 vi.mock("@/ui/map/annex-mode", () => ({
@@ -31,13 +30,13 @@ vi.mock("@/ui/map/highlight", () => ({ highlightElement: vi.fn(), highlightOutli
 
 import { noFinance, States } from "@/model/political/states-generator";
 import { dialogState } from "@/ui/dialog/state";
-import { StatesEditor } from "./states-editor";
+import { StatesOverview } from "./states-overview";
 
-describe("StatesEditor", () => {
+describe("StatesOverview", () => {
   beforeEach(() => {
-    dialogState.remove("statesEditor", "filters");
-    dialogState.remove("statesEditor", "sorting");
-    dialogState.remove("statesEditor", "columns");
+    dialogState.remove("statesOverview", "filters");
+    dialogState.remove("statesOverview", "sorting");
+    dialogState.remove("statesOverview", "columns");
 
     document.body.innerHTML = /* html */ `<div id="dialogs"></div><svg id="viewbox"><g id="deftemp"><g id="fog"></g></g></svg>`;
     Object.assign(States, {
@@ -116,19 +115,19 @@ describe("StatesEditor", () => {
 
   it("opens in a dialog window and tears it down on close", async () => {
     const { Controllers } = await import("@/controllers");
-    StatesEditor.open();
+    StatesOverview.open();
 
-    const window = document.getElementById("statesEditor")?.closest(".dialog-window");
-    expect(window?.querySelector(".dialog-title")?.textContent).toBe("States Editor");
+    const window = document.getElementById("statesOverview")?.closest(".dialog-window");
+    expect(window?.querySelector(".dialog-title")?.textContent).toBe("States Overview");
 
     window?.querySelector<HTMLElement>(".dialog-titlebar-close")?.click();
-    expect(document.getElementById("statesEditor")).toBeNull();
+    expect(document.getElementById("statesOverview")).toBeNull();
     expect(document.querySelector(".dialog-window")).toBeNull();
     expect(Controllers.ColorPicker.close).toHaveBeenCalled();
   });
 
   it("filters states by name via search bar", () => {
-    StatesEditor.open();
+    StatesOverview.open();
 
     const searchInput = document.getElementById("statesSearch") as HTMLInputElement;
     searchInput.value = "valoria";
@@ -140,7 +139,7 @@ describe("StatesEditor", () => {
   });
 
   it("filters states by tag via search bar", () => {
-    StatesEditor.open();
+    StatesOverview.open();
 
     const searchInput = document.getElementById("statesSearch") as HTMLInputElement;
     searchInput.value = "trade";
@@ -152,7 +151,7 @@ describe("StatesEditor", () => {
   });
 
   it("filters states specifically by tag when prefixed with #", () => {
-    StatesEditor.open();
+    StatesOverview.open();
 
     const searchInput = document.getElementById("statesSearch") as HTMLInputElement;
     searchInput.value = "#naval";
@@ -164,7 +163,7 @@ describe("StatesEditor", () => {
   });
 
   it("updates state tags on tag input change", () => {
-    StatesEditor.open();
+    StatesOverview.open();
 
     const valoriaRow = document.querySelector('#statesBodySection .states[data-id="1"]') as HTMLElement;
     const tagsInput = valoriaRow.querySelector(".stateTags") as HTMLInputElement;

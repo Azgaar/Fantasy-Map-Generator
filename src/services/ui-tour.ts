@@ -106,14 +106,14 @@ function start() {
         }
       },
       {
-        element: "#tooltip",
+        element: "#statusLine",
         onHighlightStarted: () => {
           document.body.classList.add("tour-free-roam");
         },
         popover: {
           title: t("Hover Tooltips"),
           description: t(
-            "Move your mouse over the map (when the tour is over), the tooltip bar at the bottom updates with information about cells, burgs, states, and more. Click Next when you're ready to continue."
+            "Hover over any button (when the tour is over) to see what it does next to the pointer. On the map, the line at the bottom describes the burg, label or cell under the pointer, or else shows the hints of the tool in use. Click Next when you're ready to continue."
           ),
           side: "top",
           align: "center"

@@ -139,10 +139,10 @@ describe("hidden columns persistence", () => {
   });
 
   it("ignores legacy stored visibility", () => {
-    localStorage.setItem("columnsHidden:statesEditor", '["population"]');
+    localStorage.setItem("columnsHidden:statesOverview", '["population"]');
     const columns = [...COLUMNS, { key: "type", label: "Type", hidden: true }];
-    expect(loadHiddenColumns("statesEditor", columns)).toEqual(new Set(["type"]));
-    expect(localStorage.getItem("columnsHidden:statesEditor")).toBe('["population"]');
+    expect(loadHiddenColumns("statesOverview", columns)).toEqual(new Set(["type"]));
+    expect(localStorage.getItem("columnsHidden:statesOverview")).toBe('["population"]');
   });
 
   it("drops unknown and permanent keys on load", () => {
@@ -186,24 +186,24 @@ describe("hidden columns persistence", () => {
 
   it("remembers when a default-hidden column is explicitly shown", () => {
     const columns = [...COLUMNS, { key: "type", label: "Type", hidden: true }];
-    saveHiddenColumns("statesEditor", new Set(), columns);
-    expect(loadHiddenColumns("statesEditor", columns).size).toBe(0);
+    saveHiddenColumns("statesOverview", new Set(), columns);
+    expect(loadHiddenColumns("statesOverview", columns).size).toBe(0);
   });
 
   it("restores the default visibility after a saved override", () => {
     const columns = [...COLUMNS, { key: "type", label: "Type", hidden: true }];
-    saveHiddenColumns("statesEditor", new Set(["treasury"]), columns);
+    saveHiddenColumns("statesOverview", new Set(["treasury"]), columns);
 
-    expect(restoreDefaultColumnVisibility("statesEditor", columns)).toEqual(new Set(["type"]));
-    expect(loadHiddenColumns("statesEditor", columns)).toEqual(new Set(["type"]));
+    expect(restoreDefaultColumnVisibility("statesOverview", columns)).toEqual(new Set(["type"]));
+    expect(loadHiddenColumns("statesOverview", columns)).toEqual(new Set(["type"]));
   });
 
   it("inverts configurable column visibility and persists it", () => {
     const columns = [...COLUMNS, { key: "type", label: "Type", hidden: true }];
-    saveHiddenColumns("statesEditor", new Set(["treasury"]), columns);
+    saveHiddenColumns("statesOverview", new Set(["treasury"]), columns);
 
-    expect(invertColumnVisibility("statesEditor", columns)).toEqual(new Set(["population", "type"]));
-    expect(loadHiddenColumns("statesEditor", columns)).toEqual(new Set(["population", "type"]));
+    expect(invertColumnVisibility("statesOverview", columns)).toEqual(new Set(["population", "type"]));
+    expect(loadHiddenColumns("statesOverview", columns)).toEqual(new Set(["population", "type"]));
   });
 });
 

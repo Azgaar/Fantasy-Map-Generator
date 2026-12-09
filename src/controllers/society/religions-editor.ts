@@ -27,7 +27,8 @@ import { checkbox } from "@/ui/elements/checkbox";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { groupByValue } from "@/utils/array-utils";
 import { debounce } from "@/utils/common-utils";
 import { isLand } from "@/utils/height-utils";
@@ -168,7 +169,8 @@ function open(): void {
     title: t("Religions Editor"),
     width: "fit-content",
     onClose: closeReligionsEditor,
-    position
+    position,
+    onRefresh: refreshReligionsEditor
   });
 }
 
@@ -664,7 +666,7 @@ function changePopulation(this: HTMLElement): void {
   const religionId = +(this.closest(".states") as HTMLElement).dataset.id!;
   const religion = pack.religions[religionId];
   if (!religion.cells) {
-    tip(t("No cells, cannot change population"), false, "error");
+    toast(t("No cells, cannot change population"), "error");
     return;
   }
 
@@ -720,7 +722,7 @@ function changePopulation(this: HTMLElement): void {
     try {
       Religions.setPopulation(religionId, +ruralPop.value || 0, +urbanPop.value || 0);
     } catch (error) {
-      tip(errorText(error), false, "error");
+      toast(errorText(error), "error");
       return;
     }
     Layers.draw("population");
@@ -798,14 +800,9 @@ function drawReligionCenters(): void {
     .attr("fill", d => d.color)
     .attr("cx", d => pack.cells.p[d.center][0])
     .attr("cy", d => pack.cells.p[d.center][1])
-    .on("mouseenter", (event: MouseEvent, d) => {
-      tip(t("{{religion}}. Drag to move the religion center", { religion: d.name }), true);
-      religionHighlightOn(event);
-    })
-    .on("mouseleave", (event: MouseEvent) => {
-      tip("", true);
-      religionHighlightOff(event);
-    })
+    .attr("data-tip", d => t("{{religion}}. Drag to move the religion center", { religion: d.name }))
+    .on("mouseenter", religionHighlightOn)
+    .on("mouseleave", religionHighlightOff)
     .call(drag<SVGCircleElement, Religion>().on("start", religionCenterDrag));
 }
 
@@ -824,7 +821,7 @@ function religionCenterDrag(this: SVGCircleElement, event: D3DragEvent<SVGCircle
     try {
       Religions.moveCenter(religionId, x, y);
     } catch (error) {
-      tip(error instanceof Error ? error.message : String(error), false, "error", 2000); // another center is there
+      toast(errorText(error), "error"); // another center is there
       return;
     }
     recalculateReligions();
@@ -949,7 +946,7 @@ function enterAddReligionMode(this: HTMLElement): void {
 
   options.app.mode = "addReligion";
   this.classList.add("pressed");
-  tip(t("Click on the map to add a new religion"), true);
+  StatusLine.pin("religionAdd", t("Click on the map to add a new religion"));
   select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", addReligion);
   ensureEl("religionsBody")
     .querySelectorAll<HTMLElement>("div > input, select, span, svg")
@@ -961,7 +958,7 @@ function enterAddReligionMode(this: HTMLElement): void {
 function exitAddReligionMode(): void {
   options.app.mode = null;
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("religionAdd");
   ensureEl("religionsBody")
     .querySelectorAll<HTMLElement>("div > input, select, span, svg")
     .forEach(e => {
@@ -976,7 +973,7 @@ function addReligion(this: SVGElement, event: MouseEvent): void {
   try {
     Religions.add(x, y);
   } catch (error) {
-    tip(errorText(error), false, "error");
+    toast(errorText(error), "error");
     return;
   }
   if (event.shiftKey === false) exitAddReligionMode();

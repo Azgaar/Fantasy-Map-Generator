@@ -7,7 +7,7 @@ import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteButton } from "@/ui/dialog/dialog-helpers";
 import { clearEntityMarks, markEntities } from "@/ui/map/reveal";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { errorText, escapeHtml } from "@/utils/string-utils";
@@ -44,10 +44,6 @@ function open(id: number, rename = false): void {
 }
 
 const getEvent = (): MapEvent | undefined => Events.get(eventId ?? -1);
-
-/** A war, an alliance or a vassalage that is going on follows the relation of its states */
-const isOngoingRelation = (event: MapEvent): boolean =>
-  event.type !== "custom" && event.type !== "battle" && event.end === undefined;
 
 const isPlayed = (event: MapEvent): boolean => event.type === "battle" && Boolean(event.replay);
 
@@ -158,44 +154,40 @@ function renderDate(field: DateField): string {
 function fill(): void {
   const event = getEvent();
   if (!event) return void Dialog.close(dialogId);
-  const ongoing = isOngoingRelation(event);
   const played = isPlayed(event);
   if (ensureEl(dialogId).dataset.type !== event.type) renderTyped(event);
 
   control<HTMLInputElement>("name").value = event.name;
   const type = control<HTMLSelectElement>("type");
   type.value = event.type;
-  type.disabled = ongoing || played;
+  type.disabled = played;
   type.parentElement!.dataset.tip = played
     ? t("A played battle stays a battle")
-    : ongoing
-      ? t("It goes on while the relation of its states holds: it ends through the relation")
-      : t("What the event is: the fields below follow it");
-  fillDate("start", event.start, false);
-  fillDate("end", event.end, ongoing);
+    : t("What the event is: the fields below follow it");
+  fillDate("start", event.start);
+  fillDate("end", event.end);
   control<HTMLInputElement>("parent").value = Events.get(event.parent ?? -1)?.name ?? "";
   control<HTMLInputElement>("tags").value = Tags.format(event.tags);
 
   if (isSided(event)) {
-    for (const key of ["attackers", "defenders"] as const)
-      fillStates(key, event[key], index => played || (ongoing && index === 0), !played);
+    for (const key of ["attackers", "defenders"] as const) fillStates(key, event[key], () => played, !played);
     if (event.type === "battle") control<HTMLSelectElement>("winner").value = event.winner ?? "";
   } else if (event.type === "alliance") {
-    fillStateSelect("ally0", event.states[0], ongoing);
-    fillStateSelect("ally1", event.states[1], ongoing);
+    fillStateSelect("ally0", event.states[0]);
+    fillStateSelect("ally1", event.states[1]);
   } else if (event.type === "vassalage") {
-    fillStateSelect("suzerain", event.suzerain, ongoing);
-    fillStateSelect("vassal", event.vassal, ongoing);
+    fillStateSelect("suzerain", event.suzerain);
+    fillStateSelect("vassal", event.vassal);
   } else fillStates("states", event.states ?? [], () => false, true);
 }
 
 /** A part can be given only once the part before it is: a day needs a month, a time a day */
-function fillDate(field: DateField, date: string | undefined, locked: boolean): void {
+function fillDate(field: DateField, date: string | undefined): void {
   const parts: Partial<DateParts> = (date && Dates.parse(date)) || {};
   const set = (part: string, value: string | number | undefined, disabled: boolean) => {
     const input = control<HTMLInputElement>(`${field}.${part}`);
     input.value = String(value ?? "");
-    input.disabled = locked || disabled;
+    input.disabled = disabled;
     return input;
   };
   const pad = (value: number) => String(value).padStart(2, "0");
@@ -204,9 +196,6 @@ function fillDate(field: DateField, date: string | undefined, locked: boolean): 
   set("month", parts.month, parts.year === undefined);
   set("day", parts.day, parts.month === undefined).max = String(Dates.monthDays(parts.month ?? 1));
   set("time", time, parts.day === undefined);
-  const box = control(`${field}.year`).parentElement!;
-  if (locked) box.dataset.tip = t("It goes on while the relation of its states holds: it ends through the relation");
-  else delete box.dataset.tip;
 }
 
 function fillStates(key: StatesKey, ids: number[], fixed: (index: number) => boolean, addable: boolean): void {
@@ -230,12 +219,11 @@ function emblem(stateId: number): string {
   return `<svg class="coaIcon" viewBox="0 0 200 200"><use href="#stateCOA${stateId}"></use></svg>`;
 }
 
-function fillStateSelect(name: string, value: number, locked: boolean): void {
+function fillStateSelect(name: string, value: number): void {
   const select = control<HTMLSelectElement>(name);
   const current = value ? `<option value="${value}">${escapeHtml(Events.stateName(value))}</option>` : "";
   select.innerHTML = `<option value="0">—</option>${current}${Chronicle.stateOptions([value])}`;
   select.value = String(value);
-  select.disabled = locked;
   ensureEl(dialogId).querySelector(`[data-emblem="${name}"]`)!.innerHTML = emblem(value);
 }
 
@@ -252,7 +240,7 @@ function change(patch: EventPatch): void {
   try {
     Events.update(eventId, patch);
   } catch (error) {
-    tip(errorText(error), false, "error", 5000);
+    toast(errorText(error), "error");
   }
   fill();
   Chronicle.refresh("start" in patch || "parent" in patch ? eventId : undefined); // moved in the list: brought into view
@@ -323,7 +311,7 @@ function readDate(field: DateField): string | null | undefined {
     }
   }
   if (Dates.isValid(parts)) return Dates.write(parts);
-  tip(t("The calendar has no such day"), false, "error", 4000);
+  toast(t("The calendar has no such day"), "error");
   return undefined;
 }
 
@@ -355,7 +343,7 @@ function onClick(event: MouseEvent): void {
 /** Zoom to the event's place and mark it for a moment */
 function focus(event: MapEvent): void {
   if (!markEntities([{ type: "event", id: event.i }]))
-    return void tip(t("The event has no place on the map"), false, "warn", 3000);
+    return void toast(t("The event has no place on the map"), "warn");
   clearTimeout(unmark);
   unmark = window.setTimeout(() => {
     clearEntityMarks();
@@ -388,7 +376,7 @@ function changeParent(name: string): void {
   const parent = getParentCandidates(name).find(event => event.name === name.trim());
   if (!name.trim() || parent) change({ parent: parent?.i ?? null });
   else {
-    tip(t("No event of that name can hold this one"), false, "error", 4000);
+    toast(t("No event of that name can hold this one"), "error");
     fill();
   }
 }

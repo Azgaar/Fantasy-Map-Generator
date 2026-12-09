@@ -10,7 +10,6 @@ vi.mock("@/renderers/layers", async () => ({
     isOn: () => false
   }
 }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), clearMainTip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
 vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }));
 vi.mock("@/ui/dialog/highlighting", () => ({ applyLineHighlighting: vi.fn() }));
 vi.mock("@/ui/dialog/sorting", () => ({

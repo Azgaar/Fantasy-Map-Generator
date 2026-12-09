@@ -724,6 +724,25 @@ class RiverModule {
     return widthFactor * (lengthWidth + fluxWidth) + startingWidth;
   }
 
+  /** where the drawn river passes a cell: course point, flow direction and half-width */
+  getCrossing(river: River, cell: number): { point: Point; flow: Point; halfWidth: number } | null {
+    const anchor = river.cells?.indexOf(cell) ?? -1;
+    if (anchor === -1) return null;
+
+    const anchors = river.points?.length === river.cells.length ? river.points : null;
+    const { points, anchorIndices } = this.getCourse(river.cells, anchors);
+    const pointIndex = anchorIndices[anchor];
+    const [x0, y0] = points[Math.max(pointIndex - 1, 0)];
+    const [x1, y1] = points[Math.min(pointIndex + 1, points.length - 1)];
+    if (x0 === x1 && y0 === y1) return null;
+
+    const { fl } = pack.cells;
+    const flux = Math.max(...river.cells.slice(0, anchor + 1).map(c => (c === -1 ? 0 : fl[c] || 0)));
+    const { widthFactor, sourceWidth: startingWidth } = river;
+    const halfWidth = this.getOffset({ flux, pointIndex, widthFactor, startingWidth });
+    return { point: points[pointIndex] as Point, flow: [x1 - x0, y1 - y0], halfWidth };
+  }
+
   getSourceWidth(flux: number) {
     return rn(Math.min(flux ** 0.9 / this.FLUX_FACTOR, this.MAX_FLUX_WIDTH), 2);
   }

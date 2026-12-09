@@ -41,7 +41,7 @@ Click a good in the editor to change it:
 | **Recipes**                       | What it is made from. A good can have several alternative recipes                                                                                                                                                                                                                                                                                                                                                               |
 | **Biome Baseline Production**     | How much rural people produce per population point in each biome                                                                                                                                                                                                                                                                                                                                                                |
 | **Multipliers**                   | Production bonuses or penalties by culture type, culture, state, religion, biome or zone. Make one culture famous for its wine, or one zone a mining district                                                                                                                                                                                                                                                                   |
-| **Distribution** and **Deposits** | Where deposits can appear, and how many the map gets, whatever its size. **Deposit yield** multiplies what each deposit gives: 0.1 for a tenth, 4 for four times. **Clustering**, from 0 to 1, is the chance a deposit lands beside the previous one: 0 scatters them, 1 keeps them in one patch. The Goods Editor can show how many are placed in its Deposits column, hidden by default and turned on from the column menu. Click a good's Produced value to see which states and provinces make it in their cells, and which burgs make it. See [Goods spread functions](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Goods-spread-functions) |
+| **Distribution** and **Deposits** | Where deposits can appear, and how many the map gets, whatever its size. **Deposit yield** multiplies what each deposit gives: 0.1 for a tenth, 4 for four times. **Clustering**, from 0 to 1, is the chance a deposit lands beside the previous one: 0 scatters them, 1 keeps them in one patch. The Goods Editor can show how many are placed in its Deposits column, hidden by default and turned on from the column menu. Click a good's Produced value to see which states and provinces make it in their cells, and which burgs make it. See [Deposits and distributions](#deposits-and-distributions) |
 
 Your goods are saved with the map and in the browser, and a new map starts from them. Only multipliers set for one map's cultures, states, religions or zones are left behind. Opening a `.map` replaces your goods with that map's, and _Restore default goods_ in the **Economy Regeneration** dialog starts over, also bringing in changes to the default goods from newer versions. Changed goods affect where people settle, so the same seed gives a different map than with the default goods.
 
@@ -110,7 +110,7 @@ Every state sets these in its taxes dialog (_Tools_ → _States_, click a Prospe
 - **Market license**: a fixed fee a day from the center burg of each market in the state, whatever its trade. Unions and anarchies charge nothing, trade republics little, monarchies more and theocracies the most. States with dear licenses get fewer markets, farther apart, and a quiet market under a greedy state goes into debt.
 - **Adjustments**: income or costs besides taxes, as many named lines as you like, such as tribute or crown estates, or a negative amount for debts and tribute the state pays. It adds to what the state collects, so it raises or lowers what its expenses can spend, and it stays when the economy is regenerated. The balance itself is not edited: it is what is left.
 - **Expenses**: what the state spends of its taxes, in percent of what it collects: **court and clergy**, **administration**, **infrastructure** and **military**. They need not add up to 100%: the **Balance** shows what is left, or how far the state spends beyond its taxes into debt. The gray part of each slider is what corruption takes of it, and **Reset** restores the state's starting budget. See [State spending](#state-spending).
-- **Corruption**: the share of each expense its officials would pocket, from 0 to 100%; what the state saves is safe from them. It starts from the form of government (monarchies 15%, theocracies 12%, republics 8%, unions 4%, twice that for despotates, hordes, juntas, satrapies and shogunates), grows with the state's size, up to 15% more for the largest state, and with the share of its people of other cultures and faiths, up to 10% more. Anarchies collect nothing, so nothing is stolen. A well-paid **administration** curbs up to half of it (see [State spending](#state-spending)): the States Editor and the state's Economy dialog show corruption as curbed.
+- **Corruption**: the share of each expense its officials would pocket, from 0 to 100%; what the state saves is safe from them. It starts from the form of government (monarchies 15%, theocracies 12%, republics 8%, unions 4%, twice that for despotates, hordes, juntas, satrapies and shogunates), grows with the state's size, up to 15% more for the largest state, and with the share of its people of other cultures and faiths, up to 10% more. Anarchies collect nothing, so nothing is stolen. A well-paid **administration** curbs up to half of it (see [State spending](#state-spending)): the States Overview and the state's Economy dialog show corruption as curbed.
 - **Tariffs and embargoes**: charges on imports from other states, as rules by state and by good: pick the states and the goods, then a tariff rate or an embargo. An embargo always wins; otherwise the most specific tariff applies. An embargo stops that trade completely, both ways. Tariffs start from diplomacy: allies and friends trade freely, other states pay 5%, suspicious states 20%, rivals 30%, and enemies are under embargo. An anarchy starts with no tariffs at all. The neutral lands are no state: trade with them is never an import, so it pays no tariff and no embargo stops it.
 
 Starting rates depend on the state form: monarchies take about a twelfth of every sale and a poll tax, theocracies a twentieth of sales and the same poll tax, unions a tenth of sales but no poll tax, republics tax lightly, and anarchies collect nothing. Neutral lands never tax. A state with high taxes makes its markets expensive, so neighbors buy elsewhere.
@@ -175,7 +175,7 @@ Living on bare needs is about 17%, or 32% under full infrastructure. Ten levels 
 
 Wealth and prosperity differ: an export town makes a lot and saves it, while a market center lives well on its merchants' margins. Prosperity is not happiness either: the generator knows nothing of health, safety or freedom.
 
-Prosperity shows in the _Burgs overview_ (click it, or Wealth, to open the burg's Economy Overview), the _Burg Editor_ and the Economy Overview, and for states in the _States Editor_.
+Prosperity shows in the _Burgs overview_ (click it, or Wealth, to open the burg's Economy Overview), the _Burg Editor_ and the Economy Overview, and for states in the _States Overview_.
 
 # A state's economy
 
@@ -188,9 +188,9 @@ A state's treasury only shows its cut. A trade republic with low taxes has a sma
 
 Provinces have their own economy dialog: open _Tools_ → _Provinces_ and click a province's **Prosperity** or **Corruption**. It is laid out like the state's: cards for its population, product, wealth, prosperity, taxes collected, corruption, infrastructure and stability, each ranked among its state's provinces and set against the state's; its sectors and how its people live; one block of the **taxes collected** there for its state, in red as its people pay them, and the **state orders** placed at its burgs, in green as they benefit from them (its capital's, and at the state's capital the court's and the army's), with the corruption officials took of its share; and its most valuable goods. Provinces have no budgets or taxes of their own: the state sets them.
 
-Open several states' dialogs to compare them side by side. The neutral lands have one too: click their Prosperity, Product or Wealth. The total line shows the average prosperity, and the average balance when the Balance column is shown. The bank button on the Revenue or Expenses card opens the state's taxes, budget and tariffs. In the States Editor's percent mode, product shows as a share of the world's, and wealth and prosperity against the world average.
+Open several states' dialogs to compare them side by side. The neutral lands have one too: click their Prosperity, Product or Wealth. The total line shows the average prosperity, and the average balance when the Balance column is shown. The bank button on the Revenue or Expenses card opens the state's taxes, budget and tariffs. In the States Overview's percent mode, product shows as a share of the world's, and wealth and prosperity against the world average.
 
-The download button in a state's or province's economy dialog saves its figures, its goods and, for a state, its trade partners as CSV. The _States Editor_ and _Provinces Editor_ CSVs have the same figures for every state or province, after the editable columns; an upload ignores them.
+The download button in a state's or province's economy dialog saves its figures, its goods and, for a state, its trade partners as CSV. The _States Overview_ and _Provinces Editor_ CSVs have the same figures for every state or province, after the editable columns; an upload ignores them.
 
 # Shaping the economy for your world
 
@@ -229,3 +229,111 @@ Tick any combination; they always run in this order. Leaving production out keep
 **Why do state treasuries change when I only edit a burg?** They do not until you regenerate production; then all deals and taxes are recalculated.
 
 **Why did nothing change when I added an adjustment to a burg?** Adjustments, like most edits to routes and burgs, take effect when you regenerate Production or Economy. Apply in a state's taxes dialog or in the good editor offers to recalculate the day right away.
+
+# Deposits and distributions
+
+A good **distribution** is an expression that decides whether the good can be placed in a cell. Fantasy Map Generator allows you to write custom distributions, but it requires some understanding of how they work. Goods are generated before states and cultures, so distributions can only rely on geographical data, and on rural population once deposits are regenerated. Once a distribution is changed, the good placement has to be regenerated — the _Goods Editor_ does that for the edited good.
+
+## How placement works
+
+Every good with a distribution has a **deposits** range: how many deposits it gets on the map, from a minimum to a maximum. On each run the generator picks a whole number in the range; the count does not depend on the map's size.
+
+Goods are placed one by one in random order. The first deposit of a good lands on a random cell where its distribution is `true`. Each next one lands next to the previous deposit with the chance set by the good's **clustering** (0.5 by default), if the distribution allows one of its neighbours; otherwise it lands on another random cell where the distribution is `true`. Deposits therefore form clusters: mining districts and fishing grounds rather than single scattered cells.
+
+A cell holds at most one good. Glacier cells are skipped entirely while the Glacier biome habitability is `0`.
+
+A deposit yields its cell's population in units a day, counting up to 10 population points, times the good's multipliers. Because the counts are per map, a deposit yields more on a bigger map: the yield is multiplied by the map's cells ÷ 5,000. Deposits raise their cells' attraction for settlers, so people tend to live near them: more on fertile land, little in deserts or tundra, and only up to a limit however valuable the good. A deposit on an empty cell yields nothing.
+
+The good's editor can also place deposits by output: set how many units a day its deposits should yield, and they are re-placed the same way until they yield it.
+
+## Distribution expressions
+Technically a distribution is an expression evaluated for each cell to return `true` or `false`. If `true` is returned, the good can be placed in the cell. The expression is plain JS, so you can use logical operators (`!` for NOT, `||` for OR, `&&` for AND) and parentheses.
+
+The expression can only call the built-in functions below. They make the syntax easier to read and write:
+* `random(number)`: percentage of true, e.g. `50` will return true in 50% of cases
+* `nth(number)`: true only for every n-th cell (cells whose id is divisible by the number). For example `nth(2)` skips 1/2 (50%) of cells and `nth(5)` skips 4/5 (80%) of cells. Unlike `random()`, this is deterministic for a given cell
+* `minPop(number)`: true if the cell's rural population is at least the number of population points. Burgs are not counted. Population is set after goods, so on a new map every cell has none: use it for regenerated deposits
+* `maxPop(number)`: true if the cell's rural population is at most the number of population points. Water cells have none
+* `minHabitability(number)`: true if biome habitability is at least the supplied value
+* `habitability()`: check against biome habitability. Always true for habitability `>=100`, false for `0`, skips 50% of cells if habitability is `50` and so on
+* `elevation()`: random check against the cell height — the higher the cell, the greater the chance. To make a good more frequent in low areas, negate it: `!elevation()`. The function takes no arguments; anything passed to it is ignored
+* `biome(biomeId, biomeId, ...)`: check against list of biome ids, see below to get biome id reference
+* `minHeight(number)`: true if cell height >= number. Number is in range `[0-100]`, where `0` is deep ocean and `20` is minimal land elevation
+* `maxHeight(number)`: true if cell height <= number
+* `minTemp(number)`: true if cell temperature (in Celsius) >= number
+* `maxTemp(number)`: true if cell temperature <= number
+* `shore(ringId, ringId, ...)`: check against distance to the closest shoreline. `1` is land cells next to water (coastline), `2` - next land ring, `-1` - water cells next to land (shallow water), `-2, -3, ...` - deeper water cells
+* `type(string, string, ...)`: check against the feature subtype (or feature type). Types of all water cells connected to map border is `ocean`, lake types are `freshwater`, `salt`, `sinkhole`, `frozen`, `lava` and `dry`. Land subtypes are `continent`, `island`, `isle` and `lake_island`
+* `river()`: true if there is a river in the cell
+
+### Biome ids
+
+* 0: Marine;
+* 1: Hot desert;
+* 2: Cold desert;
+* 3: Savanna;
+* 4: Grassland;
+* 5: Tropical seasonal forest;
+* 6: Temperate deciduous forest;
+* 7: Tropical rainforest;
+* 8: Temperate rainforest;
+* 9: Taiga;
+* 10: Tundra;
+* 11: Glacier;
+* 12: Wetland.
+
+These are the default biomes. Biomes can be edited in the _Biomes Editor_, so to get the actual ids of your map run `FMG.pack.biomes.map(b => b.i + ". " + b.name)` in the browser console (F12).
+
+## Examples
+
+Let's say we want a good to be generated in hot and highly elevated areas. If the altitude is medium, let it also be allowed, but rarely. The expression will be something like `minTemp(15) && (minHeight(70) || (minHeight(40) && nth(5)))`.
+
+Another common case is a good whose frequency varies by biome. Combine `biome()` with `nth()` or `random()`: `biome(1) || (biome(2) && nth(2)) || (biome(3) && nth(3))`.
+
+### Default distributions
+
+The distributions used by the built-in goods, as a starting point for your own:
+
+| Good | Distribution |
+| --- | --- |
+| Wood | `biome(5, 6, 7, 8, 9)` |
+| Stone | `(minHeight(40) || (minHeight(20) && elevation())) && biome(1, 2, 3, 4)` |
+| Marble | `minHeight(60) || (minHeight(30) && elevation())` |
+| Iron | `minHeight(60) || (biome(12) && nth(7)) || (minHeight(20) && nth(10))` |
+| Copper | `minHeight(60) || (minHeight(30) && elevation())` |
+| Tin | `minHeight(60) || (minHeight(30) && elevation())` |
+| Silver | `minHeight(60) || (minHeight(30) && elevation())` |
+| Gold | `river() && minHeight(40)` |
+| Grain | `minHabitability(20) && habitability()` |
+| Cattle | `(biome(3, 4) && !elevation()) || (biome(6) && random(70)) || (biome(5) && nth(5))` |
+| Fish | `shore(-1) && (type("ocean", "freshwater", "salt") || (river() && shore(1, 2)))` |
+| Game | `biome(5, 6, 7, 8, 9)` |
+| Wine | `biome(6) || (biome(4) && random(50) && river())` |
+| Olives | `biome(3) && shore(1, 2)` |
+| Honey | `biome(6, 8, 9)` |
+| Salt | `shore(-1) && type("salt", "dry") || (biome(1, 2) && random(70)) || (biome(12) && nth(10))` |
+| Dates | `biome(1)` |
+| Horses | `biome(3) || (biome(2) && nth(4))` |
+| Ivory | `biome(1, 3, 5, 7)` |
+| Camels | `biome(1, 2)` |
+| Hemp | `biome(6, 7, 8)` |
+| Pearls | `shore(-1) && minTemp(18)` |
+| Gemstones | `minHeight(60) || (minHeight(30) && elevation())` |
+| Dyes | `shore(-1) || minHabitability(1)` |
+| Incense | `biome(1, 7)` |
+| Silk | `biome(7)` |
+| Spices | `biome(7)` |
+| Amber | `shore(1) && biome(6, 7, 8, 9)` |
+| Furs | `biome(9) || (biome(10) && nth(2)) || (biome(6, 8) && nth(5)) || (biome(12) && nth(10))` |
+| Wool | `(biome(3, 4) && !elevation()) || (biome(6) && random(70)) || (biome(5) && nth(5))` |
+| Slaves | `shore(1) && minHabitability(1) && !habitability()` |
+| Tar | `biome(1, 2) || (minHeight(50) && random(20))` |
+| Coal | `minHeight(40) || (minHeight(20) && elevation())` |
+| Oil | `biome(1, 2, 10) || (shore(-1) && minTemp(18) && random(15))` |
+| Mahogany | `biome(5, 7) && random(50)` |
+| Blubber | `shore(-1) && type("ocean") && maxTemp(7)` |
+| Sugar | `biome(7)` |
+| Tea | `minHeight(40) && (biome(5) || (biome(7) || biome(8)))` |
+| Tobacco | `random(20) && (biome(3) || (biome(5) || biome(6)))` |
+| Clay | `minTemp(8) && (shore(1) || river())` |
+| White sand | `minTemp(8) && (shore(1) || river())` |

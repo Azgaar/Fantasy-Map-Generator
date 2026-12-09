@@ -3,7 +3,7 @@ import { NAME_BASE_SCHEMA } from "@/model/society/names/name-base-schema";
 import { NameBases } from "@/model/society/names/name-bases";
 import type { NameBase } from "@/types/names";
 import { Dialog } from "@/ui/dialog/dialog";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { escapeHtml, safeParseJSON } from "@/utils/string-utils";
@@ -24,8 +24,7 @@ function parse(data: string): NameBase[] {
   const errors: ParseError[] = [];
   const bases = /^\s*[[{]/.test(data) ? parseJson(data) : parseLegacy(data, errors);
   if (errors.length) showParseErrors(errors, bases.length);
-  else if (!bases.length)
-    tip(sentences(t("Cannot load a namesbase"), t("Please check the data format")), false, "error");
+  else if (!bases.length) toast(sentences(t("Cannot load a namesbase"), t("Please check the data format")), "error");
   return bases;
 }
 

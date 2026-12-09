@@ -21,7 +21,8 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 
@@ -61,10 +62,12 @@ const diplomacyTable = initEditorTable<State>({
 let selectedDiplomacyId = 0;
 const isEditing = (): boolean => Boolean(findEl("diplomacyEditor"));
 
-function open(): void {
+/** Open with the relations of the state, or of the one shown last */
+function open(stateId?: number): void {
   if (options.app.mode) return;
+  if (stateId) selectedDiplomacyId = stateId;
   if (pack.states.filter(s => s.i && !s.removed).length < 2) {
-    tip(t("There should be at least 2 states to edit the diplomacy"), false, "error");
+    toast(t("There should be at least 2 states to edit the diplomacy"), "error");
     return;
   }
   if (!selectedDiplomacyId || !pack.states[selectedDiplomacyId] || pack.states[selectedDiplomacyId].removed) {
@@ -83,7 +86,8 @@ function open(): void {
     title: t("Diplomacy Overview"),
     width: "fit-content",
     onClose: closeDiplomacyOverview,
-    position
+    position,
+    onRefresh: refreshDiplomacyOverview
   });
 }
 
@@ -346,7 +350,7 @@ function exportCsv(): void {
 function closeDiplomacyOverview(): void {
   if (isEditing()) void Controllers.DiplomacyEditor.close();
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("diplomacy");
   const selected = ensureEl("diplomacyBodySection").querySelector("div.Self");
   if (selected) selected.classList.remove("Self");
   select(Layers.get("debug").find()).selectAll(".highlight").remove();

@@ -4,7 +4,6 @@ import { afterEach, expect, it, vi } from "vitest";
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, show: vi.fn() }
 }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), clearMainTip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
 vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));
 vi.mock("@/renderers/draw-emblems", () => ({ removeEmblem: vi.fn() }));

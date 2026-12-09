@@ -5,7 +5,7 @@ import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 import { errorText } from "@/utils/string-utils";
@@ -35,7 +35,7 @@ function addOnClick(event: MouseEvent): void {
   try {
     burgId = Burgs.add(...point);
   } catch (error) {
-    tip(errorText(error), false, "error");
+    toast(errorText(error), "error");
     return;
   }
   redrawEmblem("burg", burgId);

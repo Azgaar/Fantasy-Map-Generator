@@ -40,7 +40,7 @@ import {
   unitFor
 } from "@/ui/economy-view";
 import { zoomTo } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -80,15 +80,15 @@ function open(burgId: number): void {
 
   const burg = pack.burgs[burgId];
   if (!burg || burg.removed) {
-    tip(t("Invalid burg. The selected burg does not exist or was removed."), true, "error", 5000);
+    toast(t("Invalid burg. The selected burg does not exist or was removed."), "error");
     return;
   }
   if (!Markets.ofBurg(burg)) {
-    tip(sentences(t("No market"), t("This burg is not connected to any market")), true, "error", 5000);
+    toast(sentences(t("No market"), t("This burg is not connected to any market")), "error");
     return;
   }
   if (!burg.production) {
-    tip(t("No production data for this burg."), true, "error", 5000);
+    toast(t("No production data for this burg."), "error");
     return;
   }
   activeBurgId = burgId;

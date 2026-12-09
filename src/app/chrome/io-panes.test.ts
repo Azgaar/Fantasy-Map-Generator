@@ -13,7 +13,6 @@ vi.mock("@/model/options/options-model", () => ({ Options: { set: vi.fn() } }));
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
 }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn() }));
 
 const save = (id: string, kind: BrowserSave["kind"], name: string): BrowserSave => ({
   id,

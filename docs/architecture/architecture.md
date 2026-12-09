@@ -135,7 +135,7 @@ Responsibilities:
 Examples:
 
 - River editor
-- States editor
+- States Overview
 - Burg editor
 - Religion editor
 - Province editor
@@ -282,7 +282,7 @@ schema (`model/options/`), icon references (`icons`, `icon-sets`) and the entity
 textbook MVC "controller." It holds three kinds of UI:
 
 - **Editors** — user-driven mutations of world data (`coastline-editor`,
-  `cultures-editor`, `states-editor`). These are the "C" of the conceptual model.
+  `cultures-editor`, `states-overview`). These are the "C" of the conceptual model.
 - **Tools** — interactive map tools and workflows.
 - **Overviews / visualizations** — read-only views that _present_ map state without
   mutating it (`market-overview`, `charts-overview`, `production-chains`,
@@ -299,9 +299,12 @@ state**._ A controller does **not** hold pure static data, services, or serializ
 - `ui/dialog/` — the `Dialog` window, dialog helpers, editor tables, sorting, line highlighting, the per-browser dialog state
 - `ui/elements/` — reusable elements with no map knowledge (`fill-box`, `slider-input`, `checkbox`); how
   components carry their styles is in the [UI style guide](./ui-style-guide.md)
-- `ui/tooltips.ts` — the tip line
+- `ui/hover-tooltip.ts` — the floating tooltip by the pointer for every `data-tip` outside the map
+- `ui/status-line.ts` — the line at the bottom: what the pointer is over on the map (`StatusLine.readout`), else the hint of the mode on (`StatusLine.pin(key, …)` / `unpin(key)`)
+- `ui/toasts.ts` — `toast(message, type?)`: action results, warnings and input mistakes; errors stay until clicked
+- `ui/error-dialog.ts` — `showError(error, context?)` for a failed operation, and the uncaught-error report installed at boot
 - `ui/map/` — interaction with the map canvas: pan and zoom, the default map events (`viewbox-events`),
-  the hover tooltip, the brush (`map-brush`, which owns the size control, radius circle and gestures
+  the map hover, the brush (`map-brush`, which owns the size control, radius circle and gestures
   while each tool supplies what a stroke does), placement, `reveal`, and map modes such as `annex-mode`,
   which the States and Provinces editors both drive with their own merge logic
 
@@ -393,15 +396,15 @@ The `Controllers` and `Services` registries are lazy handles, not eager dependen
 dispatch through them (`viewbox-events` opens an editor on click), the model and renderers may not.
 Type-only imports (`import type { LayerId }`) carry no runtime dependency and may cross.
 
-So `states-editor` imports `tip` from `ui/tooltips`, but a **model or a renderer module that wants
-to show a tooltip may not** — that import would point up the stack. Move the message to the
+So `states-overview` imports `toast` from `ui/toasts`, but a **model or a renderer module that wants
+to show a message may not** — that import would point up the stack. Move the message to the
 controller that owns the interaction, or let the caller pass the behavior down: `createRegistry` in
 `utils/registry.ts` takes its loading feedback from the registry that builds it, and the minimap
 follows the camera through `onViewportChange` in `ui/map/zoom.ts` rather than being called by it.
 
 Three seams carry what still has to travel up:
 
-- **`notify`** (`utils/notices.ts`): a model or renderer message for the user; `ui/tooltips` shows it.
+- **`notify`** (`utils/notices.ts`): a model or renderer message for the user; `ui/toasts` shows it.
 - **`report`** (`utils/notices.ts`): a generator's message for the end of a pipeline run, such as an
   extreme-climate warning. A run starts with an empty list; once the map is drawn, `showReports`
   (`ui/dialog/dialog-helpers.ts`) shows every report of the run in one window. A tooltip notice would
@@ -515,8 +518,8 @@ A controller is the thin seam between a user action and the state.
 - **Safe to re-enter.** Opening a panel twice must be harmless: wire one-time handlers once
   and keep per-session state minimal and local.
 - **One object, lazily reached.** A controller exports a single named object —
-  `export const StatesEditor = { open }` — and is reached through the `Controllers` registry
-  (`Controllers.StatesEditor.open()`), never imported eagerly. See [Lazy module registry](#lazy-module-registry).
+  `export const StatesOverview = { open }` — and is reached through the `Controllers` registry
+  (`Controllers.StatesOverview.open()`), never imported eagerly. See [Lazy module registry](#lazy-module-registry).
 - **Styles live with the markup.** Inline styles first; a dialog's own `<style>` block, scoped under
   its id, for what inline can't express; shared patterns as components. See the
   [UI style guide](./ui-style-guide.md).
@@ -594,7 +597,7 @@ two typed registries — `Controllers` (built in `src/controllers/index.ts`) and
 `src/services/index.ts`) — backed by one factory in `src/utils/registry.ts`.
 
 - **One export per module (the convention).** Each registered module exports a single named
-  object whose properties are its public methods — `export const StatesEditor = { open }`,
+  object whose properties are its public methods — `export const StatesOverview = { open }`,
   `export const Save = { toStorage, toMachine, toDropbox, prepareMapData, writeToStorage }`. The registry key matches
   that export name. A module exposing data or a nested object wraps it in a method facade (e.g.
   `CloudStorage` wraps the Dropbox provider) so it fits the dispatch contract.

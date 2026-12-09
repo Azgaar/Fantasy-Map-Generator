@@ -21,7 +21,7 @@ import {
 import { highlightArea, highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
-import { clearMainTip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -83,7 +83,8 @@ function open(): void {
   Dialog.open(dialogId, {
     title: t("Markers Overview"),
     onClose: closeMarkersOverview,
-    position
+    position,
+    onRefresh: markersTable.refresh
   });
 }
 
@@ -226,7 +227,7 @@ function closeMarkersOverview(): void {
   findEl("addMarker")?.classList.remove("pressed");
   findEl("markerAdd")?.classList.remove("pressed");
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("placement");
 
   Dialog.destroy(dialogId);
 }

@@ -23,7 +23,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
@@ -331,9 +331,9 @@ function restoreDefaultUnits(): void {
 }
 
 function applyUnits(): void {
-  if (rows.some(row => !row.unit.name.trim())) return void tip(t("Name cannot be empty"), false, "error");
+  if (rows.some(row => !row.unit.name.trim())) return void toast(t("Name cannot be empty"), "error");
   const names = rows.map(row => sanitizeId(row.unit.name));
-  if (new Set(names).size !== names.length) return void tip(t("All units should have unique names"), false, "error");
+  if (new Set(names).size !== names.length) return void toast(t("All units should have unique names"), "error");
 
   const units = rows.map(({ unit }, i) => {
     const saved: MilitaryUnit = { ...structuredClone(unit), name: names[i] };
@@ -353,7 +353,7 @@ function applyUnits(): void {
     row.origin = names[i]; // the dialog stays open: a later rename is of the saved unit
   });
   unitsTable.refresh();
-  if (!stale.length) return void tip(t("Units are saved"), false, "success");
+  if (!stale.length) return void toast(t("Units are saved"), "success");
 
   App.openMilitaryRegeneration({ units: stale });
 }

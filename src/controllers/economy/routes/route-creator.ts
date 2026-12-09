@@ -1,6 +1,6 @@
 import { select } from "d3";
 import { Controllers } from "@/controllers";
-import { Routes } from "@/model/economy/routes-generator";
+import { type RoutePoint, Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { setTempRoute } from "@/renderers/draw-routes";
 import { Layers } from "@/renderers/layers";
@@ -8,12 +8,13 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { addControlCells, addControlPoints } from "@/ui/map/control-points";
 import { stopMapPlacement } from "@/ui/map/map-placement";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
 
-let creatorPoints: number[][] = [];
+let creatorPoints: RoutePoint[] = [];
 
 let isCellsLayerForced = false; // the cells layer is turned on for the editing mode
 
@@ -26,7 +27,7 @@ function open(defaultGroup?: string): void {
   isCellsLayerForced = !Layers.isOn("cells");
   Layers.show("cells");
 
-  tip(t("Click to add route point"), true);
+  StatusLine.pin("routeCreator", t("Click to add route point"));
   addControlCells();
   addControlPoints();
   select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", onClick);
@@ -83,7 +84,7 @@ function onClick(this: SVGElement, event: MouseEvent): void {
   const x = minmax(px, 0, options.map.graph.width); // a route point must be on the map
   const y = minmax(py, 0, options.map.graph.height);
   const cellId = Pack.findCell(x, y);
-  const point = [rn(x, 2), rn(y, 2), cellId!];
+  const point: RoutePoint = [rn(x, 2), rn(y, 2), cellId!];
   creatorPoints.push(point);
 
   drawRoute(creatorPoints);
@@ -105,7 +106,7 @@ function removePoint(pointString: string): void {
   ensureEl("routeCreatorBody").querySelector(`[data-point='${pointString}']`)?.remove();
 }
 
-function drawRoute(points: number[][]): void {
+function drawRoute(points: RoutePoint[]): void {
   select(Layers.get("debug").find())
     .select("#controlCells")
     .selectAll("polygon")
@@ -129,7 +130,7 @@ function drawRoute(points: number[][]): void {
 function completeCreation(): void {
   const points = creatorPoints;
   if (points.length < 2) {
-    tip(t("Add at least 2 points"), false, "error");
+    toast(t("Add at least 2 points"), "error");
     return;
   }
 
@@ -147,7 +148,7 @@ function closeRouteCreator(): void {
   setTempRoute(null);
 
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("routeCreator");
 
   if (isCellsLayerForced) Layers.hide("cells");
   isCellsLayerForced = false;

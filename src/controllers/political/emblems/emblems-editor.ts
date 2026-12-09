@@ -17,13 +17,14 @@ import { getFileName } from "@/services/io/file-name";
 import type { Emblem, EmblemCharge, HeraldicEmblem } from "@/types/emblems";
 import { Dialog } from "@/ui/dialog/dialog";
 import { highlightEmblemElement } from "@/ui/map/highlight";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { openURL } from "@/utils/common-utils";
 import { downloadFile } from "@/utils/file-utils";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
-import { capitalize, escapeHtml } from "@/utils/string-utils";
+import { capitalize, errorText, escapeHtml } from "@/utils/string-utils";
 import { ArmoriaSessions } from "./armoria-sessions";
 import { isDrawable } from "./drawability";
 
@@ -95,7 +96,7 @@ async function openDefault(): Promise<void> {
   const type = firstState ? "state" : "burg";
   const element = firstState ?? firstBurg;
   if (!element?.coa) {
-    tip(t("No emblems to edit, please generate states and burgs first"), false, "error");
+    toast(t("No emblems to edit, please generate states and burgs first"), "error");
     return;
   }
 
@@ -442,7 +443,7 @@ function changeShape(): void {
     const icon = coa.charges?.[0] && Emblems.chargeArt(coa.charges[0].charge);
     if (!icon) {
       select.value = coa.shield ?? "heater";
-      tip(t("Only an emblem with a charge can show it without a shield"), false, "warn");
+      toast(t("Only an emblem with a charge can show it without a shield"), "warn");
       return;
     }
     currentEl.coa = { icon, ...Emblems.placement(coa) };
@@ -572,7 +573,7 @@ function armoriaCoa(emblem: Emblem): HeraldicEmblem | null {
 function openInArmoria(): void {
   const coa = armoriaCoa(currentEl.coa) ?? { t1: "sable" };
   if (coa.charges?.some(({ charge }) => !Emblems.chargeIcon(charge) && Icons.kind(charge)))
-    tip(t("Armoria cannot show pictures from the icon library: those charges are missing there"), false, "warn", 6000);
+    toast(t("Armoria cannot show pictures from the icon library: those charges are missing there"), "warn");
   const session = armoriaSessions.start(
     { type: currentType, id: currentEl.i, entity: currentEl, queue: Promise.resolve() },
     `${currentType}:${currentEl.i}`,
@@ -602,7 +603,7 @@ async function pasteEmblem(): Promise<void> {
     const value = ensureEl<HTMLTextAreaElement>("emblemPaste").value;
     await applyInput(currentType, currentEl.i, Armoria.parse(value));
   } catch (error) {
-    tip((error as Error).message, false, "error", 6000);
+    toast(errorText(error), "error");
   }
 }
 
@@ -624,7 +625,7 @@ async function applyInput(type: EmblemType, id: number, coa: HeraldicEmblem, svg
     if (own) CustomIcons.update(own, { ...art, coa });
     else CustomIcons.add({ id: iconId, ...art, coa });
     entity.coa = { icon: iconId, ...Emblems.placement(entity.coa) };
-    if (!own) tip(t("This COA uses art FMG cannot draw"), false, "warn", 5000);
+    if (!own) toast(t("This COA uses art FMG cannot draw"), "warn");
   }
   releasePicture(previous);
   if (isEditing(type, id)) {
@@ -661,7 +662,7 @@ window.addEventListener("message", event => {
       if (getEmblemEntity(target.type, target.id) !== target.entity) return;
       await applyInput(target.type, target.id, update.coa, update.svg);
     })
-    .catch(error => tip((error as Error).message, false, "error", 6000));
+    .catch(error => toast(errorText(error), "error"));
 });
 
 /** a library picture as the emblem's main charge, or as the whole emblem in place of shield and field */
@@ -866,7 +867,7 @@ async function downloadGallery(): Promise<void> {
 }
 
 async function renderAllEmblems(states: State[], provinces: Province[], burgs: Burg[]): Promise<void> {
-  tip(t("Preparing for download..."), true, "warn");
+  StatusLine.pin("emblemsDownload", t("Preparing for download..."), "warn");
 
   const statePromises = states.map(state => EmblemRenderer.trigger(`stateCOA${state.i}`, state.coa));
   const provincePromises = provinces.map(province => EmblemRenderer.trigger(`provinceCOA${province.i}`, province.coa));
@@ -874,7 +875,7 @@ async function renderAllEmblems(states: State[], provinces: Province[], burgs: B
   const promises = [...statePromises, ...provincePromises, ...burgPromises];
 
   await Promise.allSettled(promises);
-  clearMainTip();
+  StatusLine.unpin("emblemsDownload");
 }
 
 type EmblemDragEvent = D3DragEvent<SVGUseElement, unknown, unknown>;

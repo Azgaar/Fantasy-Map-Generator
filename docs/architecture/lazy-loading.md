@@ -30,7 +30,7 @@ credits string, `supporters` in `src/data/supporters.ts`).
 
 Both `index.ts` files are imported eagerly by the composition root, `app/index.ts`, so the registries
 exist at startup. They hold only loader thunks, so the eager cost is a few bytes, not module bodies.
-The caller passes the loading feedback: both registries show `loadingTip` from `ui/tooltips` while a
+The caller passes the loading feedback: both registries show `loadingTip` from `ui/status-line` while a
 chunk downloads.
 
 ## Adding a lazy module

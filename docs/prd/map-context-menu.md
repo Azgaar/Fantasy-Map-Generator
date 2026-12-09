@@ -32,6 +32,7 @@ After the first row, rows are ordered by the entity type's zoom scale (largest f
 
 - **Click** a row to do what the existing code already does for it. The entity's element (the one under the cursor, or its own element when its Layer is on) goes through the left-click routing and opens the same editor left-click would. Otherwise it works like an Omnibar result: open the editor if the type has an editor hook, else reveal the entity, turning its Layers on. Hovering a row does nothing on the map.
 - A row whose Layers are all off is **dimmed**.
+- Under a regiment, an action row **Attack foreign regiment** opens its editor in attack mode: the next click on another regiment starts the battle.
 - For the Key tier, a last row **What's there?** sends the Assistant the question with the Cell's key and the clicked point in map units, such as `What's there? cell:4512, x:812.35, y:409.2`. The point matters for distances; the map tools read everything else from the Cell.
 
 Right-click on the map is reserved for the menu. The Journey path editor moves to Backspace (undo the last point) and double-click (remove a control point). Shift+right-click still opens the browser's own menu. In a customization mode (heightmap editing, annexing) the menu doesn't open.

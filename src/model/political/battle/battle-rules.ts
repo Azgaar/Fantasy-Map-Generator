@@ -308,12 +308,33 @@ class BattleRulesModule {
 
   /**
    * Outcome as the attackers and the defenders see it, by the share of all losses the defenders took;
-   * the side that holds the field has won, whatever it cost
+   * the side that holds the field has won, whatever it cost; how the other side was `beaten` words its outcome:
+   * one that ran before much blood was shed withdrew, one that laid down its arms surrendered
    */
-  getStatus(attackersLosses: number, defendersLosses: number, winner?: Side | null): [string, string] {
+  getStatus(
+    attackersLosses: number,
+    defendersLosses: number,
+    winner?: Side | null,
+    beaten?: "ran" | "surrendered"
+  ): [string, string] {
+    const status = this.getLossStatus(attackersLosses, defendersLosses, winner, beaten === "ran");
+    if (beaten === "surrendered" && winner === "attackers") status[1] = "defenders surrendered";
+    if (beaten === "surrendered" && winner === "defenders") status[0] = "attackers surrendered";
+    return status;
+  }
+
+  private getLossStatus(
+    attackersLosses: number,
+    defendersLosses: number,
+    winner: Side | null | undefined,
+    ran: boolean
+  ): [string, string] {
     const total = attackersLosses + defendersLosses;
+    const slight = Math.max(attackersLosses, defendersLosses) < 0.05;
     if (!total && !winner) return ["standoff", "standoff"];
-    if (Math.max(attackersLosses, defendersLosses) < 0.05 && !winner) return ["minor skirmishes", "minor skirmishes"];
+    if (slight && !winner) return ["minor skirmishes", "minor skirmishes"];
+    if (slight && ran && winner === "attackers") return ["attackers held the field", "defenders withdrew"];
+    if (slight && ran && winner === "defenders") return ["attackers withdrew", "defenders held the field"];
     let relative = total ? defendersLosses / total : 0.5;
     if (winner === null) relative = Math.min(Math.max(relative, 0.31), 0.69); // nobody was driven off: no more than a plain victory
     if (winner === "attackers") relative = Math.max(relative, 0.61);

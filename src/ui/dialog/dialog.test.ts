@@ -49,6 +49,21 @@ describe("Dialog", () => {
     expect(windowOf("test").querySelectorAll(".dialog-resize")).toHaveLength(0); // options are replaced, not merged
   });
 
+  it("refreshes open dialogs only, all of them or the one asked", () => {
+    const [first, second, closed, hidden] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
+    for (const id of ["first", "second", "closed", "hidden"]) addContent(id);
+    Dialog.open("first", { onRefresh: first });
+    Dialog.open("second", { onRefresh: second });
+    Dialog.open("closed", { onRefresh: closed });
+    Dialog.open("hidden", { onRefresh: hidden, persistent: true });
+    Dialog.close("closed");
+    Dialog.close("hidden");
+
+    Dialog.refresh();
+    Dialog.refresh("second");
+    expect([first, second, closed, hidden].map(fn => fn.mock.calls.length)).toEqual([1, 2, 0, 0]);
+  });
+
   it("lets beforeClose veto, then closes once: callbacks, event, teardown and focus back to the opener", () => {
     const content = addContent("test");
     const onClose = vi.fn();

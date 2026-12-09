@@ -1,6 +1,6 @@
 import { Dialog } from "@/ui/dialog/dialog";
 
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { openURL } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
@@ -207,7 +207,7 @@ function open(defaultPrompt: string, onApply: (result: string) => void): void {
         label: t("Apply"),
         onClick: () => {
           const result = ensureEl<HTMLTextAreaElement>("aiGeneratorResult").value;
-          if (!result) return tip(t("No result to apply"), true, "error", 4000);
+          if (!result) return toast(t("No result to apply"), "error");
           onApply(result);
           Dialog.close("aiGenerator");
         }
@@ -286,20 +286,20 @@ function setInitialValues(defaultPrompt: string): void {
 
 async function generate(button: HTMLButtonElement): Promise<void> {
   const key = ensureEl<HTMLInputElement>("aiGeneratorKey").value;
-  if (!key) return tip(t("Enter API key"), true, "error", 4000);
+  if (!key) return toast(t("Enter API key"), "error");
 
   const model = ensureEl<HTMLSelectElement>("aiGeneratorModel").value;
-  if (!model) return tip(t("Please select a model"), true, "error", 4000);
+  if (!model) return toast(t("Please select a model"), "error");
   localStorage.setItem("fmg-ai-model", model);
 
   const provider = MODELS[model];
   localStorage.setItem(`fmg-ai-kl-${provider}`, key);
 
   const prompt = ensureEl<HTMLTextAreaElement>("aiGeneratorPrompt").value;
-  if (!prompt) return tip(t("Please enter a prompt"), true, "error", 4000);
+  if (!prompt) return toast(t("Please enter a prompt"), "error");
 
   const temperature = ensureEl<HTMLInputElement>("aiGeneratorTemperature").valueAsNumber;
-  if (Number.isNaN(temperature)) return tip(t("Temperature must be a number"), true, "error", 4000);
+  if (Number.isNaN(temperature)) return toast(t("Temperature must be a number"), "error");
   localStorage.setItem("fmg-ai-temperature", String(temperature));
 
   try {
@@ -314,7 +314,7 @@ async function generate(button: HTMLButtonElement): Promise<void> {
     await PROVIDERS[provider].generate({ key, model, prompt, temperature, onContent });
   } catch (error) {
     const message = (error instanceof Error && error.message) || String(error) || t("Failed to generate text");
-    return tip(message, true, "error", 4000);
+    return toast(message, "error");
   } finally {
     button.disabled = false;
     ensureEl<HTMLTextAreaElement>("aiGeneratorResult").disabled = false;

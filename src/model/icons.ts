@@ -377,7 +377,7 @@ class IconLibrary {
       error => {
         this.settled.set(set, "failed");
         log.error(`Failed to load ${set} icons`, error);
-        notify(t("Cannot load {{set}} icons. Reload the page or retry the action.", { set }), "error", 8000);
+        notify(t("Cannot load {{set}} icons. Reload the page or retry the action.", { set }), "error");
       }
     );
     this.loading.set(set, attempt);

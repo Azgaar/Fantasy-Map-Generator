@@ -3,7 +3,7 @@ import { BlockEmbed } from "quill/blots/block";
 import { FontStyle } from "quill/formats/font";
 import type Table from "quill/modules/table";
 import { ICONS } from "@/data/icons-list";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import "quill/dist/quill.snow.css";
 import { t } from "@/utils/i18n";
 
@@ -362,11 +362,9 @@ function insertImage(quill: Quill): void {
     if (!file) return;
     if (file.size > MAX_IMAGE_SIZE) {
       const size = (file.size / 1024 / 1024).toFixed(1);
-      return tip(
+      return toast(
         t("The image is {{size}} MB. Images are stored inside the map file, the limit is 2 MB", { size }),
-        false,
-        "error",
-        5000
+        "error"
       );
     }
 

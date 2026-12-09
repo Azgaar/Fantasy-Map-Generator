@@ -1,6 +1,5 @@
 // <fill-box> — a small clickable swatch previewing a fill style (color or hatch)
 
-import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
 import { addStyle } from "@/utils/node-utils";
 
@@ -30,10 +29,6 @@ template.innerHTML = /* html */ `
   </svg>
 `;
 
-function showTip(this: FillBox) {
-  tip(this.tip);
-}
-
 class FillBox extends HTMLElement {
   constructor() {
     super();
@@ -45,11 +40,7 @@ class FillBox extends HTMLElement {
   }
 
   connectedCallback() {
-    this.addEventListener("mousemove", showTip);
-  }
-
-  disconnectedCallback() {
-    this.removeEventListener("mousemove", showTip);
+    this.dataset.tip ||= sentences(t("Fill style"), t("Click to change"));
   }
 
   get fill(): string {
@@ -63,10 +54,6 @@ class FillBox extends HTMLElement {
 
   get size(): string {
     return this.getAttribute("size") || "1em";
-  }
-
-  get tip(): string {
-    return this.dataset.tip || sentences(t("Fill style"), t("Click to change"));
   }
 }
 

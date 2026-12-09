@@ -2,7 +2,7 @@
 
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
@@ -87,7 +87,7 @@ export function pickLimitation({
           const checked = inputs().filter(input => input.checked);
           const ids = checked.map(input => Number(input.dataset.i));
           if (exact) onApply(ids);
-          else if (!checked.length) return tip(t("Select at least one element"), false, "error");
+          else if (!checked.length) return toast(t("Select at least one element"), "error");
           else onApply(checked.length === inputs().length ? [] : ids);
           Dialog.close(DIALOG_ID);
         }

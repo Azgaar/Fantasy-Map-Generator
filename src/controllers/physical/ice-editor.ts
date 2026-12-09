@@ -6,7 +6,7 @@ import { redrawGlacier, redrawIceberg } from "@/renderers/draw-ice";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { parseTransform } from "@/utils/string-utils";
@@ -84,9 +84,9 @@ function toggleAdd(): void {
   iceNewBtn.classList.toggle("pressed");
   if (iceNewBtn.classList.contains("pressed")) {
     select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", addIcebergOnClick);
-    tip(sentences(t("Click on map to create an iceberg"), t("Hold Shift to add multiple")), true);
+    StatusLine.pin("icebergAdd", sentences(t("Click on map to create an iceberg"), t("Hold Shift to add multiple")));
   } else {
-    clearMainTip();
+    StatusLine.unpin("icebergAdd");
     applyDefaultViewboxEvents();
   }
 }
@@ -139,7 +139,7 @@ function dragElement(this: SVGElement, event: D3DragEvent<SVGElement, unknown, u
 function closeEditor(): void {
   const wasAdding = ensureEl("iceNew").classList.contains("pressed");
   select(Layers.get("ice").find()).selectAll<SVGElement, unknown>("*").classed("draggable", false).on(".drag", null);
-  clearMainTip();
+  StatusLine.unpin("icebergAdd");
   ensureEl("iceNew").classList.remove("pressed");
   if (wasAdding) applyDefaultViewboxEvents();
   Dialog.destroy("iceEditor");

@@ -64,6 +64,7 @@ export interface State {
   military?: Regiment[];
   provinces?: number[];
   alert?: number;
+  upkeep?: number; // set by the user, 0–1: overrides the computed upkeep
   economy: StateFinance;
   label?: Label;
   note?: string;

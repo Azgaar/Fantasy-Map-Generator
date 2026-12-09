@@ -180,12 +180,14 @@ const suffixes: Record<string, Record<string, number>> = {
   searoutes: { route: 5, lane: 2, passage: 1, "water way": 1 }
 };
 
+export type RoutePoint = [x: number, y: number, cellId: number];
+
 export interface Route {
   i: number;
   name?: string;
   group: string;
   feature: number;
-  points: number[][]; // [x, y, cellId]. TODO: type properly
+  points: RoutePoint[];
   cells?: number[];
   merged?: boolean;
   length?: number;
@@ -422,7 +424,7 @@ class RoutesModule {
   }
 
   /** Sea route geometry for a cell chain: burg positions at ports, meandering along river runs */
-  getWaterPoints(cells: number[]): [number, number, number][] {
+  getWaterPoints(cells: number[]): RoutePoint[] {
     // only the chain's own cells are read, so this skips preparePointsArray's whole-map allocation
     return this.addMeandering(
       cells,
@@ -581,7 +583,7 @@ class RoutesModule {
     return geometry;
   }
 
-  private emitRiverRun(run: RiverRun, cells: number[], result: [number, number, number][]): void {
+  private emitRiverRun(run: RiverRun, cells: number[], result: RoutePoint[]): void {
     const runCells = cells.slice(run.startIdx, run.endIdx + 1);
     const river = this.riversById.get(run.riverId);
     if (!river) return;
@@ -618,9 +620,9 @@ class RoutesModule {
     }
   }
 
-  addMeandering(cells: number[], anchors: Point[]): [number, number, number][] {
+  addMeandering(cells: number[], anchors: Point[]): RoutePoint[] {
     const runs = this.findRiverRuns(cells);
-    const result: [number, number, number][] = [];
+    const result: RoutePoint[] = [];
     let runPtr = 0;
     let i = 0;
 
@@ -639,14 +641,14 @@ class RoutesModule {
     return result;
   }
 
-  private getPoints(group: string, cells: number[], points: Point[]) {
+  private getPoints(group: string, cells: number[], points: Point[]): RoutePoint[] {
     if (group === "searoutes") {
       const anchors = cells.map(cellId => points[cellId]);
       return this.addMeandering(cells, anchors);
     }
 
     // resolve sharp angles
-    const data = cells.map(cellId => [...points[cellId], cellId]);
+    const data = cells.map((cellId): RoutePoint => [...points[cellId], cellId]);
     for (let i = 1; i < cells.length - 1; i++) {
       const cellId = cells[i];
       if (pack.cells.burg[cellId]) continue;
@@ -681,7 +683,7 @@ class RoutesModule {
       }
     }
 
-    return data; // [[x, y, cell], [x, y, cell]];
+    return data;
   }
 
   // merge routes so that the last cell of one route is the first cell of the next route
@@ -815,8 +817,8 @@ class RoutesModule {
     const points = this.getPoints("trails", pathCells, this.getPathAnchors(pathCells));
     const feature = pack.cells.f[cellId];
     const routeId = this.getNextId();
-    const newRoute = { i: routeId, group: "trails", feature, points, tags: [] };
-    pack.routes.push(newRoute as Route);
+    const newRoute: Route = { i: routeId, group: "trails", feature, points, tags: [] };
+    pack.routes.push(newRoute);
 
     const addConnection = (from: number, to: number, routeId: number) => {
       const routes = pack.cells.routes;
@@ -834,7 +836,7 @@ class RoutesModule {
       if (nextCellId !== undefined) addConnection(currentCell, nextCellId, routeId);
     }
 
-    return newRoute as Route;
+    return newRoute;
   }
 
   areConnected(from: number, to: number): boolean {
@@ -921,13 +923,13 @@ class RoutesModule {
   create(points: number[][], group: string): number {
     requireOneOf(group, Object.keys(styles.routes.groups), "The group");
     if (!Array.isArray(points) || points.length < 2) throw new Error("A route needs at least 2 points");
-    const routePoints = points.map(point => {
+    const routePoints = points.map((point): RoutePoint => {
       if (!Array.isArray(point)) throw new Error("A route point is [x, y]");
       const [x, y] = point;
       return [rn(x, 2), rn(y, 2), Pack.requireCell(x, y)];
     });
     const i = this.getNextId();
-    pack.routes.push({ i, group, feature: pack.cells.f[routePoints[0][2]], points: routePoints, tags: [] } as Route);
+    pack.routes.push({ i, group, feature: pack.cells.f[routePoints[0][2]], points: routePoints, tags: [] });
     this.link(routePoints, i);
     return i;
   }
@@ -967,7 +969,7 @@ class RoutesModule {
   }
 
   /** Connect consecutive points' cells in the cell links */
-  private link(points: number[][], routeId: number): void {
+  private link(points: RoutePoint[], routeId: number): void {
     const links = pack.cells.routes;
     for (let index = 0; index < points.length - 1; index++) {
       const [a, b] = [points[index][2], points[index + 1][2]];
@@ -1025,12 +1027,12 @@ class RoutesModule {
     return connectivity;
   }
 
-  generateName({ group, points }: { group: string; points: number[][] }): string | undefined {
+  generateName({ group, points }: { group: string; points: RoutePoint[] }): string | undefined {
     if (points.length < 4) return undefined;
 
     function getBurgName() {
       const priority = [points.at(-1), points.at(0), ...points.slice(1, -1).reverse()];
-      for (const [_x, _y, cellId] of priority as [number, number, number][]) {
+      for (const [_x, _y, cellId] of priority as RoutePoint[]) {
         const burgId = pack.cells.burg[cellId];
         if (burgId) return getAdjective(pack.burgs[burgId].name!);
       }
@@ -1056,7 +1058,7 @@ class RoutesModule {
     default: curveCatmullRom.alpha(0.1)
   };
 
-  getPath({ group, points }: { group: string; points: number[][] }): string {
+  getPath({ group, points }: { group: string; points: RoutePoint[] }): string {
     const lineGen = line();
     const curve = this.ROUTE_CURVES[group] || this.ROUTE_CURVES.default;
     lineGen.curve(curve);
@@ -1096,7 +1098,7 @@ class RoutesModule {
 }
 
 /** The points of two routes that share an endpoint, as one route; null when they share none */
-export function mergeRoutePoints(routePoints: number[][], joinedPoints: number[][]): number[][] | null {
+export function mergeRoutePoints(routePoints: RoutePoint[], joinedPoints: RoutePoint[]): RoutePoint[] | null {
   if (!routePoints.length || !joinedPoints.length) return null;
 
   const routeStart = routePoints.at(0)?.[2];

@@ -15,7 +15,7 @@ import { eraLabel } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { getRandomColor } from "@/utils/color-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -218,7 +218,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
             Goods.regeneratePlacement(good.i);
           }
 
-          tip(editedGood ? t("Good is updated") : t("Good is added"), false, "success", 5000);
+          toast(editedGood ? t("Good is updated") : t("Good is added"), "success");
           onUpdate?.();
           Dialog.close("goodEditor");
           if (editedGood) App.openEconomyRegeneration(["production"]);

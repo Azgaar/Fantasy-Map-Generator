@@ -1,6 +1,7 @@
 import { DEFAULT_TRADE_ANIMATION } from "@/data/trade-animation-options";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Markets } from "@/model/economy/markets-generator";
+import type { RoutePoint } from "@/model/economy/routes-generator";
 import { TradeRoutes } from "@/model/economy/trade-routes";
 import type { Point } from "@/model/graph/voronoi";
 import { Layers } from "@/renderers/layers";
@@ -16,7 +17,7 @@ export class TradeAnimationModule {
   private generation = 0;
   private cachedDeals: Deal[] | null = null;
   private pathCache = new Map<string, TradePath | null>();
-  private routeById: Map<number, { points: number[][] }> | null = null; // for the paths of the animation's run
+  private routeById: Map<number, { points: RoutePoint[] }> | null = null; // for the paths of the animation's run
 
   start(): void {
     if (!Layers.isOn("trade")) return;
@@ -217,7 +218,7 @@ export class TradeAnimationModule {
     fromCell: number,
     toCell: number,
     routeId: number | undefined,
-    routeById: Map<number, { points: number[][] }>
+    routeById: Map<number, { points: RoutePoint[] }>
   ): [number, number, number][] {
     const fallback = (): [number, number, number][] => [
       [...TradeRoutes.getCellPoint(fromCell), fromCell] as [number, number, number],

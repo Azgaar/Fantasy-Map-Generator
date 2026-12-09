@@ -17,7 +17,6 @@ vi.mock("@/controllers", () => ({
   }
 }));
 vi.mock("@/renderers/emblems/renderer", () => ({ EmblemRenderer: { trigger: vi.fn() } }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), clearMainTip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
 // the map: a placement waits until the test clicks it
 const placement = vi.hoisted(() => ({ click: null as ((event: MouseEvent) => void) | null, stop: () => {} }));
 vi.mock("@/ui/map/map-placement", () => ({
@@ -167,8 +166,9 @@ describe("Chronicle", () => {
     expect(Events.get(4)).toMatchObject({ type: "war", attackers: [], defenders: [], tags: ["war", "famine"] });
     expect(labels()).toContain("Attackers: Defenders:");
     expect(cell(4, "type").textContent).toBe("War");
-    await edit(1);
-    expect(control<HTMLSelectElement>("type").disabled).toBe(true); // an ongoing war follows the relation
+    set(control("end.year"), "");
+    expect(Events.get(4)!.end).toBeUndefined(); // a war set by hand can go on
+    expect(control("end.year").value).toBe("");
   });
 
   it("makes a battle of the event the place was asked for, not of a record opened meanwhile", async () => {

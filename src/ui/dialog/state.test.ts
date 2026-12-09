@@ -27,7 +27,7 @@ describe("dialog state", () => {
     state.onReset("burgsOverview", "sorting", () => calls.push("stale"));
     state.onReset("burgsOverview", "sorting", () => calls.push("sorting"));
     state.onReset("burgsOverview", "columns", () => calls.push("columns"));
-    state.onReset("statesEditor", "columns", () => calls.push("other dialog"));
+    state.onReset("statesOverview", "columns", () => calls.push("other dialog"));
     state.reset("burgsOverview");
 
     expect(calls).toEqual(["sorting", "columns"]);
@@ -43,7 +43,7 @@ describe("dialog state", () => {
     state.set("burgsOverview", "filters", filters);
 
     expect(state.get("burgsOverview", "filters", () => ({ search: "new default", stateId: 1 }))).toEqual(filters);
-    expect(state.get("statesEditor", "filters", () => ({ search: "" }))).toEqual({ search: "" });
+    expect(state.get("statesOverview", "filters", () => ({ search: "" }))).toEqual({ search: "" });
   });
 
   it("persists filter mutations and sorting", async () => {
@@ -107,25 +107,25 @@ describe("dialog state", () => {
 
   it("never stores defaults, so layout is only remembered once the user changes it", async () => {
     const state = await loadState();
-    state.get("statesEditor", "sorting", () => ({ sortBy: "name", alphabetically: true, direction: 1 as const }));
-    state.get("statesEditor", "columns", () => null);
-    state.set("statesEditor", "filters", { search: "coast" });
+    state.get("statesOverview", "sorting", () => ({ sortBy: "name", alphabetically: true, direction: 1 as const }));
+    state.get("statesOverview", "columns", () => null);
+    state.set("statesOverview", "filters", { search: "coast" });
 
-    expect(state.hasLayout("statesEditor")).toBe(false);
+    expect(state.hasLayout("statesOverview")).toBe(false);
     expect(JSON.parse(localStorage.getItem("fmg-dialog-state")!)).toEqual({
-      statesEditor: { filters: { search: "coast" } }
+      statesOverview: { filters: { search: "coast" } }
     });
 
-    state.set("statesEditor", "sorting", { sortBy: "area", alphabetically: false, direction: -1 });
-    expect(state.hasLayout("statesEditor")).toBe(true);
-    expect(state.get<{ sortBy: string } | null>("statesEditor", "sorting", () => null)?.sortBy).toBe("area");
+    state.set("statesOverview", "sorting", { sortBy: "area", alphabetically: false, direction: -1 });
+    expect(state.hasLayout("statesOverview")).toBe(true);
+    expect(state.get<{ sortBy: string } | null>("statesOverview", "sorting", () => null)?.sortBy).toBe("area");
   });
 
   it("notifies the dialog when its stored state changes", async () => {
     const state = await loadState();
     const seen: boolean[] = [];
     state.onChange("burgsOverview", () => seen.push(state.hasLayout("burgsOverview")));
-    state.onChange("statesEditor", () => seen.push(false));
+    state.onChange("statesOverview", () => seen.push(false));
 
     state.set("burgsOverview", "position", { top: 1, left: 2 });
     state.set("burgsOverview", "filters", { search: "port" });
@@ -136,13 +136,13 @@ describe("dialog state", () => {
 
   it("removes one section without affecting the rest of the dialog state", async () => {
     const state = await loadState();
-    state.set("statesEditor", "filters", { search: "coast" });
-    state.set("statesEditor", "sorting", { sortBy: "name", alphabetically: true, direction: 1 });
-    state.set("statesEditor", "columns", { hidden: ["area"], shown: [] });
+    state.set("statesOverview", "filters", { search: "coast" });
+    state.set("statesOverview", "sorting", { sortBy: "name", alphabetically: true, direction: 1 });
+    state.set("statesOverview", "columns", { hidden: ["area"], shown: [] });
 
-    state.remove("statesEditor", "columns");
+    state.remove("statesOverview", "columns");
 
-    expect(JSON.parse(localStorage.getItem("fmg-dialog-state")!).statesEditor).toEqual({
+    expect(JSON.parse(localStorage.getItem("fmg-dialog-state")!).statesOverview).toEqual({
       filters: { search: "coast" },
       sorting: { sortBy: "name", alphabetically: true, direction: 1 }
     });

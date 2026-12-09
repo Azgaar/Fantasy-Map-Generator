@@ -19,7 +19,8 @@ import { closeEntityDialogs, nameEditButton, noteButton, offerRename, RENAME_OFF
 import { EconomyTerms, prosperityTip, renderProsperity } from "@/ui/economy-view";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { openURL } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
@@ -468,7 +469,7 @@ function togglePort(burgId: number): void {
 
 function toggleCapital(burgId: number): void {
   if (pack.burgs[burgId].capital) {
-    tip(t("To change capital please assign a capital status to another burg of this state"), false, "error");
+    toast(t("To change capital please assign a capital status to another burg of this state"), "error");
     return;
   }
   if (tryEdit(() => Burgs.setCapital(burgId))) Layers.draw("burgIcons", "labels");
@@ -480,7 +481,7 @@ function tryEdit(edit: () => void): boolean {
     edit();
     return true;
   } catch (error) {
-    tip(errorText(error), false, "error");
+    toast(errorText(error), "error");
     return false;
   }
 }
@@ -697,7 +698,7 @@ function setCustomPreview(): void {
       try {
         Burgs.setLink(id, String(link ?? ""));
       } catch (error) {
-        tip((error as Error).message, false, "error");
+        toast(errorText(error), "error");
       }
       updateBurgPreview(burg);
     }
@@ -722,13 +723,13 @@ function toggleRelocateBurg(): void {
   ensureEl("burgRelocate").classList.toggle("pressed");
   if (ensureEl("burgRelocate").classList.contains("pressed")) {
     select<SVGGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", relocateBurgOnClick);
-    tip(t("Click on map to relocate burg. Hold Shift for continuous move"), true);
+    StatusLine.pin("burgRelocate", t("Click on map to relocate burg. Hold Shift for continuous move"));
     if (!Layers.isOn("cells")) {
       Layers.show("cells");
       isCellsLayerForced = true;
     }
   } else {
-    clearMainTip();
+    StatusLine.unpin("burgRelocate");
     applyDefaultViewboxEvents();
     if (isCellsLayerForced) {
       Layers.hide("cells");

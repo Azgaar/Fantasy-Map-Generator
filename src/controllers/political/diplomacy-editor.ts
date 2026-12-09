@@ -9,7 +9,8 @@ import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { createBrushStroke } from "@/utils/brush-utils";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -45,7 +46,7 @@ function open(state = 0, editorOptions?: EditorOptions): void {
 
   const states = pack.states.filter(s => s.i && !s.removed);
   if (states.length < 2) {
-    tip(t("There should be at least 2 states to edit the diplomacy"), false, "error");
+    toast(t("There should be at least 2 states to edit the diplomacy"), "error");
     return;
   }
   if (editorOptions) editorConfig = editorOptions;
@@ -75,7 +76,10 @@ function open(state = 0, editorOptions?: EditorOptions): void {
     position: { my: "right top-27", at: "left-10 top", of: "#diplomacyOverview" },
     onClose: onDialogClose
   });
-  tip(t("Click or drag over states to set their relation. Shift + click to select another state"), true);
+  StatusLine.pin(
+    "diplomacy",
+    t("Click or drag over states to set their relation. Shift + click to select another state")
+  );
 }
 
 function close(): void {
@@ -251,7 +255,7 @@ function onDialogClose(): void {
   applyDefaultViewboxEvents();
   removeRelationsMark();
   Layers.draw("states");
-  clearMainTip();
+  StatusLine.unpin("diplomacy");
   Dialog.destroy(dialogId);
   if (changed) refreshEditors();
 

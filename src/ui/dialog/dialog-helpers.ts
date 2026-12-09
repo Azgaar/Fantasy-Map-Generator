@@ -2,7 +2,6 @@
 
 import { Dialog } from "@/ui/dialog/dialog";
 import { sentences, t } from "@/utils/i18n";
-import { findEl } from "@/utils/node-utils";
 import { takeReports } from "@/utils/notices";
 
 /** The note button every entity dialog puts in its toolbar, with its translated tooltip */
@@ -44,33 +43,6 @@ export function showReports(): void {
   if (reports.length) Dialog.message({ id: "generationReports", message: reports.join("<br><br>") });
 }
 
-// TODO: editors should register a refresh callback when they open,
-// so it can call them without needing to know their button IDs
-const REFRESHABLE_EDITORS = [
-  "culturesEditorRefresh",
-  "biomesEditorRefresh",
-  "diplomacyOverviewRefresh",
-  "provincesEditorRefresh",
-  "religionsEditorRefresh",
-  "statesEditorRefresh",
-  "zonesEditorRefresh",
-  "goodsEditorRefresh",
-  "marketsOverviewRefresh",
-  "marketOverviewRefresh",
-  "marketDealsRefresh",
-  "marketsGoodCompareRefresh",
-  "burgsOverviewRefresh",
-  "routesOverviewRefresh",
-  "riversOverviewRefresh",
-  "featuresOverviewRefresh",
-  "militaryOverviewRefresh",
-  "developmentRefresh",
-  "regimentsOverviewRefresh",
-  "markersOverviewRefresh",
-  "journeysOverviewRefresh",
-  "chronicleRefresh"
-];
-
 /** Close dialogs about one entity: after a regeneration their ids may name another */
 export function closeEntityDialogs(): void {
   const dialogs = document.querySelectorAll(
@@ -81,5 +53,5 @@ export function closeEntityDialogs(): void {
 
 /** Refresh every editor that is currently open */
 export function refreshEditors(): void {
-  for (const buttonId of REFRESHABLE_EDITORS) findEl(buttonId)?.click();
+  Dialog.refresh();
 }
