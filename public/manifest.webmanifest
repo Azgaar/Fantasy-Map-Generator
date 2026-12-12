@@ -5,8 +5,8 @@
   "name": "Azgaar's Fantasy Map Generator",
   "short_name": "Azgaar's Fantasy Map Generator",
   "description": "Web application generating interactive and highly customizable maps",
-  "scope": "/Fantasy-Map-Generator/",
-  "start_url": "/Fantasy-Map-Generator/?source=pwa",
+  "scope": "/Fantasy-Map-Generator-Renaissance/",
+  "start_url": "/Fantasy-Map-Generator-Renaissance/?source=pwa",
   "url": "https://azgaar.github.io/Fantasy-Map-Generator",
   "icons": [
     {

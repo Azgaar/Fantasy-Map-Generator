@@ -10,6 +10,10 @@ Check out [Dev board](https://github.com/users/Azgaar/projects/3/views/1?sumFiel
 
 # Current version
 
+### 2026-12-12
+
+- Исправлено развёртывание на GitHub Pages из ветки `renik-branch`. Обновлены пути к ресурсам сайта и адрес запуска установленного приложения.
+
 **[1.0.0](https://github.com/zofishiner1/Fantasy-Map-Generator-Renaissance/tree/renik-branch) - 2026-12-08**:
 
 - Добавлен калькулятор доходов поселений, территорий и государств с подробной выгрузкой в CSV.
