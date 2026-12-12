@@ -88,7 +88,7 @@ npm run benchmark -- --base v1.155.0       # vs where it branched from another r
 npm run benchmark -- --rounds 7            # more rounds for a tighter median
 ```
 
-The base is checked out into a temporary worktree that shares this checkout's `node_modules`.
+The base is checked out into a temporary worktree that shares this checkout's `node_modules`, or installs its own when its `package-lock.json` differs.
 
 ## Changing what is tracked
 
