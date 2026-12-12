@@ -33,7 +33,8 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { fitMapToScreen } from "@/ui/map/canvas";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { invokeActiveZooming, resetZoom } from "@/ui/map/zoom";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { link, parseError } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
@@ -45,7 +46,7 @@ import { safeParseJSON } from "@/utils/string-utils";
 async function quickLoad(): Promise<void> {
   const latest = await BrowserSaves.latest();
   if (latest) return loadFromBrowser(latest.id);
-  tip(t("No map stored. Save map to browser storage first"), true, "error", 2000);
+  toast(t("No map stored. Save map to browser storage first"), "error");
   log.error("No map stored");
 }
 
@@ -77,7 +78,7 @@ async function createSharableDropboxLink(): Promise<void> {
     sharableLinkContainer.style.display = "block";
   } catch (error) {
     log.error(error);
-    return tip(t("Dropbox API error. Can not create link."), true, "error", 2000);
+    return toast(t("Dropbox API error. Can not create link."), "error");
   }
 }
 
@@ -102,7 +103,7 @@ function loadMapPrompt(blob: Blob): void {
       uploadMap(blob);
     } catch (error) {
       log.error(error);
-      tip(t("Cannot load last saved map"), true, "error", 2000);
+      toast(t("Cannot load last saved map"), "error");
     }
   }
 }
@@ -165,7 +166,7 @@ let uploadTimeStart = 0;
 async function uploadMap(file: Blob, callback?: () => void): Promise<void> {
   if (options.app.mode) {
     callback?.();
-    tip(t("Map cannot be loaded in EDIT mode, please complete the edit and retry"), false, "error");
+    toast(t("Map cannot be loaded in EDIT mode, please complete the edit and retry"), "error");
     return;
   }
   uploadTimeStart = performance.now();
@@ -424,15 +425,10 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     registerMap(mapCreatedAt);
     MapRepair.report(repairs);
     const loaded = t("Map is successfully loaded");
-    tip(
-      options.map.viewOnly ? sentences(loaded, t("It is view-only: editing is disabled")) : loaded,
-      true,
-      "success",
-      7000
-    );
+    toast(options.map.viewOnly ? sentences(loaded, t("It is view-only: editing is disabled")) : loaded, "success");
   } catch (error) {
     log.error(error);
-    clearMainTip();
+    StatusLine.clear();
 
     Dialog.message({
       message: /* html */ `${t("An error occurred while loading the map. Select a different file to load, generate a new random map or cancel the loading.")}<br>${t("Map version: {{map}}. Generator version: {{generator}}.", { map: mapVersion, generator: VERSION })}

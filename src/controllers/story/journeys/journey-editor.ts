@@ -25,7 +25,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { zoomTo } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -87,7 +87,7 @@ function open(journeyId: number): void {
 
   const journey = getJourney();
   if (!journey) {
-    tip(t("Journey not found"), true, "error", 6000);
+    toast(t("Journey not found"), "error");
     return;
   }
 

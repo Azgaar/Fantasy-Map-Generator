@@ -200,7 +200,7 @@ class OptionsModel {
     const message = t(
       "Browser storage is full, so the latest settings are not kept in this browser. They are safe in the .map file: save the map to keep them"
     );
-    notify(message, "error", 10000);
+    notify(message, "error");
   }
 
   /** Boot, after `restore`: adopt the sections this browser keeps in IndexedDB, each item checked on its own */

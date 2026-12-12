@@ -26,7 +26,7 @@ import { convertTemperature, formatPrice, getArea, getAreaUnit, getHeight, getPr
 import { Csv } from "@/services/io/csv";
 import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { downloadFile } from "@/utils/file-utils";
 import { isWater } from "@/utils/height-utils";
 import { t } from "@/utils/i18n";
@@ -572,20 +572,18 @@ function addChart(event?: Event) {
   };
   const incompatible = [entity, groupBy].find(lacksTag);
   if (incompatible) {
-    tip(
+    toast(
       t("{{plot}} cannot be broken down by {{group}}", {
         plot: plotByLabel,
         group: entitiesMap[incompatible].label.toLowerCase()
       }),
-      false,
-      "error",
-      4000
+      "error"
     );
     return;
   }
 
   if (!stackable && groupBy !== entity) {
-    tip(t("Grouping is not supported for {{plot}}", { plot: plotBy }), false, "warn", 4000);
+    toast(t("Grouping is not supported for {{plot}}", { plot: plotBy }), "warn");
     groupBy = entity;
   }
 
@@ -788,8 +786,7 @@ function createStackedBarChart(
   );
   const getTooltip = ({ i }: { i: number }) => tooltip(Y[i], Z[i], X[i], X[i] / totalZ[Y[i]]);
 
-  bar.append("title").text(d => getTooltip(d).join("\r\n"));
-  bar.on("mouseover", (_event, d) => tip(getTooltip(d).join(". ")));
+  bar.attr("data-tip", d => getTooltip(d).join(". "));
 
   svg
     .append("g")
@@ -865,7 +862,13 @@ function insertChart(id: number, sortedData: ChartDatum[], $chart: SVGSVGElement
 
   const downloadChartSvg = () => {
     const name = `${getFileName(title)}.svg`;
-    downloadFile($chart.outerHTML, name);
+    const clone = $chart.cloneNode(true) as SVGSVGElement;
+    for (const bar of clone.querySelectorAll("[data-tip]")) {
+      const hover = document.createElementNS("http://www.w3.org/2000/svg", "title"); // the file has no app tooltip
+      hover.textContent = bar.getAttribute("data-tip");
+      bar.append(hover);
+    }
+    downloadFile(clone.outerHTML, name);
   };
 
   // rasterize the SVG onto a canvas for users unfamiliar with the vector format

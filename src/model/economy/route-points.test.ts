@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from "vitest";
-import { mergeRoutePoints } from "./routes-generator";
+import { mergeRoutePoints, type RoutePoint } from "./routes-generator";
 
-const points = (...cellIds: number[]): number[][] => cellIds.map(cellId => [cellId * 10, cellId * 20, cellId]);
-const ids = (routePoints: number[][]): number[] => routePoints.map(point => point[2]);
+const points = (...cellIds: number[]): RoutePoint[] => cellIds.map(cellId => [cellId * 10, cellId * 20, cellId]);
+const ids = (routePoints: RoutePoint[]): number[] => routePoints.map(point => point[2]);
 
 describe("merging route points", () => {
   test.each([

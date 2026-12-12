@@ -155,6 +155,7 @@ class MapRestorationModule {
     const features = this.restoreFeatures(parent, links, rivers === "restore");
     if (relief) this.restoreRelief(parent, links, projection);
     else pack.relief = [];
+    this.restoreZones(parent, links); // before any route is laid: new ones go around the impassable zones
     this.restoreRoutes(parent, projection, features); // before the states: a new capital connects to the roads
     this.restoreCultures(parent, projection);
     pack.cells.development = new Uint8Array(pack.cells.i.length); // founded capitals settle it before it is generated
@@ -167,7 +168,6 @@ class MapRestorationModule {
     this.restoreReligions(parent, projection);
     this.restoreMarkers(parent, projection);
     this.restoreEvents(parent, projection);
-    this.restoreZones(parent, links);
     this.restoreJourneys(parent, projection);
     this.restoreAddedLabels(parent, projection);
     pack.legends = parent.legends; // the boxes are static color keys, not bound to the graph
@@ -182,9 +182,7 @@ class MapRestorationModule {
 
   /** A burg placed off the restored roads cannot trade: it takes a road to them */
   private reconnectBurgs(): void {
-    for (const burg of pack.burgs) {
-      if (burg.i && !burg.removed && !Routes.isConnected(burg.cell)) Routes.connect(burg.cell);
-    }
+    Routes.connect(...pack.burgs.filter(burg => burg.i && !burg.removed).map(burg => burg.cell));
   }
 
   private linkCells(parent: PackedGraph, inverse: Projection, radius: number): CellLinks {

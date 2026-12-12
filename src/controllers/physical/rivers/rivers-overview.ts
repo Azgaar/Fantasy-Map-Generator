@@ -21,7 +21,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { highlightArea } from "@/ui/map/highlight";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -137,7 +137,8 @@ function open(): void {
     title: t("Rivers Overview"),
     width: "fit-content",
     position,
-    onClose: closeRiversOverview
+    onClose: closeRiversOverview,
+    onRefresh: riversTable.refresh
   });
 }
 
@@ -371,9 +372,8 @@ function toggleLockAll(): void {
 function triggerAllRiversRemove(): void {
   const toRemove = pack.rivers.filter(river => !river.lock).length;
   if (!toRemove) {
-    if (!pack.rivers.length) tip(t("There are no rivers to remove"), false, "error");
-    else
-      tip(t("All rivers are locked. Unlock rivers to remove them, or use Lock all to unlock first."), false, "error");
+    if (!pack.rivers.length) toast(t("There are no rivers to remove"), "error");
+    else toast(t("All rivers are locked. Unlock rivers to remove them, or use Lock all to unlock first."), "error");
     return;
   }
 

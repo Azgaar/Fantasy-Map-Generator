@@ -5,7 +5,7 @@ import { unfog } from "@/renderers/overlays/fogging";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { checkbox } from "@/ui/elements/checkbox";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 
@@ -77,7 +77,7 @@ function render(): void {
 function regenerate(): void {
   const boxes = ensureEl(DIALOG_ID).querySelectorAll<HTMLInputElement>(".stateList input:checked");
   const stateIds = Array.from(boxes, box => Number(box.value));
-  if (!stateIds.length) return void tip(t("Please select at least one state"), false, "error");
+  if (!stateIds.length) return void toast(t("Please select at least one state"), "error");
 
   Provinces.regenerate(true, stateIds);
   unfog();

@@ -353,53 +353,49 @@ class BurgModule {
     return [rn(x0 + 0.95 * (xEdge - x0), 2), rn(y0 + 0.95 * (yEdge - y0), 2)];
   }
 
-  // Move a river burg off the river centerline onto a bank
+  // Move a river burg from the centreline onto the river-land edge, as far as its cell allows
   private shiftTowardsRiverBank(cellId: number, riversById: Map<number, River>): Point {
     const { cells } = pack;
     const [x, y] = cells.p[cellId];
-    const shift = Math.min(cells.fl[cellId] / 200, 0.6);
-
-    const tangent = this.getRiverTangent(cellId, riversById);
-    if (!tangent) {
+    const river = riversById.get(cells.r[cellId]);
+    const crossing = river && Rivers.getCrossing(river, cellId);
+    if (!crossing) {
       // No usable course (single-cell river, or cell missing from river path): nudge on axes
+      const shift = Math.min(cells.fl[cellId] / 200, 0.6);
       const xShifted = cellId % 2 ? x + shift : x - shift;
       const yShifted = cells.r[cellId] % 2 ? y + shift : y - shift;
       return this.withinCell(cellId, [rn(xShifted, 2), rn(yShifted, 2)]);
     }
 
-    // Perpendicular to the course
-    const [tx, ty] = tangent;
-    const length = Math.hypot(tx, ty);
+    const { point, flow, halfWidth } = crossing;
+    const length = Math.hypot(...flow);
+    const [nx, ny] = [-flow[1] / length, flow[0] / length];
+    const at = (d: number): Point => [rn(point[0] + nx * d, 2), rn(point[1] + ny * d, 2)];
+    const fits = (d: number) => Pack.findCell(...at(d)) === cellId;
+    if (!fits(0)) return [x, y]; // a moved anchor can lie outside the cell
+
     const side = cellId % 2 ? 1 : -1;
-    const xShifted = x + (-ty / length) * shift * side;
-    const yShifted = y + (tx / length) * shift * side;
-    return this.withinCell(cellId, [rn(xShifted, 2), rn(yShifted, 2)]);
+    if (fits(side * halfWidth)) return at(side * halfWidth);
+    if (fits(-side * halfWidth)) return at(-side * halfWidth);
+
+    // river wider than the cell: the cell edge closest to a bank
+    const reach = (d: number) => {
+      let [inside, outside] = [0, 1];
+      for (let i = 0; i < 10; i++) {
+        const mid = (inside + outside) / 2;
+        if (fits(d * mid)) inside = mid;
+        else outside = mid;
+      }
+      return d * inside;
+    };
+    const [near, far] = [reach(side * halfWidth), reach(-side * halfWidth)];
+    return at(Math.abs(far) > Math.abs(near) ? far : near);
   }
 
   // a shift past the edge of a tiny cell would put the burg in its neighbor: it stays at the centre then
   private withinCell(cellId: number, point: Point): Point {
     const [x, y] = pack.cells.p[cellId];
     return Pack.findCell(...point) === cellId ? point : [x, y];
-  }
-
-  // Local river course direction at a cell
-  private getRiverTangent(cellId: number, riversById: Map<number, River>): Point | null {
-    const { cells } = pack;
-    const river = riversById.get(cells.r[cellId]);
-    if (!river) return null;
-
-    const idx = river.cells.indexOf(cellId);
-    if (idx === -1) return null;
-
-    const prevCell = river.cells[idx - 1];
-    const nextCell = river.cells[idx + 1];
-    const from = prevCell !== undefined && prevCell >= 0 ? cells.p[prevCell] : cells.p[cellId];
-    const to = nextCell !== undefined && nextCell >= 0 ? cells.p[nextCell] : cells.p[cellId];
-
-    const tx = to[0] - from[0];
-    const ty = to[1] - from[1];
-    if (tx === 0 && ty === 0) return null;
-    return [tx, ty];
   }
 
   definePopulation(burg: Burg) {
@@ -1105,7 +1101,7 @@ class BurgModule {
     const centered = pack.markets?.find(market => market.centerBurgId === burgId);
     if (centered) cells.market[cell] = centered.i;
     if (burg.port) burg.port = this.getPortWater(cell); // a port moved inland stops being one
-    if (!Routes.isConnected(cell)) Routes.connect(cell); // off the network it cannot trade
+    Routes.connect(cell); // off the network it cannot trade
     if (burg.label) Object.assign(burg.label, { dx: 0, dy: 0, pathPoints: undefined }); // a custom path no longer fits
   }
 

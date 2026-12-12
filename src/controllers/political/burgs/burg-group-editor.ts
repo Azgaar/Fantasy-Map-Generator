@@ -7,7 +7,7 @@ import type { BurgGroup } from "@/types/burg-groups";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { type LimitationItem, pickLimitation } from "@/ui/dialog/limitation-picker";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { isValidJSON } from "@/utils/string-utils";
@@ -274,7 +274,7 @@ function selectFeaturesLimitation(el: HTMLElement): void {
 function removeRow(row: HTMLElement): void {
   const rows = ensureEl("burgGroupsBody").children;
   if (rows.length < 2) {
-    tip(t("At least one group should be defined"), false, "error");
+    toast(t("At least one group should be defined"), "error");
     return;
   }
 
@@ -388,7 +388,7 @@ function submitForm(event: Event): void {
 
   const rows = Array.from(ensureEl("burgGroupsBody").children);
   if (!rows.length) {
-    tip(t("At least one group should be defined"), false, "error");
+    toast(t("At least one group should be defined"), "error");
     return;
   }
 

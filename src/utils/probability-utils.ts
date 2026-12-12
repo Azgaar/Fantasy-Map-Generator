@@ -152,6 +152,17 @@ export function seeded<T>(seed: string, run: () => T): T {
   }
 }
 
+/** Await a promise with the ambient sequence put aside: other scripts that run meanwhile (analytics) draw from a throwaway */
+export async function aside<T>(pending: Promise<T>): Promise<T> {
+  const ambient = Math.random;
+  Math.random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000;
+  try {
+    return await pending;
+  } finally {
+    Math.random = ambient;
+  }
+}
+
 /** One of the items, each as likely as its weight; with no weight at all each is as likely */
 export function pickWeighted<T>(items: readonly T[], weights: number[], random: () => number = Math.random): T {
   const total = weights.reduce((sum, weight) => sum + weight, 0);

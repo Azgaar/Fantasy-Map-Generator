@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(Icons, "syncCustom").mockImplementation(() => {}); // the fixture's symbols stand for the synced ones
   options.map.customIcons = ["custom-a", "custom-b"].map(id => ({ id, ...PICTURE }));
-  document.body.innerHTML = `<div id="dialogs"></div><div id="tooltip"></div><svg id="defElements"><defs>
+  document.body.innerHTML = `<div id="dialogs"></div><div id="statusLine"></div><svg id="defElements"><defs>
     <symbol id="custom-a" viewBox="0 0 100 100"><path d="M0 0h100v100z"/></symbol>
     <symbol id="custom-b" viewBox="0 0 100 100"><path d="M0 0h100v100z"/></symbol>
     </defs></svg>`;

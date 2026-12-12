@@ -1580,7 +1580,14 @@ class BattleModule {
     for (const battalion of battle.battalions)
       if (battalion.side === winner && battalion.status === "surrendered") battalion.status = "ready";
     this.updatePower(battle);
-    const status = BattleRules.getStatus(this.getLost(battle.attackers), this.getLost(battle.defenders), winner);
+    const loser = winner && (winner === "attackers" ? "defenders" : "attackers");
+    const beaten = loser ? (battle[loser].phase === SURRENDER ? "surrendered" : "ran") : undefined;
+    const status = BattleRules.getStatus(
+      this.getLost(battle.attackers),
+      this.getLost(battle.defenders),
+      winner,
+      beaten
+    );
     if (battle.raised) status[0] = "attackers raised the siege";
     battle.result = { winner, status };
     battle.log.push({ tick: battle.tick, event: "end", side: winner ?? undefined });

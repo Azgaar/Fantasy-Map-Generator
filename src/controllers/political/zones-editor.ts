@@ -24,7 +24,7 @@ import {
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { sortableList } from "@/ui/sortable-list";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { unique } from "@/utils/array-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -53,6 +53,7 @@ const columns: EditorColumn<ZoneRow>[] = [
   { key: "note", width: "1.1em" },
   { key: "reorder", width: "1.1em" },
   { key: "focus", width: "1.1em" },
+  { key: "passage", width: "1.1em" },
   { key: "visibility", width: "1.1em" },
   { key: "remove", width: "1.4em", permanent: true }
 ];
@@ -73,7 +74,8 @@ function open(): void {
   Dialog.open("zonesEditor", {
     title: t("Zones Editor"),
     onClose: closeZonesEditor,
-    position
+    position,
+    onRefresh: zonesTable.refresh
   });
 }
 
@@ -163,6 +165,7 @@ function renderDialog(): void {
     else if (target.classList.contains("icon-book")) void Controllers.NotesEditor.open({ type: "zone", id: zone.i });
     else if (target.classList.contains("zoneRemove")) zoneRemove(zone);
     else if (target.classList.contains("zoneHide")) toggleVisibility(zone);
+    else if (target.classList.contains("zonePassage")) togglePassage(zone);
     else if (target.classList.contains("zoneFog")) toggleFog(zone, target.classList);
   });
 
@@ -248,7 +251,7 @@ function renderZonesPage(view: TableView<ZoneRow>): void {
     options.map.units.population.scale;
   const percentage = body.dataset.type === "percentage";
   const lines = view.rows.map(
-    ({ zone: { i, name, type, cells, color, hidden, tags }, area, rural, urban, population }) => {
+    ({ zone: { i, name, type, cells, color, hidden, impassable, tags }, area, rural, urban, population }) => {
       const populationTip = sentences(
         `${t("Total population")}: ${si(population)}`,
         `${t("Rural population")}: ${si(rural)}`,
@@ -276,6 +279,7 @@ function renderZonesPage(view: TableView<ZoneRow>): void {
       ${noteIcon(t("Edit free text notes (legend)"))}
       <span data-col="reorder" data-tip="${t("Drag to raise or lower the zone")}" class="icon-resize-vertical"></span>
       <span data-col="focus" data-tip="${t("Toggle zone focus")}" class="zoneFog icon-pin ${focused ? "" : "inactive"} ${cells.length ? "" : "placeholder"}"></span>
+      <span data-col="passage" data-tip="${impassable ? t("Impassable: routes go around the zone. Click to allow routes") : t("Passable: routes may cross the zone. Click to block routes")}" class="zonePassage icon-cancel-circled pointer ${impassable ? "" : "inactive"}"></span>
       <span data-col="visibility" data-tip="${t("Toggle zone visibility")}" class="zoneHide icon-eye ${cells.length ? "" : " placeholder"}"></span>
       <span data-col="remove" data-tip="${t("Remove")}" class="zoneRemove icon-trash-empty"></span>
     </div>`;
@@ -400,6 +404,16 @@ function toggleVisibility(zone: Zone): void {
   zonesTable.refresh();
 }
 
+function togglePassage(zone: Zone): void {
+  Zones.setImpassable(zone.i, !zone.impassable);
+  zonesTable.refresh();
+  toast(
+    zone.impassable
+      ? t("Zone is impassable: regenerate routes to make them go around it")
+      : t("Zone is passable: regenerate routes to let them cross it")
+  );
+}
+
 function toggleFog(zone: Zone, cl: DOMTokenList): void {
   const inactive = cl.contains("inactive");
   cl.toggle("inactive");
@@ -474,7 +488,7 @@ function changeType(zone: Zone, value: string): void {
 function changePopulation(zone: Zone): void {
   const landCells = zone.cells.filter(i => pack.cells.h[i] >= 20);
   if (!landCells.length) {
-    tip(t("Zone does not have any land cells, cannot change population"), false, "error");
+    toast(t("Zone does not have any land cells, cannot change population"), "error");
     return;
   }
 
@@ -522,7 +536,7 @@ function changePopulation(zone: Zone): void {
     try {
       Zones.setPopulation(zone.i, +ruralPop.value || 0, +urbanPop.value || 0);
     } catch (error) {
-      tip(errorText(error), false, "error");
+      toast(errorText(error), "error");
       return;
     }
     Layers.draw("population");

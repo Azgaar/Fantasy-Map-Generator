@@ -36,7 +36,7 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { applyZoomExtent, fitMapToScreen, setViewport } from "@/ui/map/canvas";
 import { constrainZoom, setMapZoom, setTranslateExtent, setZoomExtent } from "@/ui/map/zoom";
 import { bindPinIcons } from "@/ui/pin-icons";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { Catalog, sentences, t } from "@/utils/i18n";
 import { DEBUG_MODES, log } from "@/utils/logger";
 import { applyOption, ensureEl, findEl } from "@/utils/node-utils";
@@ -715,7 +715,7 @@ function onMapSizeChange(): void {
 
   if (options.generation.graph.width > window.innerWidth || options.generation.graph.height > window.innerHeight) {
     const size = `${window.innerWidth} x ${window.innerHeight}`;
-    tip(t("Map size is larger than the window ({{size}}). It can affect performance", { size }), false, "warn", 4000);
+    toast(t("Map size is larger than the window ({{size}}). It can affect performance", { size }), "warn");
   }
 }
 
@@ -796,7 +796,7 @@ function changeUiSize(value: number): void {
 const maxUiSize = () => rn(Math.min(window.innerHeight / 465, window.innerWidth / 302), 1);
 
 function changeTooltipSize(value: number): void {
-  ensureEl("tooltip").style.fontSize = `calc(${value}px + 0.5vw)`;
+  document.documentElement.style.setProperty("--tooltip-size", `${value}px`);
 }
 
 /**

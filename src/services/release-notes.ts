@@ -1,4 +1,4 @@
-// The window shown once after an update and on F1: update note, changelog, links
+// The window shown once after an update and on F1: update note, changelog, links. A first visit gets a welcome instead
 
 import latestUpdate from "virtual:latest-update";
 import { Services } from "@/services";
@@ -27,9 +27,9 @@ const STYLE = /* html */ `<style>
   .releaseNotes .releases.more { mask-image: linear-gradient(#000 75%, transparent); }
   .releaseNotes .releases h4 { margin: 0 0 .3em; display: flex; justify-content: space-between; align-items: baseline; gap: 1em; font-size: 1em; color: var(--dark-solid); }
   .releaseNotes .releases h4 span { font-weight: normal; color: #888; font-size: .9em; }
-  .releaseNotes .releases ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .25em; }
-  .releaseNotes .releases li { position: relative; padding-left: 1.1em; line-height: 1.35; }
-  .releaseNotes .releases li::before { content: "–"; position: absolute; left: .1em; color: var(--header); }
+  .releaseNotes ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .25em; }
+  .releaseNotes li { position: relative; padding-left: 1.1em; line-height: 1.35; }
+  .releaseNotes li::before { content: "–"; position: absolute; left: .1em; color: var(--header); }
   .releaseNotes .releases li a, .releaseNotes .releases > a { color: var(--dark-solid); }
   .releaseNotes .releases > a { justify-self: start; }
   .releaseNotesLinks { float: left; display: flex; flex-wrap: wrap; gap: 0 .9em; margin: .95em 0 .4em .6em; }
@@ -47,26 +47,59 @@ const LINKS = /* html */ `<nav class="releaseNotesLinks">
   <a href="${PATREON}" target="_blank">Patreon</a>
 </nav>`;
 
-/** `afterUpdate` adds the F1 hint: the window opens on its own once, so say how to reopen it */
-function open({ afterUpdate = false } = {}): void {
+/**
+ * `afterUpdate` adds the F1 hint: the window opens on its own once, so say how to reopen it.
+ * `welcome` is the first visit: how to start, in place of the update note and the changelog
+ */
+function open({ afterUpdate = false, welcome = false } = {}): void {
   const content = document.createElement("div");
   content.className = "releaseNotes";
-  content.innerHTML = STYLE + render(afterUpdate);
+  content.innerHTML = STYLE + (welcome ? renderWelcome() : render(afterUpdate));
 
   Dialog.message({
     id: "releaseNotes",
-    title: t("Generator update"),
+    title: welcome ? t("Azgaar's Fantasy Map Generator") : t("Generator update"),
     message: content,
     width: "min(42em, calc(100vw - 32px))", // a 16px gutter on phones
     footer: LINKS,
-    buttons: [{ label: t("Interactive Tour"), onClick: () => void Services.UiTour.start() }, { label: t("Close") }]
+    buttons: [
+      {
+        label: t("Interactive Tour"),
+        tip: t("Take an interactive tour of the map generator"),
+        onClick: () => void Services.UiTour.start()
+      },
+      { label: t("Close") }
+    ]
   });
 
-  const releases = content.querySelector<HTMLElement>(".releases")!;
+  const releases = content.querySelector<HTMLElement>(".releases");
+  if (!releases) return;
   const fade = () =>
     releases.classList.toggle("more", releases.scrollTop + releases.clientHeight < releases.scrollHeight - 2);
   releases.addEventListener("scroll", fade);
   fade();
+}
+
+function renderWelcome(): string {
+  const hints = [
+    t("Click the arrow button for options. Zoom in to see the map in details"),
+    sentences(
+      t("Click a label, burg, river, route or marker on the map to edit it"),
+      t("Right-click any spot to list everything there")
+    ),
+    t("Press Space to search the map and run commands"),
+    sentences(
+      t("Click New Map to generate another world from the current options"),
+      t("It replaces the map on screen, so save the one you want to keep first")
+    )
+  ];
+
+  return /* html */ `
+    <header>
+      <h3>${t("Welcome to Fantasy Map Generator")}</h3>
+      <p>${t("You may use maps as they are, edit them or even create a new map from scratch.")}</p>
+    </header>
+    <ul>${hints.map(hint => `<li>${hint}</li>`).join("")}</ul>`;
 }
 
 function render(afterUpdate: boolean): string {

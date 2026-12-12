@@ -3,7 +3,7 @@ import type { Meaning } from "@/types/names";
 import { Dialog } from "@/ui/dialog/dialog";
 import { CsvUpload } from "./csv-upload";
 
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
+vi.mock("@/ui/toasts", () => ({ toast: vi.fn() }));
 vi.mock("@/ui/dialog/dialog", async importOriginal => {
   const { Dialog } = await importOriginal<typeof import("@/ui/dialog/dialog")>();
   return { Dialog: Object.assign(Dialog, { confirm: vi.fn(), message: vi.fn() }) };

@@ -9,7 +9,7 @@ import { ARROW_TIP_KEY } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { fitMapToScreen } from "@/ui/map/canvas";
-import { showDataTip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
 import { isElectron, isLocalhost } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -58,10 +58,9 @@ function translateShell(): void {
     if (tip !== null) element.dataset.tip = tip;
   }
   findEl("assistantBubble")?.setAttribute("aria-label", t("Azgaar Assistant"));
-  const tooltip = findEl("tooltip");
-  // the first-visit hint stays until the options are first opened; pinned, it hides every map tip
-  if (tooltip && !localStorage.getItem(ARROW_TIP_KEY))
-    tooltip.dataset.main = t("Click the arrow button for options. Zoom in to see the map in details");
+  // the first-visit hint stays until the options are first opened
+  if (!localStorage.getItem(ARROW_TIP_KEY))
+    StatusLine.pin("firstVisit", t("Click the arrow button for options. Zoom in to see the map in details"));
   const loading = findEl("loading-text")?.firstChild;
   if (loading) loading.textContent = t("Loading").toUpperCase();
 }
@@ -81,7 +80,6 @@ function initAssistantBubble(): void {
   if (!bubble) return;
 
   bubble.addEventListener("click", () => Controllers.Assistant.toggle());
-  bubble.addEventListener("mouseover", showDataTip);
 }
 
 /**
@@ -113,7 +111,7 @@ function onChunkLoadError(): void {
 
 /** Dropping a .map or .gz anywhere on the window opens it. Pull request from @evyatron */
 function addDragToUpload(): void {
-  ensureEl("tooltip").insertAdjacentHTML(
+  ensureEl("statusLine").insertAdjacentHTML(
     "afterend",
     /* html */ `<div
       id="mapOverlay"

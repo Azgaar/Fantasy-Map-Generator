@@ -33,7 +33,7 @@ import {
 import { BADGE_COLORS, bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -177,7 +177,8 @@ function open(goodId?: number): void {
   Dialog.open("goodsEditor", {
     title: t("Goods Editor"),
     onClose: closeGoodsEditor,
-    position
+    position,
+    onRefresh: goodsTable.refresh
   });
 }
 
@@ -582,7 +583,7 @@ function enterResourceAssignMode(this: HTMLElement) {
 
   Dialog.update(dialogId, { position });
 
-  tip(t("Select a good, then click cells to paint deposits"), true);
+  StatusLine.pin("depositPaint", t("Select a good, then click cells to paint deposits"));
   select<SVGElement, unknown>("#viewbox").on("click", changeResourceOnCellClick);
 }
 
@@ -633,7 +634,7 @@ function exitResourceAssignMode(close?: string) {
   if (!close) goodsTable.refresh();
 
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("depositPaint");
   const selected = body.querySelector("div.selected");
   if (selected) selected.classList.remove("selected");
 }

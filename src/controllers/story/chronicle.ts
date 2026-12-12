@@ -20,7 +20,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -98,8 +98,13 @@ function open(eventId?: number): void {
   table.reset();
   if (event) reveal(event);
 
-  Dialog.open(dialogId, { title: t("Chronicle"), position, onClose });
+  Dialog.open(dialogId, { title: t("Chronicle"), position, onClose, onRefresh: refreshChronicle });
   if (event) void Controllers.ChronicleRecordEditor.open(event.i);
+}
+
+function refreshChronicle(): void {
+  table.refresh();
+  if (findEl(editorId)) void Controllers.ChronicleRecordEditor.refresh();
 }
 
 function renderDialog(): void {
@@ -140,10 +145,7 @@ function renderDialog(): void {
   ensureEl("chronicleSearch").addEventListener("input", onFilterChange);
   ensureEl("chronicleType").addEventListener("change", onFilterChange);
   ensureEl("chronicleState").addEventListener("change", onFilterChange);
-  ensureEl("chronicleRefresh").addEventListener("click", () => {
-    table.refresh();
-    if (findEl(editorId)) void Controllers.ChronicleRecordEditor.refresh();
-  });
+  ensureEl("chronicleRefresh").addEventListener("click", refreshChronicle);
   ensureEl("chronicleAdd").addEventListener("click", add);
   ensureEl("chronicleToggleAll").addEventListener("click", toggleAll);
   ensureEl("chronicleDownload").addEventListener("click", download);
@@ -239,7 +241,7 @@ function onListClick(event: MouseEvent): void {
   else if (target.classList.contains("icon-book")) void Controllers.NotesEditor.open({ type: "event", id });
   else if (target.classList.contains("icon-trash-empty")) remove(id);
   else if (target.classList.contains("icon-play")) {
-    if (target.classList.contains("inactive")) tip(NO_REPLAY(), false, "warn", 4000);
+    if (target.classList.contains("inactive")) toast(NO_REPLAY(), "warn");
     else void Controllers.BattleScreen.watch(id);
   }
 }

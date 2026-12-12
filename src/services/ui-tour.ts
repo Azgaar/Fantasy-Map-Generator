@@ -1,479 +1,282 @@
-import { type DriveStep, driver } from "driver.js";
+// The interactive tour: a message window that walks the interface step by step and outlines the control it talks about
 
-import { ensureEl } from "@/utils/node-utils";
-import "driver.js/dist/driver.css";
-import { Controllers } from "@/controllers";
-import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
-import { t } from "@/utils/i18n";
+import type { DialogPosition } from "@/ui/dialog/position";
+import { sentences, t } from "@/utils/i18n";
+import { ensureEl } from "@/utils/node-utils";
 
-function closeOptionsPanel() {
-  const options = ensureEl("options");
-  if (options && options.style.display !== "none") {
-    ensureEl("optionsHide")?.click();
-  }
+interface TourStep {
+  title: string;
+  text: string;
+  element?: string; // the control to outline; the window is centred without one
+  side?: "top" | "right" | "bottom" | "low"; // where the window stands by the control; low is the bottom of the screen
+  before?: () => void; // sets the stage: the menu and its tab
+  editing?: boolean; // about editing, which a view-only map turns off
 }
 
-let activeTour: ReturnType<typeof driver> | null = null;
+const DIALOG = "uiTour";
+const HIGHLIGHT = "uiTourHighlight";
+const GAP = 12; // px between a control and the window
+const STYLE = /* html */ `<style>.${DIALOG} .dialog-title { white-space: normal; }</style>`; // long titles wrap
 
-function start() {
-  if (activeTour?.isActive()) return;
-  closeOptionsPanel();
+let steps: TourStep[] = [];
+let current = -1; // the step shown, -1 when the tour is off
+let target: Element | null = null; // the control of the step shown
+const layoutWatch = new ResizeObserver(place); // the menu and its controls change size as content and fonts load
 
-  const tour = driver({
-    showProgress: true,
-    allowClose: true,
-    popoverClass: "fmg-tour",
-    overlayColor: "rgb(0,0,0)",
-    overlayOpacity: 0.75,
-    stagePadding: 4,
-    stageRadius: 4,
-    // the popover carries its own style, gone with it when the tour ends
-    onPopoverRender: popover => {
-      if (popover.wrapper.querySelector("style")) return;
-      popover.wrapper.insertAdjacentHTML(
-        "afterbegin",
-        /* html */ `<style>
-        .fmg-tour.driver-popover {
-          background-color: #ffffff;
-          color: #000000;
-          border: 1px solid #cccccc;
-          border-radius: 4px;
-          font-family: Georgia, serif;
-        }
-        .fmg-tour .driver-popover-title {
-          color: #000000;
-          font-size: 1.1em;
-          border-bottom: 1px solid #cccccc;
-          padding-bottom: 0.4em;
-          margin-bottom: 0.5em;
-        }
-        .fmg-tour .driver-popover-description {
-          font-size: 0.9em;
-          line-height: 1.5;
-        }
-        .fmg-tour .driver-popover-progress-text {
-          color: #666666;
-          font-size: 0.8em;
-        }
-        .fmg-tour .driver-popover-close-btn {
-          color: #000000;
-        }
-        .fmg-tour .driver-popover-footer button {
-          background-color: #f0f0f0;
-          border: 1px solid #cccccc;
-          border-radius: 3px;
-          color: #000000;
-          cursor: pointer;
-        }
-        /* tooltip demo step: hide the overlay and restore all pointer events so the map is fully hoverable */
-        body.tour-free-roam .driver-overlay {
-          opacity: 0 !important;
-        }
-        body.tour-free-roam * {
-          pointer-events: auto !important;
-        }
-        </style>`
-      );
+function getSteps(): TourStep[] {
+  return [
+    {
+      title: t("Welcome to Fantasy Map Generator"),
+      text: t(
+        "This quick tour covers the essential controls. Use Next/Previous to navigate, or press Esc to exit at any time."
+      ),
+      before: closeMenu
     },
-    onDestroyed: () => {
-      activeTour = null;
-      document.removeEventListener("keydown", handleKeydown);
-      hideHeightmapCustomizationPanel();
-      Dialog.closeAll();
-      closeOptionsPanel();
+    {
+      title: t("Navigate the Map"),
+      text: t(
+        "Scroll the mouse wheel to zoom in and out. Click and drag on the map to pan. Double-click a location to center on it."
+      ),
+      side: "low",
+      before: closeMenu
     },
-    steps: browsingSteps([
-      {
-        popover: {
-          title: t("Welcome to Fantasy Map Generator"),
-          description: t(
-            "This quick tour covers the essential controls. Use Next/Previous to navigate, or press Esc to exit at any time."
-          )
-        }
-      },
-      {
-        element: "#map",
-        popover: {
-          title: t("Navigate the Map"),
-          description: t(
-            "Scroll the mouse wheel to zoom in and out. Click and drag on the map to pan. Double-click a location to center on it."
-          ),
-          onNextClick: () => {
-            document.body.classList.add("tour-free-roam");
-            advanceTour(tour);
-          }
-        }
-      },
-      {
-        element: "#tooltip",
-        onHighlightStarted: () => {
-          document.body.classList.add("tour-free-roam");
-        },
-        popover: {
-          title: t("Hover Tooltips"),
-          description: t(
-            "Move your mouse over the map (when the tour is over), the tooltip bar at the bottom updates with information about cells, burgs, states, and more. Click Next when you're ready to continue."
-          ),
-          side: "top",
-          align: "center"
-        }
-      },
-      {
-        element: "#optionsTrigger",
-        onHighlightStarted: () => {
-          document.body.classList.remove("tour-free-roam");
-          closeOptionsPanel();
-        },
-        popover: {
-          title: t("Open the Options Menu"),
-          description: t("Click this arrow button to open the main options panel where all configuration tabs live."),
-          side: "right",
-          onNextClick: () => {
-            const options = ensureEl("options");
-            if (options.style.display === "none") ensureEl("optionsTrigger").click();
-            advanceTour(tour);
-          }
-        }
-      },
-
-      // ── Layers tab ──────────────────────────────────────────────────────────
-      {
-        element: "#layersTab",
-        onHighlightStarted: () => {
-          ensureEl("layersTab")?.click();
-        },
-        popover: {
-          title: t("Layers Tab"),
-          description: t("The Layers tab controls which map elements are visible on the map."),
-          side: "bottom"
-        }
-      },
-      {
-        element: "#layersPreset",
-        onHighlightStarted: () => {
-          ensureEl("layersTab")?.click();
-        },
-        popover: {
-          title: t("Layer Presets"),
-          description: t(
-            "Choose a preset to instantly show or hide common layer combinations: Political, Physical, Religions, and more."
-          ),
-          side: "bottom"
-        }
-      },
-      {
-        element: "#mapLayers",
-        onHighlightStarted: () => {
-          ensureEl("layersTab")?.click();
-        },
-        popover: {
-          title: t("Toggle Individual Layers"),
-          description: t(
-            "Click any layer name to toggle it on or off. The button at the end of the preset row changes the layer order."
-          ),
-          side: "right"
-        }
-      },
-
-      // ── Style tab ────────────────────────────────────────────────────────────
-      {
-        element: "#styleTab",
-        onHighlightStarted: () => {
-          ensureEl("styleTab")?.click();
-        },
-        popover: {
-          title: t("Style Tab"),
-          description: t(
-            "The Style tab controls the visual appearance of the map — color schemes, opacity, line weights, and other properties for each map element."
-          ),
-          side: "bottom"
-        }
-      },
-      {
-        element: "#stylePreset",
-        onHighlightStarted: () => {
-          ensureEl("styleTab")?.click();
-        },
-        popover: {
-          title: t("Style Presets"),
-          description: t(
-            "Click to open the preset gallery and pick a color scheme for the map. The entire map's color palette updates instantly."
-          ),
-          side: "bottom"
-        }
-      },
-      {
-        element: "#styleElementSelect",
-        onHighlightStarted: () => {
-          ensureEl("styleTab")?.click();
-        },
-        popover: {
-          title: t("Individual Style Settings"),
-          description: t(
-            "Select a specific map element from this dropdown to adjust its colors, opacity, stroke width, and other visual properties."
-          ),
-          side: "bottom"
-        }
-      },
-
-      // ── Options tab ──────────────────────────────────────────────────────────
-      {
-        element: "#optionsTab",
-        onHighlightStarted: () => {
-          ensureEl("optionsTab")?.click();
-        },
-        popover: {
-          title: t("Options Tab"),
-          description: t(
-            "The Options tab lets you configure world generation parameters like the number of states, cultures, religions, and other settings that shape the generated world."
-          ),
-          side: "bottom"
-        }
-      },
-      {
-        element: "#optionsContent",
-        onHighlightStarted: () => {
-          ensureEl("optionsTab")?.click();
-        },
-        popover: {
-          title: t("Generation Options"),
-          description: t(
-            "Set world parameters like the number of cultures, states, and religions before generating a new map. UI preferences like tooltips and autosave are also here."
-          ),
-          side: "right"
-        }
-      },
-      {
-        element: "#configureWorld",
-        onHighlightStarted: () => {
-          Dialog.closeAll();
-          ensureEl("optionsTab")?.click();
-        },
-        popover: {
-          title: t("Climate"),
-          description: t(
-            "This button opens the World Configurator where you can set the map's position on the globe, adjust equatorial and polar temperatures, and configure precipitation to shape the world's climate."
-          ),
-          side: "right",
-          onNextClick: () => {
-            advanceTour(tour);
-          }
-        }
-      },
-      {
-        element: "#worldConfigurator",
-        disableActiveInteraction: false,
-        onHighlightStarted: () => {
-          void Controllers.WorldConfigurator.open();
-        },
-        popover: {
-          title: t("World Configurator"),
-          description: t(
-            "Here you can set temperatures at the equator and poles, control wind direction and precipitation, and position the map on the globe. Changes affect biome and climate generation."
-          ),
-          side: "right",
-          onNextClick: () => {
-            Dialog.closeAll();
-            ensureEl("toolsTab")?.click();
-            advanceTour(tour);
-          }
-        }
-      },
-
-      // ── Tools tab ────────────────────────────────────────────────────────────
-      {
-        element: "#toolsTab",
-        onHighlightStarted: () => {
-          ensureEl("toolsTab")?.click();
-        },
-        popover: {
-          title: t("Tools Tab"),
-          description: t(
-            "The Tools tab gives you direct access to all of the map's editors: terrain, biomes, states, cultures, religions, routes, and more."
-          ),
-          side: "bottom"
-        }
-      },
-      {
-        element: "#editHeightmapButton",
-        onHighlightStarted: () => {
-          ensureEl("toolsTab")?.click();
-        },
-        popover: {
-          title: t("Edit Heightmap"),
-          description: t(
-            "Open the Heightmap editor to manually sculpt terrain by raising or lowering elevation. Changes here reshape coastlines, rivers, and biomes."
-          ),
-          side: "right",
-          onNextClick: () => {
-            advanceTour(tour);
-          }
-        }
-      },
-      {
-        element: "#heightmapMenu",
-        disableActiveInteraction: false,
-        onHighlightStarted: () => {
-          const toolsContent = ensureEl("toolsContent");
-          const heightmapMenu = ensureEl("heightmapMenu");
-          toolsContent.style.display = "none";
-          heightmapMenu.style.display = "block";
-        },
-        onDeselected: () => {
-          hideHeightmapCustomizationPanel();
-        },
-        popover: {
-          title: t("Heightmap Editor"),
-          description: t(
-            "The Heightmap editor panel lets you paint terrain directly on the map. You can raise or lower land, apply templates, convert an image into a heightmap, or preview the terrain in 3D."
-          ),
-          side: "right"
-        }
-      },
-
-      // ── About tab ────────────────────────────────────────────────────────────
-      {
-        element: "#aboutTab",
-        onHighlightStarted: () => {
-          ensureEl("aboutTab")?.click();
-        },
-        popover: {
-          title: t("About Tab"),
-          description: t(
-            "The About tab has links to documentation, video tutorials, the community Discord, and version information."
-          ),
-          side: "bottom"
-        }
-      },
-      {
-        element: "#aboutContent",
-        onHighlightStarted: () => {
-          ensureEl("aboutTab")?.click();
-        },
-        popover: {
-          title: t("About & Resources"),
-          description: t(
-            "Find the Quick Start guide, video tutorials, hotkey reference, Discord community, and changelog here. The project is open source and actively maintained."
-          ),
-          side: "right"
-        }
-      },
-
-      // ── Export / Save / Load ─────────────────────────────────────────────────
-      {
-        element: "#exportButton",
-        onHighlightStarted: () => {
-          Dialog.closeAll();
-        },
-        popover: {
-          title: t("Export"),
-          description: t(
-            "Click Export to open the export dialog where you can download the map as an SVG, PNG, or JPEG image, split it into tiles, or export the world data as JSON."
-          ),
-          side: "top",
-          onNextClick: () => {
-            advanceTour(tour);
-          }
-        }
-      },
-      {
-        element: "#exportMapData",
-        disableActiveInteraction: false,
-        onHighlightStarted: () => {
-          App.showExportPane();
-        },
-        popover: {
-          title: t("Export Options"),
-          description: t(
-            "Download the map as a vector SVG, raster PNG or JPEG, or tiled PNG set. You can also export the full world data as JSON for use in other tools."
-          ),
-          side: "top",
-          onNextClick: () => {
-            Dialog.closeAll();
-            advanceTour(tour);
-          }
-        }
-      },
-      {
-        element: "#saveButton",
-        popover: {
-          title: t("Save and Load Maps"),
-          description: t(
-            "Click Save to download a .map file preserving your entire world. Click Load to open a previously saved file and continue where you left off."
-          ),
-          side: "top",
-          onNextClick: () => {
-            tour.destroy();
-            closeOptionsPanel();
-          }
-        }
-      }
-    ])
-  });
-
-  function isEditableTarget(target: EventTarget | null): boolean {
-    if (!(target instanceof HTMLElement)) return false;
-    if (target.isContentEditable) return true;
-    return !!target.closest("input, textarea, select, [contenteditable], [contenteditable='plaintext-only']");
-  }
-
-  function handleKeydown(e: KeyboardEvent): void {
-    if (!tour.isActive() || isEditableTarget(e.target)) return;
-    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-      e.preventDefault();
-      e.stopPropagation();
-      document.querySelector<HTMLElement>(".driver-popover-next-btn")?.click();
-    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      e.stopPropagation();
-      document.querySelector<HTMLElement>(".driver-popover-prev-btn")?.click();
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      e.stopPropagation();
-      tour.destroy();
+    {
+      title: t("Hover Tooltips"),
+      text: t(
+        "Hover over any button (when the tour is over) to see what it does next to the pointer. On the map, the line at the bottom describes the burg, label or cell under the pointer, or else shows the hints of the tool in use. Click Next when you're ready to continue."
+      ),
+      side: "low",
+      before: closeMenu
+    },
+    {
+      title: t("Edit on the Map"),
+      text: sentences(
+        t("Click a label, burg, river, route or marker on the map to edit it"),
+        t("Right-click any spot to list everything there")
+      ),
+      side: "low",
+      editing: true,
+      before: closeMenu
+    },
+    {
+      title: t("Open the Options Menu"),
+      text: t("Click this arrow button to open the main options panel where all configuration tabs live."),
+      element: "#optionsTrigger",
+      side: "right",
+      before: closeMenu
+    },
+    {
+      title: t("Layer Presets"),
+      text: t(
+        "Choose a preset to instantly show or hide common layer combinations: Political, Physical, Religions, and more."
+      ),
+      element: "#layersPreset",
+      side: "bottom",
+      before: () => openMenu("layersTab")
+    },
+    {
+      title: t("Toggle Individual Layers"),
+      text: t(
+        "Click any layer name to toggle it on or off. The button at the end of the preset row changes the layer order."
+      ),
+      element: "#mapLayers",
+      side: "right",
+      before: () => openMenu("layersTab")
+    },
+    {
+      title: t("Style Presets"),
+      text: t(
+        "Click to open the preset gallery and pick a color scheme for the map. The entire map's color palette updates instantly."
+      ),
+      element: "#stylePreset",
+      side: "bottom",
+      editing: true,
+      before: () => openMenu("styleTab")
+    },
+    {
+      title: t("Generation Options"),
+      text: t(
+        "Set world parameters like the number of cultures, states, and religions before generating a new map. UI preferences like tooltips and autosave are also here."
+      ),
+      element: "#optionsContent",
+      side: "right",
+      editing: true,
+      before: () => openMenu("optionsTab")
+    },
+    {
+      title: t("Tools Tab"),
+      text: t(
+        "The Tools tab gives you direct access to all of the map's editors: terrain, biomes, states, cultures, religions, routes, and more."
+      ),
+      element: "#toolsContent",
+      side: "right",
+      editing: true,
+      before: () => openMenu("toolsTab")
+    },
+    {
+      title: t("About & Resources"),
+      text: t(
+        "Find the Quick Start guide, video tutorials, hotkey reference, Discord community, and changelog here. The project is open source and actively maintained."
+      ),
+      element: "#aboutContent",
+      side: "right",
+      before: () => openMenu("aboutTab")
+    },
+    {
+      title: t("New Map"),
+      text: sentences(
+        t("Click New Map to generate another world from the current options"),
+        t("It replaces the map on screen, so save the one you want to keep first")
+      ),
+      element: "#newMapButton",
+      side: "top",
+      before: () => openMenu()
+    },
+    {
+      title: t("Export"),
+      text: t(
+        "Click Export to open the export dialog where you can download the map as an SVG, PNG, or JPEG image, split it into tiles, or export the world data as JSON."
+      ),
+      element: "#exportButton",
+      side: "top",
+      before: () => openMenu()
+    },
+    {
+      title: t("Save and Load Maps"),
+      text: t(
+        "Click Save to download a .map file preserving your entire world. Click Load to open a previously saved file and continue where you left off."
+      ),
+      element: "#saveButton",
+      side: "top",
+      editing: true,
+      before: () => openMenu()
+    },
+    {
+      title: t("Search", { context: "button" }),
+      text: t("Press Space to search the map and run commands"),
+      element: "#searchButton",
+      side: "top",
+      before: () => openMenu()
     }
-  }
-
-  activeTour = tour;
-  document.addEventListener("keydown", handleKeydown);
-  tour.drive();
+  ];
 }
 
-// the tabs a view-only map hides and the Save it disables
-const EDITING_STEPS = [
-  "#styleTab",
-  "#stylePreset",
-  "#styleElementSelect",
-  "#optionsTab",
-  "#optionsContent",
-  "#configureWorld",
-  "#worldConfigurator",
-  "#toolsTab",
-  "#editHeightmapButton",
-  "#heightmapMenu",
-  "#saveButton"
-];
+function start(): void {
+  if (current !== -1) return;
+  steps = getSteps().filter(step => !(step.editing && options.map.viewOnly));
 
-function browsingSteps(steps: DriveStep[]): DriveStep[] {
-  if (!options.map.viewOnly) return steps;
-  return steps.filter(step => typeof step.element !== "string" || !EDITING_STEPS.includes(step.element));
+  Dialog.closeAll();
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    /* html */ `<div id="${HIGHLIGHT}" style="position: fixed; z-index: 99; border-radius: 4px; outline: 2px solid #ed4337; pointer-events: none"></div>`
+  );
+
+  document.addEventListener("keydown", onKeydown, true);
+  window.addEventListener("resize", place);
+  show(0);
 }
 
-function hideHeightmapCustomizationPanel() {
-  const heightmapMenu = ensureEl("heightmapMenu");
-  if (heightmapMenu.style.display !== "block") return;
-  heightmapMenu.style.display = "none";
-  ensureEl("toolsContent").style.display = "block";
-}
+function show(index: number): void {
+  const step = steps[index];
+  if (!step) return;
+  current = index;
 
-// Let the browser finish the click before Driver.js replaces its popover. Several tour steps
-// open or close panels in their callback, and replacing the clicked button during dispatch can
-// leave Playwright (and real pointer users) waiting on a moving target.
-function advanceTour(tour: ReturnType<typeof driver>): void {
-  setTimeout(() => {
-    if (tour.isActive()) tour.moveNext();
+  step.before?.();
+  target = step.element ? document.querySelector(step.element) : null;
+  layoutWatch.disconnect();
+  layoutWatch.observe(ensureEl("options"));
+  if (target) layoutWatch.observe(target);
+
+  const isLast = index === steps.length - 1;
+  Dialog.message({
+    id: DIALOG,
+    title: step.title,
+    message: STYLE + step.text,
+    className: DIALOG,
+    width: "min(28em, calc(100vw - 32px))",
+    footer: /* html */ `<span style="float: left; margin: 0.95em 0 0 0.6em; color: #666">${index + 1} / ${steps.length}</span>`,
+    buttons: [
+      { label: t("Previous"), onClick: () => move(-1) },
+      { label: isLast ? t("Close") : t("Next"), onClick: () => isLast || move(1) }
+    ],
+    onClose: end
   });
+
+  const [previous, next] = ensureEl(DIALOG)
+    .closest(".dialog-window")!
+    .querySelectorAll<HTMLButtonElement>(".dialog-buttonset > button");
+  previous.disabled = index === 0;
+  next.focus();
+  place();
+}
+
+/** Put the outline and the window where the step's control stands now */
+function place(): void {
+  const step = steps[current];
+  if (!step) return;
+  const box = target?.getBoundingClientRect();
+  const isShown = Boolean(box?.width && box.height);
+  highlight(isShown ? box : undefined);
+  Dialog.update(DIALOG, { position: getPosition(step.side, isShown ? target : null) });
+}
+
+/** Show the neighbouring step; false keeps the window, which the new step has replaced */
+function move(shift: number): false {
+  show(current + shift);
+  return false;
+}
+
+function end(): void {
+  if (current === -1) return;
+  current = -1;
+  document.removeEventListener("keydown", onKeydown, true);
+  window.removeEventListener("resize", place);
+  layoutWatch.disconnect();
+  target = null;
+  ensureEl(HIGHLIGHT).remove();
+  closeMenu();
+}
+
+function highlight(box?: DOMRect): void {
+  const outline = ensureEl(HIGHLIGHT);
+  outline.hidden = !box;
+  if (!box) return;
+
+  const pad = 3;
+  outline.style.left = `${box.left - pad}px`;
+  outline.style.top = `${box.top - pad}px`;
+  outline.style.width = `${box.width + pad * 2}px`;
+  outline.style.height = `${box.height + pad * 2}px`;
+}
+
+function getPosition(side: TourStep["side"], of?: Element | null): DialogPosition {
+  if (side === "low") return { my: "center bottom", at: "center bottom-60", of: window };
+  if (of && side === "right") return { my: "left top", at: `right+${GAP} top`, of };
+  if (of && side === "bottom") return { my: "left top", at: `left bottom+${GAP}`, of };
+  if (of && side === "top") return { my: "left bottom", at: `left top-${GAP}`, of };
+  return { my: "center", at: "center", of: window };
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  const { key } = event;
+  const isTyping = event.target instanceof HTMLElement && event.target.closest("input, textarea, select");
+  if (isTyping || !["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Escape"].includes(key)) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  if (key === "Escape") Dialog.close(DIALOG);
+  else if (key === "ArrowRight" || key === "ArrowDown") show(current + 1);
+  else show(current - 1);
+}
+
+function openMenu(tab?: string): void {
+  if (ensureEl("options").style.display === "none") ensureEl("optionsTrigger").click();
+  if (tab) ensureEl(tab).click();
+}
+
+function closeMenu(): void {
+  if (ensureEl("options").style.display !== "none") ensureEl("optionsHide").click();
 }
 
 export const UiTour = { start };

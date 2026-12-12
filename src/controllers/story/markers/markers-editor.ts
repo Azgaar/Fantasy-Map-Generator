@@ -8,10 +8,11 @@ import { drawMarkers, setEditedMarker } from "@/renderers/draw-markers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteButton, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { stopMapPlacement } from "@/ui/map/map-placement";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
+import { errorText } from "@/utils/string-utils";
 
 let selectedElement: SVGSVGElement;
 let selectedMarker: Marker;
@@ -291,7 +292,7 @@ function setSameTypeAppearance(appearance: MarkerAppearance): void {
   try {
     for (const marker of getSameTypeMarkers()) Markers.setAppearance(marker.i, appearance);
   } catch (error) {
-    tip((error as Error).message, false, "error");
+    toast(errorText(error), "error");
   }
   drawMarkers();
 }
@@ -335,7 +336,6 @@ function closeMarkerEditor(): void {
   select(selectedElement).on(".drag", null).classed("draggable", false);
   setEditedMarker(null);
   if (ensureEl("addMarker").classList.contains("pressed")) stopMapPlacement();
-  clearMainTip();
   Dialog.destroy("markerEditor");
   selectedElement = null!;
   selectedMarker = null!;

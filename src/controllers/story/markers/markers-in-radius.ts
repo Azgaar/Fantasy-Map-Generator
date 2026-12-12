@@ -11,7 +11,7 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { highlightElement } from "@/ui/map/highlight";
 import { zoomTo } from "@/ui/map/zoom";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -171,7 +171,7 @@ function confirmRemove(marker: Marker): void {
 }
 
 function exportInRange(): void {
-  if (!inRangeMarkers.length) return void tip(t("No markers in range to export"), false, "error");
+  if (!inRangeMarkers.length) return void toast(t("No markers in range to export"), "error");
 
   const { coordinates } = options.map.geography;
   const rows = inRangeMarkers.map(({ i, type, icon, x, y, cell, name, note }) => {
@@ -205,7 +205,6 @@ function closeMarkersInRadius(): void {
   Layers.draw("markers");
   inRangeMarkers = [];
   center = null;
-  clearMainTip();
   Dialog.destroy("markersInRadius");
 }
 

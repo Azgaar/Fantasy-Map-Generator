@@ -134,7 +134,7 @@ Cultures (races, language zones) data is stored as an array of objects with stri
 - `shield`: `string` - shield type. Used for emblems rendering
 - `center`: `number` - cell id of culture center (initial cell)
 - `code`: `string` - culture name abbreviation. Used to render cultures tree
-- `color`: `string` - culture color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`, or `url(#hatch7-c0392b)` for one drawn in a color)
+- `color`: `string` - color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`)
 - `expansionism`: `number` - culture growth multiplier. Used mainly during cultures generation to spread cultures not uniformly
 - `development`: `number` - technological development at the culture center, 1–100, before its type's adjustment. Set from the predefined culture; `33` when none
 - `type`: `string` - culture type, see [culture types](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Culture-types)
@@ -192,7 +192,7 @@ States (countries) data is stored as an array of objects with strict element ord
 - `form`: `string` - state form type. Available types are `Monarchy`, `Republic`, `Theocracy`, `Union`, and `Anarchy`
 - `formName`: `string` - string form name, used to get state `fullName`
 - `fullName`: `string` - full state name. Combination of the proper name and state `formName`
-- `color`: `string` - state color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`, or `url(#hatch7-c0392b)` for one drawn in a color)
+- `color`: `string` - color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`)
 - `center`: `number` - cell id of state center (initial cell)
 - `pole`: `number[]` - state pole of inaccessibility (visual center) coordinates, see [the concept description](https://blog.mapbox.com/a-new-algorithm-for-finding-a-visual-center-of-a-polygon-7c77e6492fbc?gi=6bd4fcb9ecc1)
 - `culture`: `number` - state culture id (equals to initial cell culture)
@@ -207,6 +207,7 @@ States (countries) data is stored as an array of objects with strict element ord
 - `provinces`: `number[]` - ids of state provinces
 - `diplomacy`: `string[]` - relation to each state by its id: `Ally`, `Friendly`, `Neutral`, `Suspicion`, `Enemy` (at war), `Unknown`, `Rival`, `Vassal` (of that state) or `Suzerain` (to that state); both sides hold the same relation except a vassal pair. 'x' for self and neutrals. Wars, alliances and vassalages are kept as [events](#events)
 - `alert`: `number` - state war alert, 0.1–5, set with the forms (`States.defineAlert`) from realized expansionism and relations; its forces and default military spending scale with it. See [military forces page](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Military-Forces)
+- `upkeep`: `number` - optional, 0–1, the army upkeep the user fixed (`Military.setUpkeep`); it replaces the computed one (`Military.getComputedUpkeep`) wherever upkeep counts
 - `military`: `Regiment[]` - list of state regiments, see [military forces page](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Military-Forces)
 - `label`: `Label` - optional state-label data. If absent, the renderer derives the text, path, and relative size from the State data and label mode
 - `coa`: `object` - heraldic emblem in [Armoria's COA format](https://github.com/Azgaar/armoria-api#readme), or picture emblem `{ icon: string, shield?: string }` referring to an icon in the library. Both forms may have optional `size`, `x` and `y` fields for map placement. A picture emblem can be clipped to a shield, but cannot be edited as heraldry in Armoria
@@ -249,7 +250,7 @@ Provinces data is stored as an array of objects with strict element order. Eleme
 - `name`: `string` - short (proper) form of the province name
 - `formName`: `string` - string form name, used to get province `fullName`
 - `fullName`: `string` - full state name. Combination of the proper name and province `formName`
-- `color`: `string` - province color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`, or `url(#hatch7-c0392b)` for one drawn in a color)
+- `color`: `string` - color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`)
 - `center`: `number` - cell id of province center (initial cell)
 - `pole`: `number[]` - province pole of inaccessibility (visual center) coordinates, see [the concept description](https://blog.mapbox.com/a-new-algorithm-for-finding-a-visual-center-of-a-polygon-7c77e6492fbc?gi=6bd4fcb9ecc1)
 - `area`: `number` - province area in pixels
@@ -274,7 +275,7 @@ Religions data is stored as an array of objects with strict element order. Eleme
 - `type`: `string` - religion type. Available types are `Folk`, `Organized`, `Heresy` and `Cult`
 - `form`: `string` - religion form
 - `deity`: `string` - religion supreme deity if any
-- `color`: `string` - religion color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`, or `url(#hatch7-c0392b)` for one drawn in a color)
+- `color`: `string` - color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`)
 - `code`: `string` - religion name abbreviation. Used to render religions tree
 - `origins`: `number[]` - ids of ancestor religions. `[0]` if religion doesn't have an ancestor. Used to render religions tree. The first array member is main link, other - supporting out-of-tree links
 - `center`: `number` - cell id of religion center (initial cell)
@@ -450,10 +451,11 @@ Zones data is stored as an array of objects with `i` not necessary equal to the 
 - `i`: `number` - zone id. Please note the element with id `0` is a fully valid zone, not a placeholder
 - `name`: `string` - zone description
 - `type`: `string` - zone type
-- `color`: `string` - link to hatching pattern (e.g. `url(#hatch7)`, or `url(#hatch7-c0392b)` for one drawn in a color) or color in hex (e.g. `#45ff12`)
+- `color`: `string` - color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`)
 - `cells`: `number[]` - array of zone cells
 - `lock`: `boolean` - `true` if zone is locked (not affected by regeneration). Optional
 - `hidden`: `boolean` - `true` if zone is hidden (not displayed). Optional
+- `impassable`: `boolean` - `true` if routes and land journeys go around the zone's cells. Optional
 - `note`: `string` - optional. The user's note (legend) about the zone, as html. Removed with it
 
 ## Ice
@@ -512,7 +514,7 @@ Goods (tradable resources and products) are stored in `options.map.goods: Good[]
 - `deposits`: `[number, number]` - deposits on the map, min and max (whole numbers), for goods with a `distribution`. The same on any map size; a deposit's yield scales with the map's cells instead. Optional
 - `depositYield`: `number` - multiplier on each deposit's output, to its cell and to a burg working it. Absent = 1. Optional
 - `clustering`: `number` - chance, 0–1, a deposit lands beside the previous one of its good: 0 scatters them, 1 keeps them in one patch. Absent = `DEFAULT_CLUSTERING` (0.5). Optional
-- `distribution`: `string` - JS expression evaluated per cell to decide where the raw good is placed (see [Goods spread functions](../wiki/Goods-spread-functions.md)). Optional
+- `distribution`: `string` - JS expression evaluated per cell to decide where the raw good is placed (see [Deposits and distributions](../wiki/Economy.md#deposits-and-distributions)). Optional
 - `biomeOutput`: `Record<biomeId, number>` - units produced per rural population point per production cycle, per biome. Optional
 - `recipes`: `Record<goodId, number>[]` - array of alternative recipes; each maps input good id → units consumed per 1 unit of output. Optional
 - `development`: `number` - the least cell development, 1–100, needed to produce the good, raw or made. Optional: absent is no tier
@@ -539,7 +541,7 @@ Biome definitions are stored in `pack.biomes: Biome[]`, where `i` equals the arr
 
 - `i`: `number` - biome id, always equal to the array index
 - `name`: `string` - biome name
-- `color`: `string` - biome color in hex (e.g. `#45ff12`) or link to a hatching pattern (e.g. `url(#hatch7)`, or `url(#hatch7-c0392b)` for one drawn in a color)
+- `color`: `string` - color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`)
 - `cost`: `number` - non-negative movement cost used during culture, state and religion growth
 - `habitability`: `number` - non-negative suitability value; `0` means uninhabitable
 - `development`: `number` - points the biome adds to its people's development: `2` temperate deciduous forest to `-8` glacier, `0` custom. See [development](../domain/development.md)

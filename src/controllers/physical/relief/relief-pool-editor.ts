@@ -11,7 +11,7 @@ import { redrawRelief } from "@/renderers/draw-relief-icons";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
@@ -283,8 +283,7 @@ function open(request: ReliefPoolEditorOptions): void {
     request.onApply?.();
   };
   const close = () => Dialog.close(DIALOG);
-  const gone = () =>
-    tip(t("{{target}} no longer exists: nothing is applied", { target: target.title }), false, "error");
+  const gone = () => toast(t("{{target}} no longer exists: nothing is applied", { target: target.title }), "error");
 
   Dialog.open(DIALOG, {
     title: target.title,

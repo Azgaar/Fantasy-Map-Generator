@@ -1,7 +1,7 @@
 import { axisBottom, axisLeft, curveBasis, line, pointer, scaleLinear, scaleTime, select, timeFormat } from "d3";
 import { convertTemperature } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
-import { tip } from "@/ui/tooltips";
+import { Tooltip } from "@/ui/hover-tooltip";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -272,9 +272,9 @@ function open(id: number): void {
       const temp = convertTemperature(yscale.invert(y - yOffset));
       const month = MONTHS[rn(((x - xOffset) / chartWidth) * 12)] || MONTHS[0];
       const values = { month, temp };
-      if (type === "day") tip(t("Average day temperature in {{month}}: {{temp}}", values));
-      else if (type === "night") tip(t("Average night temperature in {{month}}: {{temp}}", values));
-      else tip(t("Average mean temperature in {{month}}: {{temp}}", values));
+      if (type === "day") Tooltip.show(t("Average day temperature in {{month}}: {{temp}}", values), this);
+      else if (type === "night") Tooltip.show(t("Average night temperature in {{month}}: {{temp}}", values), this);
+      else Tooltip.show(t("Average mean temperature in {{month}}: {{temp}}", values), this);
     }
   }
 }

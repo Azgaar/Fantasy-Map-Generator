@@ -21,12 +21,12 @@ import { Pins } from "@/model/options/pins";
 import { Services } from "@/services";
 import { Dialog } from "@/ui/dialog/dialog";
 import { dialogState } from "@/ui/dialog/state";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { isElectron } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
-export const VERSION = "1.161.0";
+export const VERSION = "1.162.0";
 
 export function parseMapVersion(version: string): string {
   let [major, minor, patch] = version.split(".");
@@ -124,11 +124,11 @@ function announceVersion(): void {
   if (!storedVersion || compareVersions(storedVersion, VERSION, { major: true, minor: true, patch: false }).isOlder) {
     setTimeout(() => {
       localStorage.setItem("version", VERSION); // stored once shown, so the window opens once
-      Services.ReleaseNotes.open({ afterUpdate: true });
+      Services.ReleaseNotes.open(storedVersion ? { afterUpdate: true } : { welcome: true });
     }, 6000);
   } else if (compareVersions(storedVersion, VERSION).isOlder) {
     localStorage.setItem("version", VERSION);
-    tip(t("Updated to v{{version}}. Reload the page if you get errors", { version: VERSION }), true, "success", 6000);
+    toast(t("Updated to v{{version}}. Reload the page if you get errors", { version: VERSION }), "success");
   }
 }
 

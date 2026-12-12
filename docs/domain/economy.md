@@ -72,7 +72,7 @@ The catalogue (`GOODS_DATA`, [data/goods.ts](../../src/data/goods.ts)) is map da
 
 - **`value`**: the base price. Prices move within 0.02–5× of it. Values feed cell suitability, so **changing default values changes generated maps**.
 - **`biomeOutput`**: units per rural population point, by biome.
-- **`deposits` and `distribution`**: how many deposits the map gets, a `[min, max]` range whatever the map size, and where they may land (see [Goods spread functions](../wiki/Goods-spread-functions.md)). Deposits form clusters as tight as the good's `clustering`; a cell holds at most one.
+- **`deposits` and `distribution`**: how many deposits the map gets, a `[min, max]` range whatever the map size, and where they may land (see [Deposits and distributions](../wiki/Economy.md#deposits-and-distributions)). Deposits form clusters as tight as the good's `clustering`; a cell holds at most one.
 - **`recipes`**: alternative input sets, each making one unit.
 - **`demandCoverage`**: how much of each need one unit covers, kept low enough that price, not coverage, decides what people buy. The cheapest coverage of each need must stay well below what townspeople earn. Pure ingredients cover no need, so only the trades that use them buy them.
 - **`carriage`**: the price of carrying one unit one decima. Bulky cheap goods stay local; dear goods pay more for guards and insurance, but still travel.
@@ -238,7 +238,7 @@ Living = needs met × (`NEEDS_SHARE` + `COMFORT_SHARE` × comfort score + `VARIE
 
 Each expense works after the run, measured by what was spent against the need of a state of that size. All are worked out on demand.
 
-- **Military → upkeep** (`Military.getUpkeep`): spending against its forces' power (`UPKEEP_COST`). Regiments hold population points; `Military.getTroops` shows them as troops at the map's population rate, rounded up, so changing that rate moves no economy or army figure. Its square root scales regiments' power in battle (`Military.getBattleUpkeep`) and the Military overview's power. Army size follows the war alert, and the budget only its root, so warlike states overstretch. It is 1 before the economy has run, and for an anarchy.
+- **Military → upkeep** (`Military.getUpkeep`): spending against its forces' power (`UPKEEP_COST`). Regiments hold population points; `Military.getTroops` shows them as troops at the map's population rate, rounded up, so changing that rate moves no economy or army figure. Its square root scales regiments' power in battle (`Military.getBattleUpkeep`) and the Military overview's power. Army size follows the war alert, and the budget only its root, so warlike states overstretch. It is 1 before the economy has run, and for an anarchy. An upkeep the user sets in Edit State (`state.upkeep`) replaces the computed one until cleared.
 - **Goods → equipment** (`Military.getEquipped`): a unit lists the goods that equip it (`unit.goods`). A state's stock of a good, in population points of troops, is its consumption (`Accounts.getConsumption`) × `EQUIPMENT` × the good's military coverage, split between the units needing it. Conscripts beyond it serve as levies, so the army's size stays and its strength falls. What the state has counts, not what it makes.
 - **Infrastructure → prosperity**: provision against `PROVISION_NEED`. Each province gets the state's spending by its people, less what its officials pocket (`StateOrders.getInfrastructure`), so far and foreign provinces are served worse.
 - **Administration → corruption**: see [Money and taxes](#money-and-taxes).
@@ -407,6 +407,6 @@ A constant at the edge of its range is a sign the range is too narrow.
 
 ## Further reading
 
-- [Goods spread functions](../wiki/Goods-spread-functions.md): the distribution expression language.
+- [Deposits and distributions](../wiki/Economy.md#deposits-and-distributions): the distribution expression language.
 - [economy-rework.md](../prd/economy-rework.md): the design record.
 - [generation-pipeline.md](../architecture/generation-pipeline.md): where the economy sits in map generation.

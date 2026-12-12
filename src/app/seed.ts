@@ -5,7 +5,7 @@ import { mapHistory } from "@/model/map-history";
 import { Options } from "@/model/options/options-model";
 import { Pins } from "@/model/options/pins";
 import { Dialog } from "@/ui/dialog/dialog";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { generateSeed } from "@/utils/probability-utils";
@@ -30,7 +30,7 @@ export function setSeed(precreatedSeed?: string): void {
 export function generateMapWithSeed(): void {
   const requested = ensureEl<HTMLInputElement>("seedInput").value;
   if (requested === options.map.seed) {
-    tip(t("The current map already has this seed"), false, "error");
+    toast(t("The current map already has this seed"), "error");
     return;
   }
   regeneratePrompt({ seed: requested });

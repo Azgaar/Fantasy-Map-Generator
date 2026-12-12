@@ -1,6 +1,6 @@
 import { type D3DragEvent, drag, type Selection, select } from "d3";
 import { Controllers } from "@/controllers";
-import { type Route, Routes, UNNAMED_ROUTE } from "@/model/economy/routes-generator";
+import { type Route, type RoutePoint, Routes, UNNAMED_ROUTE } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Tags } from "@/model/tags";
 import { redrawRoute as redrawRouteShape, setEditedRoute } from "@/renderers/draw-routes";
@@ -8,7 +8,8 @@ import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
 import { addControlCells, addControlPoints } from "@/ui/map/control-points";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { getSegmentId } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
@@ -30,14 +31,14 @@ function open(id: string): void {
   setEditedRoute(Number(id.slice(5))); // keep the route rendered while it is edited
   selectedRoute = select<SVGElement, unknown>(`#${id}`).on("click", addControlPoint);
 
-  tip(
+  StatusLine.pin(
+    "routeEditor",
     sentences(
       t("Drag control points to change the route"),
       t("Click on point to remove it"),
       t("Click on the route to add additional control point"),
       t("For major changes please create a new route instead")
-    ),
-    true
+    )
   );
   addControlCells();
   addControlPoints();
@@ -154,26 +155,26 @@ function updateRouteLength(route: Route): void {
     `${rn(route.length * options.map.units.distance.scale)} ${options.map.units.distance.unit}`;
 }
 
-function drawControlPoints(points: number[][]): void {
+function drawControlPoints(points: RoutePoint[]): void {
   select<SVGGElement, unknown>("#controlPoints")
-    .selectAll<SVGCircleElement, number[]>("circle")
+    .selectAll<SVGCircleElement, RoutePoint>("circle")
     .data(points)
     .join("circle")
-    .attr("cx", (d: number[]) => d[0])
-    .attr("cy", (d: number[]) => d[1])
-    .call(drag<SVGCircleElement, number[]>().on("start", dragControlPoint))
+    .attr("cx", d => d[0])
+    .attr("cy", d => d[1])
+    .call(drag<SVGCircleElement, RoutePoint>().on("start", dragControlPoint))
     .on("click", handleControlPointClick);
 }
 
-function drawCells(points: number[][]): void {
+function drawCells(points: RoutePoint[]): void {
   select<SVGGElement, unknown>("#controlCells")
     .selectAll("polygon")
     .data(points)
     .join("polygon")
-    .attr("points", (p: number[]) => String(Pack.getPolygon(p[2])));
+    .attr("points", p => String(Pack.getPolygon(p[2])));
 }
 
-type PointDrag = D3DragEvent<SVGCircleElement, number[], number[]>;
+type PointDrag = D3DragEvent<SVGCircleElement, RoutePoint, RoutePoint>;
 
 function dragControlPoint(event: PointDrag): void {
   const route = getRoute();
@@ -208,8 +209,8 @@ function addControlPoint(this: SVGElement, event: MouseEvent): void {
   const [x, y] = getPointer(event, this);
   const cellId = Pack.findCell(x, y);
 
-  const point = [rn(x, 2), rn(y, 2), cellId!];
-  const index = getSegmentId(route.points as [number, number][], point as [number, number], 2);
+  const point: RoutePoint = [rn(x, 2), rn(y, 2), cellId!];
+  const index = getSegmentId(route.points, point, 2);
   route.points.splice(index, 0, point);
 
   drawCells(route.points);
@@ -220,7 +221,7 @@ function addControlPoint(this: SVGElement, event: MouseEvent): void {
 
 function handleControlPointClick(this: SVGCircleElement): void {
   const controlPoint = select(this);
-  const point = controlPoint.datum() as number[];
+  const point = controlPoint.datum() as RoutePoint;
   const route = getRoute();
   if (route.points.length < 3) return; // can't remove or split point if only 2 points in route
 
@@ -232,7 +233,7 @@ function handleControlPointClick(this: SVGCircleElement): void {
 
   function splitRoute(): void {
     if (index < 1 || index > route.points.length - 2)
-      return void tip(t("A route cannot be split at its end point"), false, "error");
+      return void toast(t("A route cannot be split at its end point"), "error");
     const newRouteId = Routes.split(route.i, index);
     drawControlPoints(route.points);
     drawCells(route.points);
@@ -289,25 +290,20 @@ function openJoinRoutesDialog(): void {
             const selectedRouteId = +text.querySelector("select")!.value;
             const selectedRoute = pack.routes.find((r: Route) => r.i === selectedRouteId) as Route;
             joinRoutes(route, selectedRoute);
-            tip(t("Routes joined"), false, "success", 5000);
+            toast(t("Routes joined"), "success");
           }
         }
       ]
     });
   } else {
-    tip(
-      t("No routes to join with. Route must start or end at current route's start or end cell"),
-      false,
-      "error",
-      4000
-    );
+    toast(t("No routes to join with. Route must start or end at current route's start or end cell"), "error");
   }
 }
 
 function joinRoutes(route: Route, joinedRoute: Route): void {
   Routes.join(route.i, joinedRoute.i);
   Layers.draw("routes", "goods", "trade");
-  findEl("routesOverviewRefresh")?.click();
+  Dialog.refresh("routesOverview");
   drawControlPoints(route.points);
   redrawRoute(route);
   drawCells(route.points);
@@ -404,7 +400,7 @@ function removeRoute(): void {
       Routes.remove(getRoute().i);
       Dialog.close("routeEditor");
       Layers.draw("routes", "labels", "goods", "trade");
-      findEl("routesOverviewRefresh")?.click();
+      Dialog.refresh("routesOverview");
     }
   });
 }
@@ -415,7 +411,7 @@ function closeRouteEditor(): void {
 
   selectedRoute.on("click", null);
   setEditedRoute(null);
-  clearMainTip();
+  StatusLine.unpin("routeEditor");
 
   if (isCellsLayerForced) Layers.hide("cells");
   isCellsLayerForced = false;

@@ -130,7 +130,8 @@ function open(): void {
     title: t("Geographical Features Overview"),
     width: "fit-content",
     position,
-    onClose: closeFeaturesOverview
+    onClose: closeFeaturesOverview,
+    onRefresh: refreshOverview
   });
 }
 

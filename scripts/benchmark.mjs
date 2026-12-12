@@ -67,7 +67,9 @@ async function serve(label, dir, port) {
 function checkout(ref) {
   const dir = path.join(tmp, "base");
   execFileSync("git", ["worktree", "add", "--detach", "--quiet", dir, ref], { cwd: repo, stdio: "inherit" });
-  fs.symlinkSync(path.join(repo, "node_modules"), path.join(dir, "node_modules"), "dir");
+  const lock = file => fs.readFileSync(path.join(file, "package-lock.json"), "utf8");
+  if (lock(dir) === lock(repo)) fs.symlinkSync(path.join(repo, "node_modules"), path.join(dir, "node_modules"), "dir");
+  else execFileSync("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], { cwd: dir, stdio: "ignore" });
   return dir;
 }
 

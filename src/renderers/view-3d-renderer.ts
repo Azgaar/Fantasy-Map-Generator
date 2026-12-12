@@ -97,7 +97,7 @@ const create = async (canvas: HTMLCanvasElement, type = "viewMesh") => {
 
   const started = await (isGlobe ? newGlobe(canvas) : newMesh(canvas)).catch(error => {
     log.error("3D view failed to start:", error); // three needs WebGL 2
-    notify(t("Cannot load 3d library"), "error", 4000);
+    notify(t("Cannot load 3d library"), "error");
     return false;
   });
   if (!started) stop(); // free what was built before the failure; the flat map is what is on screen
@@ -730,7 +730,7 @@ async function buildMesh(build: number, width: number, height: number) {
     });
     if (!bakeResult && options.app.threeD.erosion) {
       log.warn("3D erosion bake failed, falling back to standard mesh");
-      notify(t("Eroded terrain is not supported on this device"), "warn", 4000);
+      notify(t("Eroded terrain is not supported on this device"), "warn");
       Options.set(o => (o.app.threeD.erosion = false));
       syncErosionUI();
     }

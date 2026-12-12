@@ -382,6 +382,17 @@ describe("land pathfinding respects terrain", () => {
     expect(points.some(([, , cellId]: any) => cells.biome[cellId] === GLACIER)).toBe(true);
   });
 
+  it("goes around an impassable zone", () => {
+    const blocked = [3, 4, 5].map(row => cellAt(row, 4));
+    (globalThis as any).pack.zones = [
+      { i: 0, name: "Wall", type: "Wall", color: "red", cells: blocked, impassable: true }
+    ];
+
+    const { points } = Journeys.findPath(START, END, "land", { avoidRoads: true });
+    expect(points.at(-1)?.[2]).toBe(END);
+    expect(points.some(([, , cellId]: any) => blocked.includes(cellId))).toBe(false);
+  });
+
   it("applies terrain on-road too, not just off-road", () => {
     const { cells } = (globalThis as any).pack;
     for (let row = 3; row <= 5; row++) for (let col = 3; col <= 5; col++) cells.biome[cellAt(row, col)] = GLACIER;

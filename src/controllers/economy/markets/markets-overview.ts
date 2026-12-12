@@ -25,7 +25,8 @@ import {
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -93,7 +94,8 @@ function open(): void {
     title: t("Markets Overview"),
     width: "auto",
     onClose: closeMarketsOverview,
-    position
+    position,
+    onRefresh: marketsTable.refresh
   });
 }
 
@@ -307,7 +309,10 @@ function applyMarketPaint(changes: ReadonlyMap<number, number>): void {
 function enterAddMarketMode(): void {
   options.app.mode = "addMarket";
   ensureEl("marketsAdd").classList.add("pressed");
-  tip(sentences(t("Click on a burg on the map to create a new market there"), t("Hold Shift to add multiple")), true);
+  StatusLine.pin(
+    "marketAdd",
+    sentences(t("Click on a burg on the map to create a new market there"), t("Hold Shift to add multiple"))
+  );
   select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", addMarketOnClick);
 }
 
@@ -315,7 +320,7 @@ function exitAddMarketMode(): void {
   options.app.mode = null;
   ensureEl("marketsAdd").classList.remove("pressed");
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("marketAdd");
 }
 
 function addMarketOnClick(this: SVGElement, ev: MouseEvent): void {
@@ -325,7 +330,7 @@ function addMarketOnClick(this: SVGElement, ev: MouseEvent): void {
 
   const burgId = pack.cells.burg[cellId];
   if (!burgId) {
-    tip(t("Click on a burg to create a new market — no burg found here"), false, "error");
+    toast(t("Click on a burg to create a new market — no burg found here"), "error");
     return;
   }
 

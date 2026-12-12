@@ -1,5 +1,5 @@
 import { select } from "d3";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
 import { ensureEl } from "@/utils/node-utils";
 import { applyDefaultViewboxEvents } from "./viewbox-events";
 
@@ -23,7 +23,7 @@ export function toggleMapPlacement(
   button.classList.add("pressed");
   cleanupActivePlacement = onStop;
   select<SVGGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", onClick);
-  tip(message, true, type);
+  StatusLine.pin("placement", message, type);
   return true;
 }
 
@@ -37,5 +37,5 @@ export function stopMapPlacement(): void {
       button.classList.remove("pressed");
     });
   applyDefaultViewboxEvents();
-  clearMainTip();
+  StatusLine.unpin("placement");
 }

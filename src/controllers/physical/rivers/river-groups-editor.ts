@@ -3,7 +3,7 @@ import { DEFAULT_RIVER_GROUP } from "@/model/physical/river-generator";
 import { Styles } from "@/model/styles/styles";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 
@@ -85,10 +85,10 @@ function addGroup(): void {
       .replace(/ /g, "_")
       .replace(/[^\w\s]/gi, "");
 
-    if (!group) return tip(t("Invalid group name"), false, "error");
+    if (!group) return toast(t("Invalid group name"), "error");
     if (Object.hasOwn(styles.rivers.groups, group))
-      return tip(t("Element with this name already exists. Provide a unique name"), false, "error");
-    if (Number.isFinite(+group.charAt(0))) return tip(t("Group name should start with a letter"), false, "error");
+      return toast(t("Element with this name already exists. Provide a unique name"), "error");
+    if (Number.isFinite(+group.charAt(0))) return toast(t("Group name should start with a letter"), "error");
 
     // the store is the only record of a group: a new one starts with the default group's style
     styles.rivers.groups[group] = structuredClone(styles.rivers.groups[DEFAULT_RIVER_GROUP]);

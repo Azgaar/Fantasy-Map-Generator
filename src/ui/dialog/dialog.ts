@@ -39,6 +39,7 @@ type DialogOptions = {
   beforeClose?: () => boolean | undefined;
   onClose?: () => void;
   onResize?: () => void;
+  onRefresh?: () => void; // brings the content up to date after the map data changed
 };
 
 type MessageOptions = Omit<DialogOptions, "buttons" | "persistent" | "rememberPosition"> & {
@@ -160,6 +161,11 @@ class DialogManager {
       if (!minimized && element.classList.contains("dialog-minimized")) continue;
       this.close(id);
     }
+  }
+
+  /** Run the refresh of every open dialog, or of the one asked */
+  refresh(id?: string): void {
+    for (const dialogId of id ? [id] : [...this.#dialogs.keys()]) this.#get(dialogId)?.options.onRefresh?.();
   }
 
   isOpen(id: string): boolean {

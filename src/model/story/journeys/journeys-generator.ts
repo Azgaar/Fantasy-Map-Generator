@@ -500,8 +500,9 @@ class JourneysModule {
       };
     }
 
+    const impassable = Routes.getImpassableCells();
     if (!avoidRoads) {
-      const chain = this.findRouteChain(from, to, cellId => isLand(cellId, pack));
+      const chain = this.findRouteChain(from, to, cellId => isLand(cellId, pack) && !impassable[cellId]);
       if (chain) {
         const points = this.collectRoutePoints(chain);
         if (this.isValidPath(points, "land")) return this.toResult(points);
@@ -509,7 +510,7 @@ class JourneysModule {
     }
 
     const pathCells = this.findPathAStar(from, to, (a, b) => {
-      if (!isLand(b, pack) && b !== to && b !== from) return Infinity;
+      if ((!isLand(b, pack) || impassable[b]) && b !== to && b !== from) return Infinity;
       const cost = this.getDistance(this.getPoint(a), this.getPoint(b)) * this.getTerrainCost(b);
       if (!this.hasRoute(b)) return cost;
       return cost * (avoidRoads ? OFF_ROAD_PENALTY : ON_ROAD_DISCOUNT);

@@ -15,7 +15,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { wiki } from "@/utils/common-utils";
 import { createFileInput, downloadFile, formatFileSize, uploadFile } from "@/utils/file-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -166,7 +166,7 @@ async function triggerRemove(i: number): Promise<void> {
   const heirs = NameBases.loaded().filter(base => base.extends === id);
   if (heirs.length) {
     const bases = heirs.map(heir => heir.name).join(", ");
-    tip(t("Cannot remove the base, others extend it: {{bases}}", { bases }), false, "error", 4000);
+    toast(t("Cannot remove the base, others extend it: {{bases}}", { bases }), "error");
     return;
   }
   Dialog.confirm({
@@ -237,7 +237,7 @@ async function offerUpload(data: string): Promise<void> {
   if (!parsed.length) return;
   const bases = await NamesbaseFile.withoutShipped(parsed);
   if (!bases.length) {
-    tip(t("The file holds only built-in namesbases"), false, "warn");
+    toast(t("The file holds only built-in namesbases"), "warn");
     return;
   }
   Dialog.message({

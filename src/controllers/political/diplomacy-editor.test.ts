@@ -6,7 +6,7 @@ import type { State } from "@/model/political/states-generator";
 import { Events } from "@/model/story/events";
 import { Layers } from "@/renderers/layers";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { DiplomacyEditor } from "./diplomacy-editor";
 
 vi.mock("@/renderers/layers", async () => ({
@@ -16,7 +16,7 @@ vi.mock("@/utils/path-utils", async importOriginal => ({
   ...(await importOriginal<typeof import("@/utils/path-utils")>()),
   getVertexPath: (cells: number[]) => `M${cells.join()}`
 }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), clearMainTip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
+vi.mock("@/ui/toasts", () => ({ toast: vi.fn() }));
 vi.mock("@/ui/map/viewbox-events", () => ({
   applyDefaultViewboxEvents: vi.fn(() => select("#viewbox").on("click", null).on(".drag", null))
 }));
@@ -265,6 +265,6 @@ describe("lifecycle", () => {
     states[2].removed = states[3].removed = true;
     DiplomacyEditor.open(1);
     expect(document.getElementById("diplomacyEditor")).toBeNull();
-    expect(tip).toHaveBeenCalledWith("There should be at least 2 states to edit the diplomacy", false, "error");
+    expect(toast).toHaveBeenCalledWith("There should be at least 2 states to edit the diplomacy", "error");
   });
 });

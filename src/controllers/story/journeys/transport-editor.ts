@@ -19,7 +19,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
@@ -142,7 +142,7 @@ function onNameChange(this: HTMLInputElement): void {
   const isTaken = Transports.all.some(other => other.name === newName && other.i !== type.i);
   if (!newName || isTaken) {
     this.value = type.name;
-    tip(newName ? t("A transport type with that name already exists") : t("Name cannot be empty"), true, "error", 8000);
+    toast(newName ? t("A transport type with that name already exists") : t("Name cannot be empty"), "error");
     return;
   }
 
@@ -168,7 +168,7 @@ function onHoursChange(this: HTMLInputElement): void {
   const hours = Math.round(+this.value);
   if (!Number.isFinite(hours) || hours < 1 || hours > MAX_HOURS_PER_DAY) {
     this.value = String(Transports.resolveHoursPerDay(type));
-    tip(t("Travel hours per day must be between 1 and {{max}}", { max: MAX_HOURS_PER_DAY }), true, "error", 6000);
+    toast(t("Travel hours per day must be between 1 and {{max}}", { max: MAX_HOURS_PER_DAY }), "error");
     return;
   }
 
@@ -198,7 +198,7 @@ function addType(): void {
 
   const input = document.querySelector<HTMLInputElement>(`#transportBody [data-id="${nextId}"] .ttName`);
   input?.select();
-  tip(t("Transport type added — rename it and set the speed, travel hours and domain."), true, "success", 5000);
+  toast(t("Transport type added — rename it and set the speed, travel hours and domain."), "success");
 }
 
 function triggerTypeRemove(this: HTMLElement): void {
@@ -209,12 +209,7 @@ function triggerTypeRemove(this: HTMLElement): void {
     journey.segments.some(segment => segment.transport === type.name)
   );
   if (isUsed) {
-    tip(
-      t("“{{transport}}” is used by existing segments. Reassign them first.", { transport: type.name }),
-      true,
-      "error",
-      8000
-    );
+    toast(t("“{{transport}}” is used by existing segments. Reassign them first.", { transport: type.name }), "error");
     return;
   }
 

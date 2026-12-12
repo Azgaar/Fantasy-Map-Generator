@@ -172,6 +172,14 @@ Search the existing issues first, then report at https://github.com/Azgaar/Fanta
 
 Say what happened, what you expected and how to repeat it, for example: "Load the attached map, rename Northport to Southport, save and reload: the name is Northport again." Add the FMG version, browser and OS, the .map file in a ZIP and any error text or screenshots
 
+### An Error window opened. What should I do?
+
+It means an operation failed, such as an export or an autosave. Press Copy in the window to put the error details, the FMG version and your browser on the clipboard, then paste them into a bug report on GitHub or in #fmg-bugs on Discord. Save the map first if you can. Mistakes like clicking where a burg can't be placed show as a short red message above the bottom line instead, and need no report
+
+### Where do tooltips and messages show?
+
+Hover a control to see its tooltip next to the pointer. On the map, the line at the bottom of the screen describes what the pointer is over: a burg, a label, or the active layer's value in the cell, such as its biome or height; over nothing to describe, it shows the hint of the tool in use. Results of actions and warnings appear above that line for a few seconds, errors stay until clicked; hover one to keep it, click it to close it. Options -> Interface settings -> Tooltip size scales all of them
+
 ### Does telling the assistant about a bug submit it to GitHub?
 
 No, chatting only gets advice. To file a report on Discord use /bug or /idea, or the message menu's Apps -> Report this as a bug. A moderator reviews it before it reaches GitHub; follow the GitHub link you get. You can also use the GitHub forms directly
@@ -282,7 +290,7 @@ To make your map cover more distance, go to Tools -> Units and increase the '1 m
 
 ### How do you encourage countries to grow land territory first before expanding across the sea?
 
-Open the States Editor and set the state type to Nomadic: nomads have a huge sea and lake crossing penalty. Then open the regeneration menu (cog button) in the same editor and click on 'Recalculate states'. The type is inherited from the state's culture on generation, so you may want to change the culture type in the Cultures Editor as well
+Open the States Overview and set the state type to Nomadic: nomads have a huge sea and lake crossing penalty. Then open the regeneration menu (cog button) in the same dialog and click on 'Recalculate states'. The type is inherited from the state's culture on generation, so you may want to change the culture type in the Cultures Editor as well
 
 ### What is Azgaar's Fantasy Map Generator?
 
@@ -342,7 +350,7 @@ A linked icon is loaded from its website each time, so it is missing offline, wh
 
 ### How can I create a new country?
 
-To create a new country open the States editor: Go to "Tools" -> "States". Look for a button to add a new state at the bottom of State Editor. Click on it and then click on a map to place a new state there. You can adjust the borders of your country using the States editor brush tool
+To create a new country open the States Overview: Go to "Tools" -> "States". Look for a button to add a new state at the bottom of the States Overview. Click on it and then click on a map to place a new state there. You can adjust the borders of your country using the States Overview brush tool
 
 ### How can I invade one country to another?
 
@@ -550,11 +558,11 @@ The tool and created maps are availalbe for free under the MIT license, see the 
 
 ### Is there a way to covert a state into a province of another state?
 
-Using States Editor you can paint with the color of other state in that region. Alternatively in Provinces Editor you can make the province independent and then merge that state into another one in States Editor
+Using States Overview you can paint with the color of other state in that region. Alternatively in Provinces Editor you can make the province independent and then merge that state into another one in States Overview
 
 ### How to change borders?
 
-State borders can be changed using Tools => States Editor. You can paint with a brush with the state that wins that terrain
+State borders can be changed using Tools => States Overview. You can paint with a brush with the state that wins that terrain
 
 ### Is there any way to import an image so it can generate the terrain? I have a map made already.
 
@@ -626,7 +634,7 @@ In Style, Dash array makes a line dashed: the numbers are dash and gap lengths, 
 
 ### How can I place states without filling whole map?
 
-Lower Growth rate in Options -> Configure -> Advanced: states expand less and leave neutral land. On an existing map, use the same slider in the States Editor's regenerate menu (cog button) and press Recalculate states. You can also lower individual states' Expansion
+Lower Growth rate in Options -> Configure -> Advanced: states expand less and leave neutral land. On an existing map, use the same slider in the States Overview's regenerate menu (cog button) and press Recalculate states. You can also lower individual states' Expansion
 
 ### How can i create lakes?
 
@@ -654,7 +662,7 @@ Open Tools -> States and click a state's color box to open the Color Picker; pic
 
 ### Can I fill a state or zone with hatching? Can hatching be colored?
 
-Yes. In the Color Picker click a hatching pattern in the row below the preset colors, then pick a color above to color the hatching. Click the selected pattern again to go back to a solid fill
+Yes. In the Color Picker click a hatching pattern in the row below the preset colors, then pick a color above to color the hatching. The first swatch of that row goes back to a solid fill. The arrow button at the end of the row shows all patterns and the extended options: tile size (25–1000%), rotation (0–180°) and a background color. The background color fills the gaps between the lines, so a chess board or a striped pattern gets two colors; the cross next to it removes the background
 
 ### How to change all emblems in a state?
 
@@ -694,11 +702,11 @@ Please use the Units Editor. It's available in Tools
 
 ### Can you create a name of a Castillian kingdom?
 
-Go to the "Tools" menu and select "States". There, you can find the specific state you want to rename, click on its name, and use the available options to regenerate the name. If you want to change the culture, do it first using States Editor as well
+Click the state label on the map, or the state's line in Tools -> States, to open the Edit State dialog. Click the pencil next to the name and use the available options to regenerate it. If you want to change the culture, do it first in the same dialog
 
 ### Can I auto generate borders instead of manually painting them in after battles?
 
-No, this feature is not supported. You can only adjust borders manually using the States Editor
+No, this feature is not supported. You can only adjust borders manually using the States Overview
 
 ### Is it possible to change the Heightmap in risk mode without regenerating the rivers?
 
@@ -938,7 +946,7 @@ A land's technology from 1 to 100 (0 where nobody lives), from hunter-gatherers 
 
 ### Why is my state called a Tribe, a Chiefdom or a Shamanate?
 
-Its capital's development is under 12, before the Bronze Age, so its people know no kingdoms: monarchies become Tribes, Chiefdoms or Paramount Chiefdoms (Hordes for nomads), republics Tribal Councils, unions Clans Unions and theocracies Shamanates. Change the form in the States editor, or raise the culture's level in the Cultures editor and regenerate development and states. See https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Development
+Its capital's development is under 12, before the Bronze Age, so its people know no kingdoms: monarchies become Tribes, Chiefdoms or Paramount Chiefdoms (Hordes for nomads), republics Tribal Councils, unions Clans Unions and theocracies Shamanates. Change the form in Edit State (click the state's label), or raise the culture's level in the Cultures editor and regenerate development and states. See https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Development
 
 ### Why can't a burg make tools, glass or gunpowder?
 
@@ -1018,7 +1026,7 @@ Yes. Your goods carry over to new maps and survive a page reload. Only multiplie
 
 ### Can I place a resource where I want? How to assign goods to cells manually?
 
-Yes. Open Tools -> Goods, click the brush button and paint the good on the map; each cell holds one good. To change where a good appears on generation, edit its spread function: https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Goods-spread-functions
+Yes. Open Tools -> Goods, click the brush button and paint the good on the map; each cell holds one good. To change where a good appears on generation, edit its distribution: https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Economy#deposits-and-distributions
 
 ### Where can I compare prices between markets?
 
@@ -1050,7 +1058,7 @@ Yes, press Space and type a name: states, burgs, rivers, markers and most other 
 
 ### What does right-click on the map do? How do I reach something hidden under another element?
 
-It lists everything at that spot across all layers, including what is hidden under other elements or on hidden layers. Click a row to open its editor. Shift + right-click opens the browser's own menu
+It lists everything at that spot across all layers, including what is hidden under other elements or on hidden layers. Click a row to open its editor. On a regiment, Attack foreign regiment starts a battle: click the regiment to attack. Shift + right-click opens the browser's own menu
 
 ### How do I undo a point while drawing a journey path?
 

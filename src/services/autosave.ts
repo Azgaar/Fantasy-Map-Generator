@@ -2,10 +2,12 @@
 
 import { Options } from "@/model/options/options-model";
 import { Services } from "@/services";
-import { tip } from "@/ui/tooltips";
+import { showError } from "@/ui/error-dialog";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { ra } from "@/utils/probability-utils";
+import { errorText } from "@/utils/string-utils";
 
 const MINUTE = 60000; // minute in milliseconds
 
@@ -18,22 +20,17 @@ export function initiateAutosave(): void {
 
     const diffInMinutes = (Date.now() - lastSavedAt) / MINUTE;
     if (diffInMinutes < timeoutMinutes) return;
-    if (options.app.mode) return tip(t("Autosave: map cannot be saved in edit mode"), false, "warn", 2000);
+    if (options.app.mode) return toast(t("Autosave: map cannot be saved in edit mode"), "warn");
 
     try {
-      tip(t("Autosave: saving map..."), false, "warn", 3000);
+      toast(t("Autosave: saving map..."), "warn");
       await Services.Save.writeToStorage(await Services.Save.prepareMapData(), "auto");
-      tip(t("Autosave: map is saved"), false, "success", 2000);
-
-      lastSavedAt = Date.now();
+      toast(t("Autosave: map is saved"), "success");
     } catch (error) {
       log.error(error);
-      tip(
-        t("Autosave failed: {{error}}", { error: (error as Error)?.message || t("Unknown error") }),
-        true,
-        "error",
-        4000
-      );
+      showError(error, t("Autosave failed: {{error}}", { error: errorText(error) }));
+    } finally {
+      lastSavedAt = Date.now(); // a failed save is tried again after the interval, not every tick
     }
   }
 
@@ -60,19 +57,19 @@ function startSaveReminder(): void {
 
   reminderInterval = setInterval(() => {
     if (options.app.mode) return;
-    tip(ra(message), true, "warn", 2500);
+    toast(ra(message), "warn");
   }, interval);
   reminderActive = true;
 }
 
 export function toggleSaveReminder(): void {
   if (reminderActive) {
-    tip(t("Save reminder is turned off. Press CTRL+Q again to re-initiate"), true, "warn", 2000);
+    toast(t("Save reminder is turned off. Press CTRL+Q again to re-initiate"), "warn");
     clearInterval(reminderInterval);
     Options.set(o => (o.app.autosave.remind = false));
     reminderActive = false;
   } else {
-    tip(t("Save reminder is turned on. Press CTRL+Q to turn off"), true, "warn", 2000);
+    toast(t("Save reminder is turned on. Press CTRL+Q to turn off"), "warn");
     Options.set(o => (o.app.autosave.remind = true));
     startSaveReminder();
   }

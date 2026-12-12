@@ -586,6 +586,26 @@
       "scale": 1,
       "dx": 0,
       "dy": 0
+    },
+    "groups": {
+      "gridIndexes": {
+        "attrs": {
+          "opacity": null,
+          "fill": "#808080",
+          "font-family": "Arial",
+          "stroke": "#ffffff",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "filter": null,
+          "mask": null
+        },
+        "options": {
+          "show": false,
+          "size": 0.25,
+          "dx": 0,
+          "dy": -1
+        }
+      }
     }
   },
   "heightmap": {

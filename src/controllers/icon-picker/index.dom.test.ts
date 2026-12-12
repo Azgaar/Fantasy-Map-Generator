@@ -14,7 +14,7 @@ beforeEach(() => {
   vi.spyOn(Icons, "load");
   (globalThis as Record<string, unknown>).options = { map: { customIcons: [] } };
   (globalThis as Record<string, unknown>).Options = { save: vi.fn(), iconsChanged: vi.fn() };
-  document.body.innerHTML = `${DIALOGS_MARKUP}<div id="tooltip"></div><svg id="defElements"><defs></defs></svg>`;
+  document.body.innerHTML = `${DIALOGS_MARKUP}<div id="statusLine"></div><svg id="defElements"><defs></defs></svg>`;
 });
 
 afterEach(async () => {

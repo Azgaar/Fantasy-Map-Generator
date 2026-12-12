@@ -5,7 +5,7 @@ import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { link } from "@/utils/common-utils";
 import { createFileInput } from "@/utils/file-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -359,7 +359,7 @@ async function connectToDropbox(): Promise<void> {
 
 function copyLinkToClipboard(): void {
   const link = ensureEl("sharableLink").getAttribute("href") ?? "";
-  navigator.clipboard.writeText(link).then(() => tip(t("Link is copied to the clipboard"), true, "success", 8000));
+  navigator.clipboard.writeText(link).then(() => toast(t("Link is copied to the clipboard"), "success"));
 }
 
 const URL_PATTERN = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-/]))?/;
@@ -377,7 +377,7 @@ function loadURL(): void {
         onClick: () => {
           const value = ensureEl<HTMLInputElement>("mapURL").value;
           if (!URL_PATTERN.test(value)) {
-            tip(t("Please provide a valid URL"), false, "error");
+            toast(t("Please provide a valid URL"), "error");
             return false;
           }
           void Services.Load.loadMapFromURL(value);

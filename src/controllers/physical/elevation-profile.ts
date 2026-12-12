@@ -22,9 +22,10 @@ import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-sch
 import { Csv } from "@/services/io/csv";
 import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
+import { Tooltip } from "@/ui/hover-tooltip";
 
 import { zoomTo } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { downloadFile } from "@/utils/file-utils";
 import { t } from "@/utils/i18n";
@@ -42,7 +43,7 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
   const firstCell = cells[0];
   const lastCell = cells.at(-1);
   if (firstCell === undefined || lastCell === undefined) {
-    tip(t("Elevation profile: no data"), true, "error");
+    toast(t("Elevation profile: no data"), "error");
     return;
   }
 
@@ -460,7 +461,7 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
         hDot.attr("cx", pt[0]).attr("cy", pt[1]);
         const dist = rn((idx / Math.max(1, cells.length - 1)) * routeLen);
         const burgId = chartData.burg[idx];
-        tip(
+        Tooltip.show(
           [
             `${dist} ${options.map.units.distance.unit} from start`,
             `Elevation: ${chartData.height[idx]} ${options.map.units.height.unit}`,
@@ -468,13 +469,14 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
             burgId ? ((pack.burgs[burgId] as Burg).name ?? null) : null
           ]
             .filter(Boolean)
-            .join(". ")
+            .join(". "),
+          event.currentTarget as Element
         );
       })
-      .on("mouseleave", () => {
+      .on("mouseleave", (event: MouseEvent) => {
         vLine.attr("x1", -200).attr("x2", -200);
         hDot.attr("cx", -200).attr("cy", -200);
-        tip("");
+        Tooltip.hide(event.currentTarget as Element);
       });
   }
 
