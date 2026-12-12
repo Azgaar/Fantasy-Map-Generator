@@ -137,7 +137,7 @@ All four surfaces live in `ui/`, since controllers, services and `app/` all use 
 - `Tooltip.show(message, owner)`: show formatted text by the pointer while it stays over the owner (chart bars, graphs, the hierarchy tree).
 - `Tooltip.hide()`.
 - Automatic `data-tip` handling: one delegated pointer listener on the document replaces the per-container `mousemove` listeners and the explicit `showDataTip` wiring. It builds the tip text as today: the clipped value first, then `data-tip` (or the parent's), the shortcut on desktop, the Shift+Click hint on remove controls, the lock explanation on lock icons. `data-no-clipped-tip` still opts out.
-- Timing: 500 ms delay while no tooltip is shown; a shown tooltip changes at once to the next control's. After the pointer leaves the control the tooltip stays where it is for 500 ms, so a brief slip off the control does not hide it; reaching another control in that time changes it at once. Once hidden, the next control waits again.
+- Timing: 1 s delay while no tooltip is shown; a shown tooltip changes at once to the next control's. After the pointer leaves the control the tooltip stays where it is for 500 ms, so a brief slip off the control does not hide it; reaching another control in that time changes it at once. Once hidden, the next control waits again.
 - Placement: 14 px right and 18 px below the pointer. It flips horizontally or vertically if it would leave the viewport, and follows the pointer while over the same element.
 - Hidden on `pointerdown`, `wheel`, `keydown`, window `blur`, 500 ms after leaving the element, and when the element is removed from the page.
 - Not shown inside the map (`#map`): a `data-tip` there (legend, scale bar, regiment handles, culture centres) goes to `StatusLine.readout`.
@@ -163,7 +163,7 @@ All four surfaces live in `ui/`, since controllers, services and `app/` all use 
 **Error dialog (new).** `showError(error, context?)` opens a `Dialog.message` titled "Error":
 
 - Body: `context` (what the user was doing, translated) and the error's message.
-- A `<details>` block with the stack, app version and user agent, plus a "Copy details" button.
+- The stack shown below it, and a "Copy" button that copies the stack with the app version and user agent.
 - A global handler for `error` and `unhandledrejection`, installed by `app/` at boot. It ignores errors whose source is another origin or an extension URL, and `ResizeObserver` loop notices. It shows each distinct message once per session.
 
 ### Call-site classification
@@ -217,5 +217,5 @@ Tests check what the user sees: the text and position of the surface, and when i
 ## Further Notes
 
 - `title` attributes stay banned for help text (`ui-style-guide.md`): `data-tip` is the only way to give a control a tooltip.
-- New interface strings ("Copy details", "Error", the tour texts) follow the translation rules. Existing keys are reused where they exist, and the locale pass runs once the feature is done.
+- New interface strings ("Error", the tour texts) follow the translation rules. Existing keys are reused where they exist, and the locale pass runs once the feature is done.
 - The pinned-hint workaround (pinning a timed result so hovering does not erase it) disappears with toasts. That is the main reason most pinned calls are not status hints.

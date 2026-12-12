@@ -29,11 +29,13 @@ export function applyDefaultViewboxEvents(): void {
     .on("pointerover", () =>
       StatusLine.readout(sentences(t("Drag to change the position"), t("Click to hide the legend box")))
     )
+    .on("pointerout", () => StatusLine.readout(""))
     .on("click", hideLegendBox)
     .call(drag<SVGGElement, unknown>().on("start", dragLegendBox));
 
   select(Layers.get("scaleBar").find())
     .on("pointerover", () => StatusLine.readout(t("Units Editor")))
+    .on("pointerout", () => StatusLine.readout(""))
     .on("click", () => Controllers.UnitsEditor.open());
 }
 

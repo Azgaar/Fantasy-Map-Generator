@@ -26,11 +26,11 @@ export function initiateAutosave(): void {
       toast(t("Autosave: saving map..."), "warn");
       await Services.Save.writeToStorage(await Services.Save.prepareMapData(), "auto");
       toast(t("Autosave: map is saved"), "success");
-
-      lastSavedAt = Date.now();
     } catch (error) {
       log.error(error);
       showError(error, t("Autosave failed: {{error}}", { error: errorText(error) }));
+    } finally {
+      lastSavedAt = Date.now(); // a failed save is tried again after the interval, not every tick
     }
   }
 

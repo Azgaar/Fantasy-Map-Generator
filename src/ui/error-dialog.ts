@@ -11,7 +11,7 @@ const IGNORED = /ResizeObserver loop|dynamically imported module|Importing a mod
 const reported = new Set<string>(); // uncaught errors already shown this session
 let appVersion = ""; // for the report, given at boot: the versioning service sits above the UI
 
-/** Tell the user an operation failed, with the details to copy into a bug report */
+/** Tell the user an operation failed, with the details to copy into a bug report; `context` is markup, as `t()` returns it */
 export function showError(error: unknown, context?: string): void {
   const failure = error instanceof Error ? error : new Error(String(error));
   const trace = (failure.stack || failure.toString()).replace(/\b(https?|file):\/\/[^\s)]*\//g, ""); // file names only
@@ -22,7 +22,7 @@ export function showError(error: unknown, context?: string): void {
     id: "errorDialog", // a new error replaces the one shown
     title: t("Error"),
     width: "28em",
-    message: /* html */ `${context ? `<p>${escapeHtml(context)}</p>` : ""}
+    message: /* html */ `${context ? `<p>${context}</p>` : ""}
       ${t("If the issue persists, please copy the message below and report it on {{- github}}.", { github })}
       <p id="errorBox" style="white-space: pre-wrap">${escapeHtml(trace)}</p>`,
     buttons: [

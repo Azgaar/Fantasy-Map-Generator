@@ -444,6 +444,7 @@ function stateChangeTags(stateId: number, line: HTMLElement, input: HTMLInputEle
   input.value = Tags.format(state.tags);
   line.dataset.tags = Tags.format(state.tags);
   if (filterState.search) statesTable.refresh();
+  refreshStateEditor();
 }
 
 function closeStatesOverview(): void {
@@ -739,6 +740,7 @@ function stateChangeFill(fillBox: FillBoxElement): void {
     pack.states[state].color = newFill;
     Layers.draw("states");
     Layers.draw("military");
+    refreshStateEditor();
   };
 
   void Controllers.ColorPicker.open(currentFill, callback);
@@ -774,6 +776,7 @@ function toggleFog(state: number, cl: DOMTokenList): void {
   const id = `focusState${state}`;
   cl.contains("inactive") ? fog(id, path) : unfog(id);
   cl.toggle("inactive");
+  refreshStateEditor();
 }
 
 function toggleLegend(): void {
@@ -986,7 +989,7 @@ function openRegenerationMenu(): void {
 }
 
 function recalculateStates(must?: boolean): void {
-  if (!must && !ensureEl<HTMLInputElement>("statesAutoChange").checked) return;
+  if (!must && !ensureEl<HTMLInputElement>("statesAutoChange").checked) return void refreshStateEditor();
 
   // opt-in regeneration ("auto-apply changes"), so it takes the current request for the province
   // ratio rather than a fact of the map. See docs/architecture/configuration.md#the-test
@@ -999,6 +1002,7 @@ function recalculateStates(must?: boolean): void {
   }
 
   refreshStatesOverview();
+  refreshStateEditor();
 }
 
 function randomizeStatesExpansion(): void {
@@ -1378,6 +1382,7 @@ async function uploadStatesCsv(text: string): Promise<void> {
 
   Layers.draw("states", "borders", "burgIcons", "labels", "provinces", "military", "emblems", "population");
   refreshStatesOverview();
+  refreshStateEditor();
 }
 
 function updateLockStatus(stateId: number, classList: DOMTokenList): void {
@@ -1385,6 +1390,10 @@ function updateLockStatus(stateId: number, classList: DOMTokenList): void {
 
   classList.toggle("icon-lock-open");
   classList.toggle("icon-lock");
+  refreshStateEditor();
 }
+
+/** An open Edit State shows what was changed here */
+const refreshStateEditor = () => Dialog.refresh("stateEditor");
 
 export const StatesOverview = { open, showChart: showStatesChart, refresh: refreshStatesOverview };

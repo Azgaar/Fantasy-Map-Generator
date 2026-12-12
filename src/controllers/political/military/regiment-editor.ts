@@ -609,6 +609,7 @@ function closeEditor(): void {
   ensureEl("regimentAdd").classList.remove("pressed");
   ensureEl("regimentAttack").classList.remove("pressed");
   ensureEl("regimentAttach").classList.remove("pressed");
+  for (const key of ["regimentAdd", "regimentAttack", "regimentMerge"]) StatusLine.unpin(key);
   applyDefaultViewboxEvents();
   selectedRegiment = null;
   Dialog.destroy("regimentEditor");

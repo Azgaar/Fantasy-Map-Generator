@@ -132,6 +132,7 @@ describe("hover tooltip", () => {
   test("a tapped control shows its tip at once for a while", () => {
     pointer("pointerover", document.getElementById("a")!, { pointerType: "touch" });
     pointer("pointerdown", document.getElementById("a")!, { pointerType: "touch" });
+    pointer("pointerout", document.getElementById("a")!, { pointerType: "touch" }); // the finger lifts
     expect(shown()).toBe("Add");
     vi.advanceTimersByTime(3100);
     expect(shown()).toBe("");

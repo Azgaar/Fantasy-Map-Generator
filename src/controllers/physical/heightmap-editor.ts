@@ -633,6 +633,7 @@ async function regenerateErasedData(): Promise<void> {
   pack.provinces = [];
   pack.religions = [];
   pack.relief = [];
+  pack.zones = [];
 
   const erosionAllowed = options.app.heightmapEditor.allowErosion;
   await ErasePipeline.run({ erosion: erosionAllowed });

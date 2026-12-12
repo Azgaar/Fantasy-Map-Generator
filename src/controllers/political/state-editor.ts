@@ -615,8 +615,9 @@ function changeForm(form: string): void {
 
 function addCustomForm(): void {
   refresh(); // the list shows the current form again until a new one is given
+  const id = stateId;
   Dialog.prompt(t("Enter custom form name"), { default: "" }, form => {
-    if (!form.trim()) return;
+    if (!form.trim() || id !== stateId) return; // the editor was closed or shows another state by now
     States.setForm(stateId, form);
     onFullNameChange();
   });

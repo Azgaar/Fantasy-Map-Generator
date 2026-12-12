@@ -232,6 +232,12 @@ describe("parseStyles", () => {
     expect(parsed.ocean.groups.oceanWaves).toEqual(Styles.defaults.ocean.groups.oceanWaves);
   });
 
+  test("styles older than the grid numbers each get their own, not one shared record", () => {
+    const first = Styles.parse(ink);
+    first.grid.groups.gridIndexes.options.show = true;
+    expect(Styles.parse(ink).grid.groups.gridIndexes.options.show).toBe(false);
+  });
+
   test("existing coastal-wave styles default to Waves without losing their settings", () => {
     const doc = structuredClone(Styles.defaults);
     const { type: _, ...options } = { ...doc.ocean.groups.oceanWaves.options, render: true, density: 1.5 };

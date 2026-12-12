@@ -405,10 +405,10 @@ const oceanWaves = meta(
     })
   }),
   { gate: "options.render", label: t("Ocean embellishment") }
-).default({
+).default(() => ({
   attrs: { opacity: 0.5, stroke: "#1f3846", "stroke-width": 0.5, "stroke-dasharray": null, filter: null },
   options: { render: false, type: "waves", density: 1, length: 1, reach: 4, halo: 0.25 }
-});
+}));
 
 // how a layer's size follows the zoom (renderers/viewport/viewport.ts)
 const zoomSizeOption = (zoomSize: ZoomSize) =>
@@ -501,7 +501,7 @@ export const stylesSchema = z.strictObject({
       .strictObject({
         cellIndexes: indexes(t("Render cell ID numbers"))
       })
-      .default({ cellIndexes: indexesDefault({ size: 0.15, dy: 0 }) })
+      .default(() => ({ cellIndexes: indexesDefault({ size: 0.15, dy: 0 }) }))
   }),
   coastline: z.strictObject({
     groups: z.strictObject({
@@ -651,7 +651,7 @@ export const stylesSchema = z.strictObject({
       .strictObject({
         gridIndexes: indexes()
       })
-      .default({ gridIndexes: indexesDefault({ size: 0.25, dy: -1 }) })
+      .default(() => ({ gridIndexes: indexesDefault({ size: 0.25, dy: -1 }) }))
   }),
   heightmap: z.strictObject({ groups: z.strictObject({ landHeights, oceanHeights }) }),
   ice: z.strictObject({ attrs: z.strictObject({ opacity, fill, ...strokeGroup, filter }) }),

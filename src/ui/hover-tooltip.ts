@@ -154,9 +154,9 @@ class HoverTooltip {
     if (!this.touch) this.hide();
   };
 
-  // left the window
+  // left the window; a lifted finger leaves nothing: its tooltip stays for TOUCH_TIME
   private onPointerOut = (event: PointerEvent): void => {
-    if (event.relatedTarget) return;
+    if (event.relatedTarget || event.pointerType === "touch") return;
     this.over = null;
     this.hide();
     StatusLine.readout("");

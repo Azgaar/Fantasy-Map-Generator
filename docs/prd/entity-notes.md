@@ -14,7 +14,7 @@ The consequences are structural, not incidental:
   the orphan then silently re-attaches to whatever new entity takes that index.
 - **Manual lifecycle sync.** Roughly ten blocks exist only to keep the side table aligned: burg
   renumbering (`burgs-generator.ts:787-909`), regiment id rewrite on state merge
-  (`states-editor.ts:1698`), the duplicate-marker-id patch (`load.ts:641`), marker removal,
+  (`states-overview.ts`), the duplicate-marker-id patch (`load.ts:641`), marker removal,
   added-label removal, resample splicing.
 - **Lake notes are broken.** `draw-lakes.ts:13` renders `<use href="#feature_N" data-f="N">` with no
   `id`, but `lakes-editor.ts:343` still reads `selectedLake.attr("id")` → `null`, and
@@ -223,8 +223,8 @@ cover `name` alongside `note` — it is the same lookup. Serves `heightmap-edito
 - `src/controllers/story/notes-editor.ts` — aggregate list, entity-name header, CSV upload/download.
 - `src/controllers/story/markers/markers-editor.ts`, `markers-overview.ts` — read `marker.name`/`marker.note`;
   drop the note filters at `markers-overview.ts:390,411`.
-- `src/controllers/political/states-editor.ts` — delete the regiment note cleanup at `:985` and the id rewrite
-  at `:1698` (the merge already spreads the regiment object, so `note` rides along); add the row
+- `src/controllers/political/states-overview.ts` — delete the regiment note cleanup and the id rewrite
+  (the merge already spreads the regiment object, so `note` rides along); add the row
   note button.
 - `src/controllers/physical/lakes-editor.ts:343` — resolve the feature via `data-f`, fixing the null-id bug.
 - `src/controllers/political/burgs/burg-editor.ts`, `river-editor.ts`, `route-editor.ts`, `regiment-editor.ts`,
