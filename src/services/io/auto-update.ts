@@ -2449,6 +2449,11 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       if (content !== icon.content) CustomIcons.update(icon.id, { content });
     }
   }
+
+  if (isOlderThan("1.163.0")) {
+    // v1.163.0 reworks the climate model
+    // TBU: contain all migration in this code block
+  }
 }
 
 // rendered for the geometry the steps measure, in a shadow root so its ids never meet the live map's
