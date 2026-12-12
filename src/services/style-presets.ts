@@ -148,6 +148,8 @@ function ensureGroupStyles(): void {
   Rivers.ensureRiverGroupStyles();
 }
 
+let applied = ""; // the store as the last preset left it
+
 /** Put a preset record into the store and onto the map */
 function apply(presetJson: unknown): void {
   const parsed = parse(presetJson);
@@ -158,6 +160,7 @@ function apply(presetJson: unknown): void {
 
   Styles.set(parsed);
   ensureGroupStyles();
+  applied = JSON.stringify(styles);
 
   StyleWriter.writeAll();
   // the defs resources are renderer-owned; their appliers shape them from the store
@@ -167,6 +170,9 @@ function apply(presetJson: unknown): void {
     HeightmapColorSchemes.ensure(options.scheme);
   }
 }
+
+/** True when the style is no longer what the last applied preset left: there are changes a new preset would drop */
+const isModified = (): boolean => JSON.stringify(styles) !== applied;
 
 /** The start-up path: the previously selected default or custom style */
 async function applyOnLoad(): Promise<void> {
@@ -190,6 +196,7 @@ export const StylePresetsService = {
   loadOrDefault,
   apply,
   applyOnLoad,
+  isModified,
   ensureGroupStyles,
   saveCustom: (name: string, json: string): void => localStorage.setItem(name, json),
   removeCustom: (name: string): void => localStorage.removeItem(name)

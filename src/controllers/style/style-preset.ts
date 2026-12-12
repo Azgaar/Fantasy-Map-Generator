@@ -16,20 +16,15 @@ import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { isValidJSON } from "@/utils/string-utils";
 
-const CONFIRMED_KEY = "fmg-style-change-confirmed"; // session-scoped: ask once per session
-
-/** Apply a preset from the UI: once per session the user confirms losing unsaved changes */
+/** Apply a preset from the UI: the user confirms first when the style has changes of their own to lose */
 function requestChange(name: string): void {
-  if (sessionStorage.getItem(CONFIRMED_KEY)) return void change(name);
+  if (!StylePresetsService.isModified()) return void change(name);
 
   Dialog.confirm({
     title: t("Change style preset"),
     message: t("Are you sure you want to change the style preset? All unsaved style changes will be lost"),
     confirm: t("Change"),
-    onConfirm: () => {
-      sessionStorage.setItem(CONFIRMED_KEY, "true");
-      void change(name);
-    }
+    onConfirm: () => void change(name)
   });
 }
 

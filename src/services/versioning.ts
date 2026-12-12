@@ -124,7 +124,7 @@ function announceVersion(): void {
   if (!storedVersion || compareVersions(storedVersion, VERSION, { major: true, minor: true, patch: false }).isOlder) {
     setTimeout(() => {
       localStorage.setItem("version", VERSION); // stored once shown, so the window opens once
-      Services.ReleaseNotes.open({ afterUpdate: true });
+      Services.ReleaseNotes.open(storedVersion ? { afterUpdate: true } : { welcome: true });
     }, 6000);
   } else if (compareVersions(storedVersion, VERSION).isOlder) {
     localStorage.setItem("version", VERSION);

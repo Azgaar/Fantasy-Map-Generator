@@ -180,7 +180,7 @@ function renderState(state: State): string {
     type =>
       `<option value="${type}" ${type === state.type ? "selected" : ""}>${CULTURE_TYPE_LABELS[type] ?? type}</option>`
   ).join("");
-  return section("state", t("State"), [state.formName, typeLabel].filter(Boolean).join(" · "), "", [
+  return section("state", t("State"), escapeHtml(state.formName || ""), "", [
     row(t("Name"), escapeHtml(state.name), {
       action: "rename",
       button: actionButton("rename", "icon-pencil", t("Rename")),

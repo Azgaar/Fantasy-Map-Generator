@@ -12,7 +12,7 @@ Check out [Dev board](https://github.com/users/Azgaar/projects/3/views/1?sumFiel
 
 Current version of the Fantasy Map Generator is the latest `master` branch. You can download it here: https://github.com/Azgaar/Fantasy-Map-Generator/archive/refs/heads/master.zip. Also see [the wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Q&A#can-i-use-the-generator-offline).
 
-**[1.162.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.162.0) - 2026-12-11**:
+**[1.162.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.162.0) - 2026-12-12**:
 
 - Tooltips redesign
 - State Editor
@@ -20,6 +20,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Color picker: multi-color hatchings
 - Zones Editor: mark a zone as impassable so routes go around it
 - Grid: tile numbers for hex and square grids
+  – Startup message improvement and UI tour rework
 
 **[1.161.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.161.0) - 2026-12-03**:
 
