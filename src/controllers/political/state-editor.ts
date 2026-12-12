@@ -58,7 +58,7 @@ function open(id: number): void {
     maxHeight: window.innerHeight - 20, // all sections open can outgrow the screen
     position: { my: "left top", at: "left+10 top+10", of: "svg" },
     onClose: close,
-    onRefresh: refreshKeepingEdit
+    onRefresh: refresh
   });
   window.addEventListener("resize", fitHeight);
 }
@@ -122,8 +122,6 @@ function renderDialog(): void {
   const root = ensureEl(dialogId);
   root.addEventListener("click", onClick);
   root.addEventListener("change", onFieldChange);
-  root.addEventListener("keydown", onKeydown);
-  root.addEventListener("keyup", onKeyup);
   root.addEventListener("focusout", onFocusout);
   root.addEventListener("mousedown", event => {
     if ((event.target as HTMLElement).closest(".keepFocus")) event.preventDefault(); // the field being edited keeps the focus
@@ -131,7 +129,7 @@ function renderDialog(): void {
 
   ensureEl("stateEditorEmblem").addEventListener("click", editEmblem);
   ensureEl("stateEditorColor").addEventListener("click", changeColor);
-  ensureEl("stateEditorRefresh").addEventListener("click", refreshKeepingEdit);
+  ensureEl("stateEditorRefresh").addEventListener("click", refresh);
   ensureEl("stateEditorLabel").addEventListener("click", editLabel);
   ensureEl("stateEditorLocate").addEventListener("click", locate);
   ensureEl("stateEditorFocus").addEventListener("click", toggleFocus);
@@ -171,22 +169,6 @@ function refresh(): void {
     renderDiplomacy(state),
     renderMilitary(state)
   ].join("");
-}
-
-/** Other editors refresh this one by its Refresh button: the field being edited stays open with what was typed */
-function refreshKeepingEdit(): void {
-  const editing = findEl(dialogId)?.querySelector<HTMLElement>(".editing");
-  const draft = editing?.querySelector<HTMLInputElement | HTMLSelectElement>(".edit input, .edit select");
-  refresh();
-  if (!editing || !draft) return;
-  const row = findEl(dialogId)?.querySelector<HTMLElement>(`[data-field="${editing.dataset.field}"]`);
-  const control = row?.querySelector<HTMLInputElement | HTMLSelectElement>(".edit input, .edit select");
-  if (!row || !control) return;
-  row.classList.add("editing");
-  control.value = draft.value;
-  control.focus();
-  if (draft instanceof HTMLInputElement && control instanceof HTMLInputElement && draft.selectionStart !== null)
-    control.setSelectionRange(draft.selectionStart, draft.selectionEnd);
 }
 
 function renderState(state: State): string {
@@ -565,19 +547,7 @@ function onFieldChange(event: Event): void {
   else if (key === "alert") changeAlert((control as HTMLInputElement).valueAsNumber);
 }
 
-/** Enter keeps the value, Escape drops it; both turn the field back into text. Escape is the field's, not the dialog's */
-function onKeydown(event: KeyboardEvent): void {
-  if (!(event.target as HTMLElement).closest(".editing")) return;
-  if (event.key === "Escape") event.preventDefault();
-  else if (event.key === "Enter") (event.target as HTMLElement).blur();
-}
-
-function onKeyup(event: KeyboardEvent): void {
-  if (event.key !== "Escape" || !(event.target as HTMLElement).closest(".editing")) return;
-  event.stopPropagation(); // hotkeys close all dialogs on Escape
-  refresh();
-}
-
+/** A field left turns back into text */
 function onFocusout(event: FocusEvent): void {
   const editing = (event.target as HTMLElement).closest(".editing");
   if (editing && !editing.contains(event.relatedTarget as Node | null)) editing.classList.remove("editing");
