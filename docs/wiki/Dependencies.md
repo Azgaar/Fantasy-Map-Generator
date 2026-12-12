@@ -10,7 +10,6 @@ The source build uses these runtime packages:
 - [Lineclip](https://github.com/mapbox/lineclip) by Vladimir Agafonkin
 - [Three.js](https://github.com/mrdoob/three.js) by mrdoob and Three.js contributors — the 3D scene, loaded on demand
 - [three-subdivide](https://github.com/stevinz/three-subdivide) by Stephens Nunnally — smooth geometry in the 3D view
-- [Driver.js](https://driverjs.com) for the guided UI tour
 - [Quill 2](https://quilljs.com) — the rich text editor in the Notes editor
 - [Alea](https://github.com/coverslide/node-alea) for seeded random numbers
 - [JSZip](https://github.com/Stuk/jszip) by Stuart Knightley, David Duponchel, Franz Buchinger and António Afonso — tile export and icon archives, loaded on demand

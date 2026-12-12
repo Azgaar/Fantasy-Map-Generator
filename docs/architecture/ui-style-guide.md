@@ -43,7 +43,7 @@ as `style="${LABEL}"`), no d3 `.style(…)` / `.attr("style", …)`, no `element
 in a `<style>` block or its component's stylesheet. Code sets a style only for a value it computes
 (a position, a size from data) or to show and hide.
 
-Not CSS files: a co-located `.css` import is for third-party sheets (`quill`, `driver.js`).
+Not CSS files: a co-located `.css` import is for third-party sheets (`quill`).
 
 ### Moving a rule
 
