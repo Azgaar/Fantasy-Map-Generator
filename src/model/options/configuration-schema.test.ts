@@ -85,9 +85,22 @@ describe("the schema describes the value, not merely its type", () => {
 
   it("repairs a wind direction that is not one", () => {
     const map = defaults();
-    map.climate = { ...map.climate, winds: [225, 45, 225, 315, 135, 400] };
+    map.climate = { ...map.climate, winds: [{ latitude: 45, direction: 400 }] };
 
     expect(repair("map", map).map.climate.winds).toEqual(defaults().climate.winds);
+  });
+
+  it("keeps a broken biome in its place, and drops a matrix that names a removed one", () => {
+    const map = defaults();
+    const custom = { ...map.biomes.list[4], i: 13, name: "Fungal forest", removed: true };
+    map.biomes.list = [...map.biomes.list.slice(0, 5), "broken" as never, ...map.biomes.list.slice(6), custom];
+    map.biomes.matrix[2][10] = 13;
+
+    const { biomes } = repair("map", map).map;
+    expect(biomes.list).toHaveLength(14); // ids are indexes: none may shift
+    expect(biomes.list[5].removed).toBe(true);
+    expect(biomes.list[6]).toEqual(defaults().biomes.list[6]);
+    expect(biomes.matrix).toEqual(defaults().biomes.matrix);
   });
 
   it("recovers a map whose climate section is corrupt without losing the rest", () => {

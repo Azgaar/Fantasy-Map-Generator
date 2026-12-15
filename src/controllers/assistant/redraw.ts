@@ -43,6 +43,9 @@ const ENTITY_LAYERS: Record<string, Record<string, readonly LayerId[]>> = {
   market: { "*": ["markets"] }
 };
 
+/** What shows the current date */
+const DATE_LAYERS: LayerId[] = ["winds", "temperature", "precipitation"];
+
 /** Fields of any entity that always draw the same layer, or nothing */
 const SHARED_FIELDS: Record<string, readonly LayerId[]> = { label: ["labels"], coa: ["emblems"], note: [], lock: [] };
 
@@ -50,6 +53,7 @@ function rowLayers({ key, field }: Pick<ChangeRow, "key" | "field">): readonly L
   const type = key.split(":")[0];
   if (type === "cells") return CELL_FIELDS[field]?.layers ?? [];
   if (type === "deals") return ["goods", "trade"];
+  if (type === "lore") return field === "calendar.month" || field === "calendar.day" ? DATE_LAYERS : [];
   const rules = ENTITY_LAYERS[type];
   if (!rules) return [];
   const name = field.split(".")[0];

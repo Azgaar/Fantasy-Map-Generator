@@ -108,7 +108,7 @@ interface BiomeProps {
 class BattleGroundRenderer {
   /** A biome's ground: its map colour made pale, so the plan stays light and every biome reads alike */
   getTint(biome: number): string {
-    const color = hcl(pack.biomes?.[biome]?.color ?? "");
+    const color = hcl(options.map.biomes.list[biome]?.color ?? "");
     if (Number.isNaN(color.l)) return PAPER;
     const chroma = Number.isNaN(color.c) ? 0 : Math.min(color.c * TINT_CHROMA[0], TINT_CHROMA[1]);
     return hcl(color.h, chroma, TINT_LIGHTNESS).formatHex();
@@ -227,9 +227,9 @@ class BattleGroundRenderer {
   }
 
   private getBiomeProps(biome: number): BiomeProps {
-    const pool = pack.biomes?.[biome]?.icons ?? {};
+    const pool = options.map.biomes.list[biome]?.icons ?? {};
     const trees = Object.fromEntries(Object.entries(pool).filter(([entry]) => TREES.has(POOL[entry])));
-    return { pool, trees, density: Math.sqrt((pack.biomes?.[biome]?.iconsDensity ?? 0) / 250) * OPEN_SHARE };
+    return { pool, trees, density: Math.sqrt((options.map.biomes.list[biome]?.iconsDensity ?? 0) / 250) * OPEN_SHARE };
   }
 
   /** What stands on a spot, if anything: the ground it lies on picks it */

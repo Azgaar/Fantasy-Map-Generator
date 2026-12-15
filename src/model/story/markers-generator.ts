@@ -1615,7 +1615,9 @@ class MarkersModule {
   }
 
   private listRifts({ cells }: PackedGraph) {
-    return cells.i.filter(i => !this.occupied[i] && cells.pop[i] <= 3 && pack.biomes[cells.biome[i]].habitability);
+    return cells.i.filter(
+      i => !this.occupied[i] && cells.pop[i] <= 3 && options.map.biomes.list[cells.biome[i]].habitability
+    );
   }
 
   private addRift(marker: Marker, _cell: number) {
@@ -1670,7 +1672,7 @@ class MarkersModule {
 
     const { cells } = pack;
     const cultureName = Names.getCulture(cells.culture[cell]);
-    const biomeName = (pack.biomes[cells.biome[cell]]?.name || "wilderness").toLowerCase();
+    const biomeName = (options.map.biomes.list[cells.biome[cell]]?.name || "wilderness").toLowerCase();
 
     const { subject, verb } = ra(ENCOUNTER_KINDS);
 

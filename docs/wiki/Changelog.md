@@ -14,7 +14,21 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 
 **[1.163.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.163.0) - 2026-12-26**:
 
-- Climate system rework [TBU]
+- Climate rework: winds, ocean currents, temperature and precipitation shape each other and change with the seasons
+- Climate Editor: prevailing winds, pressure centers, monsoons, ocean gyres and anomalies
+- World Editor: map size and place on the globe; with the Climate Editor, it replaces the World Configurator
+- Layers: Winds and Currents, animated or as arrows
+- Layers: Temperature redesign
+- Style: Precipitation can be drawn as a color fill
+- Layers: Climate map preset
+- Layers: Wind Rose is renamed Compass, <kbd>W</kbd> now toggles Winds
+- Winds: force on the Beaufort scale
+- Lore Editor: day of the year
+- Style: show temperature, precipitation and winds for the year, the current date or any month
+- Biomes: Köppen climate classes view
+- Biomes: matrix editor; biomes and their matrix are kept for the next map
+- Burgs: climate chart
+- Generator: the same seed gives a different map than before; saved maps keep their climate
 
 **[1.162.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.162.0) - 2026-12-12**:
 

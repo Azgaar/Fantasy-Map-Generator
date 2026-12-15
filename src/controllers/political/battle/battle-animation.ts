@@ -65,7 +65,7 @@ interface GifWriter {
 }
 
 /** A scene of the battle off screen with its camera and overlay */
-export interface Stage {
+interface Stage {
   svg: SVGSVGElement;
   overlay: SVGSVGElement;
   ground: string; // the field's markup

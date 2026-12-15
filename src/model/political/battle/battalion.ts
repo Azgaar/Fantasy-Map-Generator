@@ -32,7 +32,7 @@ const CROWD = 1; // what each friend going for a foe adds to the way to it: they
 const ROUTED = 9; // and a foe on the run, to who does not chase
 
 /** What a battalion means to do this tick */
-export interface Intent {
+interface Intent {
   target: Battalion | null; // the foe to strike or shoot
   to: Spot | null; // where to go; none to stand
   stop: number; // how far from there to stop

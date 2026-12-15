@@ -6,6 +6,7 @@ import { Icons } from "@/model/icons";
 import { Rivers } from "@/model/physical/river-generator";
 import { getCellPopulation, getFriendlyHeight } from "@/model/units";
 import { renderEmblemDefinitions } from "@/renderers/draw-emblems";
+import { drawFlowLines } from "@/renderers/draw-flows";
 import { drawScaleBar } from "@/renderers/draw-scalebar";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
@@ -413,6 +414,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     }
 
     ViewportLayers.renderTo(cloneEl, bounds);
+    drawFlowLines(cloneEl, [Layers.get("winds"), Layers.get("currents")]); // the live trails are not in the svg
 
     const isFirefox = navigator.userAgent.toLowerCase().indexOf("firefox") > -1;
     if (isFirefox && type === "mesh") Layers.get("ocean").find(cloneEl, "oceanPattern")?.remove();

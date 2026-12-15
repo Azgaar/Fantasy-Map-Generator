@@ -153,3 +153,16 @@ Terms every `pl.json` string uses the same way. Rules for all catalogs are in
 | guest / member / key             | gość / członek / klucz                   |
 | provider / API key               | dostawca / klucz API                     |
 | view-only                        | tylko do podglądu                        |
+
+## Climate
+
+| English          | Translation         |
+| ---------------- | ------------------- |
+| Climate Editor   | Edytor klimatu      |
+| World Editor     | Edytor świata       |
+| prevailing winds | Przeważające wiatry |
+| pressure centre  | Ośrodek ciśnienia   |
+| monsoon          | Monsun              |
+| gyre             | Wir oceaniczny      |
+| anomaly          | Anomalia            |
+| wind force       | Siła wiatru         |

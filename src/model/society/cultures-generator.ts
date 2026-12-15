@@ -1643,7 +1643,7 @@ class CulturesGenerator {
             `<b>${t("Extreme climate warning")}</b>`,
             t("The climate is harsh and people cannot live in this world."),
             t("No cultures, states and burgs will be created."),
-            t("Please consider changing climate settings in the World Configurator")
+            t("Please consider changing climate settings in the Climate Editor")
           ].join("<br>")
         );
         return;
@@ -1659,7 +1659,7 @@ class CulturesGenerator {
               cultures: count,
               limit: options.generation.cultures.limit
             }),
-            t("Please consider changing climate settings in the World Configurator")
+            t("Please consider changing climate settings in the Climate Editor")
           ].join("<br>")
         );
       }
@@ -1895,9 +1895,9 @@ class CulturesGenerator {
 
     const getBiomeCost = (c: number, biome: number, type: string) => {
       if (cells.biome[cultures[c].center as number] === biome) return 10; // tiny penalty for native biome
-      if (type === "Hunting") return pack.biomes[biome].cost * 5; // non-native biome penalty for hunters
-      if (type === "Nomadic" && biome > 4 && biome < 10) return pack.biomes[biome].cost * 10; // forest biome penalty for nomads
-      return pack.biomes[biome].cost * 2; // general non-native biome penalty
+      if (type === "Hunting") return options.map.biomes.list[biome].cost * 5; // non-native biome penalty for hunters
+      if (type === "Nomadic" && biome > 4 && biome < 10) return options.map.biomes.list[biome].cost * 10; // forest biome penalty for nomads
+      return options.map.biomes.list[biome].cost * 2; // general non-native biome penalty
     };
 
     const getHeightCost = (i: number, h: number, type: string) => {

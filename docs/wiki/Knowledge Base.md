@@ -146,7 +146,7 @@ You need to know the dungeon seed. Create a new marker, and edit the notes. Then
 
 ### How can I cover both ends of my map with ice? Top and bottom
 
-Options -> Configure -> Climate -> Change the temperature of the poles. After that, Tools -> regenerate ice
+Tools -> Climate -> Change the temperature of the poles. After that, Tools -> regenerate ice
 
 ### How can I make mountains taller?
 
@@ -510,7 +510,7 @@ No, fog edges cannot be made blurry
 
 ### Is there a way to change the dimensions of the map?
 
-Go to Tools -> Units and change the '1 map pixel' distance scale. To change how much of the world the map covers, use Map size in Options -> Configure -> Climate
+Go to Tools -> Units and change the '1 map pixel' distance scale. To change how much of the world the map covers, use Map size in Options -> Configure -> World
 
 ### How to merge provinces?
 
@@ -590,7 +590,7 @@ The map is static. Over-time simulation is planned, but not yet implemented
 
 ### When creating a new world, in which order do you add elements
 
-Follow the generator's own order: heightmap and climate (Options -> Configure), biomes, cultures, states, burgs and routes, religions, provinces, then the economy, military, zones and markers
+Follow the generator's own order: heightmap, world and climate (Options -> Configure -> World, Tools -> Climate), biomes, cultures, states, burgs and routes, religions, provinces, then the economy, military, zones and markers
 
 ### Is there a means to get the width of a river at a particular point along its length?
 
@@ -602,7 +602,7 @@ Rendering of ocean cells can be set via the checkbox in Style -> Heightmap -> oc
 
 ### Is temperature the averaged temperature across the entire year (all temps added, then divided by 365)? Or is it something else?
 
-Temperature is annual average
+Temperature is the annual average. To see a month instead, pick it under Month in Style -> Temperature, Precipitation or Winds: any month, or Current date, which is set in the Lore Editor
 
 ### Is there any way that I can recreate a map if all I have is a screenshot?
 
@@ -670,15 +670,15 @@ You can either regenerate emblems for all states (via Tools -> regenerate Emblem
 
 ### What would be the best Precipitation setting?
 
-We recommend to set Precipitation to 100 for a Earth-like world. Obviously, the real climate is different and it depends on multiple factors, but 100 is considered to be default setting for a "pretty wet" world
+Precipitation of 100% in the Climate Editor (Tools -> Climate) gives about as much rain as on Earth. New maps are wetter, mostly 150-200%, so they have more forests and fewer deserts and grasslands. Lower it for a drier world
 
 ### How can I make my map more desert-like?
 
-To make your map more desert-like, adjust the precipitation level in Options -> Configure -> Climate. Setting it to zero will create an unlivable desert across most of the map
+To make your map more desert-like, adjust the precipitation level in Tools -> Climate. Setting it to zero will create an unlivable desert across most of the map
 
 ### How to make wind direction similar to earth?
 
-Keep wind directions default. The default settings are already similar to Earth
+Press Restore under the Prevailing winds list of the Climate Editor (Tools -> Climate). A new map starts from Earth's winds, turned a little
 
 ### How can i see through which towns and cities does a route or river go through?
 
@@ -826,7 +826,7 @@ The generator is supposed to work with Earth-like maps, but with some creativily
 
 ### Can i build a world instead of generating one?
 
-Yes. Open Tools -> Heightmap, choose Erase and paint your land with the brushes, or apply a template. Finish the edit, set the climate in Options -> Configure -> Climate, then shape biomes, cultures, states and burgs with the editors in Tools. Save the .map file often
+Yes. Open Tools -> Heightmap, choose Erase and paint your land with the brushes, or apply a template. Finish the edit, set the climate in Tools -> Climate, then shape biomes, cultures, states and burgs with the editors in Tools. Save the .map file often
 
 ### Is there a way to have a province inside a province?
 
@@ -858,7 +858,7 @@ Yes, the application data is stored in browser cache, so it's important to clear
 
 ### Is there a way of editing the temperature of a specific biome?
 
-No, temperature can only be set for the entire world
+Not of a biome, but of a place: open the Anomalies section of the Climate Editor (Tools -> Climate), press Add, click the map and set its temperature and precipitation change and its radius
 
 ### How do I import biome-related data?
 
@@ -882,7 +882,7 @@ You can select one of the available heightmap color schemes or create a custom o
 
 ### How do I control meridian length?
 
-The meridian length and world size can be adjusted in the World Configurator (Options -> Configure -> Climate), specifically using the Map Size parameter. After that, you can further refine settings in the Units Editor
+The meridian length and world size can be adjusted in the World Editor (Options -> Configure -> World), specifically using the Map Size parameter. After that, you can further refine settings in the Units Editor
 
 ### Can i change the size of each region?
 
@@ -1070,7 +1070,7 @@ Yes, Tools -> Show -> Minimap. It displays the whole map with the current viewpo
 
 ### How can I see all the data for a particular cell?
 
-Open Tools -> Cells (Shift + E) and move the pointer over the map. The Cell info panel shows the cell id, coordinates, latitude, longitude, geozone, area, feature type, elevation and depth, temperature, precipitation, river, biome, population, state, province, culture, religion, burg, assigned good, market and production
+Open Tools -> Cells (Shift + E) and move the pointer over the map. The Cell info panel shows the cell id, coordinates, latitude, longitude, geozone, area, feature type, elevation and depth, temperature, precipitation, wind, river, biome, population, state, province, culture, religion, burg, assigned good, market and production
 
 ### Are there any statistics or charts?
 
@@ -1211,6 +1211,50 @@ Changing a subtype relabels the feature, it does not regenerate anything - same 
 ### How do I give some of my lakes a different colour?
 
 Click a lake, press the plus next to Group and name a new group; the lake moves into it. Style the group in Style -> Lakes and move more lakes into it from Tools -> Features
+
+### How do I see winds and ocean currents?
+
+Turn on the Winds and Currents layers in the Layers tab, or pick the Climate map preset. Winds show the yearly average until you pick a month or the current date under Month in Style -> Winds; warm and cold currents have their own colours. Their look is set in Style -> Winds and Style -> Currents; to stop the animation set Display to Arrows there, for each of the two layers. Exported images always show them as lines with arrows
+
+### How do I change the winds?
+
+Open the Climate Editor (Tools -> Climate) and unfold Prevailing winds. Each wind has a row: type its latitude, drag its dial to turn it, press the bin to remove it; Add and Restore under the list add a wind and bring Earth's winds back. While the section is open the winds lie on the map as dashed lines, dragging a line moves its wind north or south, and a click on it turns the wind (Shift+click turns it back). For a local wind, open Pressure centres, press Add and click the map, or change one the generator placed: a low draws wet winds in and brings rain, a high sends dry winds out and leaves the land under it dry, and a Monsoon is a low in summer and a high in winter: in summer it turns the trade winds onto the land from the sea and brings the rain, in winter it sends dry winds out. The generator places a few large Monsoons over the hot lands; open the Monsoons section to see them and what each one changes, click a letter on the map to change or remove it, drag it to move it, or add your own with Add in that section. The month slider in the editor shows the winds and rain of any month. Mountains stop the wind: the higher the range, the less gets over it, and the rest goes round it; over land the wind turns towards low pressure (left in the north, right in the south)
+
+### How do I add or change an ocean current?
+
+Currents turn around gyres and follow the coasts. The generator places a gyre in each sea and a weak one in each giant lake (about half the size of the Caspian Sea or larger; smaller lakes have no currents); open the Climate Editor and unfold the Gyres section to see them and what they change. Drag a gyre's centre to move it and its outline to resize it, or click it to change its strength, position and radius or to untick Active for it: positive turns clockwise, negative counter-clockwise, and the stronger it is the warmer its warm side and the colder its cold side, about 10 °C at the coast at strength 100 (generated gyres have about 65). While a gyre is picked the map shows what it changes: warmer red, colder blue. Press Add in the Gyres section and click the sea to add one, and Restore to get the generated ones back. A current coming from the equator warms the coast it runs along and the sea downwind of it and brings more rain, one coming from the pole cools them and leaves the coast dry: turn on the Temperature layer to see the temperature lines bend. Gyres and pressure centres have their size on the globe, so a whole world has many small ones and a small map a few large ones
+
+### Why does my map have no gyres, pressure centres or monsoons?
+
+Because none belongs there. Climate features have their size on the globe: a gyre spans an ocean and some 30° of latitude and turns between two winds that blow against each other, a monsoon needs a large land that gets hot in summer, and a lasting high needs a wide sea. A small map on the equator lies between the two trade winds, which blow the same way, so no gyre turns there. The map still has its winds, rain and seasons, and you can add any feature by hand: open its section in the Climate Editor, press Add and click the map. See the Climate wiki page
+
+### Why do ocean currents change the land by only a few degrees?
+
+A current changes the sea more than the land: the gyres the generator places (strength about 65) move the sea by up to 9 °C and the coasts beside them by about 5 °C. Every coast takes its sea's warmth or cold whatever the wind, and where the wind blows from the sea it carries it far inland. How much a map shows depends on where it lies: a map near the equator holds only the cold halves of the gyres, so its currents mostly cool its coasts. For a stronger effect raise the strength of a gyre in the Climate Editor (100 gives about 10 °C at the coast), or add an Anomaly
+
+### What do the colours of winds and currents mean?
+
+They tell what the flow carries. On the Winds layer one colour is wet air, which brings rain, and the other dry air: winds are wet over the sea and turn dry behind mountains and far inland. On the Currents layer one colour is a warm current, which brings water from nearer the equator and warms the coast it runs along, and the other a cold one, which comes from nearer the pole or draws cold deep water up along the coast, and cools it. A current that runs along its latitude brings neither and is drawn in the Neutral colour. To shade the sea itself in the same colours, turn on Style -> Currents -> Shading (off by default): the deeper the shade, the more the currents warm or cool the water compared with other water at that latitude, up to about 10 °C; water with no shade is within 1 °C. It is best seen with the Temperature layer off, as the shade lies over its colours. Both pairs of colours are set in Style. With Color by set to Wind force in Style -> Winds, the colours of the winds tell their force instead, from dark blue for light air through green and yellow to pink for a near gale
+
+### How strong is the wind at a place?
+
+Turn on the Winds layer and move the pointer over the map: the line at the bottom of the screen names the direction the wind comes from and its force on the Beaufort scale, such as "NE, force 4, moderate breeze". The Cell info panel (Tools -> Cells) shows it too, whether the layer is on or not. It is the average wind of the year, or on the Winds layer of the month picked in its Style, not of a single day's weather, so most places have force 2 to 6. To colour the winds by force, set Style -> Winds -> Color by to Wind force
+
+### Does the map have seasons?
+
+Yes. Pick a month under Month in Style -> Temperature, Precipitation or Winds: the three layers show it together, and the map's date does not change. Current date in the same list follows the day set in the Lore Editor (Options -> Configure -> Lore), and Year is the average of the year. Currents flow the same all year. The chart button beside Temperature in the Burg Editor shows the burg's climate through the year. Biomes and rivers use the annual average
+
+### Can I see Köppen climate classes?
+
+Yes: tick Köppen classes in Style -> Biomes. The Biomes layer then shows the climate class of each cell with a legend, and the tooltip names the class. The biomes themselves do not change
+
+### Can I change which biome a climate gets?
+
+Yes: open the Biomes Editor and press the Biomes Matrix button. Select a biome and click or drag over the matrix of moisture and temperature, then press Apply to re-define the biomes of all cells; painted biomes are replaced
+
+### Why does the same seed give a different map than before v1.163?
+
+v1.163 replaced the climate model, so temperature, precipitation, rivers, biomes and everything that follows them differ for the same seed. Saved maps are not changed: they load with the climate they were made with
 
 ### Can I contribute code to the project?
 

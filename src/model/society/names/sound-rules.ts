@@ -150,7 +150,7 @@ const NONE: SoundRule[] = [];
 const NO_WORDS: readonly string[] = [];
 
 /** What a rule is for: a base inherits each purpose's rules whole, where it writes none of its own */
-export type RulePurpose = "word" | "join" | "counting" | "foreign";
+type RulePurpose = "word" | "join" | "counting" | "foreign";
 export const RULE_PURPOSES: RulePurpose[] = ["word", "join", "counting", "foreign"];
 
 export function purposeOf(rule: SoundRule): RulePurpose {

@@ -194,7 +194,11 @@ function getUnitLine({ id, unit }: UnitRow, tips: ReturnType<typeof getTips>): s
   const number = (key: NumberField, attributes: string): string =>
     `<div data-col="${key}"><input data-field="${key}" data-tip="${getValueTip(tips, key, unit[key])}" type="number" ${attributes} value="${unit[key]}" /></div>`;
   const limit = (key: Limit): string => {
-    const title = unit[key]?.length ? escapeHtml(limitationTip(unit[key], pack[key] as LimitationItem[])) : "";
+    const title = unit[key]?.length
+      ? escapeHtml(
+          limitationTip(unit[key], (key === "biomes" ? options.map.biomes.list : pack[key]) as LimitationItem[])
+        )
+      : "";
     return `<div data-col="${key}" data-tip="${tips[key]}" title="${title}" class="pointer">${getLimitText(unit[key], key)}</div>`;
   };
   const types = TYPES.map(type => `<option ${unit.type === type ? "selected" : ""} value="${type}">${type}</option>`);
@@ -271,7 +275,7 @@ function onCellClick(event: Event): void {
     const type = column as Limit;
     const items =
       type === "biomes"
-        ? pack.biomes.filter(biome => !biome.removed).map(({ i, name, color }) => ({ i, name, color }))
+        ? options.map.biomes.list.filter(biome => !biome.removed).map(({ i, name, color }) => ({ i, name, color }))
         : (pack[type] as LimitationItem[]);
     pickLimitation({
       title: t("Limit unit"),

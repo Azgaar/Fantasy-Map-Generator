@@ -78,7 +78,7 @@ export class GoodsModule {
     const methods = `{${Object.keys(this.getMethods()).join(", ")}}`;
     const spread = new Function(methods, `return ${good.distribution}`);
     const free = (cellId: number) =>
-      !cells.good[cellId] && !(cells.biome[cellId] === 11 && pack.biomes[11].habitability === 0); // glaciers
+      !cells.good[cellId] && !(cells.biome[cellId] === 11 && options.map.biomes.list[11].habitability === 0); // glaciers
     let current = 0;
     const cellMethods = this.getMethods(() => current); // one set for all cells: they read `current`
     const fits = (cellId: number) => {
@@ -158,8 +158,8 @@ export class GoodsModule {
       nth: (number: number) => !(at() % number),
       minPop: (min: number) => (pack.cells.pop?.[at()] ?? 0) >= min, // no population yet on a new map
       maxPop: (max: number) => (pack.cells.pop?.[at()] ?? 0) <= max,
-      minHabitability: (min: number) => pack.biomes[pack.cells.biome[at()]].habitability >= min,
-      habitability: () => pack.biomes[pack.cells.biome[at()]].habitability > Math.random() * 100,
+      minHabitability: (min: number) => options.map.biomes.list[pack.cells.biome[at()]].habitability >= min,
+      habitability: () => options.map.biomes.list[pack.cells.biome[at()]].habitability > Math.random() * 100,
       elevation: () => pack.cells.h[at()] / 100 > Math.random(),
       biome: (...biomes: number[]) => biomes.includes(pack.cells.biome[at()]),
       minHeight: (heigh: number) => pack.cells.h[at()] >= heigh,

@@ -8,9 +8,12 @@ import { TradeTraffic } from "@/model/economy/trade-traffic";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { MapEntities } from "@/model/map-entities";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { Development } from "@/model/society/development-generator";
+import { Dates } from "@/model/story/dates";
 import { Notes } from "@/model/story/notes";
 import { convertTemperature, getCellPopulation, getFriendlyHeight, getFriendlyPrecipitation } from "@/model/units";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import { goodBadge } from "@/renderers/draw-goods";
 import { Layers } from "@/renderers/layers";
 import { isDevelopmentOverlayShown } from "@/renderers/overlays/development-overlay";
@@ -149,7 +152,7 @@ export function showMapTooltip(point: Point, event: Event, cellId: number, gridC
     getDataTip(target) ||
     (isOnMap
       ? (getElementTip({ group, target, event, path, cellId }) ??
-        getLayerTip(point, cellId, gridCellId, pack.cells.h[cellId] >= 20))
+        withWind(point, getLayerTip(point, cellId, gridCellId, pack.cells.h[cellId] >= 20)))
       : "");
   StatusLine.readout(tip || "");
 }
@@ -384,19 +387,39 @@ function getGoodsTip(target: SVGElement, cellId: number): string | undefined {
   return undefined;
 }
 
+/** ", July" after the name of a value that the climate layers show for a month */
+function inMonth(): string {
+  const month = ClimateDisplay.getMonth();
+  return month ? `, ${Dates.monthName(month)}` : "";
+}
+
+/** The wind at the point while its layer is on, with the value of the data layer under it */
+function withWind([x, y]: Point, tip?: string): string | undefined {
+  if (!Layers.isOn("winds")) return tip;
+  const wind = `${t("Wind")}${inMonth()}: ${ClimateDisplay.getWind(x, y)}`;
+  return tip ? sentences(wind, tip) : wind;
+}
+
 /** The value of the active data layer in the hovered cell */
 function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: boolean): string | undefined {
   const { cells } = pack;
-  if (Layers.isOn("precipitation") && isLand)
-    return t("Annual Precipitation: {{value}}", { value: getFriendlyPrecipitation(cellId, pack, grid) });
+  if (Layers.isOn("precipitation") && isLand) {
+    if (!ClimateDisplay.getMonth()) {
+      return t("Annual Precipitation: {{value}}", { value: getFriendlyPrecipitation(cellId, pack, grid) });
+    }
+    return `${t("Precipitation")}${inMonth()}: ${rn((ClimateDisplay.getCell(gridCellId).prec * 100) / 12)} mm`;
+  }
   if (Layers.isOn("population")) return getPopulationTip(cellId);
-  if (Layers.isOn("temperature")) return `${t("Temperature")}: ${convertTemperature(grid.cells.temp[gridCellId])}`;
+  if (Layers.isOn("temperature")) {
+    return `${t("Temperature")}${inMonth()}: ${convertTemperature(ClimateDisplay.getCell(gridCellId).temp)}`;
+  }
   if (isDevelopmentOverlayShown() && cells.development?.[cellId]) {
     return developmentTip(cells.development[cellId]);
   }
   if (Layers.isOn("biomes") && cells.biome[cellId]) {
+    if (ClimateDisplay.isKoppenShown()) return `${t("Climate")}: ${Koppen.getLabel(Koppen.getClass(cellId))}`;
     const biomeId = cells.biome[cellId];
-    return `${t("Biome")}: ${escapeHtml(pack.biomes[biomeId].name)}`;
+    return `${t("Biome")}: ${escapeHtml(options.map.biomes.list[biomeId].name)}`;
   }
   if (Layers.isOn("religions") && cells.religion[cellId]) {
     const religionId = cells.religion[cellId];

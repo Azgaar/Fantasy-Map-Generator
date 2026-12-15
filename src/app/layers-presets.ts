@@ -15,6 +15,7 @@ const DEFAULT_PRESETS: Record<string, LayerId[]> = {
   biomes: ["biomes", "ice", "lakes", "rivers", "scaleBar", "vignette"],
   heightmap: ["heightmap", "lakes", "rivers", "vignette"],
   physical: ["coordinates", "heightmap", "ice", "lakes", "rivers", "scaleBar", "vignette"],
+  climate: ["currents", "lakes", "rivers", "scaleBar", "temperature", "winds"],
   poi: ["borders", "burgIcons", "heightmap", "ice", "lakes", "markers", "rivers", "routes", "scaleBar", "vignette"],
   goods: ["borders", "goods", "ice", "lakes", "rivers", "scaleBar", "vignette"],
   trade: ["borders", "burgIcons", "ice", "lakes", "markets", "rivers", "routes", "scaleBar", "trade", "vignette"],

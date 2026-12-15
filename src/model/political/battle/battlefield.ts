@@ -28,7 +28,7 @@ export interface FieldRiver {
 }
 
 /** Where a road crosses a river */
-export interface FieldBridge {
+interface FieldBridge {
   x: number;
   y: number;
   angle: number; // of the road, radians
@@ -71,7 +71,7 @@ export interface FieldWork {
   harm: number; // 0 to 1: share of a gap engines knocked into a stretch of wagons; at 1 it is open, kept for the drawing
 }
 
-export interface FieldBreach {
+interface FieldBreach {
   x: number;
   y: number;
   burg: number;

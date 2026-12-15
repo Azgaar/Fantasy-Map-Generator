@@ -65,6 +65,17 @@ it("never carries a loaded file's view-only flag into the next session", () => {
   expect(options.map.viewOnly).toBeUndefined();
 });
 
+it("keeps this browser's sets when its winds are the six directions of an earlier version", () => {
+  const stored = Options.getDefaultOptions();
+  stored.map.military.units = [{ ...UNIT, name: "own" }] as MapData["military"]["units"];
+  (stored.map.climate as { winds: unknown }).winds = [225, 45, 180, 315, 135, 0];
+  localStorage.setItem("fmg-options", JSON.stringify(stored));
+  Options.restore();
+
+  expect(options.map.military.units.map(unit => unit.name)).toEqual(["own"]);
+  expect(options.map.climate.winds.map(wind => wind.direction)).toEqual([225, 45, 180, 315, 135, 0]);
+});
+
 it("keeps reset defaults independent from edited 3D settings", () => {
   const initial = Options.getDefaultOptions().app.threeD.sun.x;
   Options.reset();
@@ -195,6 +206,18 @@ describe("a file describes its map", () => {
 
       load(savedFile(map => (map.goods = [{ i: 1, name: "Theirs" } as never])));
       expect(options.map.goods.map(good => good.name)).toEqual(["Theirs"]);
+    });
+
+    it("carries the biomes and their matrix to a new map, and a loaded map brings its own", () => {
+      options.map.biomes.list[4].name = "Steppe";
+      options.map.biomes.matrix[2][10] = 4;
+      Options.randomize();
+      expect(options.map.biomes.list[4].name).toBe("Steppe");
+      expect(options.map.biomes.matrix[2][10]).toBe(4);
+
+      load(savedFile(map => (map.biomes.list[4].name = "Theirs")));
+      expect(options.map.biomes.list[4].name).toBe("Theirs");
+      expect(options.map.biomes.matrix).toEqual(defaults().biomes.matrix);
     });
 
     it("carries the custom icons to a new map, and a loaded map brings its own", () => {
@@ -356,12 +379,12 @@ describe("a file describes its map", () => {
 
     it("keeps nothing else of the map it replaces", () => {
       options.map.lore.description = "the previous author's note";
-      options.map.climate.winds = [0, 0, 0, 0, 0, 0];
+      options.map.climate.anomalies = [{ x: 1, y: 1, reach: 10, temperature: 5, precipitation: 0 }];
 
       Options.randomize();
 
       expect(options.map.lore.description).toBe("");
-      expect(options.map.climate.winds).toEqual(defaults().climate.winds);
+      expect(options.map.climate.anomalies).toEqual([]);
     });
   });
 
@@ -459,7 +482,7 @@ describe("a file describes its map", () => {
       const file = savedFile(map => {
         map.lore.name = "Narnia";
         map.lore.description = "A world of talking beasts, under a long winter.";
-        map.lore.calendar = { year: 1300, era: "Winter Era", eraShort: "WE" };
+        map.lore.calendar = { year: 1300, month: 1, day: 6, era: "Winter Era", eraShort: "WE" };
       });
 
       load(file);

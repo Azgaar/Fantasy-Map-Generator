@@ -115,3 +115,16 @@ Terms every `nl.json` string uses the same way. Rules for all catalogs are in
 | guest / member / key            | gast / lid / sleutel             |
 | provider                        | aanbieder                        |
 | view-only                       | alleen bekijken                  |
+
+## Climate
+
+| English          | Translation          |
+| ---------------- | -------------------- |
+| Climate Editor   | Klimaateditor        |
+| World Editor     | Wereldeditor         |
+| prevailing winds | Overheersende winden |
+| pressure centre  | Drukcentrum          |
+| monsoon          | Moesson              |
+| gyre             | Gyre                 |
+| anomaly          | Anomalie             |
+| wind force       | Windkracht           |

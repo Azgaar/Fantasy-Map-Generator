@@ -2,6 +2,14 @@
 
 import { z } from "zod";
 import { BATTLE_SPEEDS, MAX_FORTUNE, PAUSE_EVENTS, type PauseEvent } from "@/data/battle-options";
+import {
+  type Biome,
+  type BiomeSet,
+  getDefaultBiomes,
+  getDefaultMatrix,
+  MOISTURE_BANDS,
+  TEMPERATURE_BANDS
+} from "@/data/biomes";
 import { CULTURE_SETS } from "@/data/culture-sets";
 import { MAX_DENSITY, MIN_DENSITY } from "@/data/graph-density";
 import { LANGUAGE_CODES } from "@/data/languages";
@@ -127,6 +135,30 @@ const goods = z.preprocess(
   z.array(good)
 );
 
+const biome = z.custom<Biome>(
+  value => z.looseObject({ i: z.number().int(), name: z.string(), color: z.string() }).safeParse(value).success
+);
+const isMatrix = (value: unknown, list: Biome[]): value is number[][] =>
+  Array.isArray(value) &&
+  value.length === MOISTURE_BANDS &&
+  value.every(
+    row =>
+      Array.isArray(row) && row.length === TEMPERATURE_BANDS && row.every(id => id > 0 && list[id] && !list[id].removed)
+  );
+
+/** a biome's id is its place: a broken one is marked removed, never dropped; absent in older maps, which keep biomes in a record */
+const biomes = z.preprocess(
+  value => {
+    const set = (value ?? {}) as Partial<BiomeSet>;
+    const defaults = getDefaultBiomes();
+    const list = (Array.isArray(set.list) ? set.list : []).map((item, i) =>
+      biome.safeParse(item).success ? item : { ...(defaults[i] ?? defaults[4]), i, name: "Removed", removed: true }
+    );
+    return { list, matrix: isMatrix(set.matrix, list) ? set.matrix : getDefaultMatrix() };
+  },
+  z.strictObject({ list: z.array(biome), matrix: z.array(z.array(z.number().int())) })
+);
+
 /** only what naming cannot do without: a base is the user's work, not to be lost for a detail */
 const nameBase = z.custom<NameBase>(
   value =>
@@ -193,17 +225,52 @@ const geography = z.strictObject({
 });
 
 /** produced the per-cell temperature and precipitation, and re-derives them on change */
+const prevailingWind = z.strictObject({ latitude: z.number().min(-90).max(90), direction: degrees });
+const WIND_TIERS = [75, 45, 15, -15, -45, -75]; // the centres of the 30° tiers winds had before v1.163.0
+
+/** six directions, as files and browsers kept the winds before v1.163.0, become prevailing winds */
+export function upgradeWinds(winds: unknown): unknown {
+  if (!Array.isArray(winds) || winds.length !== WIND_TIERS.length) return winds;
+  if (!winds.every(wind => typeof wind === "number")) return winds;
+  return WIND_TIERS.map((latitude, tier) => ({ latitude, direction: ((winds[tier] % 360) + 360) % 360 }));
+}
+const placedInput = z.strictObject({
+  x: z.number(),
+  y: z.number(),
+  reach: positive,
+  span: positive.optional(), // its reach east and west, where that is not the same
+  strength: z.number().min(-100).max(100),
+  off: z.boolean().optional() // kept in its place, and left out of the climate
+});
+const anomaly = z.strictObject({
+  x: z.number(),
+  y: z.number(),
+  reach: positive,
+  temperature: z.number(), // °C
+  precipitation: z.number(), // mm a year
+  off: z.boolean().optional()
+});
 const climate = z.strictObject({
   temperature: z.strictObject({ equator: z.number(), northPole: z.number(), southPole: z.number() }),
   precipitation: nonNegative,
-  winds: z.array(degrees).length(6)
+  winds: z.preprocess(upgradeWinds, z.array(prevailingWind).min(1)), // north to south
+  // highs, lows and loops of current: null while the model places its own
+  pressure: z.array(placedInput.extend({ seasonal: z.boolean().optional() })).nullable(),
+  gyres: z.array(placedInput).nullable(),
+  anomalies: z.array(anomaly)
 });
 
 /** names files, state history and battle reports; the description is the author's own note */
 const lore = z.strictObject({
   name: z.string(),
   description: z.string(),
-  calendar: z.strictObject({ year: z.number().int(), era: z.string(), eraShort: z.string() })
+  calendar: z.strictObject({
+    year: z.number().int(),
+    month: z.number().int().min(1).max(12),
+    day: z.number().int().min(1).max(31),
+    era: z.string(),
+    eraShort: z.string()
+  })
 });
 
 /** the map's scale, and the author's presentation of it. Units may be named by the user */
@@ -298,6 +365,7 @@ export const mapSchema = z.strictObject({
   eras,
   customIcons,
   goods,
+  biomes,
   nameBases,
   coastline: coastlineSettings,
   relief: z.strictObject({ rules: z.array(reliefRule) }),
@@ -344,6 +412,8 @@ export const optionsSchema = z.strictObject({
     notesPinned: z.boolean(),
     emblems: z.strictObject({ showAll: z.boolean(), shape: z.string().min(1) }),
     labels: z.strictObject({ showAll: z.boolean() }),
+    biomes: z.strictObject({ mode: z.enum(["whittaker", "koppen"]) }), // what the Biomes layer shows
+    climate: z.strictObject({ mode: z.union([z.enum(["annual", "date"]), z.number().int().min(1).max(12)]) }), // the year, the current date or a month
     heightmapEditor: z.strictObject({ renderOcean: z.boolean(), showDrainage: z.boolean(), allowErosion: z.boolean() }),
     performance: z.strictObject({
       shapeRendering: z.enum(["geometricPrecision", "auto", "optimizeSpeed", "crispEdges"]),
@@ -437,6 +507,7 @@ export const pinSchemas: Record<string, z.ZodType> = {
   mapSize: geography.shape.mapSize,
   latitude: geography.shape.latitude,
   longitude: geography.shape.longitude,
+  winds: climate.shape.winds,
   temperatureEquator: climate.shape.temperature.shape.equator,
   temperatureNorthPole: climate.shape.temperature.shape.northPole,
   temperatureSouthPole: climate.shape.temperature.shape.southPole,

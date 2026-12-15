@@ -7,7 +7,7 @@ const QUICK_SLOT = "lastMap"; // predates the slots: may still hold a bare plain
 const AUTO_SLOTS = ["autosave-1", "autosave-2", "autosave-3", "autosave-4", "autosave-5"];
 const SLOTS = [QUICK_SLOT, ...AUTO_SLOTS];
 
-export interface MapSnapshot {
+interface MapSnapshot {
   name: string;
   mapId: number;
   version: string;

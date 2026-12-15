@@ -12,12 +12,11 @@ import { GraphOverride } from "@/model/graph/graph-override";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Biomes } from "@/model/physical/biomes-generator";
+import { Climate } from "@/model/physical/climate/climate";
 import { Features } from "@/model/physical/features-generator";
 import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
 import { Ice } from "@/model/physical/ice-generator";
-import { Precipitation } from "@/model/physical/precipitation-generator";
 import { Rivers } from "@/model/physical/river-generator";
-import { Temperature } from "@/model/physical/temperature-generator";
 import { Pipeline, type PipelineStep } from "@/model/pipeline";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Military } from "@/model/political/military-generator";
@@ -42,8 +41,8 @@ const generationPipelineSteps = [
   { id: "depressionLakes", run: () => Grid.addDeepDepressionLakes() },
   { id: "nearSeaLakes", run: () => Grid.openNearSeaLakes() },
   { id: "mapSize", run: () => Coordinates.generate() },
-  { id: "temperatures", run: () => Temperature.generate() },
-  { id: "precipitation", run: () => Precipitation.generate() },
+  { id: "winds", run: () => Climate.rollWinds() }, // after the Map is placed: the roll depends on its size
+  { id: "climate", run: () => Climate.generate() },
   { id: "clearPack", run: () => Pack.clear() },
   { id: "clearGraphOverride", run: () => GraphOverride.clear() },
   { id: "regraph", run: () => Pack.generate() },
@@ -98,8 +97,7 @@ const erasePipelineSteps = [
   { id: "markupGrid", run: () => Features.markupGrid() },
   { id: "depressionLakes", run: ({ erosion }) => erosion && Grid.addDeepDepressionLakes() },
   { id: "nearSeaLakes", run: ({ erosion }) => erosion && Grid.openNearSeaLakes() },
-  { id: "temperatures", run: () => Temperature.generate() },
-  { id: "precipitation", run: () => Precipitation.generate() },
+  { id: "climate", run: () => Climate.generate() },
   { id: "regraph", run: () => Pack.generate() },
   { id: "markupPack", run: () => Features.markupPack() },
   { id: "rivers", run: ({ erosion }) => Rivers.generate(erosion) },

@@ -108,7 +108,9 @@ function renderDialog(): void {
     if (!row) return;
 
     if (el.getAttribute("name") === "biomes") {
-      const biomes = pack.biomes.filter(biome => !biome.removed).map(({ i, name, color }) => ({ i, name, color }));
+      const biomes = options.map.biomes.list
+        .filter(biome => !biome.removed)
+        .map(({ i, name, color }) => ({ i, name, color }));
       return selectLimitation(el, biomes);
     }
     if (el.getAttribute("name") === "states") return selectLimitation(el, pack.states);

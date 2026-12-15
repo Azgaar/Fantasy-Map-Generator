@@ -29,7 +29,7 @@ export function getSatelliteBiomeData(biomeId: number, fallbackBiomeId: number) 
   const builtIn = BIOME_SATELLITE[biomeId];
   if (builtIn) return builtIn;
 
-  const customColor = parseColor(pack.biomes[biomeId].color)?.rgb();
+  const customColor = parseColor(options.map.biomes.list[biomeId].color)?.rgb();
   if (!customColor) return fallback;
 
   return {

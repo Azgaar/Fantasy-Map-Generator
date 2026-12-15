@@ -14,6 +14,7 @@ import { Journeys } from "@/model/story/journeys/journeys-generator";
 import { Styles } from "@/model/styles/styles";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
 import { zonesFilter } from "@/renderers/draw-zones";
+import { FlowAnimation } from "@/renderers/flow/flow-animation";
 import { Hatches } from "@/renderers/hatches";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
@@ -313,24 +314,6 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     grid.cells.temp = Int8Array.from(data[11].split(","), Number);
     Pack.generate();
     Features.markupPack();
-    if (data[3]?.startsWith("[")) {
-      type LoadedBiome = (typeof pack.biomes)[number] & {
-        cells?: number;
-        area?: number;
-        rural?: number;
-        urban?: number;
-      };
-      const loadedBiomes: LoadedBiome[] = JSON.parse(data[3]);
-      for (const biome of loadedBiomes) {
-        delete biome.cells;
-        delete biome.area;
-        delete biome.rural;
-        delete biome.urban;
-      }
-      pack.biomes = loadedBiomes;
-    } else {
-      pack.biomes = [];
-    }
     pack.features = JSON.parse(data[12]);
     pack.cultures = JSON.parse(data[13]);
     pack.states = JSON.parse(data[14]);
@@ -396,6 +379,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     Markets.sync();
     Routes.sync();
     TradeAnimation.sync();
+    FlowAnimation.keepOnly(Layers.state.active);
     Journeys.sync();
 
     // add custom heightmap color scheme if any

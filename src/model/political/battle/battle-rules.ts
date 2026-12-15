@@ -1,7 +1,7 @@
 import { minmax } from "@/utils/number-utils";
 export type Side = "attackers" | "defenders";
 export type BattleType = "field" | "naval" | "siege" | "ambush" | "landing" | "bombardment" | "air";
-export type Stance = "hold" | "shoot" | "advance" | "flee";
+type Stance = "hold" | "shoot" | "advance" | "flee";
 export type Phase =
   | "skirmish"
   | "melee"
@@ -103,7 +103,7 @@ const COMMAND_STANCE: Record<Command, Stance> = {
 };
 
 /** What the phases of a battle type are to a general: standing off, closing, chasing, running */
-export interface Postures {
+interface Postures {
   apart: Phase;
   close: Phase;
   chase: Phase;

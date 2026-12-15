@@ -75,7 +75,7 @@ describe("Chronicle", () => {
     for (const key of ["filters", "sorting", "columns"] as const) dialogState.remove("chronicle", key);
     document.body.innerHTML = '<div id="dialogs"></div>';
     options.app.mode = null;
-    options.map.lore.calendar = { year: 120, era: "Winter Era", eraShort: "WE" };
+    options.map.lore.calendar = { year: 120, month: 7, day: 15, era: "Winter Era", eraShort: "WE" };
     const state = (i: number, name: string) => ({ i, name, coa: {} });
     vi.stubGlobal("pack", {
       states: [state(0, "Neutrals"), state(1, "Angria"), state(2, "Tiria")],

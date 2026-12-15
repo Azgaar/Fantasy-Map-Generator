@@ -490,7 +490,7 @@ function describeWild(cellId: number): string {
   if (height >= 70) return ra(HIGHLAND_TERMS);
   if (height >= 50) return ra(UPLAND_TERMS);
 
-  const biome = pack.biomes?.[pack.cells.biome?.[cellId] ?? 0];
+  const biome = options.map.biomes.list[pack.cells.biome?.[cellId] ?? 0];
   if (!biome?.name) return UNKNOWN_WILD;
   return BIOME_TERMS[biome.name] ?? biome.name.toLowerCase();
 }

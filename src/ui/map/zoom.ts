@@ -110,7 +110,7 @@ function applyZoomSizes(): void {
   }
 }
 
-const FEATURE_MASKS = "mask#land, mask#water";
+const FEATURE_MASKS = "mask#land, mask#water, mask#sea";
 
 /** Firefox drops oversized masks at high zoom (ocean turns white): bound them to the visible viewport */
 export function updateFeatureMaskBounds(): void {

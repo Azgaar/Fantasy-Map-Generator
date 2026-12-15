@@ -423,9 +423,9 @@ class StatesModule {
 
   private getBiomeCost(b: number, biome: number, type: string) {
     if (b === biome) return 10; // tiny penalty for native biome
-    if (type === "Hunting") return pack.biomes[biome].cost * 2; // non-native biome penalty for hunters
-    if (type === "Nomadic" && biome > 4 && biome < 10) return pack.biomes[biome].cost * 3; // forest biome penalty for nomads
-    return pack.biomes[biome].cost; // general non-native biome penalty
+    if (type === "Hunting") return options.map.biomes.list[biome].cost * 2; // non-native biome penalty for hunters
+    if (type === "Nomadic" && biome > 4 && biome < 10) return options.map.biomes.list[biome].cost * 3; // forest biome penalty for nomads
+    return options.map.biomes.list[biome].cost; // general non-native biome penalty
   }
 
   private getHeightCost(f: Feature | undefined, h: number, type: string) {

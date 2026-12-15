@@ -80,3 +80,16 @@ Terms every `pt-BR.json` string uses the same way. Rules for all catalogs are in
 | Download                      | Baixar                     |                                                     |
 | Upload                        | Enviar                     |                                                     |
 | view-only                     | somente visualização       |                                                     |
+
+## Climate
+
+| English          | Translation          |
+| ---------------- | -------------------- |
+| Climate Editor   | Editor de clima      |
+| World Editor     | Editor de mundo      |
+| prevailing winds | Ventos predominantes |
+| pressure centre  | Centro de pressão    |
+| monsoon          | Monção               |
+| gyre             | Giro oceânico        |
+| anomaly          | Anomalia             |
+| wind force       | Força do vento       |

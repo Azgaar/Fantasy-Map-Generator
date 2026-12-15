@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { getSatelliteBiomeData } from "./draw-satellite-texture";
 
 const setBiomeColors = (colors: string[]) => {
-  globalThis.pack = { biomes: colors.map((color, i) => ({ i, color })) } as any;
+  options.map.biomes.list = colors.map((color, i) => ({ i, color })) as any;
 };
 
 describe("getSatelliteBiomeData", () => {

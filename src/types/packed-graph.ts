@@ -1,7 +1,6 @@
 import type { AddedLabel } from "@/model/annotations/added-labels";
 import type { Measurer } from "@/model/annotations/measurers-generator";
 import type { Route } from "@/model/economy/routes-generator";
-import type { Biome } from "@/model/physical/biomes-generator";
 import type { Feature } from "@/model/physical/features-generator";
 import type { Ice } from "@/model/physical/ice-generator";
 import type { ReliefIcon } from "@/model/physical/relief-generator";
@@ -61,7 +60,6 @@ export interface PackedGraph {
   };
   rivers: River[];
   relief: ReliefIcon[];
-  biomes: Biome[];
   features: Feature[];
   burgs: Burg[];
   states: State[];
