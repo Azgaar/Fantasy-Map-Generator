@@ -94,6 +94,17 @@ it("averages the twelve months of a cell to its annual temperature and precipita
   expect(Math.max(...temperature)).toBeGreaterThan(Math.min(...temperature) + 3); // 30°N has seasons
 });
 
+it("sets day and night further apart under a drier sky", () => {
+  Climate.generate();
+  const dry = Climate.getDailyRanges(ISLAND);
+  Climate.setAnomalies([{ x: 205, y: 105, reach: 60, temperature: 0, precipitation: 3000 }]);
+  Climate.generate();
+  const wet = Climate.getDailyRanges(ISLAND);
+
+  for (const [month, range] of dry.entries()) expect(range).toBeGreaterThan(wet[month]);
+  expect(Math.min(...wet)).toBeGreaterThan(0);
+});
+
 it("warms every month by an anomaly at its centre, and nothing beyond its reach", () => {
   Climate.generate();
   const months = (cell: number) => Climate.getMonths(cell).temperature;

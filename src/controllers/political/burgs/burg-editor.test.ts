@@ -14,6 +14,7 @@ vi.mock("@/ui/dialog/dialog-helpers", async importActual => {
 });
 
 import { Production } from "@/model/economy/production-generator";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Dialog } from "@/ui/dialog/dialog";
 import { BurgEditor } from "./burg-editor";
@@ -38,6 +39,7 @@ it("does not reparent a loaded preview when opening or closing the dialog", () =
   });
   Object.assign(Burgs, { getPreview: () => ({ link: preview, preview }) });
   Object.assign(Production, { getBurgProduction: () => ({}) });
+  vi.spyOn(Koppen, "getClass").mockReturnValue("Csa");
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 
   const reparentedPreviews: string[] = [];

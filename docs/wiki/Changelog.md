@@ -26,7 +26,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Style: show temperature, precipitation and winds for the year, the current date or any month
 - Biomes: Köppen climate classes view
 - Biomes: matrix editor; biomes and their matrix are kept for the next map
-- Burgs: updated climate chart
+- Burgs: climate type in the Burg Editor, updated climate chart
 - Assistant can change climate
 - Generator: the same seed gives a different map than before; saved maps keep their climate
 - Data Charts: sort grouped segments along the x-axis by value, name, or natural order

@@ -23,13 +23,14 @@ import { gauss } from "@/utils/probability-utils";
 import { Currents } from "./currents";
 import { Heat } from "./heat";
 import { Moisture } from "./moisture";
-import { MOISTURE, PLANET } from "./parameters";
+import { DAILY_RANGE, MOISTURE, PLANET } from "./parameters";
 import { ClimateRaster } from "./raster";
 import { DEFAULT_WINDS, Winds } from "./winds";
 
 const MID_MONTH = [15, 45, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]; // day of the year, from 0
 const MAX_ROLL = { world: 10, region: 30, shift: 5 }; // degrees a new Map turns and moves its winds
 const STEADY = 0.05; // of the prevailing wind: a mean wind slower than this has no direction
+const STILL = 0.01; // of the fastest current of a strong gyre: slower water has no current to tell of
 const KEPT_CHANGES = 60; // solves kept, the Map's part of each, to tell what placed inputs change
 
 /** the air and the rain of January and July over the Map */
@@ -141,6 +142,16 @@ class ClimateModule {
     return { direction, force: Math.round(Winds.getForce(at(windSpeed))) };
   }
 
+  /** the sea current at a Map point: the angle it flows towards and the °C it takes the water off its latitude's own; null where the water is still */
+  getCurrent(x: number, y: number): { direction: number; warmth: number } | null {
+    const { raster, current, january, july } = this.derive();
+    const at = (field: Float32Array) => ClimateRaster.sample(field, raster, x, y);
+    const [east, south] = [at(current.east), at(current.south)];
+    if (Math.hypot(east, south) < STILL) return null;
+    const direction = (Math.atan2(east, -south) * 180) / Math.PI;
+    return { direction, warmth: (at(january.warmth) + at(july.warmth)) / 2 };
+  }
+
   /** temperature, °C, and precipitation, mm of the month, of every grid cell on a day of the year */
   getDay(day: number): { temp: Float32Array; prec: Float32Array } {
     const { swing, january, july } = this.getSwings();
@@ -167,6 +178,19 @@ class ClimateModule {
         phase => (grid.cells.prec[cell] * 100 * this.getShare(january[cell], july[cell], phase)) / 12
       )
     };
+  }
+
+  /** °C between the average night and day of each month at a grid cell: wide under a dry sky, a high sun and thin air */
+  getDailyRanges(cell: number): number[] {
+    const { latN, latT } = options.map.geography.coordinates;
+    const latitude = latN - (grid.points[cell][1] / options.map.graph.height) * latT;
+    const altitude = this.getAltitude(grid.cells.h[cell]) / 1000;
+    const { least, dry, wet, sun, sunShift, thinAir } = DAILY_RANGE;
+    return this.getMonths(cell).precipitation.map((rain, month) => {
+      const fromZenith = latitude - sunShift * this.getPhase(MID_MONTH[month]);
+      const sunHeight = Math.max(0, Math.cos((fromZenith * Math.PI) / 180));
+      return least + dry * Math.exp(-rain / wet) + sun * sunHeight + thinAir * altitude;
+    });
   }
 
   /** Set the mean annual sea-level temperatures, in °C, at the equator and the poles */
@@ -457,13 +481,17 @@ class ClimateModule {
     return swings;
   }
 
+  /** metres above the sea of a height */
+  private getAltitude(height: number): number {
+    return height < SEA_LEVEL ? 0 : (height - 18) ** options.map.units.height.exponent;
+  }
+
   /** the annual mean of the two extremes per grid cell, with altitude and the user's anomalies */
   private getBaseline(result: ClimateResult, heights: ArrayLike<number>) {
     const { raster, january, july } = result;
     const size = grid.points.length;
     const temp = new Int8Array(size);
     const prec = new Uint8Array(size);
-    const exponent = options.map.units.height.exponent;
     const rainScale = this.getRainScale();
     const { anomalies } = options.map.climate;
     const at = (field: Float32Array, x: number, y: number) => ClimateRaster.sample(field, raster, x, y);
@@ -471,8 +499,7 @@ class ClimateModule {
     for (let cell = 0; cell < size; cell++) {
       const [x, y] = grid.points[cell];
       const seaLevel = (at(january.air, x, y) + at(july.air, x, y)) / 2;
-      const altitude = heights[cell] < SEA_LEVEL ? 0 : (heights[cell] - 18) ** exponent;
-      let temperature = seaLevel - (altitude / 1000) * PLANET.lapseRate;
+      let temperature = seaLevel - (this.getAltitude(heights[cell]) / 1000) * PLANET.lapseRate;
       let precipitation = ((at(january.rain, x, y) + at(july.rain, x, y)) / 2) * rainScale;
 
       for (const anomaly of anomalies) {

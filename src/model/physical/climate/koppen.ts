@@ -37,6 +37,25 @@ export const KOPPEN_CLASSES = {
 
 export type KoppenClass = keyof typeof KOPPEN_CLASSES;
 
+// for a narrow place, where the full name is too long
+const SHORT_NAMES: Partial<Record<KoppenClass, string>> = {
+  Csa: "Hot Mediterranean",
+  Csb: "Warm Mediterranean",
+  Csc: "Cold Mediterranean",
+  Cwa: "Monsoon subtropical",
+  Cwc: "Cold highland",
+  Dsa: "Dry continental",
+  Dsb: "Dry continental",
+  Dsc: "Dry subarctic",
+  Dsd: "Very cold subarctic",
+  Dwa: "Monsoon continental",
+  Dwb: "Monsoon continental",
+  Dwc: "Monsoon subarctic",
+  Dwd: "Very cold subarctic",
+  Dfa: "Hot continental",
+  Dfb: "Warm continental"
+};
+
 const SUMMER_NORTH = [3, 4, 5, 6, 7, 8]; // April to September, month indexes
 const SUMMER_SOUTH = [9, 10, 11, 0, 1, 2];
 
@@ -63,10 +82,14 @@ class KoppenModule {
     return [...areas].sort((a, b) => b[1] - a[1]).map(([code]) => code);
   }
 
+  /** "hot Mediterranean" */
+  getShortName(code: KoppenClass): string {
+    return this.lowerFirst(SHORT_NAMES[code] ?? KOPPEN_CLASSES[code].name);
+  }
+
   /** "Csa, hot-summer Mediterranean" */
   getLabel(code: KoppenClass): string {
-    const { name } = KOPPEN_CLASSES[code];
-    return `${code}, ${name[0].toLowerCase()}${name.slice(1)}`;
+    return `${code}, ${this.lowerFirst(KOPPEN_CLASSES[code].name)}`;
   }
 
   /** class of a place from its twelve monthly temperatures, °C, and precipitations, mm */
@@ -107,6 +130,10 @@ class KoppenModule {
     const season = drySummer ? "s" : dryWinter ? "w" : "f";
     const heat = hottest >= 22 ? "a" : warmMonths >= 4 ? "b" : group === "D" && coldest < -38 ? "d" : "c";
     return `${group}${season}${heat}` as KoppenClass;
+  }
+
+  private lowerFirst(name: string): string {
+    return `${name[0].toLowerCase()}${name.slice(1)}`;
   }
 }
 
