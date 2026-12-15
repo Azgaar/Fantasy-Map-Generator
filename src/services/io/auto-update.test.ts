@@ -7,6 +7,7 @@ import "@/model/physical/features-generator"; // migrations call the Features mo
 import "@/model/political/burgs-generator"; // the burg sets that tell style icon references from text
 import { Goods } from "@/model/economy/goods-generator"; // also the goods icon namespace the 1.154 step migrates into
 import "@/model/physical/relief-generator"; // the relief set namespace the 1.154 step migrates into
+import { getDefaultBiomeSet } from "@/data/biomes";
 import { NAME_BASES, readNameBase } from "@/data/name-bases";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Pack } from "@/model/graph/pack-generator";
@@ -35,6 +36,7 @@ beforeEach(() => {
   localStorage.clear();
   options.map.labels.groups = [];
   options.map.style.preset = "default";
+  options.map.biomes = getDefaultBiomeSet();
   globalThis.pack = { features: [] } as unknown as typeof globalThis.pack; // migrations run against a loaded map
 });
 
@@ -881,21 +883,19 @@ describe("v1.154 relief descriptors", () => {
   it("turns a biome's list of repeated relief entries into weights, in order of first appearance", async () => {
     const data: string[] = [];
     data[48] = stylesPayload("colored");
-    globalThis.pack = {
-      relief: [],
-      biomes: [
-        { icons: [] },
-        { icons: ["dune", "cactus", "dune", "deadTree", "dune"] },
-        { icons: { grass: { weight: 1 } } }
-      ]
-    } as unknown as typeof pack;
+    globalThis.pack = { relief: [] } as unknown as typeof pack;
+    options.map.biomes.list = [
+      { icons: [] },
+      { icons: ["dune", "cactus", "dune", "deadTree", "dune"] },
+      { icons: { grass: { weight: 1 } } }
+    ] as unknown as typeof options.map.biomes.list;
     await runMigration("1.153.1", data, ["1.154.0"]);
-    expect(pack.biomes.map(biome => biome.icons)).toEqual([
+    expect(options.map.biomes.list.map(biome => biome.icons)).toEqual([
       {},
       { dune: { weight: 3 }, cactus: { weight: 1 }, deadTree: { weight: 1 } },
       { grass: { weight: 1 } }
     ]);
-    expect(Object.keys(pack.biomes[1].icons)).toEqual(["dune", "cactus", "deadTree"]);
+    expect(Object.keys(options.map.biomes.list[1].icons)).toEqual(["dune", "cactus", "deadTree"]);
   });
 
   it("renames goods symbols into the set namespace and uploads into the reserved custom one", async () => {
@@ -1042,13 +1042,13 @@ describe("v1.154 relief descriptors", () => {
 describe("v1.154.1 relief pool density", () => {
   const load = async (version: string) => {
     globalThis.pack = {
-      cells: { i: [0, 1, 2, 3], h: [30, 30, 30, 10], area: [124, 124, 124, 124] },
-      biomes: [0, 3, 20, 120].map(iconsDensity => ({ iconsDensity }))
+      cells: { i: [0, 1, 2, 3], h: [30, 30, 30, 10], area: [124, 124, 124, 124] }
     } as unknown as typeof globalThis.pack;
     const data: string[] = [];
+    data[3] = JSON.stringify([0, 3, 20, 120].map(iconsDensity => ({ iconsDensity }))); // the biomes record of a file that old
     data[48] = JSON.stringify(Styles.defaults);
     await resolveVersionConflicts(version, data);
-    return pack.biomes.map(biome => biome.iconsDensity);
+    return options.map.biomes.list.map(biome => biome.iconsDensity);
   };
 
   it("raises sparse pools to place as many icons as their old per-cell placement did", async () => {
@@ -1570,5 +1570,42 @@ describe("v1.160 name bases migration", () => {
     expect(options.map.nameBases).toEqual([]);
     expect(cultureBases()).toEqual(indexes.map(index => shipped[index].id));
     expect(cultureBases().every(id => NameBases.find(id))).toBe(true);
+  });
+});
+
+describe("v1.163.0 climate", () => {
+  it("turns the six wind tiers into prevailing winds at the old angles and dates the map 15 July", () => {
+    const data = ["", JSON.stringify(Options.getDefaultOptions().map)];
+    const old = JSON.parse(data[1]);
+    old.climate = { temperature: old.climate.temperature, precipitation: 100, winds: [225, 45, 180, 315, 135, 0] };
+    delete old.lore.calendar.month;
+    delete old.lore.calendar.day;
+    delete old.biomes;
+    data[1] = JSON.stringify(old);
+
+    migrateLegacySettings("1.162.0", data);
+    Options.applyLoaded(JSON.parse(data[1]));
+
+    expect(options.map.climate.winds.map(wind => wind.direction)).toEqual([225, 45, 180, 315, 135, 0]);
+    expect(options.map.climate.winds.map(wind => wind.latitude)).toEqual([75, 45, 15, -15, -45, -75]);
+    expect(options.map.climate).toMatchObject({ pressure: null, gyres: null, anomalies: [] });
+    expect(options.map.lore.calendar).toMatchObject({ month: 7, day: 15 });
+  });
+
+  it("moves the biomes of the file into the settings under the same ids, with the default matrix", async () => {
+    globalThis.pack = { cells: { i: [0], h: [30], area: [124] } } as unknown as typeof globalThis.pack;
+    const biomes = getDefaultBiomeSet().list.map(biome => ({ ...biome, cells: 5, area: 9 })); // old files kept statistics
+    biomes[4].name = "Steppe";
+    biomes.push({ ...biomes[4], i: 13, name: "Fungal forest" });
+    const data: string[] = [];
+    data[3] = JSON.stringify(biomes);
+    data[48] = JSON.stringify(Styles.defaults);
+
+    await resolveVersionConflicts("1.162.0", data);
+
+    expect(options.map.biomes.list.map(biome => biome.name).slice(4)).toContain("Steppe");
+    expect(options.map.biomes.list[13]).toMatchObject({ i: 13, name: "Fungal forest" });
+    expect(options.map.biomes.list[4]).not.toHaveProperty("cells");
+    expect(options.map.biomes.matrix).toEqual(getDefaultBiomeSet().matrix);
   });
 });

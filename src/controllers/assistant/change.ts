@@ -27,6 +27,7 @@ export class Change {
   static readonly CELLS = "cells"; // the key of per-cell rows
   static readonly LORE = "lore"; // the key of the map's lore rows
   static readonly STYLE = "style"; // the key of the map's style rows, by store path
+  static readonly MATRIX = "biomesMatrix"; // the key of the biomes matrix rows, by moisture and temperature band
   static readonly DEALS = "deals"; // the key of the row of deals pruned with what they named
 
   /** Entities the change adds or removes, so they may be missing on one side */
@@ -44,7 +45,8 @@ export class Change {
       ...Change.cellRows(live, draft),
       ...Change.dealRows(live, draft),
       ...Change.recordRows(Change.LORE, live, draft),
-      ...Change.recordRows(Change.STYLE, live, draft)
+      ...Change.recordRows(Change.STYLE, live, draft),
+      ...Change.recordRows(Change.MATRIX, live, draft)
     ];
   }
 
@@ -166,17 +168,18 @@ export class Change {
     return [{ key: Change.DEALS, field: "pruned", before: pruned, after: [] }];
   }
 
-  /** The map's lore or style, recorded field by field */
+  /** The map's lore, style or biomes matrix, recorded field by field */
   private static recordRows(key: string, live: World, draft: World): Row[] {
     const was = Change.recordOf(live, key);
     return was ? Change.diff(was, Change.recordOf(draft, key)).map(row => ({ key, ...row })) : [];
   }
 
   private static isRecord(key: string): boolean {
-    return key === Change.LORE || key === Change.STYLE;
+    return key === Change.LORE || key === Change.STYLE || key === Change.MATRIX;
   }
 
   private static recordOf(world: World, key: string): Record<string, unknown> | undefined {
+    if (key === Change.MATRIX) return world.biomes?.matrix as unknown as Record<string, unknown> | undefined;
     return (key === Change.LORE ? world.lore : world.styles) as Record<string, unknown> | undefined;
   }
 

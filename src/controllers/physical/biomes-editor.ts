@@ -1,12 +1,15 @@
 import { easeSinIn, select, sum, transition } from "d3";
 import { Controllers } from "@/controllers";
+import { BiomesMatrix } from "@/controllers/physical/climate/biomes-matrix";
 import { ReliefPoolEditor } from "@/controllers/physical/relief/relief-pool-editor";
 import { fitReliefArt, poolPreviewHtml } from "@/controllers/physical/relief/relief-previews";
+import { Options } from "@/model/options/options-model";
 import type { Biome } from "@/model/physical/biomes-generator";
 import { Biomes } from "@/model/physical/biomes-generator";
 import { States } from "@/model/political/states-generator";
 import { Population } from "@/model/society/population-generator";
 import { getArea, getAreaUnit } from "@/model/units";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
 import { Csv } from "@/services/io/csv";
@@ -39,6 +42,8 @@ const CSV_COLUMNS = ["Id", "Biome", "Color", "Habitability", "Development", "Cel
 const LEGEND_NAME = "Biomes"; // the legend box this editor toggles
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 let currentBiomeStatistics: BiomeStatistics[] = [];
+let koppenWaits = false; // the Köppen mode was on when the editor opened
+let painting = false; // the editor is closed for the Paint Editor and opens again after it
 const columns: EditorColumn<Biome>[] = [
   {
     key: "name",
@@ -102,7 +107,7 @@ const biomesTable = initEditorTable<Biome>({
   getData: () =>
     sortDataByColumns(
       dialogId,
-      pack.biomes.filter(biome => biome.i && !biome.removed),
+      options.map.biomes.list.filter(biome => biome.i && !biome.removed),
       columns
     ),
   onUpdate: view => biomesEditorAddLines(view, currentBiomeStatistics)
@@ -111,6 +116,8 @@ const biomesTable = initEditorTable<Biome>({
 function open(): void {
   if (options.app.mode) return;
   Dialog.closeAll(`#${dialogId}, .stable`);
+  painting = false;
+  showOwnBiomes();
   Layers.show("biomes");
   Layers.hide("states", "cultures");
   Layers.hide("religions", "provinces");
@@ -165,6 +172,7 @@ function renderDialog(): void {
           data-tip="${t("Manually re-assign biomes to not follow the default moisture/temperature pattern")}"
           class="icon-brush"
         ></button>
+        <button id="biomesMatrixOpen" data-tip="${t("Biomes Matrix")}" class="icon-layer-group"></button>
         <button id="biomesReliefRules" data-tip="${t("Edit the relief rules: hills, mountains and other relief placed by elevation")}" class="icon-mountain"></button>
         <button id="biomesAdd" data-tip="${t("Add")}" class="icon-plus"></button>
         <button
@@ -194,6 +202,7 @@ function renderDialog(): void {
   ensureEl("biomesManually").addEventListener("click", openPaintEditor);
   ensureEl("biomesRestore").addEventListener("click", restoreInitialBiomes);
   ensureEl("biomesReliefRules").addEventListener("click", () => void Controllers.ReliefRulesEditor.open());
+  ensureEl("biomesMatrixOpen").addEventListener("click", () => BiomesMatrix.open(redefineBiomes));
   ensureEl("biomesAdd").addEventListener("click", addCustomBiome);
   ensureEl("biomesExport").addEventListener("click", downloadBiomesData);
   ensureEl("biomesImport").addEventListener("click", () => Csv.pick(uploadBiomesCsv));
@@ -228,14 +237,16 @@ function refreshBiomesEditor(): void {
 type BiomeStatistics = { cells: number; area: number; rural: number; urban: number };
 
 type BiomeStatisticsSource = {
-  biomes: Biome[];
   cells: Pick<PackedGraph["cells"], "i" | "h" | "biome" | "area" | "pop" | "burg">;
   burgs: Array<{ population?: number }>;
 };
 
-export function collectBiomeStatistics(source: BiomeStatisticsSource = pack): BiomeStatistics[] {
+export function collectBiomeStatistics(
+  source: BiomeStatisticsSource = pack,
+  biomes: Biome[] = options.map.biomes.list
+): BiomeStatistics[] {
   const { cells } = source;
-  const statistics = source.biomes.map(() => ({ cells: 0, area: 0, rural: 0, urban: 0 }));
+  const statistics = biomes.map(() => ({ cells: 0, area: 0, rural: 0, urban: 0 }));
 
   for (const i of cells.i) {
     if (cells.h[i] < 20) continue;
@@ -365,7 +376,7 @@ function biomeHighlightOn(event: Event): void {
 
 function biomeHighlightOff(event: Event): void {
   const biome = +(event.target as HTMLElement).dataset.id!;
-  const color = pack.biomes[biome].color;
+  const color = options.map.biomes.list[biome].color;
   select(Layers.get("biomes").find())
     .select(`:scope > #biome${biome}`)
     .transition()
@@ -379,7 +390,8 @@ function biomeChangeColor(fillBox: FillBoxElement): void {
 
   const callback = (newFill: string): void => {
     fillBox.fill = newFill;
-    pack.biomes[biomeId].color = newFill;
+    options.map.biomes.list[biomeId].color = newFill; // a hatch too, which the model's recolor refuses
+    Options.save();
     Layers.draw("biomes");
   };
 
@@ -390,11 +402,11 @@ function biomeChangeName(el: HTMLInputElement): void {
   const line = el.closest<HTMLElement>(".biomes")!;
   const biome = +line.dataset.id!;
   if (!el.value.trim()) {
-    el.value = pack.biomes[biome].name;
+    el.value = options.map.biomes.list[biome].name;
     return;
   }
   Biomes.rename(biome, el.value);
-  line.dataset.name = pack.biomes[biome].name;
+  line.dataset.name = options.map.biomes.list[biome].name;
 }
 
 function biomeChangeHabitability(el: HTMLInputElement): void {
@@ -402,7 +414,7 @@ function biomeChangeHabitability(el: HTMLInputElement): void {
   const biome = +line.dataset.id!;
   const failed = Number.isNaN(+el.value) || +el.value < 0 || +el.value > 9999;
   if (failed) {
-    el.value = String(pack.biomes[biome].habitability);
+    el.value = String(options.map.biomes.list[biome].habitability);
     toast(t("Please provide a valid number in range 0-9999"), "error");
     return;
   }
@@ -447,7 +459,7 @@ function openWiki(el: HTMLElement): void {
 function toggleLegend(): void {
   const getItems = () => {
     const statistics = biomesCollectStatistics();
-    return pack.biomes
+    return options.map.biomes.list
       .filter(({ i }) => statistics[i].cells)
       .sort((a, b) => statistics[b.i].area - statistics[a.i].area)
       .map(({ i, color, name }): LegendItem => [i, color, name]);
@@ -508,7 +520,7 @@ function downloadBiomesData(): void {
     options.map.units.area.unit === "square" ? `${options.map.units.distance.unit}2` : options.map.units.area.unit;
   const { scale, urbanization } = options.map.units.population;
   const statistics = biomesCollectStatistics();
-  const rows = pack.biomes
+  const rows = options.map.biomes.list
     .filter(biome => biome.i && !biome.removed)
     .map(biome => {
       const { cells, area, rural, urban } = statistics[biome.i];
@@ -532,12 +544,13 @@ function downloadBiomesData(): void {
 }
 
 function openPaintEditor(): void {
+  painting = true;
   Layers.show("biomes");
   void Controllers.PaintEditor.open({
     title: t("Paint Biomes"),
     parentDialogId: dialogId,
     onClose: open,
-    items: pack.biomes
+    items: options.map.biomes.list
       .filter(biome => biome.i && !biome.removed)
       .map(biome => ({ id: biome.i, name: biome.name, color: biome.color })),
     getValue: cell => pack.cells.biome[cell],
@@ -561,9 +574,30 @@ function restoreInitialBiomes(): void {
   refreshBiomesEditor();
 }
 
+function redefineBiomes(): void {
+  Biomes.define();
+  Layers.draw("biomes");
+  regeneratePopulation();
+  if (findEl(dialogId)) refreshBiomesEditor();
+}
+
+/** the editor works on the Map's own biomes: the Köppen mode waits until it closes */
+function showOwnBiomes(): void {
+  if (!ClimateDisplay.isKoppenShown()) return;
+  options.app.biomes.mode = "whittaker";
+  koppenWaits = true;
+  Layers.draw("biomes");
+}
+
 function closeBiomesEditor(): void {
+  if (koppenWaits && !painting) {
+    koppenWaits = false;
+    options.app.biomes.mode = "koppen";
+    Layers.draw("biomes");
+  }
   currentBiomeStatistics = [];
   Dialog.destroy("biomesEditor");
+  Dialog.close("biomesMatrix");
 }
 
 function regeneratePopulation(): void {
@@ -573,7 +607,7 @@ function regeneratePopulation(): void {
 }
 
 function biomeChangeDevelopment(el: HTMLInputElement): void {
-  const biome = pack.biomes[+el.closest<HTMLElement>(".biomes")!.dataset.id!];
+  const biome = options.map.biomes.list[+el.closest<HTMLElement>(".biomes")!.dataset.id!];
   const points = Math.round(+el.value);
   if (points >= -50 && points <= 50) Biomes.setDevelopment(biome.i, points);
   el.value = String(biome.development ?? 0); // an invalid value goes back
@@ -581,7 +615,8 @@ function biomeChangeDevelopment(el: HTMLInputElement): void {
 
 /** Update existing biomes from a CSV in the export format */
 async function uploadBiomesCsv(text: string): Promise<void> {
-  const find = (id: number) => (id && pack.biomes[id] && !pack.biomes[id].removed ? pack.biomes[id] : undefined);
+  const find = (id: number) =>
+    id && options.map.biomes.list[id] && !options.map.biomes.list[id].removed ? options.map.biomes.list[id] : undefined;
   const updated = await Controllers.CsvUpload.update(
     text,
     CSV_COLUMNS,

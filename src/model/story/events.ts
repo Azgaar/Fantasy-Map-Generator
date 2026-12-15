@@ -29,12 +29,12 @@ export interface WarEvent extends EventBase {
   defenders: number[]; // empty when the foe is gone
 }
 
-export interface AllianceEvent extends EventBase {
+interface AllianceEvent extends EventBase {
   type: "alliance";
   states: [number, number];
 }
 
-export interface VassalageEvent extends EventBase {
+interface VassalageEvent extends EventBase {
   type: "vassalage";
   suzerain: number;
   vassal: number;
@@ -59,7 +59,7 @@ export interface RegimentRef {
   i: number;
 }
 
-export interface CustomEvent extends EventBase {
+interface CustomEvent extends EventBase {
   type: "custom";
   states?: number[];
   act?: string; // the generated act that wrote it, such as "cession:12"; dropped once the user edits it

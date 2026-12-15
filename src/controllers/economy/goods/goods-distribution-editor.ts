@@ -247,7 +247,7 @@ function open(onApply: (distribution: string) => void, initialExpression = "") {
       "display:grid; grid-template-columns:1fr 1fr; gap:3px 16px; padding:2px 0; max-height:260px; overflow-y:auto;";
 
     const entries: { id: number; cb: HTMLInputElement }[] = [];
-    pack.biomes
+    options.map.biomes.list
       .filter(biome => !biome.removed)
       .forEach(({ i: id, name, color }) => {
         const label = document.createElement("label");
@@ -396,7 +396,7 @@ function open(onApply: (distribution: string) => void, initialExpression = "") {
       summary.className = "ded-picker-summary";
       const refreshBiomeSummary = () => {
         summary.textContent = cond.biomeIds.length
-          ? cond.biomeIds.map(id => pack.biomes[id]?.name || `Biome ${id}`).join(", ")
+          ? cond.biomeIds.map(id => options.map.biomes.list[id]?.name || `Biome ${id}`).join(", ")
           : "none";
       };
       refreshBiomeSummary();
@@ -813,7 +813,7 @@ export function interpretDistribution(dist: string): string {
     .replace(/\s*&&\s*/g, ` ${t("AND")} `)
     .replace(/\s*\|\|\s*/g, ` ${t("OR")} `)
     .replace(/!\s*/g, `${t("NOT")} `)
-    .replace(/biome\(([^)]+)\)/g, (_, raw) => anyOf(args(raw).map(id => pack.biomes[+id]?.name ?? id)))
+    .replace(/biome\(([^)]+)\)/g, (_, raw) => anyOf(args(raw).map(id => options.map.biomes.list[+id]?.name ?? id)))
     .replace(/minHeight\((-?\d+(?:\.\d+)?)\)/g, (_, h) =>
       +h === 20 ? t("land") : t("height {{- height}} or above", { height: getHeight(+h) })
     )

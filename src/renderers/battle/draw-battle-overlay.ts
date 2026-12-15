@@ -12,7 +12,7 @@ const INK = "#3d3a33";
 const HALO = `paint-order="stroke" stroke="#fbf5e9" stroke-width="3" stroke-linejoin="round"`;
 const RESCALE = 0.03; // the scale bar is redrawn when the view's width changed by more than this share
 
-export interface OverlayState {
+interface OverlayState {
   title: string;
   clock: string;
   viewWidth: number; // metres in sight across

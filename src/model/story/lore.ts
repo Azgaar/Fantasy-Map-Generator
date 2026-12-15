@@ -4,6 +4,7 @@ import { Names } from "@/model/society/names/names-generator";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { seeded } from "@/utils/probability-utils";
 import { requireName } from "@/utils/validation-utils";
+import { Dates } from "./dates";
 import { Events } from "./events";
 
 class LoreModel {
@@ -28,6 +29,19 @@ class LoreModel {
     const shift = Math.round(year) - calendar.year;
     calendar.year += shift;
     Events.shiftYears(shift);
+  }
+
+  /** Set the current day of the year: a month from 1 to 12 and a day of it */
+  setDay(month: number, day: number): void {
+    if (!Dates.isValid({ year: 0, month, day }))
+      throw new Error("The day must be a month from 1 to 12 and a day of it");
+    Object.assign(options.map.lore.calendar, { month, day });
+  }
+
+  /** The current day of the year, counted from 0 */
+  getDay(): number {
+    const { year, month, day } = options.map.lore.calendar;
+    return Dates.dayOfYear(Dates.write({ year, month, day }));
   }
 
   /** Set the era the current year belongs to and its short form, such as "Winter Era" and "WE"; without one the short form is abbreviated from the era */

@@ -8,6 +8,7 @@ import { drawCoastline } from "@/renderers/draw-coastline";
 import { drawCoordinates } from "@/renderers/draw-coordinates";
 import { drawCultures } from "@/renderers/draw-cultures";
 import { drawEmblems, removeEmblems } from "@/renderers/draw-emblems";
+import { drawFlow, removeFlow } from "@/renderers/draw-flows";
 import { drawGoods, removeGoods } from "@/renderers/draw-goods";
 import { drawGrid } from "@/renderers/draw-grid";
 import { drawIce } from "@/renderers/draw-ice";
@@ -261,6 +262,8 @@ export class LayersRegistry<Id extends string = string> {
   }
 }
 
+const FLOW_ATTRS = { fill: "none", "pointer-events": "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
+
 // this order is the z-order, the init order and the draw order
 const mapLayers = [
   new Layer({
@@ -369,6 +372,8 @@ const mapLayers = [
     erase: () => TradeAnimation.stop()
   }),
   new Layer({ id: "precipitation", parent: "viewbox", draw: drawPrecipitation }),
+  new Layer({ id: "winds", parent: "viewbox", attrs: FLOW_ATTRS, draw: drawFlow, erase: removeFlow }),
+  new Layer({ id: "currents", parent: "viewbox", attrs: FLOW_ATTRS, draw: drawFlow, erase: removeFlow }),
   new Layer({
     id: "population",
     parent: "viewbox",

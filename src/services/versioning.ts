@@ -52,7 +52,7 @@ export function isValidVersion(versionString: string | null | undefined): boolea
   return !Number.isNaN(Number(major)) && !Number.isNaN(Number(minor)) && !Number.isNaN(Number(patch));
 }
 
-export type VersionComparison = { isEqual: boolean; isNewer: boolean; isOlder: boolean };
+type VersionComparison = { isEqual: boolean; isNewer: boolean; isOlder: boolean };
 
 export function compareVersions(
   version1: string | null | undefined,

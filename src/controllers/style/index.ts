@@ -1,18 +1,23 @@
 // The Style tab's editor
 import "@/ui/elements/slider-input";
+import { range } from "d3";
 import type { z } from "zod";
 import { Controllers } from "@/controllers";
 import { VIGNETTE_PRESET_LABELS } from "@/data/id-labels";
 import { layerLabel } from "@/data/layer-labels";
 import { VIGNETTE_PRESETS } from "@/data/vignette-presets";
 import { Options } from "@/model/options/options-model";
+import { Dates } from "@/model/story/dates";
 import { styleMeta, stylesSchema } from "@/model/styles/styles-schema";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
 import { type LayerId, Layers } from "@/renderers/layers";
+import { LegendBoxes } from "@/renderers/legend-boxes";
 import { StyleWriter } from "@/renderers/style-writer";
 import { StylePresetsService } from "@/services/style-presets";
 import type { StyleElement, StyleSelection } from "@/types/styles";
 import { App } from "@/ui/app-commands";
+import { Dialog } from "@/ui/dialog/dialog";
 import { invokeActiveZooming } from "@/ui/map/zoom";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -310,6 +315,67 @@ class StyleEditorController {
       );
       extra.dataset.field = "showAll";
       this.rootBody(form).append(extra);
+    }
+
+    // preferences of the app, not of the style: they hold for every Map opened in this browser
+    const flag = (field: string, label: string, tip: string, value: boolean, onChange: (on: boolean) => void) => {
+      const spec: FieldSpec = {
+        path: [],
+        kind: "checkbox",
+        label: "",
+        nullable: false,
+        optional: false,
+        valueType: "boolean"
+      };
+      const checkbox = STANDARD_CONTROLS.checkbox(spec, value, checked => onChange(Boolean(checked)));
+      const extra = this.extraRow(label, tip, checkbox);
+      extra.dataset.field = field;
+      this.rootBody(form).append(extra);
+    };
+
+    if (sel.element === "temperature" || sel.element === "precipitation" || sel.element === "winds") {
+      const { month, day } = options.map.lore.calendar;
+      const select = document.createElement("select");
+      select.append(
+        new Option(t("Year"), "annual"),
+        new Option(`${t("Current date")}: ${day} ${Dates.monthName(month)}`, "date"),
+        ...range(1, 13).map(month => new Option(Dates.monthName(month), String(month)))
+      );
+      select.value = String(options.app.climate.mode);
+      select.addEventListener("change", () => {
+        Options.set(options => {
+          options.app.climate.mode =
+            select.value === "annual" || select.value === "date" ? select.value : +select.value;
+        });
+        ClimateDisplay.preview = null;
+        Layers.draw("temperature", "precipitation", "winds");
+        if (Dialog.isOpen("climateEditor")) void Controllers.ClimateEditor.refresh();
+      });
+      const extra = this.extraRow(
+        t("Month"),
+        t("Temperature, Precipitation and Winds show the same month; the map's date is kept"),
+        select
+      );
+      extra.dataset.field = "month";
+      this.rootBody(form).prepend(extra);
+    }
+
+    if (sel.element === "biomes") {
+      flag(
+        "koppen",
+        t("Köppen classes"),
+        t("Show the Köppen climate class of each cell in place of its biome"),
+        ClimateDisplay.isKoppenShown(),
+        on => {
+          Options.set(options => {
+            options.app.biomes.mode = on ? "koppen" : "whittaker";
+          });
+          Layers.draw("biomes");
+          if (on)
+            LegendBoxes.show(ClimateDisplay.koppenLegend, ClimateDisplay.getKoppenLegend(), t("No biomes to show"));
+          else LegendBoxes.hide(ClimateDisplay.koppenLegend);
+        }
+      );
     }
   }
 

@@ -56,7 +56,7 @@ export type Market = {
 };
 
 /** A market's rural day: earnings, purchases, unsold produce, poll tax owed and paid by state */
-export type RuralDay = {
+type RuralDay = {
   earned: number;
   spent: number;
   bought: [goodId: number, units: number][];

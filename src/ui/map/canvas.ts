@@ -18,7 +18,7 @@ export function applyGraphSize(): void {
   cover(Layers.get("ocean").find(document, "oceanLayers"));
   cover(Layers.get("fogging").find());
   select("#deftemp").select("mask#fog > rect").attr("width", width).attr("height", height);
-  select("#deftemp").select("mask#water > rect").attr("width", width).attr("height", height);
+  select("#deftemp").selectAll("mask#water > rect, mask#sea > rect").attr("width", width).attr("height", height);
 }
 
 /**

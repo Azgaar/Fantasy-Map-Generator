@@ -111,4 +111,4 @@ function refreshAltitude(): void {
   if (Legends.has(ALTITUDE)) show(ALTITUDE, getAltitudeItems(), noAltitudeMessage());
 }
 
-export const LegendBoxes = { hide, toggle, toggleAltitude, refreshAltitude };
+export const LegendBoxes = { show, hide, toggle, toggleAltitude, refreshAltitude };

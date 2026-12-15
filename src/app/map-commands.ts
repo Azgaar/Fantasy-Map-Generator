@@ -387,11 +387,18 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.RiverGroupsEditor.open()
   },
   {
-    id: "world",
-    name: t("World Configurator"),
+    id: "editClimateButton",
+    name: t("Climate Editor"),
     link: true,
-    aliases: "climate size latitude temperature",
-    run: () => Controllers.WorldConfigurator.open()
+    aliases: "temperature precipitation winds currents pressure monsoons gyres anomalies",
+    run: () => Controllers.ClimateEditor.open()
+  },
+  {
+    id: "editWorldButton",
+    name: t("World Editor"),
+    link: true,
+    aliases: "world configurator map size position globe latitude longitude meridian",
+    run: () => Controllers.WorldEditor.open()
   },
   {
     id: "overviewCellsButton",

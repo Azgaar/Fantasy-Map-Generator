@@ -6,10 +6,15 @@ import { setSeed } from "@/app/seed";
 import { initShell, warnIfServerless } from "@/app/shell";
 import { Controllers } from "@/controllers";
 import { getPointsNumber } from "@/data/graph-density";
+import { Routes } from "@/model/economy/routes-generator";
 import { GenerationPipeline } from "@/model/generation-pipeline";
 import { Icons } from "@/model/icons";
 import { mapHistory, registerMap } from "@/model/map-history";
 import { Options } from "@/model/options/options-model";
+import { Biomes } from "@/model/physical/biomes-generator";
+import { Climate } from "@/model/physical/climate/climate";
+import { Features } from "@/model/physical/features-generator";
+import { Rivers } from "@/model/physical/river-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Hatches } from "@/renderers/hatches";
 import { Layers } from "@/renderers/layers";
@@ -135,7 +140,7 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
   const shouldShowLoading = getPointsNumber(options.generation.graph.density) > 10000;
   shouldShowLoading && showLoading();
 
-  Dialog.closeAll("#worldConfigurator, #options3d", { minimized: true });
+  Dialog.closeAll("#worldEditor, #options3d", { minimized: true });
   options.app.mode = null;
   await NameBases.loadAll(); // loading amid the generation would paint an empty map
   resetZoom(1000);
@@ -147,13 +152,31 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
   if (generated) registerMap();
 
   if (is3dView()) Controllers.View3d.redraw();
-  if (findEl("worldConfigurator")?.offsetParent) Controllers.WorldConfigurator.open();
+  if (findEl("worldEditor")?.offsetParent) Controllers.WorldEditor.open();
 
   fitMapToScreen();
   shouldShowLoading && hideLoading();
   StatusLine.clear();
   if (generated) showReports();
 }, 250);
+
+/** The climate again from the world's place and the climate's inputs, and what follows it: rivers, biomes, features */
+export function updateWorld(): void {
+  Climate.generate();
+  const heights = new Uint8Array(pack.cells.h);
+  Rivers.generate(true, Rivers.getLocked());
+  Rivers.specify();
+  Routes.sync(); // its river edges follow the rivers
+  pack.cells.h = new Float32Array(heights);
+  Biomes.define();
+  Features.defineGroups();
+  Features.defineNames();
+
+  Layers.draw("temperature", "precipitation", "winds", "currents");
+  Layers.draw("biomes", "coordinates", "rivers");
+  if (Dialog.isOpen("climateEditor")) Controllers.ClimateEditor.refresh(); // the centres and gyres the climate places itself follow it
+  if (findEl("canvas3d")) setTimeout(() => Controllers.View3d.update(), 500);
+}
 
 /** Ask before throwing away a map the user has been working on for a while */
 export function regeneratePrompt(config?: GenerationConfig): void {

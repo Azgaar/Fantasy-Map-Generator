@@ -4,6 +4,7 @@ import Alea from "alea";
 import { extent, min, select } from "d3";
 import { IconPictures } from "@/controllers/icon-picker/pictures";
 import { isDrawable } from "@/controllers/political/emblems/drawability";
+import { type Biome, getDefaultMatrix } from "@/data/biomes";
 import { DEFAULT_DEVELOPMENT } from "@/data/development";
 import { NAME_BASES } from "@/data/name-bases";
 import { AddedLabels } from "@/model/annotations/added-labels";
@@ -19,7 +20,7 @@ import type { Point } from "@/model/graph/voronoi";
 import { CustomIcons, Icons, IMAGE_FRAME } from "@/model/icons";
 import { type EntityRef, MapEntities } from "@/model/map-entities";
 import { normalizeLegacyBurgGroupFilters } from "@/model/options/options-legacy";
-import type { MapData } from "@/model/options/options-schema";
+import { type MapData, upgradeWinds } from "@/model/options/options-schema";
 import { Biomes } from "@/model/physical/biomes-generator";
 import { type Feature, Features, LAKE_SUBTYPES, OCEAN_SUBTYPES } from "@/model/physical/features-generator";
 import { Lakes } from "@/model/physical/lakes";
@@ -139,8 +140,24 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
   // v1.160.0 reworked name bases. This must run before older migrations that name things
   if (isOlderThan("1.160.0")) await migrateLegacyNameBases(data);
 
+  // v1.163.0 moved the biomes from their record into the settings
+  if (isOlderThan("1.163.0")) {
+    function readBiomesRecord(record: string | undefined): Biome[] {
+      if (!record?.startsWith("[")) return [];
+      const biomes: (Biome & { cells?: number; area?: number; rural?: number; urban?: number })[] = JSON.parse(record);
+      for (const biome of biomes) {
+        delete biome.cells;
+        delete biome.area;
+        delete biome.rural;
+        delete biome.urban;
+      }
+      return biomes;
+    }
+    options.map.biomes = { list: readBiomesRecord(data[3]), matrix: getDefaultMatrix() };
+  }
+
   if (isOlderThan("1.139.0")) {
-    // v1.139.0 moved biomes data from the legacy pipe-delimited format to pack.biomes.
+    // v1.139.0 moved biomes data from the legacy pipe-delimited format to a list.
     // This must run before older migrations that consume biome data.
     const [colorData = "", habitabilityData = "", nameData = ""] = data[3].split("|");
     const colors = colorData.split(",");
@@ -149,7 +166,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     const defaults = Biomes.getDefault();
     const biomesCount = Math.max(defaults.length, colors.length, habitability.length, names.length);
 
-    pack.biomes = Array.from({ length: biomesCount }, (_, i) => {
+    options.map.biomes.list = Array.from({ length: biomesCount }, (_, i) => {
       const defaultBiome = defaults[i];
       const name = names[i] || defaultBiome?.name || "Custom";
       return {
@@ -1972,7 +1989,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     pack.relief.sort(Relief.byBottom);
 
     // v1.154.0 stores a biome's relief pool as weighted entries, not as a list of repeated entries
-    for (const biome of pack.biomes ?? []) {
+    for (const biome of options.map.biomes.list) {
       const pool: unknown = biome.icons;
       if (!Array.isArray(pool)) continue;
       biome.icons = {};
@@ -2088,7 +2105,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
   if (isOlderThan("1.154.1")) {
     // a biome's relief spacing held within each cell only, so a sparse pool placed one icon per cell, or in
     // density/10 of the cells below 10. Now it holds across cells: raise the density to place as many (fit on generated maps)
-    const biomes = (pack.biomes ?? []).filter(biome => biome.iconsDensity);
+    const biomes = options.map.biomes.list.filter(biome => biome.iconsDensity);
     const { cells } = pack;
     const land = biomes.length ? Array.from(cells.i).filter(i => cells.h[i] >= 20) : [];
     const cellArea = land.reduce((sum, i) => sum + cells.area[i], 0) / land.length;
@@ -2257,7 +2274,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     function addDevelopment() {
       if (!pack.cells?.h || !pack.cultures || pack.cells.development?.length) return;
       const biomes = Biomes.getDefault();
-      for (const biome of pack.biomes ?? []) if (biome) biome.development ??= biomes[biome.i]?.development ?? 0;
+      for (const biome of options.map.biomes.list) if (biome) biome.development ??= biomes[biome.i]?.development ?? 0;
       for (const culture of pack.cultures ?? [])
         if (culture?.i && !culture.removed)
           culture.development ??= Cultures.getDefaultDevelopment(culture.name) ?? DEFAULT_DEVELOPMENT;
@@ -2452,7 +2469,10 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
 
   if (isOlderThan("1.163.0")) {
     // v1.163.0 reworks the climate model
-    // TBU: contain all migration in this code block
+
+    // the bands of the Temperature layer no longer lie over one another: the same look takes twice the opacity
+    const opacity = Number(styles.temperature.attrs["fill-opacity"]);
+    if (opacity > 0) styles.temperature.attrs["fill-opacity"] = Math.min(1, opacity * 2);
   }
 }
 
@@ -2504,6 +2524,33 @@ function splitLegacyBases(record: string): string[][] {
   return bases;
 }
 
+/** v1.163.0 reworks the climate model: the six wind tiers become prevailing winds, the calendar gets a day */
+function migrateClimateSettings(settings: LegacyClimateSettings): void {
+  const { climate, lore } = settings;
+  if (climate) {
+    climate.winds = upgradeWinds(climate.winds);
+    climate.pressure ??= null;
+    climate.gyres ??= null;
+    climate.anomalies ??= [];
+  }
+  if (lore?.calendar) {
+    lore.calendar.month ??= 7; // 15 July: the day the old climate stood for
+    lore.calendar.day ??= 15;
+  }
+}
+
+type LegacyClimateSettings = {
+  climate?: {
+    winds?: unknown;
+    pressure?: unknown[] | null;
+    gyres?: unknown[] | null;
+    anomalies?: unknown[];
+    [key: string]: unknown;
+  };
+  lore?: { calendar?: { month?: number; day?: number; [key: string]: unknown }; [key: string]: unknown };
+  [key: string]: unknown;
+};
+
 export function migrateLegacySettings(mapVersion: string, data: string[]): void {
   if (compareVersions(mapVersion, "1.154.0").isOlder && data[1]?.trimStart().startsWith("{")) {
     const settings = safeParseJSON(data[1]);
@@ -2524,6 +2571,15 @@ export function migrateLegacySettings(mapVersion: string, data: string[]): void 
       data[1] = JSON.stringify(settings);
     }
   }
+
+  if (compareVersions(mapVersion, "1.163.0").isOlder && data[1]?.trimStart().startsWith("{")) {
+    const settings = safeParseJSON(data[1]);
+    if (settings) {
+      migrateClimateSettings(settings);
+      data[1] = JSON.stringify(settings);
+    }
+  }
+
   if (!compareVersions(mapVersion, "1.152.0").isOlder || data[1]?.trimStart().startsWith("{")) return;
 
   // v1.152.0 replaced the legacy pipe-delimited settings string with the map's settings object
@@ -2681,6 +2737,7 @@ export function migrateLegacySettings(mapVersion: string, data: string[]): void 
     }
   }
 
+  migrateClimateSettings(migrated);
   data[1] = JSON.stringify(migrated);
 
   function getLegacyPoints(serialized: string, width: number, height: number): number {

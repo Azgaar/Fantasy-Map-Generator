@@ -146,7 +146,19 @@ export const METHODS = {
     "setCells",
     "setPopulation"
   ],
-  Biomes: ["rename", "recolor", "setHabitability", "setDevelopment", "add", "remove", "setCells", "restore"],
+  Biomes: [
+    "rename",
+    "recolor",
+    "setHabitability",
+    "setDevelopment",
+    "add",
+    "remove",
+    "setCells",
+    "setMatrix",
+    "restoreMatrix",
+    "define",
+    "restore"
+  ],
   Rivers: ["rename", "setType", "setGroup", "add", "remove", "setParent", "setWidth", "setLocked", "create"],
   Routes: ["rename", "setGroup", "add", "remove", "setLocked", "create", "split", "join"],
   Features: ["rename", "setSubtype", "setGroup", "setCoastline"],
@@ -207,7 +219,7 @@ export const METHODS = {
     "setProduction"
   ],
   Markets: ["rename", "recolor"],
-  Lore: ["rename", "setYear", "setEra", "setDescription"],
+  Lore: ["rename", "setYear", "setDay", "setEra", "setDescription"],
   Notes: ["write"],
   Toponyms: ["setMeaning"],
   Styles: ["setValue"],

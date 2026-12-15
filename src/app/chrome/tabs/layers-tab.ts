@@ -18,6 +18,7 @@ export const LAYER_PRESETS: Record<string, string> = {
   biomes: t("Biomes map"),
   heightmap: t("Heightmap"),
   physical: t("Physical map"),
+  climate: t("Climate map"),
   poi: t("Places of interest"),
   goods: t("Goods and production"),
   trade: t("Trade map"),

@@ -25,7 +25,7 @@ import { pickMapFile, showExportPane } from "./chrome/io-panes";
 import "@/renderers/view-mode";
 import { openTab } from "./chrome/options-panel";
 import "./seed";
-import { generate, regenerateMap, regeneratePrompt } from "./lifecycle";
+import { generate, regenerateMap, regeneratePrompt, updateWorld } from "./lifecycle";
 import "@/ui/dialog/dialog"; // tracks Shift for confirmations from boot
 import "@/ui/dialog/sorting";
 import "@/ui/elements/checkbox";
@@ -44,6 +44,7 @@ bindApp({
   generate,
   regenerateMap,
   regeneratePrompt,
+  updateWorld,
   syncOptionInputs,
   changeCellsDensity,
   openTab,

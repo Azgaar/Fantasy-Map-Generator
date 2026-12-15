@@ -18,7 +18,6 @@ describe("biome editor operations", () => {
     const biomes = [createBiome(0), createBiome(1), createBiome(2)];
     const originalBiomes = structuredClone(biomes);
     const source: Parameters<typeof collectBiomeStatistics>[0] = {
-      biomes,
       cells: {
         i: [0, 1, 2, 3],
         h: Uint8Array.from([10, 20, 30, 30]),
@@ -30,7 +29,7 @@ describe("biome editor operations", () => {
       burgs: [{}, { population: 10 }, { population: 5 }]
     };
 
-    expect(collectBiomeStatistics(source)).toEqual([
+    expect(collectBiomeStatistics(source, biomes)).toEqual([
       { cells: 0, area: 0, rural: 0, urban: 0 },
       { cells: 2, area: 30, rural: 5, urban: 10 },
       { cells: 1, area: 30, rural: 4, urban: 5 }

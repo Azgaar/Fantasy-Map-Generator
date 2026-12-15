@@ -90,8 +90,8 @@ World data is mainly stored in typed arrays within `cells` object in both `grid`
 - `grid.cells.h`: `number[]` - cells elevation in `[0, 100]` range, where `20` is the minimal land elevation. `Uint8Array`
 - `grid.cells.f`: `number[]` - indexes of feature. `Uint16Array` or `Uint32Array` (depending on cells number)
 - `grid.cells.t`: `number[]` - [distance field](https://prideout.net/blog/distance_fields/) from water level. `1, 2, ...` - land cells, `-1, -2, ...` - water cells, `0` - unmarked cell. `Uint8Array`
-- `grid.cells.temp`: `number[]` - cells temperature in Celsius. `Uint8Array`
-- `grid.cells.prec`: `number[]` - cells precipitation in unspecified scale. `Uint8Array`
+- `grid.cells.temp`: `number[]` - cells annual mean temperature in Celsius. `Int8Array`
+- `grid.cells.prec`: `number[]` - cells annual precipitation in units of 100 mm. `Uint8Array`. The climate of a date, winds and currents are not stored: `Climate` derives them from `options.map.climate`, see [climate](../prd/climate.md)
 
 ### Pack object
 
@@ -310,7 +310,7 @@ Rivers data is stored as an unordered array of objects (so element id is _not_ t
 - `sourceWidth`: `number` - additional width added to river source on rendering. Used to make lake outlets start with some width depending on flux. Can be also used to manually create channels
 - `note`: `string` - optional. The user's note (legend) about the river, as html. Removed with it
 - `meaning`: `object` - what the name says. Optional. See [Name meanings](#name-meanings)
-- `lock`: `boolean` - `true` if river is locked: regeneration (Regenerate rivers, a World Configurator change, a
+- `lock`: `boolean` - `true` if river is locked: regeneration (Regenerate rivers, a Climate Editor change, a
   Risk heightmap edit with erosion) keeps its course and data and generates the other rivers around it. Optional
 
 ## Markers
@@ -537,7 +537,7 @@ Markets (regional economic hubs) are stored in `pack.markets: Market[]`. Note th
 
 ## Biomes
 
-Biome definitions are stored in `pack.biomes: Biome[]`, where `i` equals the array index. Cells refer to a biome through `pack.cells.biome`. Object structure:
+Biomes are stored in `options.map.biomes`, a [definition set](./configuration.md#the-definition-sets): `list: Biome[]`, where `i` equals the array index, and `matrix: number[][]`. Cells refer to a biome through `pack.cells.biome`. Object structure:
 
 - `i`: `number` - biome id, always equal to the array index
 - `name`: `string` - biome name
@@ -550,7 +550,7 @@ Biome definitions are stored in `pack.biomes: Biome[]`, where `i` equals the arr
 - `removed`: `boolean` - optional marker for a removed custom biome
 - `note`: `string` - optional. The user's note (legend) about the biome, as html. Removed with it
 
-The temperature and moisture lookup matrix used to assign default biome ids is generator configuration, not map state. Cell count, area and population statistics are calculated on demand and are not stored on biome objects.
+`matrix` gives the biome id of land by moisture band (5 rows, dry to wet) and temperature band (26 columns, hot to cold); `Biomes.setMatrix` edits one entry, and no entry names water or a removed biome. Cell count, area and population statistics are calculated on demand and are not stored on biome objects.
 
 ## Deals
 
