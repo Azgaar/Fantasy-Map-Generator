@@ -245,7 +245,7 @@ and each one is a site that can silently fall behind when a generation step is a
 
 Partial regenerations triggered from the UI (`regenerate` methods on the generator modules,
 [`auto-update.ts`](../../src/services/io/auto-update.ts) migrations,
-[`world-configurator.ts`](../../src/controllers/world-configurator.ts) → `updateWorld`) do not
+[`update-climate.ts`](../../src/model/physical/climate/update-climate.ts) for the World and Climate Editors and the Assistant) do not
 replicate the pipeline, but they belong to the same dependency graph — check whether their scope
 reaches a phase you change.
 

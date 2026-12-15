@@ -4,6 +4,7 @@ import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Biomes } from "@/model/physical/biomes-generator";
+import { Climate } from "@/model/physical/climate/climate";
 import { Features } from "@/model/physical/features-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import { Burgs } from "@/model/political/burgs-generator";
@@ -28,6 +29,7 @@ export const MODELS = {
   AddedLabels,
   Biomes,
   Burgs,
+  Climate,
   Cultures,
   Development,
   Emblems,
@@ -159,6 +161,7 @@ export const METHODS = {
     "define",
     "restore"
   ],
+  Climate: ["setTemperature", "setPrecipitation", "setWinds", "restoreWinds", "setAnomalies"],
   Rivers: ["rename", "setType", "setGroup", "add", "remove", "setParent", "setWidth", "setLocked", "create"],
   Routes: ["rename", "setGroup", "add", "remove", "setLocked", "create", "split", "join"],
   Features: ["rename", "setSubtype", "setGroup", "setCoastline"],

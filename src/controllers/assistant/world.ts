@@ -7,6 +7,9 @@ import type { StylesData } from "@/types/styles";
 export type Item = { i: number } & Record<string, unknown>;
 export type Cells = Record<number, unknown>;
 type Lore = Record<string, unknown>;
+type ClimateInputs = typeof globalThis.options.map.climate;
+
+const GRID_FIELDS = new Set(["temp", "prec"]); // the per-cell data that lies on the grid
 
 /** An entity found by its key, with the list holding it */
 interface Found {
@@ -16,21 +19,23 @@ interface Found {
   item: Item | undefined;
 }
 
-/** Everything a proposal can change: the map data (`pack`), the map's goods and biomes, lore and style. Either the live map,
- * or a draft copy that a proposal is tried on first */
+/** Everything a proposal can change: the map data (`pack`), the map's goods and biomes, lore, style and climate. Either
+ * the live map, or a draft copy that a proposal is tried on first */
 export class World {
   private constructor(
     readonly pack: typeof globalThis.pack,
     readonly lore: Lore | undefined,
     readonly styles: StylesData | undefined,
     readonly goods: Good[] | undefined,
-    readonly biomes: BiomeSet | undefined
+    readonly biomes: BiomeSet | undefined,
+    readonly climate: ClimateInputs | undefined,
+    readonly grid: typeof globalThis.grid | undefined
   ) {}
 
   static live(): World {
     const map = globalThis.options?.map;
     const lore = map?.lore as unknown as Lore | undefined;
-    return new World(globalThis.pack, lore, globalThis.styles, map?.goods, map?.biomes);
+    return new World(globalThis.pack, lore, globalThis.styles, map?.goods, map?.biomes, map?.climate, globalThis.grid);
   }
 
   static isItem(value: unknown): value is Item {
@@ -54,8 +59,17 @@ export class World {
       this.lore && structuredClone(this.lore),
       this.styles && structuredClone(this.styles),
       this.goods && structuredClone(this.goods),
-      this.biomes && structuredClone(this.biomes)
+      this.biomes && structuredClone(this.biomes),
+      this.climate && structuredClone(this.climate),
+      this.draftGrid()
     );
+  }
+
+  /** Of the grid, only what the climate writes is copied */
+  private draftGrid(): typeof globalThis.grid | undefined {
+    const { temp, prec } = this.grid?.cells ?? {};
+    if (!this.grid || !temp || !prec) return this.grid;
+    return { ...this.grid, cells: { ...this.grid.cells, temp: temp.slice(), prec: prec.slice() } };
   }
 
   /** Run a task as if this world were the live map. The generators read and write the global map, so it is swapped
@@ -77,9 +91,10 @@ export class World {
     return MapEntities.list(field, this.pack) as Item[] | undefined;
   }
 
-  /** Per-cell data by its `pack.cells` field, such as `state` */
+  /** Per-cell data by its field, such as `state`: of the pack's cells, or of the grid's for temperature and precipitation */
   cells(field: string): Cells | undefined {
-    return (this.pack.cells as unknown as Record<string, Cells | undefined> | undefined)?.[field];
+    const { cells } = (GRID_FIELDS.has(field) ? this.grid : this.pack) ?? {};
+    return (cells as unknown as Record<string, Cells | undefined> | undefined)?.[field];
   }
 
   /** An entity by its key, such as `burg:12` */
@@ -105,6 +120,8 @@ export class World {
     if (this.lore && globalThis.options) globalThis.options.map.lore = this.lore as unknown as typeof options.map.lore;
     if (this.goods && globalThis.options) globalThis.options.map.goods = this.goods;
     if (this.biomes && globalThis.options) globalThis.options.map.biomes = this.biomes;
+    if (this.climate && globalThis.options) globalThis.options.map.climate = this.climate;
+    if (this.grid) globalThis.grid = this.grid;
     if (this.styles) Styles.set(this.styles);
   }
 }
