@@ -339,11 +339,8 @@ class ClimateEditorController {
     if (!key || Number.isNaN(field.valueAsNumber)) return; // the inputs inside a slider report through it
     const value = field.valueAsNumber;
 
-    const { climate } = options.map;
-    const temperature = TEMPERATURES.find(one => one.key === key)?.field;
-    if (temperature) climate.temperature[temperature] = value;
-    else if (key === "prec") climate.precipitation = value;
-    else return;
+    if (this.getPinned(key) === undefined) return;
+    this.storeSetting(key, value);
 
     this.fillConverted();
     this.drawGlobeFill();
@@ -354,13 +351,20 @@ class ClimateEditorController {
     this.applyChange();
   };
 
+  private storeSetting(key: string, value: number): void {
+    const field = TEMPERATURES.find(one => one.key === key)?.field;
+    if (!field) {
+      Climate.setPrecipitation(value);
+      return;
+    }
+    const next = { ...options.map.climate.temperature };
+    next[field] = value;
+    Climate.setTemperature(next.equator, next.northPole, next.southPole);
+  }
+
   /** back to the default value, which a new map is free to roll again */
   private resetSetting(key: string): void {
-    const value = getDefault(key);
-    const { climate } = options.map;
-    const field = TEMPERATURES.find(one => one.key === key)?.field;
-    if (field) climate.temperature[field] = value;
-    else climate.precipitation = value;
+    this.storeSetting(key, getDefault(key));
     Pins.clear(key);
     this.fillInputs();
     this.drawGlobeFill();

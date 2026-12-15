@@ -11,10 +11,7 @@ import { GenerationPipeline } from "@/model/generation-pipeline";
 import { Icons } from "@/model/icons";
 import { mapHistory, registerMap } from "@/model/map-history";
 import { Options } from "@/model/options/options-model";
-import { Biomes } from "@/model/physical/biomes-generator";
-import { Climate } from "@/model/physical/climate/climate";
-import { Features } from "@/model/physical/features-generator";
-import { Rivers } from "@/model/physical/river-generator";
+import { updateClimate } from "@/model/physical/climate/update-climate";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Hatches } from "@/renderers/hatches";
 import { Layers } from "@/renderers/layers";
@@ -162,15 +159,8 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
 
 /** The climate again from the world's place and the climate's inputs, and what follows it: rivers, biomes, features */
 export function updateWorld(): void {
-  Climate.generate();
-  const heights = new Uint8Array(pack.cells.h);
-  Rivers.generate(true, Rivers.getLocked());
-  Rivers.specify();
+  updateClimate();
   Routes.sync(); // its river edges follow the rivers
-  pack.cells.h = new Float32Array(heights);
-  Biomes.define();
-  Features.defineGroups();
-  Features.defineNames();
 
   Layers.draw("temperature", "precipitation", "winds", "currents");
   Layers.draw("biomes", "coordinates", "rivers");

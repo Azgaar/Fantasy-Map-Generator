@@ -83,13 +83,13 @@ function globalDeclarations() {
   return ["declare const FMG: {", ...fmgMembers().map(line => `  ${line}`), "};"].join("\n");
 }
 
-// the generator singletons and what reads the economy; the Globals doc lists the rest
-const ECONOMY_READERS = ["Accounts", "Corruption", "Deals", "Prosperity", "Stability", "Taxes"];
+// the generator singletons, the climate and what reads the economy; the Globals doc lists the rest
+const READERS = ["Climate", "Accounts", "Corruption", "Deals", "Prosperity", "Stability", "Taxes"];
 function generatorNames() {
   const names = [...fmgImports]
     .filter(
       ([name, path]) =>
-        ECONOMY_READERS.includes(name) ||
+        READERS.includes(name) ||
         (/^[A-Z]/.test(name) && path.startsWith("src/model/") && path.endsWith("-generator.ts"))
     )
     .map(([name]) => name);

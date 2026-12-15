@@ -456,6 +456,11 @@ class RiverModule {
     cells.fl = new Uint16Array(cells.i.length); // water flux array
     cells.r = new Uint16Array(cells.i.length); // rivers array
     cells.conf = new Uint16Array(cells.i.length); // confluences array: holds flux until calculateConfluenceFlux
+    for (const feature of features) {
+      if (feature.type !== "lake") continue;
+      delete feature.inlets; // the rivers of the last generation: their ids go to other rivers now
+      delete feature.outlet;
+    }
     let riverNext = Math.max(0, ...locked.map(({ river }) => river.i)) + 1; // generated ids follow the locked ones
 
     const h = this.alterHeights();

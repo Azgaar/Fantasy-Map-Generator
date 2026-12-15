@@ -169,7 +169,19 @@ class ClimateModule {
     };
   }
 
-  /** replace the prevailing winds: sorted north to south, at least one */
+  /** Set the mean annual sea-level temperatures, in °C, at the equator and the poles */
+  setTemperature(equator: number, northPole: number, southPole: number): void {
+    if (![equator, northPole, southPole].every(Number.isFinite)) throw new Error("The temperatures must be numbers");
+    options.map.climate.temperature = { equator, northPole, southPole };
+  }
+
+  /** Set the precipitation of the whole map, in percent: 100 is about Earth's, new maps mostly have 150-200 */
+  setPrecipitation(percent: number): void {
+    if (!Number.isFinite(percent) || percent < 0) throw new Error("The precipitation must be a non-negative number");
+    options.map.climate.precipitation = percent;
+  }
+
+  /** Replace the prevailing winds, at least one: each blows around its latitude, -90 to 90, towards its direction in degrees, 0 north and 90 east */
   setWinds(winds: PrevailingWind[]): void {
     if (!winds.length) throw new Error("At least one prevailing wind is required");
     if (winds.some(({ latitude }) => !(latitude >= -90 && latitude <= 90))) throw new Error("Latitude is out of range");
@@ -178,7 +190,7 @@ class ClimateModule {
       .sort((a, b) => b.latitude - a.latitude);
   }
 
-  /** Earth's six, unrolled */
+  /** Put Earth's six prevailing winds back */
   restoreWinds(): void {
     this.setWinds(DEFAULT_WINDS);
   }
@@ -279,11 +291,18 @@ class ClimateModule {
     this.held = on;
   }
 
+  /** drop the climate kept: its inputs and the grid were written as data, not generated */
+  forget(): void {
+    this.result = null;
+    this.swings = this.day = this.cells = null;
+  }
+
   /** drop the solves kept to tell what placed inputs change */
   forgetChanges(): void {
     this.changes = null;
   }
 
+  /** Replace the local anomalies, so pass the ones to keep too: each adds its °C and mm of rain a year at a map point, fading to nothing at its reach in map units */
   setAnomalies(anomalies: Anomaly[]): void {
     options.map.climate.anomalies = anomalies.map(({ x, y, reach, temperature, precipitation, off }) => {
       if (![x, y, reach, temperature, precipitation].every(Number.isFinite)) throw new Error("Anomaly is not a number");

@@ -12,7 +12,7 @@ interface CellField {
   references?: EntityType; // the type of entity the field holds the id of
 }
 
-/** Per-cell data a proposal records, in the order its rows are listed; a change is one row per field */
+/** Per-cell data a proposal records, of the pack or the grid (see `World.cells`), in the order its rows are listed; a change is one row per field */
 export const CELL_FIELDS: Record<string, CellField> = {
   burg: { label: t("Burg"), layers: ["burgIcons", "labels"], references: "burg" },
   state: { label: t("State"), layers: TERRITORY, references: "state" },
@@ -20,6 +20,8 @@ export const CELL_FIELDS: Record<string, CellField> = {
   culture: { label: t("Culture"), layers: ["cultures"], references: "culture" },
   religion: { label: t("Religion"), layers: ["religions"], references: "religion" },
   biome: { label: t("Biome"), layers: ["biomes"], references: "biome" },
+  temp: { label: t("Temperature"), layers: ["temperature"] },
+  prec: { label: t("Precipitation"), layers: ["precipitation"] },
   pop: { label: t("Rural population"), layers: ["population"] },
   development: { label: t("Development"), layers: [] },
   r: { label: t("River"), layers: ["rivers"], references: "river" },
