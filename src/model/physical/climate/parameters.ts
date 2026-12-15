@@ -42,6 +42,16 @@ export const HEAT = {
   sunShare: 0.2 // of that distance, what is left at the equator, where the ground heats the air soonest
 };
 
+// °C between the average night and day of a month, fitted to January and July of some fifty cities
+export const DAILY_RANGE = {
+  least: 1,
+  dry: 6.5, // more under a sky without rain
+  wet: 150, // mm a month that leave 37% of that
+  sun: 4.5, // more under a sun overhead at noon
+  sunShift: 21, // degrees the noon sun stands north of the equator in July and south of it in January
+  thinAir: 1.3 // more per km of altitude
+};
+
 export const WINDS = {
   shiftSea: 3, // degrees the belts follow the sun over the sea
   shiftLand: 5, // and deep inland

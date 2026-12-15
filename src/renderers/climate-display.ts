@@ -8,6 +8,8 @@ import { Lore } from "@/model/story/lore";
 import type { LegendItem } from "@/types/legend";
 import { t } from "@/utils/i18n";
 
+const NOTICEABLE = 1; // °C off its latitude from which a current is warm or cold, as its trails are coloured
+
 class ClimateDisplayView {
   readonly koppenLegend = "Köppen classes"; // the legend box of the Köppen display
   preview: number | null = null; // a month, or 0 for the year, shown in place of the chosen one: looked at, never saved
@@ -52,6 +54,16 @@ class ClimateDisplayView {
     const { direction, force } = Climate.getWind(x, y, day);
     const strength = t("force {{force}}, {{name}}", { force, name: BEAUFORT[force] });
     return direction === null ? strength : `${Winds.getCompass(direction)}, ${strength}`;
+  }
+
+  /** the sea current at a Map point: warm or cold, and where it flows; empty where the water is still */
+  getCurrent(x: number, y: number): string {
+    const current = Climate.getCurrent(x, y);
+    if (!current) return "";
+    const direction = Winds.getCompass(current.direction + 180); // named by where it goes, unlike a wind
+    if (current.warmth > NOTICEABLE) return t("Warm current, flowing {{direction}}", { direction });
+    if (current.warmth < -NOTICEABLE) return t("Cold current, flowing {{direction}}", { direction });
+    return t("Current, flowing {{direction}}", { direction });
   }
 
   /** the Köppen classes the Map has, largest first */

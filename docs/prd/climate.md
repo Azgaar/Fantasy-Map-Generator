@@ -430,7 +430,7 @@ The climate is shown by four layers, each registered like any other with its own
 
 ### Dates in other displays
 
-- The burg climate graph draws the twelve months of the burg's cell and marks the current date. The neural-net weights are deleted.
+- The burg climate graph draws the twelve months of the burg's cell and marks the current date. The day and night curves stand half the daily range above and below the mean: a short formula of the month's precipitation, the height of the noon sun and the altitude. The neural-net weights are deleted.
 - The Temperature, Precipitation and Winds layers show the year, the current date or any month, at its middle. One option serves the three and the cell tooltip, so they never show different months: `options.app.climate.mode`, `"annual"`, `"date"` or a month from 1 to 12, a preference of the app like the [biomes mode](#köppen-classification), with its control in the style of each of them. The wind of the year is the mean of the two extremes, and its force the mean of theirs: a monsoon that turns round is no calm. Cell Details always shows the year. A date's precipitation is its month's total.
 - Anything else that wants the climate of a day asks `Climate.at(Dates.dayOfYear(date))`.
 

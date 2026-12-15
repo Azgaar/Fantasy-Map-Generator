@@ -14,7 +14,7 @@ The climate is **calculated, not simulated over time**. It is solved once for th
 
 # Quick tour
 
-1. Open the _Layers_ tab and pick the **Climate** preset, or turn on **Winds** and **Currents**. Moving trails show where the air and the water go; **Display** in the _Style_ of each layer turns them into still arrows. A wind is drawn in one colour where it is wet and in another where it is dry; a current in one colour where it is warm and in another where it is cold. Turn on _Style → Currents → Shading_ to shade the sea in the same two colours, deeper the more the currents warm or cool it.
+1. Open the _Layers_ tab and pick the **Climate** preset, or turn on **Winds** and **Currents**. Moving trails show where the air and the water go; **Display** in the _Style_ of each layer turns them into still arrows. A wind is drawn in one colour where it is wet and in another where it is dry; a current in one colour where it is warm and in another where it is cold. Move the pointer over the sea to read the current, for example _Warm current, flowing NE_. Turn on _Style → Currents → Shading_ to shade the sea in the same two colours, deeper the more the currents warm or cool it.
 2. Turn on **Temperature**. Bands of colour run between lines of equal temperature. The lines bend towards the pole along a warm current and towards the equator along a cold one.
 3. Turn on **Precipitation** to see where the rain falls, and **Biomes** to see what grows there.
 4. Open _Tools_ → _Climate_ for the **Climate Editor**.
@@ -171,7 +171,7 @@ The header of a section tells how many features it has. Each feature has a row: 
 
 **…see what one feature does?** Open its kind and move the pointer over its row, or untick its **Active** box and watch the map.
 
-**…see the climate of a place through the year?** Open the _Burg Editor_ and press the chart button beside its temperature.
+**…see the climate of a place through the year?** Open the _Burg Editor_ and press the thermometer button in its **Climate** line. The chart shows day, mean and night temperatures and the precipitation of every month.
 
 **…see climate classes?** Tick **Köppen classes** in _Style_ → _Biomes_. To change which biome a climate gets, use the **Biomes Matrix** in the _Biomes Editor_.
 

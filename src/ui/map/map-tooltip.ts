@@ -150,10 +150,7 @@ export function showMapTooltip(point: Point, event: Event, cellId: number, gridC
   const group = path[path.length - 7]?.dataset?.layer ?? ""; // the hovered layer
   const tip =
     getDataTip(target) ||
-    (isOnMap
-      ? (getElementTip({ group, target, event, path, cellId }) ??
-        withWind(point, getLayerTip(point, cellId, gridCellId, pack.cells.h[cellId] >= 20)))
-      : "");
+    (isOnMap ? (getElementTip({ group, target, event, path, cellId }) ?? getCellTip(point, cellId, gridCellId)) : "");
   StatusLine.readout(tip || "");
 }
 
@@ -393,11 +390,16 @@ function inMonth(): string {
   return month ? `, ${Dates.monthName(month)}` : "";
 }
 
-/** The wind at the point while its layer is on, with the value of the data layer under it */
-function withWind([x, y]: Point, tip?: string): string | undefined {
-  if (!Layers.isOn("winds")) return tip;
-  const wind = `${t("Wind")}${inMonth()}: ${ClimateDisplay.getWind(x, y)}`;
-  return tip ? sentences(wind, tip) : wind;
+/** The wind and the sea current at the point while their layers are on, then the value of the data layer under them */
+function getCellTip(point: Point, cellId: number, gridCellId: number): string {
+  const [x, y] = point;
+  const isLand = pack.cells.h[cellId] >= 20;
+  const tips = [
+    Layers.isOn("winds") && `${t("Wind")}${inMonth()}: ${ClimateDisplay.getWind(x, y)}`,
+    Layers.isOn("currents") && !isLand && ClimateDisplay.getCurrent(x, y),
+    getLayerTip(point, cellId, gridCellId, isLand)
+  ].filter(tip => !!tip) as string[];
+  return tips.length ? sentences(...tips) : "";
 }
 
 /** The value of the active data layer in the hovered cell */
