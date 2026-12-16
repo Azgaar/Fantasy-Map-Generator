@@ -123,7 +123,6 @@ Terms every `nl.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Klimaateditor        |
 | World Editor     | Wereldeditor         |
 | prevailing winds | Overheersende winden |
-| pressure centre  | Drukcentrum          |
 | monsoon          | Moesson              |
 | gyre             | Gyre                 |
 | anomaly          | Anomalie             |

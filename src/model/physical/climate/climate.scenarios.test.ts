@@ -1,7 +1,7 @@
 // Review harness, run by hand: the model on the real-world heightmaps, printed as text maps.
 // TEMPLATE=europe MAPS=rain,windJul,current npx vitest run --config vitest.scenarios.config.ts climate
 // M, W, P, C and H override MOISTURE, WINDS, PLANET, CURRENTS and HEAT parameters as JSON; BARE=1 leaves out
-// the centres and gyres the model places itself; AT=x,y,x,y places a high or low and a gyre to see what they change;
+// the monsoons and gyres the model places itself; AT=x,y,x,y places a monsoon and a gyre to see what they change;
 // POS=size,shift moves the Map on the globe
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -16,7 +16,8 @@ import { Heat } from "./heat";
 import { Koppen, type KoppenClass } from "./koppen";
 import { CURRENTS, HEAT, MOISTURE, PLANET, WINDS } from "./parameters";
 import { ClimateRaster } from "./raster";
-import { DEFAULT_WINDS } from "./winds";
+import { Storms } from "./storms";
+import { DEFAULT_WINDS, Winds } from "./winds";
 
 // [size in % of the world, North-South shift in %]: see coordinates.ts
 const POSITIONS: Record<string, [number, number]> = {
@@ -84,7 +85,7 @@ it("prints the climate of a real-world template", () => {
   const inputs = {
     temperature: TEMPERATURE,
     winds: DEFAULT_WINDS,
-    pressure: process.env.BARE ? [] : null,
+    monsoons: process.env.BARE ? [] : null,
     gyres: process.env.BARE ? [] : null
   }; // prettier-ignore
   const result = Climate.solve(raster, inputs);
@@ -119,7 +120,7 @@ it("prints the climate of a real-world template", () => {
   );
 
   out.push(
-    `pressure: ${result.pressure.map(c => `${c.x.toFixed(0)},${c.y.toFixed(0)} r${c.reach.toFixed(0)} ${c.strength}${c.seasonal ? "s" : ""}`).join(" | ")}`
+    `monsoons: ${result.monsoons.map(m => `${m.x.toFixed(0)},${m.y.toFixed(0)} r${m.reach.toFixed(0)} ${m.strength}`).join(" | ")}`
   );
   out.push(
     `gyres: ${result.gyres.map(g => `${g.x.toFixed(0)},${g.y.toFixed(0)} r${g.reach.toFixed(0)} ${g.strength}`).join(" | ")}`
@@ -132,20 +133,19 @@ it("prints the climate of a real-world template", () => {
   writeFileSync(process.env.OUT ?? join(tmpdir(), "climate-review.txt"), out.join("\n"));
 });
 
-// what the land's year would lose without the gyres or the pressure centres, or with every wind turned round
+// what the land's year would lose without the gyres or the monsoons, or with every wind turned round
 function describeInputs(result: ClimateResult, inputs: ClimateInputs): void {
-  const { raster, pressure, gyres } = result;
+  const { raster, monsoons, gyres } = result;
   const turned = inputs.winds.map(wind => ({ ...wind, direction: (wind.direction + 180) % 360 }));
-  // AT places a 12° high, low and gyre: Map coordinates of the centre and of the gyre
+  // AT places a 12° monsoon and gyre: Map coordinates of each
   const [cx, cy, gx, gy] = (process.env.AT ?? "700,450,700,450").split(",").map(Number);
   const reach = (12 / raster.deg) * raster.stepX;
   const cases = {
-    "no gyres": { ...inputs, pressure, gyres: [] },
-    "no centres": { ...inputs, pressure: [], gyres },
-    "winds turned": { ...inputs, pressure, gyres, winds: turned },
-    "without a high": { ...inputs, pressure: [...pressure, { x: cx, y: cy, reach, strength: 100 }], gyres },
-    "without a low": { ...inputs, pressure: [...pressure, { x: cx, y: cy, reach, strength: -100 }], gyres },
-    "without a gyre": { ...inputs, pressure, gyres: [...gyres, { x: gx, y: gy, reach, strength: 100 }] }
+    "no gyres": { ...inputs, monsoons, gyres: [] },
+    "no monsoons": { ...inputs, monsoons: [], gyres },
+    "winds turned": { ...inputs, monsoons, gyres, winds: turned },
+    "without a monsoon": { ...inputs, monsoons: [...monsoons, { x: cx, y: cy, reach, strength: 100 }], gyres },
+    "without a gyre": { ...inputs, monsoons, gyres: [...gyres, { x: gx, y: gy, reach, strength: 100 }] }
   };
   for (const [name, changed] of Object.entries(cases)) {
     const [px, py] = name.endsWith("gyre") ? [gx, gy] : [cx, cy];
@@ -323,6 +323,7 @@ function print(result: ClimateResult, map: string): void {
   const arrow = (east: number, south: number) =>
     Math.hypot(east, south) < 0.15 ? "·" : arrows[(Math.round(Math.atan2(south, east) / (Math.PI / 4)) + 8) % 8]; // prettier-ignore
 
+  const storms = map.startsWith("force") ? [Storms.solve(raster, january, -1), Storms.solve(raster, july, 1)] : [];
   const lines = [`--- ${map}`];
   for (let j = raster.oy; j < raster.oy + raster.rows; j += stepY) {
     let line = `${raster.lat[j].toFixed(0).padStart(4)} `;
@@ -339,6 +340,8 @@ function print(result: ClimateResult, map: string): void {
       else if (map === "seaRain") line += digit(((january.rain[k] + july.rain[k]) / 2) * MOISTURE.scale * 100, 250);
       else if (map === "windJan") line += arrow(january.wind.east[k], january.wind.south[k]);
       else if (map === "windJul") line += arrow(july.wind.east[k], july.wind.south[k]);
+      else if (map === "forceJan" || map === "forceJul")
+        line += digit(Winds.getForce(storms[map === "forceJan" ? 0 : 1].speed[k]) + 0.5, 1);
       else if (map === "current") line += land ? "#" : arrow(result.current.east[k] * 3, result.current.south[k] * 3);
       else if (map === "seaTemp")
         line += land

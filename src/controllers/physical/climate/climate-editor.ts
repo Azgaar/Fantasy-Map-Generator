@@ -1,4 +1,4 @@
-// The Climate Editor: the planet's temperatures and precipitation, its prevailing winds and what drives the climate on the Map: pressure centres, monsoons, gyres and anomalies.
+// The Climate Editor: the planet's temperatures and precipitation, its prevailing winds and what drives the climate on the Map: monsoons, gyres and anomalies.
 // Folding sections, as in Edit State: Planet open by default. A shown kind has a weather-map symbol for each of its inputs on the Map,
 // and the Map is shaded by what they change. Showing is the editor's alone; active is the climate's
 import {
@@ -24,14 +24,7 @@ import { convertTemperature } from "@/model/units";
 import { ClimateDisplay } from "@/renderers/climate-display";
 import { getTemperatureColor } from "@/renderers/draw-temperature";
 import { type LayerId, Layers } from "@/renderers/layers";
-import type {
-  Anomaly,
-  ClimateChange,
-  PlacedInput,
-  PlacedInputs,
-  PressureCentre,
-  PrevailingWind
-} from "@/types/climate";
+import type { Anomaly, ClimateChange, PlacedInput, PlacedInputs, PrevailingWind } from "@/types/climate";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
@@ -43,9 +36,8 @@ import { ensureEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
 import { round } from "@/utils/string-utils";
 
-type Kind = "pressure" | "gyres" | "anomalies"; // a list of `options.map.climate`
-type Feature = Kind | "monsoon"; // a monsoon is a pressure centre the seasons reverse
-type Entry = PressureCentre | Anomaly;
+type Kind = "monsoons" | "gyres" | "anomalies"; // a list of `options.map.climate`
+type Entry = PlacedInput | Anomaly;
 type HandleDrag = D3DragEvent<SVGElement, unknown, unknown>;
 type Match = (kind: Kind, entry: Entry, index: number) => boolean;
 type Listed = { kind: Kind; entry: Entry; row: string }; // `row` is "gyres:2": the list and the place in it
@@ -64,8 +56,7 @@ const WINDS_ID = "climateWinds"; // the wind bands on the Map
 const FLOW = 22; // degrees of arc a streak of wind on the globe spans
 
 // the inputs placed on the Map
-const KINDS: Kind[] = ["pressure", "gyres", "anomalies"];
-const FEATURES: Feature[] = ["pressure", "monsoon", "gyres", "anomalies"];
+const KINDS: Kind[] = ["monsoons", "gyres", "anomalies"];
 const OVERLAY_ID = "climateInputs";
 const MIN_REACH = 5; // Map px a symbol's reach can be dragged down to
 const DEFAULT_REACH = 12; // degrees: a new input is this large
@@ -76,8 +67,8 @@ const openSections = new Set(["planet"]); // Planet and Winds remember being ope
 
 class ClimateEditorController {
   private unwatchLayers: () => void = () => {};
-  private adding: Feature | null = null; // what the next click on the Map places
-  private shown = new Set<Feature>(); // the kinds whose sections are open: those are on the Map
+  private adding: Kind | null = null; // what the next click on the Map places
+  private shown = new Set<Kind>(); // the kinds whose sections are open: those are on the Map
   private picked: string | null = null; // the row of the input being edited
   private lit: string | null = null; // what is under the pointer: a kind, or the row of an input
   // what a kind ("gyres"), an input ("gyres:2") or all that is "shown" changes, and the inputs it was told for
@@ -185,8 +176,10 @@ class ClimateEditorController {
         #climateMonthRow { display: flex; gap: 0.5em; align-items: center; margin: 0.4em 0; }
         #climateMonth { flex: 1; }
         #climateMonthName { width: 5em; text-align: right; }
+        /* the sections scroll, all else of the dialog stays on screen: 27.5em is its height without them */
+        #climateTable { max-height: max(10em, calc(100vh - 27.5em)); overflow: hidden auto; scrollbar-width: thin; scroll-padding-top: 2em; }
         #climateTable section { border-top: 1px solid #ccc; }
-        #climateTable header { display: flex; gap: 0.4em; padding: 0.2em 0.3em; background: #eee; cursor: pointer; white-space: nowrap; }
+        #climateTable header { position: sticky; top: 0; z-index: 1; display: flex; gap: 0.4em; padding: 0.2em 0.3em; background: #eee; cursor: pointer; white-space: nowrap; }
         #climateTable header::before { content: "▾"; color: #666; }
         #climateTable .closed header::before { content: "▸"; }
         #climateTable .summary { overflow: hidden; text-overflow: ellipsis; color: #666; }
@@ -215,7 +208,7 @@ class ClimateEditorController {
         @keyframes climateFlow { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
         @media (prefers-reduced-motion: reduce) { #climateGlobe .flow path { animation: none; stroke-dasharray: none; stroke-opacity: 0.5; } }
         .climateMark { display: inline-block; min-width: 1.1em; font: bold 1.05em var(--sans-serif); text-align: center; color: var(--tone); }
-        .climateMark.monsoon { border: 1px dashed var(--tone); border-radius: 50%; line-height: 1.15; }
+        .climateMark.monsoons { border: 1px dashed var(--tone); border-radius: 50%; line-height: 1.15; }
         .climateMark.high, #${OVERLAY_ID} .high, .climateMark.cold, #${OVERLAY_ID} .cold { --tone: #1f5fd1; }
         .climateMark.low, #${OVERLAY_ID} .low, .climateMark.warm, #${OVERLAY_ID} .warm { --tone: #d1342b; }
         #map:has(#${OVERLAY_ID} .change > path) #currents > g { display: none; } /* one red and blue at a time */
@@ -231,11 +224,11 @@ class ClimateEditorController {
         #climateWetter circle { fill: #14703b; }
         #climateDrier circle { fill: #8a5a12; }
         #${OVERLAY_ID} .reach { fill: none; stroke: var(--tone); stroke-opacity: 0.6; stroke-width: 1.3; vector-effect: non-scaling-stroke; pointer-events: none; }
-        #${OVERLAY_ID} .monsoon .reach { stroke-dasharray: 6 4; }
+        #${OVERLAY_ID} .monsoons .reach { stroke-dasharray: 6 4; }
         #${OVERLAY_ID} .anomalies .reach { fill: var(--tone); fill-opacity: 0.16; }
         #${OVERLAY_ID} .grip { fill: none; stroke: transparent; stroke-width: 14; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: nwse-resize; }
         #${OVERLAY_ID} .centre { fill: #fff; fill-opacity: 0; stroke: none; vector-effect: non-scaling-stroke; cursor: move; }
-        #${OVERLAY_ID} .monsoon .centre { stroke: var(--tone); stroke-dasharray: 2 2; fill-opacity: 0.55; }
+        #${OVERLAY_ID} .monsoons .centre { stroke: var(--tone); stroke-dasharray: 2 2; fill-opacity: 0.55; }
         #${OVERLAY_ID} text { font: bold 16px var(--sans-serif); text-anchor: middle; dominant-baseline: central; pointer-events: none; fill: var(--tone); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
         #${OVERLAY_ID} .anomalies text { font-size: 10px; }
         #${OVERLAY_ID} .lit .reach, #${OVERLAY_ID} .picked .reach { stroke-opacity: 1; stroke-width: 2.6; }
@@ -672,14 +665,13 @@ class ClimateEditorController {
   private drawInputs(): void {
     this.inputsKey = JSON.stringify([KINDS.map(list), ClimateDisplay.getDay()]);
     const picked = this.getPicked();
-    if (!picked || !this.shown.has(picked.feature)) this.picked = null;
-    else this.shown.add(picked.feature);
+    if (!picked || !this.shown.has(picked.kind)) this.picked = null;
     this.drawSections();
     this.drawOverlay();
     this.tell();
   }
 
-  /** drop the user's centres and gyres for the ones the climate places itself */
+  /** drop the user's monsoons and gyres for the ones the climate places itself */
   private readonly restorePlaced = (): void => {
     Climate.restorePlaced();
     this.picked = null;
@@ -696,33 +688,33 @@ class ClimateEditorController {
     const body = target.closest<HTMLElement>("[data-section]");
     const section = body?.dataset.section;
     if (!section || target.closest("input, label, i[data-locked]")) return;
-    const feature = FEATURES.includes(section as Feature) ? (section as Feature) : null;
+    const kind = KINDS.includes(section as Kind) ? (section as Kind) : null;
     const row = target.closest<HTMLElement>("tr")?.dataset.row;
 
     const reset = target.closest<HTMLElement>("[data-reset]")?.dataset.reset;
     if (reset) return void this.resetSetting(reset);
     if (target.closest("[data-restore-placed]")) return void this.restorePlaced();
-    if (feature && target.closest("[data-add]")) {
+    if (kind && target.closest("[data-add]")) {
       const unpress = () => {
         this.adding = null;
         findEl("climateTable")?.querySelector("[data-add].pressed")?.classList.remove("pressed");
       };
       const armed = toggleMapPlacement(
-        `climateAdd_${feature}`,
+        `climateAdd_${kind}`,
         this.addOnClick,
         t("Click on map to place it"),
         undefined,
         unpress
       );
-      if (armed) this.adding = feature;
+      if (armed) this.adding = kind;
       return;
     }
     if (row && target.closest("[data-remove]")) {
-      const [kind, index] = row.split(":") as [Kind, string];
+      const [of, index] = row.split(":") as [Kind, string];
       this.picked = null;
       return void this.setInputs(
-        kind,
-        list(kind).filter((_, i) => i !== Number(index))
+        of,
+        list(of).filter((_, i) => i !== Number(index))
       );
     }
     if (row) return void this.pick(row);
@@ -730,39 +722,44 @@ class ClimateEditorController {
 
     // fold or unfold
     const closed = body.classList.toggle("closed");
-    if (!feature) {
+    if (!kind) {
       if (closed) openSections.delete(section);
       else openSections.add(section);
       if (section === "winds") this.drawWindBands();
+      if (!closed) this.reveal(`[data-section="${section}"]`);
       return;
     }
     if (closed) {
-      this.shown.delete(feature);
-      if (this.getPicked()?.feature === feature) this.picked = null;
-    } else this.shown.add(feature);
+      this.shown.delete(kind);
+      if (this.getPicked()?.kind === kind) this.picked = null;
+    } else this.shown.add(kind);
     this.drawInputs();
+    if (!closed) this.reveal(`[data-section="${section}"]`);
   };
+
+  /** scroll the sections to what was just opened or picked */
+  private reveal(selector: string): void {
+    findEl("climateTable")?.querySelector(selector)?.scrollIntoView({ block: "nearest" });
+  }
 
   private readonly addOnClick = (event: MouseEvent): void => {
     const [x, y] = pointer(event, event.currentTarget as SVGGElement);
-    const feature = this.adding;
-    if (!feature) return;
-    const kind = feature === "monsoon" ? "pressure" : feature;
+    const kind = this.adding;
+    if (!kind) return;
     // the same on the globe whatever the Map shows of it, as far as it fits
     const { width, height } = options.map.graph;
     const degree = height / options.map.geography.coordinates.latT;
     const reach = rn(Math.min(DEFAULT_REACH * degree, Math.min(width, height) / 2));
     const placed = { x, y, reach };
     const entry =
-      feature === "anomalies"
+      kind === "anomalies"
         ? { ...placed, temperature: 5, precipitation: 0 }
-        : feature === "monsoon"
-          ? { ...placed, strength: -100, seasonal: true }
-          : { ...placed, strength: 50 };
+        : { ...placed, strength: kind === "monsoons" ? 100 : 50 };
     stopMapPlacement();
-    this.shown.add(feature); // what is placed is seen
+    this.shown.add(kind); // what is placed is seen
     this.picked = `${kind}:${list(kind).length}`;
     this.setInputs(kind, [...list(kind), entry]);
+    this.reveal(".picked + .values");
   };
 
   /** a tick makes a kind, or one input, active or not; a number is a value of the picked input */
@@ -770,9 +767,9 @@ class ClimateEditorController {
     const input = event.target as HTMLInputElement;
     if (input.dataset.active !== undefined) {
       const row = input.closest<HTMLElement>("tr")?.dataset.row;
-      const feature = input.closest<HTMLElement>("[data-section]")?.dataset.section as Feature;
+      const section = input.closest<HTMLElement>("[data-section]")?.dataset.section;
       if (row) this.setActive((kind, _, index) => `${kind}:${index}` === row, input.checked);
-      else this.setActive((kind, entry) => getFeature(kind, entry) === feature, input.checked);
+      else this.setActive(kind => kind === section, input.checked);
       return;
     }
 
@@ -815,15 +812,14 @@ class ClimateEditorController {
 
   private setInputs(kind: Kind, entries: Entry[]): void {
     this.storeInputs(kind, entries);
-    const last = entries.at(-1);
-    Layers.show(getLayer(last ? getFeature(kind, last) : kind, last));
+    Layers.show(getLayer(kind, entries.at(-1)));
     this.drawInputs();
     this.applyChange();
   }
 
   /** every edit goes through the model, which checks it */
   private storeInputs(kind: Kind, entries: Entry[]): void {
-    if (kind === "pressure") Climate.setPressure(entries as PressureCentre[]);
+    if (kind === "monsoons") Climate.setMonsoons(entries as PlacedInput[]);
     else if (kind === "gyres") Climate.setGyres(entries as PlacedInput[]);
     else Climate.setAnomalies(entries as Anomaly[]);
   }
@@ -832,24 +828,21 @@ class ClimateEditorController {
   private pick(row: string): void {
     this.picked = this.picked === row ? null : row;
     const picked = this.getPicked();
-    if (picked) this.shown.add(picked.feature);
+    if (picked) this.shown.add(picked.kind);
     this.drawInputs();
+    this.reveal(".picked + .values");
   }
 
-  private getPicked(): { kind: Kind; index: number; entry: Entry; feature: Feature } | null {
+  private getPicked(): { kind: Kind; index: number; entry: Entry } | null {
     if (!this.picked) return null;
     const [kind, index] = this.picked.split(":") as [Kind, string];
     const entry = list(kind)[+index];
-    return entry ? { kind, index: Number(index), entry, feature: getFeature(kind, entry) } : null;
+    return entry ? { kind, index: Number(index), entry } : null;
   }
 
   /** the inputs of a kind, in the order of their lists */
-  private getListed(feature: Feature): Listed[] {
-    return KINDS.flatMap(kind =>
-      list(kind)
-        .map((entry, index) => ({ kind, entry, row: `${kind}:${index}` }))
-        .filter(({ entry }) => getFeature(kind, entry) === feature)
-    );
+  private getListed(kind: Kind): Listed[] {
+    return list(kind).map((entry, index) => ({ kind, entry, row: `${kind}:${index}` }));
   }
 
   /** what the climate owes to the inputs that match, on the day shown; `on` counts them in even if they are off */
@@ -884,9 +877,7 @@ class ClimateEditorController {
     if (told?.key === key) return told.change;
 
     const one = of !== "shown";
-    const match: Match = one
-      ? (kind, _, index) => `${kind}:${index}` === of
-      : (kind, entry) => this.shown.has(getFeature(kind, entry));
+    const match: Match = one ? (kind, _, index) => `${kind}:${index}` === of : kind => this.shown.has(kind);
     const change = this.getChange(match, one);
     this.effects.set(of, { key, change, range: getRange(change) });
     return change;
@@ -923,43 +914,43 @@ class ClimateEditorController {
   private drawSections(): void {
     const container = ensureEl("climateTable");
     for (const section of container.querySelectorAll("[data-kind-section]")) section.remove();
-    const html = FEATURES.map(feature => {
-      const listed = this.getListed(feature);
+    const html = KINDS.map(kind => {
+      const listed = this.getListed(kind);
       const active = listed.filter(({ entry }) => !entry.off).length;
-      const open = this.shown.has(feature);
-      const header = /* html */ `<header class="band" data-lit="${feature}">
-        <b data-tip="${getTip(feature)}">${getLabel(feature, true)}</b><span class="summary">${listed.length}</span>
+      const open = this.shown.has(kind);
+      const header = /* html */ `<header class="band" data-lit="${kind}">
+        <b data-tip="${getTip(kind)}">${getLabel(kind, true)}</b><span class="summary">${listed.length}</span>
       </header>`;
-      if (!open) return `<section data-section="${feature}" data-kind-section class="closed">${header}</section>`;
+      if (!open) return `<section data-section="${kind}" data-kind-section class="closed">${header}</section>`;
 
-      const head = `<thead><tr><td></td><td></td><td class="num">${feature === "anomalies" ? t("Adds") : t("Strength")}</td><td class="num">${t("Temperature")}</td><td class="num">${t("Precipitation")}</td><td></td></tr></thead>`;
+      const head = `<thead><tr><td></td><td></td><td class="num">${kind === "anomalies" ? t("Adds") : t("Strength")}</td><td class="num">${t("Temperature")}</td><td class="num">${t("Precipitation")}</td><td></td></tr></thead>`;
       const rows = listed.length
-        ? `<table>${head}<tbody>${listed.map(one => this.getEntryHtml(one, feature)).join("")}</tbody></table>`
+        ? `<table>${head}<tbody>${listed.map(one => this.getEntryHtml(one)).join("")}</tbody></table>`
         : `<div class="muted"><i>${t("None yet")}</i></div>`;
       const restore =
-        feature === "pressure" || feature === "gyres"
+        kind !== "anomalies"
           ? `<button data-restore-placed class="icon-ccw" data-tip="${t("Restore the generated ones")}" ${Climate.hasOwnPlaced ? "" : "disabled"}>${t("Restore")}</button>`
           : "";
       const some = active && active < listed.length ? "data-some" : "";
       const actions = /* html */ `<div class="actions">
         <label><input type="checkbox" class="native" data-active ${active ? "checked" : ""} ${listed.length ? "" : "disabled"} ${some} /> ${t("All active")}</label>
         ${restore}
-        <button id="climateAdd_${feature}" data-add data-tip="${t("Click the map to place")}" class="icon-plus ${feature === this.adding ? "pressed" : ""}">${t("Add")}</button>
+        <button id="climateAdd_${kind}" data-add data-tip="${t("Click the map to place")}" class="icon-plus ${kind === this.adding ? "pressed" : ""}">${t("Add")}</button>
       </div>`;
-      return `<section data-section="${feature}" data-kind-section>${header}<div class="body">${rows}${actions}</div></section>`;
+      return `<section data-section="${kind}" data-kind-section>${header}<div class="body">${rows}${actions}</div></section>`;
     });
     container.insertAdjacentHTML("beforeend", html.join(""));
     for (const box of container.querySelectorAll<HTMLInputElement>("[data-some]")) box.indeterminate = true; // some of them
   }
 
   /** the row of an input: whether it is active, what it alone changes; and its values where it is picked */
-  private getEntryHtml({ kind, entry, row }: Listed, feature: Feature): string {
+  private getEntryHtml({ kind, entry, row }: Listed): string {
     const picked = row === this.picked;
     const mark = isAnomaly(entry) ? "±" : getMark(kind, entry);
     const value = isAnomaly(entry) ? getMark(kind, entry) : String(entry.strength).replace("-", "−");
     const line = /* html */ `<tr class="entry ${picked ? "picked" : ""} ${entry.off ? "inactive" : ""}" data-row="${row}" data-lit="${row}" data-effect="${row}" data-tip="${t("Click to edit")}">
         <td><input type="checkbox" class="native" data-active data-tip="${t("Affects the climate")}" ${entry.off ? "" : "checked"} /></td>
-        <td data-tip="${getMarkTip(kind, entry)}"><span class="climateMark ${getTone(kind, entry)} ${feature}">${mark}</span></td>
+        <td data-tip="${getMarkTip(kind, entry)}"><span class="climateMark ${getTone(kind, entry)} ${kind}">${mark}</span></td>
         <td class="value num">${value}</td>
         ${this.getEffectHtml(row)}
         <td class="num"><button data-remove data-tip="${t("Remove")}" class="icon-trash-empty"></button></td>
@@ -971,7 +962,13 @@ class ClimateEditorController {
     const values = isAnomaly(entry)
       ? input("°C", "temperature", entry.temperature, t("Temperature"), 'step="0.5"') +
         input("mm", "precipitation", entry.precipitation, t("Precipitation"), 'step="50"')
-      : input(t("Strength"), "strength", entry.strength, getTip(feature), 'min="-100" max="100" step="5"');
+      : input(
+          t("Strength"),
+          "strength",
+          entry.strength,
+          getTip(kind),
+          `min="${kind === "monsoons" ? 0 : -100}" max="100" step="5"`
+        );
     const place =
       input("X", "x", entry.x, `${t("Coordinates")}: X, px`) +
       input("Y", "y", entry.y, `${t("Coordinates")}: Y, px`) +
@@ -1008,19 +1005,19 @@ class ClimateEditorController {
     const outlines = overlay.append("g");
     const centres = overlay.append("g"); // above every outline: none of them is in the way of a centre
 
-    for (const feature of FEATURES) {
-      if (!this.shown.has(feature)) continue;
-      this.getListed(feature).forEach(({ kind, entry, row }) => {
+    for (const kind of KINDS) {
+      if (!this.shown.has(kind)) continue;
+      this.getListed(kind).forEach(({ entry, row }) => {
         const index = Number(row.split(":")[1]);
         const place = `translate(${entry.x} ${entry.y})`;
         const state = `${row === this.picked ? " picked" : ""}${entry.off ? " inactive" : ""}`;
-        const look = `${feature} ${getTone(kind, entry)}${state}`;
+        const look = `${kind} ${getTone(kind, entry)}${state}`;
         const outline = outlines.append("g").attr("data-row", row).attr("class", look).attr("transform", place);
         const symbol = centres.append("g").attr("data-row", row).attr("class", look).attr("transform", place);
         const both = overlay.selectAll(`[data-row="${row}"]`);
         outline.append("rect").attr("class", "reach");
         const grip = outline.append("rect").attr("class", "grip"); // the outline is too thin to take hold of
-        const tip = `${getLabel(feature)}, ${getValue(entry)}. ${t("Drag to move")}`;
+        const tip = `${getLabel(kind)}, ${getValue(entry)}. ${t("Drag to move")}`;
         const centre = symbol.append("circle").attr("class", "centre").attr("r", 11).attr("data-tip", tip);
         symbol.append("text").text(getMark(kind, entry));
 
@@ -1105,39 +1102,32 @@ function getViewLabel(id: LayerId): string {
   return id === "currents" ? t("Currents") : t("Biomes");
 }
 
-/** what the climate is solved with: for centres and gyres the user's own, or the ones the model places itself */
+/** what the climate is solved with: for monsoons and gyres the user's own, or the ones the model places itself */
 function list(kind: Kind): Entry[] {
-  if (kind === "pressure") return Climate.getPressure();
+  if (kind === "monsoons") return Climate.getMonsoons();
   return kind === "gyres" ? Climate.getGyres() : options.map.climate.anomalies;
 }
 
-function getFeature(kind: Kind, entry: Entry): Feature {
-  return kind === "pressure" && (entry as PressureCentre).seasonal ? "monsoon" : kind;
-}
-
-/** whether a centre is a high on the day shown, the current date for the year: a seasonal one is the opposite in its winter */
-function isHigh(centre: PressureCentre): boolean {
-  if (!centre.seasonal) return centre.strength >= 0;
+/** whether a monsoon is in its winter on the day shown, the current date for the year: a high then, a low in summer */
+function isHigh(monsoon: PlacedInput): boolean {
   const { latN, latT } = options.map.geography.coordinates;
-  const south = latN - (centre.y / options.map.graph.height) * latT < 0;
-  return centre.strength * Climate.getPhase(ClimateDisplay.getDay() ?? Lore.getDay()) * (south ? -1 : 1) >= 0;
+  const south = latN - (monsoon.y / options.map.graph.height) * latT < 0;
+  return Climate.getPhase(ClimateDisplay.getDay() ?? Lore.getDay()) * (south ? -1 : 1) < 0;
 }
 
 function isAnomaly(entry: Entry): entry is Anomaly {
   return "temperature" in entry;
 }
 
-function getLabel(feature: Feature, plural = false): string {
-  if (feature === "pressure") return plural ? t("Pressure centres") : t("Pressure centre");
-  if (feature === "monsoon") return plural ? t("Monsoons") : t("Monsoon");
-  if (feature === "gyres") return plural ? t("Gyres") : t("Gyre");
+function getLabel(kind: Kind, plural = false): string {
+  if (kind === "monsoons") return plural ? t("Monsoons") : t("Monsoon");
+  if (kind === "gyres") return plural ? t("Gyres") : t("Gyre");
   return plural ? t("Anomalies") : t("Anomaly");
 }
 
-function getTip(feature: Feature): string {
-  if (feature === "pressure") return t("High: dry winds out. Low: wet winds in");
-  if (feature === "monsoon") return t("Low in summer, high in winter");
-  if (feature === "gyres") return t("A loop of sea current, warm on one side and cold on the other");
+function getTip(kind: Kind): string {
+  if (kind === "monsoons") return t("Rain from the sea in summer, dry winds from the land in winter");
+  if (kind === "gyres") return t("A loop of sea current, warm on one side and cold on the other");
   return t("A place made warmer, colder, wetter or drier");
 }
 
@@ -1151,26 +1141,26 @@ function getValue(entry: Entry): string {
 }
 
 /** the layer that shows what a kind does */
-function getLayer(feature: Feature, entry?: Entry): LayerId {
-  if (feature === "pressure" || feature === "monsoon") return "winds";
-  if (feature === "gyres") return "currents";
+function getLayer(kind: Kind, entry?: Entry): LayerId {
+  if (kind === "monsoons") return "winds";
+  if (kind === "gyres") return "currents";
   return entry && isAnomaly(entry) && !entry.temperature ? "precipitation" : "temperature";
 }
 
-/** what a symbol shows: H or L, the turn of a gyre, the values of an anomaly */
+/** what a symbol shows: the H or L of a monsoon, the turn of a gyre, the values of an anomaly */
 function getMark(kind: Kind, entry: Entry): string {
   if (isAnomaly(entry)) {
     const signed = (value: number, unit: string) => (value ? `${value > 0 ? "+" : ""}${value}${unit}` : "");
     return [signed(entry.temperature, "°"), signed(entry.precipitation, "")].filter(Boolean).join(" ") || "0";
   }
-  if (kind === "pressure") return isHigh(entry) ? "H" : "L";
+  if (kind === "monsoons") return isHigh(entry) ? "H" : "L";
   return entry.strength >= 0 ? "↻" : "↺";
 }
 
 /** what a symbol stands for, in a few words */
 function getMarkTip(kind: Kind, entry: Entry): string {
   if (isAnomaly(entry)) return t("Anomaly");
-  if (kind === "pressure") return isHigh(entry) ? t("High pressure: dry winds out") : t("Low pressure: wet winds in");
+  if (kind === "monsoons") return isHigh(entry) ? t("High pressure: dry winds out") : t("Low pressure: wet winds in");
   return entry.strength >= 0 ? t("Gyre turning clockwise") : t("Gyre turning counter-clockwise");
 }
 
@@ -1180,7 +1170,7 @@ function getTone(kind: Kind, entry: Entry): string {
     if (entry.temperature) return entry.temperature > 0 ? "warm" : "cold";
     return entry.precipitation >= 0 ? "wet" : "dry";
   }
-  if (kind === "pressure") return isHigh(entry) ? "high" : "low";
+  if (kind === "monsoons") return isHigh(entry) ? "high" : "low";
   return "gyres";
 }
 

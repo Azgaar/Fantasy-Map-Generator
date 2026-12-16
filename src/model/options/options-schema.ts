@@ -254,8 +254,8 @@ const climate = z.strictObject({
   temperature: z.strictObject({ equator: z.number(), northPole: z.number(), southPole: z.number() }),
   precipitation: nonNegative,
   winds: z.preprocess(upgradeWinds, z.array(prevailingWind).min(1)), // north to south
-  // highs, lows and loops of current: null while the model places its own
-  pressure: z.array(placedInput.extend({ seasonal: z.boolean().optional() })).nullable(),
+  // monsoons and loops of current: null while the model places its own
+  monsoons: z.array(placedInput.extend({ strength: percent })).nullable(),
   gyres: z.array(placedInput).nullable(),
   anomalies: z.array(anomaly)
 });

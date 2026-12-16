@@ -151,7 +151,6 @@ Terms every `ru.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Редактор климата    |
 | World Editor     | Редактор мира       |
 | prevailing winds | Преобладающие ветра |
-| pressure centre  | Центр давления      |
 | monsoon          | Муссон              |
 | gyre             | Круговорот          |
 | anomaly          | Аномалия            |

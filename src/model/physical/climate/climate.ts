@@ -13,9 +13,9 @@ import type {
   ClimateResult,
   PlacedInput,
   PlacedInputs,
-  PressureCentre,
   PrevailingWind,
-  Raster
+  Raster,
+  SeasonStorms
 } from "@/types/climate";
 import { SEA_LEVEL } from "@/utils/height-utils";
 import { minmax, rn } from "@/utils/number-utils";
@@ -25,6 +25,7 @@ import { Heat } from "./heat";
 import { Moisture } from "./moisture";
 import { DAILY_RANGE, MOISTURE, PLANET } from "./parameters";
 import { ClimateRaster } from "./raster";
+import { Storms } from "./storms";
 import { DEFAULT_WINDS, Winds } from "./winds";
 
 const MID_MONTH = [15, 45, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]; // day of the year, from 0
@@ -43,6 +44,7 @@ class ClimateModule {
   private result: ClimateResult | null = null;
   private resultKey: unknown[] = [];
   private swings: { swing: Float32Array; january: Float32Array; july: Float32Array } | null = null;
+  private storms: SeasonStorms[] | null = null; // of January and July
   private day: { day: number | null; rainScale: number; climate: ClimateOfDay } | null = null;
   private cells: { day: number; temp: Float32Array; prec: Float32Array } | null = null; // the last day asked for
   private changes: { key: unknown[]; solved: Map<string, Extremes> } | null = null;
@@ -66,19 +68,18 @@ class ClimateModule {
   /** the chain: one pure function from heights and inputs to the climate of the two extremes of the year */
   solve(raster: Raster, inputs: ClimateInputs): ClimateResult {
     const inland = Heat.getInland(raster);
-    const ownGyres = Currents.getOwnGyres(raster, inputs.winds);
-    const pressure = inputs.pressure ?? Winds.getOwnCentres(raster, inland, ownGyres);
-    const gyres = inputs.gyres ?? ownGyres;
+    const monsoons = inputs.monsoons ?? Winds.getOwnMonsoons(raster, inland);
+    const gyres = inputs.gyres ?? Currents.getOwnGyres(raster, inputs.winds);
     const current = Currents.solve(raster, gyres);
     const heating = Currents.getHeating(raster, gyres, current);
 
     const [january, july] = [-1, 1].map(phase => {
       const baseline = Heat.getBaseline(raster, inputs.temperature, phase, inland);
       // the wind at the ground, before it goes round what it climbs, lifts the air
-      const { wind: aloft, meeting } = Winds.solve(raster, { winds: inputs.winds, pressure }, phase, inland);
+      const { wind: aloft, meeting } = Winds.solve(raster, { winds: inputs.winds, monsoons }, phase, inland);
       const wind = Winds.getSurface(raster, aloft);
       const lifting = Winds.getSurface(raster, meeting);
-      const converging = Winds.getRising(raster, { winds: inputs.winds, pressure }, phase, inland, lifting);
+      const converging = Winds.getRising(raster, { winds: inputs.winds, monsoons }, phase, inland, lifting);
       const sea = Currents.getSeaTemperature(raster, baseline, current, wind, heating);
       // after the currents: the heat of an enclosed sea is its own, not brought by a current
       Heat.getEnclosed(raster, phase).forEach((degrees, k) => {
@@ -86,18 +87,18 @@ class ClimateModule {
         baseline[k] += degrees;
       });
       const air = Heat.getAir(raster, baseline, sea, Winds.getCarrying(raster, inputs.winds, phase, aloft));
-      const lift = Winds.getLift(raster, pressure, phase);
       const warmth = sea.map((water, k) => (raster.sea[k] ? water - baseline[k] : 0));
       return {
         wind,
         sea,
         air,
         warmth,
-        ...Moisture.getPrecipitation(raster, air, sea, wind, lifting, converging, lift, warmth, phase)
+        ...Moisture.getPrecipitation(raster, air, sea, wind, lifting, converging, warmth, phase)
       };
     });
 
-    return { raster, january, july, current, pressure, gyres };
+    const surface = Currents.getSurface(raster, current, [january.wind, july.wind]);
+    return { raster, january, july, current, surface, monsoons, gyres };
   }
 
   /** 1 on the warmest day of the north, 15 July, and -1 half a year from it */
@@ -111,8 +112,9 @@ class ClimateModule {
     const rainScale = this.getRainScale();
     if (this.day?.day === day && this.day.rainScale === rainScale) return this.day.climate;
 
-    const { raster, january, july, current } = result;
+    const { raster, january, july, surface } = result;
     const share = day === null ? 0.5 : (1 + this.getPhase(day)) / 2;
+    const [winterStorms, summerStorms] = this.getSeasonStorms();
     const blend = (winter: Float32Array, summer: Float32Array, scale = 1) =>
       winter.map((value, k) => (value + (summer[k] - value) * share) * scale);
 
@@ -121,8 +123,8 @@ class ClimateModule {
       raster,
       wind,
       // of the extremes: a monsoon that turns round is no calm in the mean of its year
-      windSpeed: blend(Winds.getSpeed(raster, january.wind, -1), Winds.getSpeed(raster, july.wind, 1)),
-      current,
+      windSpeed: blend(winterStorms.speed, summerStorms.speed),
+      current: surface,
       sea: blend(january.sea, july.sea),
       warmth: blend(january.warmth, july.warmth),
       air: blend(january.air, july.air),
@@ -142,11 +144,19 @@ class ClimateModule {
     return { direction, force: Math.round(Winds.getForce(at(windSpeed))) };
   }
 
+  /** m/s of the storms at a Map point in the season that has the most of them */
+  getStorms(x: number, y: number): { fronts: number; hurricanes: number } {
+    const { raster } = this.derive();
+    const worst = (kind: "fronts" | "hurricanes") =>
+      Math.max(...this.getSeasonStorms().map(storms => ClimateRaster.sample(storms[kind], raster, x, y)));
+    return { fronts: worst("fronts"), hurricanes: worst("hurricanes") };
+  }
+
   /** the sea current at a Map point: the angle it flows towards and the °C it takes the water off its latitude's own; null where the water is still */
   getCurrent(x: number, y: number): { direction: number; warmth: number } | null {
-    const { raster, current, january, july } = this.derive();
+    const { raster, surface, january, july } = this.derive();
     const at = (field: Float32Array) => ClimateRaster.sample(field, raster, x, y);
-    const [east, south] = [at(current.east), at(current.south)];
+    const [east, south] = [at(surface.east), at(surface.south)];
     if (Math.hypot(east, south) < STILL) return null;
     const direction = (Math.atan2(east, -south) * 180) / Math.PI;
     return { direction, warmth: (at(january.warmth) + at(july.warmth)) / 2 };
@@ -237,9 +247,9 @@ class ClimateModule {
     );
   }
 
-  /** the pressure centres the climate is solved with: the user's, or the ones the model places itself */
-  getPressure(): PressureCentre[] {
-    return options.map.climate.pressure ?? this.derive().pressure;
+  /** the monsoons the climate is solved with: the user's, or the ones the model places itself */
+  getMonsoons(): PlacedInput[] {
+    return options.map.climate.monsoons ?? this.derive().monsoons;
   }
 
   /** the same for the gyres */
@@ -247,25 +257,22 @@ class ClimateModule {
     return options.map.climate.gyres ?? this.derive().gyres;
   }
 
-  setPressure(centres: PressureCentre[]): void {
-    options.map.climate.pressure = centres.map(centre => ({
-      ...this.checkPlaced(centre),
-      ...(centre.seasonal && { seasonal: true })
-    }));
+  setMonsoons(monsoons: PlacedInput[]): void {
+    options.map.climate.monsoons = monsoons.map(monsoon => this.checkPlaced(monsoon, 0));
   }
 
   setGyres(gyres: PlacedInput[]): void {
-    options.map.climate.gyres = gyres.map(gyre => this.checkPlaced(gyre));
+    options.map.climate.gyres = gyres.map(gyre => this.checkPlaced(gyre, -100));
   }
 
-  /** whether the user changed the centres or the gyres the model placed */
+  /** whether the user changed the monsoons or the gyres the model placed */
   get hasOwnPlaced(): boolean {
-    return options.map.climate.pressure !== null || options.map.climate.gyres !== null;
+    return options.map.climate.monsoons !== null || options.map.climate.gyres !== null;
   }
 
-  /** back to the centres and gyres the model places itself, which follow the heightmap, the winds and the globe */
+  /** back to the monsoons and gyres the model places itself, which follow the heightmap, the winds and the globe */
   restorePlaced(): void {
-    options.map.climate.pressure = null;
+    options.map.climate.monsoons = null;
     options.map.climate.gyres = null;
   }
 
@@ -318,7 +325,7 @@ class ClimateModule {
   /** drop the climate kept: its inputs and the grid were written as data, not generated */
   forget(): void {
     this.result = null;
-    this.swings = this.day = this.cells = null;
+    this.swings = this.storms = this.day = this.cells = null;
   }
 
   /** drop the solves kept to tell what placed inputs change */
@@ -351,7 +358,7 @@ class ClimateModule {
     };
     const stretch = <T extends PlacedInput>(input: T): T =>
       input.span ? { ...input, span: rn(input.span * scale, 1) } : input;
-    climate.pressure &&= climate.pressure.map(move).map(stretch);
+    climate.monsoons &&= climate.monsoons.map(move).map(stretch);
     climate.gyres &&= climate.gyres.map(move).map(stretch);
     climate.anomalies = climate.anomalies.map(move);
   }
@@ -367,7 +374,7 @@ class ClimateModule {
     return mean > 0 ? 1 + (phase * (july - january)) / 2 / mean : 1; // nothing to take a share of: spread evenly
   }
 
-  private checkPlaced({ x, y, reach, span, strength, off }: PlacedInput): PlacedInput {
+  private checkPlaced({ x, y, reach, span, strength, off }: PlacedInput, weakest: number): PlacedInput {
     if (![x, y, reach, strength].every(Number.isFinite)) throw new Error("Input is not a number");
     if (reach <= 0) throw new Error("Reach must be positive");
     const wider = span !== undefined && span > 0 && rn(span, 1) !== rn(reach, 1);
@@ -376,7 +383,7 @@ class ClimateModule {
       y: rn(y, 1),
       reach: rn(reach, 1),
       ...(wider && { span: rn(span, 1) }),
-      strength: minmax(rn(strength), -100, 100),
+      strength: minmax(rn(strength), weakest, 100),
       ...(off && { off: true })
     };
   }
@@ -389,22 +396,22 @@ class ClimateModule {
   }
 
   private solveHeights(heights: ArrayLike<number>, coarse = false): ClimateResult {
-    const { temperature, winds, pressure, gyres } = options.map.climate;
+    const { temperature, winds, monsoons, gyres } = options.map.climate;
     const inputs = {
       temperature,
       winds,
-      pressure: pressure?.filter(isOn) ?? null,
+      monsoons: monsoons?.filter(isOn) ?? null,
       gyres: gyres?.filter(isOn) ?? null
     };
     return this.solve(this.getRaster(heights, coarse), inputs);
   }
 
   /** the Map's part of the climate of other placed inputs than the Map's: kept, to tell what each of them changes */
-  private solvePlaced({ pressure, gyres }: PlacedInputs): Extremes {
+  private solvePlaced({ monsoons, gyres }: PlacedInputs): Extremes {
     const current = this.derive();
     const { temperature, winds } = options.map.climate;
-    const inputs = { temperature, winds, pressure: pressure.filter(isOn), gyres: gyres.filter(isOn) };
-    const id = JSON.stringify([inputs.pressure, inputs.gyres]);
+    const inputs = { temperature, winds, monsoons: monsoons.filter(isOn), gyres: gyres.filter(isOn) };
+    const id = JSON.stringify([inputs.monsoons, inputs.gyres]);
 
     const key = [grid, grid.cells.h, JSON.stringify([temperature, winds, options.map.geography.coordinates])];
     if (!this.changes || key.some((part, index) => part !== this.changes?.key[index])) {
@@ -415,7 +422,7 @@ class ClimateModule {
     if (kept) return kept;
 
     if (solved.size >= KEPT_CHANGES) solved.clear();
-    const same = this.isKept() && id === JSON.stringify([current.pressure, current.gyres]);
+    const same = this.isKept() && id === JSON.stringify([current.monsoons, current.gyres]);
     const { raster, january, july } = same ? current : this.solve(current.raster, inputs);
     const { nx, ox, oy, cols, rows } = raster;
     const onMap = (field: Float32Array) => {
@@ -440,8 +447,8 @@ class ClimateModule {
   }
 
   private getKey(): unknown[] {
-    const { temperature, winds, pressure, gyres } = options.map.climate;
-    const inputs = JSON.stringify([temperature, winds, pressure, gyres, options.map.geography.coordinates]);
+    const { temperature, winds, monsoons, gyres } = options.map.climate;
+    const inputs = JSON.stringify([temperature, winds, monsoons, gyres, options.map.geography.coordinates]);
     return [grid, grid.cells.h, inputs];
   }
 
@@ -458,8 +465,15 @@ class ClimateModule {
     this.result = result;
     this.resultKey = this.getKey();
     this.swings = null;
+    this.storms = null;
     this.day = null;
     this.cells = null;
+  }
+
+  private getSeasonStorms(): SeasonStorms[] {
+    const { raster, january, july } = this.derive();
+    this.storms ??= [Storms.solve(raster, january, -1), Storms.solve(raster, july, 1)];
+    return this.storms;
   }
 
   /** the model's swing of every grid cell: what moves the saved baseline to a date */

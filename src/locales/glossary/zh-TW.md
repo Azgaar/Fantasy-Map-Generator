@@ -52,7 +52,6 @@ are kept as in `zh.md`.
 | Climate Editor   | 氣候編輯器       |
 | World Editor     | 世界編輯器       |
 | prevailing winds | 盛行風         |
-| pressure centre  | 氣壓中心        |
 | monsoon          | 季風          |
 | gyre             | 環流          |
 | anomaly          | 氣候異常        |

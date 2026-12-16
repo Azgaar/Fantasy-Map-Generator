@@ -139,7 +139,6 @@ Terms every `tr.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | İklim düzenleyici |
 | World Editor     | Dünya düzenleyici |
 | prevailing winds | Hâkim rüzgârlar   |
-| pressure centre  | Basınç merkezi    |
 | monsoon          | Muson             |
 | gyre             | Girdap            |
 | anomaly          | Anomali           |

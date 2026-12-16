@@ -1,4 +1,4 @@
-Fantasy Map Generator works out a climate for every map: winds, ocean currents, temperature and precipitation, with seasons. The climate decides where the rivers run and which biomes cover the land, so it shapes everything that follows. This page explains how it works and how to change it.
+Fantasy Map Generator works out a climate for every map: winds, ocean currents, temperature and precipitation, with seasons. The climate decides where the rivers run and which biomes cover the land, so it shapes everything that follows. This page explains how to change it and how it works.
 
 The climate is **calculated, not simulated over time**. It is solved once for the middle of winter and once for the middle of summer; any other day lies between the two. It changes only when you change the terrain or a climate setting.
 
@@ -6,11 +6,64 @@ The climate is **calculated, not simulated over time**. It is solved once for th
 
 - **The map sits on a globe.** Its size and position decide which latitudes it covers, from the equator to the poles.
 - **Latitude and altitude set the temperature.** It falls from the equator to the poles and by 6.5 °C for every kilometre of height.
-- **Winds blow in belts.** Each latitude has its prevailing wind. Mountains stop it or send it round, land turns it, and pressure centres bend it.
-- **Winds turn the seas.** Between two winds that blow against each other the sea turns in a loop, a gyre. A current running from the equator is warm, one running back is cold.
+- **Winds blow in belts.** Each latitude has its prevailing wind. Mountains stop it or send it round, and hot land draws it in from the sea in summer.
+- **Winds turn the seas.** Between two winds that blow against each other the sea turns in a loop, a gyre. A current running from the equator is warm, one running back is cold. Where there is no gyre, the water drifts with the wind.
 - **The sea warms and cools its coasts.** A coast takes the warmth or cold of the current that passes it, and the wind carries it inland.
-- **Winds carry the rain.** Air picks up water over the sea and drops it where it rises: on the windward side of mountains, where winds meet, in lows. Land behind mountains and under highs is dry.
+- **Winds carry the rain.** Air picks up water over the sea and drops it where it rises: on the windward side of mountains, where winds meet and in storms. Land behind mountains and far inland is dry.
 - **Land has seasons.** Far from the sea, summers are hot and winters cold. Hot land draws a monsoon: wet winds from the sea in summer, dry winds in winter.
+
+# How to control the climate
+
+You never paint the climate. You change what causes it, and the generator works out the rest. Everything below is in the **Climate Editor** (_Tools_ → _Climate_), except the map's place on the globe, which is in the **World Editor** (_Tools_ → _World_).
+
+Pick the control by what you want to change:
+
+| I want to change… | Use | What it does |
+| --- | --- | --- |
+| where in the world the map lies | **Map size** and **Latitudes** in the World Editor | Moves the map towards the equator or a pole |
+| how warm the whole world is | **North pole**, **Equator**, **South pole** | Set the temperature at sea level; the latitudes between follow |
+| how wet the whole world is | **Precipitation** | Scales all rain: less for deserts, more for forests and rivers |
+| which coasts and mountain sides are wet | **Prevailing winds** | The side the wind reaches from the sea is wet, the far side is dry |
+| the seasons of a hot land | **Monsoons** | Bring it rain in summer and keep its winter dry |
+| how warm a coast is | **Gyres** | Turn the sea, so one coast gets a warm current and the other a cold one |
+| one place, exactly as I like | **Anomalies** | Add °C and mm of rain a year around one point |
+
+**Work from wide to local.** A wide control changes everything below it, so set them in this order:
+
+1. Place the map on the globe, then set the temperatures and the precipitation.
+2. Turn the prevailing winds. This is the strongest control: turning them round changes the rain on most of the land.
+3. Look at the monsoons and gyres the generator placed. Change one, remove one or add your own.
+4. Finish with anomalies where the result is still not what you want.
+
+**Good to know before you start:**
+
+- A change also redraws the rivers and defines the biomes anew. Biomes you painted by hand are replaced, so paint them last. Rivers you locked stay.
+- To try several changes at once, untick **auto-apply changes** and press **Apply** when you are ready.
+- Temperatures, precipitation and winds you set are locked and used for your next maps too, until you click their lock. Monsoons, gyres and anomalies belong to this map only.
+
+## Recipes
+
+**Make a region wetter or drier.** Open **Anomalies**, press **Add**, click the region and set its **mm**: +500 adds 500 mm of rain a year at the centre, −500 takes it away. Set **Radius** to the size of the region; the effect fades to nothing at its edge.
+
+**Make a desert.** Add an anomaly and take away as much rain as the place gets: open _Tools_ → _Cells_ and point at the place to read its precipitation. Hot deserts get less than about 250 mm a year. To let the world make one instead, turn the wind so that a mountain range stands between the land and the sea it blows from. For a drier world altogether, lower **Precipitation**.
+
+**Make a place warmer or colder.** Add an anomaly and set its **°C**. It changes every month by the same amount.
+
+**Change which side of a mountain range is wet.** Open **Prevailing winds** and turn the wind of that latitude with its dial. The side the wind climbs gets the rain. The wind circles the whole globe, so everything at that latitude changes with it.
+
+**Bring rain to a dry coast.** Turn the wind of its latitude so that it blows from the sea onto the coast.
+
+**Make a coast warmer or colder.** Open **Gyres**, click the one beside that coast and raise its strength: its warm side gets warmer and its cold side colder. To swap the sides, change the sign of the strength. If there is no gyre, press **Add** and click the sea.
+
+**Give a land a rainy season.** Open **Monsoons**, press **Add** and click a hot land near a sea. Move the **Month** slider between January and July to see the rain come and go. It works best up to about 30° from the equator, where summer rain can triple; beyond 45° a monsoon turns the winds a little and brings no rain. Land around it can lose rain, as the wind no longer carries it there: the row shows the range.
+
+**See what one feature does.** Open its section and move the pointer over its row: the map is shaded by what that feature alone changes. Or untick its box and watch the map.
+
+**Undo it all.** Press **Restore** under **Prevailing winds** for Earth's winds, and under **Monsoons** or **Gyres** to bring back both as the generator placed them. The button at the end of a row in **Planet** resets its value. Remove anomalies with their bin.
+
+**See the climate of a place through the year.** Open the _Burg Editor_ and press the thermometer button in its **Climate** line. The chart shows day, mean and night temperatures and the precipitation of every month.
+
+**See climate classes.** Tick **Köppen classes** in _Style_ → _Biomes_. To change which biome a climate gets, use the **Biomes Matrix** in the _Biomes Editor_.
 
 # Quick tour
 
@@ -43,24 +96,32 @@ Every latitude has a **prevailing wind**. A new map starts from Earth's: easterl
 
 - **Mountains stop the wind.** The higher the range, the less gets over it: after a climb of 1500 m about half of the wind is left, after 3000 m about a fifth. Past the range the wind slowly gets its strength back. The air that cannot climb goes round the range, so the wind parts ahead of it and runs faster past its ends.
 - **Land turns the wind.** Over land the wind turns towards low pressure: to the left in the northern hemisphere, to the right in the southern, not at all at the equator.
-- **A pressure centre bends the wind.** Winds blow out of a **high** and into a **low**, turning as they go.
+- **Hot land draws the wind in.** In summer the wind turns from the sea onto a hot land, in winter it blows back out: a [monsoon](#seasons-and-monsoons).
 
 **How hard it blows** is told on the **Beaufort scale**, from 0 (calm) to 12 (hurricane). With the Winds layer on, move the pointer over the map to read the wind, for example _NE, force 4, moderate breeze_; the _Cell Details_ panel shows it too. To see it all over the map, set **Color by** to **Wind force** in _Style_ → _Winds_.
 
 | Force | Colour | Where it is usual |
 | --- | --- | --- |
-| 1–2, light | dark blue, blue | inland, behind mountains |
-| 3, gentle | teal | open plains, the calm belts near 30° |
-| 4, moderate | green | the trade winds |
-| 5, fresh | yellow | strong trade winds, the westerlies in summer |
-| 6, strong | orange | the westerlies in winter |
-| 7 and more | pink | beside strong lows |
+| 1–2, light | dark blue, blue | inland, behind mountains, the calm belts at the equator and near 30° |
+| 3, gentle | teal | open plains, the edges of the trade winds |
+| 4, moderate | green | the trade winds, windy coasts |
+| 5, fresh | yellow | strong trade winds, the edges of the westerlies, stormy coasts |
+| 6, strong | orange | the westerlies in summer |
+| 7 and more | pink | the westerlies in winter, up to a gale (8) on the open sea |
 
-This is the usual wind of the month shown, so a storm or a calm day does not show in it. The middle latitudes are windier than their trails suggest: their wind is mostly passing storms that blow from every side.
+This is the usual wind of the month shown, so a single storm or calm day does not show in it. But some places are stormy and some are calm all season:
+
+- **Storms** of the middle latitudes are the harder, the sharper warm air turns to cold: colder poles, a warm current or a cold coast in winter make them worse, and warm poles calm them. They are windier than their trails suggest, as storms blow from every side.
+- **Hurricanes** rise over warm open seas, but not at the equator itself nor in a gulf shut in by land.
+- **Calms** lie where winds meet or part.
+
+[Disasters](#disasters) follow them.
 
 ## Currents and gyres
 
 Where two prevailing winds blow against each other, the sea between them turns in a **gyre**. The water runs fastest along the western side of the sea. On its way from the equator it is warmer than the sea around it; on its way back it is colder. So a gyre has a **warm side and a cold side**, and the coasts beside them are warmer or colder than their latitude.
+
+Every sea has a current. Where no gyre reaches, the water **drifts slowly with the wind** and along the coasts it meets; this drift follows the winds and changes the climate far less than a gyre does.
 
 - The **stronger** a gyre, the warmer its warm side and the colder its cold side: at strength 100 a coast changes by about 10 °C. The gyres the generator places have a strength of about 65.
 - A **giant lake**, about half the size of the Caspian Sea or larger, has a weak gyre of its own. It changes the lake's shores by 2 °C at most. Smaller lakes have no currents.
@@ -75,15 +136,15 @@ Air takes up water over the sea and carries it along the wind. It rains where th
 
 - **On mountains.** The side facing the wind is wet. The far side is dry: a rain shadow.
 - **Where winds meet**, as the trade winds do near the equator.
-- **Under a low**, and in the storms of the middle latitudes. The storms come nearer the equator in winter and draw back in summer, so coasts at 30–40° can have wet winters and dry summers.
+- **In the storms** of the middle latitudes. They come nearer the equator in winter and draw back in summer, so coasts at 30–40° can have wet winters and dry summers.
 
-It stays dry where the air sinks: under a **high**, and where winds part. Far inland the air has lost most of its water, though wet land gives much of it back.
+It stays dry where winds part and the air sinks, as it does near 30°. Far inland the air has lost most of its water, though wet land gives much of it back.
 
 **Precipitation** in the editor scales all of it: 100% is an Earth-like world, less makes the whole map drier, more makes it greener. New maps are wetter than Earth, mostly 150–200%: set 100% if you want Earth's deserts and grasslands.
 
 ## Seasons and monsoons
 
-Each cell has a warmest and a coldest month. Land that heats up strongly in summer draws air in from the sea: a **monsoon**. In summer it is a low that turns the trade winds onto the land and brings the rain; in winter it is a high that sends dry winds out. The generator places a few large monsoons over the hot lands.
+Each cell has a warmest and a coldest month. Land that heats up strongly in summer draws air in from the sea: a **monsoon**. In summer it turns the trade winds onto the land and brings the rain; in winter the land cools and sends dry winds out. The generator places up to eight large monsoons, over the hottest lands first, and none beyond 45° from the equator, where they bring no rain.
 
 The map's date is set in the _Lore Editor_ (_Options_ → _Configure_ → _Lore_). Temperature, Precipitation and Winds show the yearly average until you pick something else under **Month** in the _Style_ of any of the three:
 
@@ -107,6 +168,14 @@ On top is a **globe** seen from the equator, coloured by the sea-level temperatu
 
 Below are folding sections; only **Planet** is open at first.
 
+## Disasters
+
+New zones of disasters strike where the climate allows them: storms on stormy coasts, hurricanes on the shores of warm open seas, tornadoes on warm, moist plains, droughts where the rain is only just enough, wildfires after hot dry seasons, blight in mild, damp lands, floods on big rivers with a wet season, avalanches on snowy mountain roads. Diseases follow it too: malaria, cholera and fevers are common in hot, wet lands, coughs and flu where winters freeze. Earthquakes, eruptions and tsunamis have nothing to do with the climate.
+
+Storms and hurricanes strike only where the yearly wind is at least a moderate breeze (force 4).
+
+Zones already on the map stay as they are when you change the climate.
+
 ## Planet
 
 - **North pole**, **Equator**, **South pole**: the temperature at sea level there.
@@ -125,18 +194,17 @@ One row for each wind, north to south: its **Latitude** with an N or S button th
 
 While the section is open the winds that cross the map lie on it as dashed lines with arrows. Drag a line north or south to move its wind; click it to turn the wind clockwise by one compass point of eight, Shift+click to turn it back.
 
-## Pressure centres, Monsoons, Gyres, Anomalies
+## Monsoons, Gyres, Anomalies
 
 Each kind of local feature that shapes the climate has its own section:
 
 | Kind | Symbol | What it does |
 | --- | --- | --- |
-| **Pressure centre** | blue **H**, red **L** | A high sends dry winds out and keeps the land under it dry. A low draws wet winds in and brings rain. |
-| **Monsoon** | **H** or **L** in a dashed circle | A pressure centre the seasons reverse: a low in summer, a high in winter. |
+| **Monsoon** | red **L** or blue **H** in a dashed circle | Wet winds from the sea in summer, dry winds from the land in winter. The letter follows the month shown, as on a weather map: **L** (low pressure) while it draws wet winds in, **H** (high pressure) while it sends dry winds out. |
 | **Gyre** | turning arrow | A loop of sea current with a warm side and a cold side. Positive turns clockwise, negative counter-clockwise. |
 | **Anomaly** | tinted disc | A place you make warmer, colder, wetter or drier by hand. |
 
-The generator places gyres, pressure centres and monsoons itself, from the seas, the land and the winds. You can change or remove any of them and add your own.
+The generator places monsoons and gyres itself, from the land, the seas and the winds, and moves them when you edit the heightmap, turn a wind or move the map. Anomalies are always yours: a new map has none. You can change or remove any feature and add your own. Once you change a monsoon, the monsoons of this map stay as you set them and no longer follow the map; the same goes for gyres.
 
 **Open a section to see its features.** They appear on the map, and the map is shaded by what they change: warmer red, colder blue, wetter land dotted green, drier land dotted brown. Fold the section and they are gone. Nothing is shown when the editor opens.
 
@@ -146,39 +214,21 @@ The header of a section tells how many features it has. Each feature has a row: 
 
 **To edit a feature**, click its row or its symbol on the map. You can then:
 
-- type its **Strength** (−100 to 100), or for an anomaly its change in °C and mm;
+- type its **Strength** (0 to 100 for a monsoon, −100 to 100 for a gyre), or for an anomaly its change in °C and mm;
 - type its **X**, **Y** and **Radius**, in map pixels;
 - drag its centre on the map to move it, or its outline to resize it;
 - untick **Active**, or press the bin to remove it.
 
 **To add a feature**, press **Add** under its section's list and click the map.
 
-**Restore**, beside it, brings back the pressure centres and gyres the generator places.
+**Restore**, beside it, drops your changes to both monsoons and gyres and brings back the ones the generator places.
 
 **Wiki** at the bottom of the editor opens this page.
-
-# How do I…
-
-**…make a coast warmer or colder?** Open **Gyre**, pick the gyre beside that coast and raise its strength. Its warm side gets warmer and its cold side colder. To swap the sides, change the sign of the strength. If no gyre is near, add one in that sea. For a small local change, add an **Anomaly**.
-
-**…make a desert?** Place a **Pressure centre** with a positive strength (a high) over the land: it dries what lies under it. A cold current along the coast and a mountain range on the windward side dry the land too. For a drier world altogether, lower **Precipitation**.
-
-**…make a region wetter?** Place a low (a pressure centre with a negative strength), turn the prevailing wind so that it comes from the sea, or put a warm current beside the coast.
-
-**…get a monsoon?** Press the plus in the **Monsoon** row and click the hot land that should get summer rain. Move the **Month** slider between January and July to see it turn.
-
-**…change which side of a mountain range is wet?** Turn the prevailing wind of that latitude with its dial in the Climate Editor. The side the wind climbs gets the rain.
-
-**…see what one feature does?** Open its kind and move the pointer over its row, or untick its **Active** box and watch the map.
-
-**…see the climate of a place through the year?** Open the _Burg Editor_ and press the thermometer button in its **Climate** line. The chart shows day, mean and night temperatures and the precipitation of every month.
-
-**…see climate classes?** Tick **Köppen classes** in _Style_ → _Biomes_. To change which biome a climate gets, use the **Biomes Matrix** in the _Biomes Editor_.
 
 # Good to know
 
 - **Features have their size on the globe.** A gyre spans an ocean and some 30° of latitude. A whole-world map shows many small ones; a small map shows a part of one or two.
-- **Some maps have no features, and that is correct.** A small map on the equator lies between the two trade winds, which blow the same way: no gyre turns there. A monsoon needs a large land that gets hot in summer, and a lasting high needs a wide sea. Such a map still has its winds, its rain and its seasons, and you can add features by hand.
+- **Some maps have no features, and that is correct.** A small map on the equator lies between the two trade winds, which blow the same way: no gyre turns there. A monsoon needs a large land that gets hot in summer and lies within 45° of the equator. Such a map still has its winds, its rain and its seasons, and you can add features by hand.
 - **Currents change the sea most.** A current moves the land by fewer degrees than the sea it passes, most at the coast and less inland. The Temperature layer shows both.
 - **Reach is measured on the globe.** A current's warmth reaches as many degrees inland on a whole-world map as on a map of one country, so on a world map it looks like a narrow band and on a small map like a wide one.
 - **Biomes follow the climate.** After a change the biomes are defined anew, and biomes you painted by hand are replaced.

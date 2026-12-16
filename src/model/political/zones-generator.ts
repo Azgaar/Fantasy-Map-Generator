@@ -1,8 +1,9 @@
-import { mean } from "d3";
+import { mean, sum } from "d3";
 import { Corruption } from "@/model/economy/corruption";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Goods } from "@/model/economy/goods-generator";
 import { Routes } from "@/model/economy/routes-generator";
+import { Climate } from "@/model/physical/climate/climate";
 import { Stability, type StabilityPart } from "@/model/political/stability";
 import { Names } from "@/model/society/names/names-generator";
 import { Population } from "@/model/society/population-generator";
@@ -10,6 +11,7 @@ import { Events } from "@/model/story/events";
 import { requireColor } from "@/utils/color-utils";
 import { FlatQueue } from "@/utils/flat-queue";
 import { getAdjective } from "@/utils/language-utils";
+import { ease } from "@/utils/number-utils";
 import { gauss, P, pickWeighted, ra, rand, rw } from "@/utils/probability-utils";
 import { requireName } from "@/utils/validation-utils";
 
@@ -25,15 +27,8 @@ export interface Zone {
   tags?: string[];
 }
 
-type ZoneGenerator = (usedCells: Uint8Array) => void;
-
-interface ZoneConfig {
-  quantity: number;
-  generate: ZoneGenerator;
-}
-
 class ZonesModule {
-  private config: Record<string, ZoneConfig>;
+  private config: Record<string, { quantity: number; generate: (usedCells: Uint8Array) => void }>;
 
   constructor() {
     this.config = {
@@ -433,20 +428,26 @@ class ZonesModule {
     const model = rw({ color: 2, animal: 1, adjective: 1 });
     const prefix = model === "color" ? colorName : model === "animal" ? animalName : adjectiveName;
 
-    const disease = rw({
-      Fever: 5,
+    const { temperature, precipitation } = Climate.getMonths(cells.g[burg.cell]);
+    const heat = ease(mean(temperature) ?? 0, 10, 25);
+    const frost = 1 - ease(Math.min(...temperature), -5, 10);
+    const damp = ease(sum(precipitation), 400, 1500);
+
+    const diseases = {
+      Fever: 3 + 4 * heat * damp,
       Plague: 3,
-      Cough: 3,
-      Flu: 2,
+      Cough: 1 + 4 * frost,
+      Flu: 1 + 3 * frost,
       Pox: 2,
-      Cholera: 2,
-      Typhoid: 2,
+      Cholera: 1 + 3 * heat * damp,
+      Typhoid: 1 + 2 * heat,
       Leprosy: 1,
-      Smallpox: 1,
+      Smallpox: 2 - damp,
       Pestilence: 1,
-      Malaria: 1,
+      Malaria: 4 * heat * damp,
       Dropsy: 1
-    });
+    };
+    const disease = pickWeighted(Object.keys(diseases), Object.values(diseases));
     const name = `${prefix} ${disease}`;
     const origin = burg.port ? `the port of ${burg.name}, brought by ships` : `the market of ${burg.name}`;
     const note = `An outbreak of ${name.toLowerCase()} that began in ${origin}. Merchants and travelers carry it along the roads.`;
@@ -603,8 +604,46 @@ class ZonesModule {
   private addDisaster(usedCells: Uint8Array) {
     const { cells, burgs } = pack;
 
-    const burg = ra(burgs.filter(b => !usedCells[b.cell] && b.i && !b.removed));
-    if (!burg) return;
+    // how likely each disaster is at a cell: none where its climate does not allow it
+    const getRisks = (cellId: number): Record<string, number> => {
+      const [x, y] = cells.p[cellId];
+      const { temperature, precipitation } = Climate.getMonths(cells.g[cellId]);
+      const { fronts, hurricanes } = Climate.getStorms(x, y);
+      const { force } = Climate.getWind(x, y, null);
+
+      const summer = Math.max(...temperature);
+      const summerRain = precipitation[temperature.indexOf(summer)];
+      const rain = sum(precipitation);
+      const rainNeeded = Math.max(50, 20 * (mean(temperature) ?? 0) + 140); // as Köppen has it
+
+      const warm = ease(summer, 10, 18);
+      const hot = ease(summer, 16, 24);
+      const mild = ease(summer, 8, 15) * (1 - ease(summer, 20, 27));
+      const dry = 1 - ease(summerRain, 10, 50);
+      const wet = ease(summerRain, 40, 120);
+      const windy = ease(force, 3, 5); // none below force 4
+      const lowland = 1 - ease(cells.h[cellId], 30, 45);
+      const fertile = ease(rain, 200, 500);
+      const scarce = ease(rain / rainNeeded, 0.3, 0.7) * (1 - ease(rain / rainNeeded, 1, 2)); // a desert has no rain to lose
+
+      return {
+        Drought: 3 * scarce * warm,
+        Storms: 3 * ease(fronts, 2, 6) * windy,
+        Hurricane: 10 * ease(hurricanes, 1, 3) * windy,
+        Tornadoes: 2 * ease(fronts, 1, 3) * windy * hot * wet * lowland,
+        Wildfires: hot * dry * fertile,
+        Blight: mild * wet,
+        Earthquake: 0.2
+      };
+    };
+
+    const strikes = burgs
+      .filter(burg => burg.i && !burg.removed && !usedCells[burg.cell])
+      .flatMap(burg => Object.entries(getRisks(burg.cell)).map(([type, risk]) => ({ burg, type, risk })));
+    if (!strikes.length) return;
+
+    const weights = strikes.map(({ risk }) => risk);
+    const { burg, type, risk } = pickWeighted(strikes, weights);
     usedCells[burg.cell] = 1;
 
     const cellsArray: number[] = [];
@@ -623,6 +662,7 @@ class ZonesModule {
         const c = rand(1, 10);
         const p = next.p + c;
         if (p > maxCells) return;
+        if (getRisks(e)[type] < risk / 3) return;
 
         if (!cost[e] || p < cost[e]) {
           cost[e] = p;
@@ -631,27 +671,20 @@ class ZonesModule {
       });
     }
 
-    const type = rw({
-      Drought: 3,
-      Earthquake: 3,
-      Tornadoes: 1,
-      Wildfires: 1,
-      Storms: 1,
-      Blight: 1
-    });
     const name = `${getAdjective(burg.name!)} ${type}`;
-    const note = {
+    const notes: Record<string, string> = {
       Drought: `No rain has fallen around ${burg.name} for months. Wells run dry and the crops wither in the fields.`,
-      Earthquake: `An earthquake has struck ${burg.name} and the land around, toppling houses and blocking roads.`,
+      Storms: `Storms batter ${burg.name} and the land around, flattening crops and tearing off roofs.`,
+      Hurricane: `A hurricane has come from the warm sea over ${burg.name}, flooding the land and leaving few roofs standing.`,
       Tornadoes: `Tornadoes have torn through the land around ${burg.name}, leaving a trail of wrecked farms.`,
       Wildfires: `Wildfires burn around ${burg.name}, and smoke hangs over the burnt fields and woods.`,
-      Storms: `Storms batter ${burg.name} and the land around, flattening crops and tearing off roofs.`,
-      Blight: `A blight rots the crops around ${burg.name}, and the harvest is lost.`
-    }[type];
+      Blight: `A blight rots the crops around ${burg.name}, and the harvest is lost.`,
+      Earthquake: `An earthquake has struck ${burg.name} and the land around, toppling houses and blocking roads.`
+    };
     pack.zones.push({
       i: pack.zones.length,
       name,
-      note,
+      note: notes[type],
       type: "Disaster",
       cells: cellsArray,
       color: "url(#hatch5)"
@@ -697,7 +730,8 @@ class ZonesModule {
   private addAvalanche(usedCells: Uint8Array) {
     const { cells } = pack;
 
-    const routeCells = cells.i.filter(i => !usedCells[i] && Routes.isConnected(i) && cells.h[i] >= 70);
+    const isSnowy = (cellId: number) => Math.min(...Climate.getMonths(cells.g[cellId]).temperature) < 0;
+    const routeCells = cells.i.filter(i => !usedCells[i] && Routes.isConnected(i) && cells.h[i] >= 70 && isSnowy(i));
     if (!routeCells.length) return;
 
     const startCell = ra(routeCells);
@@ -773,11 +807,12 @@ class ZonesModule {
     const meanFlux = mean(cells.fl.filter(Boolean)) ?? 0;
     const isBigRiver = (cellId: number) => cells.r[cellId] && cells.fl[cellId] >= meanFlux;
 
-    // a lowland burg on a bigger river than most, the bigger the likelier
+    // a lowland burg on a bigger river than most, the bigger and the wetter its rainy season the likelier
     const riverBurgCells = cells.i.filter(i => !usedCells[i] && cells.h[i] < 50 && cells.burg[i] && isBigRiver(i));
+    const getWettestMonth = (cellId: number) => Math.max(...Climate.getMonths(cells.g[cellId]).precipitation);
     const startCell = pickWeighted(
       riverBurgCells,
-      riverBurgCells.map(i => cells.fl[i])
+      riverBurgCells.map(i => cells.fl[i] * getWettestMonth(i))
     );
     if (startCell === undefined) return;
     usedCells[startCell] = 1;

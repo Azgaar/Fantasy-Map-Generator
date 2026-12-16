@@ -161,7 +161,6 @@ Terms every `hu.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Éghajlatszerkesztő |
 | World Editor     | Világszerkesztő    |
 | prevailing winds | Uralkodó szelek    |
-| pressure centre  | Nyomásközpont      |
 | monsoon          | Monszun            |
 | gyre             | Köráramlás         |
 | anomaly          | Anomália           |

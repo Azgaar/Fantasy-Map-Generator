@@ -123,7 +123,6 @@ Terms every `vi.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Trình chỉnh sửa khí hậu  |
 | World Editor     | Trình chỉnh sửa thế giới |
 | prevailing winds | Gió thịnh hành           |
-| pressure centre  | Tâm khí áp               |
 | monsoon          | Gió mùa                  |
 | gyre             | Hoàn lưu                 |
 | anomaly          | Dị thường                |

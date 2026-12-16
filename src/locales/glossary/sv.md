@@ -123,7 +123,6 @@ Terms every `sv.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Klimatredigerare    |
 | World Editor     | Världsredigerare    |
 | prevailing winds | Förhärskande vindar |
-| pressure centre  | Tryckcentrum        |
 | monsoon          | Monsun              |
 | gyre             | Havsvirvel          |
 | anomaly          | Anomali             |

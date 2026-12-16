@@ -39,6 +39,37 @@ class CurrentsModule {
     return { east: u, south: v };
   }
 
+  /** the current to show: the gyres' and the drift the wind raises everywhere, turned along the coasts it meets */
+  getSurface(raster: Raster, current: Flow, winds: Flow[]): Flow {
+    const { nx, ny, sea } = raster;
+    const east = Float32Array.from(current.east);
+    const south = Float32Array.from(current.south);
+    const shore = ClimateRaster.blur(Float32Array.from(raster.land), nx, ny, 2);
+    for (let j = 0, k = 0; j < ny; j++) {
+      for (let i = 0; i < nx; i++, k++) {
+        if (!sea[k]) continue;
+        let u = 0;
+        let v = 0;
+        for (const wind of winds) {
+          u += (CURRENTS.windDrift * wind.east[k]) / winds.length;
+          v += (CURRENTS.windDrift * wind.south[k]) / winds.length;
+        }
+        const landEast = shore[i < nx - 1 ? k + 1 : k] - shore[i > 0 ? k - 1 : k];
+        const landSouth = shore[j < ny - 1 ? k + nx : k] - shore[j > 0 ? k - nx : k];
+        const steep = landEast ** 2 + landSouth ** 2;
+        const landward = u * landEast + v * landSouth;
+        if (landward > 0) {
+          const turned = (Math.min(1, 2 * shore[k]) * landward) / steep; // in full at the coast itself
+          u -= turned * landEast;
+          v -= turned * landSouth;
+        }
+        east[k] += u;
+        south[k] += v;
+      }
+    }
+    return { east, south };
+  }
+
   /**
    * what a gyre does to the water it carries, °C per unit of time: warmer on its way to the pole, colder on its
    * way back, by its strength and not by its size or its latitude.

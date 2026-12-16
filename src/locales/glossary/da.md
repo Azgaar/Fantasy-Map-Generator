@@ -123,7 +123,6 @@ Terms every `da.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Klimaeditor         |
 | World Editor     | Verdenseditor       |
 | prevailing winds | Fremherskende vinde |
-| pressure centre  | Trykcenter          |
 | monsoon          | Monsun              |
 | gyre             | Strømhvirvel        |
 | anomaly          | Anomali             |

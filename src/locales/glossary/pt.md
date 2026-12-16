@@ -127,7 +127,6 @@ Terms every `pt.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Editor de clima      |
 | World Editor     | Editor de mundo      |
 | prevailing winds | Ventos predominantes |
-| pressure centre  | Centro de pressão    |
 | monsoon          | Monção               |
 | gyre             | Giro oceânico        |
 | anomaly          | Anomalia             |

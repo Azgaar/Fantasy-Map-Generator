@@ -161,7 +161,6 @@ Terms every `pl.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Edytor klimatu      |
 | World Editor     | Edytor świata       |
 | prevailing winds | Przeważające wiatry |
-| pressure centre  | Ośrodek ciśnienia   |
 | monsoon          | Monsun              |
 | gyre             | Wir oceaniczny      |
 | anomaly          | Anomalia            |

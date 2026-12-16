@@ -59,10 +59,10 @@ it("prints the climate of a plain Earth against real places", () => {
     (x, y) => (isLand((x / WIDTH) * LON_T, LAT_N - (y / HEIGHT) * LAT_T) ? 22 : 0)
   );
   const inputs = { temperature: TEMPERATURE, winds: DEFAULT_WINDS };
-  const full = Climate.solve(raster, { ...inputs, pressure: null, gyres: null });
+  const full = Climate.solve(raster, { ...inputs, monsoons: null, gyres: null });
   const drift = CURRENTS.windDrift;
   CURRENTS.windDrift = 0;
-  const still = Climate.solve(raster, { ...inputs, pressure: full.pressure, gyres: [] });
+  const still = Climate.solve(raster, { ...inputs, monsoons: full.monsoons, gyres: [] });
   CURRENTS.windDrift = drift;
 
   const out = [

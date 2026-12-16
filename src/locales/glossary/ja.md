@@ -149,7 +149,6 @@ Terms every `ja.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | 気候エディター     |
 | World Editor     | 世界エディター     |
 | prevailing winds | 卓越風         |
-| pressure centre  | 気圧中心        |
 | monsoon          | モンスーン       |
 | gyre             | 環流          |
 | anomaly          | 気候異常        |

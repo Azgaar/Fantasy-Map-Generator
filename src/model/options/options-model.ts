@@ -77,7 +77,7 @@ class OptionsModel {
           temperature: { equator: 27, northPole: -20, southPole: -25 },
           precipitation: 100,
           winds: DEFAULT_WINDS.map(wind => ({ ...wind })),
-          pressure: null,
+          monsoons: null,
           gyres: null,
           anomalies: []
         },

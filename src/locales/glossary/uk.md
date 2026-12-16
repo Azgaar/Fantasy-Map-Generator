@@ -135,7 +135,6 @@ Terms every `uk.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Редактор клімату |
 | World Editor     | Редактор світу   |
 | prevailing winds | Переважні вітри  |
-| pressure centre  | Центр тиску      |
 | monsoon          | Мусон            |
 | gyre             | Кругообіг        |
 | anomaly          | Аномалія         |

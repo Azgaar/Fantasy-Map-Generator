@@ -674,7 +674,7 @@ Precipitation of 100% in the Climate Editor (Tools -> Climate) gives about as mu
 
 ### How can I make my map more desert-like?
 
-To make your map more desert-like, adjust the precipitation level in Tools -> Climate. Setting it to zero will create an unlivable desert across most of the map
+Lower Precipitation in Tools -> Climate: 100% is about Earth's, and zero makes an unlivable desert of most of the map. For a desert in one region only, open the Anomalies section there, press Add, click the region and set a negative mm: take away as much rain as the place gets (the Cell info panel in Tools -> Cells shows it). A desert forms by itself behind a mountain range that the wind has to cross: turn the prevailing wind of that latitude to choose the dry side
 
 ### How to make wind direction similar to earth?
 
@@ -1086,7 +1086,7 @@ Religions are generated from cultures: Folk religions follow one culture, Organi
 
 ### What are zones?
 
-Highlighted areas for events such as invasions, rebels, plagues, famines or disasters. Zones follow the economy: invasions strike rich border land, rebels rise in unstable states (as a tax revolt where taxes weigh heavily), disease breaks out in busy markets and ports, and famine in the poorest countryside. Each generated zone has a short legend: hover it on the map to read what is happening there. Edit them in Tools -> Zones (Shift + Z): add a zone, paint its cells and set its type, color and description
+Highlighted areas for events such as invasions, rebels, plagues, famines or disasters. Zones follow the economy: invasions strike rich border land, rebels rise in unstable states (as a tax revolt where taxes weigh heavily), disease breaks out in busy markets and ports (malaria, cholera and fevers mostly in hot, wet lands, coughs and flu in cold ones), and famine in the poorest countryside. Natural disasters follow the climate: storms strike windy coasts, hurricanes the windy shores of warm open seas (both only where the yearly wind is force 4 or more), droughts and wildfires dry lands, floods big rivers with a wet season, and avalanches snowy mountain roads. Each generated zone has a short legend: hover it on the map to read what is happening there. Edit them in Tools -> Zones (Shift + Z): add a zone, paint its cells and set its type, color and description
 
 ### How are routes generated? Can I add a road?
 
@@ -1218,15 +1218,31 @@ Turn on the Winds and Currents layers in the Layers tab, or pick the Climate map
 
 ### How do I change the winds?
 
-Open the Climate Editor (Tools -> Climate) and unfold Prevailing winds. Each wind has a row: type its latitude, drag its dial to turn it, press the bin to remove it; Add and Restore under the list add a wind and bring Earth's winds back. While the section is open the winds lie on the map as dashed lines, dragging a line moves its wind north or south, and a click on it turns the wind (Shift+click turns it back). For a local wind, open Pressure centres, press Add and click the map, or change one the generator placed: a low draws wet winds in and brings rain, a high sends dry winds out and leaves the land under it dry, and a Monsoon is a low in summer and a high in winter: in summer it turns the trade winds onto the land from the sea and brings the rain, in winter it sends dry winds out. The generator places a few large Monsoons over the hot lands; open the Monsoons section to see them and what each one changes, click a letter on the map to change or remove it, drag it to move it, or add your own with Add in that section. The month slider in the editor shows the winds and rain of any month. Mountains stop the wind: the higher the range, the less gets over it, and the rest goes round it; over land the wind turns towards low pressure (left in the north, right in the south)
+Open the Climate Editor (Tools -> Climate) and unfold Prevailing winds. Each wind has a row: type its latitude, drag its dial to turn it, press the bin to remove it; Add and Restore under the list add a wind and bring Earth's winds back. While the section is open the winds lie on the map as dashed lines, dragging a line moves its wind north or south, and a click on it turns the wind (Shift+click turns it back). A prevailing wind circles the whole globe at its latitude. The only local wind is a monsoon: in summer it turns the trade winds onto a hot land from the sea and brings the rain, in winter it sends dry winds out. The generator places a few large ones over the hot lands; open the Monsoons section to see them, or press Add there and click the map and what each one changes, click a letter on the map to change or remove it, drag it to move it, or add your own with Add in that section. The month slider in the editor shows the winds and rain of any month. Mountains stop the wind: the higher the range, the less gets over it, and the rest goes round it; over land the wind turns towards low pressure (left in the north, right in the south)
 
 ### How do I add or change an ocean current?
 
-Currents turn around gyres and follow the coasts. The generator places a gyre in each sea and a weak one in each giant lake (about half the size of the Caspian Sea or larger; smaller lakes have no currents); open the Climate Editor and unfold the Gyres section to see them and what they change. Drag a gyre's centre to move it and its outline to resize it, or click it to change its strength, position and radius or to untick Active for it: positive turns clockwise, negative counter-clockwise, and the stronger it is the warmer its warm side and the colder its cold side, about 10 °C at the coast at strength 100 (generated gyres have about 65). While a gyre is picked the map shows what it changes: warmer red, colder blue. Press Add in the Gyres section and click the sea to add one, and Restore to get the generated ones back. A current coming from the equator warms the coast it runs along and the sea downwind of it and brings more rain, one coming from the pole cools them and leaves the coast dry: turn on the Temperature layer to see the temperature lines bend. Gyres and pressure centres have their size on the globe, so a whole world has many small ones and a small map a few large ones
+Currents turn around gyres and follow the coasts; where there is no gyre, the water drifts with the wind. The generator places a gyre in each sea and a weak one in each giant lake (about half the size of the Caspian Sea or larger; smaller lakes have no currents); open the Climate Editor and unfold the Gyres section to see them and what they change. Drag a gyre's centre to move it and its outline to resize it, or click it to change its strength, position and radius or to untick Active for it: positive turns clockwise, negative counter-clockwise, and the stronger it is the warmer its warm side and the colder its cold side, about 10 °C at the coast at strength 100 (generated gyres have about 65). While a gyre is picked the map shows what it changes: warmer red, colder blue. Press Add in the Gyres section and click the sea to add one, and Restore to get the generated ones back. A current coming from the equator warms the coast it runs along and the sea downwind of it and brings more rain, one coming from the pole cools them and leaves the coast dry: turn on the Temperature layer to see the temperature lines bend. Gyres and monsoons have their size on the globe, so a whole world has many small ones and a small map a few large ones
 
-### Why does my map have no gyres, pressure centres or monsoons?
+### How do I control the climate?
 
-Because none belongs there. Climate features have their size on the globe: a gyre spans an ocean and some 30° of latitude and turns between two winds that blow against each other, a monsoon needs a large land that gets hot in summer, and a lasting high needs a wide sea. A small map on the equator lies between the two trade winds, which blow the same way, so no gyre turns there. The map still has its winds, rain and seasons, and you can add any feature by hand: open its section in the Climate Editor, press Add and click the map. See the Climate wiki page
+Open the Climate Editor (Tools -> Climate) and work from wide to local. Planet sets the temperatures at the equator and the poles and how wet the whole world is. Prevailing winds decide which coasts and mountain sides are wet: the side the wind reaches from the sea gets the rain. Monsoons give a hot land a rainy summer and a dry winter. Gyres make one coast of a sea warmer and the other colder. Anomalies change the temperature and rain of one place by exactly what you type. Where the map lies on the globe is set in the World Editor (Tools -> World). A change also redraws the rivers that are not locked and replaces biomes painted by hand, so paint biomes last
+
+### How do I make one region wetter, drier, warmer or colder?
+
+Open the Anomalies section of the Climate Editor (Tools -> Climate), press Add and click the region. Set how many °C and mm of rain a year to add at its centre, with a minus to take away, and its radius; the effect fades to nothing at the edge
+
+### How do I add a monsoon or a rainy season?
+
+Open the Monsoons section of the Climate Editor (Tools -> Climate), press Add and click a hot land near a sea. Strength goes from 0 to 100. Move the Month slider from January to July to see the rain come. It works best up to about 30° from the equator, where summer rain can triple; beyond 45° a monsoon brings no rain
+
+### What do the letters L and H of a monsoon mean?
+
+They tell the season, as on a weather map. L is low pressure: in summer the hot land draws wet winds in from the sea. H is high pressure: in winter the cold land sends dry winds out. The letter follows the Month slider of the Climate Editor, or the current date while it shows the year
+
+### Why does my map have no gyres or monsoons?
+
+Because none belongs there. Climate features have their size on the globe: a gyre spans an ocean and some 30° of latitude and turns between two winds that blow against each other, and a monsoon needs a large land that gets hot in summer, within 45° of the equator. A small map on the equator lies between the two trade winds, which blow the same way, so no gyre turns there. The map still has its winds, rain and seasons, and you can add any feature by hand: open its section in the Climate Editor, press Add and click the map. See the Climate wiki page
 
 ### Why do ocean currents change the land by only a few degrees?
 
@@ -1238,7 +1254,7 @@ They tell what the flow carries. On the Winds layer one colour is wet air, which
 
 ### How strong is the wind at a place?
 
-Turn on the Winds layer and move the pointer over the map: the line at the bottom of the screen names the direction the wind comes from and its force on the Beaufort scale, such as "NE, force 4, moderate breeze". The Cell info panel (Tools -> Cells) shows it too, whether the layer is on or not. It is the average wind of the year, or on the Winds layer of the month picked in its Style, not of a single day's weather, so most places have force 2 to 6. To colour the winds by force, set Style -> Winds -> Color by to Wind force
+Turn on the Winds layer and move the pointer over the map: the line at the bottom of the screen names the direction the wind comes from and its force on the Beaufort scale, such as "NE, force 4, moderate breeze". The Cell info panel (Tools -> Cells) shows it too, whether the layer is on or not. It is the average wind of the year, or on the Winds layer of the month picked in its Style, not of a single day's weather, so most places have force 1 to 6: calm inland and where the winds meet or part, as near 30° and the equator, and up to a gale (force 8) on the open sea of the middle latitudes in winter. To colour the winds by force, set Style -> Winds -> Color by to Wind force
 
 ### Does the map have seasons?
 
