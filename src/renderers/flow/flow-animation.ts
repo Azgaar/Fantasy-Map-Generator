@@ -23,6 +23,8 @@ interface LiveFlow {
   y: Float32Array;
   age: Uint16Array; // frames left to live
   alive: number;
+  land: Path2D | undefined; // in Map coordinates: where the trails are not shown
+  cover: HTMLCanvasElement | undefined; // the land as the view shows it
 }
 
 interface Bounds {
@@ -51,8 +53,8 @@ class FlowAnimationModule {
   private view = "";
   private idle = false;
 
-  /** show a flow, or replace the one shown under the same id */
-  start(id: string, field: FlowField, look: FlowLook): void {
+  /** show a flow, or replace the one shown under the same id; its trails are wiped off the `land` */
+  start(id: string, field: FlowField, look: FlowLook, land?: Path2D): void {
     const canvas = this.flows.get(id)?.canvas ?? this.addCanvas(id);
     const context = canvas.getContext("2d")!;
     const flow: LiveFlow = {
@@ -63,7 +65,9 @@ class FlowAnimationModule {
       x: new Float32Array(0),
       y: new Float32Array(0),
       age: new Uint16Array(0),
-      alive: 0
+      alive: 0,
+      land,
+      cover: undefined
     };
     this.flows.set(id, flow);
     this.fit(flow);
@@ -164,11 +168,18 @@ class FlowAnimationModule {
       context.stroke(path);
     });
     context.globalAlpha = 1;
+
+    if (!flow.cover) return;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.globalCompositeOperation = "destination-out";
+    context.drawImage(flow.cover, 0, 0);
+    context.globalCompositeOperation = "source-over";
   }
 
   /** as many particles as the Map shown on screen has room for, each at a new place */
   private seed(flow: LiveFlow): void {
     this.clear(flow);
+    this.cover(flow);
     const bounds = this.getBounds(flow.field);
     const area = (bounds.x1 - bounds.x0) * (bounds.y1 - bounds.y0) * viewport.scale ** 2;
     const count = Math.min(MAX_PARTICLES, Math.round((Math.max(0, area) / PARTICLE_AREA) * flow.look.density));
@@ -205,6 +216,20 @@ class FlowAnimationModule {
     canvas.height = Math.round(viewport.height * ratio);
     canvas.style.width = `${viewport.width}px`;
     canvas.style.height = `${viewport.height}px`;
+  }
+
+  /** draw the land as the view shows it, to wipe the trails with */
+  private cover(flow: LiveFlow): void {
+    if (!flow.land) return;
+    const { scale } = viewport;
+    flow.cover ??= document.createElement("canvas");
+    const { cover } = flow;
+    cover.width = flow.canvas.width; // setting the size clears the canvas
+    cover.height = flow.canvas.height;
+    const ratio = cover.width / viewport.width;
+    const context = cover.getContext("2d")!;
+    context.setTransform(ratio * scale, 0, 0, ratio * scale, ratio * viewport.x, ratio * viewport.y);
+    context.fill(flow.land, "evenodd");
   }
 
   private clear({ canvas, context }: LiveFlow): void {

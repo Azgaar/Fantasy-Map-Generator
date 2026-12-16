@@ -61,7 +61,7 @@ Pick the control by what you want to change:
 
 **Undo it all.** Press **Restore** under **Prevailing winds** for Earth's winds, and under **Monsoons** or **Gyres** to bring back both as the generator placed them. The button at the end of a row in **Planet** resets its value. Remove anomalies with their bin.
 
-**See the climate of a place through the year.** Open the _Burg Editor_ and press the thermometer button in its **Climate** line. The chart shows day, mean and night temperatures and the precipitation of every month.
+**See the climate of a place through the year.** Open the _Burg Editor_: its **Climate** line shows the temperature on the map's current date. Press the thermometer button in that line for the chart of day, mean and night temperatures and the precipitation of every month, with the annual mean temperature and precipitation above it.
 
 **See climate classes.** Tick **Köppen classes** in _Style_ → _Biomes_. To change which biome a climate gets, use the **Biomes Matrix** in the _Biomes Editor_.
 
@@ -124,7 +124,7 @@ The Winds layer shades where they are (**Shading** in _Style_ → _Winds_ turns 
 
 Where two prevailing winds blow against each other, the sea between them turns in a **gyre**. The water runs fastest along the western side of the sea. On its way from the equator it is warmer than the sea around it; on its way back it is colder. So a gyre has a **warm side and a cold side**, and the coasts beside them are warmer or colder than their latitude.
 
-Every sea has a current. Where no gyre reaches, the water **drifts slowly with the wind** and along the coasts it meets; this drift follows the winds and changes the climate far less than a gyre does.
+Every sea has a current. Where no gyre reaches, the water **drifts slowly with the wind** and along the coasts it meets; this drift follows the winds and changes the climate far less than a gyre does. The drift turns with the wind of the month shown, so the current off a monsoon coast runs one way in summer and the other in winter; the gyres and what is warm or cold stay the same all year.
 
 - The **stronger** a gyre, the warmer its warm side and the colder its cold side: at strength 100 a coast changes by about 10 °C. The gyres the generator places have a strength of about 65.
 - A **giant lake**, about half the size of the Caspian Sea or larger, has a weak gyre of its own. It changes the lake's shores by 2 °C at most. Smaller lakes have no currents.
@@ -149,13 +149,13 @@ It stays dry where winds part and the air sinks, as it does near 30°. Far inlan
 
 Each cell has a warmest and a coldest month. Land that heats up strongly in summer draws air in from the sea: a **monsoon**. In summer it turns the trade winds onto the land and brings the rain; in winter the land cools and sends dry winds out. The generator places up to eight large monsoons, over the hottest lands first, and none beyond 45° from the equator, where they bring no rain.
 
-The map's date is set in the _Lore Editor_ (_Options_ → _Configure_ → _Lore_). Temperature, Precipitation and Winds show the yearly average until you pick something else under **Month** in the _Style_ of any of the three:
+The map's date is set in the _Lore Editor_ (_Options_ → _Configure_ → _Lore_). Temperature, Precipitation, Winds and Currents show the map's current date, and follow it when you change it, until you pick something else under **Month** in the _Style_ of any of them:
 
+- **Current date**: the map's date, which the layers follow. This is the default.
 - **Year**: the average of the whole year.
-- **Current date**: the map's date, which the layers then follow.
 - **January** to **December**: the month you want to look at. The map's date stays as it is.
 
-The three layers always show the same month, and their tooltips name it. The choice is kept in your browser for every map. Biomes and rivers always use the yearly average.
+The four layers always show the same month, and the line at the bottom says what a value is for: _Year_, a month such as _July_, or the date, _15 July_. The choice is kept in your browser for every map. Biomes and rivers always use the yearly average.
 
 # The World Editor
 

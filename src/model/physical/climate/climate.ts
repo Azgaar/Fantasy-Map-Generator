@@ -35,7 +35,7 @@ const STEADY = 0.05; // of the prevailing wind: a mean wind slower than this has
 const STILL = 0.01; // of the fastest current of a strong gyre: slower water has no current to tell of
 const KEPT_CHANGES = 60; // solves kept, the Map's part of each, to tell what placed inputs change
 
-type WindOfDay = Pick<ClimateOfDay, "wind" | "windSpeed" | "fronts" | "hurricanes">;
+type WindOfDay = Pick<ClimateOfDay, "wind" | "windSpeed" | "fronts" | "hurricanes" | "current">;
 
 /** the air and the rain of January and July over the Map */
 interface Extremes {
@@ -131,8 +131,8 @@ class ClimateModule {
       windSpeed: blend(winterStorms.speed, summerStorms.speed),
       fronts: blend(winterStorms.fronts, summerStorms.fronts),
       hurricanes: blend(winterStorms.hurricanes, summerStorms.hurricanes),
-      ...(day !== null && this.getWindOf(day, air, sea)),
       current: surface,
+      ...(day !== null && this.getWindOf(day, air, sea)),
       sea,
       warmth: blend(january.warmth, july.warmth),
       air,
@@ -146,11 +146,12 @@ class ClimateModule {
   /** the wind of a day, solved for it: its belts and monsoons stand between those of January and July, which no mix of the two shows */
   private getWindOf(day: number, air: Float32Array, sea: Float32Array): WindOfDay {
     if (this.wind?.day === day) return this.wind.solved; // the year and the day are asked for in turn
-    const { raster, winds, monsoons } = this.derive();
+    const { raster, winds, monsoons, current: gyres } = this.derive();
     const phase = this.getPhase(day);
     const wind = Winds.getSurface(raster, Winds.solve(raster, { winds, monsoons }, phase, Heat.getInland(raster)).wind);
     const { speed, fronts, hurricanes } = Storms.solve(raster, { wind, air, sea }, phase);
-    this.wind = { day, solved: { wind, windSpeed: speed, fronts, hurricanes } };
+    const current = Currents.getSurface(raster, gyres, [wind]); // the gyres keep to the year, the drift follows the day's wind
+    this.wind = { day, solved: { wind, windSpeed: speed, fronts, hurricanes, current } };
     return this.wind.solved;
   }
 
@@ -171,11 +172,12 @@ class ClimateModule {
     return { fronts: worst("fronts"), hurricanes: worst("hurricanes") };
   }
 
-  /** the sea current at a Map point: the angle it flows towards and the °C it takes the water off its latitude's own; null where the water is still */
-  getCurrent(x: number, y: number): { direction: number; warmth: number } | null {
-    const { raster, surface, january, july } = this.derive();
+  /** the sea current at a Map point on a day of the year, or the year's for null: the angle it flows towards and the °C it takes the water off its latitude's own over the year; null where the water is still */
+  getCurrent(x: number, y: number, day: number | null = null): { direction: number; warmth: number } | null {
+    const { raster, january, july } = this.derive();
+    const { current } = this.at(day);
     const at = (field: Float32Array) => ClimateRaster.sample(field, raster, x, y);
-    const [east, south] = [at(surface.east), at(surface.south)];
+    const [east, south] = [at(current.east), at(current.south)];
     if (Math.hypot(east, south) < STILL) return null;
     const direction = (Math.atan2(east, -south) * 180) / Math.PI;
     return { direction, warmth: (at(january.warmth) + at(july.warmth)) / 2 };

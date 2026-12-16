@@ -123,7 +123,7 @@ class OptionsModel {
         emblems: { showAll: false, shape: "culture" },
         labels: { showAll: false },
         biomes: { mode: "whittaker" },
-        climate: { mode: "annual" },
+        climate: { mode: "date" },
         heightmapEditor: { renderOcean: false, showDrainage: false, allowErosion: true },
         performance: { shapeRendering: "optimizeSpeed", stateHalos: false, viewportRedraw: "continuous" }, // "balance"
         onLoad: "random",

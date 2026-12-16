@@ -45,7 +45,7 @@ const ENTITY_LAYERS: Record<string, Record<string, readonly LayerId[]>> = {
 };
 
 /** What shows the current date */
-const DATE_LAYERS: LayerId[] = ["winds", "temperature", "precipitation"];
+const DATE_LAYERS: LayerId[] = ["winds", "currents", "temperature", "precipitation"];
 
 /** What shows the climate itself, beside the biomes and rivers that follow it */
 const CLIMATE_LAYERS: LayerId[] = ["temperature", "precipitation", "winds", "currents"];
