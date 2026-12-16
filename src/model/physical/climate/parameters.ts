@@ -2,8 +2,6 @@
 // units of the prevailing wind. See docs/prd/climate.md
 
 export const PLANET = {
-  warmestDay: 195, // 15 July, counted from 0
-  yearDays: 365,
   lapseRate: 6.5, // °C per km of altitude
   coriolis: 5, // f = coriolis * sin(latitude), against a friction of 1
   beta: 1 // northward change of f, at the equator
