@@ -1,5 +1,6 @@
 // The live form of the flow layers: particles carried by a flow, their trails on a canvas over the Map.
-// One loop moves every flow; it stops with the last of them
+// One loop moves every flow; it stops with the last of them.
+// A flow of the sea keeps its trails on a canvas of their own: the one shown is their copy with the land wiped off
 import { is3dView } from "@/renderers/view-mode";
 import { viewport } from "@/renderers/viewport/viewport";
 import { addStyle, ensureEl } from "@/utils/node-utils";
@@ -17,14 +18,14 @@ export interface FlowLook {
 interface LiveFlow {
   field: FlowField;
   look: FlowLook;
-  canvas: HTMLCanvasElement;
-  context: CanvasRenderingContext2D;
+  canvas: HTMLCanvasElement; // the one shown
+  context: CanvasRenderingContext2D; // of the trails: on the canvas shown, or on one of their own under a cover
   x: Float32Array; // particles, in Map coordinates
   y: Float32Array;
   age: Uint16Array; // frames left to live
   alive: number;
   land: Path2D | undefined; // in Map coordinates: where the trails are not shown
-  cover: HTMLCanvasElement | undefined; // the land as the view shows it
+  cover: HTMLCanvasElement | undefined; // the land as the view shows it, fading out to the sea
 }
 
 interface Bounds {
@@ -42,6 +43,8 @@ const LIFE = [50, 140]; // frames
 const STEP = 1.1; // screen px a frame at the pace, at speed 1 and scale 1
 const LEVELS = [0.5, 0.65, 0.8, 1]; // trail brightness by speed
 const MAX_PIXEL_RATIO = 2;
+const SHORE = 10; // screen px at scale 1: how far off the shore the trails begin to fade
+const FADE = 3; // fills of the land with its blurred shadow: each deepens the fade at the shore
 
 addStyle("flow", /* css */ `.flow { position: absolute; top: 0; left: 0; pointer-events: none; }`);
 
@@ -53,10 +56,10 @@ class FlowAnimationModule {
   private view = "";
   private idle = false;
 
-  /** show a flow, or replace the one shown under the same id; its trails are wiped off the `land` */
+  /** show a flow, or replace the one shown under the same id; its trails fade towards the `land` and leave it clear */
   start(id: string, field: FlowField, look: FlowLook, land?: Path2D): void {
     const canvas = this.flows.get(id)?.canvas ?? this.addCanvas(id);
-    const context = canvas.getContext("2d")!;
+    const context = (land ? document.createElement("canvas") : canvas).getContext("2d")!;
     const flow: LiveFlow = {
       field,
       look,
@@ -126,12 +129,13 @@ class FlowAnimationModule {
     const { field, look, canvas, context, x, y, age } = flow;
     const { scale } = viewport;
     const ratio = canvas.width / viewport.width;
+    const trails = context.canvas;
 
     // the trails fade
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.globalCompositeOperation = "destination-in";
     context.fillStyle = `rgba(0, 0, 0, ${Math.max(0.5, 1 - 0.035 / look.length)})`;
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillRect(0, 0, trails.width, trails.height);
     context.globalCompositeOperation = "source-over";
 
     context.setTransform(ratio * scale, 0, 0, ratio * scale, ratio * viewport.x, ratio * viewport.y);
@@ -170,10 +174,11 @@ class FlowAnimationModule {
     context.globalAlpha = 1;
 
     if (!flow.cover) return;
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.globalCompositeOperation = "destination-out";
-    context.drawImage(flow.cover, 0, 0);
-    context.globalCompositeOperation = "source-over";
+    const shown = canvas.getContext("2d")!;
+    shown.globalCompositeOperation = "copy";
+    shown.drawImage(trails, 0, 0);
+    shown.globalCompositeOperation = "destination-out";
+    shown.drawImage(flow.cover, 0, 0);
   }
 
   /** as many particles as the Map shown on screen has room for, each at a new place */
@@ -212,13 +217,15 @@ class FlowAnimationModule {
   private fit(flow: LiveFlow): void {
     const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);
     const { canvas } = flow;
-    canvas.width = Math.round(viewport.width * ratio); // setting the size clears the canvas
-    canvas.height = Math.round(viewport.height * ratio);
+    for (const sized of new Set([canvas, flow.context.canvas])) {
+      sized.width = Math.round(viewport.width * ratio); // setting the size clears the canvas
+      sized.height = Math.round(viewport.height * ratio);
+    }
     canvas.style.width = `${viewport.width}px`;
     canvas.style.height = `${viewport.height}px`;
   }
 
-  /** draw the land as the view shows it, to wipe the trails with */
+  /** draw the land as the view shows it; its shadow on the sea is where the trails fade */
   private cover(flow: LiveFlow): void {
     if (!flow.land) return;
     const { scale } = viewport;
@@ -229,12 +236,16 @@ class FlowAnimationModule {
     const ratio = cover.width / viewport.width;
     const context = cover.getContext("2d")!;
     context.setTransform(ratio * scale, 0, 0, ratio * scale, ratio * viewport.x, ratio * viewport.y);
-    context.fill(flow.land, "evenodd");
+    context.shadowColor = "#000";
+    context.shadowBlur = SHORE * Math.sqrt(scale) * ratio; // as the trails, it grows slower than the scale
+    for (let fill = 0; fill < FADE; fill++) context.fill(flow.land, "evenodd");
   }
 
   private clear({ canvas, context }: LiveFlow): void {
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, canvas.width, canvas.height);
+    for (const cleared of new Set([canvas.getContext("2d")!, context])) {
+      cleared.setTransform(1, 0, 0, 1, 0, 0);
+      cleared.clearRect(0, 0, canvas.width, canvas.height);
+    }
   }
 
   private addCanvas(id: string): HTMLCanvasElement {
