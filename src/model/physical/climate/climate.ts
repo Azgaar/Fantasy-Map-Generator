@@ -5,6 +5,8 @@
 import Alea from "alea";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pins } from "@/model/options/pins";
+import { Dates, MIDSUMMER, YEAR_DAYS } from "@/model/story/dates";
+import { heightToMeters } from "@/model/units";
 import type {
   Anomaly,
   ClimateChange,
@@ -17,7 +19,6 @@ import type {
   Raster,
   SeasonStorms
 } from "@/types/climate";
-import { SEA_LEVEL } from "@/utils/height-utils";
 import { minmax, rn } from "@/utils/number-utils";
 import { gauss } from "@/utils/probability-utils";
 import { Currents } from "./currents";
@@ -28,7 +29,7 @@ import { ClimateRaster } from "./raster";
 import { Storms } from "./storms";
 import { DEFAULT_WINDS, Winds } from "./winds";
 
-const MID_MONTH = [15, 45, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]; // day of the year, from 0
+const MID_MONTH = Array.from({ length: 12 }, (_, month) => Dates.midMonth(month + 1));
 const MAX_ROLL = { world: 10, region: 30, shift: 5 }; // degrees a new Map turns and moves its winds
 const STEADY = 0.05; // of the prevailing wind: a mean wind slower than this has no direction
 const STILL = 0.01; // of the fastest current of a strong gyre: slower water has no current to tell of
@@ -103,7 +104,7 @@ class ClimateModule {
 
   /** 1 on the warmest day of the north, 15 July, and -1 half a year from it */
   getPhase(day: number): number {
-    return Math.cos((2 * Math.PI * (day - PLANET.warmestDay)) / PLANET.yearDays);
+    return Math.cos((2 * Math.PI * (day - MIDSUMMER)) / YEAR_DAYS);
   }
 
   /** winds, currents, temperature and precipitation of a day of the year, counted from 0; null is the mean of the year */
@@ -497,7 +498,7 @@ class ClimateModule {
 
   /** metres above the sea of a height */
   private getAltitude(height: number): number {
-    return height < SEA_LEVEL ? 0 : (height - 18) ** options.map.units.height.exponent;
+    return Math.max(heightToMeters(height), 0);
   }
 
   /** the annual mean of the two extremes per grid cell, with altitude and the user's anomalies */

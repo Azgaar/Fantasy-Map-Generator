@@ -14,7 +14,7 @@ import {
 } from "d3";
 import { Climate } from "@/model/physical/climate/climate";
 import { KOPPEN_CLASSES, Koppen } from "@/model/physical/climate/koppen";
-import { Dates } from "@/model/story/dates";
+import { Dates, YEAR_DAYS } from "@/model/story/dates";
 import { Lore } from "@/model/story/lore";
 import { convertTemperature, getTemperatureLikeness } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -26,7 +26,6 @@ import { rn } from "@/utils/number-utils";
 const DIALOG_ID = "temperatureGraph";
 const MARGIN = { top: 12, right: 56, bottom: 26, left: 52 };
 const HEIGHT = 260;
-const YEAR_DAYS = 365;
 const COLORS = { day: "#d7301f", mean: "orange", night: "#2b3f9e", rain: "#a3c1ea" };
 
 function open(burgId: number): void {
