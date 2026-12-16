@@ -149,7 +149,6 @@ Terms every `zh.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | 气候编辑器       |
 | World Editor     | 世界编辑器       |
 | prevailing winds | 盛行风         |
-| pressure centre  | 气压中心        |
 | monsoon          | 季风          |
 | gyre             | 环流          |
 | anomaly          | 气候异常        |

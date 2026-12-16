@@ -70,31 +70,48 @@ export const WINDS = {
   seeps: 0.003, // and the least any height leaves, or air shut in by peaks bursts out through one gap
   landTurn: 20, // degrees the rougher land turns the wind further towards low pressure than the sea does
   turnFade: 10, // degrees of latitude from the equator over which that turn grows to full
-  replaces: 2, // of the trade winds, what a seasonal low of strength 100 replaces in its summer, at half its height
+  replaces: 2, // of the trade winds, what a monsoon of strength 100 replaces in its summer, at half its height
   monsoon: [25, 45], // latitudes: the trades give way in full up to the first, the westerlies not at all from the second
-  centre: 1.3, // makes a pressure centre of strength 100 blow about as fast as the prevailing winds
-  // the centres the model places itself
+  drive: 1.3, // makes a monsoon of strength 100 blow about as fast as the prevailing winds
+  // the monsoons the model places itself
   thermal: 2.5, // pressure per °C the land's seasons stand off the sea's
   heatLow: 5, // and per °C the year of hot land stands off the sea's: the heat that draws a monsoon
   pressureRadius: 10, // degrees the land's heat is felt over
-  ownContrast: 15, // °C: land that stands off the sea less has no centre of its own
+  ownContrast: 15, // °C: land that stands off the sea less has no monsoon
   ownReach: [8, 20], // degrees north and south: a taller monsoon dries the equator
-  ownSpan: 40, // degrees east and west: one centre for a wide land, not several side by side
-  ownCentres: 8,
-  ownSea: 40, // degrees: a narrower sea has no centre of its own
-  ownSeaStrength: 0.8 // of the strength of the sea's gyre
+  ownSpan: 40, // degrees east and west: one monsoon for a wide land, not several side by side
+  ownMonsoons: 8 // at most
 };
 
 // the speed shown to people: the mean wind with the storms its average cancels out. It drives nothing
 export const WIND_SPEED = {
   prevailing: 7, // m/s of a wind of speed 1
-  restless: 3, // m/s a wind shifts about its mean everywhere
-  storms: 7, // m/s of the storms of the middle latitudes, the year round
-  stormsSeason: 2, // more of it in winter, less in summer
-  stormsFrom: [25, 45], // latitudes the storms begin at and are in full at
-  stormsFade: [60, 80], // and the ones they weaken between
-  stormsPolar: 0.4, // what is left of them at the poles
-  land: 0.45 // of the storms and shifts, what the rough land leaves
+  restless: 2.5, // m/s a wind shifts about its mean everywhere
+  still: 0.65, // share of both that is gone where the winds meet or part
+  lull: [0.015, 0.05], // per degree, how fast they meet or part where it begins to be calm, and is calmest
+  lullReach: 4, // degrees the calm is felt over
+  coast: 0.7, // of the storms and shifts, what rough land leaves near the sea
+  inland: 0.3 // and deep inland
+};
+
+export const STORMS = {
+  // the storms of the middle latitudes, where warm and cold air meet
+  fronts: 10, // m/s of them where the air changes by `front`
+  front: 0.75, // °C per degree
+  sharpest: 1.6, // of `fronts`, the most there is
+  season: 0.2, // more of them in winter, less in summer
+  from: [25, 45], // latitudes they begin at and are in full at
+  fade: [60, 80], // and the ones they weaken between
+  polar: 0.4, // what is left of them at the poles
+  reach: 5, // degrees they are felt over
+  // the storms a warm sea raises
+  hurricanes: 9, // m/s of them over the warmest sea
+  warm: [24.5, 27], // °C of the sea that raises none, and the most
+  turns: [4, 12], // degrees from the equator at which the globe begins to turn a storm, and turns it in full
+  hurricanesEnd: [25, 38], // latitudes they die out between
+  fetch: 12, // degrees around that tell an open sea from a gulf
+  open: [0.4, 0.65], // share of sea there that raises none, and the most
+  landfall: 4 // degrees they are felt over
 };
 
 export const CURRENTS = {
@@ -132,8 +149,6 @@ export const MOISTURE = {
   stormsShift: 8, // degrees they draw back to the pole in summer and come nearer in winter
   liftRadius: 7, // degrees over which meeting winds lift the air
   convergence: 2, // per unit of converging wind
-  low: 0.15, // what a low of strength 100 lifts the air by, as converging wind
-  high: 3, // how strongly the air sinking in a high of strength 100 holds its rain
   steam: 0.06, // per °C a current takes the sea off its latitude: how much more or less water the sea gives
   subsidence: 0.6, // share of the parting wind that dry air from above replaces
   convection: 0.01, // rain of warm moist air over land, with nothing to lift it

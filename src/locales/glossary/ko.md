@@ -128,7 +128,6 @@ Terms every `ko.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | 기후 편집기      |
 | World Editor     | 세계 편집기      |
 | prevailing winds | 탁월풍         |
-| pressure centre  | 기압 중심       |
 | monsoon          | 몬순          |
 | gyre             | 환류          |
 | anomaly          | 기후 이상       |

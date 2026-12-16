@@ -603,7 +603,7 @@ The inputs are `options.map.climate`, keyed `climate`. Applying one also writes 
 | Precipitation                                 | `Climate.setPrecipitation(percent)`                                               | Registered |
 | Prevailing winds                              | `Climate.setWinds(winds)`, `restoreWinds()`                                       | Registered |
 | Anomalies                                     | `Climate.setAnomalies(anomalies)`                                                 | Registered |
-| Pressure centres, monsoons, gyres             | `Climate.setPressure`, `setGyres`: a list given by hand stops the model placing its own | No   |
+| Monsoons, gyres                               | `Climate.setMonsoons`, `setGyres`: a list given by hand stops the model placing its own | No   |
 
 **Features and lakes**
 

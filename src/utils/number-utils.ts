@@ -40,6 +40,12 @@ export const normalize = (val: number, min: number, max: number) => {
   return minmax((val - min) / (max - min), 0, 1);
 };
 
+/** 0 at `min` and below, 1 at `max` and above, with an eased start and end between them */
+export const ease = (value: number, min: number, max: number) => {
+  const share = normalize(value, min, max);
+  return share * share * (3 - 2 * share);
+};
+
 /**
  * Performs linear interpolation between two values.
  * @param a - The starting value.

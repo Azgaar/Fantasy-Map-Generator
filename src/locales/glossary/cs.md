@@ -125,7 +125,6 @@ Terms every `cs.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Editor klimatu     |
 | World Editor     | Editor světa       |
 | prevailing winds | Převládající větry |
-| pressure centre  | Tlakový útvar      |
 | monsoon          | Monzun             |
 | gyre             | Oceánský vír       |
 | anomaly          | Anomálie           |

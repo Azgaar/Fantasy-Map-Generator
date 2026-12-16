@@ -144,7 +144,6 @@ Terms every `af.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Klimaatredigeerder |
 | World Editor     | Wêreldredigeerder  |
 | prevailing winds | Heersende winde    |
-| pressure centre  | Druksentrum        |
 | monsoon          | Moeson             |
 | gyre             | Oseaankolk         |
 | anomaly          | Anomalie           |

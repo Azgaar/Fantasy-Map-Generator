@@ -110,7 +110,7 @@ describe("climate", () => {
       temperature: { equator: 27, northPole: -20, southPole: -25 },
       precipitation: 100,
       winds: [],
-      pressure: null,
+      monsoons: null,
       gyres: null,
       anomalies: []
     };

@@ -112,7 +112,6 @@ Terms every `hi.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | जलवायु संपादक |
 | World Editor     | विश्व संपादक  |
 | prevailing winds | प्रचलित हवाएँ |
-| pressure centre  | दाब केंद्र    |
 | monsoon          | मानसून        |
 | gyre             | धारा-वलय      |
 | anomaly          | विसंगति       |

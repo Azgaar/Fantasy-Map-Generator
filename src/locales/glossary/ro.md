@@ -121,7 +121,6 @@ hartă”, “Unitate distanță”, “Zoom −” (zoom out button), “Scurt�
 | Climate Editor   | Editorul de climă  |
 | World Editor     | Editorul de lume   |
 | prevailing winds | Vânturi dominante  |
-| pressure centre  | Centru de presiune |
 | monsoon          | Muson              |
 | gyre             | Gir oceanic        |
 | anomaly          | Anomalie           |

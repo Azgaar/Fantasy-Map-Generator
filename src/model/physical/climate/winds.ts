@@ -1,9 +1,9 @@
-// Winds: the prevailing flow of the planet, the flow that pressure centres raise, and the terrain in its way
+// Winds: the prevailing flow of the planet, the flow that monsoons raise, and the terrain in its way
 
-import type { Flow, PlacedInput, PressureCentre, PrevailingWind, Raster, WindInputs } from "@/types/climate";
+import type { Flow, PlacedInput, PrevailingWind, Raster, WindInputs } from "@/types/climate";
 import { minmax, rn } from "@/utils/number-utils";
 import { Heat } from "./heat";
-import { PLANET, WIND_SPEED, WINDS } from "./parameters";
+import { PLANET, WINDS } from "./parameters";
 import { ClimateRaster } from "./raster";
 
 export const DEFAULT_WINDS: PrevailingWind[] = [
@@ -55,8 +55,8 @@ class WindsModule {
     for (let slot = 0; slot <= BELT_SLOTS; slot++) belts.set(this.getPrevailing(winds, 90 - slot / 4), slot * 2);
 
     const pressure = new Float32Array(nx * ny);
-    for (const centre of inputs.pressure) this.addCentre(raster, pressure, centre, phase);
-    const monsoon = this.getMonsoon(raster, inputs.pressure, phase);
+    for (const monsoon of inputs.monsoons) this.addPressure(raster, pressure, monsoon, phase);
+    const replaced = this.getReplaced(raster, inputs.monsoons, phase);
 
     for (let j = 0, k = 0; j < ny; j++) {
       const coriolis = PLANET.coriolis * Math.sin((lat[j] * Math.PI) / 180);
@@ -75,7 +75,7 @@ class WindsModule {
 
         // pressure against friction and the turn of the planet
         const slow = land[k] ? WINDS.landSlow : 1;
-        const prevails = 1 - monsoon[k];
+        const prevails = 1 - replaced[k];
         u[k] = (belts[slot * 2] * prevails - (pEast + coriolis * pNorth) * balance) * slow;
         v[k] = (belts[slot * 2 + 1] * prevails + (pNorth - coriolis * pEast) * balance) * slow;
       }
@@ -114,12 +114,12 @@ class WindsModule {
     return { east, south: aloft.south };
   }
 
-  /** share of the prevailing wind that seasonal lows replace with their own in their summer: the monsoon */
-  getMonsoon(raster: Raster, centres: PressureCentre[], phase: number): Float32Array {
+  /** share of the prevailing wind that monsoons replace with their own in their summer */
+  private getReplaced(raster: Raster, monsoons: PlacedInput[], phase: number): Float32Array {
     const { nx, lat } = raster;
     const [full, none] = WINDS.monsoon;
     const draws = new Float32Array(nx * raster.ny);
-    for (const centre of centres) if (centre.seasonal) this.addCentre(raster, draws, centre, phase, true);
+    for (const monsoon of monsoons) this.addPressure(raster, draws, monsoon, phase, true);
     return draws.map((low, k) => {
       const trades = Math.max(0, Math.min(1, (none - Math.abs(lat[Math.floor(k / nx)])) / (none - full)));
       return Math.max(0, Math.min(1, WINDS.replaces * low)) * trades;
@@ -128,32 +128,27 @@ class WindsModule {
 
   /**
    * where the winds meet and the air rises, per degree, and below zero where they part and dry air sinks.
-   * The winds of a seasonal centre are too shallow to rise, under a monsoon no air sinks,
+   * The winds of a monsoon are too shallow to rise, under it no air sinks in its summer,
    * and the air a climb holds back rises over it before the rest finds its way round
    */
   getRising(raster: Raster, inputs: WindInputs, phase: number, inland: Float32Array, lifting: Flow): Float32Array {
     const { nx, ny, deg } = raster;
-    const lasting = inputs.pressure.filter(centre => !centre.seasonal);
-    const all = lasting.length === inputs.pressure.length;
-    const { east, south } = all
-      ? lifting
-      : this.getSurface(raster, this.solve(raster, { ...inputs, pressure: lasting }, phase, inland, false).meeting);
-    const monsoon = this.getMonsoon(raster, inputs.pressure, phase);
+    const { east, south } = inputs.monsoons.length
+      ? this.getSurface(raster, this.solve(raster, { ...inputs, monsoons: [] }, phase, inland, false).meeting)
+      : lifting;
+    const replaced = this.getReplaced(raster, inputs.monsoons, phase);
     const rising = new Float32Array(nx * ny);
     for (let j = 1; j < ny - 1; j++) {
       for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) {
         const meeting = -(east[k + 1] - east[k - 1] + south[k + nx] - south[k - nx]) / (2 * deg);
-        rising[k] = meeting < 0 ? meeting * (1 - monsoon[k]) : meeting;
+        rising[k] = meeting < 0 ? meeting * (1 - replaced[k]) : meeting;
       }
     }
     return rising;
   }
 
-  /**
-   * the pressure centres the model places itself: a seasonal one over every land large enough to heat and cool
-   * on its own, and a lasting one over every wide sea that the prevailing winds turn
-   */
-  getOwnCentres(raster: Raster, inland: Float32Array, gyres: PlacedInput[]): PressureCentre[] {
+  /** the monsoons the model places itself: one over every land large enough to heat and cool on its own, where the trade winds give way */
+  getOwnMonsoons(raster: Raster, inland: Float32Array): PlacedInput[] {
     const { nx, ny, ox, oy, cols, rows, deg, lat, land } = raster;
 
     // how far the land's seasons stand off the sea's, and more so hot land: its heat draws a monsoon
@@ -168,8 +163,8 @@ class WindsModule {
     }
     ClimateRaster.blur(contrast, nx, ny, WINDS.pressureRadius / deg);
 
-    const centres: PressureCentre[] = [];
-    while (centres.length < WINDS.ownCentres) {
+    const monsoons: PlacedInput[] = [];
+    while (monsoons.length < WINDS.ownMonsoons) {
       let peak = 0;
       let at = -1;
       for (let j = oy; j < oy + rows; j++) {
@@ -202,54 +197,32 @@ class WindsModule {
           contrast[j * nx + i] -= peak * ClimateRaster.hill(i - ci, j - cj, wide, tall);
         }
       }
+      if (Math.abs(lat[cj]) >= WINDS.monsoon[1]) continue; // the westerlies do not give way: it would bring no rain
 
-      const strength = (peak * WINDS.thermal) / (WINDS.centre * Math.min(wide, tall) * deg * CENTRE_SLOPE);
+      const strength = (peak * WINDS.thermal) / (WINDS.drive * Math.min(wide, tall) * deg * CENTRE_SLOPE);
       const [reach, span] = [rn(tall * raster.stepX, 1), rn(wide * raster.stepX, 1)];
-      centres.push({
+      monsoons.push({
         x: rn((ci - ox + 0.5) * raster.stepX, 1),
         y: rn((cj - oy + 0.5) * raster.stepY, 1),
         reach,
         ...(span !== reach && { span }),
-        strength: -Math.round(Math.min(1, strength) * 100), // a low in summer
-        seasonal: true
+        strength: Math.round(Math.min(1, strength) * 100)
       });
     }
-
-    for (const gyre of gyres) {
-      const span = gyre.span ?? gyre.reach;
-      if (((2 * span) / raster.stepX) * deg < WINDS.ownSea) continue;
-      // the air turns the way the water does: a high where that is clockwise north of the equator
-      const south = lat[0] - (gyre.y / raster.stepY - 0.5 + oy) * deg < 0;
-      const aside = gyre.reach / 4; // beside the gyre, and as far east
-      centres.push({
-        x: rn(Math.min(gyre.x + aside, cols * raster.stepX), 1),
-        y: gyre.y,
-        reach: gyre.reach,
-        ...(span - aside > gyre.reach && { span: rn(span - aside, 1) }),
-        strength: Math.round(gyre.strength * WINDS.ownSeaStrength * (south ? -1 : 1))
-      });
-    }
-    return centres;
+    return monsoons;
   }
 
-  /** how much the air rises (above zero) or sinks under the pressure centres of a season: 1 in a low of strength 100 */
-  getLift(raster: Raster, centres: PressureCentre[], phase: number): Float32Array {
-    const lift = new Float32Array(raster.nx * raster.ny);
-    // a seasonal centre is the land's heat, too shallow to lift the air: it only turns the winds
-    for (const centre of centres) if (!centre.seasonal) this.addCentre(raster, lift, centre, phase, true);
-    return lift;
-  }
-
-  private addCentre(raster: Raster, field: Float32Array, centre: PressureCentre, phase: number, lift = false): void {
+  /** the low of a monsoon in its summer and the high in its winter, as pressure or as a share of a full low */
+  private addPressure(raster: Raster, field: Float32Array, monsoon: PlacedInput, phase: number, share = false): void {
     const { nx, ny, deg, lat } = raster;
-    const ci = centre.x / raster.stepX - 0.5 + raster.ox;
-    const cj = centre.y / raster.stepY - 0.5 + raster.oy;
-    const tall = Math.max(1, centre.reach / raster.stepX);
-    const wide = Math.max(1, (centre.span ?? centre.reach) / raster.stepX);
-    const summer = phase * (lat[0] - cj * deg < 0 ? -1 : 1);
-    const strength = (centre.seasonal ? centre.strength * summer : centre.strength) / 100;
+    const ci = monsoon.x / raster.stepX - 0.5 + raster.ox;
+    const cj = monsoon.y / raster.stepY - 0.5 + raster.oy;
+    const tall = Math.max(1, monsoon.reach / raster.stepX);
+    const wide = Math.max(1, (monsoon.span ?? monsoon.reach) / raster.stepX);
+    const summer = phase * (lat[0] - cj * deg < 0 ? -1 : 1); // 1 in the summer of its hemisphere, -1 in the winter
+    const low = (monsoon.strength / 100) * summer;
     // as pressure, the steepest slope does not depend on size
-    const amount = lift ? -strength : strength * WINDS.centre * Math.min(wide, tall) * deg * CENTRE_SLOPE;
+    const amount = share ? low : -low * WINDS.drive * Math.min(wide, tall) * deg * CENTRE_SLOPE;
 
     for (let j = Math.max(0, Math.floor(cj - tall)); j <= Math.min(ny - 1, Math.ceil(cj + tall)); j++) {
       for (let i = Math.max(0, Math.floor(ci - wide)); i <= Math.min(nx - 1, Math.ceil(ci + wide)); i++) {
@@ -390,27 +363,6 @@ class WindsModule {
       }
     }
     return { east: u, south: v };
-  }
-
-  /** how hard it blows, m/s, per sample: `wind` is a mean of a season, in which passing storms cancel out */
-  getSpeed(raster: Raster, wind: Flow, phase: number): Float32Array {
-    const { nx, lat, land } = raster;
-    const { prevailing, restless, storms, stormsSeason, stormsFrom, stormsFade, stormsPolar } = WIND_SPEED;
-    const between = (latitude: number, [from, to]: number[]) => {
-      const share = minmax((Math.abs(latitude) - from) / (to - from), 0, 1);
-      return share * share * (3 - 2 * share);
-    };
-    const shifts = Array.from(lat, latitude => {
-      const stormy = between(latitude, stormsFrom) * (1 - (1 - stormsPolar) * between(latitude, stormsFade));
-      return Math.hypot(restless, stormy * (storms - stormsSeason * phase * Math.sign(latitude)));
-    });
-    return wind.east.map((east, k) =>
-      Math.hypot(
-        east * prevailing,
-        wind.south[k] * prevailing,
-        shifts[Math.floor(k / nx)] * (land[k] ? WIND_SPEED.land : 1)
-      )
-    );
   }
 
   /** the Beaufort force of a speed in m/s, not rounded */

@@ -1588,7 +1588,7 @@ describe("v1.163.0 climate", () => {
 
     expect(options.map.climate.winds.map(wind => wind.direction)).toEqual([225, 45, 180, 315, 135, 0]);
     expect(options.map.climate.winds.map(wind => wind.latitude)).toEqual([75, 45, 15, -15, -45, -75]);
-    expect(options.map.climate).toMatchObject({ pressure: null, gyres: null, anomalies: [] });
+    expect(options.map.climate).toMatchObject({ monsoons: null, gyres: null, anomalies: [] });
     expect(options.map.lore.calendar).toMatchObject({ month: 7, day: 15 });
   });
 

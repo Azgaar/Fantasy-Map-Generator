@@ -259,7 +259,7 @@ Each expense works after the run, measured by what was spent against the need of
 
 Rebel zones rise in a state and province by the square of their instability, as a tax revolt where the tax burden is the largest loss. Battle morale follows each side's stability.
 
-**Story.** Zones and markers are generated after the economy and read its last run. Invasions favour prosperous borders, disease the busiest burgs and ports, and famine land of low rural prosperity. Among markers, brigands, inns and pirates favour busy markets, fairs burgs trading many goods, customs houses roads between states trading under tariffs, merchant houses the richest market centers, bridges the busiest burgs, and mines the most valuable deposits. A guild hall marks a burg famed for a made good (`indexGuilds`): world share × √makers × √state share at least 0.75, the good worth 15 a day and a quarter of what the burg makes.
+**Story.** Zones and markers are generated after the economy and read its last run. Invasions favour prosperous borders, disease the busiest burgs and ports, and famine land of low rural prosperity; natural disasters follow the [climate](../prd/climate.md#disasters). Among markers, brigands, inns and pirates favour busy markets, fairs burgs trading many goods, customs houses roads between states trading under tariffs, merchant houses the richest market centers, bridges the busiest burgs, and mines the most valuable deposits. A guild hall marks a burg famed for a made good (`indexGuilds`): world share × √makers × √state share at least 0.75, the good worth 15 a day and a quarter of what the burg makes.
 
 ## KPIs
 

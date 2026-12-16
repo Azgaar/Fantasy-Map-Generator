@@ -18,13 +18,8 @@ export interface PlacedInput {
   y: number;
   reach: number;
   span?: number; // its reach east and west, where that is not the same
-  strength: number; // -100..100
+  strength: number; // of a gyre -100..100, clockwise above zero; of a monsoon 0..100
   off?: boolean; // kept in its place, and left out of the climate
-}
-
-/** a high (positive strength) or a low */
-export interface PressureCentre extends PlacedInput {
-  seasonal?: boolean; // the strength is the summer's, and the winter has the opposite
 }
 
 export interface Anomaly {
@@ -38,7 +33,7 @@ export interface Anomaly {
 
 /** everything placed on the Map */
 export interface PlacedInputs {
-  pressure: PressureCentre[];
+  monsoons: PlacedInput[];
   gyres: PlacedInput[];
   anomalies: Anomaly[];
 }
@@ -78,19 +73,19 @@ export interface Flow {
 
 export interface WindInputs {
   winds: PrevailingWind[];
-  pressure: PressureCentre[];
+  monsoons: PlacedInput[];
 }
 
 /** what the climate is solved with */
 export interface ClimateInputs {
   temperature: Temperatures;
   winds: PrevailingWind[];
-  pressure: PressureCentre[] | null; // null: the centres the model places itself
+  monsoons: PlacedInput[] | null; // null: the ones the model places itself
   gyres: PlacedInput[] | null; // the same for the gyres
 }
 
 /** the climate of one date, per raster sample */
-interface ClimateFields {
+export interface ClimateFields {
   wind: Flow;
   sea: Float32Array; // sea temperature
   warmth: Float32Array; // °C the currents take the sea off its latitude's own
@@ -99,12 +94,20 @@ interface ClimateFields {
   humidity: Float32Array; // water in the air, against what it can hold
 }
 
+/** the storms of a season, per raster sample, which its mean wind leaves out */
+export interface SeasonStorms {
+  fronts: Float32Array; // m/s of the storms of the middle latitudes
+  hurricanes: Float32Array; // m/s of the storms a warm sea raises
+  speed: Float32Array; // m/s of the wind with both
+}
+
 export interface ClimateResult {
   raster: Raster;
   january: ClimateFields;
   july: ClimateFields;
-  current: Flow; // the same on every date
-  pressure: PressureCentre[]; // the centres and gyres it was solved with
+  current: Flow; // of the gyres alone, the same on every date
+  surface: Flow; // with the drift of the year's mean wind: the current that is shown
+  monsoons: PlacedInput[]; // the monsoons and gyres it was solved with
   gyres: PlacedInput[];
 }
 
@@ -113,7 +116,7 @@ export interface ClimateOfDay {
   raster: Raster;
   wind: Flow;
   windSpeed: Float32Array; // m/s, storms included
-  current: Flow;
+  current: Flow; // the surface one, of no date
   sea: Float32Array; // sea temperature, °C
   warmth: Float32Array; // °C the currents take the sea off its latitude's own
   air: Float32Array; // air temperature at sea level, °C

@@ -109,7 +109,6 @@ Terms every `bn.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | জলবায়ু সম্পাদক    |
 | World Editor     | বিশ্ব সম্পাদক      |
 | prevailing winds | প্রধান বায়ুপ্রবাহ |
-| pressure centre  | চাপ কেন্দ্র        |
 | monsoon          | মৌসুমি বায়ু       |
 | gyre             | স্রোতচক্র          |
 | anomaly          | অস্বাভাবিকতা       |

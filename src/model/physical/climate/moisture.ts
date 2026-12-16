@@ -14,7 +14,6 @@ class MoistureModule {
     wind: Flow,
     lifting: Flow, // the wind as it meets the ground, before it goes round what it climbs: it lifts the air
     converging: Float32Array, // winds that meet and rise, below zero the winds that part
-    lift: Float32Array, // air that rises in a low, below zero the air that sinks in a high
     warmth: Float32Array, // °C the currents take the sea off its latitude
     phase: number // 1 in July and -1 in January
   ): { rain: Float32Array; humidity: Float32Array } {
@@ -34,13 +33,7 @@ class MoistureModule {
     const offered = gives.map((rate, k) => rate * capacity(sea[k]));
 
     // rising air where winds converge, sinking air where they part
-    const rising = new Float32Array(size);
-    for (let j = 1; j < ny - 1; j++) {
-      for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) {
-        rising[k] = converging[k] + MOISTURE.low * lift[k];
-      }
-    }
-    ClimateRaster.blur(rising, nx, ny, Math.max(1, MOISTURE.liftRadius / deg));
+    const rising = ClimateRaster.blur(Float32Array.from(converging), nx, ny, Math.max(1, MOISTURE.liftRadius / deg));
 
     // the climb of the wind over the terrain, km per degree of travel: rain on the way up, dry air on the way down
     const terrain = ClimateRaster.blur(Float32Array.from(metres), nx, ny, MOISTURE.slopeRadius / deg);
@@ -85,9 +78,7 @@ class MoistureModule {
         lifted[k] = rising[k] > 0 ? MOISTURE.convergence * rising[k] : 0;
         leaves[k] = carried + (rising[k] < 0 ? -MOISTURE.subsidence * rising[k] : 0);
         uphill[k] = climb[k] > 0 ? MOISTURE.orographic * climb[k] : 0;
-        // air that comes down a slope or sinks in a high holds its rain
-        downhill[k] =
-          (climb[k] < 0 ? 1 / (1 - MOISTURE.foehn * climb[k]) : 1) / (1 + MOISTURE.high * Math.max(0, -lift[k]));
+        downhill[k] = climb[k] < 0 ? 1 / (1 - MOISTURE.foehn * climb[k]) : 1; // air that comes down a slope holds its rain
       }
     }
 

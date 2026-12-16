@@ -390,7 +390,7 @@ export const MAP_COMMANDS: MapCommand[] = [
     id: "editClimateButton",
     name: t("Climate Editor"),
     link: true,
-    aliases: "temperature precipitation winds currents pressure monsoons gyres anomalies",
+    aliases: "temperature precipitation winds currents monsoons gyres anomalies",
     run: () => Controllers.ClimateEditor.open()
   },
   {

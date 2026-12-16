@@ -79,7 +79,6 @@ Terms every `bg.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Редактор на климата   |
 | World Editor     | Редактор на света     |
 | prevailing winds | Преобладаващи ветрове |
-| pressure centre  | Център на налягане    |
 | monsoon          | Мусон                 |
 | gyre             | Кръговрат             |
 | anomaly          | Аномалия              |

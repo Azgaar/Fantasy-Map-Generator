@@ -2529,7 +2529,7 @@ function migrateClimateSettings(settings: LegacyClimateSettings): void {
   const { climate, lore } = settings;
   if (climate) {
     climate.winds = upgradeWinds(climate.winds);
-    climate.pressure ??= null;
+    climate.monsoons ??= null;
     climate.gyres ??= null;
     climate.anomalies ??= [];
   }
@@ -2542,7 +2542,7 @@ function migrateClimateSettings(settings: LegacyClimateSettings): void {
 type LegacyClimateSettings = {
   climate?: {
     winds?: unknown;
-    pressure?: unknown[] | null;
+    monsoons?: unknown[] | null;
     gyres?: unknown[] | null;
     anomalies?: unknown[];
     [key: string]: unknown;

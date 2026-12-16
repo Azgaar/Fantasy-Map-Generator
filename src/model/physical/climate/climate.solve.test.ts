@@ -4,16 +4,17 @@ import { Climate } from "./climate";
 import { Koppen } from "./koppen";
 import { CURRENTS } from "./parameters";
 import { ClimateRaster } from "./raster";
+import { Storms } from "./storms";
 import { DEFAULT_WINDS, Winds } from "./winds";
 
 const WIDTH = 720;
 const INPUTS: ClimateInputs = {
   temperature: { equator: 27, northPole: -20, southPole: -25 },
   winds: DEFAULT_WINDS,
-  pressure: null, // the model places its own
+  monsoons: null, // the model places its own
   gyres: null
 };
-const BARE: ClimateInputs = { ...INPUTS, pressure: [], gyres: [] }; // the prevailing winds alone
+const BARE: ClimateInputs = { ...INPUTS, monsoons: [], gyres: [] }; // the prevailing winds alone
 
 interface Scene {
   raster: Raster;
@@ -64,12 +65,12 @@ describe("winds", () => {
     expect(Math.hypot(east, south)).toBeCloseTo(0, 5);
   });
 
-  it("turn counter-clockwise into a low north of the equator, and are unchanged beyond its reach", () => {
+  it("turn counter-clockwise into a monsoon in its summer north of the equator, and are unchanged beyond its reach", () => {
     const { raster, at, toMap } = scene(() => 0);
     const [x, y] = toMap(180, 40);
     const reach = (20 / 360) * WIDTH;
     const plain = Climate.solve(raster, BARE).july;
-    const low = Climate.solve(raster, { ...BARE, pressure: [{ x, y, reach, strength: -100 }] }).july;
+    const low = Climate.solve(raster, { ...BARE, monsoons: [{ x, y, reach, strength: 100 }] }).july;
     const change = (side: "east" | "south", lon: number, lat: number) =>
       at(low.wind[side], lon, lat) - at(plain.wind[side], lon, lat);
 
@@ -84,12 +85,38 @@ describe("wind speed", () => {
   it("is highest in the winter storms of the middle latitudes, and lower over land than over the sea", () => {
     const { raster, at } = scene(lon => (lon < 180 ? 30 : 0));
     const { january, july } = Climate.solve(raster, BARE);
-    const winter = Winds.getSpeed(raster, january.wind, -1);
-    const summer = Winds.getSpeed(raster, july.wind, 1);
+    const winter = Storms.solve(raster, january, -1).speed;
+    const summer = Storms.solve(raster, july, 1).speed;
     expect(at(winter, 270, 47)).toBeGreaterThan(at(summer, 270, 47));
     expect(at(summer, 270, -47)).toBeGreaterThan(at(winter, 270, -47));
     expect(at(winter, 270, 47)).toBeGreaterThan(at(winter, 270, 15));
     expect(at(winter, 270, 47)).toBeGreaterThan(at(winter, 90, 47));
+  });
+
+  it("has calms between the prevailing winds, and near gales where a cold pole meets a warm sea", () => {
+    const { raster, at } = scene(() => 0);
+    const forceAt = (inputs: ClimateInputs, lat: number) =>
+      Winds.getForce(at(Storms.solve(raster, Climate.solve(raster, inputs).january, -1).speed, 180, lat));
+    expect(forceAt(BARE, 30)).toBeLessThan(3);
+    expect(forceAt(BARE, 30)).toBeLessThan(forceAt(BARE, 15) - 1);
+    expect(forceAt(BARE, 47)).toBeGreaterThan(6);
+
+    const even: ClimateInputs = { ...BARE, temperature: { equator: 20, northPole: 18, southPole: 18 } };
+    expect(forceAt(even, 47)).toBeLessThan(forceAt(BARE, 47) - 1.5); // nothing feeds the storms
+  });
+
+  it("raises hurricanes over a warm sea off the equator alone, and they die inland", () => {
+    const { raster, at } = scene(lon => (lon < 180 ? 30 : 0));
+    const { hurricanes } = Storms.solve(raster, Climate.solve(raster, BARE).july, 1);
+    const most = at(hurricanes, 270, 14);
+    expect(most).toBeGreaterThan(2);
+    for (const lat of [0, 50]) expect(at(hurricanes, 270, lat)).toBeLessThan(most / 5);
+    expect(at(hurricanes, 90, 14)).toBeLessThan(most / 50);
+    expect(at(hurricanes, 182, 14)).toBeLessThan(at(hurricanes, 178, 14) * 3); // the coast gets them too
+
+    const gulf = scene(lon => (Math.abs(lon - 180) < 3 ? 0 : 30)); // as warm, but too small for them
+    const shut = Storms.solve(gulf.raster, Climate.solve(gulf.raster, BARE).july, 1).hurricanes;
+    expect(gulf.at(shut, 180, 14)).toBeLessThan(most / 50);
   });
 
   it("takes its Beaufort force from the middle of the scale's ranges", () => {
@@ -141,7 +168,7 @@ describe("what the model places itself", () => {
   const { raster, at, toMap } = scene((lon, lat) => (lon > 120 && lon < 240 && lat > 20 && lat < 70 ? 25 : 0));
   const own = Climate.solve(raster, INPUTS);
 
-  it("is a gyre in every sea the winds turn, a centre over it and a seasonal centre over the land", () => {
+  it("is a gyre in every sea the winds turn and a monsoon over the land", () => {
     const north = own.gyres.filter(gyre => gyre.y < toMap(0, 0)[1]);
     for (const sea of [
       north.filter(gyre => gyre.x < toMap(120, 0)[0]),
@@ -150,8 +177,8 @@ describe("what the model places itself", () => {
       expect(sea.some(gyre => gyre.strength > 0)).toBe(true); // two belts in each sea
       expect(sea.some(gyre => gyre.strength < 0)).toBe(true);
     }
-    expect(own.pressure.some(centre => centre.seasonal && centre.strength < 0)).toBe(true);
-    expect(own.pressure.some(centre => !centre.seasonal)).toBe(true);
+    expect(own.monsoons.length).toBeGreaterThan(0);
+    for (const { x } of own.monsoons) expect(x > toMap(120, 0)[0] && x < toMap(240, 0)[0]).toBe(true);
   });
 
   it("is as large on the globe whatever the Map shows of it: many on a world, a part of one on a small Map", () => {
@@ -173,56 +200,40 @@ describe("what the model places itself", () => {
   });
 
   it("gives the same climate when it is handed back as the user's own", () => {
-    const handed = Climate.solve(raster, { ...INPUTS, pressure: own.pressure, gyres: own.gyres });
+    const handed = Climate.solve(raster, { ...INPUTS, monsoons: own.monsoons, gyres: own.gyres });
     expect(handed.july.air).toEqual(own.july.air);
     expect(handed.current.east).toEqual(own.current.east);
   });
 
-  it("a seasonal centre draws the wind in in summer and sends it out in winter", () => {
-    const seasonal = [{ ...INPUTS.temperature }].map(() => {
-      const [x, y] = toMap(180, 45);
-      return { x, y, reach: (20 / 360) * WIDTH, strength: -100, seasonal: true };
-    });
+  it("a monsoon draws the wind in in summer and sends it out in winter", () => {
+    const [x, y] = toMap(180, 45);
+    const monsoons = [{ x, y, reach: (20 / 360) * WIDTH, strength: 100 }];
     const sea = scene(() => 0);
     const plain = Climate.solve(sea.raster, BARE);
-    const placed = Climate.solve(sea.raster, { ...BARE, pressure: seasonal });
+    const placed = Climate.solve(sea.raster, { ...BARE, monsoons });
     const change = (season: "january" | "july") =>
       sea.at(placed[season].wind.east, 190, 45) - sea.at(plain[season].wind.east, 190, 45); // east of it
     expect(change("july")).toBeLessThan(-0.05);
     expect(change("january")).toBeGreaterThan(0.05);
   });
 
-  it("places a monsoon over the hot south of the land, and one over its cold north", () => {
-    const seasonal = own.pressure.filter(centre => centre.seasonal);
-    expect(seasonal.some(centre => centre.y > toMap(0, 35)[1])).toBe(true);
-    expect(seasonal.some(centre => centre.y < toMap(0, 45)[1])).toBe(true);
+  it("places a monsoon over the hot south of the land, and none over its cold north", () => {
+    expect(own.monsoons.some(monsoon => monsoon.y > toMap(0, 35)[1])).toBe(true);
+    expect(own.monsoons.some(monsoon => monsoon.y < toMap(0, 45)[1])).toBe(false);
   });
 
   it("a monsoon turns the trade winds onto the land in its summer and brings the rain, and leaves the winter dry", () => {
     const land = scene((lon, lat) => (lon > 120 && lon < 240 && lat > 15 && lat < 50 ? 25 : 0));
     const [x, y] = land.toMap(180, 26);
-    const monsoon = [{ x, y, reach: (15 / 360) * WIDTH, strength: -100, seasonal: true }];
+    const monsoons = [{ x, y, reach: (15 / 360) * WIDTH, strength: 100 }];
     const plain = Climate.solve(land.raster, BARE);
-    const placed = Climate.solve(land.raster, { ...BARE, pressure: monsoon });
+    const placed = Climate.solve(land.raster, { ...BARE, monsoons });
     const coast = (field: Float32Array) => land.at(field, 180, 17);
     expect(coast(plain.july.wind.south)).toBeGreaterThan(0); // the trades blow off the land
     expect(coast(placed.july.wind.south)).toBeLessThan(-0.1);
     expect(coast(placed.july.rain)).toBeGreaterThan(2 * coast(plain.july.rain));
     expect(coast(placed.january.wind.south)).toBeGreaterThan(0);
     expect(coast(placed.january.rain)).toBeLessThan(coast(placed.july.rain) / 4);
-  });
-
-  it("a high dries the land under it and a low wets it; a seasonal one only turns the winds", () => {
-    const land = scene(lon => (lon > 150 && lon < 250 ? 25 : 0));
-    const [x, y] = land.toMap(170, 45);
-    const rain = (centre?: { strength: number; seasonal?: boolean }) => {
-      const pressure = centre ? [{ x, y, reach: (12 / 360) * WIDTH, ...centre }] : [];
-      const { january, july } = Climate.solve(land.raster, { ...BARE, pressure });
-      return land.at(annual(january.rain, july.rain), 170, 45);
-    };
-    expect(rain({ strength: 100 })).toBeLessThan(0.7 * rain());
-    expect(rain({ strength: -100 })).toBeGreaterThan(1.3 * rain());
-    expect(rain({ strength: 100, seasonal: true })).toBeGreaterThan(0.7 * rain());
   });
 
   it("its gyres warm the coast the water comes north along, and cool the coast it goes south along", () => {
@@ -333,6 +344,17 @@ describe("currents", () => {
     const sea = annual(result.january.sea, result.july.sea);
     expect(at(sea, 128, 30)).toBeGreaterThan(at(sea, 232, 30) + 0.5);
     expect(at(sea, 128, 55)).toBeLessThan(at(sea, 232, 55) - 0.5);
+  });
+
+  it("are shown where no gyre turns the sea: the wind drives them, along the coasts and not into them", () => {
+    const { raster, at } = scene((lon, lat) => (lon > 120 && lon < 240 && lat > -8 && lat < 8 ? 0 : 30));
+    const { current, surface } = Climate.solve(raster, BARE);
+    expect(Math.max(...current.east.map(Math.abs))).toBe(0);
+    expect(at(surface.east, 180, 0)).toBeLessThan(-0.05); // west, with the trade winds
+    expect(Math.abs(at(surface.east, 121, 0))).toBeLessThan(Math.abs(at(surface.east, 180, 0)) / 2);
+    raster.land.forEach((land, k) => {
+      if (land) expect(Math.hypot(surface.east[k], surface.south[k])).toBe(0);
+    });
   });
 
   it("turn clockwise in a positive gyre the user placed, and ignore one placed on land", () => {
@@ -447,7 +469,7 @@ describe("the model", () => {
   it("gives the same arrays for the same inputs, with or without an input added and removed", () => {
     const { raster } = scene((lon, lat) => (lon > 100 && lon < 200 && lat > -20 && lat < 60 ? 40 : 0));
     const first = Climate.solve(raster, INPUTS);
-    Climate.solve(raster, { ...INPUTS, pressure: [{ x: 300, y: 100, reach: 80, strength: 60 }] });
+    Climate.solve(raster, { ...INPUTS, monsoons: [{ x: 300, y: 100, reach: 80, strength: 60 }] });
     const again = Climate.solve(raster, INPUTS);
     expect(again.july.rain).toEqual(first.july.rain);
     expect(again.january.air).toEqual(first.january.air);

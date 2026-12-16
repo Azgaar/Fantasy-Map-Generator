@@ -77,7 +77,6 @@ Terms every `el.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Επεξεργαστής κλίματος |
 | World Editor     | Επεξεργαστής κόσμου   |
 | prevailing winds | Επικρατούντες άνεμοι  |
-| pressure centre  | Βαρομετρικό κέντρο    |
 | monsoon          | Μουσώνας              |
 | gyre             | Ωκεάνιος στρόβιλος    |
 | anomaly          | Ανωμαλία              |

@@ -168,7 +168,6 @@ Column headers and layer names sit in fixed-width cells, so these short forms ar
 | Climate Editor   | Рэдактар клімату |
 | World Editor     | Рэдактар свету   |
 | prevailing winds | Пераважныя вятры |
-| pressure centre  | Цэнтр ціску      |
 | monsoon          | Мусон            |
 | gyre             | Кругаварот       |
 | anomaly          | Анамалія         |

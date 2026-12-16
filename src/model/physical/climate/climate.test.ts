@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pins } from "@/model/options/pins";
+import type { PlacedInput } from "@/types/climate";
 import { Climate } from "./climate";
 import { DEFAULT_WINDS } from "./winds";
 
@@ -32,7 +33,7 @@ beforeEach(() => {
         temperature: { equator: 27, northPole: -20, southPole: -25 },
         precipitation: 100,
         winds: structuredClone(DEFAULT_WINDS),
-        pressure: null,
+        monsoons: null,
         gyres: null,
         anomalies: []
       }
@@ -63,12 +64,12 @@ it("gives back the same climate after an input is added and removed", () => {
   Climate.generate();
   const before = { temp: grid.cells.temp.slice(), prec: grid.cells.prec.slice() };
 
-  const own = Climate.getPressure();
-  Climate.setPressure([...own, { x: 100, y: 100, reach: 80, strength: -80 }]);
+  const own = Climate.getMonsoons();
+  Climate.setMonsoons([...own, { x: 200, y: 100, reach: 80, strength: 80 }]);
   Climate.generate();
   expect(grid.cells.prec).not.toEqual(before.prec);
 
-  Climate.setPressure(own);
+  Climate.setMonsoons(own);
   Climate.generate();
   expect(grid.cells.temp).toEqual(before.temp);
   expect(grid.cells.prec).toEqual(before.prec);
@@ -158,26 +159,26 @@ it("rolls the winds of a new map gently, each staying on its side, and keeps loc
 });
 
 it("moves the placed inputs with a resampled map", () => {
-  Climate.setPressure([{ x: 100, y: 50, reach: 40, strength: 60 }]);
+  Climate.setMonsoons([{ x: 100, y: 50, reach: 40, strength: 60 }]);
   Climate.setAnomalies([{ x: 10, y: 20, reach: 30, temperature: 2, precipitation: 100 }]);
 
   Climate.movePlaced((x, y) => [x * 2 + 5, y * 2], 2);
 
-  expect(options.map.climate.pressure).toEqual([{ x: 205, y: 100, reach: 80, strength: 60 }]);
+  expect(options.map.climate.monsoons).toEqual([{ x: 205, y: 100, reach: 80, strength: 60 }]);
   expect(options.map.climate.anomalies).toEqual([{ x: 25, y: 40, reach: 60, temperature: 2, precipitation: 100 }]);
 });
 
-it("lists the gyres and centres the model places itself until the user changes one, and again once restored", () => {
+it("lists the gyres and monsoons the model places itself until the user changes one, and again once restored", () => {
   Climate.generate();
   const { temp } = grid.cells;
   const own = Climate.getGyres();
   expect(own.length).toBeGreaterThan(0);
-  expect(Climate.getPressure().length).toBeGreaterThan(0);
+  expect(Climate.getMonsoons().length).toBeGreaterThan(0);
   expect(Climate.hasOwnPlaced).toBe(false);
 
   Climate.setGyres(own.map(gyre => ({ ...gyre, strength: -gyre.strength })));
   expect(Climate.hasOwnPlaced).toBe(true);
-  expect(options.map.climate.pressure).toBeNull(); // the centres are still the model's
+  expect(options.map.climate.monsoons).toBeNull(); // the monsoons are still the model's
   Climate.generate();
   expect(grid.cells.temp).not.toEqual(temp);
 
@@ -188,33 +189,34 @@ it("lists the gyres and centres the model places itself until the user changes o
 });
 
 it("leaves an input that is off out of the climate, and keeps it", () => {
-  const high = { x: 200, y: 100, reach: 60, strength: 100 };
+  const monsoon = { x: 200, y: 100, reach: 60, strength: 100 };
   Climate.setGyres([]);
-  Climate.setPressure([]);
+  Climate.setMonsoons([]);
   const bare = Climate.compute(grid.cells.h);
 
-  Climate.setPressure([{ ...high, off: true }]);
+  Climate.setMonsoons([{ ...monsoon, off: true }]);
   expect(Climate.compute(grid.cells.h)).toEqual(bare);
-  expect(Climate.getPressure()).toEqual([{ ...high, off: true }]);
+  expect(Climate.getMonsoons()).toEqual([{ ...monsoon, off: true }]);
 
-  Climate.setPressure([high]);
+  Climate.setMonsoons([monsoon]);
   expect(Climate.compute(grid.cells.h)).not.toEqual(bare);
 });
 
-it("tells what the climate owes to a placed input: nothing to one that is off, the land dried by a high", () => {
-  const high = { x: 200, y: 100, reach: 60, strength: 100 };
-  const placed = (pressure: (typeof high)[]) => ({ pressure, gyres: [], anomalies: [] });
+it("tells what the climate owes to a placed input: nothing to one that is off", () => {
+  const monsoon = { x: 200, y: 100, reach: 60, strength: 100 };
+  const placed = (monsoons: PlacedInput[]) => ({ monsoons, gyres: [], anomalies: [] });
   const sum = (values: Float32Array) => values.reduce((total, value) => total + Math.abs(value), 0);
 
-  const none = Climate.getChange(placed([{ ...high, off: true } as typeof high]), placed([]), null);
+  const none = Climate.getChange(placed([{ ...monsoon, off: true }]), placed([]), null);
   expect(sum(none.precipitation)).toBe(0);
+  const some = Climate.getChange(placed([monsoon]), placed([]), null);
+  expect(sum(some.precipitation)).toBeGreaterThan(0);
 
-  const { cols, land, precipitation } = Climate.getChange(placed([high]), placed([]), null);
+  const { cols, land } = none;
   const under = Math.floor(100 / (HEIGHT / (land.length / cols))) * cols + Math.floor(200 / (WIDTH / cols));
   expect(land[under]).toBe(1);
-  expect(precipitation[under]).toBeLessThan(-1);
-
-  const warmer = { x: 200, y: 100, reach: 60, temperature: 5, precipitation: 0 };
-  const anomaly = Climate.getChange({ ...placed([]), anomalies: [warmer] }, placed([]), null);
-  expect(anomaly.temperature[under]).toBeGreaterThan(3);
+  const anomaly = { x: 200, y: 100, reach: 60, temperature: 5, precipitation: -300 };
+  const change = Climate.getChange({ ...placed([]), anomalies: [anomaly] }, placed([]), null);
+  expect(change.temperature[under]).toBeGreaterThan(3);
+  expect(change.precipitation[under]).toBeLessThan(-200);
 });

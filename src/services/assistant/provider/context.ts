@@ -131,9 +131,9 @@ nodes): \`Styles.setValue("ocean.groups.base.attrs.fill", "#0d2240")\`, one op p
 \`["Styles: ocean, labels"]\` for paths and values; never fetch source files. Heightmap, relief icons and ice have no operations: link their editor and stop.
 
 The climate's inputs are \`options.map.climate\`: \`Climate.setTemperature\` and \`setPrecipitation\` for the whole world,
-\`setWinds\` for which coasts are wet, \`setAnomalies\` for one region. Applying one redoes temperature and rain, then generates every unlocked river
+\`setWinds\` for which coasts are wet, \`setAnomalies\` to make one region warmer, colder, wetter or drier. Applying one redoes temperature and rain, then generates every unlocked river
 anew, with its name, and replaces painted biomes; population, states and ice stay: say so. Put lasting biome or river edits after it in the batch.
-Pressure centres and gyres have no operations: link the Climate Editor.
+Monsoons and gyres have no operations: link the Climate Editor.
 
 A rename makes the name a proper name with no meaning; when the user wants one, add \`Toponyms.setMeaning\` after it, as \`read_docs(["Meanings"])\` tells.
 

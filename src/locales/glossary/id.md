@@ -135,7 +135,6 @@ Terms every `id.json` string uses the same way. Rules for all catalogs are in
 | Climate Editor   | Editor Iklim   |
 | World Editor     | Editor Dunia   |
 | prevailing winds | Angin dominan  |
-| pressure centre  | Pusat tekanan  |
 | monsoon          | Monsun         |
 | gyre             | Pusaran arus   |
 | anomaly          | Anomali        |
