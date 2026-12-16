@@ -10,7 +10,6 @@ import { Pack } from "@/model/graph/pack-generator";
 import { MapEntities } from "@/model/map-entities";
 import { Koppen } from "@/model/physical/climate/koppen";
 import { Development } from "@/model/society/development-generator";
-import { Dates } from "@/model/story/dates";
 import { Notes } from "@/model/story/notes";
 import { convertTemperature, getCellPopulation, getFriendlyHeight, getFriendlyPrecipitation } from "@/model/units";
 import { ClimateDisplay } from "@/renderers/climate-display";
@@ -384,20 +383,15 @@ function getGoodsTip(target: SVGElement, cellId: number): string | undefined {
   return undefined;
 }
 
-/** ", July" after the name of a value that the climate layers show for a month */
-function inMonth(): string {
-  const month = ClimateDisplay.getMonth();
-  return month ? `, ${Dates.monthName(month)}` : "";
-}
-
 /** The wind, what its shading marks and the sea current at the point while their layers are on, then the value of the data layer under them */
 function getCellTip(point: Point, cellId: number, gridCellId: number): string {
   const [x, y] = point;
   const isLand = pack.cells.h[cellId] >= 20;
+  const current = Layers.isOn("currents") && !isLand && ClimateDisplay.getCurrent(x, y);
   const tips = [
-    Layers.isOn("winds") && `${t("Wind")}${inMonth()}: ${ClimateDisplay.getWind(x, y)}`,
+    Layers.isOn("winds") && `${t("Wind")}, ${ClimateDisplay.getPeriod()}: ${ClimateDisplay.getWind(x, y)}`,
     Layers.isOn("winds") && styles.winds.options.shading && ClimateDisplay.getWindZones(x, y, cellId).join(", "),
-    Layers.isOn("currents") && !isLand && ClimateDisplay.getCurrent(x, y),
+    current && `${current} (${ClimateDisplay.getPeriod()})`,
     getLayerTip(point, cellId, gridCellId, isLand)
   ].filter(tip => !!tip) as string[];
   return tips.length ? sentences(...tips) : "";
@@ -410,11 +404,11 @@ function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: b
     if (!ClimateDisplay.getMonth()) {
       return t("Annual Precipitation: {{value}}", { value: getFriendlyPrecipitation(cellId, pack, grid) });
     }
-    return `${t("Precipitation")}${inMonth()}: ${rn((ClimateDisplay.getCell(gridCellId).prec * 100) / 12)} mm`;
+    return `${t("Precipitation")}, ${ClimateDisplay.getPeriod()}: ${rn((ClimateDisplay.getCell(gridCellId).prec * 100) / 12)} mm`;
   }
   if (Layers.isOn("population")) return getPopulationTip(cellId);
   if (Layers.isOn("temperature")) {
-    return `${t("Temperature")}${inMonth()}: ${convertTemperature(ClimateDisplay.getCell(gridCellId).temp)}`;
+    return `${t("Temperature")}, ${ClimateDisplay.getPeriod()}: ${convertTemperature(ClimateDisplay.getCell(gridCellId).temp)}`;
   }
   if (isDevelopmentOverlayShown() && cells.development?.[cellId]) {
     return developmentTip(cells.development[cellId]);

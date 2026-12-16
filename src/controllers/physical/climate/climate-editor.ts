@@ -119,7 +119,7 @@ class ClimateEditorController {
     Climate.hold(false); // the hold is the editor's: closed, the Map follows its settings again
     if (ClimateDisplay.preview === null) return;
     ClimateDisplay.preview = null; // the layers get the month chosen in their style back
-    Layers.draw("temperature", "precipitation", "winds");
+    Layers.draw("temperature", "precipitation", "winds", "currents");
   };
 
   private draw(): void {
@@ -404,7 +404,7 @@ class ClimateEditorController {
     ClimateDisplay.preview = month;
     this.drawViews();
     this.drawGlobeFill();
-    Layers.draw("temperature", "precipitation", "winds");
+    Layers.draw("temperature", "precipitation", "winds", "currents");
     this.drawInputs();
   }
 

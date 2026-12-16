@@ -16,7 +16,7 @@ import { Climate } from "@/model/physical/climate/climate";
 import { KOPPEN_CLASSES, Koppen } from "@/model/physical/climate/koppen";
 import { Dates, YEAR_DAYS } from "@/model/story/dates";
 import { Lore } from "@/model/story/lore";
-import { convertTemperature, getTemperatureLikeness } from "@/model/units";
+import { convertTemperature, getPrecipitation, getTemperatureLikeness } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
 import { Tooltip } from "@/ui/hover-tooltip";
 import { t } from "@/utils/i18n";
@@ -35,7 +35,8 @@ function open(burgId: number): void {
   const ranges = Climate.getDailyRanges(gridCell);
   const day = temperature.map((value, month) => value + ranges[month] / 2);
   const night = temperature.map((value, month) => value - ranges[month] / 2);
-  const place = getTemperatureLikeness(grid.cells.temp[gridCell]);
+  const annual = { temp: grid.cells.temp[gridCell], prec: grid.cells.prec[gridCell] };
+  const place = getTemperatureLikeness(annual.temp);
   const months = temperature.map((_, month) => Dates.monthName(month + 1, undefined, true));
   const code = Koppen.getClass(burg.cell);
   const { name, color } = KOPPEN_CLASSES[code];
@@ -54,7 +55,7 @@ function open(burgId: number): void {
           display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 1.4em;
           width: 0; min-width: 100%; box-sizing: border-box; padding: 0 ${MARGIN.right}px 0 ${MARGIN.left}px;
         }
-        #${DIALOG_ID} .info { justify-content: space-between; margin: 0.3em 0 0.5em; }
+        #${DIALOG_ID} .info { justify-content: space-between; margin: 0.3em 0; }
         #${DIALOG_ID} .keys { justify-content: center; margin: 0.4em 0 0.2em; }
         #${DIALOG_ID} .keys, #${DIALOG_ID} .muted { font-size: 0.9em; color: #666; }
         #${DIALOG_ID} i { display: inline-block; margin-right: 0.3em; vertical-align: middle; }
@@ -64,6 +65,10 @@ function open(burgId: number): void {
       <div class="info">
         <span><i class="box" style="background: ${color}"></i><b>${name}</b> <span class="muted">${code}</span></span>
         <span class="muted">${t("Average yearly temperature is like in {{place}}", { place })}</span>
+      </div>
+      <div class="info">
+        <span>${t("Annual mean temperature")}: <b>${convertTemperature(annual.temp)}</b></span>
+        <span>${t("Annual mean precipitation")}: <b>${getPrecipitation(annual.prec)}</b></span>
       </div>
       <svg width="${width + MARGIN.left + MARGIN.right}" height="${HEIGHT + MARGIN.top + MARGIN.bottom}"></svg>
       <div class="keys">

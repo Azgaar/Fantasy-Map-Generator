@@ -333,7 +333,7 @@ class StyleEditorController {
       this.rootBody(form).append(extra);
     };
 
-    if (sel.element === "temperature" || sel.element === "precipitation" || sel.element === "winds") {
+    if (["temperature", "precipitation", "winds", "currents"].includes(sel.element)) {
       const { month, day } = options.map.lore.calendar;
       const select = document.createElement("select");
       select.append(
@@ -348,12 +348,12 @@ class StyleEditorController {
             select.value === "annual" || select.value === "date" ? select.value : +select.value;
         });
         ClimateDisplay.preview = null;
-        Layers.draw("temperature", "precipitation", "winds");
+        Layers.draw("temperature", "precipitation", "winds", "currents");
         if (Dialog.isOpen("climateEditor")) void Controllers.ClimateEditor.refresh();
       });
       const extra = this.extraRow(
         t("Month"),
-        t("Temperature, Precipitation and Winds show the same month; the map's date is kept"),
+        t("Temperature, Precipitation, Winds and Currents show the same month; the map's date is kept"),
         select
       );
       extra.dataset.field = "month";

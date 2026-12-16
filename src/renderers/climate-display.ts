@@ -31,6 +31,14 @@ class ClimateDisplayView {
     return mode === "date" ? options.map.lore.calendar.month : mode;
   }
 
+  /** what they show, worded for a tooltip: "Year", "July", or "15 July" for the current date */
+  getPeriod(): string {
+    const month = this.getMonth();
+    if (!month) return t("Year");
+    const isDate = this.preview === null && options.app.climate.mode === "date";
+    return `${isDate ? `${options.map.lore.calendar.day} ` : ""}${Dates.monthName(month)}`;
+  }
+
   /** the day of the year they show: the current date, or the middle of the month; null for the year */
   getDay(): number | null {
     if (this.preview === null && options.app.climate.mode === "date") return Lore.getDay();
@@ -108,8 +116,8 @@ class ClimateDisplayView {
   }
 
   /** the sea current at a Map point: warm or cold, and where it flows; empty where the water is still */
-  getCurrent(x: number, y: number): string {
-    const current = Climate.getCurrent(x, y);
+  getCurrent(x: number, y: number, day = this.getDay()): string {
+    const current = Climate.getCurrent(x, y, day);
     if (!current) return "";
     const direction = Winds.getCompass(current.direction + 180); // named by where it goes, unlike a wind
     if (current.warmth > NOTICEABLE) return t("Warm current, flowing {{direction}}", { direction });

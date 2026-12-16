@@ -3,11 +3,14 @@ import { Controllers } from "@/controllers";
 import { offerNamesIn } from "@/controllers/society/named-places";
 import { Markets } from "@/model/economy/markets-generator";
 import { Prosperity } from "@/model/economy/prosperity";
+import { Climate } from "@/model/physical/climate/climate";
 import { Koppen } from "@/model/physical/climate/koppen";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Meanings } from "@/model/society/names/meanings";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
+import { Dates } from "@/model/story/dates";
+import { Lore } from "@/model/story/lore";
 import { Tags } from "@/model/tags";
 import { convertTemperature, getHeight } from "@/model/units";
 import { removeEmblem } from "@/renderers/draw-emblems";
@@ -53,6 +56,7 @@ function open(id: number | string): void {
   Dialog.open("burgEditor", {
     title: t("Edit Burg"),
     onClose: closeBurgEditor,
+    onRefresh: showClimate, // the temperature follows the current date
     position: { my: "left top", at: "left+10 top+10", of: "svg" }
   });
   updateBurgValues(); // after opening: moving a loading iframe into the window would restart its navigation
@@ -110,7 +114,7 @@ function renderDialog(): void {
               <div class="label">${t("Population")}:</div>
               <input id="burgPopulation" type="number" min="0" step="1" />
             </div>
-            <div data-tip="${t("Burg average yearly temperature")}" style="white-space: nowrap">
+            <div style="white-space: nowrap">
               <div class="label">${t("Climate")}:</div>
               <span id="burgClimate"></span>
               <span
@@ -322,10 +326,7 @@ function updateBurgValues(): void {
   const cultures = pack.cultures.filter(c => !c.removed);
   cultures.forEach(c => void cultureSelect.options.add(new Option(c.name, String(c.i), false, c.i === b.culture)));
 
-  const temperature = grid.cells.temp[pack.cells.g[b.cell]];
-  const climate = Koppen.getClass(b.cell);
-  ensureEl("burgClimate").textContent = `${Koppen.getShortName(climate)}, ${convertTemperature(temperature)}`;
-  ensureEl("burgClimate").dataset.tip = Koppen.getLabel(climate);
+  showClimate();
   ensureEl("burgElevation").innerHTML = getHeight(pack.cells.h[b.cell]);
 
   ensureEl("burgCapital").classList.toggle("inactive", !b.capital);
@@ -746,6 +747,20 @@ function relocateBurgOnClick(this: SVGGElement, event: MouseEvent): void {
 
 function editBurgLegend(): void {
   void Controllers.NotesEditor.open({ type: "burg", id: getSelectedId() });
+}
+
+/** the Köppen class of the burg and its temperature on the current date */
+function showClimate(): void {
+  const { cell } = pack.burgs[getSelectedId()];
+  const climate = Koppen.getClass(cell);
+  const temperature = Climate.getDay(Lore.getDay()).temp[pack.cells.g[cell]];
+  const { month, day } = options.map.lore.calendar;
+  const shown = ensureEl("burgClimate");
+  shown.textContent = `${Koppen.getShortName(climate)}, ${convertTemperature(temperature)}`;
+  shown.parentElement!.dataset.tip = sentences(
+    Koppen.getLabel(climate),
+    `${t("Temperature")}, ${day} ${Dates.monthName(month)}`
+  );
 }
 
 function showTemperatureGraph(): void {

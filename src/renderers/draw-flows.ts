@@ -4,9 +4,10 @@ import { type ContourMultiPolygon, contours, interpolateRgb, mean, range, rollup
 import { BEAUFORT_COLORS } from "@/data/beaufort";
 import { Climate } from "@/model/physical/climate/climate";
 import { Winds } from "@/model/physical/climate/winds";
+import type { Feature } from "@/model/physical/features-generator";
 import type { Layer } from "@/renderers/layer";
 import type { Raster } from "@/types/climate";
-import { ensureEl } from "@/utils/node-utils";
+import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { CALM, ClimateDisplay, STORMY } from "./climate-display";
 import { FlowAnimation, type FlowLook } from "./flow/flow-animation";
@@ -31,13 +32,15 @@ const CALM_SHADING = 0.6;
 export function drawFlow(layer: Layer): void {
   const id = layer.id as FlowLayer;
   const isStill = styles[id].options.display === "arrows";
+  const shores = getShores();
+  ensureEl("sea").innerHTML = getSeaMask(shores);
   if (isStill || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     FlowAnimation.stop(id);
     layer.getEl().innerHTML = getShading(id) + getLines(id);
     return;
   }
   layer.getEl().innerHTML = getShading(id);
-  FlowAnimation.start(id, getField(id), getLook(id));
+  FlowAnimation.start(id, getField(id), getLook(id), id === "currents" ? getLand(shores) : undefined);
 }
 
 export function removeFlow(layer: Layer): void {
@@ -63,7 +66,8 @@ function getField(id: FlowLayer): FlowField {
     const tone = styles.winds.options.colorBy === "force" ? force : humidity.map(share => share - WET);
     return new FlowField(raster, { east: blow(wind.east), south: blow(wind.south) }, { tone, pace: BRISK });
   }
-  const { raster, current, warmth } = Climate.at(null);
+  const { raster, current } = Climate.at(ClimateDisplay.getDay());
+  const { warmth } = Climate.at(null); // warm and cold are told for the year
   return new FlowField(raster, current, { seaOnly: true, tone: warmth.map(degrees => degrees / WARMER) });
 }
 
@@ -92,7 +96,6 @@ function getSeaShading(): string {
   const { raster, warmth } = Climate.at(null);
   const warmer = ClimateDisplay.overSea(raster, warmth);
 
-  ensureEl("sea").innerHTML = getSeaMask(raster);
   const colder = warmer.map(value => -value);
   return `<g mask="url(#sea)" ${getShadeAttrs(SHADES, SHADING)}>${getShades(raster, warmer, SHADES, warm)}${getShades(raster, colder, SHADES, cold)}</g>`;
 }
@@ -101,7 +104,6 @@ function getSeaShading(): string {
 function getCalmShading(): string {
   const { raster } = Climate.at(ClimateDisplay.getDay());
   const shades = getShades(raster, ClimateDisplay.getCalm(), CALM_SHADES, styles.winds.options.calms);
-  ensureEl("sea").innerHTML = getSeaMask(raster);
   return `<g mask="url(#sea)" ${getShadeAttrs(CALM_SHADES, CALM_SHADING)}>${shades}</g>`;
 }
 
@@ -143,26 +145,34 @@ function getShadeAttrs(levels: number[], deepest: number): string {
   return `fill-rule="evenodd" fill-opacity="${rn(1 - (1 - deepest) ** (1 / levels.length), 4)}"`;
 }
 
-/** the water that has currents: the sea and the giant lakes */
-function getSeaMask({ lakes, nx, ox, oy, stepX, stepY }: Raster): string {
+/** the shores of the water that has currents: the islands, and the giant lakes among them */
+function getShores(): Feature[] {
+  const { lakes, nx, ox, oy, stepX, stepY } = Climate.at(null).raster;
   const { i: cells, f, p } = pack.cells;
   const inGiant = rollup(
     cells,
     v => mean(v, i => (lakes[(Math.floor(p[i][1] / stepY) + oy) * nx + Math.floor(p[i][0] / stepX) + ox] ? 1 : 0))!,
     i => f[i]
   );
-  const uses = pack.features.map(feature => {
-    if (!feature || feature.type === "ocean") return "";
-    if (feature.type === "lake" && inGiant.get(feature.i)! < 0.5) return "";
-    return `<use href="#feature_${feature.i}" fill="${feature.type === "lake" ? "white" : "black"}"/>`;
-  });
+  return pack.features.filter(
+    feature => feature && (feature.type === "island" || (feature.type === "lake" && inGiant.get(feature.i)! >= 0.5))
+  );
+}
+
+function getSeaMask(shores: Feature[]): string {
+  const uses = shores.map(({ i, type }) => `<use href="#feature_${i}" fill="${type === "lake" ? "white" : "black"}"/>`);
   return `<rect width="100%" height="100%" fill="white"/>${uses.join("")}`;
+}
+
+/** the land the live currents are wiped off, of the shared feature paths: an even-odd fill leaves the giant lakes open */
+function getLand(shores: Feature[]): Path2D {
+  return new Path2D(shores.map(({ i }) => findEl(`feature_${i}`)?.getAttribute("d") ?? "").join(""));
 }
 
 function getLines(id: FlowLayer): string {
   const { colors, density, length, width } = getLook(id);
   const lines = getField(id).trace(LINE_GAP / Math.sqrt(density), LINE_REACH * length);
-  return lines
+  const paths = lines
     .map(({ points, speed, tone }) => {
       const [[fromX, fromY], [x, y]] = points.slice(-2);
       const angle = Math.atan2(y - fromY, x - fromX);
@@ -173,4 +183,5 @@ function getLines(id: FlowLayer): string {
       return `<path d="${path}" stroke="${color}" stroke-width="${rn(width * (0.7 + 0.3 * speed), 2)}" stroke-opacity="${rn(0.6 + 0.4 * speed, 2)}"/>`;
     })
     .join("");
+  return id === "currents" ? `<g mask="url(#sea)">${paths}</g>` : paths;
 }
