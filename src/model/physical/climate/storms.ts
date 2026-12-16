@@ -9,7 +9,7 @@ import { ClimateRaster } from "./raster";
 
 class StormsModule {
   /** `phase` is 1 in July and -1 in January */
-  solve(raster: Raster, season: ClimateFields, phase: number): SeasonStorms {
+  solve(raster: Raster, season: Pick<ClimateFields, "wind" | "air" | "sea">, phase: number): SeasonStorms {
     const { land } = raster;
     const { prevailing, restless, still, coast, inland } = WIND_SPEED;
     const deep = Heat.getInland(raster);
@@ -69,7 +69,7 @@ class StormsModule {
   }
 
   /** 1 where winds meet or part, so the air rises or sinks and hardly blows, and 0 where they run on */
-  private getLull({ nx, ny, deg, land }: Raster, { wind }: ClimateFields): Float32Array {
+  private getLull({ nx, ny, deg, land }: Raster, { wind }: Pick<ClimateFields, "wind">): Float32Array {
     const { lull, lullReach } = WIND_SPEED;
     const open = (flow: Float32Array) => flow.map((speed, k) => (land[k] ? speed / WINDS.landSlow : speed)); // a coast only slows it
     const [east, south] = [open(wind.east), open(wind.south)];

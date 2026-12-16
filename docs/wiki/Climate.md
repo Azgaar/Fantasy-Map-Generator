@@ -107,13 +107,16 @@ Every latitude has a **prevailing wind**. A new map starts from Earth's: easterl
 | 4, moderate | green | the trade winds, windy coasts |
 | 5, fresh | yellow | strong trade winds, the edges of the westerlies, stormy coasts |
 | 6, strong | orange | the westerlies in summer |
-| 7 and more | pink | the westerlies in winter, up to a gale (8) on the open sea |
+| 7, near gale | pink | the westerlies in winter |
+| 8 and more | purple | gales on the open sea, where the storms are worst |
 
 This is the usual wind of the month shown, so a single storm or calm day does not show in it. But some places are stormy and some are calm all season:
 
-- **Storms** of the middle latitudes are the harder, the sharper warm air turns to cold: colder poles, a warm current or a cold coast in winter make them worse, and warm poles calm them. They are windier than their trails suggest, as storms blow from every side.
+- **Storms** of the middle latitudes are the harder, the sharper warm air turns to cold: colder poles, a warm current or a cold coast in winter make them worse, and warm poles calm them. Their trails run as fast as the wind blows there, along the prevailing wind, though storms blow from every side.
 - **Hurricanes** rise over warm open seas, but not at the equator itself nor in a gulf shut in by land.
 - **Calms** lie where winds meet or part.
+
+The Winds layer shades where they are (**Shading** in _Style_ → _Winds_ turns it off): the stormiest parts of the map are shaded, in one colour for the storms of the middle latitudes and in another for hurricanes, deeper the more of them, for the year or the month shown. Only strong storms are shaded: a place with no shade can still have some. A third colour shades the calm seas, where the usual wind is light air (force 1) or less and sailing ships are often becalmed: the belts near the equator and around 30°. The colours are set there. Over a shaded place the line at the bottom adds its name to the wind: _Storms_, _Hurricanes_ or _Calms_.
 
 [Disasters](#disasters) follow them.
 

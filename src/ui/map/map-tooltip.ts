@@ -390,12 +390,13 @@ function inMonth(): string {
   return month ? `, ${Dates.monthName(month)}` : "";
 }
 
-/** The wind and the sea current at the point while their layers are on, then the value of the data layer under them */
+/** The wind, what its shading marks and the sea current at the point while their layers are on, then the value of the data layer under them */
 function getCellTip(point: Point, cellId: number, gridCellId: number): string {
   const [x, y] = point;
   const isLand = pack.cells.h[cellId] >= 20;
   const tips = [
     Layers.isOn("winds") && `${t("Wind")}${inMonth()}: ${ClimateDisplay.getWind(x, y)}`,
+    Layers.isOn("winds") && styles.winds.options.shading && ClimateDisplay.getWindZones(x, y, cellId).join(", "),
     Layers.isOn("currents") && !isLand && ClimateDisplay.getCurrent(x, y),
     getLayerTip(point, cellId, gridCellId, isLand)
   ].filter(tip => !!tip) as string[];
