@@ -1065,6 +1065,10 @@ export const stylesSchema = z.strictObject({
       }).default("humidity"),
       wet: solidColor({ label: t("Wet") }),
       dry: solidColor({ label: t("Dry") }),
+      shading: flag({ label: t("Shading") }).default(true),
+      storms: solidColor({ label: t("Storms") }).default("#5a3d8c"),
+      hurricanes: solidColor({ label: t("Hurricanes") }).default("#c0392b"),
+      calms: solidColor({ label: t("Calms") }).default("#f2d24b"),
       ...flowOptions
     })
   }),

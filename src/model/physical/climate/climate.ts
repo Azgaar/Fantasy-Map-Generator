@@ -35,6 +35,8 @@ const STEADY = 0.05; // of the prevailing wind: a mean wind slower than this has
 const STILL = 0.01; // of the fastest current of a strong gyre: slower water has no current to tell of
 const KEPT_CHANGES = 60; // solves kept, the Map's part of each, to tell what placed inputs change
 
+type WindOfDay = Pick<ClimateOfDay, "wind" | "windSpeed" | "fronts" | "hurricanes">;
+
 /** the air and the rain of January and July over the Map */
 interface Extremes {
   air: [Float32Array, Float32Array];
@@ -47,6 +49,7 @@ class ClimateModule {
   private swings: { swing: Float32Array; january: Float32Array; july: Float32Array } | null = null;
   private storms: SeasonStorms[] | null = null; // of January and July
   private day: { day: number | null; rainScale: number; climate: ClimateOfDay } | null = null;
+  private wind: { day: number; solved: WindOfDay } | null = null; // the last day solved
   private cells: { day: number; temp: Float32Array; prec: Float32Array } | null = null; // the last day asked for
   private changes: { key: unknown[]; solved: Map<string, Extremes> } | null = null;
   private held = false; // the Map keeps the climate it was generated with while its inputs are edited
@@ -99,7 +102,7 @@ class ClimateModule {
     });
 
     const surface = Currents.getSurface(raster, current, [january.wind, july.wind]);
-    return { raster, january, july, current, surface, monsoons, gyres };
+    return { raster, january, july, current, surface, winds: inputs.winds, monsoons, gyres };
   }
 
   /** 1 on the warmest day of the north, 15 July, and -1 half a year from it */
@@ -119,21 +122,36 @@ class ClimateModule {
     const blend = (winter: Float32Array, summer: Float32Array, scale = 1) =>
       winter.map((value, k) => (value + (summer[k] - value) * share) * scale);
 
-    const wind = { east: blend(january.wind.east, july.wind.east), south: blend(january.wind.south, july.wind.south) };
+    const sea = blend(january.sea, july.sea);
+    const air = blend(january.air, july.air);
     const climate = {
       raster,
-      wind,
+      wind: { east: blend(january.wind.east, july.wind.east), south: blend(january.wind.south, july.wind.south) },
       // of the extremes: a monsoon that turns round is no calm in the mean of its year
       windSpeed: blend(winterStorms.speed, summerStorms.speed),
+      fronts: blend(winterStorms.fronts, summerStorms.fronts),
+      hurricanes: blend(winterStorms.hurricanes, summerStorms.hurricanes),
+      ...(day !== null && this.getWindOf(day, air, sea)),
       current: surface,
-      sea: blend(january.sea, july.sea),
+      sea,
       warmth: blend(january.warmth, july.warmth),
-      air: blend(january.air, july.air),
+      air,
       rain: blend(january.rain, july.rain, rainScale * 100),
       humidity: blend(january.humidity, july.humidity)
     };
     this.day = { day, rainScale, climate };
     return climate;
+  }
+
+  /** the wind of a day, solved for it: its belts and monsoons stand between those of January and July, which no mix of the two shows */
+  private getWindOf(day: number, air: Float32Array, sea: Float32Array): WindOfDay {
+    if (this.wind?.day === day) return this.wind.solved; // the year and the day are asked for in turn
+    const { raster, winds, monsoons } = this.derive();
+    const phase = this.getPhase(day);
+    const wind = Winds.getSurface(raster, Winds.solve(raster, { winds, monsoons }, phase, Heat.getInland(raster)).wind);
+    const { speed, fronts, hurricanes } = Storms.solve(raster, { wind, air, sea }, phase);
+    this.wind = { day, solved: { wind, windSpeed: speed, fronts, hurricanes } };
+    return this.wind.solved;
   }
 
   /** the wind at a Map point on a day of the year, or its mean for null: the angle it blows towards, null if from everywhere, and its Beaufort force */
@@ -468,6 +486,7 @@ class ClimateModule {
     this.swings = null;
     this.storms = null;
     this.day = null;
+    this.wind = null;
     this.cells = null;
   }
 

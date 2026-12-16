@@ -5,6 +5,7 @@ import type { Flow, Raster } from "@/types/climate";
 
 interface FlowFieldOptions {
   seaOnly?: boolean; // currents live on the sea
+  pace?: number; // the speed a fast flow has; told from the Map's own flow if not given
   tone?: Float32Array; // per sample: below zero cold or dry, above it warm or wet; or a wind's force
 }
 
@@ -29,11 +30,11 @@ export class FlowField {
   constructor(
     private readonly raster: Raster,
     private readonly flow: Flow,
-    { seaOnly = false, tone }: FlowFieldOptions = {}
+    { seaOnly = false, tone, pace }: FlowFieldOptions = {}
   ) {
     this.width = raster.cols * raster.stepX;
     this.height = raster.rows * raster.stepY;
-    this.pace = this.getPace();
+    this.pace = pace ?? this.getPace();
     this.seaOnly = seaOnly;
     this.tone = tone;
   }

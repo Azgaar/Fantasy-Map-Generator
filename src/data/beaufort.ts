@@ -18,4 +18,14 @@ export const BEAUFORT = [
 ];
 
 /** colours of the forces, the last one for all above: dark for the light winds of the land, bright for those of the sea */
-export const BEAUFORT_COLORS = ["#6b7690", "#4a6fd8", "#1577d4", "#1fd0a8", "#8fd024", "#ffc01a", "#ff5f1f", "#e8248c"];
+export const BEAUFORT_COLORS = [
+  "#6b7690",
+  "#4a6fd8",
+  "#1577d4",
+  "#1fd0a8",
+  "#8fd024",
+  "#ffc01a",
+  "#ff5f1f",
+  "#e8248c",
+  "#9d2cf0"
+];

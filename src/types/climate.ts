@@ -107,7 +107,8 @@ export interface ClimateResult {
   july: ClimateFields;
   current: Flow; // of the gyres alone, the same on every date
   surface: Flow; // with the drift of the year's mean wind: the current that is shown
-  monsoons: PlacedInput[]; // the monsoons and gyres it was solved with
+  winds: PrevailingWind[]; // the winds, monsoons and gyres it was solved with
+  monsoons: PlacedInput[];
   gyres: PlacedInput[];
 }
 
@@ -116,6 +117,8 @@ export interface ClimateOfDay {
   raster: Raster;
   wind: Flow;
   windSpeed: Float32Array; // m/s, storms included
+  fronts: Float32Array; // m/s of the storms of the middle latitudes
+  hurricanes: Float32Array; // m/s of the storms a warm sea raises
   current: Flow; // the surface one, of no date
   sea: Float32Array; // sea temperature, °C
   warmth: Float32Array; // °C the currents take the sea off its latitude's own
