@@ -169,9 +169,19 @@ function getLand(shores: Feature[]): Path2D {
   return new Path2D(shores.map(({ i }) => findEl(`feature_${i}`)?.getAttribute("d") ?? "").join(""));
 }
 
+/** tells the water that has currents from the land, to a Map pixel */
+function getOpenSea(): (x: number, y: number) => boolean {
+  const { width, height } = options.map.graph;
+  const context = new OffscreenCanvas(width, height).getContext("2d")!;
+  context.fill(getLand(getShores()), "evenodd");
+  const { data } = context.getImageData(0, 0, width, height);
+  return (x, y) => data[(Math.floor(y) * width + Math.floor(x)) * 4 + 3] < 128;
+}
+
 function getLines(id: FlowLayer): string {
   const { colors, density, length, width } = getLook(id);
-  const lines = getField(id).trace(LINE_GAP / Math.sqrt(density), LINE_REACH * length);
+  const isOpen = id === "currents" ? getOpenSea() : undefined; // a current ends at the shore, with its head
+  const lines = getField(id).trace(LINE_GAP / Math.sqrt(density), LINE_REACH * length, isOpen);
   const paths = lines
     .map(({ points, speed, tone }) => {
       const [[fromX, fromY], [x, y]] = points.slice(-2);

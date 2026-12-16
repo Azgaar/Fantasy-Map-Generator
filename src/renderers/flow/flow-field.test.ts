@@ -19,13 +19,21 @@ describe("flow field", () => {
     expect(field.at(100, 201)).toBeNull();
   });
 
-  it("keeps a sea flow off the land", () => {
+  it("carries a sea flow under the coast and no further inland", () => {
     const field = getField(true);
     expect(field.at(100, 100)).toBeNull();
+    expect(field.at(190, 100)).toEqual([1, 0]);
     expect(field.at(300, 100)).toEqual([1, 0]);
     for (const { points } of field.trace(20, 60)) {
-      for (const [x] of points) expect(x).toBeGreaterThanOrEqual(190);
+      for (const [x] of points) expect(x).toBeGreaterThan(150);
     }
+  });
+
+  it("ends the lines where the way is closed", () => {
+    const lines = getField(false).trace(20, 60, x => x < 303);
+    const ends = lines.map(({ points }) => points[points.length - 1][0]);
+    expect(Math.max(...ends)).toBeGreaterThan(302);
+    expect(Math.max(...ends)).toBeLessThan(303);
   });
 
   it("traces lines along the flow that keep apart", () => {

@@ -4,7 +4,7 @@ import { ClimateRaster } from "@/model/physical/climate/raster";
 import type { Flow, Raster } from "@/types/climate";
 
 interface FlowFieldOptions {
-  seaOnly?: boolean; // currents live on the sea
+  seaOnly?: boolean; // currents live on the sea: they run on under the coast, for a mask of the shores to cut them
   pace?: number; // the speed a fast flow has; told from the Map's own flow if not given
   tone?: Float32Array; // per sample: below zero cold or dry, above it warm or wet; or a wind's force
 }
@@ -19,30 +19,34 @@ const FAST = 0.9; // share of the Map's samples the pace is faster than
 const STILL = 0.05; // of the pace: a flow this slow draws nothing
 const SHORTEST = 0.4; // of the reach: the line of the slowest flow that is drawn
 const PLAIN = 1 / 3; // a tone this near zero is neither low nor high
+const ASHORE = 1; // blur radius in samples a sea flow is carried under the coast with: the raster's coast is rougher than the Map's
 
 export class FlowField {
   readonly width: number; // of the Map
   readonly height: number;
   private readonly pace: number; // the speed a fast flow has: speeds are told against it
-  private readonly seaOnly: boolean;
+  private readonly flow: Flow;
   private readonly tone: Float32Array | undefined;
 
   constructor(
     private readonly raster: Raster,
-    private readonly flow: Flow,
+    flow: Flow,
     { seaOnly = false, tone, pace }: FlowFieldOptions = {}
   ) {
     this.width = raster.cols * raster.stepX;
     this.height = raster.rows * raster.stepY;
+    this.flow = flow;
     this.pace = pace ?? this.getPace();
-    this.seaOnly = seaOnly;
     this.tone = tone;
+    if (!seaOnly) return;
+    const ashore = this.getAshore();
+    this.flow = { east: ashore(flow.east), south: ashore(flow.south) };
+    this.tone = tone && ashore(tone);
   }
 
   /** the flow at a Map point, in shares of the pace; null where nothing flows */
   at(x: number, y: number): [number, number] | null {
     if (x < 0 || y < 0 || x > this.width || y > this.height) return null;
-    if (this.seaOnly && !this.isSea(x, y)) return null;
     const east = ClimateRaster.sample(this.flow.east, this.raster, x, y) / this.pace;
     const south = ClimateRaster.sample(this.flow.south, this.raster, x, y) / this.pace;
     return east || south ? [east, south] : null;
@@ -59,8 +63,11 @@ export class FlowField {
     return tone > PLAIN ? 2 : tone < -PLAIN ? 0 : 1;
   }
 
-  /** evenly spread lines along the flow, each a `reach` long at the pace, none closer to another than `gap` */
-  trace(gap: number, reach: number): Streamline[] {
+  /**
+   * evenly spread lines along the flow, each a `reach` long at the pace, none closer to another than `gap`;
+   * a line ends at the edge of what `isOpen` tells is open to the flow
+   */
+  trace(gap: number, reach: number, isOpen: (x: number, y: number) => boolean = () => true): Streamline[] {
     const { width, height } = this;
     const cell = gap / 2;
     const cols = Math.ceil(width / cell) + 1;
@@ -71,19 +78,22 @@ export class FlowField {
 
     for (let y = gap / 2, row = 0; y < height; y += gap, row++) {
       for (let x = row % 2 ? gap : gap / 2; x < width; x += gap) {
-        if (taken[slot(x, y)]) continue;
+        if (taken[slot(x, y)] || !isOpen(x, y)) continue;
         const points: Point[] = [[x, y]];
         const own = new Set<number>([slot(x, y)]);
         let [px, py] = [x, y];
         let speeds = 0;
-        // slow flows draw shorter lines
-        for (let length = 0; length < reach; ) {
+        // slow flows draw shorter lines; a step cut by what is closed is the last
+        for (let length = 0, ahead = step; length < reach && ahead === step; ) {
           const flow = this.at(px, py);
           if (!flow) break;
           const speed = Math.hypot(flow[0], flow[1]);
           if (speed < STILL) break;
-          px += (flow[0] / speed) * step;
-          py += (flow[1] / speed) * step;
+          const [dx, dy] = [flow[0] / speed, flow[1] / speed];
+          ahead = this.getOpenWay(px, py, dx, dy, step, isOpen);
+          if (ahead < 1) break;
+          px += dx * ahead;
+          py += dy * ahead;
           const at = slot(px, py);
           if (px < 0 || py < 0 || px > width || py > height || (taken[at] && !own.has(at))) break;
           own.add(at);
@@ -100,6 +110,25 @@ export class FlowField {
     return lines;
   }
 
+  /** how far of a step from a point the way is open, to half a Map pixel */
+  private getOpenWay(
+    x: number,
+    y: number,
+    dx: number,
+    dy: number,
+    step: number,
+    isOpen: (x: number, y: number) => boolean
+  ) {
+    if (isOpen(x + dx * step, y + dy * step)) return step;
+    let [open, closed] = [0, step];
+    while (closed - open > 0.5) {
+      const middle = (open + closed) / 2;
+      if (isOpen(x + dx * middle, y + dy * middle)) open = middle;
+      else closed = middle;
+    }
+    return open;
+  }
+
   private getPace(): number {
     const { raster } = this;
     const { east, south } = this.flow;
@@ -114,10 +143,18 @@ export class FlowField {
     return speeds[Math.floor(speeds.length * FAST)] || 1;
   }
 
-  private isSea(x: number, y: number): boolean {
-    const { raster } = this;
-    const i = Math.max(0, Math.min(raster.nx - 1, Math.floor(x / raster.stepX) + raster.ox));
-    const j = Math.max(0, Math.min(raster.ny - 1, Math.floor(y / raster.stepY) + raster.oy));
-    return raster.sea[j * raster.nx + i] === 1;
+  /** carries a field of the sea on to the samples near it: each takes the mean of the sea around */
+  private getAshore(): (field: Float32Array) => Float32Array {
+    const { nx, ny, sea } = this.raster;
+    const water = ClimateRaster.blur(Float32Array.from(sea), nx, ny, ASHORE);
+    return field => {
+      const around = ClimateRaster.blur(
+        field.map((value, k) => (sea[k] ? value : 0)),
+        nx,
+        ny,
+        ASHORE
+      );
+      return field.map((value, k) => (sea[k] ? value : water[k] > 0.01 ? around[k] / water[k] : 0));
+    };
   }
 }
