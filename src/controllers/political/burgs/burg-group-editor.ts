@@ -108,7 +108,7 @@ function renderDialog(): void {
     if (!row) return;
 
     if (el.getAttribute("name") === "biomes") {
-      const biomes = options.map.biomes.list
+      const biomes = options.map.biomes
         .filter(biome => !biome.removed)
         .map(({ i, name, color }) => ({ i, name, color }));
       return selectLimitation(el, biomes);

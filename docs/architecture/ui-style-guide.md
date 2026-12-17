@@ -121,6 +121,25 @@ share one class contract:
 Tables with columns are built with the same module (`initEditorTable`, `renderEditorHeader`,
 `EditorColumn`), which sets the grid tracks and column visibility.
 
+#### Actions column
+
+The column controls (the `icon-sliders` button) sit in the header of the last visible column, so
+the last column of every table is a separate short one, never a data column:
+
+- `width: "1.4em"` and `permanent: true`, so it cannot be hidden and the controls never move onto a
+  data column;
+- it holds a row action (`remove`, `locate`, `note`, `edit`…) when the rows have one;
+- when the rows have no action it is still there, empty: `{ key: "actions", width: "1.4em", permanent: true }`
+  with no cell in the rows.
+
+```ts
+const columns: EditorColumn<Era>[] = [
+  { key: "name", label: t("Era"), width: "14em", permanent: true },
+  { key: "levels", label: t("Levels"), width: "5em" },
+  { key: "actions", width: "1.4em", permanent: true }
+];
+```
+
 ### Markup helpers
 
 `ui/dialog/dialog-helpers.ts`: `noteButton`, `noteIcon` and `nameEditButton` return the markup of

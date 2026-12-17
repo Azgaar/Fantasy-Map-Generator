@@ -10,7 +10,7 @@ beforeEach(() => vi.stubGlobal("options", { map: { relief: { rules: Relief.getDe
 afterEach(() => vi.unstubAllGlobals());
 
 const setBiomes = (list: object[]) => {
-  options.map.biomes = { list, matrix: [] } as never;
+  options.map.biomes = list as never;
 };
 
 test("z-order follows the box bottom, not the centre", () => {

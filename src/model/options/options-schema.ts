@@ -2,16 +2,10 @@
 
 import { z } from "zod";
 import { BATTLE_SPEEDS, MAX_FORTUNE, PAUSE_EVENTS, type PauseEvent } from "@/data/battle-options";
-import {
-  type Biome,
-  type BiomeSet,
-  getDefaultBiomes,
-  getDefaultMatrix,
-  MOISTURE_BANDS,
-  TEMPERATURE_BANDS
-} from "@/data/biomes";
+import { type Biome, getDefaultBiomes } from "@/data/biomes";
 import { CULTURE_SETS } from "@/data/culture-sets";
 import { MAX_DENSITY, MIN_DENSITY } from "@/data/graph-density";
+import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { LANGUAGE_CODES } from "@/data/languages";
 import { MAX_JITTER, SAMPLINGS } from "@/model/graph/lattice";
 import { Icons } from "@/model/icons";
@@ -138,26 +132,32 @@ const goods = z.preprocess(
 const biome = z.custom<Biome>(
   value => z.looseObject({ i: z.number().int(), name: z.string(), color: z.string() }).safeParse(value).success
 );
-const isMatrix = (value: unknown, list: Biome[]): value is number[][] =>
-  Array.isArray(value) &&
-  value.length === MOISTURE_BANDS &&
-  value.every(
-    row =>
-      Array.isArray(row) && row.length === TEMPERATURE_BANDS && row.every(id => id > 0 && list[id] && !list[id].removed)
-  );
+const range = z.tuple([z.number().nullable(), z.number().nullable()]); // null: an open bound
 
-/** a biome's id is its place: a broken one is marked removed, never dropped; absent in older maps, which keep biomes in a record */
-const biomes = z.preprocess(
-  value => {
-    const set = (value ?? {}) as Partial<BiomeSet>;
-    const defaults = getDefaultBiomes();
-    const list = (Array.isArray(set.list) ? set.list : []).map((item, i) =>
-      biome.safeParse(item).success ? item : { ...(defaults[i] ?? defaults[4]), i, name: "Removed", removed: true }
-    );
-    return { list, matrix: isMatrix(set.matrix, list) ? set.matrix : getDefaultMatrix() };
-  },
-  z.strictObject({ list: z.array(biome), matrix: z.array(z.array(z.number().int())) })
-);
+/** the land a biome is given at generation: one rule or another */
+const biomeRules = z
+  .array(
+    z.strictObject({
+      koppen: z
+        .array(z.enum(KOPPEN_CODES as [KoppenClass, ...KoppenClass[]]))
+        .min(1)
+        .optional(),
+      height: range.optional(),
+      temp: range.optional(), // °C of the year
+      prec: range.optional() // mm a year
+    })
+  )
+  .min(1);
+
+/** a biome's id is its place: a broken one is marked removed, never dropped; broken rules are dropped and their biome kept. Absent in older maps, which keep biomes in a record */
+const biomes = z.preprocess(value => {
+  const defaults = getDefaultBiomes();
+  return (Array.isArray(value) ? value : []).map((item, i) => {
+    if (!biome.safeParse(item).success) return { ...(defaults[i] ?? defaults[4]), i, name: "Removed", removed: true };
+    const { rules, ...rest } = item as Biome;
+    return rules === undefined || biomeRules.safeParse(rules).success ? item : rest;
+  });
+}, z.array(biome));
 
 /** only what naming cannot do without: a base is the user's work, not to be lost for a detail */
 const nameBase = z.custom<NameBase>(
@@ -413,7 +413,6 @@ export const optionsSchema = z.strictObject({
     notesPinned: z.boolean(),
     emblems: z.strictObject({ showAll: z.boolean(), shape: z.string().min(1) }),
     labels: z.strictObject({ showAll: z.boolean() }),
-    biomes: z.strictObject({ mode: z.enum(["whittaker", "koppen"]) }), // what the Biomes layer shows
     climate: z.strictObject({ mode: z.union([z.enum(["annual", "date"]), z.number().int().min(1).max(12)]) }), // the year, the current date or a month
     heightmapEditor: z.strictObject({ renderOcean: z.boolean(), showDrainage: z.boolean(), allowErosion: z.boolean() }),
     performance: z.strictObject({

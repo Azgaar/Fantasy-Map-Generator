@@ -83,7 +83,7 @@ A relief icon is either a type slot, described below, or `{ icon }`: any icon re
 whatever the style's set. The renderer writes every `<use>` through `Icons.href`, so another family's set
 starts loading; `Relief.requiredIconSets` covers only the relief sets.
 
-A biome's **relief pool** (`options.map.biomes.list[].icons`) weighs relief types and icon references for its lowland
+A biome's **relief pool** (`options.map.biomes[].icons`) weighs relief types and icon references for its lowland
 relief; a relief rule (`options.map.relief.rules`, see [the data model](data-model.md#relief)) carries its
 own pool for the cells it claims. Generation picks an entry with one roll against the cumulative weights in record order — the same
 entry the older list of repeated entries gave, so seeds reproduce — and a type entry then rolls its

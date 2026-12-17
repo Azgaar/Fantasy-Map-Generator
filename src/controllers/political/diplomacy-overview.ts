@@ -45,7 +45,8 @@ const columns: EditorColumn<State>[] = [
     permanent: true,
     sortBy: state => state.diplomacy?.[selectedDiplomacyId] ?? "",
     sortType: "alpha"
-  }
+  },
+  { key: "actions", width: "1.4em", permanent: true }
 ];
 
 const diplomacyTable = initEditorTable<State>({

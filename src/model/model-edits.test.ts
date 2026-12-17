@@ -81,7 +81,7 @@ beforeEach(() => {
 
 // biomes are a definition set: they live in the options, not in the pack
 const setBiomes = (list: object[]) => {
-  options.map.biomes = { list, matrix: [] } as never;
+  options.map.biomes = list as never;
 };
 
 describe("recolor", () => {
@@ -249,10 +249,10 @@ describe("Biomes", () => {
     setBiomes([{ i: 0, name: "Marine", habitability: 0 }]);
     Biomes.rename(0, "Deep sea");
     Biomes.setHabitability(0, 40);
-    expect(options.map.biomes.list[0]).toMatchObject({ name: "Deep sea", habitability: 40 });
+    expect(options.map.biomes[0]).toMatchObject({ name: "Deep sea", habitability: 40 });
     expect(() => Biomes.setHabitability(0, -5)).toThrow("non-negative");
     Biomes.setDevelopment(0, -6);
-    expect(options.map.biomes.list[0].development).toBe(-6);
+    expect(options.map.biomes[0].development).toBe(-6);
     expect(() => Biomes.setDevelopment(0, 51)).toThrow("from -50 to 50");
     expect(() => Biomes.rename(3, "X")).toThrow("Biome 3 does not exist");
   });
@@ -944,13 +944,13 @@ describe("Biomes and Features", () => {
     vi.stubGlobal("pack", { events: [], cells: { biome: Uint8Array.from([1, 12]) } });
     setBiomes(Array.from({ length: 13 }, (_, i) => ({ i, name: `B${i}` })));
     expect(Biomes.add("Ashland", "#555555", 5)).toBe(13);
-    expect(options.map.biomes.list[13]).toMatchObject({ i: 13, name: "Ashland", color: "#555555", habitability: 5 });
+    expect(options.map.biomes[13]).toMatchObject({ i: 13, name: "Ashland", color: "#555555", habitability: 5 });
     expect(() => Biomes.remove(12)).toThrow("generated biome");
     pack.cells.biome[1] = 13;
     expect(() => Biomes.remove(13)).toThrow("still has cells");
     pack.cells.biome[1] = 12;
     Biomes.remove(13);
-    expect(options.map.biomes.list[13].removed).toBe(true);
+    expect(options.map.biomes[13].removed).toBe(true);
   });
 
   it("sets subtypes within the type, lake groups and own coastlines", () => {

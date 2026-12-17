@@ -537,7 +537,7 @@ Markets (regional economic hubs) are stored in `pack.markets: Market[]`. Note th
 
 ## Biomes
 
-Biomes are stored in `options.map.biomes`, a [definition set](./configuration.md#the-definition-sets): `list: Biome[]`, where `i` equals the array index, and `matrix: number[][]`. Cells refer to a biome through `pack.cells.biome`. Object structure:
+Biomes are stored in `options.map.biomes`, a [definition set](./configuration.md#the-definition-sets): a list where `i` equals the array index. Cells refer to a biome through `pack.cells.biome`. Object structure:
 
 - `i`: `number` - biome id, always equal to the array index
 - `name`: `string` - biome name
@@ -549,8 +549,9 @@ Biomes are stored in `options.map.biomes`, a [definition set](./configuration.md
 - `iconsDensity`: `number` - how packed the biome's lowland relief is. An integer from `0` (none) to `250`
 - `removed`: `boolean` - optional marker for a removed custom biome
 - `note`: `string` - optional. The user's note (legend) about the biome, as html. Removed with it
+- `rules`: `object[]` - optional. The land the biome is given at generation, by any of the rules; a biome without rules is only painted. A rule holds when all it names holds: `koppen`, a list of [Köppen classes](../prd/climate.md#köppen-classification); `height`, `temp` (°C of the year) and `prec` (mm a year), each `[min, max]` with `null` for an open bound. A rule keeps only what it asks for. Land takes the biome of the rule that asks the most of those it meets, the later one of equals, and grassland when it meets none; water is the marine biome, id `0`. `Biomes.setRules(biomeId, rules)` edits them
 
-`matrix` gives the biome id of land by moisture band (5 rows, dry to wet) and temperature band (26 columns, hot to cold); `Biomes.setMatrix` edits one entry, and no entry names water or a removed biome. Cell count, area and population statistics are calculated on demand and are not stored on biome objects.
+Cell count, area and population statistics are calculated on demand and are not stored on biome objects.
 
 ## Deals
 

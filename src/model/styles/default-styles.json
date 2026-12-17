@@ -715,6 +715,13 @@
       "arrows": false
     }
   },
+  "koppen": {
+    "attrs": {
+      "opacity": null,
+      "filter": null,
+      "mask": "url(#land)"
+    }
+  },
   "labels": {
     "options": {
       "zoomSize": "arithmetic"

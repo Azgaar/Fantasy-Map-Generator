@@ -13,6 +13,7 @@ import {
   select
 } from "d3";
 import { Controllers } from "@/controllers";
+import { layerLabel } from "@/data/layer-labels";
 import { Options } from "@/model/options/options-model";
 import { Pins } from "@/model/options/pins";
 import { Climate } from "@/model/physical/climate/climate";
@@ -45,7 +46,7 @@ type Field = HTMLElement & { value: string; valueAsNumber: number };
 type Range = { heat: string; rain: string };
 
 const DIALOG_ID = "climateEditor";
-const VIEWS: LayerId[] = ["temperature", "precipitation", "winds", "currents", "biomes"]; // the layers the climate shows in
+const VIEWS: LayerId[] = ["temperature", "precipitation", "winds", "currents", "koppen", "biomes"]; // the layers the climate shows in
 const PINNED = ["temperatureNorthPole", "temperatureEquator", "temperatureSouthPole", "prec", "winds"];
 const TEMPERATURES = [
   { key: "temperatureNorthPole", field: "northPole", label: () => t("North pole") },
@@ -273,7 +274,7 @@ class ClimateEditorController {
         </svg>
         <div id="climateViews">
           <span class="muted">${t("Layers")}</span>
-          ${VIEWS.map(id => `<button data-view="${id}" data-tip="${t("Show or hide the layer")}">${getViewLabel(id)}</button>`).join("")}
+          ${VIEWS.map(id => `<button data-view="${id}" data-tip="${t("Show or hide the layer")}">${layerLabel(id)}</button>`).join("")}
         </div>
       </div>
       <div id="climateMonthRow" data-tip="${t("Preview a month; the map's date is kept")}">
@@ -1118,13 +1119,6 @@ function formatLatitude(value: number): string {
 function getNextDirection(direction: number, turn: 1 | -1): number {
   const eighth = turn > 0 ? Math.floor(direction / 45 + 1e-6) + 1 : Math.ceil(direction / 45 - 1e-6) - 1;
   return (((eighth * 45) % 360) + 360) % 360;
-}
-
-function getViewLabel(id: LayerId): string {
-  if (id === "temperature") return t("Temperature");
-  if (id === "precipitation") return t("Precipitation");
-  if (id === "winds") return t("Winds");
-  return id === "currents" ? t("Currents") : t("Biomes");
 }
 
 /** what the climate is solved with: for monsoons and gyres the user's own, or the ones the model places itself */

@@ -117,7 +117,7 @@ describe("climate", () => {
       anomalies: []
     };
     const list = Array.from({ length: 12 }, (_, i) => ({ i, name: `Biome ${i}` }));
-    vi.stubGlobal("options", { map: { climate, biomes: { list, matrix: [[1]] } } });
+    vi.stubGlobal("options", { map: { climate, biomes: list } });
     vi.stubGlobal("grid", { cells: { temp: Int8Array.from([10, 12]), prec: Uint8Array.from([5, 6]) } });
     pack.cells = { i: [0, 1], h: [30, 30], biome: Uint8Array.from([1, 1]), r: Uint16Array.from([0, 0]) } as never;
     pack.rivers = [{ i: 1, name: "Vel", cells: [0, 1], parent: 1 }] as typeof pack.rivers;

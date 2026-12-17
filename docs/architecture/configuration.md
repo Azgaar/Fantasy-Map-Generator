@@ -156,11 +156,11 @@ They also keep old tuning across releases until the user restores the defaults. 
 in record 41, which `load.ts` moves to `options.map.goods`. Goods may be empty until `Goods.generate` restores the
 defaults.
 
-`biomes` is `{ list, matrix }`: the biomes, with ids that are indexes, and the matrix that gives a biome to each
-moisture and temperature band. The next map keeps both, so a renamed biome, a custom one and an edited matrix entry
-stay until `Biomes.restore()`. A biome entry that cannot be repaired is marked removed instead of dropped, since
-cells point at biomes by index; a matrix that is not whole or names a removed biome is replaced by the default one.
-Files before v1.163.0 keep biomes in record 3, which the migration moves here with the default matrix.
+`biomes` is the list of biomes, with ids that are indexes; each carries the `rules` of the land it is given, by
+default its Köppen classes. The next map keeps them, so a renamed biome, a custom one and edited rules stay until
+`Biomes.restore()`. A biome entry that cannot be repaired is marked removed instead of dropped, since cells point
+at biomes by index; a biome whose rules are broken is kept without them.
+Files before v1.163.0 keep biomes in record 3, which the migration moves here, the generated biomes with their default rules.
 
 `nameBases` holds only the bases the user added or edited, each in full. The built-in ones come with the app and are
 never stored: they are large, and a stored copy would miss what later releases add to them. A base under the id of a

@@ -25,8 +25,8 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Zones: storms, droughts, floods and other disasters strike where the climate allows them
 - Lore Editor: day of the year
 - Style: show temperature, precipitation and winds for the year, the current date or any month
-- Biomes: Köppen climate classes view
-- Biomes: matrix editor; biomes and their matrix are kept for the next map
+- New layer: Köppen climate classes, with an overview in Tools
+- Biomes follow the Köppen climate by editable rules; biomes and their rules are kept for the next map
 - Burgs: climate type in the Burg Editor, updated climate chart
 - Assistant can change climate
 - Generator: the same seed gives a different map than before; saved maps keep their climate

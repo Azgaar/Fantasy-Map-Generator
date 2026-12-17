@@ -12,7 +12,6 @@ import { styleMeta, stylesSchema } from "@/model/styles/styles-schema";
 import { ClimateDisplay } from "@/renderers/climate-display";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
 import { type LayerId, Layers } from "@/renderers/layers";
-import { LegendBoxes } from "@/renderers/legend-boxes";
 import { StyleWriter } from "@/renderers/style-writer";
 import { StylePresetsService } from "@/services/style-presets";
 import type { StyleElement, StyleSelection } from "@/types/styles";
@@ -317,22 +316,6 @@ class StyleEditorController {
       this.rootBody(form).append(extra);
     }
 
-    // preferences of the app, not of the style: they hold for every Map opened in this browser
-    const flag = (field: string, label: string, tip: string, value: boolean, onChange: (on: boolean) => void) => {
-      const spec: FieldSpec = {
-        path: [],
-        kind: "checkbox",
-        label: "",
-        nullable: false,
-        optional: false,
-        valueType: "boolean"
-      };
-      const checkbox = STANDARD_CONTROLS.checkbox(spec, value, checked => onChange(Boolean(checked)));
-      const extra = this.extraRow(label, tip, checkbox);
-      extra.dataset.field = field;
-      this.rootBody(form).append(extra);
-    };
-
     if (["temperature", "precipitation", "winds", "currents"].includes(sel.element)) {
       const { month, day } = options.map.lore.calendar;
       const select = document.createElement("select");
@@ -358,24 +341,6 @@ class StyleEditorController {
       );
       extra.dataset.field = "month";
       this.rootBody(form).prepend(extra);
-    }
-
-    if (sel.element === "biomes") {
-      flag(
-        "koppen",
-        t("Köppen classes"),
-        t("Show the Köppen climate class of each cell in place of its biome"),
-        ClimateDisplay.isKoppenShown(),
-        on => {
-          Options.set(options => {
-            options.app.biomes.mode = on ? "koppen" : "whittaker";
-          });
-          Layers.draw("biomes");
-          if (on)
-            LegendBoxes.show(ClimateDisplay.koppenLegend, ClimateDisplay.getKoppenLegend(), t("No biomes to show"));
-          else LegendBoxes.hide(ClimateDisplay.koppenLegend);
-        }
-      );
     }
   }
 

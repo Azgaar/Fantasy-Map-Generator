@@ -1,4 +1,4 @@
-import type { BiomeSet } from "@/data/biomes";
+import type { Biome } from "@/data/biomes";
 import { MapEntities } from "@/model/map-entities";
 import { Styles } from "@/model/styles/styles";
 import type { Good } from "@/types/economy";
@@ -27,7 +27,7 @@ export class World {
     readonly lore: Lore | undefined,
     readonly styles: StylesData | undefined,
     readonly goods: Good[] | undefined,
-    readonly biomes: BiomeSet | undefined,
+    readonly biomes: Biome[] | undefined,
     readonly climate: ClimateInputs | undefined,
     readonly grid: typeof globalThis.grid | undefined
   ) {}
@@ -87,7 +87,7 @@ export class World {
   /** An entity list by its field, such as `burgs` */
   items(field: string): Item[] | undefined {
     if (field === "goods") return this.goods as unknown as Item[] | undefined;
-    if (field === "biomes") return this.biomes?.list as unknown as Item[] | undefined;
+    if (field === "biomes") return this.biomes as unknown as Item[] | undefined;
     return MapEntities.list(field, this.pack) as Item[] | undefined;
   }
 

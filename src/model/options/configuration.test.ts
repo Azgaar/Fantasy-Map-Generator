@@ -208,16 +208,16 @@ describe("a file describes its map", () => {
       expect(options.map.goods.map(good => good.name)).toEqual(["Theirs"]);
     });
 
-    it("carries the biomes and their matrix to a new map, and a loaded map brings its own", () => {
-      options.map.biomes.list[4].name = "Steppe";
-      options.map.biomes.matrix[2][10] = 4;
+    it("carries the biomes and their rules to a new map, and a loaded map brings its own", () => {
+      options.map.biomes[4].name = "Steppe";
+      options.map.biomes[4].rules = [{ koppen: ["BSk"], prec: [null, 500] }];
       Options.randomize();
-      expect(options.map.biomes.list[4].name).toBe("Steppe");
-      expect(options.map.biomes.matrix[2][10]).toBe(4);
+      expect(options.map.biomes[4].name).toBe("Steppe");
+      expect(options.map.biomes[4].rules).toEqual([{ koppen: ["BSk"], prec: [null, 500] }]);
 
-      load(savedFile(map => (map.biomes.list[4].name = "Theirs")));
-      expect(options.map.biomes.list[4].name).toBe("Theirs");
-      expect(options.map.biomes.matrix).toEqual(defaults().biomes.matrix);
+      load(savedFile(map => (map.biomes[4].name = "Theirs")));
+      expect(options.map.biomes[4].name).toBe("Theirs");
+      expect(options.map.biomes[4].rules).toEqual(defaults().biomes[4].rules);
     });
 
     it("carries the custom icons to a new map, and a loaded map brings its own", () => {

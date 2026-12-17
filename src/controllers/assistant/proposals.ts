@@ -143,7 +143,6 @@ class ProposalLifecycle {
   private label(key: string, fallback: string): string {
     if (key === Change.LORE) return "Map lore";
     if (key === Change.STYLE) return "Style";
-    if (key === Change.MATRIX) return "Biomes matrix";
     if (key === Change.CLIMATE) return "Climate";
     if (key === Change.DEALS) return "Trade deals";
     const ref = MapEntities.parseKey(key);

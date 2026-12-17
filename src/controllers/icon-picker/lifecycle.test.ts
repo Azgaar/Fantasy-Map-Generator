@@ -2,7 +2,7 @@
 
 import { beforeEach, expect, test, vi } from "vitest";
 import { ReliefPoolEditor } from "@/controllers/physical/relief/relief-pool-editor";
-import { getDefaultBiomeSet } from "@/data/biomes";
+import { getDefaultBiomes } from "@/data/biomes";
 import { CustomIcons, type IconPicture, Icons } from "@/model/icons";
 import type { Biome } from "@/model/physical/biomes-generator";
 import { dialogButton } from "@/ui/dialog/dialog-testing";
@@ -24,7 +24,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(Icons, "syncCustom").mockImplementation(() => {}); // the fixture's symbols stand for the synced ones
   options.map.customIcons = ["custom-a", "custom-b"].map(id => ({ id, ...PICTURE }));
-  options.map.biomes = getDefaultBiomeSet();
+  options.map.biomes = getDefaultBiomes();
   document.body.innerHTML = `<div id="dialogs"></div><div id="statusLine"></div><svg id="defElements"><defs>
     <symbol id="custom-a" viewBox="0 0 100 100"><path d="M0 0h100v100z"/></symbol>
     <symbol id="custom-b" viewBox="0 0 100 100"><path d="M0 0h100v100z"/></symbol>
@@ -46,7 +46,7 @@ test("a pool picker previews one addition, applies a double click once and undoe
   Object.assign(SVGElement.prototype, { getBBox: () => ({ x: 0, y: 0, width: 0, height: 0 }) });
   globalThis.styles = { relief: { options: { set: "simple", size: 1, density: 0.4 }, attrs: {} } } as typeof styles;
   globalThis.pack = {} as typeof pack;
-  options.map.biomes.list = [
+  options.map.biomes = [
     { i: 0, name: "Forest", iconsDensity: 120, icons: { "custom-a": { weight: 2 } } }
   ] as unknown as Biome[];
   ReliefPoolEditor.open({ biome: 0 });
@@ -82,7 +82,7 @@ test("a pool picker previews one addition, applies a double click once and undoe
   expect(weight(Icons.glyph("XI"))).toBeUndefined();
   expect(weight(Icons.glyph("XIV"))).toBe("1");
   press("reliefPoolEditor", "Apply");
-  expect(options.map.biomes.list[0].icons).toEqual({ "custom-a": { weight: 3 }, [Icons.glyph("XIV")]: { weight: 1 } });
+  expect(options.map.biomes[0].icons).toEqual({ "custom-a": { weight: 3 }, [Icons.glyph("XIV")]: { weight: 1 } });
 });
 
 test("an active picker can add and replace a picture", async () => {

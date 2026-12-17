@@ -1,18 +1,13 @@
-import { mean } from "d3";
-import {
-  type Biome,
-  getDefaultBiomeSet,
-  getDefaultBiomes,
-  getDefaultMatrix,
-  MOISTURE_BANDS,
-  TEMPERATURE_BANDS
-} from "@/data/biomes";
+import { type Biome, type BiomeRule, getDefaultBiomes, UNCLAIMED_BIOME } from "@/data/biomes";
+import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { Options } from "@/model/options/options-model";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { requireColor } from "@/utils/color-utils";
-import { rn } from "@/utils/number-utils";
 import { requireName } from "@/utils/validation-utils";
 
-export type { Biome } from "@/data/biomes";
+export type { Biome, BiomeRule } from "@/data/biomes";
+
+const RANGES = ["height", "temp", "prec"] as const;
 
 class BiomesGenerator {
   private MIN_LAND_HEIGHT = 20;
@@ -26,31 +21,12 @@ class BiomesGenerator {
     this.define();
   }
 
-  /** Give every land cell the biome the matrix names for its moisture and temperature; painted cells are overwritten */
+  /** Give every cell the biome whose rules it meets; painted cells are overwritten */
   define(): void {
-    if (!options.map.biomes.list.length) options.map.biomes = getDefaultBiomeSet();
+    if (!options.map.biomes.length) options.map.biomes = getDefaultBiomes();
 
-    const { fl: flux, r: riverIds, h: heights, c: neighbors, g: gridReference } = pack.cells;
-    const { temp, prec } = grid.cells;
-    pack.cells.biome = new Uint8Array(pack.cells.i.length); // biomes array
-
-    const calculateMoisture = (cellId: number) => {
-      let moisture = prec[gridReference[cellId]];
-      if (riverIds[cellId]) moisture += Math.max(flux[cellId] / 10, 2);
-
-      const moistAround = neighbors[cellId]
-        .filter((neibCellId: number) => heights[neibCellId] >= this.MIN_LAND_HEIGHT)
-        .map((c: number) => prec[gridReference[c]])
-        .concat([moisture]);
-      return rn(4 + (mean(moistAround) as number));
-    };
-
-    for (let cellId = 0; cellId < heights.length; cellId++) {
-      const height = heights[cellId];
-      const moisture = height < this.MIN_LAND_HEIGHT ? 0 : calculateMoisture(cellId);
-      const temperature = temp[gridReference[cellId]];
-      pack.cells.biome[cellId] = this.getId(moisture, temperature, height, Boolean(riverIds[cellId]));
-    }
+    const { h: heights, g: gridReference } = pack.cells;
+    pack.cells.biome = Uint8Array.from(heights, (height, cellId) => this.getId(gridReference[cellId], height));
   }
 
   /** Rename a biome */
@@ -80,9 +56,9 @@ class BiomesGenerator {
     Options.save();
   }
 
-  /** Add a custom biome for painting; returns its id. There can be at most 255 biomes */
+  /** Add a custom biome; returns its id. It is painted, or generated once it is given rules. There can be at most 255 biomes */
   add(name: string, color: string, habitability: number): number {
-    const biomes = options.map.biomes.list;
+    const biomes = options.map.biomes;
     if (biomes.length > 254) throw new Error("There can be at most 255 biomes");
     if (!Number.isFinite(habitability) || habitability < 0)
       throw new Error("The habitability must be a non-negative number");
@@ -106,34 +82,32 @@ class BiomesGenerator {
     this.living(biomeId);
     if (biomeId <= 12) throw new Error(`Biome ${biomeId} is a generated biome and cannot be removed`);
     if (pack.cells.biome.includes(biomeId)) throw new Error(`Biome ${biomeId} still has cells; paint them over first`);
-    options.map.biomes.list[biomeId].removed = true;
-
-    // the matrix must not place a removed biome: its entries go back to the default
-    const { matrix } = options.map.biomes;
-    const defaults = getDefaultMatrix();
-    matrix.forEach((row, band) => {
-      row.forEach((id, column) => {
-        if (id === biomeId) row[column] = defaults[band][column];
-      });
-    });
+    const biome = options.map.biomes[biomeId];
+    biome.removed = true;
+    delete biome.rules;
     Options.save();
   }
 
-  /** Set the biome the matrix gives to a moisture band, 0 dry to 4 wet, and a temperature band, 0 hot to 25 cold; cells follow when biomes are regenerated */
-  setMatrix(moistureBand: number, temperatureBand: number, biomeId: number): void {
-    if (!Number.isInteger(moistureBand) || moistureBand < 0 || moistureBand >= MOISTURE_BANDS)
-      throw new Error(`The moisture band must be a whole number from 0 to ${MOISTURE_BANDS - 1}`);
-    if (!Number.isInteger(temperatureBand) || temperatureBand < 0 || temperatureBand >= TEMPERATURE_BANDS)
-      throw new Error(`The temperature band must be a whole number from 0 to ${TEMPERATURE_BANDS - 1}`);
-    this.living(biomeId);
+  /** Set the land a biome is given when biomes are generated: a list of rules, or null for a biome that is only painted. A rule holds when all it names holds: `koppen`, Köppen codes such as "Csa"; `height`, 20 to 100; `temp`, °C of the year; `prec`, mm a year; each of the three a `[min, max]` with null for an open bound. Land takes the biome of the rule that names the most, the later one of equals. Cells follow when biomes are regenerated */
+  setRules(biomeId: number, rules: BiomeRule[] | null): void {
+    const biome = this.living(biomeId);
     if (!biomeId) throw new Error("Biome 0 is the water biome; land cannot take it");
-    options.map.biomes.matrix[moistureBand][temperatureBand] = biomeId;
+    if (rules !== null && !Array.isArray(rules)) throw new Error("Rules are a list: [{ koppen, prec }, …]");
+
+    const kept = (rules ?? []).map(rule => this.readRule(rule)).filter(rule => Object.keys(rule).length);
+    if (kept.length) biome.rules = kept;
+    else delete biome.rules;
     Options.save();
   }
 
-  /** Put the default matrix back; cells follow when biomes are regenerated */
-  restoreMatrix(): void {
-    options.map.biomes.matrix = getDefaultMatrix();
+  /** Put the default rules of the generated biomes back; custom biomes lose theirs. Cells follow when biomes are regenerated */
+  restoreRules(): void {
+    const defaults = getDefaultBiomes();
+    for (const biome of options.map.biomes) {
+      const rules = defaults[biome.i]?.rules;
+      if (rules) biome.rules = rules;
+      else delete biome.rules;
+    }
     Options.save();
   }
 
@@ -150,35 +124,68 @@ class BiomesGenerator {
     for (const cell of cellIds) cells.biome[cell] = biomeId;
   }
 
-  /** Restore the generated biomes: their default names, colors, habitability and matrix, and the cells they cover. Custom biomes are removed */
+  /** Restore the generated biomes: their default names, colors, habitability and rules, and the cells they cover. Custom biomes are removed */
   restore(): void {
-    options.map.biomes = getDefaultBiomeSet();
+    options.map.biomes = getDefaultBiomes();
     Options.save();
     this.define();
   }
 
   private living(biomeId: number): Biome {
-    const biome = options.map.biomes.list[biomeId];
+    const biome = options.map.biomes[biomeId];
     if (!biome || biome.removed) throw new Error(`Biome ${biomeId} does not exist`);
     return biome;
   }
 
-  getId(moisture: number, temperature: number, height: number, hasRiver: boolean) {
-    if (height < 20) return 0; // all water cells: marine biome
-    if (temperature < -5) return 11; // too cold: permafrost biome
-    if (temperature >= 25 && !hasRiver && moisture < 8) return 1; // too hot and dry: hot desert biome
-    if (this.isWetland(moisture, temperature, height)) return 12; // too wet: wetland biome
+  /** the biome of a grid cell at a height: the one whose rule names the most of those the cell meets, the later of equals; water is marine */
+  getId(gridCell: number, height: number): number {
+    if (height < this.MIN_LAND_HEIGHT) return 0;
+    const values = { height, temp: grid.cells.temp[gridCell], prec: grid.cells.prec[gridCell] * 100 };
+    let koppen: KoppenClass | undefined;
+    const meets = (rule: BiomeRule) => {
+      for (const name of RANGES) {
+        const range = rule[name];
+        if (range && (values[name] < (range[0] ?? -Infinity) || values[name] > (range[1] ?? Infinity))) return false;
+      }
+      if (!rule.koppen) return true;
+      koppen ??= Koppen.getGridClass(gridCell); // told only when a rule asks
+      return rule.koppen.includes(koppen);
+    };
 
-    const moistureBand = Math.min((moisture / 5) | 0, MOISTURE_BANDS - 1);
-    const temperatureBand = Math.min(Math.max(20 - temperature, 0), TEMPERATURE_BANDS - 1);
-    return options.map.biomes.matrix[moistureBand][temperatureBand];
+    let id = UNCLAIMED_BIOME;
+    let most = 0;
+    for (const { i, rules, removed } of options.map.biomes) {
+      if (!rules || removed) continue;
+      for (const rule of rules) {
+        const count = Object.keys(rule).length;
+        if (count < most || !meets(rule)) continue;
+        id = i;
+        most = count;
+      }
+    }
+    return id;
   }
 
-  private isWetland(moisture: number, temperature: number, height: number) {
-    if (temperature <= -2) return false; // too cold
-    if (moisture > 50 && height < 25) return true; // near coast
-    if (moisture > 32 && height > 24 && height < 60) return true; // off coast
-    return false;
+  /** a rule with only what says something */
+  private readRule(rule: BiomeRule): BiomeRule {
+    const unknownKey = Object.keys(rule).find(
+      key => key !== "koppen" && !RANGES.includes(key as (typeof RANGES)[number])
+    );
+    if (unknownKey) throw new Error(`A rule names koppen, ${RANGES.join(", ")}; not "${unknownKey}"`);
+    const unknown = rule.koppen?.find(code => !KOPPEN_CODES.includes(code));
+    if (unknown) throw new Error(`"${unknown}" is not a Köppen class. Classes: ${KOPPEN_CODES.join(", ")}`);
+
+    const kept: BiomeRule = rule.koppen?.length ? { koppen: [...rule.koppen] } : {};
+    for (const name of RANGES) {
+      const range = rule[name];
+      if (range === undefined || range === null) continue;
+      const isRange = Array.isArray(range) && range.length === 2 && range.every(v => v === null || Number.isFinite(v));
+      if (!isRange) throw new Error(`The ${name} needs [min, max]: numbers, null for an open bound`);
+      const [min, max] = range;
+      if (min !== null && max !== null && min > max) throw new Error(`The ${name} must not start above its end`);
+      if (min !== null || max !== null) kept[name] = [min, max];
+    }
+    return kept;
   }
 }
 

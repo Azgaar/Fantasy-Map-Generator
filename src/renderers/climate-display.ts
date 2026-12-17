@@ -1,8 +1,9 @@
-// What the climate displays show: the year, the Map's current date or a month; the biomes or the Köppen classes
+// What the climate displays show: the year, the Map's current date or a month
 import { blur2 } from "d3";
 import { BEAUFORT } from "@/data/beaufort";
+import { KOPPEN_CLASSES } from "@/data/koppen";
 import { Climate } from "@/model/physical/climate/climate";
-import { KOPPEN_CLASSES, Koppen } from "@/model/physical/climate/koppen";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { STORMS } from "@/model/physical/climate/parameters";
 import { ClimateRaster } from "@/model/physical/climate/raster";
 import { Winds } from "@/model/physical/climate/winds";
@@ -20,7 +21,6 @@ const SMOOTH = 1; // raster samples the sea is blurred over, enough to reach the
 const NOTICEABLE = 1; // °C off its latitude from which a current is warm or cold, as its trails are coloured
 
 class ClimateDisplayView {
-  readonly koppenLegend = "Köppen classes"; // the legend box of the Köppen display
   preview: number | null = null; // a month, or 0 for the year, shown in place of the chosen one: looked at, never saved
   private calm: { of: Float32Array; calm: Float32Array } | null = null; // the calm of the sea, and the wind speeds it was told from
 
@@ -44,11 +44,6 @@ class ClimateDisplayView {
     if (this.preview === null && options.app.climate.mode === "date") return Lore.getDay();
     const month = this.getMonth();
     return month ? Dates.dayOfYear(Dates.write({ year: 0, month, day: 15 })) : null;
-  }
-
-  /** Biomes show the Köppen class of each cell */
-  isKoppenShown(): boolean {
-    return options.app.biomes.mode === "koppen";
   }
 
   /** temperature, °C, and precipitation, in the stored unit of 100 mm a year, of every grid cell */

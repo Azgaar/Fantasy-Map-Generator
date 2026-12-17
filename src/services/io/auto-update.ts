@@ -4,7 +4,7 @@ import Alea from "alea";
 import { extent, min, select } from "d3";
 import { IconPictures } from "@/controllers/icon-picker/pictures";
 import { isDrawable } from "@/controllers/political/emblems/drawability";
-import { type Biome, getDefaultMatrix } from "@/data/biomes";
+import { type Biome, getDefaultBiomes } from "@/data/biomes";
 import { DEFAULT_DEVELOPMENT } from "@/data/development";
 import { NAME_BASES } from "@/data/name-bases";
 import { AddedLabels } from "@/model/annotations/added-labels";
@@ -153,7 +153,12 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       }
       return biomes;
     }
-    options.map.biomes = { list: readBiomesRecord(data[3]), matrix: getDefaultMatrix() };
+    // the generated biomes get the rules of their climates; cells keep their biomes until re-defined
+    const defaults = getDefaultBiomes();
+    options.map.biomes = readBiomesRecord(data[3]).map(biome => {
+      const rules = defaults[biome.i]?.rules;
+      return rules ? { ...biome, rules } : biome;
+    });
   }
 
   if (isOlderThan("1.139.0")) {
@@ -166,7 +171,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     const defaults = Biomes.getDefault();
     const biomesCount = Math.max(defaults.length, colors.length, habitability.length, names.length);
 
-    options.map.biomes.list = Array.from({ length: biomesCount }, (_, i) => {
+    options.map.biomes = Array.from({ length: biomesCount }, (_, i) => {
       const defaultBiome = defaults[i];
       const name = names[i] || defaultBiome?.name || "Custom";
       return {
@@ -178,6 +183,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
         iconsDensity: defaultBiome?.iconsDensity ?? 0,
         icons: defaultBiome?.icons ?? [],
         cost: defaultBiome?.cost ?? 50,
+        ...(defaultBiome?.rules && { rules: defaultBiome.rules }),
         ...(name === "removed" && { removed: true })
       };
     });
@@ -1989,7 +1995,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     pack.relief.sort(Relief.byBottom);
 
     // v1.154.0 stores a biome's relief pool as weighted entries, not as a list of repeated entries
-    for (const biome of options.map.biomes.list) {
+    for (const biome of options.map.biomes) {
       const pool: unknown = biome.icons;
       if (!Array.isArray(pool)) continue;
       biome.icons = {};
@@ -2105,7 +2111,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
   if (isOlderThan("1.154.1")) {
     // a biome's relief spacing held within each cell only, so a sparse pool placed one icon per cell, or in
     // density/10 of the cells below 10. Now it holds across cells: raise the density to place as many (fit on generated maps)
-    const biomes = options.map.biomes.list.filter(biome => biome.iconsDensity);
+    const biomes = options.map.biomes.filter(biome => biome.iconsDensity);
     const { cells } = pack;
     const land = biomes.length ? Array.from(cells.i).filter(i => cells.h[i] >= 20) : [];
     const cellArea = land.reduce((sum, i) => sum + cells.area[i], 0) / land.length;
@@ -2274,7 +2280,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     function addDevelopment() {
       if (!pack.cells?.h || !pack.cultures || pack.cells.development?.length) return;
       const biomes = Biomes.getDefault();
-      for (const biome of options.map.biomes.list) if (biome) biome.development ??= biomes[biome.i]?.development ?? 0;
+      for (const biome of options.map.biomes) if (biome) biome.development ??= biomes[biome.i]?.development ?? 0;
       for (const culture of pack.cultures ?? [])
         if (culture?.i && !culture.removed)
           culture.development ??= Cultures.getDefaultDevelopment(culture.name) ?? DEFAULT_DEVELOPMENT;

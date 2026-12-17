@@ -12,8 +12,9 @@ import {
   scaleLinear,
   select
 } from "d3";
+import { KOPPEN_CLASSES } from "@/data/koppen";
 import { Climate } from "@/model/physical/climate/climate";
-import { KOPPEN_CLASSES, Koppen } from "@/model/physical/climate/koppen";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { Dates, YEAR_DAYS } from "@/model/story/dates";
 import { Lore } from "@/model/story/lore";
 import { convertTemperature, getPrecipitation, getTemperatureLikeness } from "@/model/units";

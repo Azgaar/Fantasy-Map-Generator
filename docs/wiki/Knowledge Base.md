@@ -1258,15 +1258,15 @@ Turn on the Winds layer and move the pointer over the map: the line at the botto
 
 ### Does the map have seasons?
 
-Yes. Pick a month under Month in Style -> Temperature, Precipitation, Winds or Currents: the four layers show it together, and the map's date does not change. Current date in the same list, the default, follows the day set in the Lore Editor (Options -> Configure -> Lore), and Year is the average of the year. Of a current only the drift with the wind changes with the month, so the current off a monsoon coast turns with the season; the gyres, and which currents are warm or cold, stay the same all year. The chart button on the Climate line of the Burg Editor shows the burg's climate through the year. Biomes and rivers use the annual average
+Yes. Pick a month under Month in Style -> Temperature, Precipitation, Winds or Currents: the four layers show it together, and the map's date does not change. Current date in the same list, the default, follows the day set in the Lore Editor (Options -> Configure -> Lore), and Year is the average of the year. Of a current only the drift with the wind changes with the month, so the current off a monsoon coast turns with the season; the gyres, and which currents are warm or cold, stay the same all year. The chart button on the Climate line of the Burg Editor shows the burg's climate through the year. Rivers use the annual average; biomes and climate classes the whole year
 
 ### Can I see Köppen climate classes?
 
-Yes: tick Köppen classes in Style -> Biomes. The Biomes layer then shows the climate class of each cell with a legend, and the tooltip names the class. The biomes themselves do not change
+Yes: turn on the Köppen layer in the Layers tab, or pick the "Climate: Köppen classes" layers preset. It shows the Köppen climate class of the land, and the tooltip names the class. Tools -> Köppen opens the Köppen Classes Overview: the cells, area and population of each class, in numbers or percentages, with a button to show the legend and one to save the table as CSV. The classes follow the standard Köppen-Geiger definitions and cannot be edited
 
 ### Can I change which biome a climate gets?
 
-Yes: open the Biomes Editor and press the Biomes Matrix button. Select a biome and click or drag over the matrix of moisture and temperature, then press Apply to re-define the biomes of all cells; painted biomes are replaced
+Yes: open the Biomes Editor and press the Biome Rules button. Each biome has one or more rules and is given the land that meets any of them. A rule asks for Köppen climate classes, a height range, a temperature range, a precipitation range, or several of these at once; the plus on the last line of a biome adds a rule and the bin removes one. By default a biome asks for the classes of its climate, and the grass, rainforest and wetland biomes also for rain, more of it the warmer the climate. Where several biomes fit, the rule that asks the most wins, and of equals the later one, so a custom biome beats a default one that asks for as much. Change the rules of a biome, or give rules to a custom biome to have it generated, then press Apply to re-define the biomes of all cells; painted biomes are replaced
 
 ### Why does the same seed give a different map than before v1.163?
 

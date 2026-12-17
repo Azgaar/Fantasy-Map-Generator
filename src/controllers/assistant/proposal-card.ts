@@ -216,7 +216,6 @@ class ProposalCardView {
         );
       return [layerLabel(element), ...rest.filter(key => !STYLE_BAGS.has(key)).map(words)].join(" · ");
     }
-    if (row.key === "biomesMatrix") return `Moisture band ${row.field.replace(".", ", temperature band ")}`;
     const relation = row.key.startsWith("state:") && row.field.match(/^diplomacy\.(\d+)$/);
     if (relation) return `Relation to ${this.entityName(`state:${relation[1]}`) || `state ${relation[1]}`}`;
     return (

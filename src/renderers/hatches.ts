@@ -104,7 +104,7 @@ export const Hatches = new HatchPatterns();
 // read from data, not the svg: hidden layers draw no paths
 function getMapFills(): string[] {
   const { cultures, states, religions, provinces, zones, markets, legends } = pack;
-  const biomes = options.map.biomes.list;
+  const biomes = options.map.biomes;
   const entities = [biomes, cultures, states, religions, provinces, zones, markets].flat();
   const colors = [
     ...entities.map(entity => entity?.color),

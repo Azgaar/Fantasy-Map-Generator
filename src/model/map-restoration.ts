@@ -530,9 +530,7 @@ class MapRestorationModule {
       if (isWater(cell, pack)) continue;
 
       if (source === -1) {
-        const gridCell = cells.g[cell];
-        const { prec, temp } = grid.cells;
-        cells.biome[cell] = Biomes.getId(prec[gridCell], temp[gridCell], cells.h[cell], Boolean(cells.r[cell]));
+        cells.biome[cell] = Biomes.getId(cells.g[cell], cells.h[cell]);
         unlinked.push(cell);
         continue;
       }
@@ -637,7 +635,7 @@ class MapRestorationModule {
       return;
     }
 
-    const marine = Object.keys(options.map.biomes.list[0]?.icons ?? {});
+    const marine = Object.keys(options.map.biomes[0]?.icons ?? {});
     pack.relief = parent.relief.flatMap(icon => {
       const [centerX, centerY] = [icon.x + icon.s / 2, icon.y + icon.s / 2];
       const [x, y] = projection(centerX, centerY);

@@ -1,7 +1,7 @@
 // All app configuration options, options.map saved to `.map` file as settings; docs/architecture/configuration.md
 
 import { DEFAULT_BATTLE_OPTIONS } from "@/data/battle-options";
-import { getDefaultBiomeSet } from "@/data/biomes";
+import { getDefaultBiomes } from "@/data/biomes";
 import { CULTURE_SETS } from "@/data/culture-sets";
 import { clearEntityMultipliers } from "@/data/goods";
 import { DEFAULT_DENSITY, getPointsNumber } from "@/data/graph-density";
@@ -100,7 +100,7 @@ class OptionsModel {
         eras: Development.getDefaultEras(),
         customIcons: [],
         goods: [],
-        biomes: getDefaultBiomeSet(),
+        biomes: getDefaultBiomes(),
         nameBases: [],
         coastline: Coastline.getDefaultSettings(),
         relief: { rules: Relief.getDefaultRules() }
@@ -122,7 +122,6 @@ class OptionsModel {
         notesPinned: false,
         emblems: { showAll: false, shape: "culture" },
         labels: { showAll: false },
-        biomes: { mode: "whittaker" },
         climate: { mode: "date" },
         heightmapEditor: { renderOcean: false, showDrainage: false, allowErosion: true },
         performance: { shapeRendering: "optimizeSpeed", stateHalos: false, viewportRedraw: "continuous" }, // "balance"
@@ -401,7 +400,7 @@ class OptionsModel {
     if (!map.military.units.length) map.military.units = defaults.military.units;
     if (!map.transports.length) map.transports = defaults.transports;
     if (!map.eras.length) map.eras = defaults.eras;
-    if (!map.biomes.list.length) map.biomes = defaults.biomes;
+    if (!map.biomes.length) map.biomes = defaults.biomes;
 
     Burgs.ensureDefaultGroup(map.burgs.groups);
     Labels.restoreMissingTypes(map.labels.groups);
