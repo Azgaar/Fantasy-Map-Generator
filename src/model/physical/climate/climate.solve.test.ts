@@ -26,9 +26,10 @@ interface Scene {
 function scene(heightAt: (lon: number, lat: number) => number, latN = 90, latT = 180, lonT = 360): Scene {
   const height = (WIDTH * latT) / lonT;
   const toMap = (lon: number, lat: number): [number, number] => [(lon / lonT) * WIDTH, ((latN - lat) / latT) * height];
-  const raster = ClimateRaster.build({ width: WIDTH, height, spacing: 6, latN, latT }, (x, y) =>
-    heightAt((x / WIDTH) * lonT, latN - (y / height) * latT)
-  );
+  const raster = ClimateRaster.build({ width: WIDTH, height, spacing: 6, latN, latT }, (x, y) => {
+    const h = heightAt((x / WIDTH) * lonT, latN - (y / height) * latT);
+    return h < 20 ? 0 : (h - 18) ** 2;
+  });
   return { raster, at: (field, lon, lat) => ClimateRaster.sample(field, raster, ...toMap(lon, lat)), toMap };
 }
 

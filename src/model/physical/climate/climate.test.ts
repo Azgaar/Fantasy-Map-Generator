@@ -159,30 +159,44 @@ it("rolls the winds of a new map gently, each staying on its side, and keeps loc
 });
 
 it("moves the placed inputs with a resampled map", () => {
-  Climate.setMonsoons([{ x: 100, y: 50, reach: 40, strength: 60 }]);
+  Climate.setMonsoons([{ x: 100, y: 50, reach: 40, strength: 60, replaces: [90, 40] }]);
   Climate.setAnomalies([{ x: 10, y: 20, reach: 30, temperature: 2, precipitation: 100 }]);
 
-  Climate.movePlaced((x, y) => [x * 2 + 5, y * 2], 2);
+  Climate.movePlaced((x, y) => [x * 2 + 5, y * 2]);
 
-  expect(options.map.climate.monsoons).toEqual([{ x: 205, y: 100, reach: 80, strength: 60 }]);
+  expect(options.map.climate.monsoons).toEqual([{ x: 205, y: 100, reach: 80, strength: 60, replaces: [185, 80] }]);
   expect(options.map.climate.anomalies).toEqual([{ x: 25, y: 40, reach: 60, temperature: 2, precipitation: 100 }]);
+
+  Climate.movePlaced((x, y) => [-y, x]); // a quarter turn: as wide as it was tall
+  expect(options.map.climate.monsoons?.[0]).toMatchObject({ x: -100, y: 205, reach: 80 });
+  Climate.setMonsoons([{ x: 100, y: 50, reach: 40, span: 90, strength: 60 }]);
+  Climate.movePlaced((x, y) => [-y, x]);
+  expect(options.map.climate.monsoons?.[0]).toMatchObject({ reach: 90, span: 40 });
 });
 
-it("lists the gyres and monsoons the model places itself until the user changes one, and again once restored", () => {
+it("saves only the gyres the user changed or added: the rest stay the model's, and a changed one comes back when left out", () => {
   Climate.generate();
   const { temp } = grid.cells;
   const own = Climate.getGyres();
-  expect(own.length).toBeGreaterThan(0);
+  expect(own.length).toBeGreaterThan(1);
   expect(Climate.getMonsoons().length).toBeGreaterThan(0);
-  expect(Climate.hasOwnPlaced).toBe(false);
 
-  Climate.setGyres(own.map(gyre => ({ ...gyre, strength: -gyre.strength })));
-  expect(Climate.hasOwnPlaced).toBe(true);
-  expect(options.map.climate.monsoons).toBeNull(); // the monsoons are still the model's
+  Climate.setGyres(own);
+  expect(Climate.isPlacedChanged("gyres")).toBe(false); // none was changed
+
+  const turned = { ...own[0], strength: -own[0].strength };
+  const added = { x: 200, y: 100, reach: 30, strength: 50 };
+  Climate.setGyres([turned, ...own.slice(1), added]);
+  expect(options.map.climate.gyres).toEqual([turned, added]);
+  expect(Climate.getGyres()).toEqual([turned, ...own.slice(1), added]); // in the place of the one it stands for
+  expect(options.map.climate.monsoons).toBeNull();
   Climate.generate();
   expect(grid.cells.temp).not.toEqual(temp);
 
-  Climate.restorePlaced();
+  Climate.setGyres(Climate.getGyres().slice(1)); // without the changed one
+  expect(Climate.getGyres()).toEqual([...own, added]);
+
+  Climate.restorePlaced("gyres");
   expect(Climate.getGyres()).toEqual(own);
   Climate.generate();
   expect(grid.cells.temp).toEqual(temp);
@@ -190,15 +204,17 @@ it("lists the gyres and monsoons the model places itself until the user changes 
 
 it("leaves an input that is off out of the climate, and keeps it", () => {
   const monsoon = { x: 200, y: 100, reach: 60, strength: 100 };
-  Climate.setGyres([]);
-  Climate.setMonsoons([]);
+  const off = <T extends object>(input: T) => ({ ...input, off: true });
+  Climate.setGyres(Climate.getGyres().map(off));
+  Climate.setMonsoons(Climate.getMonsoons().map(off));
+  const none = Climate.getMonsoons();
   const bare = Climate.compute(grid.cells.h);
 
-  Climate.setMonsoons([{ ...monsoon, off: true }]);
+  Climate.setMonsoons([...none, off(monsoon)]);
   expect(Climate.compute(grid.cells.h)).toEqual(bare);
-  expect(Climate.getMonsoons()).toEqual([{ ...monsoon, off: true }]);
+  expect(Climate.getMonsoons().at(-1)).toEqual(off(monsoon));
 
-  Climate.setMonsoons([monsoon]);
+  Climate.setMonsoons([...none, monsoon]);
   expect(Climate.compute(grid.cells.h)).not.toEqual(bare);
 });
 

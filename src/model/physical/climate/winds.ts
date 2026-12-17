@@ -3,7 +3,7 @@
 import type { Flow, PlacedInput, PrevailingWind, Raster, WindInputs } from "@/types/climate";
 import { minmax, rn } from "@/utils/number-utils";
 import { Heat } from "./heat";
-import { PLANET, WINDS } from "./parameters";
+import { PLANET, RASTER, WINDS } from "./parameters";
 import { ClimateRaster } from "./raster";
 
 export const DEFAULT_WINDS: PrevailingWind[] = [
@@ -163,12 +163,13 @@ class WindsModule {
     }
     ClimateRaster.blur(contrast, nx, ny, WINDS.pressureRadius / deg);
 
+    const inset = Math.round(Math.min(cols, rows) * RASTER.ownInset); // its symbol is whole on the Map
     const monsoons: PlacedInput[] = [];
     while (monsoons.length < WINDS.ownMonsoons) {
       let peak = 0;
       let at = -1;
-      for (let j = oy; j < oy + rows; j++) {
-        for (let i = ox, k = j * nx + ox; i < ox + cols; i++, k++) {
+      for (let j = oy + inset; j < oy + rows - inset; j++) {
+        for (let i = ox + inset, k = j * nx + i; i < ox + cols - inset; i++, k++) {
           if (contrast[k] <= peak) continue;
           peak = contrast[k];
           at = k;
@@ -199,14 +200,13 @@ class WindsModule {
       }
       if (Math.abs(lat[cj]) >= WINDS.monsoon[1]) continue; // the westerlies do not give way: it would bring no rain
 
-      const strength = (peak * WINDS.thermal) / (WINDS.drive * Math.min(wide, tall) * deg * CENTRE_SLOPE);
       const [reach, span] = [rn(tall * raster.stepX, 1), rn(wide * raster.stepX, 1)];
       monsoons.push({
         x: rn((ci - ox + 0.5) * raster.stepX, 1),
         y: rn((cj - oy + 0.5) * raster.stepY, 1),
         reach,
         ...(span !== reach && { span }),
-        strength: Math.round(Math.min(1, strength) * 100)
+        strength: Math.round(Math.min(1, peak / WINDS.ownFull) * 100)
       });
     }
     return monsoons;

@@ -19,7 +19,6 @@ import { Climate } from "@/model/physical/climate/climate";
 import { Heat } from "@/model/physical/climate/heat";
 import { Winds } from "@/model/physical/climate/winds";
 import { Dates } from "@/model/story/dates";
-import { Lore } from "@/model/story/lore";
 import { convertTemperature } from "@/model/units";
 import { ClimateDisplay } from "@/renderers/climate-display";
 import { getTemperatureColor } from "@/renderers/draw-temperature";
@@ -37,6 +36,7 @@ import { minmax, rn } from "@/utils/number-utils";
 import { round } from "@/utils/string-utils";
 
 type Kind = "monsoons" | "gyres" | "anomalies"; // a list of `options.map.climate`
+type MapClimate = typeof options.map.climate;
 type Entry = PlacedInput | Anomaly;
 type HandleDrag = D3DragEvent<SVGElement, unknown, unknown>;
 type Match = (kind: Kind, entry: Entry, index: number) => boolean;
@@ -46,6 +46,7 @@ type Range = { heat: string; rain: string };
 
 const DIALOG_ID = "climateEditor";
 const VIEWS: LayerId[] = ["temperature", "precipitation", "winds", "currents", "biomes"]; // the layers the climate shows in
+const PINNED = ["temperatureNorthPole", "temperatureEquator", "temperatureSouthPole", "prec", "winds"];
 const TEMPERATURES = [
   { key: "temperatureNorthPole", field: "northPole", label: () => t("North pole") },
   { key: "temperatureEquator", field: "equator", label: () => t("Equator") },
@@ -78,6 +79,8 @@ class ClimateEditorController {
   private work = 0; // the timer of the effects still to be told
   private auto = true; // auto-apply, kept for the session: while off the Map holds its climate until Apply
   private pending = false; // a change made with auto-apply off, waiting for Apply
+  // what the Map was last solved with: closing the dialog drops a change that still waits
+  private applied: { of: unknown; climate: MapClimate; pins: Record<string, unknown> } | null = null;
 
   open(): void {
     if (options.app.mode) return;
@@ -99,11 +102,29 @@ class ClimateEditorController {
     });
     ensureEl("wcAutoChange").addEventListener("change", this.toggleAutoApply);
     Climate.hold(!this.auto);
+    this.keepApplied();
   }
 
   /** show the Map's values again: another editor or a new Map changed them */
   refresh(): void {
-    if (Dialog.isOpen(DIALOG_ID)) this.draw();
+    if (!Dialog.isOpen(DIALOG_ID)) return;
+    if (!this.pending) this.keepApplied();
+    this.draw();
+  }
+
+  private keepApplied(): void {
+    this.applied = { of: grid, climate: structuredClone(options.map.climate), pins: Pins.all() };
+  }
+
+  /** a change that was not applied is dropped, with its pin: the Map and the dialog's next opening show what was applied */
+  private dropPending(): void {
+    if (!this.pending || !this.applied || this.applied.of !== grid) return;
+    options.map.climate = this.applied.climate;
+    for (const key of PINNED) {
+      if (Object.hasOwn(this.applied.pins, key)) Pins.set(key, this.applied.pins[key]);
+      else Pins.clear(key);
+    }
+    Options.save();
   }
 
   /** the symbols leave the Map with the dialog */
@@ -116,6 +137,9 @@ class ClimateEditorController {
     this.effects.clear();
     this.picked = null;
     this.unwatchLayers();
+    this.dropPending();
+    this.pending = false;
+    this.applied = null;
     Climate.hold(false); // the hold is the editor's: closed, the Map follows its settings again
     if (ClimateDisplay.preview === null) return;
     ClimateDisplay.preview = null; // the layers get the month chosen in their style back
@@ -190,8 +214,9 @@ class ClimateEditorController {
         #climateTable .actions label { margin-right: auto; }
         #climateTable .entry { cursor: pointer; }
         #climateTable .entry:hover, #climateTable .picked, #climateTable .values { background: #e4e9f0; }
-        #climateTable .values td { white-space: normal; }
-        #climateTable .values input { margin: 0 0.6em 0 0.2em; }
+        #climateTable .values label { margin-left: 0.5em; }
+        #climateTable .values input { width: 3.8em; margin-left: 0.2em; }
+        #climateTable .values [data-field="precipitation"] { width: 4.4em; }
         #climateTable :is(.inactive, .stale) { opacity: 0.5; }
         #climateTable .less { color: #1f5fd1; }
         #climateTable .more { color: #d1342b; }
@@ -375,6 +400,7 @@ class ClimateEditorController {
   private readonly apply = (): void => {
     this.pending = false;
     App.updateWorld();
+    this.keepApplied();
   };
 
   /** ticking auto-apply again applies what waits */
@@ -671,17 +697,17 @@ class ClimateEditorController {
     this.tell();
   }
 
-  /** drop the user's monsoons and gyres for the ones the climate places itself */
-  private readonly restorePlaced = (): void => {
-    Climate.restorePlaced();
+  /** drop the user's monsoons, or gyres, for the ones the climate places itself */
+  private restorePlaced(kind: "monsoons" | "gyres"): void {
+    Climate.restorePlaced(kind);
     this.picked = null;
     this.drawInputs();
     this.applyChange();
-  };
+  }
 
   /**
    * A band folds its section, and a kind's section open is the kind shown on the Map; its plus waits for a click on the Map.
-   * The row of an input picks it, its bin removes it
+   * The row of an input picks it, its bin removes it: one the model placed is then the model's again
    */
   private readonly onTableClick = (event: Event): void => {
     const target = event.target as HTMLElement;
@@ -693,7 +719,7 @@ class ClimateEditorController {
 
     const reset = target.closest<HTMLElement>("[data-reset]")?.dataset.reset;
     if (reset) return void this.resetSetting(reset);
-    if (target.closest("[data-restore-placed]")) return void this.restorePlaced();
+    if (kind && kind !== "anomalies" && target.closest("[data-restore-placed]")) return void this.restorePlaced(kind);
     if (kind && target.closest("[data-add]")) {
       const unpress = () => {
         this.adding = null;
@@ -929,7 +955,7 @@ class ClimateEditorController {
         : `<div class="muted"><i>${t("None yet")}</i></div>`;
       const restore =
         kind !== "anomalies"
-          ? `<button data-restore-placed class="icon-ccw" data-tip="${t("Restore the generated ones")}" ${Climate.hasOwnPlaced ? "" : "disabled"}>${t("Restore")}</button>`
+          ? `<button data-restore-placed class="icon-ccw" data-tip="${t("Restore the generated ones")}" ${Climate.isPlacedChanged(kind) ? "" : "disabled"}>${t("Restore")}</button>`
           : "";
       const some = active && active < listed.length ? "data-some" : "";
       const actions = /* html */ `<div class="actions">
@@ -953,7 +979,7 @@ class ClimateEditorController {
         <td data-tip="${getMarkTip(kind, entry)}"><span class="climateMark ${getTone(kind, entry)} ${kind}">${mark}</span></td>
         <td class="value num">${value}</td>
         ${this.getEffectHtml(row)}
-        <td class="num"><button data-remove data-tip="${t("Remove")}" class="icon-trash-empty"></button></td>
+        <td class="num">${getRemoveHtml(kind, entry)}</td>
       </tr>`;
     if (!picked) return line;
 
@@ -975,8 +1001,7 @@ class ClimateEditorController {
       input(t("Radius"), "reach", entry.reach, `${t("Radius")}, px`, 'min="1"');
     return /* html */ `${line}
       <tr class="values" data-lit="${row}">
-        <td></td>
-        <td colspan="5">${values}${place}</td>
+        <td colspan="6">${values}${place}</td>
       </tr>`;
   }
 
@@ -1108,11 +1133,22 @@ function list(kind: Kind): Entry[] {
   return kind === "gyres" ? Climate.getGyres() : options.map.climate.anomalies;
 }
 
-/** whether a monsoon is in its winter on the day shown, the current date for the year: a high then, a low in summer */
+/** whether a monsoon is in its winter on the day shown: a high then, a low in summer and for the year, which its rain marks */
 function isHigh(monsoon: PlacedInput): boolean {
+  const day = ClimateDisplay.getDay();
+  if (day === null) return false;
   const { latN, latT } = options.map.geography.coordinates;
   const south = latN - (monsoon.y / options.map.graph.height) * latT < 0;
-  return Climate.getPhase(ClimateDisplay.getDay() ?? Lore.getDay()) * (south ? -1 : 1) < 0;
+  return Climate.getPhase(day) * (south ? -1 : 1) < 0;
+}
+
+/** a bin for what the user added, a way back for what the model placed and the user changed, nothing for the model's own */
+function getRemoveHtml(kind: Kind, entry: Entry): string {
+  const generated = "replaces" in entry;
+  if (generated && !(options.map.climate[kind] as Entry[] | null)?.includes(entry)) return "";
+  return generated
+    ? `<button data-remove data-tip="${t("Restore")}" class="icon-ccw"></button>`
+    : `<button data-remove data-tip="${t("Remove")}" class="icon-trash-empty"></button>`;
 }
 
 function isAnomaly(entry: Entry): entry is Anomaly {

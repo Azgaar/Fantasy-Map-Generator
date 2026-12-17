@@ -12,7 +12,7 @@ export interface PrevailingWind {
   direction: number; // the angle the wind blows towards: 0 is north, 90 east
 }
 
-/** a point input the user placed on the Map */
+/** a monsoon or a gyre on the Map: the model's own, or the user's */
 export interface PlacedInput {
   x: number; // Map coordinates
   y: number;
@@ -20,6 +20,7 @@ export interface PlacedInput {
   span?: number; // its reach east and west, where that is not the same
   strength: number; // of a gyre -100..100, clockwise above zero; of a monsoon 0..100
   off?: boolean; // kept in its place, and left out of the climate
+  replaces?: [x: number, y: number]; // where the model placed it: the user's with it stands for that one
 }
 
 export interface Anomaly {
@@ -120,10 +121,7 @@ export interface ClimateOfDay {
   fronts: Float32Array; // m/s of the storms of the middle latitudes
   hurricanes: Float32Array; // m/s of the storms a warm sea raises
   current: Flow; // the surface one: the gyres of the year with the drift of the day's wind
-  sea: Float32Array; // sea temperature, °C
   warmth: Float32Array; // °C the currents take the sea off its latitude's own
-  air: Float32Array; // air temperature at sea level, °C
-  rain: Float32Array; // precipitation, mm a year at that day's rate
   humidity: Float32Array; // water in the air, against what it can hold
 }
 

@@ -75,12 +75,14 @@ it("prints the climate of a real-world template", () => {
     return Math.floor((lightness < 0.2 ? lightness : 0.2 + (lightness - 0.2) ** 0.8) * 100);
   };
 
+  const metresAt = (x: number, y: number) => (heightAt(x, y) < 20 ? 0 : (heightAt(x, y) - 18) ** 2);
+
   const latT = (size / 100) * 180;
   const latN = 90 - (180 - latT) * (shift / 100);
   const frame = { width, height, spacing: Math.sqrt((width * height) / 10000), latN, latT };
 
   const started = performance.now();
-  const raster = ClimateRaster.build(frame, heightAt);
+  const raster = ClimateRaster.build(frame, metresAt);
   const built = performance.now();
   const inputs = {
     temperature: TEMPERATURE,
@@ -96,7 +98,7 @@ it("prints the climate of a real-world template", () => {
   );
 
   // the coarse run must tell the same story as the full one
-  const half = ClimateRaster.build(frame, heightAt, true);
+  const half = ClimateRaster.build(frame, metresAt, true);
   const roughStarted = performance.now();
   const rough = Climate.solve(half, inputs);
   const roughSolved = performance.now();

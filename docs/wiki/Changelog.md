@@ -19,7 +19,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - World Editor replaces the World Configurator
 - Layers: Winds and Currents, animated or as static arrows
 - Layers: Temperature redesign
-- Layers: Climate map preset
+- Layers: Climate presets for temperature, precipitation, winds and currents
 - Style: Precipitation can be drawn as a color fill
 - Winds: force on the Beaufort scale, from calm to gale
 - Zones: storms, droughts, floods and other disasters strike where the climate allows them

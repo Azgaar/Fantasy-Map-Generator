@@ -24,6 +24,7 @@ vi.mock("@/ui/dialog/dialog-helpers", () => ({ refreshEditors: vi.fn() }));
 vi.mock("@/controllers", () => ({ Controllers: { NotesEditor: { refresh: vi.fn() } } }));
 vi.mock("@/model/options/options-model", () => ({ Options: { save: vi.fn() } }));
 
+vi.mock("@/model/physical/ice-generator", () => ({ Ice: { generate: vi.fn() } }));
 vi.mock("@/model/physical/climate/update-climate", () => ({
   updateClimate: vi.fn(() => {
     grid.cells.temp = Int8Array.from(grid.cells.temp, value => value - 10); // a new array, as the climate writes it
@@ -34,6 +35,7 @@ vi.mock("@/model/physical/climate/update-climate", () => ({
 
 import { Options } from "@/model/options/options-model";
 import { updateClimate } from "@/model/physical/climate/update-climate";
+import { Ice } from "@/model/physical/ice-generator";
 import { Zones } from "@/model/political/zones-generator";
 import { Layers } from "@/renderers/layers";
 import type { Proposal } from "@/services/assistant/chats";
@@ -133,6 +135,7 @@ describe("climate", () => {
     expect([...grid.cells.temp]).toEqual([0, 2]);
     expect([...pack.cells.biome]).toEqual([11, 11]);
     expect(pack.rivers.map(({ name }) => name)).toEqual(["Frost"]);
+    expect(Ice.generate).toHaveBeenCalled(); // the ice follows the new temperatures
     expect(undo(proposal, MAP)).toBe(true);
     expect(state()).toBe(before);
   });

@@ -1,12 +1,11 @@
 // The climate raster: a regular grid of samples over the Map and a padding around it
 
 import type { Frame, Raster } from "@/types/climate";
-import { SEA_LEVEL } from "@/utils/height-utils";
 import { RASTER } from "./parameters";
 
 class ClimateRasterModule {
-  /** lay the raster over the Map: `heightAt` answers for Map coordinates */
-  build(frame: Frame, heightAt: (x: number, y: number) => number, coarse = false): Raster {
+  /** lay the raster over the Map: `metresAt` answers for Map coordinates, 0 for water */
+  build(frame: Frame, metresAt: (x: number, y: number) => number, coarse = false): Raster {
     const longer = Math.max(frame.width, frame.height);
     const samples = Math.max(8, Math.min(RASTER.maxSamples, Math.round(longer / frame.spacing)) >> (coarse ? 1 : 0));
     const cols = Math.max(2, Math.round((frame.width / longer) * samples));
@@ -28,7 +27,7 @@ class ClimateRasterModule {
 
     const inside = new Float32Array(cols * rows);
     for (let j = 0, k = 0; j < rows; j++) {
-      for (let i = 0; i < cols; i++, k++) inside[k] = toMetres(heightAt((i + 0.5) * stepX, (j + 0.5) * stepY));
+      for (let i = 0; i < cols; i++, k++) inside[k] = metresAt((i + 0.5) * stepX, (j + 0.5) * stepY);
     }
 
     // beyond the Map the sea goes on and the land continues at its edge height
@@ -155,8 +154,3 @@ class ClimateRasterModule {
 }
 
 export const ClimateRaster = new ClimateRasterModule();
-
-/** altitude of a height, by the default height exponent */
-function toMetres(height: number): number {
-  return height < SEA_LEVEL ? 0 : (height - 18) ** 2;
-}

@@ -5,7 +5,7 @@ import { FlowField } from "./flow-field";
 // a Map with land on its western half and a steady flow to the east
 function getField(seaOnly: boolean): FlowField {
   const frame = { width: 400, height: 200, spacing: 10, latN: 40, latT: 20 };
-  const raster = ClimateRaster.build(frame, x => (x < 200 ? 40 : 5));
+  const raster = ClimateRaster.build(frame, x => (x < 200 ? 484 : 0));
   const east = new Float32Array(raster.nx * raster.ny).fill(2);
   const south = new Float32Array(raster.nx * raster.ny);
   return new FlowField(raster, { east, south }, { seaOnly });

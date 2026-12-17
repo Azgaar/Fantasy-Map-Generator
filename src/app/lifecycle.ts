@@ -12,6 +12,7 @@ import { Icons } from "@/model/icons";
 import { mapHistory, registerMap } from "@/model/map-history";
 import { Options } from "@/model/options/options-model";
 import { updateClimate } from "@/model/physical/climate/update-climate";
+import { Ice } from "@/model/physical/ice-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Hatches } from "@/renderers/hatches";
 import { Layers } from "@/renderers/layers";
@@ -27,7 +28,7 @@ import { checkLoadParameters } from "@/services/url-params";
 import { cleanupData, VERSION } from "@/services/versioning";
 import type { GridGraph } from "@/types/grid-graph";
 import { Dialog } from "@/ui/dialog/dialog";
-import { showReports } from "@/ui/dialog/dialog-helpers";
+import { refreshEditors, showReports } from "@/ui/dialog/dialog-helpers";
 import { reportUncaughtErrors } from "@/ui/error-dialog";
 import { applyGraphSize, fitMapToScreen } from "@/ui/map/canvas";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
@@ -157,13 +158,15 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
   if (generated) showReports();
 }, 250);
 
-/** The climate again from the world's place and the climate's inputs, and what follows it: rivers, biomes, features */
+/** The climate again from the world's place and the climate's inputs, and what follows it: rivers, biomes, features, ice */
 export function updateWorld(): void {
   updateClimate();
+  Ice.generate();
   Routes.sync(); // its river edges follow the rivers
 
   Layers.draw("temperature", "precipitation", "winds", "currents");
-  Layers.draw("biomes", "coordinates", "rivers");
+  Layers.draw("biomes", "coordinates", "rivers", "ice");
+  refreshEditors(); // a burg's climate, its graph
   if (Dialog.isOpen("climateEditor")) Controllers.ClimateEditor.refresh(); // the centres and gyres the climate places itself follow it
   if (findEl("canvas3d")) setTimeout(() => Controllers.View3d.update(), 500);
 }

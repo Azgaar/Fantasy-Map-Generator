@@ -56,7 +56,7 @@ it("prints the climate of a plain Earth against real places", () => {
   ];
   const raster = ClimateRaster.build(
     { width: WIDTH, height: HEIGHT, spacing: Number(process.env.SP ?? 12), latN: LAT_N, latT: LAT_T },
-    (x, y) => (isLand((x / WIDTH) * LON_T, LAT_N - (y / HEIGHT) * LAT_T) ? 22 : 0)
+    (x, y) => (isLand((x / WIDTH) * LON_T, LAT_N - (y / HEIGHT) * LAT_T) ? 16 : 0)
   );
   const inputs = { temperature: TEMPERATURE, winds: DEFAULT_WINDS };
   const full = Climate.solve(raster, { ...inputs, monsoons: null, gyres: null });
