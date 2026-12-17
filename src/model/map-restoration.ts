@@ -635,7 +635,9 @@ class MapRestorationModule {
       return;
     }
 
-    const marine = Object.keys(options.map.biomes[0]?.icons ?? {});
+    const marine = options.map.biomes.flatMap(biome =>
+      biome.types?.includes("water") ? Object.keys(biome.icons) : []
+    );
     pack.relief = parent.relief.flatMap(icon => {
       const [centerX, centerY] = [icon.x + icon.s / 2, icon.y + icon.s / 2];
       const [x, y] = projection(centerX, centerY);

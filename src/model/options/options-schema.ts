@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { BATTLE_SPEEDS, MAX_FORTUNE, PAUSE_EVENTS, type PauseEvent } from "@/data/battle-options";
-import { type Biome, getDefaultBiomes } from "@/data/biomes";
+import { BIOME_TYPES, type Biome } from "@/data/biomes";
 import { CULTURE_SETS } from "@/data/culture-sets";
 import { MAX_DENSITY, MIN_DENSITY } from "@/data/graph-density";
 import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
@@ -55,6 +55,8 @@ const labelGroup = z.strictObject({
   isDefault: z.boolean().optional()
 });
 
+const koppenCodes = z.array(z.enum(KOPPEN_CODES)).optional();
+
 const burgGroup = z.strictObject({
   name: z.string(),
   order: z.number(),
@@ -65,7 +67,7 @@ const burgGroup = z.strictObject({
   max: nonNegative.optional(),
   percentile: percent.optional(),
   features: z.record(z.string(), z.boolean()).optional(),
-  biomes: ids,
+  koppen: koppenCodes,
   states: ids,
   cultures: ids,
   religions: ids,
@@ -88,7 +90,7 @@ const militaryUnit = z.preprocess(
     morale: nonNegative,
     type: z.string(),
     separate: z.number().int(),
-    biomes: ids,
+    koppen: koppenCodes,
     states: ids,
     cultures: ids,
     religions: ids,
@@ -149,15 +151,28 @@ const biomeRules = z
   )
   .min(1);
 
-/** a biome's id is its place: a broken one is marked removed, never dropped; broken rules are dropped and their biome kept. Absent in older maps, which keep biomes in a record */
-const biomes = z.preprocess(value => {
-  const defaults = getDefaultBiomes();
-  return (Array.isArray(value) ? value : []).map((item, i) => {
-    if (!biome.safeParse(item).success) return { ...(defaults[i] ?? defaults[4]), i, name: "Removed", removed: true };
-    const { rules, ...rest } = item as Biome;
-    return rules === undefined || biomeRules.safeParse(rules).success ? item : rest;
-  });
-}, z.array(biome));
+const REMOVED_BIOME = { color: "#999999", habitability: 0, development: 0, iconsDensity: 0, icons: {}, cost: 50 };
+const biomeTypes = z.array(z.enum(BIOME_TYPES)).min(1);
+
+/** a biome's id is its place: a broken one is marked removed, never dropped; broken rules and types are dropped and their biome kept.
+ * The land and the water each need a biome. Absent in older maps, which keep biomes in a record */
+const biomes = z.preprocess(
+  value =>
+    (Array.isArray(value) ? value : []).map((item, i): Biome => {
+      if (!biome.safeParse(item).success) return { ...REMOVED_BIOME, i, name: "Removed", removed: true };
+      const { rules, types, ...rest } = item as Biome;
+      return {
+        ...rest,
+        ...(biomeTypes.safeParse(types).success && { types }),
+        ...(biomeRules.safeParse(rules).success && { rules })
+      };
+    }),
+  z.array(biome).refine(set => {
+    const living = set.filter(item => !item.removed);
+    const water = living.filter(item => item.types?.includes("water")).length;
+    return !set.length || (water > 0 && water < living.length);
+  })
+);
 
 /** only what naming cannot do without: a base is the user's work, not to be lost for a detail */
 const nameBase = z.custom<NameBase>(
@@ -226,14 +241,6 @@ const geography = z.strictObject({
 
 /** produced the per-cell temperature and precipitation, and re-derives them on change */
 const prevailingWind = z.strictObject({ latitude: z.number().min(-90).max(90), direction: degrees });
-const WIND_TIERS = [75, 45, 15, -15, -45, -75]; // the centres of the 30° tiers winds had before v1.163.0
-
-/** six directions, as files and browsers kept the winds before v1.163.0, become prevailing winds */
-export function upgradeWinds(winds: unknown): unknown {
-  if (!Array.isArray(winds) || winds.length !== WIND_TIERS.length) return winds;
-  if (!winds.every(wind => typeof wind === "number")) return winds;
-  return WIND_TIERS.map((latitude, tier) => ({ latitude, direction: ((winds[tier] % 360) + 360) % 360 }));
-}
 const placedInput = z.strictObject({
   x: z.number(),
   y: z.number(),
@@ -254,7 +261,7 @@ const anomaly = z.strictObject({
 const climate = z.strictObject({
   temperature: z.strictObject({ equator: z.number(), northPole: z.number(), southPole: z.number() }),
   precipitation: nonNegative,
-  winds: z.preprocess(upgradeWinds, z.array(prevailingWind).min(1)), // north to south
+  winds: z.array(prevailingWind).min(1), // north to south
   // the user's monsoons and loops of current, changed or added: null while all are the model's own
   monsoons: z.array(placedInput.extend({ strength: percent })).nullable(),
   gyres: z.array(placedInput).nullable(),

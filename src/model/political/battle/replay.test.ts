@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getDefaultBiomes } from "@/data/biomes";
 import { getDefaultMilitaryUnits } from "@/model/political/military-units";
 import { Dates } from "@/model/story/dates";
 import { type BattleEvent, Events } from "@/model/story/events";
@@ -75,7 +76,7 @@ describe("BattleReplays", () => {
   });
 
   it("keeps an applied battle as one event in its war, with its replay and regiments", () => {
-    vi.stubGlobal("options", { map: { lore: { calendar: { year: 120 } } } });
+    vi.stubGlobal("options", { map: { biomes: getDefaultBiomes(), lore: { calendar: { year: 120 } } } });
     vi.stubGlobal("pack", {
       events: [
         { i: 0, type: "war", name: "Old", start: "90", attackers: [1], defenders: [2] },
@@ -107,7 +108,7 @@ describe("BattleReplays", () => {
   });
 
   it("begins a war for a battle of states not at war, and puts their next battle of the year in it", () => {
-    vi.stubGlobal("options", { map: { lore: { calendar: { year: 120 } } } });
+    vi.stubGlobal("options", { map: { biomes: getDefaultBiomes(), lore: { calendar: { year: 120 } } } });
     const states = [{ name: "Neutrals" }, { name: "Angria" }, { name: "Tiria" }];
     vi.stubGlobal("pack", {
       states,
@@ -131,7 +132,7 @@ describe("BattleReplays", () => {
   });
 
   it("dates a battle no earlier than its war began in the year", () => {
-    vi.stubGlobal("options", { map: { lore: { calendar: { year: 120 } } } });
+    vi.stubGlobal("options", { map: { biomes: getDefaultBiomes(), lore: { calendar: { year: 120 } } } });
     const war = { i: 0, type: "war", name: "Late", start: "120-12-30", attackers: [1], defenders: [2] };
     vi.stubGlobal("pack", { states: [], events: [war] });
     const battle = Events.get(BattleReplays.keep(fight(), GROUND, "test"))!;

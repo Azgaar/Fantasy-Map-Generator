@@ -25,7 +25,7 @@ import { declareDefaultFonts } from "@/services/fonts";
 import { adoptLegacyIconSlots } from "@/services/io/styles-legacy";
 import { registerServiceWorker } from "@/services/platform";
 import { checkLoadParameters } from "@/services/url-params";
-import { cleanupData, VERSION } from "@/services/versioning";
+import { cleanupData, compareVersions, PREVIOUS_VERSION, VERSION } from "@/services/versioning";
 import type { GridGraph } from "@/types/grid-graph";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors, showReports } from "@/ui/dialog/dialog-helpers";
@@ -48,6 +48,8 @@ export async function boot(): Promise<void> {
   initShell();
   declareDefaultFonts();
 
+  if (PREVIOUS_VERSION && compareVersions(PREVIOUS_VERSION, VERSION).isOlder)
+    (await import("@/services/io/auto-update")).migrateStoredOptions(PREVIOUS_VERSION);
   Options.restore();
   await Options.fromIndexedDB(); // icons and name bases, needed before the first map draws
   adoptLegacyIconSlots(options.map.military.units); // the unit types a browser kept from before v1.154.0

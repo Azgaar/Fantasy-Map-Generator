@@ -11,6 +11,7 @@ import {
   weightOf
 } from "@/data/name-concepts";
 import { Goods } from "@/model/economy/goods-generator";
+import { Biomes, type BiomeType } from "@/model/physical/biomes-generator";
 import type { Burg } from "@/model/political/burgs-generator";
 import type { NameBase } from "@/types/names";
 import { pickWeighted } from "@/utils/probability-utils";
@@ -25,13 +26,7 @@ export type Place = Pick<Burg, "cell" | "x" | "y" | "culture" | "port" | "capita
 
 const BIG_RIVER_FLUX = 100; // from where a river carries boats
 const [MOUNTAIN, HIGH_HILL, HILL] = [62, 45, 35]; // heights
-// the default biomes' ids
-const DESERTS = [1, 2];
-const GRASSLANDS = [3, 4];
-const FORESTS = [5, 6, 7, 8, 9];
-const COLD = [9, 10, 11];
-const HOT = [1, 3, 5, 7];
-const WETLAND = 12;
+const [COLD, HOT] = [2, 20]; // °C of the year: a place no warmer, or no cooler, is named for it
 const [BIG_SCORE, SMALL_SCORE] = [0.6, 0.3]; // of the best placement score: a burg of no size above is big, below small
 const PLAIN = 1; // how well a concept that fits anywhere fits, against one the place asks for (2 to 4)
 const GOOD = 4; // how much better a concept fits where the good it names is made
@@ -104,17 +99,18 @@ class SitesModule {
       if (isMouth || cells.conf[cell]) site.mouth = 4;
     }
 
-    const [height, biome] = [cells.h[cell], cells.biome[cell]];
+    const [height, temperature] = [cells.h[cell], grid.cells.temp[cells.g[cell]]];
+    const is = (type: BiomeType) => Biomes.is(cells.biome[cell], type);
     if (height >= MOUNTAIN) site.mountain = 3;
     else if (height >= HIGH_HILL) site.hill = 3;
     else if (height >= HILL) site.hill = 2;
-    else if (GRASSLANDS.includes(biome)) site.plain = 2;
-    else if (FORESTS.includes(biome)) site.plain = 1; // the fields cleared around a burg
-    if (FORESTS.includes(biome)) site.forest = 2;
-    if (biome === WETLAND) site.marsh = 3;
-    if (DESERTS.includes(biome)) site.desert = 3;
-    if (COLD.includes(biome)) site.cold = 2;
-    if (HOT.includes(biome)) site.hot = 1;
+    else if (is("nomadic") && !is("desert")) site.plain = 2;
+    else if (is("forest")) site.plain = 1; // the fields cleared around a burg
+    if (is("forest")) site.forest = 2;
+    if (is("wetland")) site.marsh = 3;
+    if (is("desert")) site.desert = 3;
+    if (temperature <= COLD) site.cold = 2;
+    if (temperature >= HOT) site.hot = 1;
 
     const good = [cell, ...cells.c[cell]].map(near => Goods.get(cells.good?.[near])).find(Boolean);
     if (good?.tags.some(tag => tag === "ore" || tag === "metal" || tag === "mineral")) site.ore = 3;

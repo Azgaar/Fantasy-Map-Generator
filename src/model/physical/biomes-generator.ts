@@ -1,11 +1,11 @@
-import { type Biome, type BiomeRule, getDefaultBiomes, UNCLAIMED_BIOME } from "@/data/biomes";
+import { BIOME_TYPES, type Biome, type BiomeRule, type BiomeType, getDefaultBiomes } from "@/data/biomes";
 import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { Options } from "@/model/options/options-model";
 import { Koppen } from "@/model/physical/climate/koppen";
 import { requireColor } from "@/utils/color-utils";
 import { requireName } from "@/utils/validation-utils";
 
-export type { Biome, BiomeRule } from "@/data/biomes";
+export type { Biome, BiomeRule, BiomeType } from "@/data/biomes";
 
 const RANGES = ["height", "temp", "prec"] as const;
 
@@ -27,6 +27,32 @@ class BiomesGenerator {
 
     const { h: heights, g: gridReference } = pack.cells;
     pack.cells.biome = Uint8Array.from(heights, (height, cellId) => this.getId(gridReference[cellId], height));
+  }
+
+  /** Whether a biome is of a type: "water", "forest"… What depends on a biome asks this, never its id or name */
+  is(biomeId: number, type: BiomeType): boolean {
+    return options.map.biomes[biomeId]?.types?.includes(type) ?? false;
+  }
+
+  /** Set a biome's types, any of: water, desert, forest, wetland, ice, nomadic; none is plain land. A water biome is given to cells under the sea level, the others to land; cells follow when biomes are regenerated */
+  setTypes(biomeId: number, types: BiomeType[]): void {
+    const biome = this.living(biomeId);
+    if (!Array.isArray(types)) throw new Error(`Types are a list of: ${BIOME_TYPES.join(", ")}`);
+    const unknown = types.find(type => !BIOME_TYPES.includes(type));
+    if (unknown) throw new Error(`"${unknown}" is not a biome type. Types: ${BIOME_TYPES.join(", ")}`);
+    const kept = BIOME_TYPES.filter(type => types.includes(type));
+    if (kept.includes("water") !== this.is(biomeId, "water")) this.requireAnother(biomeId);
+    if (kept.length) biome.types = kept;
+    else delete biome.types;
+    Options.save();
+  }
+
+  /** the biome a cell takes when no rule claims it: the first one of the water, or of the land */
+  getUnclaimed(isWater: boolean): number {
+    for (const { i, removed, types } of options.map.biomes) {
+      if (!removed && (types?.includes("water") ?? false) === isWater) return i;
+    }
+    return options.map.biomes.find(biome => !biome.removed)?.i ?? 0; // a set with no biome of the kind
   }
 
   /** Rename a biome */
@@ -77,21 +103,19 @@ class BiomesGenerator {
     return i;
   }
 
-  /** Remove a custom biome that no cell uses; the generated biomes stay */
+  /** Remove a biome that no cell uses */
   remove(biomeId: number): void {
-    this.living(biomeId);
-    if (biomeId <= 12) throw new Error(`Biome ${biomeId} is a generated biome and cannot be removed`);
+    const biome = this.living(biomeId);
     if (pack.cells.biome.includes(biomeId)) throw new Error(`Biome ${biomeId} still has cells; paint them over first`);
-    const biome = options.map.biomes[biomeId];
+    this.requireAnother(biomeId);
     biome.removed = true;
     delete biome.rules;
     Options.save();
   }
 
-  /** Set the land a biome is given when biomes are generated: a list of rules, or null for a biome that is only painted. A rule holds when all it names holds: `koppen`, Köppen codes such as "Csa"; `height`, 20 to 100; `temp`, °C of the year; `prec`, mm a year; each of the three a `[min, max]` with null for an open bound. Land takes the biome of the rule that names the most, the later one of equals. Cells follow when biomes are regenerated */
+  /** Set the cells a biome is given when biomes are generated: a list of rules, or null for a biome that is only painted. A rule holds when all it names holds: `koppen`, Köppen codes such as "Csa"; `height`, 20 (the sea level) to 100, below 20 for a water biome; `temp`, °C of the year; `prec`, mm a year; each of the three a `[min, max]` with null for an open bound. A cell takes the biome of the rule that names the most, the later one of equals: land a land biome, water a water one. Cells follow when biomes are regenerated */
   setRules(biomeId: number, rules: BiomeRule[] | null): void {
     const biome = this.living(biomeId);
-    if (!biomeId) throw new Error("Biome 0 is the water biome; land cannot take it");
     if (rules !== null && !Array.isArray(rules)) throw new Error("Rules are a list: [{ koppen, prec }, …]");
 
     const kept = (rules ?? []).map(rule => this.readRule(rule)).filter(rule => Object.keys(rule).length);
@@ -111,22 +135,30 @@ class BiomesGenerator {
     Options.save();
   }
 
-  /** Paint land cells with a biome; a cell's rural population does not follow until population is regenerated */
+  /** Paint cells with a biome: land with a land biome, water with a water one; a cell's rural population does not follow until population is regenerated */
   setCells(biomeId: number, cellIds: number[]): void {
     this.living(biomeId);
-    if (!biomeId) throw new Error("Biome 0 is the water biome; land cannot take it");
+    const isWater = this.is(biomeId, "water");
     const { cells } = pack;
     if (!Array.isArray(cellIds) || !cellIds.length) throw new Error("Name at least one cell");
     for (const cell of cellIds) {
       if (!Number.isInteger(cell) || cell < 0 || cell >= cells.i.length) throw new Error(`Cell ${cell} does not exist`);
-      if (cells.h[cell] < this.MIN_LAND_HEIGHT) throw new Error(`Cell ${cell} is water; biomes are painted on land`);
+      if (cells.h[cell] < this.MIN_LAND_HEIGHT !== isWater)
+        throw new Error(
+          `Cell ${cell} is ${isWater ? "land" : "water"}; biome ${biomeId} is painted on ${isWater ? "water" : "land"}`
+        );
     }
     for (const cell of cellIds) cells.biome[cell] = biomeId;
   }
 
-  /** Restore the generated biomes: their default names, colors, habitability and rules, and the cells they cover. Custom biomes are removed */
+  /** Restore the default biomes: their names, colors, habitability, types and rules, and the cells they cover. Custom biomes are removed, and the relief rules of them alone */
   restore(): void {
     options.map.biomes = getDefaultBiomes();
+    const isKept = (biomeId: number) => biomeId < options.map.biomes.length;
+    options.map.relief.rules = options.map.relief.rules.filter(
+      rule => !rule.biomes?.length || rule.biomes.some(isKept)
+    );
+    for (const rule of options.map.relief.rules) if (rule.biomes) rule.biomes = rule.biomes.filter(isKept);
     Options.save();
     this.define();
   }
@@ -137,9 +169,9 @@ class BiomesGenerator {
     return biome;
   }
 
-  /** the biome of a grid cell at a height: the one whose rule names the most of those the cell meets, the later of equals; water is marine */
+  /** the biome of a grid cell at a height: the one whose rule names the most of those the cell meets, the later of equals. Water takes a water biome, land another; a cell no rule claims the first of them */
   getId(gridCell: number, height: number): number {
-    if (height < this.MIN_LAND_HEIGHT) return 0;
+    const isWater = height < this.MIN_LAND_HEIGHT;
     const values = { height, temp: grid.cells.temp[gridCell], prec: grid.cells.prec[gridCell] * 100 };
     let koppen: KoppenClass | undefined;
     const meets = (rule: BiomeRule) => {
@@ -152,10 +184,10 @@ class BiomesGenerator {
       return rule.koppen.includes(koppen);
     };
 
-    let id = UNCLAIMED_BIOME;
+    let id = -1;
     let most = 0;
-    for (const { i, rules, removed } of options.map.biomes) {
-      if (!rules || removed) continue;
+    for (const { i, rules, removed, types } of options.map.biomes) {
+      if (!rules || removed || (types?.includes("water") ?? false) !== isWater) continue;
       for (const rule of rules) {
         const count = Object.keys(rule).length;
         if (count < most || !meets(rule)) continue;
@@ -163,7 +195,16 @@ class BiomesGenerator {
         most = count;
       }
     }
-    return id;
+    return id === -1 ? this.getUnclaimed(isWater) : id;
+  }
+
+  /** the land and the water each keep a biome */
+  private requireAnother(biomeId: number): void {
+    const isWater = this.is(biomeId, "water");
+    const another = options.map.biomes.some(
+      ({ i, removed }) => !removed && i !== biomeId && this.is(i, "water") === isWater
+    );
+    if (!another) throw new Error(`This is the only ${isWater ? "water" : "land"} biome`);
   }
 
   /** a rule with only what says something */

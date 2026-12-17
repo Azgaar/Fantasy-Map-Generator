@@ -2,6 +2,10 @@
 import type { ReliefPool } from "@/model/physical/relief-generator";
 import type { KoppenClass } from "./koppen";
 
+/** what a biome is to what depends on it: water is given to cells under the sea level, the rest say what covers the land */
+export const BIOME_TYPES = ["water", "desert", "forest", "wetland", "ice", "nomadic"] as const;
+export type BiomeType = (typeof BIOME_TYPES)[number];
+
 export interface Biome {
   i: number;
   name: string;
@@ -11,6 +15,7 @@ export interface Biome {
   iconsDensity: number;
   icons: ReliefPool;
   cost: number;
+  types?: BiomeType[]; // absent: plain land
   removed?: boolean;
   note?: string;
   rules?: BiomeRule[]; // the land it is given at generation; absent: it is only painted
@@ -29,11 +34,21 @@ export interface BiomeRule {
 const pool = (weights: Record<string, number>): ReliefPool =>
   Object.fromEntries(Object.entries(weights).map(([entry, weight]) => [entry, { weight }]));
 
-/** the biomes a Map starts with; a biome's id is its place in the list. A Köppen class alone gives the forest, grass or desert of its climate;
+/** the biomes a Map starts with; a biome's id is its place in the list, and nothing reads it: what depends on a biome asks its types. A Köppen class alone gives the forest, grass or desert of its climate;
  * the rain of the year parts the dry and the wet end of a class, at more rain the warmer the class; wetland is the lowest wet ground */
 export function getDefaultBiomes(): Biome[] {
   return [
-    { i: 0, name: "Marine", color: "#466eab", habitability: 0, development: 0, iconsDensity: 0, icons: {}, cost: 10 },
+    {
+      i: 0,
+      name: "Marine",
+      color: "#466eab",
+      habitability: 0,
+      development: 0,
+      iconsDensity: 0,
+      icons: {},
+      cost: 10,
+      types: ["water"]
+    },
     {
       i: 1,
       name: "Hot desert",
@@ -43,6 +58,7 @@ export function getDefaultBiomes(): Biome[] {
       iconsDensity: 27,
       icons: pool({ dune: 3, cactus: 6, deadTree: 1 }),
       cost: 200,
+      types: ["desert", "nomadic"],
       rules: [{ koppen: ["BWh"] }]
     },
     {
@@ -54,6 +70,7 @@ export function getDefaultBiomes(): Biome[] {
       iconsDensity: 20,
       icons: pool({ dune: 9, deadTree: 1 }),
       cost: 150,
+      types: ["desert", "nomadic"],
       rules: [{ koppen: ["BWk"] }]
     },
     {
@@ -76,6 +93,7 @@ export function getDefaultBiomes(): Biome[] {
       iconsDensity: 120,
       icons: pool({ grass: 1 }),
       cost: 50,
+      types: ["nomadic"],
       rules: [
         { koppen: ["BSk"] },
         { koppen: ["Dfb", "Dsb", "Dwb"], prec: [null, 450] },
@@ -92,6 +110,7 @@ export function getDefaultBiomes(): Biome[] {
       iconsDensity: 120,
       icons: pool({ acacia: 8, palm: 1 }),
       cost: 70,
+      types: ["forest"],
       rules: [{ koppen: ["Af", "Am", "Aw", "Cwa"] }]
     },
     {
@@ -103,6 +122,7 @@ export function getDefaultBiomes(): Biome[] {
       iconsDensity: 120,
       icons: pool({ deciduous: 2, conifer: 1 }),
       cost: 70,
+      types: ["forest"],
       rules: [{ koppen: ["Cfa", "Cfb", "Csa", "Csb", "Cwb", "Dfa", "Dfb", "Dsa", "Dsb", "Dwa", "Dwb"] }]
     },
     {
@@ -114,6 +134,7 @@ export function getDefaultBiomes(): Biome[] {
       iconsDensity: 150,
       icons: pool({ acacia: 5, palm: 3, deciduous: 1, swamp: 1 }),
       cost: 80,
+      types: ["forest"],
       rules: [
         { koppen: ["Af"], prec: [2000, null] },
         { koppen: ["Am"], prec: [2500, null] }
@@ -128,6 +149,7 @@ export function getDefaultBiomes(): Biome[] {
       iconsDensity: 150,
       icons: pool({ deciduous: 6, conifer: 1, swamp: 1 }),
       cost: 90,
+      types: ["forest"],
       rules: [
         { koppen: ["Cfb", "Cfc", "Csb", "Cwb", "Cwc"], prec: [1500, null] },
         { koppen: ["Cfa"], prec: [2000, null] }
@@ -142,6 +164,7 @@ export function getDefaultBiomes(): Biome[] {
       iconsDensity: 100,
       icons: pool({ coniferSnow: 1 }),
       cost: 200,
+      types: ["forest"],
       rules: [
         { koppen: ["Cfc", "Csc", "Cwc", "Dfc", "Dfd", "Dsc", "Dsd", "Dwc", "Dwd"] },
         { koppen: ["Dfb", "Dsb", "Dwb"], temp: [null, 3] }
@@ -167,6 +190,7 @@ export function getDefaultBiomes(): Biome[] {
       iconsDensity: 0,
       icons: {},
       cost: 5000,
+      types: ["ice"],
       rules: [{ koppen: ["EF"] }]
     },
     {
@@ -178,6 +202,7 @@ export function getDefaultBiomes(): Biome[] {
       iconsDensity: 250,
       icons: pool({ swamp: 1 }),
       cost: 150,
+      types: ["wetland"],
       rules: [
         { height: [null, 21], temp: [0, 6], prec: [700, null] },
         { height: [null, 21], temp: [6, 18], prec: [1500, null] },
@@ -186,5 +211,3 @@ export function getDefaultBiomes(): Biome[] {
     }
   ];
 }
-
-export const UNCLAIMED_BIOME = 4; // grassland: what land that meets no biome's rules becomes

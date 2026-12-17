@@ -65,17 +65,6 @@ it("never carries a loaded file's view-only flag into the next session", () => {
   expect(options.map.viewOnly).toBeUndefined();
 });
 
-it("keeps this browser's sets when its winds are the six directions of an earlier version", () => {
-  const stored = Options.getDefaultOptions();
-  stored.map.military.units = [{ ...UNIT, name: "own" }] as MapData["military"]["units"];
-  (stored.map.climate as { winds: unknown }).winds = [225, 45, 180, 315, 135, 0];
-  localStorage.setItem("fmg-options", JSON.stringify(stored));
-  Options.restore();
-
-  expect(options.map.military.units.map(unit => unit.name)).toEqual(["own"]);
-  expect(options.map.climate.winds.map(wind => wind.direction)).toEqual([225, 45, 180, 315, 135, 0]);
-});
-
 it("keeps reset defaults independent from edited 3D settings", () => {
   const initial = Options.getDefaultOptions().app.threeD.sun.x;
   Options.reset();

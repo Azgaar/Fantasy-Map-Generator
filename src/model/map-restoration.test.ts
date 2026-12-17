@@ -770,7 +770,9 @@ describe("restoreRelief", () => {
   const icon = (ref: object, x: number) => ({ ...ref, x: x - 2, y: -2, s: 4 });
 
   it("drops icons where land went under the sea unless the sea has them, and places relief on raised land", () => {
-    options.map.biomes = [{ icons: { "glyph-whale": { weight: 1 } } }] as unknown as typeof options.map.biomes;
+    options.map.biomes = [
+      { types: ["water"], icons: { "glyph-whale": { weight: 1 } } }
+    ] as unknown as typeof options.map.biomes;
     const parent = graph({
       cells: lineCells([25, 25, 10]),
       relief: [

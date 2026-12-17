@@ -712,7 +712,7 @@ The inputs are `options.map.climate`, keyed `climate`. Applying one also writes 
 | Edit (where)                                                                   | Operation                                                              | Status                   |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------ |
 | Good name, icon, color, price, unit, tags (Good editor)                        | `Goods.rename`, `setIcon`, `recolor`, `setPrice`, `setUnit`, `setTags` | Registered               |
-| Good chance, recipes, biome output, multipliers, demand coverage (Good editor) | `Goods.setProduction(goodId, rules)`                                   | Registered               |
+| Good chance, recipes, Köppen output, multipliers, demand coverage (Good editor) | `Goods.setProduction(goodId, rules)`                                   | Registered               |
 | Add, remove a good, restore defaults, assign a good to a cell (Goods editor)   | `Goods.add`, `remove`, `restore()`, `setCells(goodId, cells)`          | Snapshot: `cells.good`   |
 | Market name, color (Market overview, Markets overview)                         | `Markets.rename(marketId, name)`, `recolor(marketId, color)`           | Registered               |
 | Add at a burg, relocate, remove, paint territory                               | `Markets.add(burgId)`, `move(marketId, burgId)`, `remove`, `setCells`  | Snapshot: `cells.market` |

@@ -930,7 +930,7 @@ The countryside produces raw goods depending on its people and biome. Burgs make
 
 ### How do I make a good more or less common?
 
-For a raw good, change its biome output or deposits in the Goods Editor: its price and demand coverage do not change how much is gathered. For a manufactured good, workers choose what pays best, so use multipliers first, then its recipe, demand coverage and base price, and combine them for a big change. See the Economy page
+For a raw good, change its rural production (by Köppen climate class) or deposits in the Goods Editor: its price and demand coverage do not change how much is gathered. For a manufactured good, workers choose what pays best, so use multipliers first, then its recipe, demand coverage and base price, and combine them for a big change. See the Economy page
 
 ### What does the Goods layer show?
 
@@ -1267,6 +1267,10 @@ Yes: turn on the Köppen layer in the Layers tab, or pick the "Climate: Köppen 
 ### Can I change which biome a climate gets?
 
 Yes: open the Biomes Editor and press the Biome Rules button. Each biome has one or more rules and is given the land that meets any of them. A rule asks for Köppen climate classes, a height range, a temperature range, a precipitation range, or several of these at once; the plus on the last line of a biome adds a rule and the bin removes one. By default a biome asks for the classes of its climate, and the grass, rainforest and wetland biomes also for rain, more of it the warmer the climate. Where several biomes fit, the rule that asks the most wins, and of equals the later one, so a custom biome beats a default one that asks for as much. Change the rules of a biome, or give rules to a custom biome to have it generated, then press Apply to re-define the biomes of all cells; painted biomes are replaced
+
+### What are biome types?
+
+Types say what a biome is to those who live, travel and fight there: water, desert, forest, wetland, ice or nomadic, any number of them, set in the Types column of the Biomes Editor. A water biome is given to cells under the sea level, the others to land. Nomadic cultures, burgs and states arise in nomadic biomes and hunting ones in forest biomes; nomads shun forests; forest and wetland hide troops and give a battlefield its woods; names and journey stories take their words from the types. A biome with no type is plain land. Goods, military unit limits, burg groups, sacred sites and migrating animals do not ask the biome: they follow the Köppen climate class.
 
 ### Why does the same seed give a different map than before v1.163?
 

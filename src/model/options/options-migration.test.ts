@@ -78,14 +78,14 @@ it("preserves legacy burg groups with comma-separated biome filters through a re
   const groups = structuredClone(options.map.burgs.groups);
 
   expect(groups).toHaveLength(9);
-  expect(groups.find(group => group.name === "caravanserai")?.biomes).toEqual([1, 2, 3]);
-  expect(groups.find(group => group.name === "trading_post")?.biomes).toEqual([5, 6, 7, 8, 9, 10, 11, 12]);
+  expect(groups.find(group => group.name === "caravanserai")?.koppen).toEqual(["Aw", "BWh", "BWk", "BSh"]);
+  expect(groups.find(group => group.name === "trading_post")?.koppen).not.toContain("BWh");
   Options.applyLoaded(JSON.parse(JSON.stringify(options.map)));
   expect(options.map.burgs.groups).toEqual(groups);
   expect(console.warn).not.toHaveBeenCalled();
 });
 
-it.each(["biomes", "states", "cultures", "religions"] as const)("normalizes legacy %s filters", key => {
+it.each(["states", "cultures", "religions"] as const)("normalizes legacy %s filters", key => {
   const data = legacyFile();
   const parts = data[1].split("|");
   const legacy = JSON.parse(parts[19]);
