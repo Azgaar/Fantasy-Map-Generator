@@ -6,6 +6,8 @@ import { HEAT } from "./parameters";
 import { ClimateRaster } from "./raster";
 
 class HeatModule {
+  private readonly inland = new WeakMap<Raster, Float32Array>(); // every step of a solve asks for it
+
   /** annual temperature at sea level: straight lines through the three options, flatter in the tropics */
   getAnnual(latitude: number, { equator, northPole, southPole }: Temperatures): number {
     const [north, south] = HEAT.tropics;
@@ -43,7 +45,12 @@ class HeatModule {
 
   /** share of land around every sample: 0 on open sea, 1 deep inland */
   getInland(raster: Raster): Float32Array {
-    return ClimateRaster.blur(Float32Array.from(raster.land), raster.nx, raster.ny, HEAT.inlandRadius / raster.deg);
+    let inland = this.inland.get(raster);
+    if (!inland) {
+      inland = ClimateRaster.blur(Float32Array.from(raster.land), raster.nx, raster.ny, HEAT.inlandRadius / raster.deg);
+      this.inland.set(raster, inland);
+    }
+    return inland;
   }
 
   /** sea-level temperature of a season before anything moves heat: `phase` is 1 in July and -1 in January */

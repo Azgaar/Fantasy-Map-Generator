@@ -751,7 +751,9 @@ function editBurgLegend(): void {
 
 /** the Köppen class of the burg and its temperature on the current date */
 function showClimate(): void {
-  const { cell } = pack.burgs[getSelectedId()];
+  const burg = pack.burgs[getSelectedId()];
+  if (!burg || burg.removed) return; // regenerated away
+  const { cell } = burg;
   const climate = Koppen.getClass(cell);
   const temperature = Climate.getDay(Lore.getDay()).temp[pack.cells.g[cell]];
   const { month, day } = options.map.lore.calendar;

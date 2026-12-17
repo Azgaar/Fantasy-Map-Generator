@@ -66,9 +66,14 @@ class CoordinatesModule {
 
   /** calculate the map lat/lon box from its size and position */
   calculate(): void {
-    const sizeFraction = options.map.geography.mapSize / 100;
-    const latShift = options.map.geography.latitude / 100;
-    const lonShift = options.map.geography.longitude / 100;
+    options.map.geography.coordinates = this.getBox(options.map.geography);
+  }
+
+  /** the lat/lon box of a size and position, in percent of the world */
+  getBox({ mapSize, latitude, longitude }: { mapSize: number; latitude: number; longitude: number }) {
+    const sizeFraction = mapSize / 100;
+    const latShift = latitude / 100;
+    const lonShift = longitude / 100;
 
     const latT = rn(sizeFraction * 180, 1);
     const latN = rn(90 - (180 - latT) * latShift, 1);
@@ -78,7 +83,7 @@ class CoordinatesModule {
     const lonE = rn(180 - (360 - lonT) * lonShift, 1);
     const lonW = rn(lonE - lonT, 1);
 
-    options.map.geography.coordinates = { latT, latN, latS, lonT, lonW, lonE };
+    return { latT, latN, latS, lonT, lonW, lonE };
   }
 
   private getSizeAndPosition(template: string, isPartial: boolean): SizeAndPosition {

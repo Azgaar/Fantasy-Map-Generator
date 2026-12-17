@@ -11,7 +11,8 @@ export const RASTER = {
   maxSamples: 200, // on the longer side of the Map
   padding: 0.3, // of the longer side, on every side
   seaArea: 16, // square degrees: smaller enclosed water is a lake without currents
-  lakeArea: 900 // square degrees: smaller enclosed water is a giant lake, larger is a sea like the open one
+  lakeArea: 900, // square degrees: smaller enclosed water is a giant lake, larger is a sea like the open one
+  ownInset: 0.06 // of the Map's shorter side: the monsoons and gyres the model places keep this far off its edge
 };
 
 export const HEAT = {
@@ -72,10 +73,10 @@ export const WINDS = {
   monsoon: [25, 45], // latitudes: the trades give way in full up to the first, the westerlies not at all from the second
   drive: 1.3, // makes a monsoon of strength 100 blow about as fast as the prevailing winds
   // the monsoons the model places itself
-  thermal: 2.5, // pressure per °C the land's seasons stand off the sea's
-  heatLow: 5, // and per °C the year of hot land stands off the sea's: the heat that draws a monsoon
+  heatLow: 5, // °C a degree of hot land's year above the sea's adds to how far its seasons stand off: the heat that draws a monsoon
   pressureRadius: 10, // degrees the land's heat is felt over
   ownContrast: 15, // °C: land that stands off the sea less has no monsoon
+  ownFull: 35, // °C: land that stands off it this far has a monsoon of strength 100
   ownReach: [8, 20], // degrees north and south: a taller monsoon dries the equator
   ownSpan: 40, // degrees east and west: one monsoon for a wide land, not several side by side
   ownMonsoons: 8 // at most

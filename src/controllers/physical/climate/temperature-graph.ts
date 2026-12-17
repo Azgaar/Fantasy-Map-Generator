@@ -187,7 +187,10 @@ function open(burgId: number): void {
   Dialog.open(DIALOG_ID, {
     title: t("Climate of {{- burg}}", { burg: burg.name }),
     resizable: false,
-    position: { my: "center", at: "center", of: "svg" }
+    position: { my: "center", at: "center", of: "svg" },
+    onRefresh: () => {
+      if (pack.burgs[burgId] && !pack.burgs[burgId].removed) open(burgId); // its climate may have changed
+    }
   });
 }
 

@@ -6,6 +6,7 @@ import { MapEntities } from "@/model/map-entities";
 import { Options } from "@/model/options/options-model";
 import { Climate } from "@/model/physical/climate/climate";
 import { updateClimate } from "@/model/physical/climate/update-climate";
+import { Ice } from "@/model/physical/ice-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Events } from "@/model/story/events";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
@@ -157,7 +158,9 @@ class ProposalLifecycle {
     Events.reload(); // events are written as rows, past its index
     if (change.keys.has(Change.CLIMATE)) {
       Climate.forget();
+      Ice.generate();
       Routes.sync(); // its river edges follow the rivers
+      Layers.draw("ice");
     }
     Layers.draw(...change.layers);
     this.refreshStyle(change.stylePaths);

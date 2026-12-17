@@ -83,7 +83,7 @@ class Resampler {
     Grid.openNearSeaLakes();
 
     Coordinates.calculate(); // temperature and precipitation are carried from the parent: a part keeps the climate of the whole
-    Climate.movePlaced(projection, scale);
+    Climate.movePlaced(projection);
 
     Pack.generate();
     if (!pack.cells.i.length) throw new Error("The area holds no land");

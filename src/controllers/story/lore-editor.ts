@@ -203,6 +203,7 @@ function onLoreChange(event: Event): void {
 /** the displays of the current date follow it */
 function redrawDate(): void {
   if (options.app.climate.mode === "date") Layers.draw("temperature", "precipitation", "winds", "currents");
+  refreshEditors(); // a burg's temperature is told for the date
   if (Dialog.isOpen("climateEditor")) void Controllers.ClimateEditor.refresh();
 }
 

@@ -602,7 +602,7 @@ Rendering of ocean cells can be set via the checkbox in Style -> Heightmap -> oc
 
 ### Is temperature the averaged temperature across the entire year (all temps added, then divided by 365)? Or is it something else?
 
-Temperature is the annual average. To see a month instead, pick it under Month in Style -> Temperature, Precipitation or Winds: any month, or Current date, which is set in the Lore Editor
+The Temperature layer shows the current date by default, which is set in the Lore Editor. Pick Year under Month in Style -> Temperature, Precipitation, Winds or Currents for the annual average, or any month. Biomes and rivers always use the annual average
 
 ### Is there any way that I can recreate a map if all I have is a screenshot?
 
@@ -1050,7 +1050,7 @@ Yes. The 3D settings dialog has a screenshot button that saves the current view 
 
 ### How do I switch between political, cultural and other map types?
 
-Use the Layers preset select at the top of the Layers tab: Political, Cultural, Religions, Provinces, Biomes, Heightmap, Physical, Places of interest, Goods and production, Trade map, Military, Emblems and Pure landmass. You can also toggle individual layers and save the current combination as your own preset with the plus button
+Use the Layers preset select at the top of the Layers tab: Political, Cultural, Religions, Provinces, Biomes, Heightmap, Physical, Climate: Temperature, Climate: Precipitation, Climate: Winds, Climate: Currents, Places of interest, Goods and production, Trade map, Military, Emblems and Pure landmass. You can also toggle individual layers and save the current combination as your own preset with the plus button
 
 ### Is there a search? How do I find a burg, state or river by name?
 
@@ -1214,7 +1214,7 @@ Click a lake, press the plus next to Group and name a new group; the lake moves 
 
 ### How do I see winds and ocean currents?
 
-Turn on the Winds and Currents layers in the Layers tab, or pick the Climate map preset. Winds show the map's current date until you pick a month or the year under Month in Style -> Winds; warm and cold currents have their own colours. Their look is set in Style -> Winds and Style -> Currents; to stop the animation set Display to Arrows there, for each of the two layers. Exported images always show them as lines with arrows
+Turn on the Winds and Currents layers in the Layers tab, or pick the Climate: Winds or Climate: Currents preset. Winds show the map's current date until you pick a month or the year under Month in Style -> Winds; warm and cold currents have their own colours. Their look is set in Style -> Winds and Style -> Currents; to stop the animation set Display to Arrows there, for each of the two layers. Exported images always show them as lines with arrows
 
 ### How do I change the winds?
 
@@ -1258,7 +1258,7 @@ Turn on the Winds layer and move the pointer over the map: the line at the botto
 
 ### Does the map have seasons?
 
-Yes. Pick a month under Month in Style -> Temperature, Precipitation, Winds or Currents: the four layers show it together, and the map's date does not change. Current date in the same list, the default, follows the day set in the Lore Editor (Options -> Configure -> Lore), and Year is the average of the year. Of a current only the drift with the wind changes with the month, so the current off a monsoon coast turns with the season; the gyres, and which currents are warm or cold, stay the same all year. The chart button beside Temperature in the Burg Editor shows the burg's climate through the year. Biomes and rivers use the annual average
+Yes. Pick a month under Month in Style -> Temperature, Precipitation, Winds or Currents: the four layers show it together, and the map's date does not change. Current date in the same list, the default, follows the day set in the Lore Editor (Options -> Configure -> Lore), and Year is the average of the year. Of a current only the drift with the wind changes with the month, so the current off a monsoon coast turns with the season; the gyres, and which currents are warm or cold, stay the same all year. The chart button on the Climate line of the Burg Editor shows the burg's climate through the year. Biomes and rivers use the annual average
 
 ### Can I see Köppen climate classes?
 

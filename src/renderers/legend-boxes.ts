@@ -2,6 +2,7 @@
 import { color, extent } from "d3";
 import { Legends } from "@/model/annotations/legends";
 import { getHeightUnitRatio, metersToHeight } from "@/model/units";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import { hasHeightTints } from "@/renderers/heightmap/draw-heightmap";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { legendPositions } from "@/renderers/legend-positions";
@@ -111,4 +112,14 @@ function refreshAltitude(): void {
   if (Legends.has(ALTITUDE)) show(ALTITUDE, getAltitudeItems(), noAltitudeMessage());
 }
 
-export const LegendBoxes = { show, hide, toggle, toggleAltitude, refreshAltitude };
+/** A shown Köppen box follows the classes on the Map, and goes when the biomes are shown in their place */
+function refreshKoppen(): void {
+  const name = ClimateDisplay.koppenLegend;
+  if (!Legends.has(name)) return;
+  const items = ClimateDisplay.isKoppenShown() ? ClimateDisplay.getKoppenLegend() : [];
+  if (!items.length) return void hide(name);
+  Legends.set(name, items);
+  Layers.draw("legend");
+}
+
+export const LegendBoxes = { show, hide, toggle, toggleAltitude, refreshAltitude, refreshKoppen };

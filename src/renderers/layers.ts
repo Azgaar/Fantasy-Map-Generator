@@ -291,7 +291,14 @@ const mapLayers = [
     keepContent: true,
     draw: drawLakes
   }),
-  new Layer({ id: "biomes", parent: "viewbox", draw: drawBiomes }),
+  new Layer({
+    id: "biomes",
+    parent: "viewbox",
+    draw: layer => {
+      drawBiomes(layer);
+      LegendBoxes.refreshKoppen();
+    }
+  }),
   new Layer({
     id: "cells",
     parent: "viewbox",

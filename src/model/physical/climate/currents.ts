@@ -4,7 +4,7 @@ import { extent, least } from "d3";
 import type { Flow, PlacedInput, PrevailingWind, Raster } from "@/types/climate";
 import { rn } from "@/utils/number-utils";
 import { Heat } from "./heat";
-import { CURRENTS, PLANET } from "./parameters";
+import { CURRENTS, PLANET, RASTER } from "./parameters";
 import { ClimateRaster } from "./raster";
 
 class CurrentsModule {
@@ -104,6 +104,7 @@ class CurrentsModule {
     const blowsEast = ({ direction }: PrevailingWind) => Math.sin((direction * Math.PI) / 180);
     const smallest = CURRENTS.ownSmallest / deg;
     const beyond = CURRENTS.ownBeyond / deg; // a sea that leaves the raster goes on
+    const inset = Math.min(cols, rows) * RASTER.ownInset; // its symbol is whole on the Map
     const gyres: PlacedInput[] = [];
 
     for (let n = 1; n < sorted.length; n++) {
@@ -113,7 +114,7 @@ class CurrentsModule {
 
       // its middle is kept on the Map: what is left of a gyre that lies further off is smaller
       const middle = (lat[0] - (north.latitude + south.latitude) / 2) / deg + 0.5; // in samples from the top
-      const cj = Math.max(oy, Math.min(oy + rows, middle));
+      const cj = Math.max(oy + inset, Math.min(oy + rows - inset, middle));
       const left = (north.latitude - south.latitude) / 2 / deg - Math.abs(middle - cj);
       if (left < smallest / 2) continue;
       const tall = Math.max(smallest, left);
@@ -138,7 +139,7 @@ class CurrentsModule {
         const half = (east - west) / parts / 2;
         for (let part = 0; part < parts; part++) {
           const centre = west + (2 * part + 1) * half;
-          const ci = Math.max(ox, Math.min(ox + cols, centre));
+          const ci = Math.max(ox + inset, Math.min(ox + cols - inset, centre));
           const kept = half - Math.abs(centre - ci);
           if (kept < smallest / 2) continue;
           const wide = Math.max(smallest, kept);

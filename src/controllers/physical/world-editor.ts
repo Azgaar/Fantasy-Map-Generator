@@ -1,4 +1,5 @@
-// The World Editor: the Map's size and place on the globe. The climate follows them
+// The World Editor: the Map's size and place on the globe. The climate follows them.
+// The dialog edits a draft: the Map gets it on Apply, or at once with auto-apply
 import { type GeoProjection, geoGraticule, geoOrthographic, geoPath } from "d3";
 import { EARTH_LAND } from "@/data/earth-land";
 import { Options } from "@/model/options/options-model";
@@ -38,6 +39,7 @@ const PRESETS = [
 
 class WorldEditorController {
   private dragged: GeoProjection | null = null; // the globe stays still while the Map is dragged on it
+  private draft: Record<Key, number> = { mapSize: 100, latitude: 50, longitude: 50 };
 
   open(): void {
     if (options.app.mode) return;
@@ -47,17 +49,23 @@ class WorldEditorController {
     Dialog.open(DIALOG_ID, {
       title: t("World Editor"),
       position: { my: "right top", at: "right-10 top+10", of: window },
-      buttons: [{ label: t("Apply"), onClick: App.updateWorld, tip: t("Apply current settings to the map") }],
+      buttons: [{ label: t("Apply"), onClick: this.apply, tip: t("Apply current settings to the map") }],
       footer: /* html */ `<div data-tip="${t("Automatically update world on input changes and button clicks")}">
         ${checkbox("worldAutoChange", `<i>${t("auto-apply changes")}</i>`, "checked")}
       </div>`
     });
   }
 
+  /** the Map's own values again: what was not applied is dropped */
   private draw(): void {
-    const values = options.map.geography;
+    const { mapSize, latitude, longitude } = options.map.geography;
+    this.draft = { mapSize, latitude, longitude };
+    this.fill();
+  }
+
+  private fill(): void {
     for (const slider of ensureEl("worldSettings").querySelectorAll<SliderInput>("slider-input")) {
-      slider.value = String(values[slider.dataset.key as Key]);
+      slider.value = String(this.draft[slider.dataset.key as Key]);
     }
     this.drawArea();
   }
@@ -71,9 +79,7 @@ class WorldEditorController {
     settings.addEventListener("change", this.onSettingInput);
     ensureEl("worldPreset").addEventListener("change", this.onPreset);
     ensureEl("worldGlobe").addEventListener("pointerdown", this.onGlobeDrag);
-    bindPinIcons(ensureEl(DIALOG_ID), key =>
-      KEYS.includes(key as Key) ? options.map.geography[key as Key] : undefined
-    );
+    bindPinIcons(ensureEl(DIALOG_ID), key => (KEYS.includes(key as Key) ? this.draft[key as Key] : undefined));
   }
 
   private getHtml(): string {
@@ -148,27 +154,23 @@ class WorldEditorController {
     </div>`;
   }
 
-  /** a slider writes its value straight into `options.map` and the globe shows it while it moves. Let go, it is pinned for the next map */
+  /** the globe shows a slider's value while it moves */
   private readonly onSettingInput = (event: Event): void => {
     const slider = event.target as SliderInput;
     const key = slider.dataset.key as Key;
     if (slider.localName !== "slider-input" || !KEYS.includes(key)) return; // the inputs inside it report through it
 
-    options.map.geography[key] = slider.valueAsNumber;
+    this.draft[key] = slider.valueAsNumber;
     this.drawArea();
-    if (event.type !== "change") return;
-    Pins.set(key, slider.valueAsNumber);
-    this.applyChange();
+    if (event.type === "change") this.applyChange();
   };
 
   private readonly onPreset = (event: Event): void => {
     const preset = PRESETS.find(({ id }) => id === (event.target as HTMLSelectElement).value);
     if (!preset) return;
     const { mapSize, latitude } = preset;
-    Object.assign(options.map.geography, { mapSize, latitude });
-    Pins.set("mapSize", mapSize);
-    Pins.set("latitude", latitude);
-    this.draw();
+    Object.assign(this.draft, { mapSize, latitude });
+    this.fill();
     this.applyChange();
   };
 
@@ -177,7 +179,7 @@ class WorldEditorController {
     const globe = event.currentTarget as SVGSVGElement;
     globe.setPointerCapture(event.pointerId);
     globe.classList.add("dragging");
-    this.dragged = getProjection();
+    this.dragged = this.getProjection();
     let moved = false;
 
     const move = (moveEvent: PointerEvent) => {
@@ -185,8 +187,8 @@ class WorldEditorController {
       const at = this.dragged?.invert?.([point.x, point.y]);
       if (!at) return;
       moved = true;
-      setCentre(at[0], at[1]);
-      this.draw();
+      this.setCentre(at[0], at[1]);
+      this.fill();
     };
     const end = () => {
       globe.removeEventListener("pointermove", move);
@@ -195,10 +197,7 @@ class WorldEditorController {
       globe.classList.remove("dragging");
       this.dragged = null;
       if (!moved) return;
-      const { latitude, longitude } = options.map.geography;
-      Pins.set("latitude", latitude);
-      Pins.set("longitude", longitude);
-      this.draw();
+      this.fill();
       this.applyChange();
     };
     globe.addEventListener("pointermove", move);
@@ -208,17 +207,28 @@ class WorldEditorController {
 
   /** a change applies at once while auto-apply is ticked, on the Apply button otherwise */
   private applyChange(): void {
-    Options.save();
-    if (findEl<HTMLInputElement>("worldAutoChange")?.checked) App.updateWorld();
+    if (findEl<HTMLInputElement>("worldAutoChange")?.checked) this.apply();
   }
+
+  /** the Map moves to where the dialog shows it; what was set by hand is pinned for the next map */
+  private readonly apply = (): void => {
+    const { geography } = options.map;
+    for (const key of KEYS) {
+      if (geography[key] === this.draft[key]) continue;
+      geography[key] = this.draft[key];
+      Pins.set(key, this.draft[key]);
+    }
+    Coordinates.calculate();
+    Options.save();
+    App.updateWorld();
+  };
 
   /** the Map's place on the globe, and its size in numbers */
   private drawArea(): void {
-    Coordinates.calculate(); // the lat/lon box is derived from size and shifts
     const { width, height } = options.map.graph;
     const { unit, scale } = options.map.units.distance;
-    const { mapSize, latitude } = options.map.geography;
-    const mc = options.map.geography.coordinates;
+    const { mapSize, latitude } = this.draft;
+    const mc = Coordinates.getBox(this.draft);
     const meridian = (height * 100) / mapSize; // px from pole to pole
     const earthShare = (meridian * scale * getKmInDistanceUnit()) / 200; // percent of 20k km; 0 for a custom unit
 
@@ -226,14 +236,13 @@ class WorldEditorController {
       `${rn(mc.latT)}° × ${rn(mc.lonT)}° = ${rn(width * scale)} × ${rn(height * scale)} ${unit}`;
     ensureEl("latitudeReadout").textContent = `${formatLatitude(mc.latN)} – ${formatLatitude(mc.latS)}`;
     ensureEl("longitudeReadout").textContent = `${formatLongitude(mc.lonW)} – ${formatLongitude(mc.lonE)}`;
-    `${rn(width * scale)} × ${rn(height * scale)} ${unit} (${width} × ${height} px)`;
     ensureEl("worldMeridian").textContent =
       `${t("Meridian")}: ${rn(meridian * scale)} ${unit}${earthShare ? ` = ${rn(earthShare)}% 🌏` : ""}`;
 
     const preset = PRESETS.find(one => one.mapSize === mapSize && one.latitude === latitude);
     ensureEl<HTMLSelectElement>("worldPreset").value = preset?.id ?? "custom";
 
-    const projection = this.dragged ?? getProjection();
+    const projection = this.dragged ?? this.getProjection();
     const path = geoPath(projection);
     const area = geoGraticule().extent([
       [mc.lonW, mc.latN],
@@ -246,28 +255,28 @@ class WorldEditorController {
     globe.querySelector(".earth")?.setAttribute("d", round(path(EARTH) ?? ""));
     globe.querySelector(".graticule")?.setAttribute("d", round(path(geoGraticule().step([30, 30])()) ?? ""));
   }
+
+  /** an orthographic globe turned to face the Map, tilted less than the Map's latitude so a pole stays in sight */
+  private getProjection(): GeoProjection {
+    const { latN, latS, lonW, lonE } = Coordinates.getBox(this.draft);
+    return geoOrthographic()
+      .translate([RADIUS, RADIUS])
+      .scale(RADIUS)
+      .clipAngle(90)
+      .rotate([-(lonW + lonE) / 2, (-(latN + latS) / 2) * 0.6]);
+  }
+
+  /** move the Map's centre to a point on the globe, keeping its size: the shifts are what is stored */
+  private setCentre(longitude: number, latitude: number): void {
+    const { latT, lonT } = Coordinates.getBox(this.draft);
+    const latN = minmax(latitude + latT / 2, -90 + latT, 90);
+    const lonE = minmax(longitude + lonT / 2, -180 + lonT, 180);
+    this.draft.latitude = latT >= 180 ? 50 : rn(((90 - latN) / (180 - latT)) * 100, 1);
+    this.draft.longitude = lonT >= 360 ? 50 : rn(((180 - lonE) / (360 - lonT)) * 100, 1);
+  }
 }
 
 export const WorldEditor = new WorldEditorController();
-
-/** an orthographic globe turned to face the Map, tilted less than the Map's latitude so a pole stays in sight */
-function getProjection(): GeoProjection {
-  const { latN, latS, lonW, lonE } = options.map.geography.coordinates;
-  return geoOrthographic()
-    .translate([RADIUS, RADIUS])
-    .scale(RADIUS)
-    .clipAngle(90)
-    .rotate([-(lonW + lonE) / 2, (-(latN + latS) / 2) * 0.6]);
-}
-
-/** move the Map's centre to a point on the globe, keeping its size: the shifts are what is stored */
-function setCentre(longitude: number, latitude: number): void {
-  const { latT, lonT } = options.map.geography.coordinates;
-  const latN = minmax(latitude + latT / 2, -90 + latT, 90);
-  const lonE = minmax(longitude + lonT / 2, -180 + lonT, 180);
-  options.map.geography.latitude = latT >= 180 ? 50 : rn(((90 - latN) / (180 - latT)) * 100, 1);
-  options.map.geography.longitude = lonT >= 360 ? 50 : rn(((180 - lonE) / (360 - lonT)) * 100, 1);
-}
 
 function formatLatitude(value: number): string {
   return `${Math.abs(rn(value))}°${value >= 0 ? "N" : "S"}`;

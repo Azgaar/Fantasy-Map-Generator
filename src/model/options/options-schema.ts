@@ -240,7 +240,8 @@ const placedInput = z.strictObject({
   reach: positive,
   span: positive.optional(), // its reach east and west, where that is not the same
   strength: z.number().min(-100).max(100),
-  off: z.boolean().optional() // kept in its place, and left out of the climate
+  off: z.boolean().optional(), // kept in its place, and left out of the climate
+  replaces: z.tuple([z.number(), z.number()]).optional() // where the model placed the one it stands for
 });
 const anomaly = z.strictObject({
   x: z.number(),
@@ -254,7 +255,7 @@ const climate = z.strictObject({
   temperature: z.strictObject({ equator: z.number(), northPole: z.number(), southPole: z.number() }),
   precipitation: nonNegative,
   winds: z.preprocess(upgradeWinds, z.array(prevailingWind).min(1)), // north to south
-  // monsoons and loops of current: null while the model places its own
+  // the user's monsoons and loops of current, changed or added: null while all are the model's own
   monsoons: z.array(placedInput.extend({ strength: percent })).nullable(),
   gyres: z.array(placedInput).nullable(),
   anomalies: z.array(anomaly)
