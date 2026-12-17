@@ -112,14 +112,20 @@ function refreshAltitude(): void {
   if (Legends.has(ALTITUDE)) show(ALTITUDE, getAltitudeItems(), noAltitudeMessage());
 }
 
-/** A shown Köppen box follows the classes on the Map, and goes when the biomes are shown in their place */
-function refreshKoppen(): void {
-  const name = ClimateDisplay.koppenLegend;
-  if (!Legends.has(name)) return;
-  const items = ClimateDisplay.isKoppenShown() ? ClimateDisplay.getKoppenLegend() : [];
-  if (!items.length) return void hide(name);
-  Legends.set(name, items);
+const KOPPEN = "Köppen classes";
+
+/** Show the Köppen box, the classes the Map has, or hide it if it is shown */
+function toggleKoppen(): void {
+  if (Legends.has(KOPPEN)) return void hide(KOPPEN);
+  Legends.set(KOPPEN, ClimateDisplay.getKoppenLegend());
   Layers.draw("legend");
 }
 
-export const LegendBoxes = { show, hide, toggle, toggleAltitude, refreshAltitude, refreshKoppen };
+/** Redraw a shown Köppen box after the climate has changed */
+function refreshKoppen(): void {
+  if (!Legends.has(KOPPEN)) return;
+  Legends.set(KOPPEN, ClimateDisplay.getKoppenLegend());
+  Layers.draw("legend");
+}
+
+export const LegendBoxes = { show, hide, toggle, toggleAltitude, refreshAltitude, toggleKoppen, refreshKoppen };

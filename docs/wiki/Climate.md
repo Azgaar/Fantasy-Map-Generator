@@ -18,7 +18,7 @@ Each of these is explained under [How the climate works](#how-the-climate-works)
 
 1. Open the _Layers_ tab. The four **Climate** presets show one thing at a time: temperature, precipitation, winds or currents. Pick **Climate: Winds**, then **Climate: Currents**. Moving trails show where the air and the water go.
 2. Pick **Climate: Temperature**. Bands of colour run between lines of equal temperature. The lines bend towards the pole along a warm current and towards the equator along a cold one.
-3. Pick **Climate: Precipitation** to see where the rain falls, and the **Biomes map** preset to see what grows there.
+3. Pick **Climate: Precipitation** to see where the rain falls, and **Climate: Biomes** to see what grows there.
 4. Open _Tools_ → _Climate_ for the **Climate Editor**.
 5. Move the **Month** slider from January to July and watch the temperature, the winds and the rain change.
 6. Open the **Gyres** section. The gyres appear on the map and the map is shaded by what they change. Move the pointer down the list to see what each gyre does on its own.
@@ -189,7 +189,7 @@ The map's date is set in the _Lore Editor_ (_Options_ → _Configure_ → _Lore_
 - **Year**: the average of the whole year.
 - **January** to **December**: the month you want to look at. The map's date stays as it is.
 
-The four layers always show the same month, and the line at the bottom says what a value is for: _Year_, a month such as _July_, or the date, _15 July_. The choice is kept in your browser for every map. Biomes and rivers always use the yearly average.
+The four layers always show the same month, and the line at the bottom says what a value is for: _Year_, a month such as _July_, or the date, _15 July_. The choice is kept in your browser for every map. Rivers always use the yearly average, and biomes and climate classes the whole year.
 
 ## The climate of a burg
 
@@ -197,7 +197,9 @@ Open the _Burg Editor_: its **Climate** line shows the temperature on the map's 
 
 ## Climate classes
 
-Tick **Köppen classes** in _Style_ → _Biomes_ to see them. To change which biome a climate gets, use the **Biomes Matrix** in the _Biomes Editor_.
+Turn on the **Köppen** layer to see the Köppen climate class of the land: tropical rainforest, hot desert, Mediterranean, tundra and the rest, 30 classes in all. _Tools_ → **Köppen** opens the overview of the classes: the cells, area and population each has on your map, as numbers or percentages, with buttons to show the legend and to save the table as CSV. Hover a line to outline the class on the map. A class is told from the twelve months of a place by the standard Köppen–Geiger definitions (Beck et al., 2023). It is a standard, so it cannot be edited.
+
+Biomes follow the classes, and the rain of the year tells the dry and the wet end of a climate apart. A hot desert climate is a hot desert and a tundra climate is tundra. A tropical climate is seasonal forest, savanna below about 1300 mm a year and rainforest from 2000 mm, or from 2500 mm where there is a dry season. A temperate or continental climate is deciduous forest, grassland where it is dry (below 450 mm in a cool climate, 800 mm in a hot one) and temperate rainforest from 1500 mm. The coldest continental land is taiga. Wetland is the lowest wet ground that is not frozen, and the warmer it is, the more rain it takes. To change which biome a climate gets, or to place a biome of your own, use the **Biome Rules** in the _Biomes Editor_.
 
 # The World Editor
 
@@ -215,7 +217,7 @@ See [Applying and keeping changes](#applying-and-keeping-changes) for **Apply** 
 
 Open it from _Tools_ → _Climate_. See [Applying and keeping changes](#applying-and-keeping-changes) for **Apply** and the locks.
 
-On top is a **globe** seen from the equator, coloured by the sea-level temperature of each latitude, with the map's frame and the prevailing winds as streaks running across its surface. Beside it are the **Layers** buttons: Temperature, Precipitation, Winds, Currents and Biomes. The **Month** slider under it previews any month on the globe and on those layers while the editor is open; it does not change the map's date.
+On top is a **globe** seen from the equator, coloured by the sea-level temperature of each latitude, with the map's frame and the prevailing winds as streaks running across its surface. Beside it are the **Layers** buttons: Temperature, Precipitation, Winds, Currents, Köppen and Biomes. The **Month** slider under it previews any month on the globe and on those layers while the editor is open; it does not change the map's date.
 
 Below are folding sections; only **Planet** is open at first. **Wiki** at the bottom of the editor opens this page.
 

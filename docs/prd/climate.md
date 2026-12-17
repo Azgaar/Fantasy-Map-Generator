@@ -130,8 +130,8 @@ What the user sees:
 - **A climate that follows the land.** Isotherms bend along coasts and currents. Deserts form in the dry belts, behind ranges and beside cold currents. Windward coasts are wet at any wind angle. Northern ports stay open where a warm current reaches them.
 - **Variety at every size.** A world shows its belts, a continent its coasts and interiors, an island its windward and lee sides. No Map is a world in miniature, and none is one flat gradient.
 - **A date.** Lore keeps the current date to the day, 15 July on a new Map. The winds, the temperature and the precipitation are shown for that date on request, or for any month. The burg climate graph shows the Map's own year instead of an estimate.
-- **Köppen climates.** One option switches the biomes display from the Map's own biomes, a Whittaker scheme of temperature against moisture, to the Köppen climate classification, derived from the same year. Biomes stay the data everything else reads; Köppen is a way to look at the climate, never stored.
-- **Biomes that are the user's.** The biomes and the matrix that turns temperature and moisture into a biome become a definition set, like goods: editable, kept for the next Map, and returned to the defaults only when the user asks.
+- **Köppen climates.** A layer shows the Köppen climate class of the land, derived from the Map's year. Köppen is a standard the user cannot change: the way to look at the climate, and what the biomes are told from. It is never stored.
+- **Biomes that are the user's.** The biomes become a definition set, like goods: editable, kept for the next Map, and returned to the defaults only when the user asks. Each biome carries the rules of the land it is given. By default a biome follows the Köppen class; its rules can ask for a height, a temperature or a precipitation too.
 - **A climate the user controls through its inputs.** The climate is a pure function of its inputs: the same inputs always give the same climate, and nothing is ever painted over the result. The user gets more inputs instead, all in one Climate Editor:
   - *Prevailing winds.* The six fixed arrows become a list: any number of winds, each at its own latitude and blowing at any angle.
   - *Monsoons.* A land that draws the sea's wet winds in in summer and sends dry ones out in winter.
@@ -171,8 +171,8 @@ Dates:
 Biomes and Köppen:
 
 15. As a worldbuilder, I want to see my world in Köppen climate classes, so that I can compare it with Earth and describe its climates in the usual terms.
-16. As a map author, I want Köppen to be a view only, so that switching to it changes nothing in my Map.
-17. As a map author, I want to change which biome a temperature and moisture give, so that my world can have its own rules, such as forests in the cold or no deserts at all.
+16. As a map author, I want Köppen to be a view only, so that turning its layer on changes nothing in my Map.
+17. As a map author, I want to change which biome a climate gives, so that my world can have its own rules, such as forests in the cold or no deserts at all.
 18. As a map author, I want my own biomes and my changes to them to stay when I generate a new Map, so that I set up my world's biomes once.
 19. As a map author, I want one button that brings the default biomes back, so that I can undo my changes when I choose to.
 
@@ -291,7 +291,7 @@ Each step is one pass or a short fixed loop over the raster. Nothing in it is ra
 | The baseline: annual temperature and precipitation, as the model gave them | `grid.cells.temp`, `grid.cells.prec` | yes, as today |
 | The [inputs](#a-pure-function-of-its-inputs) | `options.map`, the Grid heights | yes; the winds list, monsoons, gyres and anomalies are new |
 | The current date | `options.map.lore.calendar` | yes, new `month` and `day` |
-| The biomes and their matrix | `options.map.biomes` | yes, moved from `pack.biomes` |
+| The biomes, with their rules | `options.map.biomes` | yes, moved from `pack.biomes` |
 | The two extremes: winds, air and sea temperature, precipitation; the currents | the model's result, held in memory | no |
 | The climate of a date, the twelve months of a cell, Köppen classes | derived from the extremes when asked | no |
 
@@ -422,13 +422,13 @@ The World Configurator is split in two. The **World Editor** sets where the Map 
   - **The effect comes with it.** Whatever is open shades the Map by what it changes: land and sea made warmer red and colder blue, a shade deeper at 1, 3, 6 and 10 °C; land made wetter dotted green and drier dotted brown, deeper at 50, 150, 300 and 600 mm a year.
   - **One input at a time.** The pointer over an input's row marks its symbol and shades the Map by that input alone. A click on the row, or on the symbol on the Map, picks it: the shading stays its own, and under its row are its values as number inputs: strength, or temperature and precipitation change, its X and Y on the Map and its radius. It is also moved by its centre and resized by its outline, keeping its shape.
   - A new input is 12° across its reach, whatever the Map's size, and at most half the Map; a new monsoon has strength 100. The gyres and monsoons the model places itself are shown and edited like the rest, and have no bin: one is switched off, not removed. One the user changed has a restore button in the bin's place, which gives it back to the model; "Restore" under the list does so for the whole kind and drops what the user added to it.
-- **Layers.** The editor has a button for each layer the climate shows in (Temperature, Precipitation, Winds, Currents, Biomes); they are the layers' own toggles. It also turns on the layer that shows what is being edited: Winds for monsoons, Currents for gyres, Temperature or Precipitation for an anomaly.
+- **Layers.** The editor has a button for each layer the climate shows in (Temperature, Precipitation, Winds, Currents, Köppen, Biomes); they are the layers' own toggles. It also turns on the layer that shows what is being edited: Winds for monsoons, Currents for gyres, Temperature or Precipitation for an anomaly.
 - **Date.** The Map's date is set in the Lore Editor and nowhere else, and the editor does not show it. The editor has a month slider under the globe: at a month the globe, the Temperature, Precipitation, Winds and Currents layers, the monsoons' letters and the effects show the middle of that month in place of the year; "Year" shows the year. The slider starts at the month the layers show. It is a look, not a setting: nothing is saved, and closing the editor ends it.
 - **Applying.** A change applies at once while "auto-apply changes" is ticked, on the Apply button otherwise: until then the Map and its layers keep the climate they have, and ticking the box again applies what waits. Closing the dialog drops what was not applied, with its lock: the Map, and the dialog when it opens again, show what was applied. A drag applies when it ends. A Wiki button beside Apply opens the Climate page.
 - **Tips** are one short line each; what a thing does at length is in the wiki.
 - **World Editor.** Preset select, then Map size, Latitudes and Longitudes as locked slider rows, each with a note under it (degrees; for the size also distance units, and the meridian against Earth's). Under them an orthographic globe turned to the Map, with Earth's land (`src/data/earth-land.ts`: Natural Earth 110 m, simplified to about 400 points, under 3 KB) as a reference; dragging on it moves the Map's centre. Top right, narrow, Apply and auto-apply as in the Climate Editor. The dialog edits a draft: the Map's place changes on Apply, or at once with auto-apply, and a draft that was not applied is gone when the dialog opens again.
 
-The Biomes Editor stays apart: it edits the biome set and its matrix, which read the climate and are not its inputs.
+The Biomes Editor stays apart: it edits the biome set and its rules, which read the climate and are not its inputs.
 
 ### Layers
 
@@ -466,30 +466,44 @@ The climate is shown by four layers, each registered like any other with its own
 
 ### Biomes
 
-Biomes stay the data: ids in `pack.cells.biome`, read by relief, goods, population and the rest. The scheme stays what it is, a Whittaker diagram: a biome is looked up by temperature and moisture. Their inputs improve, and their definitions become a definition set, under the rules in [configuration](../architecture/configuration.md#the-definition-sets).
+Biomes stay the data: ids in `pack.cells.biome`, read by relief, goods, population and the rest. A biome is told from the climate by rules, and the default rules follow the Köppen class, so the biomes and the Köppen layer never disagree about a desert or a tundra. The definitions are a definition set, under the rules in [configuration](../architecture/configuration.md#the-definition-sets).
 
-- **The set.** `options.map.biomes` holds `list`, the biomes that are `pack.biomes` today with the same ids and fields, and `matrix`, the 5 × 26 table of biome ids by moisture band and temperature band that is a constant in `biomes-generator.ts` today. Every reader of `pack.biomes`, about 80 places, reads the list instead. Save stops writing the biomes record.
-- **No reset on generation.** `Options.randomize` carries the set to the next Map as it carries goods: renamed, recoloured and custom biomes, their habitability and relief, and the matrix. `Biomes.generate` fills the set only when it is empty and then defines the cells. A biome's id is its place in the list. A removed custom biome keeps its place, as today, and an entry the schema cannot repair is marked removed where another set would drop it, so ids never shift.
-- **Reset on request.** `Biomes.restore()`, the Biomes Editor's restore button, is the only way back to the default list and matrix. It re-defines the cells, as today.
-- **The matrix can name any living biome**, custom ones included, so a custom biome can be generated and not only painted. The band edges and the three special rules (glacier, hot desert, wetland) stay in code.
-- **Model edit and editor.** `Biomes.setMatrix(moistureBand, temperatureBand, biomeId)` changes one entry; the Assistant and the console can use it at once. The Biomes Editor gets a matrix view over the same call.
+- **The set.** `options.map.biomes` is the list of biomes that is `pack.biomes` today, with the same ids and fields and the `rules` of each. Every reader of `pack.biomes`, about 80 places, reads it instead. Save stops writing the biomes record.
+- **Rules** say which land a biome is given. A biome has a list of them, `rules`, and takes the land of any. A rule holds when all it names holds: `koppen`, Köppen classes; `height`; `temp`, °C of the year; `prec`, mm a year, named as the cell fields are; the three are `[min, max]` with `null` for an open bound. So one biome can ask for different rain in different climates: `{ koppen: ["Af"], prec: [2000, null] }` and `{ koppen: ["Am"], prec: [2500, null] }`. A rule keeps only what it asks for, and most are `koppen` alone. Land takes the biome of the rule that asks the most of those it meets, so the particular beats the general, and of equals the later one, so a custom biome beats a default one that asks for as much. Land that meets none becomes grassland. A biome without rules is never generated, only painted. Water is the marine biome by code, with no rule or flag for it.
+- **The default rules** start from the Köppen class and part its dry and wet ends by the rain of the year, so a biome is not a class under another name and one climate holds two or three biomes. A class alone gives the forest of its climate: tropical seasonal forest in the tropical and monsoon subtropical classes, temperate deciduous forest in the temperate and continental ones, taiga in the subarctic ones. The thresholds rise with the warmth of the class, as evaporation does:
+
+  | Biome | Rule beyond the class |
+  | --- | --- |
+  | Savanna | `BSh`; `Aw` to 1300 mm; `Cwa` to 1000 mm |
+  | Grassland | `BSk`; cool continental (`Dfb`, `Dsb`, `Dwb`) to 450 mm; cool temperate and hot continental to 600 mm; hot temperate (`Cfa`, `Csa`) to 800 mm |
+  | Tropical rainforest | `Af` from 2000 mm; `Am` from 2500 mm |
+  | Temperate rainforest | cool temperate from 1500 mm; `Cfa` from 2000 mm |
+  | Taiga | the subarctic classes; cool continental to 3 °C |
+  | Wetland | height to 21 with, by the warmth of the year, 0–6 °C from 700 mm, 6–18 °C from 1500 mm, above 18 °C from 2500 mm |
+
+  Deserts, tundra and glacier are their classes alone. Over 24 generated Maps the mean habitability of land stayed where the plain class mapping had it (48.6 against 49.1), a Map held 7.0 effective biomes against 6.9, Maps with one biome on over 40% of land went from 7 to 5, and wetland from 7.2% to 5.6% of land, 20% of a Map at most.
+- **No reset on generation.** `Options.randomize` carries the set to the next Map as it carries goods: renamed, recoloured and custom biomes, their habitability, relief and rules. `Biomes.generate` fills the set only when it is empty and then defines the cells. A biome's id is its place in the list. A removed custom biome keeps its place, as today, and an entry the schema cannot repair is marked removed where another set would drop it, so ids never shift. A biome whose rules are broken is kept without them.
+- **Reset on request.** `Biomes.restore()`, the Biomes Editor's restore button, is the only way back to the default biomes and rules. It re-defines the cells, as today.
+- **Custom biomes** take rules like any other, so a custom biome can be generated and not only painted.
+- **Model edit and editor.** `Biomes.setRules(biomeId, rules)` sets the rules of one biome and `Biomes.restoreRules()` brings the default ones back; the Assistant and the console use the same calls. The Biomes Editor opens the Biome Rules dialog over them: a line for each rule, grouped by biome, the Köppen classes as boxes of their colours, with a button to add one more rule and to remove one.
 - **Seeds.** Biomes feed population, so an edited set changes what a seed generates, as an edited goods set does.
 
 ### Köppen classification
 
-The second mode of the biomes display, not data and not a layer.
+A standard, a layer and an input of the biomes; not data.
 
-- **Derived.** A pure function takes the twelve monthly temperatures and precipitations of a cell and its hemisphere, and returns one of the 30 Köppen–Geiger classes by the definitions in Peel et al. (2007). It is also the yardstick for R1.
-- **One option.** `options.app.biomes.mode` is `"whittaker"`, the Map's own biomes and the default, or `"koppen"`. It is a preference of the app: it holds for every Map opened in this browser and is not saved in the file. Its control sits in the Biomes layer's style, as "show all emblems" sits in the Emblems style.
-- **What follows it.** Everything that displays biomes: the fills of the Biomes layer, in the standard colours of the Köppen–Geiger map; its legend, which follows the classes on the Map whenever the layer is drawn and goes when the Map's own biomes are shown; the cell tooltip, which names the class by its code and usual name, "Csa, hot-summer Mediterranean". Classes are computed per packed land cell when they are drawn and dropped when the layer is turned off. They describe the whole year, so the date does not change them.
-- **View only.** No generator reads a Köppen class or the mode. `pack.cells.biome` and everything that reads it are untouched. The Biomes Editor always works in the Whittaker mode and draws it while it is open.
+- **Derived.** A pure function takes the twelve monthly temperatures and precipitations of a cell and returns one of the 30 Köppen–Geiger classes by table 1 of Beck et al. (2023), the definitions of Peel et al. (2007) with every boundary settled: arid classes are told first, summer is the warmer half of the year, a place dry in both halves is dry in the one with less rain, and a warmest month of exactly 10 °C is polar. The classes keep the order and the colours of Beck's maps. It is also the yardstick for R1. A test holds it to real stations.
+- **Not the user's.** Neither the classes nor their thresholds, names or colours can be edited. What the user changes is the biome a class gives.
+- **A layer.** `koppen`, "Köppen" in the Layers tab, right before Biomes, with its own preset, "Climate: Köppen classes". It fills the land in the standard colours of the Köppen–Geiger map and is clipped by water, so it ends at the coastline; the clip is its one style choice besides opacity and filter. The cell tooltip names the class by its code and usual name, "Csa, hot-summer Mediterranean". Classes are computed per packed land cell when they are drawn and dropped when the layer is turned off. They describe the whole year, so the date does not change them.
+- **An overview.** Tools → Köppen opens the Köppen Classes Overview: the 30 classes of the standard, each with its land cells, area and population on the Map, sortable, with nothing to edit. Hovering a line outlines the class on the layer, and hovering the map marks its line. Its buttons toggle the legend, which lists the classes the Map has and is not shown until asked for, switch the values to percentages, open the layer's style and save the table as CSV. A line links to the article about its climate.
+- **View only.** Turning the layer on changes nothing in the Map.
 
 ### Migration
 
 Old files are converted in `auto-update.ts` only, and only in shape:
 
 - `temp`, `prec` and `pack.cells.biome` are left as saved. Nothing is regenerated on load.
-- The saved biomes move from the biomes record to `options.map.biomes` with their ids, custom biomes included, and gain the default matrix, which is the one they were made with.
+- The saved biomes move from the biomes record to `options.map.biomes` with their ids, custom biomes included, and the generated ones gain their default rules. Their cells were made by the old scheme and keep their biomes until the user re-defines them.
 - The six wind directions become six prevailing winds at 75°, 45°, 15°, −15°, −45° and −75° with the same angles.
 - The calendar gains 15 July as its day.
 - The monsoons and gyres start as `null`, the model's own; the anomalies as an empty list.
@@ -510,8 +524,8 @@ The phases only group the work. Nothing is released until all are done, none has
 1. **Winds.** The raster, dates, baseline temperature, the wind field; the `winds` layer with its animation. Until phase 6 the model reads today's six directions as six prevailing winds, so the old generator and the old control keep working beside it.
 2. **Currents.** The stream function and sea temperature; the `currents` layer.
 3. **Temperature and precipitation.** Air temperature, precipitation and the baseline; the Köppen function; `Climate` in place of the old generators; calibration.
-4. **Biomes.** The biome set in `options.map.biomes`, the matrix edit and its view in the Biomes Editor.
-5. **Dates and Köppen.** The day in Lore, the annual or date mode of the layers, the burg climate graph; the Köppen mode of the biomes and the climate presets.
+4. **Biomes.** The biome set in `options.map.biomes`, the rules and their dialog in the Biomes Editor.
+5. **Dates and Köppen.** The day in Lore, the annual or date mode of the layers, the burg climate graph; the Köppen layer and the climate presets.
 6. **Climate Editor.** The World Configurator becomes it: the prevailing winds list, its roll and its section, the sections and Map handles of monsoons, gyres and anomalies.
 7. **Finish.** Migration, export streamlines, docs and wiki, one translation pass.
 
@@ -538,7 +552,7 @@ Settled with the author on 2026-12-12.
 | D3 | The wind arrows | Kept, less restricted and the user's to define: any number of prevailing winds, at any latitude and angle, rolled gently for each new Map and lockable. The six directions are converted in `auto-update.ts`. |
 | D4 | Save winds and currents? | No. Only the baseline is saved; the model derives the rest when asked, including a date's climate. |
 | D5 | Particles | Canvas 2D first. WebGL2 is free to use where it is needed. |
-| D6 | Biomes | The matrix stays and becomes editable data. Biomes and matrix are a definition set: kept across Maps, reset only on request. The biomes display has two modes under one app option, `options.app.biomes.mode`: Whittaker, the Map's own biomes, and Köppen, derived and never stored. Biomes stay the data other modules read. |
+| D6 | Biomes | Rules give land its biome, and by default they follow the Köppen class; the matrix of temperature against moisture is gone, as it disagreed with Köppen on a third of the land. Biomes and rules are a definition set: kept across Maps, reset only on request. Köppen is a standard the user cannot edit, shown in a layer of its own, derived and never stored. Biomes stay the data other modules read. |
 | D7 | Control | The climate is a pure function of editable inputs: the same inputs always give the same result, and nothing edits the result. Each input drives one thing: prevailing winds and monsoons the winds, gyres the currents, anomalies the temperature and precipitation. The data stays minimal. |
 | D8 | Editors and layers | The World Configurator split into a World Editor for the Map's size and place on the globe and a Climate Editor for every other input of the climate (2026-12-14). Separate layers (Temperature, Precipitation, Winds, Currents) with a layers preset for each, not one layer with sublayers. The date is set in the Lore Editor only. Temperature, Precipitation and Winds show the year, the current date or any month by one app option, `options.app.climate.mode`, so that a month can be looked at without changing the Map's date (2026-12-15). The Biomes Editor and the Biomes layer stay apart. |
 | D9 | Variety | A source of variety at each scale: planet, continent, relief. Everything in true scale, belts broken into cells, storms mixing moisture, and each new Map's winds rolled gently around Earth's, further on smaller Maps. Realistic first: nothing is added that a real region would not have. |
@@ -575,8 +589,10 @@ The inputs:
 
 The data:
 
-- **Biome set.** With the default matrix `Biomes.getId` returns what the constant returned for every band. A renamed biome, a custom biome and an edited matrix entry are all there after a regeneration and gone after `Biomes.restore()`. A matrix entry cannot name a removed biome.
-- **Migration.** An old file loads with its `temp`, `prec` and cell biomes byte for byte, its biomes in `options.map.biomes` under the same ids, the default matrix, six prevailing winds at the old angles, and 15 July as its day.
+- **Biome set.** The default rules give every Köppen class a biome. A cell takes the biome of the rule that asks the most of those it meets, the later one of equals. A renamed biome, a custom biome and edited rules are all there after a regeneration and gone after `Biomes.restore()`. Water and a removed biome take no rules.
+- **Köppen.** Real stations get their published class, the worked example of Peel et al. included.
+- **Earth's classes.** `tests/fixtures/earth-koppen.txt` holds Earth's Köppen classes of 1991–2020 on a 2° grid, 17 KB of text made from the maps of Beck et al. (2023). No test reads it; `earth-koppen.scenarios.test.ts` does.
+- **Migration.** An old file loads with its `temp`, `prec` and cell biomes byte for byte, its biomes in `options.map.biomes` under the same ids, the default rules, six prevailing winds at the old angles, and 15 July as its day.
 
 R1 and R4 stay review harnesses run by hand, not tests.
 
@@ -590,7 +606,7 @@ R1 and R4 stay review harnesses run by hand, not tests.
 - Events dated by the current day: the present of an event stays its year.
 - Wind strength as an input.
 - Flow particles in the 3D and globe views.
-- New default biomes; editable band edges and special rules of the matrix.
+- New default biomes; editable Köppen classes; rule conditions beyond class, height, temperature and precipitation, such as rivers or the coast.
 - Sea routes, sailing speed or trade that follow winds and currents.
 - Battle weather by season.
 - Painting any result of the model: temperature, precipitation, winds and currents change through inputs only. Biomes can still be painted.
@@ -608,7 +624,7 @@ Where the build departs from the text above, and what the required investigation
 - **Climate Editor.** Folding sections under a temperature globe in place of one table; a kind is shown on the Map while its section is open, with no separate Show switch. The Map's date is not shown; a month slider previews any month without changing it.
 - **Winds control.** A wind set by hand is pinned for the next Map, as the other inputs of the dialog are; "Restore winds" unpins.
 - **Köppen display and the Biomes Editor.** The editor shows the Map's own biomes: the Köppen display is put aside while it is open and comes back when it closes.
-- **Assistant.** It can use `Lore.setDay`, `Biomes.setMatrix`, `Biomes.restoreMatrix`, `Biomes.define` and, of the climate inputs, `Climate.setTemperature`, `setPrecipitation`, `setWinds`, `restoreWinds` and `setAnomalies`. A proposal runs `updateClimate` on its draft after them, so the card shows what happens to rivers and biomes and Undo restores it. `setMonsoons` and `setGyres` stay on the console (`FMG.Climate`): a list given by hand stops the model placing its own.
+- **Assistant.** It can use `Lore.setDay`, `Biomes.setRules`, `Biomes.restoreRules`, `Biomes.define` and, of the climate inputs, `Climate.setTemperature`, `setPrecipitation`, `setWinds`, `restoreWinds` and `setAnomalies`. A proposal runs `updateClimate` on its draft after them, so the card shows what happens to rivers and biomes and Undo restores it. `setMonsoons` and `setGyres` stay on the console (`FMG.Climate`): a list given by hand stops the model placing its own.
 - **Strings.** Köppen class names stay English in every language.
 - **Temperature layer.** Bands of colour between isotherms, as on a weather map. The isotherms stand at round numbers of the unit shown (every 1, 2, 5, 10 or 20, the smallest step that leaves at most nine bands), so a label reads 60°F and not 59°F. A temperature has the same colour on every Map, from purple and blue through green and yellow to red. The whole degrees of the cells are smoothed over a cell and a half and contoured, so the lines are curves and an isotherm is never lost where the temperature jumps over it at a coast. No band lies over another, so the layer's opacity is the opacity of every band: the presets give it 0.6, and an older Map's is doubled on load. Labels sit on their lines, some 450 px apart and never closer than 45 px to another, and lines are not drawn along the edge of the Map.
 - **Currents carry, they do not multiply.** Water keeps what it came with for 100° at speed 1 and for half of that at half the speed, less under a strong sun; the surface moves with a quarter of the wind. A rule that let a slow current forget by the square of its speed kept the warmth in the western stream and brought the far coast next to none: Ireland half a degree. A version that multiplied the difference between latitudes (4 and then 8 times, capped at 9 and then 20 °C) was louder and made no sense: on a Map of 20° of latitude two fifths of the sea was warmer or colder than any latitude of the Map, a sea of 30 °C beside one of -18 °C. The loudness the user asks for has to come from how far and how fast the water travels, never from a factor on the result.
@@ -635,6 +651,19 @@ Where the build departs from the text above, and what the required investigation
   Maps at 100% are drier for it: over 16 generated Maps of eight templates the mean rain on land went from about 1270 to 850 mm and the rivers from 273 to 211, with 11% fewer people; tropical forests and grassland took over from temperate forests and wetland.
 
   Still off: the subtropical sea is some 5 °C too cold; Shanghai, Vladivostok and Tokyo have winters 8 to 15 °C too warm; the shores of the Mediterranean are too cool and too wet in summer; India and East Asia lack most of their monsoon rain, while Arabia gets one; hot deserts cover 8% of the land against 14%. Moving the storms further in summer dries the Mediterranean but also the east coasts, which the model does not tell apart. The city normals were entered from memory and are approximate.
+- **R4, Earth's classes.** `earth-koppen.scenarios.test.ts` solves Earth's real coasts from 80°N to 60°S without relief and sets the class of every land sample against the real one of 1991–2020 (Beck et al., 2023). At the defaults the model gives the right group on 68% of the land and the right class on 35%. Shares of the land in %, Earth's and the model's, and how much of Earth's the model gets right:
+
+  | | Earth | Model | Right |
+  |---|---|---|---|
+  | A, tropical | 23.3 | 29.4 | 89 |
+  | B, arid | 30.6 | 32.3 | 64 |
+  | C, temperate | 13.0 | 7.7 | 34 |
+  | D, cold | 26.6 | 22.3 | 73 |
+  | E, polar | 6.5 | 8.4 | 62 |
+
+  The picture it prints shows where: the Sahel and southern Africa come out tropical where they are arid; India, Indochina and the south of China arid or tropical where they are temperate with a dry winter (Cwa, 3% of the land, none in the model); the east of the United States and of China cold where it is humid subtropical (Cfa, 4.7% against 0.7%); the west of Europe cold in places. Without relief Tibet, the Andes and the Rockies are missing, so the high cold and arid lands are out of its reach.
+
+  Earth's land by class for 1991–2020, Antarctica left out, in %: BWh 15.8, Aw 13.3, Dfc 10.9, Dfb 7.4, BSh 6.2, Af 5.5, ET 5.4, BSk 5.4, Cfa 4.7, BWk 3.8, Am 3.7, Cwa 3.0, Cfb 2.4, Dwc 2.0, Dfa 1.7, Csa 1.3, EF 1.2, Dwb 1.2, Dsc 1.1, Cwb 1.1, and under 1 each for the other ten; Antarctica alone adds 8% of all land as EF.
 - **R4, the precipitation roll.** 24 generated Maps of twelve templates at each level, shares in % of the land:
 
   | | Old model, 100% | 100% | 150% | 175% | 200% | 250% |
@@ -654,5 +683,5 @@ Where the build departs from the text above, and what the required investigation
 
 - Once winds and currents are data, sea routes that favour them, windmills as a good and battle weather by date become small follow-ups.
 - A smooth colour field for the Temperature layer (sea temperature under the current trails) is the other half of the NASA look. It fits the first GPU pass of Canvas Layers better than an SVG layer.
-- Sources: Stommel (1948) for the gyre model; Peel, Finlayson and McMahon (2007) for the Köppen definitions and the land shares by climate; Beccario's earth.nullschool.net and Agafonkin's webgl-wind for the particle technique.
+- Sources: Stommel (1948) for the gyre model; Beck et al. (2023, Scientific Data 10, 724; maps at gloh2o.org/koppen, CC BY 4.0) for the Köppen definitions, colours and Earth's classes, after Peel, Finlayson and McMahon (2007); Beccario's earth.nullschool.net and Agafonkin's webgl-wind for the particle technique.
 ```

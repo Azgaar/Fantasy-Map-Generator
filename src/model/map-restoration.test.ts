@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getDefaultBiomeSet } from "@/data/biomes";
+import { getDefaultBiomes } from "@/data/biomes";
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Features } from "@/model/physical/features-generator";
@@ -764,15 +764,13 @@ describe("restoreRelief", () => {
   });
 
   afterEach(() => {
-    options.map.biomes = getDefaultBiomeSet();
+    options.map.biomes = getDefaultBiomes();
   });
 
   const icon = (ref: object, x: number) => ({ ...ref, x: x - 2, y: -2, s: 4 });
 
   it("drops icons where land went under the sea unless the sea has them, and places relief on raised land", () => {
-    options.map.biomes.list = [
-      { icons: { "glyph-whale": { weight: 1 } } }
-    ] as unknown as typeof options.map.biomes.list;
+    options.map.biomes = [{ icons: { "glyph-whale": { weight: 1 } } }] as unknown as typeof options.map.biomes;
     const parent = graph({
       cells: lineCells([25, 25, 10]),
       relief: [

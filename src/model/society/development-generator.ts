@@ -26,7 +26,7 @@ class DevelopmentGenerator {
   /** Make development again from the cultures and land; custom levels are lost */
   generate(): void {
     const { cells, cultures } = pack;
-    const biomes = options.map.biomes.list;
+    const biomes = options.map.biomes;
     const n = cells.i.length;
     const levels = cultures.map(culture => (culture && !culture.removed ? this.ofCulture(culture) : 0));
     const noise = this.getNoise();

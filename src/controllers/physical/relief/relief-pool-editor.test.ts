@@ -31,7 +31,7 @@ vi.mock("@/ui/dialog/dialog", async importOriginal => {
   return { Dialog: Object.assign(Dialog, { confirm: ({ onConfirm }: { onConfirm?: () => void }) => onConfirm?.() }) };
 });
 
-const biome = (): Biome => options.map.biomes.list[1];
+const biome = (): Biome => options.map.biomes[1];
 const entries = () =>
   Array.from(document.querySelectorAll<HTMLElement>("#reliefPoolEditor .entry"), entry => [
     entry.dataset.entry,
@@ -48,7 +48,7 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="dialogs"></div>';
   globalThis.styles = Styles.parse(undefined);
   globalThis.options = Options.getDefaultOptions();
-  options.map.biomes.list = [
+  options.map.biomes = [
     {},
     { i: 1, name: "Forest", iconsDensity: 120, icons: { deciduous: { weight: 3 }, conifer: { weight: 1 } } }
   ] as unknown as Biome[];
@@ -134,7 +134,7 @@ describe("ReliefPoolEditor", () => {
 
   it("writes nothing to a biome of a map replaced while its pool is open", () => {
     const old = biome();
-    options.map.biomes.list = [{}, { ...old, icons: {} }] as Biome[];
+    options.map.biomes = [{}, { ...old, icons: {} }] as Biome[];
     click('#reliefPoolEditor .types button[data-entry="grass"]');
     dialogButton("Apply and re-place").click();
 

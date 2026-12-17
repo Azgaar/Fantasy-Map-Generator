@@ -48,7 +48,7 @@ const ENTITY_LAYERS: Record<string, Record<string, readonly LayerId[]>> = {
 const DATE_LAYERS: LayerId[] = ["winds", "currents", "temperature", "precipitation"];
 
 /** What shows the climate itself, beside the biomes and rivers that follow it */
-const CLIMATE_LAYERS: LayerId[] = ["temperature", "precipitation", "winds", "currents"];
+const CLIMATE_LAYERS: LayerId[] = ["temperature", "precipitation", "winds", "currents", "koppen"];
 
 /** Fields of any entity that always draw the same layer, or nothing */
 const SHARED_FIELDS: Record<string, readonly LayerId[]> = { label: ["labels"], coa: ["emblems"], note: [], lock: [] };

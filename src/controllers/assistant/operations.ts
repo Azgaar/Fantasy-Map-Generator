@@ -156,8 +156,8 @@ export const METHODS = {
     "add",
     "remove",
     "setCells",
-    "setMatrix",
-    "restoreMatrix",
+    "setRules",
+    "restoreRules",
     "define",
     "restore"
   ],

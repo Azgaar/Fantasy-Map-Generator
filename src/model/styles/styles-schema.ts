@@ -680,6 +680,7 @@ export const stylesSchema = z.strictObject({
   }),
   heightmap: z.strictObject({ groups: z.strictObject({ landHeights, oceanHeights }) }),
   ice: z.strictObject({ attrs: z.strictObject({ opacity, fill, ...strokeGroup, filter }) }),
+  koppen: z.strictObject({ attrs: z.strictObject({ opacity, filter, mask: clip }) }),
   journeys: z.strictObject({
     attrs: z.strictObject({ opacity, ...dashGroup, filter, mask: clip }),
     options: z

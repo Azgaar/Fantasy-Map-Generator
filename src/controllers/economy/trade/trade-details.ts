@@ -103,7 +103,7 @@ const columns: EditorColumn<TradeDetailRow>[] = [
     sortBy: item => Math.abs(item.income),
     defaultSort: "desc"
   },
-  { key: "actions", width: "1.4em", permanent: true, hidden: true }
+  { key: "actions", width: "1.4em", permanent: true }
 ];
 
 const tradeDetailsTable = initEditorTable<TradeDetailRow>({

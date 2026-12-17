@@ -59,7 +59,7 @@ const columns: EditorColumn<MarketGoodRow>[] = [
     width: "6em",
     sortBy: item => item.price
   },
-  { key: "actions", width: "1.4em", permanent: true, hidden: true }
+  { key: "actions", width: "1.4em", permanent: true }
 ];
 
 const marketOverviewTable = initEditorTable<MarketGoodRow>({

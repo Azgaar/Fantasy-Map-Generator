@@ -72,7 +72,7 @@ test("a background is a tile-sized rect under the ink", () => {
 });
 
 test("sync keeps the derived hatchings the map data uses and removes the rest", () => {
-  options.map.biomes.list = [{ color: "url(#hatch6-00ff00)" }] as typeof options.map.biomes.list;
+  options.map.biomes = [{ color: "url(#hatch6-00ff00)" }] as typeof options.map.biomes;
   globalThis.pack = {
     states: [{ color: "#00ff00" }, { color: "url(#hatch6)" }],
     provinces: [0, { color: "url(#hatch6-00ff00-s150)" }],

@@ -90,17 +90,16 @@ describe("the schema describes the value, not merely its type", () => {
     expect(repair("map", map).map.climate.winds).toEqual(defaults().climate.winds);
   });
 
-  it("keeps a broken biome in its place, and drops a matrix that names a removed one", () => {
+  it("keeps a broken biome in its place, and a biome whose rules are broken without them", () => {
     const map = defaults();
-    const custom = { ...map.biomes.list[4], i: 13, name: "Fungal forest", removed: true };
-    map.biomes.list = [...map.biomes.list.slice(0, 5), "broken" as never, ...map.biomes.list.slice(6), custom];
-    map.biomes.matrix[2][10] = 13;
+    map.biomes = [...map.biomes.slice(0, 5), "broken" as never, ...map.biomes.slice(6)];
+    map.biomes[7] = { ...map.biomes[7], rules: [{ koppen: ["Xx" as never] }] };
 
     const { biomes } = repair("map", map).map;
-    expect(biomes.list).toHaveLength(14); // ids are indexes: none may shift
-    expect(biomes.list[5].removed).toBe(true);
-    expect(biomes.list[6]).toEqual(defaults().biomes.list[6]);
-    expect(biomes.matrix).toEqual(defaults().biomes.matrix);
+    expect(biomes).toHaveLength(13); // ids are indexes: none may shift
+    expect(biomes[5].removed).toBe(true);
+    expect(biomes[6]).toEqual(defaults().biomes[6]);
+    expect(biomes[7]).toEqual({ ...defaults().biomes[7], rules: undefined });
   });
 
   it("recovers a map whose climate section is corrupt without losing the rest", () => {

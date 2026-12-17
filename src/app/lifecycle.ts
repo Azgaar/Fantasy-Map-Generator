@@ -165,7 +165,7 @@ export function updateWorld(): void {
   Routes.sync(); // its river edges follow the rivers
 
   Layers.draw("temperature", "precipitation", "winds", "currents");
-  Layers.draw("biomes", "coordinates", "rivers", "ice");
+  Layers.draw("biomes", "koppen", "coordinates", "rivers", "ice");
   refreshEditors(); // a burg's climate, its graph
   if (Dialog.isOpen("climateEditor")) Controllers.ClimateEditor.refresh(); // the centres and gyres the climate places itself follow it
   if (findEl("canvas3d")) setTimeout(() => Controllers.View3d.update(), 500);

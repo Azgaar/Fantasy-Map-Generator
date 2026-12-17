@@ -413,10 +413,10 @@ function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: b
   if (isDevelopmentOverlayShown() && cells.development?.[cellId]) {
     return developmentTip(cells.development[cellId]);
   }
+  if (Layers.isOn("koppen") && isLand) return `${t("Climate")}: ${Koppen.getLabel(Koppen.getClass(cellId))}`;
   if (Layers.isOn("biomes") && cells.biome[cellId]) {
-    if (ClimateDisplay.isKoppenShown()) return `${t("Climate")}: ${Koppen.getLabel(Koppen.getClass(cellId))}`;
     const biomeId = cells.biome[cellId];
-    return `${t("Biome")}: ${escapeHtml(options.map.biomes.list[biomeId].name)}`;
+    return `${t("Biome")}: ${escapeHtml(options.map.biomes[biomeId].name)}`;
   }
   if (Layers.isOn("religions") && cells.religion[cellId]) {
     const religionId = cells.religion[cellId];

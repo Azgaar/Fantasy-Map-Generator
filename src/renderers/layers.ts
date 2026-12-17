@@ -13,6 +13,7 @@ import { drawGoods, removeGoods } from "@/renderers/draw-goods";
 import { drawGrid } from "@/renderers/draw-grid";
 import { drawIce } from "@/renderers/draw-ice";
 import { drawJourneys } from "@/renderers/draw-journeys";
+import { drawKoppen, removeKoppen } from "@/renderers/draw-koppen";
 import { drawLakes } from "@/renderers/draw-lakes";
 import { drawLandmass } from "@/renderers/draw-landmass";
 import { redrawLegend } from "@/renderers/draw-legend";
@@ -292,13 +293,15 @@ const mapLayers = [
     draw: drawLakes
   }),
   new Layer({
-    id: "biomes",
+    id: "koppen",
     parent: "viewbox",
     draw: layer => {
-      drawBiomes(layer);
+      drawKoppen(layer);
       LegendBoxes.refreshKoppen();
-    }
+    },
+    erase: removeKoppen
   }),
+  new Layer({ id: "biomes", parent: "viewbox", draw: drawBiomes }),
   new Layer({
     id: "cells",
     parent: "viewbox",

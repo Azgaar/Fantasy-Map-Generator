@@ -52,6 +52,7 @@ const TEMPLATE = /* html */ `
     >
       ${t("Heightmap")}
     </button>
+    <button id="overviewKoppenButton" data-tip="${t("Köppen Classes Overview")}">${t("Köppen")}</button>
     <button id="overviewMarkersButton" data-tip="${t("Markers Overview")}" data-shortcut="Shift + K">
       ${t("Markers")}
     </button>

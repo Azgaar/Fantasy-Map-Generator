@@ -29,7 +29,7 @@ export function getSatelliteBiomeData(biomeId: number, fallbackBiomeId: number) 
   const builtIn = BIOME_SATELLITE[biomeId];
   if (builtIn) return builtIn;
 
-  const customColor = parseColor(options.map.biomes.list[biomeId].color)?.rgb();
+  const customColor = parseColor(options.map.biomes[biomeId].color)?.rgb();
   if (!customColor) return fallback;
 
   return {
@@ -77,8 +77,8 @@ function buildClimateTexture() {
 
 // RGB: satellite albedo of the cell's biome
 function buildBiomeTexture() {
-  const { temp, prec, h } = grid.cells;
-  const n = temp.length;
+  const { h } = grid.cells;
+  const n = h.length;
 
   const biomeOfGrid = new Uint8Array(n);
   const assigned = new Uint8Array(n);
@@ -94,7 +94,7 @@ function buildBiomeTexture() {
 
   const data = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
-    const fallbackBiomeId = Biomes.getId(prec[i] + 4, temp[i], h[i], false);
+    const fallbackBiomeId = Biomes.getId(i, h[i]);
     const biomeId = assigned[i] ? biomeOfGrid[i] : fallbackBiomeId;
     const { color, density } = getSatelliteBiomeData(biomeId, fallbackBiomeId);
     data[i * 4] = color[0] * 255;

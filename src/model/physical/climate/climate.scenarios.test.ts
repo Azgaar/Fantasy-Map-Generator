@@ -10,10 +10,11 @@ import { join } from "node:path";
 // @ts-expect-error no types: comes with the e2e tooling
 import { PNG } from "pngjs";
 import { it } from "vitest";
+import type { KoppenClass } from "@/data/koppen";
 import type { ClimateInputs, ClimateResult } from "@/types/climate";
 import { Climate } from "./climate";
 import { Heat } from "./heat";
-import { Koppen, type KoppenClass } from "./koppen";
+import { Koppen } from "./koppen";
 import { CURRENTS, HEAT, MOISTURE, PLANET, WINDS } from "./parameters";
 import { ClimateRaster } from "./raster";
 import { Storms } from "./storms";
@@ -334,7 +335,7 @@ function print(result: ClimateResult, map: string): void {
       const land = raster.land[k];
       if (map === "koppen") {
         const { temperature, precipitation } = monthsAt(result, k);
-        line += land ? sign(Koppen.classify(temperature, precipitation, raster.lat[j])) : raster.sea[k] ? " " : "~";
+        line += land ? sign(Koppen.classify(temperature, precipitation)) : raster.sea[k] ? " " : "~";
       } else if (map === "rain")
         line += land ? digit(((january.rain[k] + july.rain[k]) / 2) * MOISTURE.scale * 100, 250) : " "; // prettier-ignore
       else if (map === "rainJan") line += land ? digit(january.rain[k] * MOISTURE.scale * 100, 250) : " ";
@@ -395,7 +396,7 @@ function printShares(result: ClimateResult): void {
       const k = j * raster.nx + i;
       if (!raster.land[k]) continue;
       const { temperature, precipitation } = monthsAt(result, k);
-      const koppen = Koppen.classify(temperature, precipitation, raster.lat[j]);
+      const koppen = Koppen.classify(temperature, precipitation);
       counts[koppen] = (counts[koppen] ?? 0) + 1;
       const annual = precipitation.reduce((a, b) => a + b, 0);
       rain += annual;

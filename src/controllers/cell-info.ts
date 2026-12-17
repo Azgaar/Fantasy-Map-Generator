@@ -113,7 +113,7 @@ function updateFields(point: Point, cellId: number, gridCellId: number): void {
   set("infoPopulation", getFriendlyPopulation(cellId));
   set("infoBurg", getNamedInfo(pack.burgs, cells.burg[cellId], "name"));
   set("infoFeature", featureId ? `${feature.subtype || feature.type} (${featureId})` : "n/a");
-  set("infoBiome", options.map.biomes.list[cells.biome[cellId]].name);
+  set("infoBiome", options.map.biomes[cells.biome[cellId]].name);
   const good = Goods.get(cells.good[cellId]);
   set("infoGood", good ? `${good.name} (${good.i})` : "no");
   set("infoMarket", getMarketInfo(cells.market?.[cellId]));

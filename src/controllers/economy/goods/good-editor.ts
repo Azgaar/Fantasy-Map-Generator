@@ -38,7 +38,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
   const biomeOutputSummary = (): string => {
     const entries = Object.entries(biomeOutputState).filter(([, v]) => (v ?? 0) > 0);
     if (!entries.length) return t("None");
-    return entries.map(([id, v]) => `${options.map.biomes.list[Number(id)].name}: ${v}`).join(", ");
+    return entries.map(([id, v]) => `${options.map.biomes[Number(id)].name}: ${v}`).join(", ");
   };
 
   const multipliers: { [K in MultiplierDimKey]?: Partial<Record<string, number>> } = {
@@ -566,7 +566,7 @@ function getMultiplierEntityName(dim: MultiplierDimKey, id: string): string {
   if (dim === "state") return pack.states[+id]?.name ?? `State ${id}`;
   if (dim === "religion") return pack.religions[+id]?.name ?? `Religion ${id}`;
   if (dim === "zone") return pack.zones.find(z => z.i === +id)?.name ?? `Zone ${id}`;
-  return options.map.biomes.list[+id]?.name ?? `Biome ${id}`;
+  return options.map.biomes[+id]?.name ?? `Biome ${id}`;
 }
 
 function openMultiplierPopup(
@@ -603,7 +603,7 @@ function openMultiplierPopup(
       label = MULTIPLIER_LABELS.religion;
       break;
     case "biome":
-      entities = options.map.biomes.list
+      entities = options.map.biomes
         .filter(biome => !biome.removed)
         .map(({ i, name, color }) => ({ id: String(i), name, color }));
       label = MULTIPLIER_LABELS.biome;
@@ -691,7 +691,7 @@ function openBiomeProductionPopup(
   currentValues: Partial<Record<number, number>>,
   onApply: (values: Partial<Record<number, number>>) => void
 ) {
-  const rows = options.map.biomes.list
+  const rows = options.map.biomes
     .filter(biome => !biome.removed)
     .map(({ i, name }) => {
       const val = currentValues[i] ?? 0;

@@ -198,6 +198,13 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.FeaturesOverview.open()
   },
   {
+    id: "overviewKoppenButton",
+    name: t("Köppen Classes Overview"),
+    link: true,
+    aliases: "climate classification zones",
+    run: () => Controllers.KoppenOverview.open()
+  },
+  {
     id: "overviewRiversButton",
     name: t("Rivers Overview"),
     link: true,

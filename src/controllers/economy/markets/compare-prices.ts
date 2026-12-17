@@ -49,7 +49,7 @@ const columns: EditorColumn<Market>[] = [
     tip: sentences(t("Price, or its share of the base price"), t("Click to sort")),
     sortBy: market => market.goods[activeGoodId]?.price ?? 0
   },
-  { key: "actions", width: "1.4em", permanent: true, hidden: true }
+  { key: "actions", width: "1.4em", permanent: true }
 ];
 
 let activeGoodId = -1;
