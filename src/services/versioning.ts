@@ -27,6 +27,7 @@ import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
 export const VERSION = "1.163.0";
+export const PREVIOUS_VERSION = localStorage.getItem("version");
 
 export function parseMapVersion(version: string): string {
   let [major, minor, patch] = version.split(".");
@@ -120,13 +121,15 @@ function announceVersion(): void {
   const loadingScreenVersion = findEl("versionText");
   if (loadingScreenVersion) loadingScreenVersion.textContent = `v${VERSION}`;
 
-  const storedVersion = localStorage.getItem("version");
-  if (!storedVersion || compareVersions(storedVersion, VERSION, { major: true, minor: true, patch: false }).isOlder) {
+  if (
+    !PREVIOUS_VERSION ||
+    compareVersions(PREVIOUS_VERSION, VERSION, { major: true, minor: true, patch: false }).isOlder
+  ) {
     setTimeout(() => {
-      localStorage.setItem("version", VERSION); // stored once shown, so the window opens once
-      Services.ReleaseNotes.open(storedVersion ? { afterUpdate: true } : { welcome: true });
+      localStorage.setItem("version", VERSION);
+      Services.ReleaseNotes.open(PREVIOUS_VERSION ? { afterUpdate: true } : { welcome: true });
     }, 6000);
-  } else if (compareVersions(storedVersion, VERSION).isOlder) {
+  } else if (compareVersions(PREVIOUS_VERSION, VERSION).isOlder) {
     localStorage.setItem("version", VERSION);
     toast(t("Updated to v{{version}}. Reload the page if you get errors", { version: VERSION }), "success");
   }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { getDefaultBiomes, UNCLAIMED_BIOME } from "@/data/biomes";
+import { getDefaultBiomes } from "@/data/biomes";
 import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { Biomes } from "./biomes-generator";
 import { Koppen } from "./climate/koppen";
@@ -12,7 +12,7 @@ const place = (koppen: KoppenClass, temp = 10, prec = 8) => {
 const addBiome = () => Biomes.add("Fungal forest", "#aa66cc", 20);
 
 beforeEach(() => {
-  vi.stubGlobal("options", { map: { biomes: getDefaultBiomes() } });
+  vi.stubGlobal("options", { map: { biomes: getDefaultBiomes(), relief: { rules: [] } } });
   vi.stubGlobal("pack", { cells: { biome: new Uint8Array(4) } });
 });
 afterEach(() => {
@@ -42,12 +42,12 @@ it("gives land the biome of the rule that asks the most, the later one of equals
   expect(Biomes.getId(0, 30)).toBe(custom);
 });
 
-it("leaves land that meets no biome's rules to grassland, and a biome without rules to the brush", () => {
+it("leaves land that meets no biome's rules to the first land biome, and a biome without rules to the brush", () => {
   place("ET");
   Biomes.setRules(10, null);
 
   expect(options.map.biomes[10]).not.toHaveProperty("rules");
-  expect(Biomes.getId(0, 30)).toBe(UNCLAIMED_BIOME);
+  expect(Biomes.getId(0, 30)).toBe(1);
 });
 
 it("keeps only the rules that say something", () => {
@@ -56,11 +56,10 @@ it("keeps only the rules that say something", () => {
   expect(options.map.biomes[7].rules).toEqual([{ koppen: ["Af"], temp: [20, null] }]);
 });
 
-it("refuses rules for water or a removed biome, an unknown class and an inverted range", () => {
+it("refuses rules for a removed biome, an unknown class and an inverted range", () => {
   const custom = addBiome();
   Biomes.remove(custom);
 
-  expect(() => Biomes.setRules(0, [{ koppen: ["Af"] }])).toThrow();
   expect(() => Biomes.setRules(custom, [{ koppen: ["Af"] }])).toThrow();
   expect(() => Biomes.setRules(4, [{ koppen: ["Xx" as KoppenClass] }])).toThrow();
   expect(() => Biomes.setRules(4, [{ temp: [20, 10] }])).toThrow();
@@ -92,4 +91,23 @@ it("restores the default biomes and rules, and the cells they cover", () => {
 
   expect(options.map.biomes).toEqual(getDefaultBiomes());
   expect(pack.cells.biome[0]).toBe(10);
+});
+
+it("gives water a water biome by its rules, and asks a biome's types", () => {
+  place("Af");
+  const reef = addBiome();
+  Biomes.setTypes(reef, ["water"]);
+  Biomes.setRules(reef, [{ height: [15, null] }]);
+
+  expect(Biomes.getId(0, 18)).toBe(reef);
+  expect(Biomes.getId(0, 5)).toBe(0);
+  expect(Biomes.getId(0, 30)).toBe(5);
+  expect(Biomes.is(reef, "water")).toBe(true);
+  expect(Biomes.is(5, "forest")).toBe(true);
+  expect(() => Biomes.setTypes(reef, ["lava" as never])).toThrow();
+});
+
+it("keeps a biome for the water and one for the land", () => {
+  expect(() => Biomes.setTypes(0, [])).toThrow();
+  expect(() => Biomes.remove(0)).toThrow();
 });

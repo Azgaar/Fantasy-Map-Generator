@@ -11,13 +11,13 @@ describe("parseExpression", () => {
   });
 
   it("multiplies out an OR nested in an AND", () => {
-    expect(shape("biome(4, 6) && (river() || random(30))")).toEqual([
-      ["biome", "river"],
-      ["biome", "random"]
+    expect(shape('koppen("BSk", "C") && (river() || random(30))')).toEqual([
+      ["koppen", "river"],
+      ["koppen", "random"]
     ]);
-    expect(shape("(minHeight(40) || (minHeight(20) && elevation())) && biome(1)")).toEqual([
-      ["minHeight", "biome"],
-      ["minHeight", "elevation", "biome"]
+    expect(shape('(minHeight(40) || (minHeight(20) && elevation())) && koppen("BWh")')).toEqual([
+      ["minHeight", "koppen"],
+      ["minHeight", "elevation", "koppen"]
     ]);
   });
 

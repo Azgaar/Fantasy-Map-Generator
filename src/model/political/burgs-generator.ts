@@ -1,10 +1,13 @@
 import { bisectLeft, quadtree } from "d3";
 import { CULTURE_TYPES, type CultureType, DEFAULT_CULTURE_TYPE } from "@/data/culture-types";
+import { KOPPEN_CODES, SUBARCTIC_CODES } from "@/data/koppen";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
 import { AUTO_BURG_LIMIT } from "@/model/options/options-schema";
+import { Biomes } from "@/model/physical/biomes-generator";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { NON_NAVIGABLE_LAKE_SUBTYPES } from "@/model/physical/features-generator";
 import type { River } from "@/model/physical/river-generator";
 import { Rivers } from "@/model/physical/river-generator";
@@ -222,8 +225,8 @@ class BurgModule {
     const biome = cells.biome[cellId];
     const population = cells.pop[cellId];
     if (!cells.burg[cellId] || population <= 5) {
-      if (population < 5 && [1, 2, 3, 4].includes(biome)) return "Nomadic";
-      if (biome > 4 && biome < 10) return "Hunting";
+      if (population < 5 && Biomes.is(biome, "nomadic")) return "Nomadic";
+      if (Biomes.is(biome, "forest")) return "Hunting";
     }
 
     return DEFAULT_CULTURE_TYPE;
@@ -492,7 +495,7 @@ class BurgModule {
         features: { port: false, plaza: true },
         order: 4,
         max: 0.8,
-        biomes: [1, 2, 3]
+        koppen: ["BWh", "BWk", "BSh"]
       },
       {
         name: "trading_post",
@@ -500,7 +503,7 @@ class BurgModule {
         order: 3,
         features: { plaza: true },
         max: 0.8,
-        biomes: [5, 6, 7, 8, 9, 10, 11, 12]
+        koppen: KOPPEN_CODES.filter(code => !code.startsWith("B"))
       },
       {
         name: "village",
@@ -577,8 +580,8 @@ class BurgModule {
         if (!isFit) continue;
       }
 
-      if (group.biomes) {
-        const isFit = group.biomes.includes(pack.cells.biome[burg.cell]);
+      if (group.koppen) {
+        const isFit = group.koppen.includes(Koppen.getClass(burg.cell));
         if (!isFit) continue;
       }
 
@@ -654,8 +657,7 @@ class BurgModule {
       return rn(2 - normalize(deg, 0, 180), 2);
     })();
 
-    const arableBiomes = cells.r[cell] ? [1, 2, 3, 4, 5, 6, 7, 8] : [5, 6, 7, 8];
-    const farms = +arableBiomes.includes(cells.biome[cell]);
+    const farms = +this.isArable(cell);
 
     const citadel = Number(burg.citadel ?? 0);
     const urban_castle = Number(citadel && each(2)(i as number));
@@ -693,6 +695,12 @@ class BurgModule {
     return { link, preview: `${link}&preview=1` };
   }
 
+  /** Farmed land: not too cold, and not too dry unless a river waters it */
+  private isArable(cell: number): boolean {
+    if (Koppen.is(cell, "E", ...SUBARCTIC_CODES)) return false;
+    return Boolean(pack.cells.r[cell]) || !Koppen.is(cell, "B");
+  }
+
   private createWatabouVillageLinks(burg: Burg) {
     const { cells, features } = pack;
     const { i, population, cell } = burg;
@@ -711,9 +719,7 @@ class BurgModule {
     const connectivityRate = Routes.getConnectivityRate(cell);
     tags.push(connectivityRate > 1 ? "highway" : connectivityRate === 1 ? "dead end" : "isolated");
 
-    const biome = cells.biome[cell];
-    const arableBiomes = cells.r[cell] ? [1, 2, 3, 4, 5, 6, 7, 8] : [5, 6, 7, 8];
-    if (!arableBiomes.includes(biome)) tags.push("uncultivated");
+    if (!this.isArable(cell)) tags.push("uncultivated");
     else if (each(6)(cell)) tags.push("farmland");
 
     const temp = grid.cells.temp[cells.g[cell]];
@@ -736,8 +742,8 @@ class BurgModule {
     const height = rn(width / 2.05);
 
     const style = (() => {
-      if ([1, 2].includes(biome)) return "sand";
-      if (temp <= 5 || [9, 10, 11].includes(biome)) return "snow";
+      if (Koppen.is(cell, "BW")) return "sand";
+      if (temp <= 5) return "snow";
       return "default";
     })();
 

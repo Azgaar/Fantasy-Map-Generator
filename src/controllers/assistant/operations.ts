@@ -156,6 +156,7 @@ export const METHODS = {
     "add",
     "remove",
     "setCells",
+    "setTypes",
     "setRules",
     "restoreRules",
     "define",

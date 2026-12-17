@@ -932,20 +932,19 @@ describe("Biomes and Features", () => {
       events: [],
       cells: { i: [0, 1, 2], h: Uint8Array.from([10, 30, 30]), biome: Uint8Array.from([0, 1, 0]) }
     });
-    setBiomes([{ i: 0 }, { i: 1 }, { i: 2, removed: true }]);
+    setBiomes([{ i: 0, types: ["water"] }, { i: 1 }, { i: 2, removed: true }]);
     Biomes.setCells(1, [2]);
     expect(() => Biomes.setCells(1, [0])).toThrow("is water");
-    expect(() => Biomes.setCells(0, [1])).toThrow("water biome");
+    expect(() => Biomes.setCells(0, [1])).toThrow("is land");
     expect(() => Biomes.setCells(2, [1])).toThrow("Biome 2 does not exist");
     expect([...pack.cells.biome]).toEqual([0, 1, 1]);
   });
 
-  it("adds custom biomes and removes only unused custom ones", () => {
+  it("adds biomes and removes only unused ones", () => {
     vi.stubGlobal("pack", { events: [], cells: { biome: Uint8Array.from([1, 12]) } });
     setBiomes(Array.from({ length: 13 }, (_, i) => ({ i, name: `B${i}` })));
     expect(Biomes.add("Ashland", "#555555", 5)).toBe(13);
     expect(options.map.biomes[13]).toMatchObject({ i: 13, name: "Ashland", color: "#555555", habitability: 5 });
-    expect(() => Biomes.remove(12)).toThrow("generated biome");
     pack.cells.biome[1] = 13;
     expect(() => Biomes.remove(13)).toThrow("still has cells");
     pack.cells.biome[1] = 12;

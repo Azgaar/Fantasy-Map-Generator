@@ -22,7 +22,12 @@ import * as versioning from "@/services/versioning";
 import { VERSION } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 import { safeParseJSON } from "@/utils/string-utils";
-import { migrateLegacyNameBases, migrateLegacySettings, resolveVersionConflicts } from "./auto-update";
+import {
+  migrateLegacyNameBases,
+  migrateLegacySettings,
+  migrateStoredOptions,
+  resolveVersionConflicts
+} from "./auto-update";
 import { Csv } from "./csv";
 
 /** the record an old map keeps its svg in: the migrations read it, never the live map */
@@ -1610,5 +1615,50 @@ describe("v1.163.0 climate", () => {
       getDefaultBiomes().map(biome => biome.rules)
     );
     expect(options.map.biomes[13]).not.toHaveProperty("rules");
+  });
+});
+
+describe("v1.163.0 biome references", () => {
+  const oldSettings = () => {
+    const old = structuredClone(Options.getDefaultOptions().map) as unknown as Record<string, any>;
+    old.military.units[0] = { ...old.military.units[0], biomes: [1, 2] };
+    old.burgs.groups[0] = { ...old.burgs.groups[0], biomes: "1,2,3" };
+    old.goods = [
+      { i: 0, name: "Dates", distribution: "biome(1)", biomeOutput: { 1: 0.1 }, multipliers: { biome: { 1: 2 } } },
+      { i: 1, name: "Salt", distribution: "biome(1, 2) || (biome(12) && nth(10))" }
+    ];
+    return old;
+  };
+
+  const expectUpgraded = (map: Record<string, any>) => {
+    expect(map.military.units[0].koppen).toEqual(["BWh", "BWk"]);
+    expect(map.military.units[0]).not.toHaveProperty("biomes");
+    expect(map.burgs.groups[0].koppen).toEqual(["Aw", "BWh", "BWk", "BSh"]);
+    expect(map.goods[0]).toMatchObject({ distribution: 'koppen("BWh")', koppenOutput: { BWh: 0.1 } });
+    expect(map.goods[0]).not.toHaveProperty("biomeOutput");
+    expect(map.goods[0].multipliers).toEqual({ koppen: { BWh: 2 } });
+    expect(map.goods[1].distribution).toBe('koppen("BW") || (koppen() && nth(10))'); // the wetland had no climate
+  };
+
+  it("turns the biome limits and outputs of a file's settings into Köppen classes before they are read", () => {
+    const data = ["", JSON.stringify(oldSettings())];
+    migrateLegacySettings("1.162.0", data);
+    Options.applyLoaded(JSON.parse(data[1]));
+    expectUpgraded(options.map);
+  });
+
+  it("upgrades the options a browser kept from an older version, and leaves current ones alone", () => {
+    const old = oldSettings();
+    old.climate.winds = [225, 45, 180, 315, 135, 0]; // unread, they would cost the browser all its sets
+    const kept = JSON.stringify({ map: old });
+    localStorage.setItem("fmg-options", kept);
+
+    migrateStoredOptions(VERSION);
+    expect(localStorage.getItem("fmg-options")).toBe(kept);
+
+    migrateStoredOptions("1.162.0");
+    Options.restore();
+    expectUpgraded(options.map);
+    expect(options.map.climate.winds.map(wind => wind.direction)).toEqual([225, 45, 180, 315, 135, 0]);
   });
 });

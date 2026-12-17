@@ -156,8 +156,8 @@ They also keep old tuning across releases until the user restores the defaults. 
 in record 41, which `load.ts` moves to `options.map.goods`. Goods may be empty until `Goods.generate` restores the
 defaults.
 
-`biomes` is the list of biomes, with ids that are indexes; each carries the `rules` of the land it is given, by
-default its Köppen classes. The next map keeps them, so a renamed biome, a custom one and edited rules stay until
+`biomes` is the list of biomes, with ids that are indexes; each carries its `types`, which its readers ask in
+place of its id, and the `rules` of the land it is given, by default its Köppen classes. The next map keeps them, so a renamed biome, a custom one and edited rules stay until
 `Biomes.restore()`. A biome entry that cannot be repaired is marked removed instead of dropped, since cells point
 at biomes by index; a biome whose rules are broken is kept without them.
 Files before v1.163.0 keep biomes in record 3, which the migration moves here, the generated biomes with their default rules.
@@ -277,6 +277,11 @@ once, definition sets built by hand) and drops what they would re-set without no
 whose old keys carry neither the vocabulary nor the shape the current ones claim). It runs
 _underneath_ the stored object rather than after it, so its values are validated like any other
 untrusted store.
+
+All of it lives in `auto-update.ts`. `migrateSettings(settings, version)` is the one place a change to
+the settings' shape is written, gated on the version. It serves both stores: `migrateLegacySettings`
+passes it the settings of a file, `migrateStoredOptions` what this browser kept from an older version,
+at its first boot of the new one.
 
 ---
 

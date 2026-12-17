@@ -1,10 +1,10 @@
 // Biome rules: the land each biome is given at generation, by rules of Köppen class, height, temperature and precipitation. Opened from the Biomes Editor
 
-import { type BiomeRule as Rule, UNCLAIMED_BIOME } from "@/data/biomes";
-import { KOPPEN_CLASSES, KOPPEN_CODES } from "@/data/koppen";
+import type { BiomeRule as Rule } from "@/data/biomes";
+import { KOPPEN_CLASSES } from "@/data/koppen";
 import { Biomes } from "@/model/physical/biomes-generator";
 import { Dialog } from "@/ui/dialog/dialog";
-import { pickLimitation } from "@/ui/dialog/limitation-picker";
+import { pickKoppen } from "@/ui/dialog/koppen-picker";
 import { type EditorColumn, getRowId, initColumnVisibility, renderEditorHeader } from "@/ui/dialog/table";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -35,12 +35,6 @@ const STYLE = /* css */ `
   #${DIALOG_ID} .biomeKoppen > i { opacity: .5; }
 `;
 
-const CLASS_ITEMS = KOPPEN_CODES.map((code, index) => ({
-  i: index + 1,
-  name: `${code}: ${KOPPEN_CLASSES[code].name}`,
-  color: KOPPEN_CLASSES[code].color
-}));
-
 type Range = "height" | "temp" | "prec";
 
 class BiomeRulesController {
@@ -56,7 +50,7 @@ class BiomeRulesController {
         ${renderEditorHeader({ dialogId: DIALOG_ID, columns: COLUMNS })}
         <div id="${DIALOG_ID}Body" class="table"></div>
         <div class="totalLine">
-          <div style="margin-left: 4px">${t("Land takes the biome of the rule that asks the most of those it meets, the later one of equals; else {{- biome}}", { biome: escapeHtml(options.map.biomes[UNCLAIMED_BIOME].name) })}</div>
+          <div style="margin-left: 4px">${t("Land takes the biome of the rule that asks the most of those it meets, the later one of equals; else {{- biome}}", { biome: escapeHtml(options.map.biomes[Biomes.getUnclaimed(false)].name) })}</div>
         </div>
         <div class="editorToolbar">
           <button id="${DIALOG_ID}Apply" data-tip="${sentences(t("Re-define biomes of all cells by the rules"), t("Painted biomes are replaced"))}" class="icon-check"></button>
@@ -100,7 +94,7 @@ class BiomeRulesController {
         .join("–");
 
     ensureEl(`${DIALOG_ID}Body`).innerHTML = options.map.biomes
-      .filter(biome => biome.i && !biome.removed)
+      .filter(biome => !biome.removed)
       .flatMap(({ i, name, color, rules = [] }) => {
         const lines: Rule[] = this.draft === i || !rules.length ? [...rules, {}] : rules;
         return lines.map((rule, index) => {
@@ -117,7 +111,7 @@ class BiomeRulesController {
           return /* html */ `<div class="states" data-id="${i}" data-rule="${index}">
             <div data-col="biome">${index ? "" : biome}</div>
             <div data-col="koppen" class="biomeKoppen" data-tip="${sentences(tip, clickToChange)}">${classes ?? noClasses}</div>
-            <div data-col="height" data-tip="${sentences(COLUMNS[2].tip!, emptyIsOpen)}">${range("height", rule, 'min="20" max="100"')}</div>
+            <div data-col="height" data-tip="${sentences(COLUMNS[2].tip!, emptyIsOpen)}">${range("height", rule, `min="${Biomes.is(i, "water") ? 0 : 20}" max="100"`)}</div>
             <div data-col="temp" data-tip="${sentences(COLUMNS[3].tip!, emptyIsOpen)}">${range("temp", rule)}</div>
             <div data-col="prec" data-tip="${sentences(COLUMNS[4].tip!, emptyIsOpen)}">${range("prec", rule, 'min="0"')}</div>
             <div data-col="actions">
@@ -172,19 +166,18 @@ class BiomeRulesController {
   private pickClasses(line: HTMLElement): void {
     const { biomeId, index } = this.getLine(line);
     const { name, rules } = options.map.biomes[biomeId];
-    pickLimitation({
+    pickKoppen({
       title: t("Limit rule"),
       heading: `${name}: ${t("Köppen classes the biome is given")}`,
-      items: CLASS_ITEMS,
-      allowed: rules?.[index]?.koppen?.map(code => KOPPEN_CODES.indexOf(code) + 1),
+      allowed: rules?.[index]?.koppen,
       exact: true,
-      onApply: allowed => {
+      onApply: codes => {
         const row = ensureEl(`${DIALOG_ID}Body`).querySelector<HTMLElement>(
           `[data-id="${biomeId}"][data-rule="${index}"]`
         );
         if (!row) return;
         this.set(row, rule => {
-          rule.koppen = allowed.map(i => KOPPEN_CODES[i - 1]);
+          rule.koppen = codes;
         });
       }
     });

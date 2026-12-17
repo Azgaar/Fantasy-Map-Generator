@@ -3,8 +3,9 @@ import { Controllers } from "@/controllers";
 import { BiomeRules } from "@/controllers/physical/biome-rules-editor";
 import { ReliefPoolEditor } from "@/controllers/physical/relief/relief-pool-editor";
 import { fitReliefArt, poolPreviewHtml } from "@/controllers/physical/relief/relief-previews";
+import { BIOME_TYPES } from "@/data/biomes";
 import { Options } from "@/model/options/options-model";
-import type { Biome } from "@/model/physical/biomes-generator";
+import type { Biome, BiomeType } from "@/model/physical/biomes-generator";
 import { Biomes } from "@/model/physical/biomes-generator";
 import { States } from "@/model/political/states-generator";
 import { Population } from "@/model/society/population-generator";
@@ -17,6 +18,7 @@ import type { PackedGraph } from "@/types/packed-graph";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteIcon } from "@/ui/dialog/dialog-helpers";
 import { applyLineHighlighting } from "@/ui/dialog/highlighting";
+import { pickLimitation } from "@/ui/dialog/limitation-picker";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
 import {
   type EditorColumn,
@@ -37,7 +39,7 @@ import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 
 const dialogId = "biomesEditor" as const;
-const CSV_COLUMNS = ["Id", "Biome", "Color", "Habitability", "Development", "Cells", "Area", "Population"];
+const CSV_COLUMNS = ["Id", "Biome", "Color", "Types", "Habitability", "Development", "Cells", "Area", "Population"];
 const LEGEND_NAME = "Biomes"; // the legend box this editor toggles
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 let currentBiomeStatistics: BiomeStatistics[] = [];
@@ -48,6 +50,16 @@ const columns: EditorColumn<Biome>[] = [
     width: "15em",
     permanent: true,
     sortBy: biome => biome.name,
+    sortType: "alpha"
+  },
+  {
+    key: "types",
+    label: t("Types"),
+    width: "8em",
+    tip: t(
+      "What the biome is to those who live, travel and fight there. A water biome is given to cells under the sea level"
+    ),
+    sortBy: biome => biome.types?.join() ?? "",
     sortType: "alpha"
   },
   {
@@ -104,7 +116,7 @@ const biomesTable = initEditorTable<Biome>({
   getData: () =>
     sortDataByColumns(
       dialogId,
-      options.map.biomes.filter(biome => biome.i && !biome.removed),
+      options.map.biomes.filter(biome => !biome.removed),
       columns
     ),
   onUpdate: view => biomesEditorAddLines(view, currentBiomeStatistics)
@@ -203,7 +215,7 @@ function renderDialog(): void {
   ensureEl("biomesImport").addEventListener("click", () => Csv.pick(uploadBiomesCsv));
 
   bindColumnSorting(dialogId, biomesTable.reset);
-  applyLineHighlighting(dialogId, ({ cellId }) => cellId && pack.cells.biome[cellId]);
+  applyLineHighlighting(dialogId, ({ cellId }) => (cellId === undefined ? undefined : pack.cells.biome[cellId]));
 
   ensureEl("biomesBody").addEventListener("click", ev => {
     const el = ev.target as HTMLElement;
@@ -213,6 +225,7 @@ function renderDialog(): void {
     else if (cl.contains("icon-info-circled")) openWiki(el);
     else if (cl.contains("icon-trash-empty")) removeCustomBiomeLine(el);
     else if (el.closest(".biomeRelief")) editReliefPool(el);
+    else if (el.closest(".biomeTypes")) editBiomeTypes(el);
   });
 
   ensureEl("biomesBody").addEventListener("change", ev => {
@@ -232,7 +245,7 @@ function refreshBiomesEditor(): void {
 type BiomeStatistics = { cells: number; area: number; rural: number; urban: number };
 
 type BiomeStatisticsSource = {
-  cells: Pick<PackedGraph["cells"], "i" | "h" | "biome" | "area" | "pop" | "burg">;
+  cells: Pick<PackedGraph["cells"], "i" | "biome" | "area" | "pop" | "burg">;
   burgs: Array<{ population?: number }>;
 };
 
@@ -244,7 +257,6 @@ export function collectBiomeStatistics(
   const statistics = biomes.map(() => ({ cells: 0, area: 0, rural: 0, urban: 0 }));
 
   for (const i of cells.i) {
-    if (cells.h[i] < 20) continue;
     const biomeStatistics = statistics[cells.biome[i]];
     biomeStatistics.cells++;
     biomeStatistics.area += cells.area[i];
@@ -283,6 +295,7 @@ function biomesEditorAddLines(view: TableView<Biome>, statistics: BiomeStatistic
         class="states biomes"
         data-id="${i}"
         data-name="${name}"
+        ${Biomes.is(i, "water") ? "data-water" : ""}
         data-habitability="${habitability}"
         data-cells=${cells}
         data-area=${area}
@@ -293,6 +306,7 @@ function biomesEditorAddLines(view: TableView<Biome>, statistics: BiomeStatistic
           <fill-box fill="${color}"></fill-box>
           <input data-tip="${sentences(t("Name"), t("Click and type to change"))}" class="biomeName" value="${name}" autocorrect="off" spellcheck="false" />
         </div>
+        <div data-col="types" class="biomeTypes pointer" data-tip="${t("Click to change")}">${biome.types?.join(", ") ?? `<span style="color: #999999">${t("none")}</span>`}</div>
         <div data-col="habitability" class="hide">
           <span data-tip="${t("Biome habitability percent")}">%</span>
           <input data-tip="${sentences(t("Biome habitability percent"), t("Click and type to change"))}" type="number" min="0" max="9999" class="biomeHabitability" value=${habitability} style="width: 4em; -moz-appearance: textfield" />
@@ -306,7 +320,7 @@ function biomesEditorAddLines(view: TableView<Biome>, statistics: BiomeStatistic
         <div data-col="population" class="hide"><span data-tip="${populationTip}" class="icon-male"></span><span data-tip="${populationTip}" class="biomePopulation">${si(population)}</span></div>
         ${noteIcon(t("Edit free text notes (legend)"))}
         <span data-col="wiki" data-tip="${t("Open Wikipedia article about the biome")}" class="icon-info-circled pointer"></span>
-        <span data-col="remove" ${i > 12 && !cells ? `data-tip="${t("Remove")}" class="icon-trash-empty"` : ""}></span>
+        <span data-col="remove" ${!cells ? `data-tip="${t("Remove")}" class="icon-trash-empty"` : ""}></span>
       </div>
     `;
   }
@@ -314,8 +328,9 @@ function biomesEditorAddLines(view: TableView<Biome>, statistics: BiomeStatistic
   body.innerHTML = lines;
   void fitReliefArt(body, styles.relief.options.set);
 
-  // update footer
-  for (const biome of view.all) {
+  // the footer counts the land
+  const land = view.all.filter(biome => !Biomes.is(biome.i, "water"));
+  for (const biome of land) {
     const statistic = statistics[biome.i];
     totalArea += getArea(statistic.area);
     totalPopulation += rn(
@@ -324,7 +339,7 @@ function biomesEditorAddLines(view: TableView<Biome>, statistics: BiomeStatistic
     );
   }
   const totalMapArea = getArea(sum(pack.cells.area));
-  ensureEl("biomesFooterBiomes").innerHTML = String(view.all.length);
+  ensureEl("biomesFooterBiomes").innerHTML = String(land.length);
   ensureEl("biomesFooterCells").innerHTML = String(pack.cells.h.filter(h => h >= 20).length);
   const footerArea = ensureEl("biomesFooterArea");
   footerArea.innerHTML = si(totalArea) + unit;
@@ -351,6 +366,30 @@ function biomesEditorAddLines(view: TableView<Biome>, statistics: BiomeStatistic
 
 function reliefPoolHtml({ icons, iconsDensity }: Biome): string {
   return poolPreviewHtml(icons, iconsDensity, "biomeRelief");
+}
+
+function editBiomeTypes(el: HTMLElement): void {
+  const biome = options.map.biomes[Number(el.closest<HTMLElement>(".biomes")!.dataset.id)];
+  pickLimitation({
+    title: t("Types"),
+    heading: biome.name,
+    items: BIOME_TYPES.map((name, index) => ({ i: index + 1, name })),
+    allowed: biome.types?.map(type => BIOME_TYPES.indexOf(type) + 1),
+    exact: true,
+    badge: () => "",
+    onApply: picked => {
+      try {
+        Biomes.setTypes(
+          biome.i,
+          picked.map(i => BIOME_TYPES[i - 1])
+        );
+      } catch {
+        return void toast(t("The land and the water each need a biome"), "error");
+      }
+      Layers.draw("biomes");
+      refreshBiomesEditor();
+    }
+  });
 }
 
 function editReliefPool(el: HTMLElement): void {
@@ -431,24 +470,7 @@ function openWiki(el: HTMLElement): void {
     return;
   }
 
-  const wikiBase = "https://en.wikipedia.org/wiki/";
-  const pages: Record<string, string> = {
-    "Hot desert": "Desert_climate#Hot_desert_climates",
-    "Cold desert": "Desert_climate#Cold_desert_climates",
-    Savanna: "Tropical_and_subtropical_grasslands,_savannas,_and_shrublands",
-    Grassland: "Temperate_grasslands,_savannas,_and_shrublands",
-    "Tropical seasonal forest": "Seasonal_tropical_forest",
-    "Temperate deciduous forest": "Temperate_deciduous_forest",
-    "Tropical rainforest": "Tropical_rainforest",
-    "Temperate rainforest": "Temperate_rainforest",
-    Taiga: "Taiga",
-    Tundra: "Tundra",
-    Glacier: "Glacier",
-    Wetland: "Wetland"
-  };
-  const customBiomeLink = `https://en.wikipedia.org/w/index.php?search=${biomeName}`;
-  const link = pages[biomeName] ? wikiBase + pages[biomeName] : customBiomeLink;
-  openURL(link);
+  openURL(`https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(biomeName)}`);
 }
 
 function toggleLegend(): void {
@@ -472,7 +494,7 @@ function togglePercentageMode(): void {
     const totalMapArea = +footerArea.dataset.mapArea!;
     const totalPopulation = +ensureEl("biomesFooterPopulation").dataset.population!;
 
-    body.querySelectorAll<HTMLElement>(":scope > div").forEach(el => {
+    body.querySelectorAll<HTMLElement>(":scope > div:not([data-water])").forEach(el => {
       el.querySelector(".biomeCells")!.innerHTML = `${rn((+el.dataset.cells! / totalCells) * 100)}%`;
       el.querySelector(".biomeArea")!.innerHTML = `${rn((+el.dataset.area! / totalArea) * 100)}%`;
       el.querySelector(".biomePopulation")!.innerHTML = `${rn((+el.dataset.population! / totalPopulation) * 100)}%`;
@@ -516,7 +538,7 @@ function downloadBiomesData(): void {
   const { scale, urbanization } = options.map.units.population;
   const statistics = biomesCollectStatistics();
   const rows = options.map.biomes
-    .filter(biome => biome.i && !biome.removed)
+    .filter(biome => !biome.removed)
     .map(biome => {
       const { cells, area, rural, urban } = statistics[biome.i];
       const population = rn(rural * scale + urban * scale * urbanization.rate);
@@ -524,6 +546,7 @@ function downloadBiomesData(): void {
         biome.i,
         biome.name,
         biome.color,
+        biome.types?.join(" ") ?? "",
         `${biome.habitability}%`,
         biome.development ?? 0,
         cells,
@@ -545,7 +568,7 @@ function openPaintEditor(): void {
     parentDialogId: dialogId,
     onClose: open,
     items: options.map.biomes
-      .filter(biome => biome.i && !biome.removed)
+      .filter(biome => !biome.removed && !Biomes.is(biome.i, "water"))
       .map(biome => ({ id: biome.i, name: biome.name, color: biome.color })),
     getValue: cell => pack.cells.biome[cell],
     filterCell: cell => isLand(cell, pack),
@@ -597,7 +620,7 @@ function biomeChangeDevelopment(el: HTMLInputElement): void {
 /** Update existing biomes from a CSV in the export format */
 async function uploadBiomesCsv(text: string): Promise<void> {
   const find = (id: number) =>
-    id && options.map.biomes[id] && !options.map.biomes[id].removed ? options.map.biomes[id] : undefined;
+    options.map.biomes[id] && !options.map.biomes[id].removed ? options.map.biomes[id] : undefined;
   const updated = await Controllers.CsvUpload.update(
     text,
     CSV_COLUMNS,
@@ -606,6 +629,11 @@ async function uploadBiomesCsv(text: string): Promise<void> {
       const biome = find(id)!;
       row.apply("Biome", name => Biomes.rename(biome.i, name), biome.name);
       row.apply("Color", color => Biomes.recolor(biome.i, color), biome.color);
+      row.apply(
+        "Types",
+        types => Biomes.setTypes(biome.i, types.split(" ").filter(Boolean) as BiomeType[]),
+        biome.types?.join(" ") ?? ""
+      );
       row.apply(
         "Habitability",
         value => Biomes.setHabitability(biome.i, Number.parseFloat(value)),

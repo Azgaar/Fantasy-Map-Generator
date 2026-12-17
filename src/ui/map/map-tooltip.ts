@@ -414,7 +414,7 @@ function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: b
     return developmentTip(cells.development[cellId]);
   }
   if (Layers.isOn("koppen") && isLand) return `${t("Climate")}: ${Koppen.getLabel(Koppen.getClass(cellId))}`;
-  if (Layers.isOn("biomes") && cells.biome[cellId]) {
+  if (Layers.isOn("biomes") && isLand) {
     const biomeId = cells.biome[cellId];
     return `${t("Biome")}: ${escapeHtml(options.map.biomes[biomeId].name)}`;
   }

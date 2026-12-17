@@ -1,16 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { clearEntityMultipliers } from "@/data/goods";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { log } from "@/utils/logger";
 import { Goods } from "./goods-generator";
 
 describe("remapEntityMultipliers", () => {
   it("moves a kept entity's multiplier to its new id and drops the rest", () => {
     options.map.goods = [
-      { i: 1, multipliers: { state: { 2: 0, 5: 3 }, biome: { 1: 2 } } },
+      { i: 1, multipliers: { state: { 2: 0, 5: 3 }, koppen: { Cfb: 2 } } },
       { i: 2, multipliers: { state: { 5: 3 } } }
     ] as never;
     Goods.remapEntityMultipliers("state", new Map([[2, 1]]));
-    expect(options.map.goods[0].multipliers).toEqual({ state: { 1: 0 }, biome: { 1: 2 } });
+    expect(options.map.goods[0].multipliers).toEqual({ state: { 1: 0 }, koppen: { Cfb: 2 } });
     expect(options.map.goods[1].multipliers).toEqual({});
   });
 });
@@ -23,10 +24,9 @@ describe("GoodsModule", () => {
     globalThis.window = globalThis.window || ({} as any);
     globalThis.grid = { cells: { temp: [20, 20, 20, 20] } } as any;
     globalThis.pack = {
-      biomes: Array.from({ length: 20 }, (_, i) => ({ i, habitability: 50 })),
       cells: {
         i: [0, 1, 2, 3],
-        biome: Uint8Array.from([0, 0, 0, 0]),
+        biome: Uint8Array.from([6, 6, 6, 6]),
         h: Uint8Array.from([20, 20, 20, 20]),
         t: Uint16Array.from([1, 1, 1, 1]),
         r: Uint16Array.from([0, 0, 0, 0]),
@@ -169,8 +169,8 @@ describe("GoodsModule", () => {
   });
 
   it("places deposits only where the distribution allows", () => {
-    globalThis.pack.cells.biome = Uint8Array.from([0, 1, 1, 0]);
-    globalThis.options.map.goods[0].distribution = "biome(1)";
+    vi.spyOn(Koppen, "getClass").mockImplementation(cell => (cell === 1 || cell === 2 ? "BWh" : "Cfb"));
+    globalThis.options.map.goods[0].distribution = 'koppen("BW")';
     globalThis.options.map.goods[1].deposits = [0, 0];
     goodsModule.generate({ randomSeed: 2 });
 
@@ -189,9 +189,8 @@ describe("GoodsModule", () => {
   it("logs an invalid distribution and places nothing for it, not breaking the rest", () => {
     log.enabled.error = true;
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    globalThis.pack.cells.biome = Uint8Array.from([0, 1, 1, 0]);
-    for (const distribution of ["biome(1) || missing()", "biome(1) &&"]) {
-      globalThis.options.map.goods[0].distribution = distribution; // throws only where biome(1) is false; can't compile
+    for (const distribution of ["nth(2) || missing()", "nth(2) &&"]) {
+      globalThis.options.map.goods[0].distribution = distribution; // throws only where nth(2) is false; can't compile
       goodsModule.generate({ randomSeed: 3 });
 
       const goodIds = Array.from(globalThis.pack.cells.good);

@@ -27,6 +27,9 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Style: show temperature, precipitation and winds for the year, the current date or any month
 - New layer: Köppen climate classes, with an overview in Tools
 - Biomes follow the Köppen climate by editable rules; biomes and their rules are kept for the next map
+- Biomes have types (water, desert, forest, wetland, ice, nomadic) that cultures, burgs, battles and names follow
+- Goods, military unit limits and burg groups follow Köppen classes, not biomes
+- Goods distribution: annual precipitation conditions `minPrec()` and `maxPrec()`
 - Burgs: climate type in the Burg Editor, updated climate chart
 - Assistant can change climate
 - Generator: the same seed gives a different map than before; saved maps keep their climate
