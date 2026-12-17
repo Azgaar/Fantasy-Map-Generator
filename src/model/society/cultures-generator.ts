@@ -1914,7 +1914,7 @@ class CulturesGenerator {
     }
 
     const getBiomeCost = (c: number, biome: number, type: string) => {
-      if (cells.biome[cultures[c].center as number] === biome) return 10; // tiny penalty for native biome
+      if (Biomes.isAlike(cells.biome[cultures[c].center as number], biome)) return 10; // tiny penalty for native ground
       if (type === "Hunting") return options.map.biomes[biome].cost * 5; // non-native biome penalty for hunters
       if (type === "Nomadic" && Biomes.is(biome, "forest")) return options.map.biomes[biome].cost * 10; // forest biome penalty for nomads
       return options.map.biomes[biome].cost * 2; // general non-native biome penalty

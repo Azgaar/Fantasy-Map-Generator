@@ -423,7 +423,7 @@ class StatesModule {
   }
 
   private getBiomeCost(b: number, biome: number, type: string) {
-    if (b === biome) return 10; // tiny penalty for native biome
+    if (Biomes.isAlike(b, biome)) return 10; // tiny penalty for native ground
     if (type === "Hunting") return options.map.biomes[biome].cost * 2; // non-native biome penalty for hunters
     if (type === "Nomadic" && Biomes.is(biome, "forest")) return options.map.biomes[biome].cost * 3; // forest biome penalty for nomads
     return options.map.biomes[biome].cost; // general non-native biome penalty

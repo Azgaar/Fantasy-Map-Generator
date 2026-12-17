@@ -34,6 +34,13 @@ class BiomesGenerator {
     return options.map.biomes[biomeId]?.types?.includes(type) ?? false;
   }
 
+  /** Whether two biomes are the same ground to those who live there: one biome, or two of the same types */
+  isAlike(biomeId: number, otherId: number): boolean {
+    if (biomeId === otherId) return true;
+    const [types, others] = [options.map.biomes[biomeId]?.types, options.map.biomes[otherId]?.types];
+    return !!types?.length && types.length === others?.length && types.every(type => others.includes(type));
+  }
+
   /** Set a biome's types, any of: water, desert, forest, wetland, ice, nomadic; none is plain land. A water biome is given to cells under the sea level, the others to land; cells follow when biomes are regenerated */
   setTypes(biomeId: number, types: BiomeType[]): void {
     const biome = this.living(biomeId);

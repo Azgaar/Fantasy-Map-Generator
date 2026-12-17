@@ -104,7 +104,7 @@ The possession-specific divider is applied in 3 cases only:
 The cell type is determined by biome first, elevation second:
 
 - **Nomadic** — a biome of the _nomadic_ type: Hot desert, Cold desert and Grassland by default
-- **Wetland** — any other biome that is hard to cross, with a movement cost of 80 or more: the rainforests, Taiga and Wetland by default
+- **Wetland** — any other biome of the _wetland_ type: Wetland by default
 - **Highland** — any other biome at height 70 or above
 - **Generic** — everything else, all modifiers are 1
 
