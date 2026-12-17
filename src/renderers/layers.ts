@@ -340,7 +340,6 @@ const mapLayers = [
     draw: drawRoutes,
     erase: removeRoutes
   }),
-  new Layer({ id: "temperature", parent: "viewbox", draw: drawTemperature }),
   new Layer({
     id: "coastline",
     parent: "viewbox",
@@ -371,6 +370,7 @@ const mapLayers = [
     draw: () => TradeAnimation.start(),
     erase: () => TradeAnimation.stop()
   }),
+  new Layer({ id: "temperature", parent: "viewbox", draw: drawTemperature }),
   new Layer({ id: "precipitation", parent: "viewbox", draw: drawPrecipitation }),
   new Layer({ id: "winds", parent: "viewbox", attrs: FLOW_ATTRS, draw: drawFlow, erase: removeFlow }),
   new Layer({ id: "currents", parent: "viewbox", attrs: FLOW_ATTRS, draw: drawFlow, erase: removeFlow }),
