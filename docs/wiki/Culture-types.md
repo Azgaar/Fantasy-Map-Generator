@@ -57,7 +57,7 @@ The base biome costs are as follows:
 * Glacier: 5000
 * Wetland: 150
 
-The cost is a flat 10 if the biome matches the biome of the culture center (its native biome). Otherwise the base cost is multiplied by 5 for Hunting cultures, by 10 for Nomadic cultures in biomes of the _forest_ type, and by 2 in all other cases. Additionally, if the target cell has a different biome than the cell the culture is spreading from, 20 is added.
+The cost is a flat 10 on native ground: the biome of the culture center, or a biome of the same types (any forest for a culture of a forest). Otherwise the base cost is multiplied by 5 for Hunting cultures, by 10 for Nomadic cultures in biomes of the _forest_ type, and by 2 in all other cases. Additionally, if the target cell has a different biome than the cell the culture is spreading from, 20 is added.
 
 ### Height cost
 This cost covers both water crossing and elevation. It is checked in order:

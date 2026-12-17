@@ -62,7 +62,6 @@ const REACH = 150; // how far a platoon joins a regiment of another landmass, ma
 const REGIMENT_SIZE = 3; // regiment box height at the default style, map units; layout ignores the style
 // what the unit's forces are raised by: a change of any calls for raising them anew
 const RAISING = ["rural", "urban", "type", "separate", "koppen", "states", "cultures", "religions", "goods"] as const;
-const HARD_GOING = 80; // a biome's cost from which its ground hinders riders and armour
 
 const STATE_MODIFIER = {
   melee: {
@@ -324,7 +323,7 @@ class MilitaryModule {
 
     const getType = (cell: number) => {
       if (Biomes.is(cells.biome[cell], "nomadic")) return "nomadic";
-      if (options.map.biomes[cells.biome[cell]].cost >= HARD_GOING) return "wetland";
+      if (Biomes.is(cells.biome[cell], "wetland")) return "wetland";
       if (cells.h[cell] >= 70) return "highland";
       return "generic";
     };
