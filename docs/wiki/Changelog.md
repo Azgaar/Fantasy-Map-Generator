@@ -14,25 +14,20 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 
 **[1.163.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.163.0) - 2026-12-26**:
 
-- Climate rework: winds, ocean currents, temperature and precipitation change with the seasons
+- Climate rework: winds, currents, temperature and precipitation change with the seasons
 - Climate Editor: prevailing winds, monsoons, ocean gyres and anomalies
 - World Editor replaces the World Configurator
+- Biomes follow the Köppen climate by editable rules
 - Layers: Winds and Currents, animated or as static arrows
 - Layers: Temperature redesign
-- Layers: Climate presets for temperature, precipitation, winds and currents
+- Layer: Köppen climate classes
+- Winds: force on the Beaufort scale
+- Zones: storms, droughts, floods and other disasters strike where the climate allows
+- Style: show temperature, precipitation and winds for the year or any month
 - Style: Precipitation can be drawn as a color fill
-- Winds: force on the Beaufort scale, from calm to gale
-- Zones: storms, droughts, floods and other disasters strike where the climate allows them
-- Lore Editor: day of the year
-- Style: show temperature, precipitation and winds for the year, the current date or any month
-- New layer: Köppen climate classes, with an overview in Tools
-- Biomes follow the Köppen climate by editable rules; biomes and their rules are kept for the next map
-- Biomes have types (water, desert, forest, wetland, ice, nomadic) that cultures, burgs, battles and names follow
 - Goods, military unit limits and burg groups follow Köppen classes, not biomes
-- Goods distribution: annual precipitation conditions `minPrec()` and `maxPrec()`
-- Burgs: climate type in the Burg Editor, updated climate chart
-- Assistant can change climate
-- Generator: the same seed gives a different map than before; saved maps keep their climate
+- Azgaar Assistant can change climate
+- Lore Editor: day of the year
 - Data Charts: sort grouped segments along the x-axis by value, name, or natural order
 
 **[1.162.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.162.0) - 2026-12-12**:
