@@ -26,6 +26,13 @@ describe("error dialog", () => {
     expect(dialogButton("Copy")).toBeTruthy();
   });
 
+  test("shows the error behind the one reported", () => {
+    const cause = new DOMException("The key path did not yield a value", "DataError");
+    showError(new Error("Options cannot be saved", { cause }));
+    expect(errorBox()?.textContent).toContain("Options cannot be saved");
+    expect(errorBox()?.textContent).toContain("Caused by: DataError: The key path did not yield a value");
+  });
+
   test("a later error replaces the one shown", () => {
     showError(new Error("First"));
     showError(new Error("Second"));

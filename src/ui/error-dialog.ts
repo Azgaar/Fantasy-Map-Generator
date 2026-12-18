@@ -14,7 +14,11 @@ let appVersion = ""; // for the report, given at boot: the versioning service si
 /** Tell the user an operation failed, with the details to copy into a bug report; `context` is markup, as `t()` returns it */
 export function showError(error: unknown, context?: string): void {
   const failure = error instanceof Error ? error : new Error(String(error));
-  const trace = (failure.stack || failure.toString()).replace(/\b(https?|file):\/\/[^\s)]*\//g, ""); // file names only
+  const chain = failure.cause === undefined ? [failure] : [failure, failure.cause];
+  const trace = chain
+    .map(error => (error instanceof Error && error.stack) || String(error))
+    .join("\nCaused by: ")
+    .replace(/\b(https?|file):\/\/[^\s)]*\//g, ""); // file names only
   const details = [trace, `FMG ${appVersion}`, navigator.userAgent].join("\n");
   const github = link("https://github.com/Azgaar/Fantasy-Map-Generator/issues", "GitHub");
 
