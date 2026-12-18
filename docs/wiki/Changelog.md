@@ -15,6 +15,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 **Unreleased**:
 
 - Data Charts: sort grouped segments along the x-axis by value, name, or natural order
+- Relief and goods icons: restore the lines lost on maps made before v1.150.0, such as the invisible wetland icons [1.162.1]
 
 **[1.162.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.162.0) - 2026-12-12**:
 

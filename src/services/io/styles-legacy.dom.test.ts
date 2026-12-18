@@ -291,6 +291,17 @@ test("an attr the layer registry declares survives a map that predates it", () =
   expect(styles.fogging.attrs.mask).toBe(Styles.defaults.fogging.attrs.mask);
 });
 
+test("relief and goods icon lines keep the default colour an old map's groups never carried", () => {
+  document.body.innerHTML = `<svg id="map"><g id="terrain" set="simple"></g><g id="goodsIcons" stroke-width="0.3"></g></svg>`;
+  harvestStylesFromSvg(document);
+  expect(styles.relief.attrs.stroke).toBe(Styles.defaults.relief.attrs.stroke);
+  expect(styles.goods.groups.goodsIcons.attrs.stroke).toBe(Styles.defaults.goods.groups.goodsIcons.attrs.stroke);
+  document.body.innerHTML = `<svg id="map"><g id="terrain" stroke="#123456"></g></svg>`;
+  harvestStylesFromSvg(document);
+  expect(styles.relief.attrs.stroke).toBe("#123456");
+  Styles.set(structuredClone(Styles.defaults));
+});
+
 test("a child group the map predates leaves its parent's styling in place", () => {
   // pre-1.143 maps have no #sea_island: the layer group itself is styled
   document.body.innerHTML = `<svg id="map"><g id="coastline" opacity="0.5" stroke-width="0.7"></g></svg>`;

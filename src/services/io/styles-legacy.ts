@@ -384,6 +384,13 @@ export function harvestStylesFromSvg(svg: LegacySvg, { hasStyleRecord = false } 
       if (attr in node && !el?.hasAttribute(attr)) node[attr] = stored[attr];
     }
   }
+  // old relief and goods icon art had its own line colour, so an old map's groups never set one
+  if (!svg.getElementById("terrain")?.hasAttribute("stroke")) {
+    harvested.relief.attrs.stroke = Styles.defaults.relief.attrs.stroke;
+  }
+  if (!svg.getElementById("goodsIcons")?.hasAttribute("stroke")) {
+    harvested.goods.groups.goodsIcons.attrs.stroke = Styles.defaults.goods.groups.goodsIcons.attrs.stroke;
+  }
   normalizeColorValues(harvested);
   Styles.set(harvested);
 }
