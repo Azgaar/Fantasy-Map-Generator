@@ -19,6 +19,7 @@ import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
+import { publishEditableMap } from "./parent-save";
 import { type SaveOutcome, saveToFileSystem } from "./save-to-file";
 
 type Writer = () => Promise<void>;
@@ -212,11 +213,14 @@ async function writeToStorage(mapData: string, kind: "quick" | "auto"): Promise<
   const mapId = mapHistory.at(-1)?.created ?? 0;
   const snapshot = { name: options.map.lore.name, mapId, version: VERSION, data: mapData };
   await (kind === "quick" ? Services.BrowserSaves.writeQuick(snapshot) : Services.BrowserSaves.writeAuto(snapshot));
+  publishEditableMap(mapData);
 }
 
 // a view-only copy never becomes the file an overwrite updates: that is the author's editable map
 async function writeToMachine(overwrite: boolean, viewOnly: boolean): Promise<void> {
-  notifySaveOutcome(await saveToFileSystem(() => prepareMapData(viewOnly), mapFileName(viewOnly), overwrite, viewOnly));
+  const outcome = await saveToFileSystem(() => prepareMapData(viewOnly), mapFileName(viewOnly), overwrite, viewOnly);
+  if (outcome.type === "saved" || outcome.type === "downloaded-fallback") publishEditableMap(prepareMapData());
+  notifySaveOutcome(outcome);
 }
 
 export function notifySaveOutcome(outcome: SaveOutcome): void {
@@ -246,6 +250,7 @@ export function notifySaveOutcome(outcome: SaveOutcome): void {
 
 async function writeToDropbox(mapData: string, filename: string): Promise<void> {
   await Services.Cloud.save(filename, mapData);
+  publishEditableMap(prepareMapData());
   toast(t("Map is saved to your Dropbox"), "success");
 }
 

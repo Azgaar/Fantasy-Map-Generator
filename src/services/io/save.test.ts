@@ -89,11 +89,14 @@ describe("Save.toMachine", () => {
   });
 
   it("cancels without attempting serialization or showing an error dialog", async () => {
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    const post = vi.spyOn(window.parent, "postMessage");
     vi.stubGlobal("showSaveFilePicker", vi.fn().mockRejectedValue(new DOMException("Cancelled", "AbortError")));
     await Save.toMachine();
     expect(window.showSaveFilePicker).toHaveBeenCalledOnce();
     expect(document.querySelector(".message")).toBeNull();
     expect(lastToast()).toBe("");
+    expect(post).not.toHaveBeenCalled();
   });
 
   it("shows the existing error dialog for a picker failure and retries with a new picker", async () => {
