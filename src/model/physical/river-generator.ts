@@ -252,7 +252,8 @@ class RiverModule {
           ? features.filter(feature => i === feature.outCell && feature.flux > feature.evaporation)
           : [];
         for (const lake of lakes) {
-          const lakeCell = cells.c[i].find((c: number) => h[c] < 20 && cells.f[c] === lake.i)!;
+          const lakeCell = cells.c[i].find((c: number) => h[c] < 20 && cells.f[c] === lake.i);
+          if (lakeCell === undefined) continue; // a damaged lake: its shore is not on it
           cells.fl[lakeCell] += Math.max(lake.flux - lake.evaporation, 0); // not evaporated lake water drains to outlet
 
           // allow chain lakes to retain identity
@@ -987,6 +988,28 @@ class RiverModule {
     return river;
   }
 
+  /** Make the cells follow a river's course: those it left are free, those it took carry its water */
+  syncCells(river: River): void {
+    const { cells } = pack;
+    const course = new Set(river.cells);
+    cells.r.forEach((owner, cell) => {
+      if (owner !== river.i || course.has(cell)) return;
+      cells.r[cell] = 0;
+      cells.fl[cell] = grid.cells.prec[cells.g[cell]];
+      cells.conf[cell] = 0;
+    });
+
+    let upstream = 0;
+    for (const cell of river.cells) {
+      if (cell < 0 || cells.h[cell] < 20) continue;
+      if (!cells.r[cell]) {
+        cells.r[cell] = river.i;
+        cells.fl[cell] = Math.max(cells.fl[cell], upstream);
+      }
+      if (cells.r[cell] === river.i) upstream = cells.fl[cell];
+    }
+  }
+
   /** Remove a river with all its tributaries; lakes forget them */
   remove(riverId: number) {
     this.living(riverId);
@@ -1028,52 +1051,40 @@ class RiverModule {
     return Boolean(r[cellId]) && fl[cellId] >= MIN_NAVIGABLE_FLUX;
   }
 
-  // Walk an outlet chain starting from a lake feature
+  /** The water body a lake's water ends in: itself if it has no outlet */
   resolveLakeDrainFeature(lakeFeatureId: number): number | null {
-    const { features, rivers, cells } = pack;
-    const lake = features[lakeFeatureId];
+    const lake = pack.features[lakeFeatureId];
     if (lake?.type !== "lake") return null;
-    if (!lake.outlet) return lakeFeatureId; // closed lake: return itself
-
-    const riverById = new Map(rivers.map(r => [r.i, r]));
-    const visited = new Set<number>();
-    let river = riverById.get(lake.outlet);
-    while (river && !visited.has(river.i)) {
-      visited.add(river.i);
-      const lastCell = river.cells[river.cells.length - 1];
-      if (lastCell < 0) return null; // outlet exits the map
-
-      const feature = features[cells.f[lastCell]];
-      if (!feature) return null;
-      if (feature.type === "ocean") return feature.i;
-      if (feature.type !== "lake") return null;
-      if (!feature.outlet) return feature.i; // closed downstream lake
-      river = riverById.get(feature.outlet);
-    }
-    return null;
+    if (!lake.outlet) return lakeFeatureId;
+    return this.followDrain(lake.outlet);
   }
 
-  // Walk a river chain downstream through lakes until we reach the final receiving body
+  /** The water body the river at a cell ends in */
   resolveDrainFeature(cellId: number): number | null {
-    const { cells, features, rivers } = pack;
-    const startRiver = cells.r[cellId];
-    if (!startRiver) return null;
+    return this.followDrain(pack.cells.r[cellId]);
+  }
 
-    const riverById = new Map(rivers.map(r => [r.i, r]));
-    let river = riverById.get(startRiver);
+  // downstream through the rivers joined and the lakes crossed, to the sea or a lake with no outlet
+  private followDrain(riverId: number): number | null {
+    const { cells, features } = pack;
+    const byId = this.byId();
     const visited = new Set<number>();
+    let river = byId.get(riverId);
     while (river && !visited.has(river.i)) {
       visited.add(river.i);
       const lastCell = river.cells[river.cells.length - 1];
-      if (lastCell < 0) return null; // off-map exit
+      if (lastCell < 0) return null; // flows off the map
 
       const feature = features[cells.f[lastCell]];
       if (!feature) return null;
       if (feature.type === "ocean") return feature.i;
-      if (feature.type !== "lake") return null;
-
-      if (!feature.outlet) return feature.i; // closed lake terminus
-      river = riverById.get(feature.outlet);
+      if (feature.type === "lake") {
+        if (!feature.outlet) return feature.i;
+        river = byId.get(feature.outlet);
+      } else {
+        const joined = cells.r[lastCell]; // a tributary ends on the river it joins
+        river = byId.get(joined && joined !== river.i ? joined : river.parent);
+      }
     }
     return null;
   }

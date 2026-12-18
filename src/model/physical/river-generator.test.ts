@@ -70,6 +70,18 @@ describe("RiverModule helpers", () => {
       expect(Rivers.resolveDrainFeature(1)).toBe(4);
     });
 
+    it("follows a tributary into the river it joins", () => {
+      // river 2 ends on cell 2 of river 1, which ends in the ocean (feature 2)
+      setCells({ r: [0, 1, 1, 0, 2], f: [1, 1, 1, 2, 1] });
+      globalThis.pack.features = [null, { i: 1, type: "island" }, { i: 2, type: "ocean" }] as any;
+      globalThis.pack.rivers = [
+        { i: 1, cells: [1, 2, 3] },
+        { i: 2, cells: [4, 2], parent: 1 }
+      ] as any;
+
+      expect(Rivers.resolveDrainFeature(4)).toBe(2);
+    });
+
     it("returns null when river leaves the map", () => {
       setCells({ r: [0, 1], f: [0, 0] });
       globalThis.pack.features = [null, null] as any;
@@ -154,6 +166,28 @@ describe("RiverModule helpers", () => {
 
       expect(Rivers.resolveLakeDrainFeature(99)).toBeNull();
     });
+  });
+});
+
+describe("RiverModule.syncCells", () => {
+  it("frees the cells a river left and passes its water to the ones it took", () => {
+    globalThis.grid = { cells: { prec: [5, 5, 5, 5, 5] } } as any;
+    globalThis.pack = {
+      cells: {
+        r: Uint16Array.from([1, 1, 1, 0, 2]),
+        fl: Uint16Array.from([120, 150, 200, 8, 300]),
+        conf: new Uint16Array(5),
+        h: Uint8Array.from([30, 30, 30, 30, 30]),
+        g: [0, 1, 2, 3, 4]
+      },
+      rivers: []
+    } as any;
+    const river = { i: 1, cells: [0, 3, 2, 4] } as any; // moved from cell 1 to 3; ends on river 2
+
+    Rivers.syncCells(river);
+
+    expect([...pack.cells.r]).toEqual([1, 0, 1, 1, 2]);
+    expect([...pack.cells.fl]).toEqual([120, 5, 200, 120, 300]);
   });
 });
 

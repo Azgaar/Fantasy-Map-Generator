@@ -4,6 +4,7 @@ import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { type IntegrityViolation, MapIntegrity } from "@/model/map-integrity";
 import { Lakes } from "@/model/physical/lakes";
+import { Rivers } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import type { Regiment } from "@/model/political/military-generator";
@@ -66,6 +67,13 @@ class MapRepairService {
         `River ${river.i} has ${river.cells.length} cells, but ${river.points.length} points. Dropping the points`
       );
       delete river.points;
+    }
+    const { h, r } = pack.cells;
+    for (const river of pack.rivers) {
+      const unmarked = river.cells.filter(cell => cell >= 0 && h[cell] >= 20 && !r[cell]).length;
+      if (!unmarked) continue;
+      Rivers.syncCells(river);
+      repairs.push(`River ${river.i} flows through ${unmarked} cells not marked as its own. Marking them`);
     }
     return repairs;
   }

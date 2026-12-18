@@ -54,6 +54,7 @@ it("removes rivers with less than 2 cells and frees their cells and lakes", () =
       burg: [],
       r: [1, 2, 2],
       f: [1, 1, 1],
+      h: [20, 20, 20],
       routes: {}
     },
     vertices: { p: [] },
@@ -81,6 +82,45 @@ it("removes rivers with less than 2 cells and frees their cells and lakes", () =
   expect(repairs).toHaveLength(2);
 });
 
+it("marks the cells of a river's course the river is missing from", () => {
+  globalThis.grid = { cells: { prec: [5, 5, 5] } } as unknown as typeof grid;
+  globalThis.pack = {
+    cells: {
+      i: [0, 1, 2],
+      state: [0, 0, 0],
+      province: [],
+      culture: [],
+      religion: [],
+      burg: [],
+      r: [1, 0, 1],
+      fl: [150, 5, 200],
+      conf: [0, 0, 0],
+      g: [0, 1, 2],
+      f: [1, 1, 1],
+      h: [20, 20, 20],
+      routes: {}
+    },
+    vertices: { p: [] },
+    features: [0, { i: 1 }],
+    states: [{ i: 0 }],
+    provinces: [0],
+    cultures: [{ i: 0 }],
+    religions: [{ i: 0 }],
+    burgs: [{ i: 0 }],
+    rivers: [{ i: 1, cells: [0, 1, 2] }],
+    routes: [],
+    markers: [],
+    events: [],
+    journeys: []
+  } as unknown as typeof pack;
+
+  const repairs = MapRepair.repair();
+
+  expect(pack.cells.r).toEqual([1, 1, 1]);
+  expect(pack.cells.fl).toEqual([150, 150, 200]);
+  expect(repairs).toHaveLength(1);
+});
+
 it("drops river points that no longer match the river cells", () => {
   globalThis.pack = {
     cells: {
@@ -92,6 +132,7 @@ it("drops river points that no longer match the river cells", () => {
       burg: [],
       r: [1, 1, 2],
       f: [1, 1, 1],
+      h: [20, 20, 20],
       routes: {}
     },
     vertices: { p: [] },

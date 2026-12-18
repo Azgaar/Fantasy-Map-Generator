@@ -244,20 +244,10 @@ function drawCells(cells: number[]): void {
 type PointDrag = D3DragEvent<SVGCircleElement, Point, Point>;
 
 function dragControlPoint(event: PointDrag): void {
-  const { r, fl } = pack.cells;
   const river = getRiver();
-
-  const { x: x0, y: y0 } = event;
-  const initCell = Pack.findCell(x0, y0);
-
-  let movedToCell: number | null = null;
 
   event.on("drag", function (this: SVGCircleElement, dragEvent: PointDrag) {
     const { x, y } = dragEvent;
-    const currentCell = Pack.findCell(x, y);
-
-    movedToCell = initCell !== currentCell ? currentCell! : null;
-
     this.setAttribute("cx", String(x));
     this.setAttribute("cy", String(y));
     select<SVGCircleElement, Point>(this).datum([rn(x, 1), rn(y, 1)]);
@@ -265,17 +255,15 @@ function dragControlPoint(event: PointDrag): void {
     drawCells(river.cells);
   });
 
-  event.on("end", () => {
-    if (movedToCell && !r[movedToCell]) {
-      // swap river data
-      r[initCell!] = 0;
-      r[movedToCell] = river.i;
-      const sourceFlux = fl[initCell!];
-      fl[initCell!] = fl[movedToCell];
-      fl[movedToCell] = sourceFlux;
-      redrawRiver();
-    }
-  });
+  event.on("end", settleCourse);
+}
+
+/** the course is settled: the cells follow it, the width follows their flux */
+function settleCourse(): void {
+  redrawRiver();
+  const river = getRiver();
+  Rivers.syncCells(river);
+  redrawRiverShape(river);
 }
 
 function redrawRiver(): void {
@@ -300,13 +288,13 @@ function addControlPoint(this: SVGElement, event: MouseEvent): void {
   const index = getSegmentId(river.points, point, 2);
   river.points.splice(index, 0, point);
   drawControlPoints(river.points);
-  redrawRiver();
+  settleCourse();
 }
 
 function removeControlPoint(this: SVGCircleElement): void {
   if (getRiver().cells.length <= 2) return void toast(t("A path needs at least two points."), "error");
   this.remove();
-  redrawRiver();
+  settleCourse();
 
   const { cells } = getRiver();
   drawCells(cells);
