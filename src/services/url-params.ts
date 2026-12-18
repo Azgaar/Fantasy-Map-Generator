@@ -11,7 +11,7 @@ import { StylePresetsService } from "@/services/style-presets";
 import { App } from "@/ui/app-commands";
 import { toggleAssistant } from "@/ui/assistant-bubble";
 import { showReports } from "@/ui/dialog/dialog-helpers";
-import { fitMapToScreen } from "@/ui/map/canvas";
+import { applyGraphSize, fitMapToScreen } from "@/ui/map/canvas";
 import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
@@ -69,6 +69,7 @@ export async function generateMapOnLoad(config?: GenerationConfig): Promise<void
   await StylePresetsService.applyOnLoad(); // the previously selected default or custom style
   const generated = await App.generate(config);
   App.applyLayersPreset();
+  applyGraphSize();
   await Layers.loadIcons();
   Layers.drawAll();
   if (generated) registerMap();

@@ -30,7 +30,7 @@ import { focusOn, generateMapOnLoad } from "@/services/url-params";
 import { clearCache, compareVersions, isValidVersion, parseMapVersion, VERSION } from "@/services/versioning";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
-import { fitMapToScreen } from "@/ui/map/canvas";
+import { applyGraphSize, fitMapToScreen } from "@/ui/map/canvas";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { invokeActiveZooming, resetZoom } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
@@ -406,6 +406,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
       HeightmapColorSchemes.ensure(scheme);
     }
 
+    applyGraphSize();
     await Layers.loadIcons();
     Layers.drawAll();
     StyleWriter.writeAll();
