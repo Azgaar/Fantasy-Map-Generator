@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resolveLanguage } from "./language";
+import { languageFromSearch, resolveLanguage } from "./language";
 
 const browserLanguages = (languages: string[]) => vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
 
@@ -43,5 +43,29 @@ describe("resolveLanguage", () => {
   it("falls back to English for an unshipped browser language", () => {
     browserLanguages(["ar-SA"]);
     expect(resolveLanguage(undefined)).toBe("en");
+  });
+});
+
+describe("languageFromSearch", () => {
+  it("lets en, pt-BR, es, and pt win over a stored language and the browser", () => {
+    browserLanguages(["ru-RU"]);
+    for (const code of ["en", "pt-BR", "es", "pt"] as const) {
+      expect(languageFromSearch(`?lang=${code}`)).toBe(code);
+      expect(languageFromSearch(`?lang=${code}`) ?? resolveLanguage("ru")).toBe(code);
+    }
+  });
+
+  it("leaves an unknown or empty lang to resolveLanguage", () => {
+    browserLanguages(["ru-RU"]);
+    expect(languageFromSearch("?lang=klingon")).toBeUndefined();
+    expect(languageFromSearch("?lang=")).toBeUndefined();
+    expect(languageFromSearch("?lang=klingon") ?? resolveLanguage("")).toBe("ru");
+    expect(languageFromSearch("") ?? resolveLanguage("en")).toBe("en");
+  });
+
+  it("does not read localStorage", () => {
+    const read = vi.spyOn(Storage.prototype, "getItem");
+    expect(languageFromSearch("?lang=pt-BR")).toBe("pt-BR");
+    expect(read).not.toHaveBeenCalled();
   });
 });
