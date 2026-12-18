@@ -56,6 +56,7 @@ class ClimateModule {
   private changes: { key: unknown[]; solved: Map<string, Extremes> } | null = null;
   private placed: { raster: Raster; key: string; own: Placed; all: Placed } | null = null;
   private held = false; // the Map keeps the climate it was generated with while its inputs are edited
+  private readonly midMonths = MID_MONTH.map(day => this.getPhase(day));
 
   /** write the annual temperature and precipitation of every grid cell */
   generate(): void {
@@ -82,18 +83,21 @@ class ClimateModule {
     const [january, july] = [-1, 1].map(phase => {
       const baseline = Heat.getBaseline(raster, inputs.temperature, phase, inland);
       // the wind at the ground, before it goes round what it climbs, lifts the air
-      const { wind: aloft, meeting } = Winds.solve(raster, { winds: inputs.winds, monsoons }, phase, inland);
+      const blowing = { winds: inputs.winds, monsoons };
+      const { wind: aloft, meeting, replaced } = Winds.solve(raster, blowing, phase, inland);
       const wind = Winds.getSurface(raster, aloft);
       const lifting = Winds.getSurface(raster, meeting);
-      const converging = Winds.getRising(raster, { winds: inputs.winds, monsoons }, phase, inland, lifting);
+      const converging = Winds.getRising(raster, blowing, phase, inland, lifting, replaced);
       const sea = Currents.getSeaTemperature(raster, baseline, current, wind, heating);
       // after the currents: the heat of an enclosed sea is its own, not brought by a current
-      Heat.getEnclosed(raster, phase).forEach((degrees, k) => {
-        sea[k] += degrees;
-        baseline[k] += degrees;
-      });
+      const enclosed = Heat.getEnclosed(raster, phase);
+      const warmth = new Float32Array(sea.length);
+      for (let k = 0; k < sea.length; k++) {
+        sea[k] += enclosed[k];
+        baseline[k] += enclosed[k];
+        if (raster.sea[k]) warmth[k] = sea[k] - baseline[k];
+      }
       const air = Heat.getAir(raster, baseline, sea, Winds.getCarrying(raster, inputs.winds, phase, aloft));
-      const warmth = sea.map((water, k) => (raster.sea[k] ? water - baseline[k] : 0));
       return {
         wind,
         sea,
@@ -120,8 +124,11 @@ class ClimateModule {
     const { raster, january, july, surface } = result;
     const share = day === null ? 0.5 : (1 + this.getPhase(day)) / 2;
     const [winterStorms, summerStorms] = this.getSeasonStorms();
-    const blend = (winter: Float32Array, summer: Float32Array) =>
-      winter.map((value, k) => value + (summer[k] - value) * share);
+    const blend = (winter: Float32Array, summer: Float32Array) => {
+      const mixed = new Float32Array(winter.length);
+      for (let k = 0; k < mixed.length; k++) mixed[k] = winter[k] + (summer[k] - winter[k]) * share;
+      return mixed;
+    };
 
     const climate = {
       raster,
@@ -197,14 +204,18 @@ class ClimateModule {
 
   /** the twelve monthly temperatures, °C, and precipitations, mm, of a grid cell */
   getMonths(cell: number): { temperature: number[]; precipitation: number[] } {
+    return this.getMonthsReader()(cell);
+  }
+
+  /** the same for many grid cells: the climate is checked against its inputs once, not for every cell */
+  getMonthsReader(): (cell: number) => { temperature: number[]; precipitation: number[] } {
     const { swing, january, july } = this.getSwings();
-    const phases = MID_MONTH.map(day => this.getPhase(day));
-    return {
-      temperature: phases.map(phase => grid.cells.temp[cell] + phase * swing[cell]),
-      precipitation: phases.map(
+    return cell => ({
+      temperature: this.midMonths.map(phase => grid.cells.temp[cell] + phase * swing[cell]),
+      precipitation: this.midMonths.map(
         phase => (grid.cells.prec[cell] * 100 * this.getShare(january[cell], july[cell], phase)) / 12
       )
-    };
+    });
   }
 
   /** °C between the average night and day of each month at a grid cell: wide under a dry sky, a high sun and thin air */

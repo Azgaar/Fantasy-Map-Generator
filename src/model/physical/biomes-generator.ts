@@ -26,7 +26,10 @@ class BiomesGenerator {
     if (!options.map.biomes.length) options.map.biomes = getDefaultBiomes();
 
     const { h: heights, g: gridReference } = pack.cells;
-    pack.cells.biome = Uint8Array.from(heights, (height, cellId) => this.getId(gridReference[cellId], height));
+    const [land, water] = [this.getClaims(false), this.getClaims(true)];
+    pack.cells.biome = Uint8Array.from(heights, (height, cellId) =>
+      this.getId(gridReference[cellId], height, height < this.MIN_LAND_HEIGHT ? water : land)
+    );
   }
 
   /** Whether a biome is of a type: "water", "forest"… What depends on a biome asks this, never its id or name */
@@ -177,8 +180,7 @@ class BiomesGenerator {
   }
 
   /** the biome of a grid cell at a height: the one whose rule names the most of those the cell meets, the later of equals. Water takes a water biome, land another; a cell no rule claims the first of them */
-  getId(gridCell: number, height: number): number {
-    const isWater = height < this.MIN_LAND_HEIGHT;
+  getId(gridCell: number, height: number, claims = this.getClaims(height < this.MIN_LAND_HEIGHT)): number {
     const values = { height, temp: grid.cells.temp[gridCell], prec: grid.cells.prec[gridCell] * 100 };
     let koppen: KoppenClass | undefined;
     const meets = (rule: BiomeRule) => {
@@ -193,16 +195,19 @@ class BiomesGenerator {
 
     let id = -1;
     let most = 0;
-    for (const { i, rules, removed, types } of options.map.biomes) {
-      if (!rules || removed || (types?.includes("water") ?? false) !== isWater) continue;
-      for (const rule of rules) {
-        const count = Object.keys(rule).length;
-        if (count < most || !meets(rule)) continue;
-        id = i;
-        most = count;
-      }
+    for (const { biomeId, rule, count } of claims) {
+      if (count < most || !meets(rule)) continue;
+      id = biomeId;
+      most = count;
     }
-    return id === -1 ? this.getUnclaimed(isWater) : id;
+    return id === -1 ? this.getUnclaimed(height < this.MIN_LAND_HEIGHT) : id;
+  }
+
+  /** every rule of the water biomes, or of the land ones, in their order, with how much each names */
+  private getClaims(isWater: boolean): { biomeId: number; rule: BiomeRule; count: number }[] {
+    return options.map.biomes
+      .filter(({ removed, types }) => !removed && (types?.includes("water") ?? false) === isWater)
+      .flatMap(({ i, rules }) => (rules ?? []).map(rule => ({ biomeId: i, rule, count: Object.keys(rule).length })));
   }
 
   /** the land and the water each keep a biome */

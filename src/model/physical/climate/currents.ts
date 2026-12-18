@@ -44,7 +44,7 @@ class CurrentsModule {
     const { nx, ny, sea } = raster;
     const east = Float32Array.from(current.east);
     const south = Float32Array.from(current.south);
-    const shore = ClimateRaster.blur(Float32Array.from(raster.land), nx, ny, 2);
+    const shore = ClimateRaster.getBlurred(raster, "land", 2);
     for (let j = 0, k = 0; j < ny; j++) {
       for (let i = 0; i < nx; i++, k++) {
         if (!sea[k]) continue;
@@ -81,8 +81,8 @@ class CurrentsModule {
     for (const gyre of gyres) {
       const { tall } = this.getSize(raster, gyre);
       const amount = ((Math.abs(gyre.strength) / 100) * CURRENTS.heat) / (tall * deg);
-      this.forWater(raster, gyre, (k, hill) => {
-        if (hill && !lakes[k]) rate[k] += amount; // all of its round alike
+      this.forWater(raster, gyre, k => {
+        if (!lakes[k]) rate[k] += amount; // all of its round alike
       });
     }
 
@@ -99,7 +99,8 @@ class CurrentsModule {
    */
   getOwnGyres(raster: Raster, winds: PrevailingWind[]): PlacedInput[] {
     const { nx, ny, ox, oy, cols, rows, deg, lat, lakes } = raster;
-    const open = this.getOpenSea(raster).map((water, k) => (lakes[k] ? 0 : water)); // lakes have their own
+    const open = this.getOpenSea(raster);
+    for (let k = 0; k < open.length; k++) if (lakes[k]) open[k] = 0; // lakes have their own
     const sorted = winds.toSorted((a, b) => b.latitude - a.latitude);
     const blowsEast = ({ direction }: PrevailingWind) => Math.sin((direction * Math.PI) / 180);
     const smallest = CURRENTS.ownSmallest / deg;
@@ -161,7 +162,8 @@ class CurrentsModule {
     const { nx, ox, oy, stepX, stepY, lat, lakes } = raster;
     const gyres: PlacedInput[] = [];
     for (let lake = 1; lakes.includes(lake); lake++) {
-      const samples = Array.from(lakes.keys()).filter(k => lakes[k] === lake);
+      const samples: number[] = [];
+      for (let k = 0; k < lakes.length; k++) if (lakes[k] === lake) samples.push(k);
       const [west, east] = extent(samples, k => k % nx) as [number, number];
       const [north, south] = extent(samples, k => Math.floor(k / nx)) as [number, number];
       const [ci, cj] = [(west + east) / 2, (north + south) / 2];
@@ -187,17 +189,14 @@ class CurrentsModule {
 
   /** every sample a gyre turns: a gyre in a giant lake turns that lake alone, any other none of them */
   private forWater(raster: Raster, gyre: PlacedInput, visit: (k: number, hill: number) => void): void {
-    const { nx, ny, lakes } = raster;
+    const { nx, lakes } = raster;
     const { wide, tall } = this.getSize(raster, gyre);
     const ci = gyre.x / raster.stepX - 0.5 + raster.ox;
     const cj = gyre.y / raster.stepY - 0.5 + raster.oy;
     const lake = lakes[Math.round(cj) * nx + Math.round(ci)] ?? 0;
-    for (let j = Math.max(0, Math.floor(cj - tall)); j <= Math.min(ny - 1, Math.ceil(cj + tall)); j++) {
-      for (let i = Math.max(0, Math.floor(ci - wide)); i <= Math.min(nx - 1, Math.ceil(ci + wide)); i++) {
-        const k = j * nx + i;
-        if (lakes[k] === lake) visit(k, ClimateRaster.hill(i - ci, j - cj, wide, tall));
-      }
-    }
+    ClimateRaster.eachOfHill(raster, [ci, cj], [wide, tall], (k, hill) => {
+      if (lakes[k] === lake) visit(k, hill);
+    });
   }
 
   /** the sea the currents run in: islets too small to stop them count as water */
@@ -278,20 +277,25 @@ class CurrentsModule {
     iterations: number
   ): void {
     const friction = (PLANET.beta * Math.max(CURRENTS.boundaryWidth, deg)) / (deg * deg);
-    const over = 1.7;
-    for (let iteration = 0; iteration < iterations; iteration++) {
-      for (let j = 1; j < ny - 1; j++) {
-        const beta = (PLANET.beta * Math.cos((lat[j] * Math.PI) / 180)) / (2 * deg);
-        for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) {
-          if (!open[k]) continue;
-          const next =
-            (friction * (stream[k - 1] + stream[k + 1] + stream[k - nx] + stream[k + nx]) +
-              beta * (stream[k + 1] - stream[k - 1]) -
-              curl[k]) /
-            (4 * friction);
-          stream[k] += over * (next - stream[k]);
-        }
+    const over = 1.7; // over-relaxation: the stream goes this far towards what its four neighbours ask for
+    const beside = over / 4;
+    const turned = Float64Array.from(
+      lat,
+      latitude => (over * PLANET.beta * Math.cos((latitude * Math.PI) / 180)) / (8 * deg * friction)
+    );
+    const forced = over / (4 * friction);
+    // a row at a time: a short function called often is compiled long before one long loop is
+    const relaxRow = (j: number) => {
+      const [west, east] = [beside - turned[j], beside + turned[j]];
+      for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) {
+        if (!open[k]) continue;
+        const rest =
+          (1 - over) * stream[k] + east * stream[k + 1] + beside * (stream[k - nx] + stream[k + nx]) - forced * curl[k];
+        stream[k] = rest + west * stream[k - 1]; // the sample just solved comes last: the next one waits for it
       }
+    };
+    for (let iteration = 0; iteration < iterations; iteration++) {
+      for (let j = 1; j < ny - 1; j++) relaxRow(j);
     }
   }
 
@@ -307,76 +311,87 @@ class CurrentsModule {
     heating: Float32Array
   ): Float32Array {
     const { nx, ny, deg, sea } = raster;
-    // the wind drags the surface along: what a current brought goes on downwind
-    const u = current.east.map((speed, k) => speed + CURRENTS.windDrift * wind.east[k]);
-    const v = current.south.map((speed, k) => speed + CURRENTS.windDrift * wind.south[k]);
-    const own = baseline.map(degrees => Math.max(degrees, CURRENTS.freezes)); // under the ice the water is no colder
-    const water = Float32Array.from(own);
+    const size = nx * ny;
     const mixing = CURRENTS.mixing / deg; // against what the current carries, the same on any raster
+    // the wind drags the surface along: what a current brought goes on downwind
+    const u = new Float32Array(size);
+    const v = new Float32Array(size);
+    const own = new Float32Array(size);
+    const water = new Float32Array(size); // nothing off the sea: land beside a sample adds nothing to it
+    for (let k = 0; k < size; k++) {
+      u[k] = current.east[k] + CURRENTS.windDrift * wind.east[k];
+      v[k] = current.south[k] + CURRENTS.windDrift * wind.south[k];
+      own[k] = Math.max(baseline[k], CURRENTS.freezes); // under the ice the water is no colder
+      if (sea[k]) water[k] = own[k];
+    }
     const rises = this.getUpwelling(raster, u, v);
-    const forgets = raster.lat.map(latitude => 1 / (CURRENTS.memory * Heat.getKeeping(latitude, CURRENTS.sunShare)));
 
-    for (let sweep = 0; sweep < 32; sweep++) {
-      const backX = sweep & 1;
-      const backY = sweep & 2;
-      for (let jj = 1; jj < ny - 1; jj++) {
-        const j = backY ? ny - 1 - jj : jj;
-        const settles = forgets[j];
-        for (let ii = 1; ii < nx - 1; ii++) {
-          const i = backX ? nx - 1 - ii : ii;
-          const k = j * nx + i;
-          if (!sea[k]) continue;
-          const ax = Math.abs(u[k]) / deg;
-          const ay = Math.abs(v[k]) / deg;
-
-          let mixed = 0;
-          let neighbours = 0;
-          if (sea[k - 1]) {
-            mixed += water[k - 1];
-            neighbours++;
-          }
-          if (sea[k + 1]) {
-            mixed += water[k + 1];
-            neighbours++;
-          }
-          if (sea[k - nx]) {
-            mixed += water[k - nx];
-            neighbours++;
-          }
-          if (sea[k + nx]) {
-            mixed += water[k + nx];
-            neighbours++;
-          }
-
-          // a share of what arrives, of the latitude's own and of the deep: never beyond what the water has passed
-          const fromX = sea[u[k] > 0 ? k - 1 : k + 1] ? (u[k] > 0 ? k - 1 : k + 1) : k;
-          const fromY = sea[v[k] > 0 ? k - nx : k + nx] ? (v[k] > 0 ? k - nx : k + nx) : k;
-          const deep = own[k] - CURRENTS.deep * Math.max(0, own[k] - CURRENTS.abyss);
-          water[k] =
-            (ax * water[fromX] + ay * water[fromY] + mixing * mixed + settles * own[k] + rises[k] * deep + heating[k]) /
-            (ax + ay + mixing * neighbours + settles + rises[k]);
-        }
+    // what does not change from sweep to sweep: the shares of what arrives, of the water beside it, and what the
+    // latitude's own, the deep and the gyre add
+    const shareX = new Float64Array(size);
+    const shareY = new Float64Array(size);
+    const fromX = new Int32Array(size);
+    const fromY = new Int32Array(size);
+    const mixed = new Float64Array(size);
+    const added = new Float64Array(size);
+    for (let j = 1; j < ny - 1; j++) {
+      const settles = 1 / (CURRENTS.memory * Heat.getKeeping(raster.lat[j], CURRENTS.sunShare));
+      for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) {
+        if (!sea[k]) continue;
+        const [carriedX, carriedY] = [Math.abs(u[k]) / deg, Math.abs(v[k]) / deg];
+        const [upX, upY] = [u[k] > 0 ? k - 1 : k + 1, v[k] > 0 ? k - nx : k + nx];
+        fromX[k] = sea[upX] ? upX : k;
+        fromY[k] = sea[upY] ? upY : k;
+        const neighbours = sea[k - 1] + sea[k + 1] + sea[k - nx] + sea[k + nx];
+        const deep = own[k] - CURRENTS.deep * Math.max(0, own[k] - CURRENTS.abyss);
+        const all = carriedX + carriedY + mixing * neighbours + settles + rises[k];
+        shareX[k] = carriedX / all;
+        shareY[k] = carriedY / all;
+        mixed[k] = mixing / all;
+        added[k] = (settles * own[k] + rises[k] * deep + heating[k]) / all;
       }
     }
-    return water.map((degrees, k) => Math.max(degrees, CURRENTS.freezes) + baseline[k] - own[k]);
+
+    // a row at a time: a short function called often is compiled long before one long loop is
+    const sweepRow = (row: number, back: number) => {
+      for (let ii = 1; ii < nx - 1; ii++) {
+        const k = row + (back ? nx - 1 - ii : ii);
+        if (!sea[k]) continue;
+        // never beyond what the water has passed
+        water[k] =
+          shareX[k] * water[fromX[k]] +
+          shareY[k] * water[fromY[k]] +
+          mixed[k] * (water[k - 1] + water[k + 1] + (water[k - nx] + water[k + nx])) +
+          added[k];
+      }
+    };
+    for (let sweep = 0; sweep < 32; sweep++) {
+      for (let jj = 1; jj < ny - 1; jj++) sweepRow((sweep & 2 ? ny - 1 - jj : jj) * nx, sweep & 1);
+    }
+
+    const degrees = new Float32Array(size);
+    for (let k = 0; k < size; k++) {
+      degrees[k] = Math.max(sea[k] ? water[k] : own[k], CURRENTS.freezes) + baseline[k] - own[k];
+    }
+    return degrees;
   }
 
   /** how fast deep water rises: the turning globe pushes surface water to the right of its way in the north, to
    * the left in the south, and where that is away from a coast the deep fills in */
   private getUpwelling(raster: Raster, u: Float32Array, v: Float32Array): Float32Array {
     const { nx, ny, deg, sea, lat } = raster;
-    const shore = ClimateRaster.blur(Float32Array.from(raster.land), nx, ny, CURRENTS.shelf / deg);
+    const shore = ClimateRaster.getBlurred(raster, "land", CURRENTS.shelf / deg);
     const rises = new Float32Array(nx * ny);
     for (let j = 1; j < ny - 1; j++) {
       const turn = Math.max(-1, Math.min(1, lat[j] / CURRENTS.turns));
-      for (let i = 1; i < nx - 1; i++) {
-        const k = j * nx + i;
+      for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) {
         if (!sea[k]) continue;
-        const landward = [(shore[k + 1] - shore[k - 1]) / (2 * deg), (shore[k + nx] - shore[k - nx]) / (2 * deg)];
+        const landEast = (shore[k + 1] - shore[k - 1]) / (2 * deg);
+        const landSouth = (shore[k + nx] - shore[k - nx]) / (2 * deg);
         // a stream running to the pole is too deep and too fast for the deep to come up through it
         const towards = turn > 0 ? Math.max(0, v[k]) : Math.min(0, v[k]);
-        const pushed = [-turn * towards, turn * u[k]];
-        rises[k] = CURRENTS.upwelling * Math.max(0, -(pushed[0] * landward[0] + pushed[1] * landward[1]));
+        const pushed = -turn * towards * landEast + turn * u[k] * landSouth;
+        rises[k] = CURRENTS.upwelling * Math.max(0, -pushed);
       }
     }
     return rises;

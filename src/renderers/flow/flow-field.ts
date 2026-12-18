@@ -146,7 +146,7 @@ export class FlowField {
   /** carries a field of the sea on to the samples near it: each takes the mean of the sea around */
   private getAshore(): (field: Float32Array) => Float32Array {
     const { nx, ny, sea } = this.raster;
-    const water = ClimateRaster.blur(Float32Array.from(sea), nx, ny, ASHORE);
+    const water = ClimateRaster.getBlurred(this.raster, "sea", ASHORE);
     return field => {
       const around = ClimateRaster.blur(
         field.map((value, k) => (sea[k] ? value : 0)),

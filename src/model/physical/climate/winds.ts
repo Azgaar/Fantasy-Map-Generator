@@ -21,6 +21,8 @@ const CENTRE_SLOPE = 0.65; // the steepest slope of a hill of height 1 and radiu
 const HALF_BUMP = 0.54; // the share of its radius at which such a hill is half as high
 
 class WindsModule {
+  private readonly turns = new WeakMap<Raster, { landTurn: number; turnFade: number; turn: Float64Array }>();
+
   /** the prevailing flow at a latitude, [east, south]: interpolated between the two winds around it */
   getPrevailing(winds: PrevailingWind[], latitude: number): [number, number] {
     const vector = ({ direction }: PrevailingWind): [number, number] => {
@@ -43,8 +45,9 @@ class WindsModule {
 
   /**
    * wind of a season, `phase` 1 in July and -1 in January: `wind` with the air a climb holds back gone round the
-   * high ground, and `meeting`, the wind as it meets the ground before that, which lifts the air; `round` false
-   * leaves the way round out when only `meeting` is wanted
+   * high ground, `meeting`, the wind as it meets the ground before that, which lifts the air, and `replaced`, the
+   * share of the prevailing wind that monsoons replace with their own; `round` false leaves the way round out
+   * when only `meeting` is wanted
    */
   solve(raster: Raster, inputs: WindInputs, phase: number, inland: Float32Array, round = true) {
     const { nx, ny, deg, lat, land } = raster;
@@ -54,9 +57,8 @@ class WindsModule {
     const belts = new Float32Array((BELT_SLOTS + 1) * 2); // the prevailing flow by latitude, north to south
     for (let slot = 0; slot <= BELT_SLOTS; slot++) belts.set(this.getPrevailing(winds, 90 - slot / 4), slot * 2);
 
-    const pressure = new Float32Array(nx * ny);
-    for (const monsoon of inputs.monsoons) this.addPressure(raster, pressure, monsoon, phase);
-    const replaced = this.getReplaced(raster, inputs.monsoons, phase);
+    const { pressure, replaced } = this.getPressure(raster, inputs.monsoons, phase);
+    const even = !inputs.monsoons.length; // no pressure to follow
 
     for (let j = 0, k = 0; j < ny; j++) {
       const coriolis = PLANET.coriolis * Math.sin((lat[j] * Math.PI) / 180);
@@ -64,14 +66,18 @@ class WindsModule {
       for (let i = 0; i < nx; i++, k++) {
         // the belts follow the sun, further over land
         const shift = phase * (WINDS.shiftSea + (WINDS.shiftLand - WINDS.shiftSea) * inland[k]);
-        const slot = Math.max(0, Math.min(BELT_SLOTS, Math.round((90 - lat[j] + shift) * 4)));
+        const slot = Math.max(0, Math.min(BELT_SLOTS, Math.round((90 - lat[j] + shift) * 4))) | 0;
 
-        const west = i > 0 ? k - 1 : k;
-        const east = i < nx - 1 ? k + 1 : k;
-        const north = j > 0 ? k - nx : k;
-        const south = j < ny - 1 ? k + nx : k;
-        const pEast = (pressure[east] - pressure[west]) / ((east - west) * deg);
-        const pNorth = (pressure[north] - pressure[south]) / (((south - north) / nx) * deg);
+        let pEast = 0;
+        let pNorth = 0;
+        if (!even) {
+          const west = i > 0 ? k - 1 : k;
+          const east = i < nx - 1 ? k + 1 : k;
+          const north = j > 0 ? k - nx : k;
+          const south = j < ny - 1 ? k + nx : k;
+          pEast = (pressure[east] - pressure[west]) / ((east - west) * deg);
+          pNorth = (pressure[north] - pressure[south]) / (((south - north) / nx) * deg);
+        }
 
         // pressure against friction and the turn of the planet
         const slow = land[k] ? WINDS.landSlow : 1;
@@ -87,7 +93,7 @@ class WindsModule {
       u[k] *= strength[k];
       v[k] *= strength[k];
     }
-    const meeting = { east: Float32Array.from(u), south: Float32Array.from(v) };
+    const meeting = { east: u.slice(), south: v.slice() };
     if (detour) {
       for (let k = 0; k < nx * ny; k++) {
         u[k] += detour.east[k];
@@ -96,7 +102,7 @@ class WindsModule {
     }
     const wind = { east: u, south: v };
     this.alongSlopes(raster, detour ? [wind, meeting] : [wind]);
-    return { wind, meeting: detour ? meeting : wind };
+    return { wind, meeting: detour ? meeting : wind, replaced };
   }
 
   /** the flow that carries the heat: `aloft` and the winds high above it, which run along the latitudes */
@@ -104,39 +110,66 @@ class WindsModule {
     const { nx, ny, lat, metres } = raster;
     const sorted = winds.toSorted((a, b) => b.latitude - a.latitude);
     const [from, full] = WINDS.aloftFrom;
-    const east = Float32Array.from(aloft.east);
+    const east = aloft.east.slice();
     for (let j = 0, k = 0; j < ny; j++) {
       const share = minmax((Math.abs(lat[j]) - from) / (full - from), 0, 1);
       const speed = WINDS.aloft * share * (1 - WINDS.aloftSeason * phase * Math.sign(lat[j]));
       const carried = speed * this.getPrevailing(sorted, lat[j] * WINDS.aloftLean)[0];
-      for (let i = 0; i < nx; i++, k++) east[k] += carried * Math.exp(-metres[k] / WINDS.barrier); // high ground stands in them
+      for (let i = 0; i < nx; i++, k++) east[k] += carried * (metres[k] ? Math.exp(-metres[k] / WINDS.barrier) : 1); // high ground stands in them
     }
     return { east, south: aloft.south };
   }
 
-  /** share of the prevailing wind that monsoons replace with their own in their summer */
-  private getReplaced(raster: Raster, monsoons: PlacedInput[], phase: number): Float32Array {
-    const { nx, lat } = raster;
+  /**
+   * the pressure of the monsoons, a low in their summer and a high in their winter, and the share of the
+   * prevailing wind they replace with their own in their summer
+   */
+  private getPressure(raster: Raster, monsoons: PlacedInput[], phase: number) {
+    const { nx, ny, deg, lat } = raster;
+    const pressure = new Float32Array(nx * ny);
+    const replaced = new Float32Array(nx * ny);
+    if (!monsoons.length) return { pressure, replaced };
+
+    for (const monsoon of monsoons) {
+      const ci = monsoon.x / raster.stepX - 0.5 + raster.ox;
+      const cj = monsoon.y / raster.stepY - 0.5 + raster.oy;
+      const tall = Math.max(1, monsoon.reach / raster.stepX);
+      const wide = Math.max(1, (monsoon.span ?? monsoon.reach) / raster.stepX);
+      const summer = phase * (lat[0] - cj * deg < 0 ? -1 : 1); // 1 in the summer of its hemisphere, -1 in the winter
+      const low = (monsoon.strength / 100) * summer;
+      const drive = -low * WINDS.drive * Math.min(wide, tall) * deg * CENTRE_SLOPE; // the steepest slope does not depend on size
+      ClimateRaster.eachOfHill(raster, [ci, cj], [wide, tall], (k, height) => {
+        pressure[k] += drive * height;
+        replaced[k] += low * height;
+      });
+    }
+
     const [full, none] = WINDS.monsoon;
-    const draws = new Float32Array(nx * raster.ny);
-    for (const monsoon of monsoons) this.addPressure(raster, draws, monsoon, phase, true);
-    return draws.map((low, k) => {
-      const trades = Math.max(0, Math.min(1, (none - Math.abs(lat[Math.floor(k / nx)])) / (none - full)));
-      return Math.max(0, Math.min(1, WINDS.replaces * low)) * trades;
-    });
+    for (let j = 0, k = 0; j < ny; j++) {
+      const trades = Math.max(0, Math.min(1, (none - Math.abs(lat[j])) / (none - full)));
+      for (let i = 0; i < nx; i++, k++) replaced[k] = Math.max(0, Math.min(1, WINDS.replaces * replaced[k])) * trades;
+    }
+    return { pressure, replaced };
   }
 
   /**
    * where the winds meet and the air rises, per degree, and below zero where they part and dry air sinks.
    * The winds of a monsoon are too shallow to rise, under it no air sinks in its summer,
-   * and the air a climb holds back rises over it before the rest finds its way round
+   * and the air a climb holds back rises over it before the rest finds its way round.
+   * `lifting` and `replaced` are of the wind solved with the monsoons
    */
-  getRising(raster: Raster, inputs: WindInputs, phase: number, inland: Float32Array, lifting: Flow): Float32Array {
+  getRising(
+    raster: Raster,
+    inputs: WindInputs,
+    phase: number,
+    inland: Float32Array,
+    lifting: Flow,
+    replaced: Float32Array
+  ): Float32Array {
     const { nx, ny, deg } = raster;
     const { east, south } = inputs.monsoons.length
       ? this.getSurface(raster, this.solve(raster, { ...inputs, monsoons: [] }, phase, inland, false).meeting)
       : lifting;
-    const replaced = this.getReplaced(raster, inputs.monsoons, phase);
     const rising = new Float32Array(nx * ny);
     for (let j = 1; j < ny - 1; j++) {
       for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) {
@@ -193,11 +226,9 @@ class WindsModule {
       const wide = sized((half(1, 0, WINDS.ownSpan) + half(-1, 0, WINDS.ownSpan)) / 2, WINDS.ownSpan);
       const tall = sized((half(0, 1, WINDS.ownReach[1]) + half(0, -1, WINDS.ownReach[1])) / 2, WINDS.ownReach[1]);
 
-      for (let j = Math.max(0, Math.floor(cj - tall)); j <= Math.min(ny - 1, Math.ceil(cj + tall)); j++) {
-        for (let i = Math.max(0, Math.floor(ci - wide)); i <= Math.min(nx - 1, Math.ceil(ci + wide)); i++) {
-          contrast[j * nx + i] -= peak * ClimateRaster.hill(i - ci, j - cj, wide, tall);
-        }
-      }
+      ClimateRaster.eachOfHill(raster, [ci, cj], [wide, tall], (k, height) => {
+        contrast[k] -= peak * height;
+      });
       if (Math.abs(lat[cj]) >= WINDS.monsoon[1]) continue; // the westerlies do not give way: it would bring no rain
 
       const [reach, span] = [rn(tall * raster.stepX, 1), rn(wide * raster.stepX, 1)];
@@ -212,55 +243,52 @@ class WindsModule {
     return monsoons;
   }
 
-  /** the low of a monsoon in its summer and the high in its winter, as pressure or as a share of a full low */
-  private addPressure(raster: Raster, field: Float32Array, monsoon: PlacedInput, phase: number, share = false): void {
-    const { nx, ny, deg, lat } = raster;
-    const ci = monsoon.x / raster.stepX - 0.5 + raster.ox;
-    const cj = monsoon.y / raster.stepY - 0.5 + raster.oy;
-    const tall = Math.max(1, monsoon.reach / raster.stepX);
-    const wide = Math.max(1, (monsoon.span ?? monsoon.reach) / raster.stepX);
-    const summer = phase * (lat[0] - cj * deg < 0 ? -1 : 1); // 1 in the summer of its hemisphere, -1 in the winter
-    const low = (monsoon.strength / 100) * summer;
-    // as pressure, the steepest slope does not depend on size
-    const amount = share ? low : -low * WINDS.drive * Math.min(wide, tall) * deg * CENTRE_SLOPE;
-
-    for (let j = Math.max(0, Math.floor(cj - tall)); j <= Math.min(ny - 1, Math.ceil(cj + tall)); j++) {
-      for (let i = Math.max(0, Math.floor(ci - wide)); i <= Math.min(nx - 1, Math.ceil(ci + wide)); i++) {
-        field[j * nx + i] += amount * ClimateRaster.hill(i - ci, j - cj, wide, tall);
-      }
-    }
-  }
-
   /** the terrain in the way: a climb takes the wind's strength, which comes back over open ground behind it */
   private cross(raster: Raster, u: Float32Array, v: Float32Array): Float32Array {
     const { nx, ny, deg, metres } = raster;
-    const strength = new Float32Array(nx * ny).fill(1);
+    const size = nx * ny;
+    const strength = new Float32Array(size).fill(1);
     const recovery = deg / WINDS.recovery; // the share of its strength a wind gets back over a sample
 
-    for (let sweep = 0; sweep < 4; sweep++) {
-      const backX = sweep & 1;
-      const backY = sweep & 2;
-      for (let jj = 0; jj < ny; jj++) {
-        const j = backY ? ny - 1 - jj : jj;
-        for (let ii = 0; ii < nx; ii++) {
-          const i = backX ? nx - 1 - ii : ii;
-          const k = j * nx + i;
-          const ax = Math.abs(u[k]) / deg;
-          const ay = Math.abs(v[k]) / deg;
-          if (ax + ay === 0) continue;
-
-          // the edge of the raster sends the wind in at full strength
-          const fromX = u[k] > 0 ? (i > 0 ? k - 1 : -1) : i < nx - 1 ? k + 1 : -1;
-          const fromY = v[k] > 0 ? (j > 0 ? k - nx : -1) : j < ny - 1 ? k + nx : -1;
-          const climbX = fromX < 0 ? 0 : Math.max(0, metres[k] - metres[fromX]);
-          const climbY = fromY < 0 ? 0 : Math.max(0, metres[k] - metres[fromY]);
-          // it comes back from the air above, which high ground stands in
-          const back = (ax + ay) * recovery * Math.exp(-metres[k] / WINDS.barrier);
-          const arriving =
-            (ax * (fromX < 0 ? 1 : strength[fromX]) + ay * (fromY < 0 ? 1 : strength[fromY]) + back) / (ax + ay + back);
-          strength[k] = arriving * Math.exp(-(ax * climbX + ay * climbY) / ((ax + ay) * WINDS.barrier));
-        }
+    // what does not change from sweep to sweep: the shares of the wind that arrives each way and of the air above
+    const shareX = new Float64Array(size);
+    const shareY = new Float64Array(size);
+    const fromX = new Int32Array(size); // -1: the edge of the raster sends the wind in at full strength
+    const fromY = new Int32Array(size);
+    const back = new Float64Array(size); // 0: no wind to cross anything
+    for (let j = 0, k = 0; j < ny; j++) {
+      for (let i = 0; i < nx; i++, k++) {
+        const ax = Math.abs(u[k]) / deg;
+        const ay = Math.abs(v[k]) / deg;
+        if (ax + ay === 0) continue;
+        fromX[k] = u[k] > 0 ? (i > 0 ? k - 1 : -1) : i < nx - 1 ? k + 1 : -1;
+        fromY[k] = v[k] > 0 ? (j > 0 ? k - nx : -1) : j < ny - 1 ? k + nx : -1;
+        const climbX = fromX[k] < 0 ? 0 : Math.max(0, metres[k] - metres[fromX[k]]);
+        const climbY = fromY[k] < 0 ? 0 : Math.max(0, metres[k] - metres[fromY[k]]);
+        const climb = ax * climbX + ay * climbY;
+        // it comes back from the air above, which high ground stands in
+        const above = (ax + ay) * recovery * (metres[k] ? Math.exp(-metres[k] / WINDS.barrier) : 1);
+        // what the climb leaves of the wind, of all that arrives
+        const left = (climb ? Math.exp(-climb / ((ax + ay) * WINDS.barrier)) : 1) / (ax + ay + above);
+        shareX[k] = ax * left;
+        shareY[k] = ay * left;
+        back[k] = above * left;
       }
+    }
+
+    // a row at a time: a short function called often is compiled long before one long loop is
+    const sweepRow = (row: number, backwards: number) => {
+      for (let ii = 0; ii < nx; ii++) {
+        const k = row + (backwards ? nx - 1 - ii : ii);
+        if (!back[k]) continue;
+        strength[k] =
+          shareX[k] * (fromX[k] < 0 ? 1 : strength[fromX[k]]) +
+          shareY[k] * (fromY[k] < 0 ? 1 : strength[fromY[k]]) +
+          back[k];
+      }
+    };
+    for (let sweep = 0; sweep < 4; sweep++) {
+      for (let jj = 0; jj < ny; jj++) sweepRow((sweep & 2 ? ny - 1 - jj : jj) * nx, sweep & 1);
     }
 
     return strength;
@@ -269,7 +297,7 @@ class WindsModule {
   /** what is left of a wind runs along a steep slope rather than up it */
   private alongSlopes(raster: Raster, flows: Flow[]): void {
     const { nx, ny, deg, metres } = raster;
-    const terrain = ClimateRaster.blur(Float32Array.from(metres), nx, ny, Math.max(1, 1 / deg));
+    const terrain = ClimateRaster.getBlurred(raster, "metres", Math.max(1, 1 / deg));
     for (let j = 0, k = 0; j < ny; j++) {
       for (let i = 0; i < nx; i++, k++) {
         if (!metres[k]) continue;
@@ -280,7 +308,7 @@ class WindsModule {
         const south = j < ny - 1 ? k + nx : k;
         const slopeEast = (terrain[east] - terrain[west]) / ((east - west) * deg);
         const slopeSouth = (terrain[south] - terrain[north]) / (((south - north) / nx) * deg);
-        const slope = Math.hypot(slopeEast, slopeSouth);
+        const slope = Math.sqrt(slopeEast ** 2 + slopeSouth ** 2);
         if (!slope) continue;
         for (const { east: u, south: v } of flows) {
           const uphill = (u[k] * slopeEast + v[k] * slopeSouth) / slope;
@@ -320,7 +348,7 @@ class WindsModule {
       }
     }
     const open = new Float32Array(size);
-    for (let k = 0; k < size; k++) open[k] = Math.max(WINDS.seeps, Math.exp(-metres[k] / WINDS.detour));
+    for (let k = 0; k < size; k++) open[k] = metres[k] ? Math.max(WINDS.seeps, Math.exp(-metres[k] / WINDS.detour)) : 1;
 
     // the way round: a flow down the gradient of `potential`, easier over low ground, that undoes the divergence
     const potential = Poisson.solve(made, open, nx, ny);
@@ -329,11 +357,10 @@ class WindsModule {
     for (let j = 0, k = 0; j < ny; j++) {
       for (let i = 0; i < nx; i++, k++) {
         const here = potential[k];
-        const side = (n: number, inside: boolean) => (inside ? Poisson.face(open[k], open[n]) : open[k]);
-        const toEast = side(k + 1, i < nx - 1) * ((i < nx - 1 ? potential[k + 1] : 0) - here);
-        const toWest = side(k - 1, i > 0) * (here - (i > 0 ? potential[k - 1] : 0));
-        const toSouth = side(k + nx, j < ny - 1) * ((j < ny - 1 ? potential[k + nx] : 0) - here);
-        const toNorth = side(k - nx, j > 0) * (here - (j > 0 ? potential[k - nx] : 0));
+        const toEast = i < nx - 1 ? Poisson.face(open[k], open[k + 1]) * (potential[k + 1] - here) : -open[k] * here;
+        const toWest = i > 0 ? Poisson.face(open[k], open[k - 1]) * (here - potential[k - 1]) : open[k] * here;
+        const toSouth = j < ny - 1 ? Poisson.face(open[k], open[k + nx]) * (potential[k + nx] - here) : -open[k] * here;
+        const toNorth = j > 0 ? Poisson.face(open[k], open[k - nx]) * (here - potential[k - nx]) : open[k] * here;
         east[k] = -(toEast + toWest) / 2;
         south[k] = -(toSouth + toNorth) / 2;
       }
@@ -346,23 +373,39 @@ class WindsModule {
    * the equator. The flow above, out of the ground's reach, carries the heat
    */
   getSurface(raster: Raster, wind: Flow): Flow {
-    const u = Float32Array.from(wind.east);
-    const v = Float32Array.from(wind.south);
+    const u = wind.east.slice();
+    const v = wind.south.slice();
     if (!WINDS.landTurn) return { east: u, south: v };
-    const { nx, ny, deg, lat, land } = raster;
-    const rough = ClimateRaster.blur(Float32Array.from(land), nx, ny, Math.max(1, 1 / deg));
+    const turn = this.getTurn(raster);
+    for (let k = 0; k < u.length; k++) {
+      const [cos, sin] = [turn[2 * k], turn[2 * k + 1]];
+      if (!sin) continue;
+      const east = u[k];
+      u[k] = east * cos + v[k] * sin;
+      v[k] = v[k] * cos - east * sin;
+    }
+    return { east: u, south: v };
+  }
+
+  /** the cosine and sine, one after the other, of the angle the land turns the wind by at every sample */
+  private getTurn(raster: Raster): Float64Array {
+    const { nx, ny, deg, lat } = raster;
+    let kept = this.turns.get(raster);
+    if (kept?.landTurn === WINDS.landTurn && kept.turnFade === WINDS.turnFade) return kept.turn;
+
+    const rough = ClimateRaster.getBlurred(raster, "land", Math.max(1, 1 / deg));
+    const turn = new Float64Array(nx * ny * 2);
     for (let j = 0, k = 0; j < ny; j++) {
       const hemisphere = Math.sign(lat[j]) * Math.min(1, Math.abs(lat[j]) / WINDS.turnFade);
       for (let i = 0; i < nx; i++, k++) {
         const angle = (WINDS.landTurn * Math.PI * rough[k] * hemisphere) / 180;
-        if (!angle) continue;
-        const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-        const east = u[k];
-        u[k] = east * cos + v[k] * sin;
-        v[k] = v[k] * cos - east * sin;
+        turn[2 * k] = Math.cos(angle);
+        turn[2 * k + 1] = Math.sin(angle);
       }
     }
-    return { east: u, south: v };
+    kept = { landTurn: WINDS.landTurn, turnFade: WINDS.turnFade, turn };
+    this.turns.set(raster, kept);
+    return turn;
   }
 
   /** the Beaufort force of a speed in m/s, not rounded */
@@ -430,16 +473,17 @@ const Poisson = {
     }
 
     const over = 1.8;
-    for (let sweep = 0; sweep < sweeps * 2; sweep++) {
-      const colour = sweep & 1;
-      for (let j = 0; j < ny; j++) {
-        for (let i = (j + colour) & 1, k = j * nx + i; i < nx; i += 2, k += 2) {
-          let around = east[k] * (i < nx - 1 ? potential[k + 1] : 0) + south[k] * (j < ny - 1 ? potential[k + nx] : 0);
-          if (i > 0) around += east[k - 1] * potential[k - 1];
-          if (j > 0) around += south[k - nx] * potential[k - nx];
-          potential[k] += over * ((around - source[k]) / all[k] - potential[k]);
-        }
+    // a row at a time: a short function called often is compiled long before one long loop is
+    const relaxRow = (j: number, colour: number) => {
+      for (let i = (j + colour) & 1, k = j * nx + i; i < nx; i += 2, k += 2) {
+        let around = east[k] * (i < nx - 1 ? potential[k + 1] : 0) + south[k] * (j < ny - 1 ? potential[k + nx] : 0);
+        if (i > 0) around += east[k - 1] * potential[k - 1];
+        if (j > 0) around += south[k - nx] * potential[k - nx];
+        potential[k] += over * ((around - source[k]) / all[k] - potential[k]);
       }
+    };
+    for (let sweep = 0; sweep < sweeps * 2; sweep++) {
+      for (let j = 0; j < ny; j++) relaxRow(j, sweep & 1);
     }
     return potential;
   }

@@ -13,16 +13,19 @@ class StormsModule {
     const { land } = raster;
     const { prevailing, restless, still, coast, inland } = WIND_SPEED;
     const deep = Heat.getInland(raster);
-    const rough = deep.map((share, k) => (land[k] ? coast + (inland - coast) * minmax(2 * share - 1, 0, 1) : 1));
-    const fronts = this.getFronts(raster, season.air, phase).map((speed, k) => speed * rough[k]);
-    const hurricanes = this.getHurricanes(raster, season.sea).map((speed, k) => speed * rough[k]);
+    const fronts = this.getFronts(raster, season.air, phase);
+    const hurricanes = this.getHurricanes(raster, season.sea);
+    const speed = this.getLull(raster, season);
 
     const { east, south } = season.wind;
-    const speed = this.getLull(raster, season).map((lull, k) => {
-      const left = 1 - still * lull;
-      const mean = Math.hypot(east[k], south[k]) * prevailing * left;
-      return Math.hypot(mean, restless * left * rough[k], fronts[k], hurricanes[k]);
-    });
+    for (let k = 0; k < speed.length; k++) {
+      const rough = Math.fround(land[k] ? coast + (inland - coast) * minmax(2 * deep[k] - 1, 0, 1) : 1);
+      fronts[k] *= rough;
+      hurricanes[k] *= rough;
+      const left = 1 - still * speed[k];
+      const mean = Math.sqrt(east[k] ** 2 + south[k] ** 2) * prevailing * left;
+      speed[k] = Math.sqrt(mean ** 2 + (restless * left * rough) ** 2 + fronts[k] ** 2 + hurricanes[k] ** 2);
+    }
     return { fronts, hurricanes, speed };
   }
 
@@ -30,7 +33,7 @@ class StormsModule {
   private getFronts({ nx, ny, deg, lat }: Raster, air: Float32Array, phase: number): Float32Array {
     const { fronts, front, sharpest, season, from, fade, polar } = STORMS;
     const radius = Math.max(1, STORMS.reach / deg);
-    const warmth = ClimateRaster.blur(Float32Array.from(air), nx, ny, radius);
+    const warmth = ClimateRaster.blur(air.slice(), nx, ny, radius);
     const storms = new Float32Array(nx * ny);
     for (let j = 0, k = 0; j < ny; j++) {
       const latitude = Math.abs(lat[j]);
@@ -43,16 +46,17 @@ class StormsModule {
         const south = j < ny - 1 ? k + nx : k;
         const across = (warmth[east] - warmth[west]) / ((east - west) * deg);
         const down = (warmth[south] - warmth[north]) / (((south - north) / nx) * deg);
-        storms[k] = most * Math.min(sharpest, (Math.hypot(across, down) / front) ** 2);
+        storms[k] = most * Math.min(sharpest, (across ** 2 + down ** 2) / front ** 2);
       }
     }
     return ClimateRaster.blur(storms, nx, ny, radius);
   }
 
   /** the storms a warm open sea raises off the equator, which die over land; a gulf is too small for them */
-  private getHurricanes({ nx, ny, deg, lat, sea }: Raster, warmth: Float32Array): Float32Array {
+  private getHurricanes(raster: Raster, warmth: Float32Array): Float32Array {
+    const { nx, ny, deg, lat, sea } = raster;
     const { hurricanes, warm, turns, hurricanesEnd, fetch, open, landfall } = STORMS;
-    const around = ClimateRaster.blur(Float32Array.from(sea), nx, ny, fetch / deg);
+    const around = ClimateRaster.getBlurred(raster, "sea", fetch / deg);
     const storms = new Float32Array(nx * ny);
     for (let j = 0, k = 0; j < ny; j++) {
       const latitude = Math.abs(lat[j]);
@@ -63,15 +67,22 @@ class StormsModule {
       }
     }
     const radius = Math.max(1, landfall / deg);
-    const water = ClimateRaster.blur(Float32Array.from(sea), nx, ny, radius);
+    const water = ClimateRaster.getBlurred(raster, "sea", radius);
     // in full up to a straight coast, with half of sea around, and less and less behind it
-    return ClimateRaster.blur(storms, nx, ny, radius).map((speed, k) => speed / Math.max(0.5, water[k]));
+    ClimateRaster.blur(storms, nx, ny, radius);
+    for (let k = 0; k < storms.length; k++) storms[k] /= Math.max(0.5, water[k]);
+    return storms;
   }
 
   /** 1 where winds meet or part, so the air rises or sinks and hardly blows, and 0 where they run on */
   private getLull({ nx, ny, deg, land }: Raster, { wind }: Pick<ClimateFields, "wind">): Float32Array {
     const { lull, lullReach } = WIND_SPEED;
-    const open = (flow: Float32Array) => flow.map((speed, k) => (land[k] ? speed / WINDS.landSlow : speed)); // a coast only slows it
+    // a coast only slows it
+    const open = (flow: Float32Array) => {
+      const speeds = flow.slice();
+      for (let k = 0; k < speeds.length; k++) if (land[k]) speeds[k] /= WINDS.landSlow;
+      return speeds;
+    };
     const [east, south] = [open(wind.east), open(wind.south)];
     const parting = new Float32Array(nx * ny);
     for (let j = 1; j < ny - 1; j++) {
@@ -79,7 +90,8 @@ class StormsModule {
         parting[k] = (east[k + 1] - east[k - 1] + south[k + nx] - south[k - nx]) / (2 * deg);
     }
     ClimateRaster.blur(parting, nx, ny, Math.max(1, lullReach / deg));
-    return parting.map(rate => ease(Math.abs(rate), lull[0], lull[1]));
+    for (let k = 0; k < parting.length; k++) parting[k] = ease(Math.abs(parting[k]), lull[0], lull[1]);
+    return parting;
   }
 }
 

@@ -30,7 +30,12 @@ const OCTOBER_TO_MARCH = [9, 10, 11, 0, 1, 2];
 class KoppenModule {
   readonly codes = KOPPEN_CODES;
   // by grid cell, 0: not told yet; of the climate arrays, which every change of the climate replaces
-  private kept: { temp: ArrayLike<number>; prec: ArrayLike<number>; classes: Uint8Array } | null = null;
+  private kept: {
+    temp: ArrayLike<number>;
+    prec: ArrayLike<number>;
+    classes: Uint8Array;
+    getMonths: ReturnType<typeof Climate.getMonthsReader>;
+  } | null = null;
 
   /** class of a packed land cell: derived from its twelve months, never stored */
   getClass(cellId: number): KoppenClass {
@@ -39,11 +44,13 @@ class KoppenModule {
 
   /** class of a grid cell, kept until the climate changes */
   getGridClass(gridCell: number): KoppenClass {
-    if (this.kept?.temp !== grid.cells.temp || this.kept.prec !== grid.cells.prec)
-      this.kept = { temp: grid.cells.temp, prec: grid.cells.prec, classes: new Uint8Array(grid.points.length) };
-    const { classes } = this.kept;
+    if (this.kept?.temp !== grid.cells.temp || this.kept.prec !== grid.cells.prec) {
+      const classes = new Uint8Array(grid.points.length);
+      this.kept = { temp: grid.cells.temp, prec: grid.cells.prec, classes, getMonths: Climate.getMonthsReader() };
+    }
+    const { classes, getMonths } = this.kept;
     if (!classes[gridCell]) {
-      const { temperature, precipitation } = Climate.getMonths(gridCell);
+      const { temperature, precipitation } = getMonths(gridCell);
       classes[gridCell] = KOPPEN_CODES.indexOf(this.classify(temperature, precipitation)) + 1;
     }
     return KOPPEN_CODES[classes[gridCell] - 1];
@@ -85,23 +92,32 @@ class KoppenModule {
 
   /** class of a place from its twelve monthly temperatures, °C, and precipitations, mm */
   classify(temperature: ArrayLike<number>, precipitation: ArrayLike<number>): KoppenClass {
-    const months = Array.from({ length: 12 }, (_, month) => month);
-    const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
-    const hottest = Math.max(...months.map(month => temperature[month]));
-    const coldest = Math.min(...months.map(month => temperature[month]));
-    const meanTemperature = sum(months.map(month => temperature[month])) / 12;
-    const annual = sum(months.map(month => precipitation[month]));
-    const driest = Math.min(...months.map(month => precipitation[month]));
+    let [hottest, coldest, warmth, annual, driest, warmMonths] = [-Infinity, Infinity, 0, 0, Infinity, 0];
+    for (let month = 0; month < 12; month++) {
+      hottest = Math.max(hottest, temperature[month]);
+      coldest = Math.min(coldest, temperature[month]);
+      warmth += temperature[month];
+      annual += precipitation[month];
+      driest = Math.min(driest, precipitation[month]);
+      if (temperature[month] > 10) warmMonths++;
+    }
+    const meanTemperature = warmth / 12;
 
     // summer is the warmer of the two half-years, whatever the hemisphere
-    const warmth = (half: number[]) => sum(half.map(month => temperature[month]));
-    const isAprilWarmer = warmth(APRIL_TO_SEPTEMBER) >= warmth(OCTOBER_TO_MARCH);
-    const [summer, winter] = (
-      isAprilWarmer ? [APRIL_TO_SEPTEMBER, OCTOBER_TO_MARCH] : [OCTOBER_TO_MARCH, APRIL_TO_SEPTEMBER]
-    ).map(half => half.map(month => precipitation[month]));
+    const [april, october] = [APRIL_TO_SEPTEMBER, OCTOBER_TO_MARCH].map(half => {
+      const of = { warmth: 0, rain: 0, driest: Infinity, wettest: -Infinity };
+      for (const month of half) {
+        of.warmth += temperature[month];
+        of.rain += precipitation[month];
+        of.driest = Math.min(of.driest, precipitation[month]);
+        of.wettest = Math.max(of.wettest, precipitation[month]);
+      }
+      return of;
+    });
+    const [summer, winter] = april.warmth >= october.warmth ? [april, october] : [october, april];
 
     // arid comes first, as a dry place meets the test of another group too; the threshold depends on when the rain falls
-    const summerShare = annual ? sum(summer) / annual : 0.5;
+    const summerShare = annual ? summer.rain / annual : 0.5;
     const threshold = 2 * meanTemperature + (summerShare > 0.7 ? 28 : summerShare < 0.3 ? 0 : 14);
     if (annual < 10 * threshold) {
       const kind = annual < 5 * threshold ? "BW" : "BS";
@@ -116,12 +132,11 @@ class KoppenModule {
       return driest >= 100 - annual / 25 ? "Am" : "Aw";
     }
 
-    const drySummer = Math.min(...summer) < 40 && Math.min(...summer) < Math.max(...winter) / 3;
-    const dryWinter = Math.min(...winter) < Math.max(...summer) / 10;
-    const isWinterWetter = sum(winter) > sum(summer); // settles a place dry in both halves
+    const drySummer = summer.driest < 40 && summer.driest < winter.wettest / 3;
+    const dryWinter = winter.driest < summer.wettest / 10;
+    const isWinterWetter = winter.rain > summer.rain; // settles a place dry in both halves
     const season = drySummer && (!dryWinter || isWinterWetter) ? "s" : dryWinter ? "w" : "f";
 
-    const warmMonths = months.filter(month => temperature[month] > 10).length;
     const group = coldest > 0 ? "C" : "D";
     const heat = hottest >= 22 ? "a" : warmMonths >= 4 ? "b" : group === "D" && coldest < -38 ? "d" : "c";
     return `${group}${season}${heat}` as KoppenClass;

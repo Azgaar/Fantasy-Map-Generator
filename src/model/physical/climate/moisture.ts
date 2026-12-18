@@ -24,19 +24,21 @@ class MoistureModule {
     // what the air can hold where it is: colder with altitude
     const holds = new Float32Array(size);
     const gives = new Float32Array(size); // what the water under the air offers it
+    const offered = new Float32Array(size);
     for (let k = 0; k < size; k++) {
       holds[k] = capacity(air[k] - (PLANET.lapseRate * metres[k]) / 1000);
-      if (!land[k]) gives[k] = MOISTURE.evaporation * (raster.sea[k] ? 1 : MOISTURE.lake);
+      if (land[k]) continue;
+      gives[k] = MOISTURE.evaporation * (raster.sea[k] ? 1 : MOISTURE.lake);
+      // a warm current under cooler air steams, a cold one under warmer air gives little
+      if (warmth[k]) gives[k] *= Math.exp(MOISTURE.steam * warmth[k]);
+      offered[k] = gives[k] * capacity(sea[k]);
     }
-    // a warm current under cooler air steams, a cold one under warmer air gives little
-    for (let k = 0; k < size; k++) gives[k] *= Math.exp(MOISTURE.steam * warmth[k]);
-    const offered = gives.map((rate, k) => rate * capacity(sea[k]));
 
     // rising air where winds converge, sinking air where they part
     const rising = ClimateRaster.blur(Float32Array.from(converging), nx, ny, Math.max(1, MOISTURE.liftRadius / deg));
 
     // the climb of the wind over the terrain, km per degree of travel: rain on the way up, dry air on the way down
-    const terrain = ClimateRaster.blur(Float32Array.from(metres), nx, ny, MOISTURE.slopeRadius / deg);
+    const terrain = ClimateRaster.getBlurred(raster, "metres", MOISTURE.slopeRadius / deg);
     const climb = new Float32Array(size);
     for (let j = 1; j < ny - 1; j++) {
       for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) {
@@ -57,23 +59,25 @@ class MoistureModule {
     }
 
     // what does not change from sweep to sweep
-    const carriedX = new Float32Array(size); // wind per sample, from the sample the wind comes from
-    const carriedY = new Float32Array(size);
+    const broughtX = new Float64Array(size); // wind per sample, from the sample the wind comes from
+    const broughtY = new Float64Array(size);
     const fromX = new Int32Array(size);
     const fromY = new Int32Array(size);
-    const meeting = new Float32Array(size); // winds that meet bring the moisture of both sides
+    const fills = new Float64Array(size); // of what the air can hold, a unit of moisture
     const leaves = new Float32Array(size);
     const lifted = new Float32Array(size);
     const uphill = new Float32Array(size);
     const downhill = new Float32Array(size);
     for (let j = 0, k = 0; j < ny; j++) {
       for (let i = 0; i < nx; i++, k++) {
-        carriedX[k] = Math.abs(u[k]) / deg;
-        carriedY[k] = Math.abs(v[k]) / deg;
+        const [carriedX, carriedY] = [Math.abs(u[k]) / deg, Math.abs(v[k]) / deg];
         fromX[k] = u[k] > 0 ? (i > 0 ? k - 1 : k) : i < nx - 1 ? k + 1 : k;
         fromY[k] = v[k] > 0 ? (j > 0 ? k - nx : k) : j < ny - 1 ? k + nx : k;
-        const carried = carriedX[k] + carriedY[k];
-        meeting[k] = rising[k] > 0 && carried ? 1 + rising[k] / carried : 1;
+        const carried = carriedX + carriedY;
+        const meeting = rising[k] > 0 && carried ? 1 + rising[k] / carried : 1; // winds that meet bring the moisture of both sides
+        broughtX[k] = carriedX * meeting;
+        broughtY[k] = carriedY * meeting;
+        fills[k] = 1 / holds[k];
         // lifted air gives up its water; where the winds part, dry air comes down between them
         lifted[k] = rising[k] > 0 ? MOISTURE.convergence * rising[k] : 0;
         leaves[k] = carried + (rising[k] < 0 ? -MOISTURE.subsidence * rising[k] : 0);
@@ -87,43 +91,44 @@ class MoistureModule {
     const rain = new Float32Array(size);
     const { dryAir, muggy, convection, condensation, recycling, potential } = MOISTURE;
 
+    // a row at a time: a short function called often is compiled long before one long loop is
+    const sweepRow = (j: number, back: number, region: Float32Array) => {
+      const mixing = storms[j];
+      const drizzle = MOISTURE.background + MOISTURE.storms * stormy[j];
+      for (let ii = 0; ii < nx; ii++) {
+        const k = j * nx + (back ? nx - 1 - ii : ii);
+        const here = moisture[k];
+
+        // share of the moisture that falls per unit of time
+        const humidity = here * fills[k];
+        const wet = humidity < dryAir ? humidity / dryAir : 1;
+        let falls = drizzle * wet * wet * downhill[k] + uphill[k] * wet; // dry air seldom rains
+        if (land[k] && here > muggy) falls += convection * smooth(here / muggy - 1) * downhill[k]; // warm moist air over land rains by itself
+        if (humidity > 1) falls += condensation * (1 - 1 / humidity);
+        falls += lifted[k];
+
+        // what stays of the moisture brought is told first: the moisture waits for the sample just solved
+        const out = leaves[k] + mixing;
+        const stays = 1 / (land[k] ? out + falls * (1 - recycling) : out + falls + gives[k]);
+        const brought = broughtX[k] * moisture[fromX[k]] + broughtY[k] * moisture[fromY[k]] + mixing * region[k];
+
+        if (land[k]) {
+          // land gives back a share of its rain, as far as the warmth allows
+          const most = potential * holds[k];
+          const kept = brought * stays;
+          moisture[k] = recycling * falls * kept > most ? (brought + most) / (out + falls) : kept;
+        } else moisture[k] = (brought + offered[k]) * stays; // the sea gives what the air can take
+        rain[k] = falls * moisture[k];
+      }
+    };
     for (let round = 0; round < 3; round++) {
       const region = ClimateRaster.blur(Float32Array.from(moisture), nx, ny, MOISTURE.stormReach / deg); // what the storms mix the local air with
       for (let sweep = 0; sweep < 4; sweep++) {
-        const backX = sweep & 1;
-        const backY = sweep & 2;
-        for (let jj = 0; jj < ny; jj++) {
-          const j = backY ? ny - 1 - jj : jj;
-          const mixing = storms[j];
-          const drizzle = MOISTURE.background + MOISTURE.storms * stormy[j];
-          for (let ii = 0; ii < nx; ii++) {
-            const k = j * nx + (backX ? nx - 1 - ii : ii);
-            const here = moisture[k];
-
-            // share of the moisture that falls per unit of time
-            const humidity = here / holds[k];
-            const wet = humidity < dryAir ? humidity / dryAir : 1;
-            let falls = drizzle * wet * wet * downhill[k] + uphill[k] * wet; // dry air seldom rains
-            if (land[k] && here > muggy) falls += convection * smooth(here / muggy - 1) * downhill[k]; // warm moist air over land rains by itself
-            if (humidity > 1) falls += condensation * (1 - 1 / humidity);
-            falls += lifted[k];
-
-            const brought =
-              (carriedX[k] * moisture[fromX[k]] + carriedY[k] * moisture[fromY[k]]) * meeting[k] + mixing * region[k];
-            const out = leaves[k] + mixing;
-
-            if (land[k]) {
-              // land gives back a share of its rain, as far as the warmth allows
-              const most = potential * holds[k];
-              const kept = brought / (out + falls * (1 - recycling));
-              moisture[k] = recycling * falls * kept > most ? (brought + most) / (out + falls) : kept;
-            } else moisture[k] = (brought + offered[k]) / (out + falls + gives[k]); // the sea gives what the air can take
-            rain[k] = falls * moisture[k];
-          }
-        }
+        for (let jj = 0; jj < ny; jj++) sweepRow(sweep & 2 ? ny - 1 - jj : jj, sweep & 1, region);
       }
     }
-    return { rain, humidity: moisture.map((water, k) => water / holds[k]) };
+    for (let k = 0; k < size; k++) moisture[k] *= fills[k];
+    return { rain, humidity: moisture };
   }
 }
 

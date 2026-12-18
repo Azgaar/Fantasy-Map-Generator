@@ -6,8 +6,6 @@ import { HEAT } from "./parameters";
 import { ClimateRaster } from "./raster";
 
 class HeatModule {
-  private readonly inland = new WeakMap<Raster, Float32Array>(); // every step of a solve asks for it
-
   /** annual temperature at sea level: straight lines through the three options, flatter in the tropics */
   getAnnual(latitude: number, { equator, northPole, southPole }: Temperatures): number {
     const [north, south] = HEAT.tropics;
@@ -45,12 +43,7 @@ class HeatModule {
 
   /** share of land around every sample: 0 on open sea, 1 deep inland */
   getInland(raster: Raster): Float32Array {
-    let inland = this.inland.get(raster);
-    if (!inland) {
-      inland = ClimateRaster.blur(Float32Array.from(raster.land), raster.nx, raster.ny, HEAT.inlandRadius / raster.deg);
-      this.inland.set(raster, inland);
-    }
-    return inland;
+    return ClimateRaster.getBlurred(raster, "land", HEAT.inlandRadius / raster.deg);
   }
 
   /** sea-level temperature of a season before anything moves heat: `phase` is 1 in July and -1 in January */
@@ -60,9 +53,9 @@ class HeatModule {
     for (let j = 0, k = 0; j < ny; j++) {
       const annual = this.getAnnual(lat[j], temperatures);
       const continental = this.getContinental(lat[j]);
+      const overSea = annual + phase * this.getSwing(lat[j], 0);
       for (let i = 0; i < nx; i++, k++) {
-        const share = land[k] ? inland[k] : 0;
-        baseline[k] = annual + continental * share + phase * this.getSwing(lat[j], share);
+        baseline[k] = land[k] ? annual + continental * inland[k] + phase * this.getSwing(lat[j], inland[k]) : overSea;
       }
     }
     return baseline;
@@ -71,11 +64,15 @@ class HeatModule {
   /** °C a sea shut in by land is above the open one in its summer: a thin layer of it warms, but all its depth cools */
   getEnclosed(raster: Raster, phase: number): Float32Array {
     const { nx, ny, deg, lat, sea } = raster;
-    const around = ClimateRaster.blur(Float32Array.from(raster.land), nx, ny, HEAT.enclosedRadius / deg);
-    return around.map((land, k) => {
-      const summer = minmax((phase * lat[Math.floor(k / nx)]) / HEAT.enclosedFrom, 0, 1);
-      return sea[k] ? HEAT.enclosed * summer * Math.max(0, 2 * land - 1) : 0; // a straight coast has half of land around
-    });
+    const around = ClimateRaster.getBlurred(raster, "land", HEAT.enclosedRadius / deg);
+    const warmer = new Float32Array(nx * ny);
+    for (let j = 0, k = 0; j < ny; j++) {
+      const summer = minmax((phase * lat[j]) / HEAT.enclosedFrom, 0, 1);
+      for (let i = 0; i < nx; i++, k++) {
+        if (sea[k]) warmer[k] = HEAT.enclosed * summer * Math.max(0, 2 * around[k] - 1); // a straight coast has half of land around
+      }
+    }
+    return warmer;
   }
 
   /** air at sea level: the sea's own over the sea, sea air carried inland and drifting to the land's own value */
@@ -85,18 +82,23 @@ class HeatModule {
     const offset = new Float32Array(size); // how far the currents take the sea off its latitude
     for (let k = 0; k < size; k++) if (raster.sea[k]) offset[k] = sea[k] - baseline[k];
     // the air over a sea is that of the waters around: a coast feels the current that passes it at a distance
-    const waters = ClimateRaster.blur(Float32Array.from(raster.sea), nx, ny, HEAT.seaFelt / deg);
-    const felt = ClimateRaster.blur(Float32Array.from(offset), nx, ny, HEAT.seaFelt / deg);
+    const waters = ClimateRaster.getBlurred(raster, "sea", HEAT.seaFelt / deg);
+    const felt = ClimateRaster.blur(offset, nx, ny, HEAT.seaFelt / deg);
     for (let k = 0; k < size; k++) felt[k] = raster.sea[k] ? felt[k] / waters[k] : 0;
     const { near, steps } = this.getNearest(raster, felt);
-    const shore = near.map((value, k) => value * Math.exp(-((steps[k] - 0.5) * deg) / HEAT.coastReach));
+    // what a number of samples from the sea, counted from -1 for a Map with none, leaves of its warmth or cold
+    const fade = (reach: number) =>
+      Float64Array.from({ length: nx + ny + 1 }, (_, n) => Math.exp(-((n - 1.5) * deg) / reach));
+    const [far, strip] = [fade(HEAT.coastReach), fade(HEAT.coastStrip)];
+    const shore = new Float32Array(size);
+    for (let k = 0; k < size; k++) shore[k] = near[k] * far[steps[k] + 1];
 
     // the two are carried apart: a warm current warms its coast whatever the wind, the seasons of the sea need the wind
-    const air = this.carry(raster, wind, Float32Array.from(baseline), baseline, HEAT.airReach);
-    const warmth = this.carry(raster, wind, Float32Array.from(shore), shore, HEAT.warmthReach);
+    const air = this.carry(raster, wind, baseline, HEAT.airReach);
+    const warmth = this.carry(raster, wind, shore, HEAT.warmthReach);
     for (let k = 0; k < size; k++) {
       // the coast has its sea's warmth or cold whatever the wind
-      const coastal = raster.land[k] ? Math.exp(-((steps[k] - 0.5) * deg) / HEAT.coastStrip) : 0;
+      const coastal = raster.land[k] ? strip[steps[k] + 1] : 0;
       air[k] += warmth[k] + coastal * (near[k] - warmth[k]);
     }
     return air;
@@ -144,29 +146,29 @@ class HeatModule {
     return { near, steps: inland };
   }
 
-  /** over land a value the wind brings drifts to the land's own */
-  private carry(raster: Raster, wind: Flow, field: Float32Array, own: Float32Array, reach: number): Float32Array {
+  /** over land a value the wind brings drifts to the land's `own`, which it starts from */
+  private carry(raster: Raster, wind: Flow, own: Float32Array, reach: number): Float32Array {
     const { east: u, south: v } = wind;
     const { nx, ny, deg, land, lat } = raster;
+    const field = own.slice();
     const settles = lat.map(latitude => 1 / (reach * this.getKeeping(latitude, HEAT.sunShare)));
 
-    for (let sweep = 0; sweep < 8; sweep++) {
-      const backX = sweep & 1;
-      const backY = sweep & 2;
-      for (let jj = 0; jj < ny; jj++) {
-        const j = backY ? ny - 1 - jj : jj;
-        const drift = settles[j];
-        for (let ii = 0; ii < nx; ii++) {
-          const i = backX ? nx - 1 - ii : ii;
-          const k = j * nx + i;
-          if (!land[k]) continue;
-          const ax = Math.abs(u[k]) / deg;
-          const ay = Math.abs(v[k]) / deg;
-          const fromX = u[k] > 0 ? (i > 0 ? field[k - 1] : field[k]) : i < nx - 1 ? field[k + 1] : field[k];
-          const fromY = v[k] > 0 ? (j > 0 ? field[k - nx] : field[k]) : j < ny - 1 ? field[k + nx] : field[k];
-          field[k] = (ax * fromX + ay * fromY + drift * own[k]) / (ax + ay + drift);
-        }
+    // a row at a time: a short function called often is compiled long before one long loop is
+    const sweepRow = (j: number, back: number) => {
+      const drift = settles[j];
+      for (let ii = 0; ii < nx; ii++) {
+        const i = back ? nx - 1 - ii : ii;
+        const k = j * nx + i;
+        if (!land[k]) continue;
+        const ax = Math.abs(u[k]) / deg;
+        const ay = Math.abs(v[k]) / deg;
+        const fromX = u[k] > 0 ? (i > 0 ? field[k - 1] : field[k]) : i < nx - 1 ? field[k + 1] : field[k];
+        const fromY = v[k] > 0 ? (j > 0 ? field[k - nx] : field[k]) : j < ny - 1 ? field[k + nx] : field[k];
+        field[k] = (ax * fromX + ay * fromY + drift * own[k]) / (ax + ay + drift);
       }
+    };
+    for (let sweep = 0; sweep < 8; sweep++) {
+      for (let jj = 0; jj < ny; jj++) sweepRow(sweep & 2 ? ny - 1 - jj : jj, sweep & 1);
     }
     return field;
   }

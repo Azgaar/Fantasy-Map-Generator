@@ -4,6 +4,8 @@ import type { Frame, Raster } from "@/types/climate";
 import { RASTER } from "./parameters";
 
 class ClimateRasterModule {
+  private readonly blurred = new WeakMap<Raster, Map<string, Float32Array>>();
+
   /** lay the raster over the Map: `metresAt` answers for Map coordinates, 0 for water */
   build(frame: Frame, metresAt: (x: number, y: number) => number, coarse = false): Raster {
     const longer = Math.max(frame.width, frame.height);
@@ -89,26 +91,64 @@ class ClimateRasterModule {
     );
   }
 
+  /** a field the raster holds itself, blurred by a radius in samples: kept with the raster, and not to be written to */
+  getBlurred(raster: Raster, name: "land" | "sea" | "metres", radius: number): Float32Array {
+    const kept = this.blurred.get(raster) ?? new Map<string, Float32Array>();
+    this.blurred.set(raster, kept);
+    const key = `${name} ${this.getBox(radius)}`;
+    const field = kept.get(key) ?? this.blur(new Float32Array(raster[name]), raster.nx, raster.ny, radius);
+    kept.set(key, field);
+    return field;
+  }
+
   /** blur a field in place by a radius in samples: three box passes, close to a gaussian */
   blur(field: Float32Array, nx: number, ny: number, radius: number): Float32Array {
-    const r = Math.max(1, Math.round(radius / 2));
-    const buffer = new Float32Array(Math.max(nx, ny));
+    const r = this.getBox(radius);
+    const rows = new Float32Array(nx * ny);
+    const sums = new Float64Array(nx);
     for (let pass = 0; pass < 3; pass++) {
-      for (let j = 0; j < ny; j++) this.boxLine(field, j * nx, 1, nx, r, buffer);
-      for (let i = 0; i < nx; i++) this.boxLine(field, i, nx, ny, r, buffer);
+      this.boxRows(field, rows, nx, ny, r);
+      this.boxColumns(rows, field, nx, ny, r, sums);
     }
     return field;
   }
 
-  private boxLine(field: Float32Array, start: number, stride: number, n: number, r: number, buffer: Float32Array) {
-    let sum = 0;
-    const at = (index: number) => field[start + Math.max(0, Math.min(n - 1, index)) * stride]; // the edge value goes on
-    for (let index = -r; index <= r; index++) sum += at(index);
-    for (let index = 0; index < n; index++) {
-      buffer[index] = sum / (2 * r + 1);
-      sum += at(index + r + 1) - at(index - r);
+  /** half the width of the box whose three passes make a blur of the radius */
+  private getBox(radius: number): number {
+    return Math.max(1, Math.round(radius / 2));
+  }
+
+  /** the mean of the samples within `r` along every row; the edge value goes on */
+  private boxRows(from: Float32Array, to: Float32Array, nx: number, ny: number, r: number): void {
+    const width = 2 * r + 1;
+    for (let j = 0; j < ny; j++) {
+      const row = j * nx;
+      let sum = 0;
+      for (let i = -r; i <= r; i++) sum += from[row + Math.max(0, Math.min(nx - 1, i))];
+      for (let i = 0; i < nx; i++) {
+        to[row + i] = sum / width;
+        sum += from[row + Math.min(nx - 1, i + r + 1)] - from[row + Math.max(0, i - r)];
+      }
     }
-    for (let index = 0; index < n; index++) field[start + index * stride] = buffer[index];
+  }
+
+  /** the same down every column, all columns a row at a time */
+  private boxColumns(from: Float32Array, to: Float32Array, nx: number, ny: number, r: number, sums: Float64Array) {
+    const width = 2 * r + 1;
+    sums.fill(0);
+    for (let j = -r; j <= r; j++) {
+      const row = Math.max(0, Math.min(ny - 1, j)) * nx;
+      for (let i = 0; i < nx; i++) sums[i] += from[row + i];
+    }
+    for (let j = 0; j < ny; j++) {
+      const row = j * nx;
+      const below = Math.min(ny - 1, j + r + 1) * nx;
+      const above = Math.max(0, j - r) * nx;
+      for (let i = 0; i < nx; i++) {
+        to[row + i] = sums[i] / width;
+        sums[i] += from[below + i] - from[above + i];
+      }
+    }
   }
 
   /** collect into `queue` the samples joined to `start` whose mask has the value; returns how many */
@@ -144,12 +184,28 @@ class ClimateRasterModule {
     return distance >= 1 ? 0 : (1 - distance * distance) ** 2;
   }
 
-  /** the same hill for an input wider than tall, or taller than wide: flat along its middle, round at its ends */
-  hill(dx: number, dy: number, wide: number, tall: number): number {
+  /**
+   * every sample under the same hill for an input wider than tall, or taller than wide: flat along its middle,
+   * round at its ends. Its centre and half sizes are in samples
+   */
+  eachOfHill(
+    raster: Raster,
+    [ci, cj]: [number, number],
+    [wide, tall]: [number, number],
+    visit: (k: number, height: number) => void
+  ): void {
+    const { nx, ny } = raster;
     const round = Math.min(wide, tall);
-    const x = Math.max(0, Math.abs(dx) - (wide - round)) / round;
-    const y = Math.max(0, Math.abs(dy) - (tall - round)) / round;
-    return this.bump(Math.hypot(x, y));
+    for (let j = Math.max(0, Math.floor(cj - tall)); j <= Math.min(ny - 1, Math.ceil(cj + tall)); j++) {
+      const y = Math.max(0, Math.abs(j - cj) - (tall - round)) / round;
+      if (y >= 1) continue;
+      for (let i = Math.max(0, Math.floor(ci - wide)); i <= Math.min(nx - 1, Math.ceil(ci + wide)); i++) {
+        const x = Math.max(0, Math.abs(i - ci) - (wide - round)) / round;
+        if (x >= 1) continue;
+        const height = (1 - Math.min(1, x * x + y * y)) ** 2; // `bump` of the distance, without its root
+        if (height) visit(j * nx + i, height);
+      }
+    }
   }
 }
 
