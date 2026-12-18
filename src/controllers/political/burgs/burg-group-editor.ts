@@ -3,6 +3,7 @@ import { Labels } from "@/model/annotations/labels-generator";
 import { Options } from "@/model/options/options-model";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers";
+import { StylePresetsService } from "@/services/style-presets";
 import type { BurgGroup } from "@/types/burg-groups";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
@@ -400,7 +401,7 @@ function submitForm(event: Event): void {
   const populations = validBurgs.map(b => b.population!).sort((a, b) => a - b);
   validBurgs.forEach(burg => void Burgs.defineGroup(burg, populations));
   Labels.ensureBurgLabelGroups();
-  Burgs.ensureBurgGroupStyles();
+  StylePresetsService.ensureGroupStyles(); // label and icon styles for new groups
 
   Layers.draw("burgIcons");
   Layers.draw("labels");
