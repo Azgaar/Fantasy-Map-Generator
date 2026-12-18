@@ -262,7 +262,7 @@ The expression can only call the built-in functions below. They make the syntax 
 * `maxHeight(number)`: true if cell height <= number
 * `minTemp(number)`: true if cell temperature (in Celsius) >= number
 * `maxTemp(number)`: true if cell temperature <= number
-* `minPrec(number)`: true if the cell gets at least the number of millimetres of precipitation a year. A climate class is wide: `koppen("C", "D") && minPrec(700)` is its wet, wooded part, `maxPrec(600)` its dry grassland
+* `minPrec(number)`: true if the cell gets at least the number of millimetres of precipitation a year. A climate class can be wide: `koppen("C") && minPrec(1500)` is its wettest part
 * `maxPrec(number)`: true if annual precipitation <= number
 * `shore(ringId, ringId, ...)`: check against distance to the closest shoreline. `1` is land cells next to water (coastline), `2` - next land ring, `-1` - water cells next to land (shallow water), `-2, -3, ...` - deeper water cells
 * `type(string, string, ...)`: check against the feature subtype (or feature type). Types of all water cells connected to map border is `ocean`, lake types are `freshwater`, `salt`, `sinkhole`, `frozen`, `lava` and `dry`. Land subtypes are `continent`, `island`, `isle` and `lake_island`
@@ -292,44 +292,44 @@ The distributions used by the built-in goods, as a starting point for your own:
 
 | Good | Distribution |
 | --- | --- |
-| Wood | `(koppen("A") && minPrec(1300)) || (koppen("C", "D") && minPrec(700))` |
-| Stone | `(minHeight(40) || (minHeight(20) && elevation())) && (koppen("B") || (koppen("A") && maxPrec(1300)) || (koppen("C", "D") && maxPrec(600)))` |
+| Wood | `koppen("Af", "Am", "C", "D")` |
+| Stone | `minHeight(40) || (minHeight(20) && elevation())` |
 | Marble | `minHeight(60) || (minHeight(30) && elevation())` |
-| Iron | `minHeight(50) || (maxHeight(21) && ((koppen("A") && minPrec(2500)) || (koppen("C", "D") && minPrec(1500))) && nth(5))` |
+| Iron | `minHeight(50) || (koppen("Cfb", "Cfc", "Dfb", "Dfc") && maxHeight(25) && nth(5))` |
 | Copper | `minHeight(60) || (minHeight(30) && elevation())` |
 | Tin | `minHeight(60) || (minHeight(30) && elevation())` |
 | Silver | `minHeight(60) || (minHeight(30) && elevation())` |
 | Gold | `river() && minHeight(40)` |
-| Grain | `koppen("BSk", "C", "D") && maxPrec(1500) && minTemp(4) && (river() || random(30))` |
-| Cattle | `((koppen("BS") || (koppen("A") && maxPrec(1300)) || (koppen("C", "D") && maxPrec(600))) && !elevation()) || (koppen("C", "D") && minPrec(700) && maxPrec(1500) && minTemp(4) && random(70)) || (koppen("A", "Cwa") && minPrec(1300) && maxPrec(2500) && nth(5))` |
+| Grain | `koppen("BS", "C", "D") && minTemp(4) && (river() || random(30))` |
+| Cattle | `koppen("Aw", "BS", "C", "D") && minTemp(4) && !elevation()` |
 | Fish | `shore(-1) && type("ocean", "freshwater", "salt") || river()` |
-| Game | `(koppen("A") && minPrec(1300)) || (koppen("C", "D") && minPrec(700))` |
-| Wine | `(koppen("C", "D") && minPrec(700) && maxPrec(1500) && minTemp(4)) || ((koppen("BSk") || (koppen("C", "D") && maxPrec(600))) && random(50) && river())` |
-| Olives | `(koppen("BSh") || (koppen("Aw", "Cwa") && maxPrec(1300))) && shore(1, 2)` |
-| Honey | `koppen("C", "D") && minPrec(700)` |
-| Salt | `shore(-1) && type("salt", "dry") || (koppen("BW") && random(70)) || (maxHeight(21) && ((koppen("A") && minPrec(2500)) || (koppen("C", "D") && minPrec(1500))) && nth(10))` |
-| Dates | `koppen("BWh")` |
-| Horses | `koppen("BSh") || (koppen("Aw", "Cwa") && maxPrec(1300)) || (koppen("BWk") && nth(4))` |
-| Ivory | `koppen("A", "BWh", "BSh", "Cwa")` |
+| Game | `koppen("Af", "Am", "C", "D")` |
+| Wine | `koppen("Cs", "Cfa", "Cfb") || (koppen("BSk", "Dfa", "Dfb") && river())` |
+| Olives | `koppen("Cs", "BSh") && shore(1, 2)` |
+| Honey | `koppen("C", "D")` |
+| Salt | `shore(-1) && type("salt", "dry") || (koppen("BW") && random(70)) || (koppen("BS", "Cs") && shore(1) && nth(5))` |
+| Dates | `koppen("BWh") || (koppen("BSh") && river())` |
+| Horses | `koppen("BS") || (koppen("BWk") && nth(4))` |
+| Ivory | `koppen("A", "BSh")` |
 | Camels | `koppen("BW")` |
-| Hemp | `(koppen("C", "D") && minPrec(700) && minTemp(4)) || (koppen("Af", "Am") && minPrec(2000))` |
+| Hemp | `koppen("Cw", "Cf", "Dw", "Df") && minTemp(4)` |
 | Pearls | `shore(-1) && minTemp(18)` |
 | Gemstones | `minHeight(60) || (minHeight(30) && elevation() && nth(3))` |
-| Dyes | `koppen("A", "BSh", "Cwa") || (shore(-1) && minTemp(18))` |
-| Incense | `koppen("BWh") || (koppen("Af", "Am") && minPrec(2000))` |
-| Silk | `koppen("Af", "Am") && minPrec(2000)` |
-| Spices | `koppen("Af", "Am") && minPrec(2000)` |
-| Amber | `shore(1) && ((koppen("C", "D") && minPrec(700)) || (koppen("Af", "Am") && minPrec(2000)))` |
-| Furs | `(koppen("C", "D") && maxTemp(3)) || (koppen("ET") && nth(2)) || (koppen("C", "D") && minPrec(700) && nth(5))` |
-| Wool | `((koppen("BS") || (koppen("A") && maxPrec(1300)) || (koppen("C", "D") && maxPrec(600))) && !elevation()) || (koppen("C", "D") && minPrec(700) && maxPrec(1500) && minTemp(4) && random(70)) || (koppen("A", "Cwa") && minPrec(1300) && maxPrec(2500) && nth(5))` |
+| Dyes | `koppen("A", "Cwa") || (shore(-1) && minTemp(18))` |
+| Incense | `koppen("BWh", "BSh")` |
+| Silk | `koppen("Cwa", "Cfa")` |
+| Spices | `koppen("Af", "Am")` |
+| Amber | `shore(1) && koppen("C", "D")` |
+| Furs | `koppen("D") || (koppen("ET") && nth(2)) || (koppen("C") && nth(5))` |
+| Wool | `koppen("BSk", "Cs", "Cfb", "Cfc")` |
 | Slaves | `shore(1) && minHabitability(1) && !habitability()` |
 | Saltpeter | `koppen("BW") || (minHeight(50) && random(20))` |
 | Coal | `minHeight(40) || (minHeight(20) && elevation(25))` |
 | Oil | `koppen("BW", "ET") || (shore(-1) && minTemp(18) && random(15))` |
-| Mahogany | `koppen("A", "Cwa") && minPrec(1300) && random(50)` |
+| Mahogany | `koppen("A") && random(50)` |
 | Blubber | `shore(-1) && type('ocean') && maxTemp(7)` |
-| Sugar | `koppen("Af", "Am") && minPrec(2000)` |
-| Tea | `minHeight(40) && ((koppen("A", "Cwa") && minPrec(1300)) || (koppen("C") && minPrec(1500)))` |
-| Tobacco | `random(20) && ((koppen("A", "BSh", "Cwa") && maxPrec(2000)) || (koppen("C", "D") && minPrec(700) && maxPrec(1500) && minTemp(4)))` |
+| Sugar | `koppen("A", "Cwa")` |
+| Tea | `minHeight(40) && koppen("A", "Cw", "Cf")` |
+| Tobacco | `koppen("A", "Cs", "Cw", "Cfa") && random(20)` |
 | Clay | `minTemp(8) && (shore(1) || river())` |
 | White sand | `minTemp(8) && (shore(1) || river())` |
