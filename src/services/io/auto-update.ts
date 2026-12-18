@@ -186,6 +186,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
         iconsDensity: defaultBiome?.iconsDensity ?? 0,
         icons: defaultBiome?.icons ?? [],
         cost: defaultBiome?.cost ?? 50,
+        ...(defaultBiome?.types && { types: defaultBiome.types }),
         ...(defaultBiome?.rules && { rules: defaultBiome.rules }),
         ...(name === "removed" && { removed: true })
       };

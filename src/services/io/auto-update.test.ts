@@ -1617,6 +1617,28 @@ describe("v1.163.0 climate", () => {
     );
     expect(options.map.biomes[13]).not.toHaveProperty("rules");
   });
+
+  it("keeps the biomes of a pre-1.139 file through a save and reload", async () => {
+    globalThis.pack = { features: [], cultures: [] } as unknown as typeof pack;
+    const compare = vi.spyOn(versioning, "compareVersions");
+    compare.mockImplementation((_a, b) => ({
+      isOlder: ["1.139.0", "1.163.0"].includes(b ?? ""),
+      isNewer: false,
+      isEqual: false
+    }));
+    const names = getDefaultBiomes().map(biome => biome.name);
+    names[4] = "Steppe";
+    const data: string[] = [];
+    data[3] = `||${names.join(",")}`;
+    try {
+      await resolveVersionConflicts("1.112.1", data);
+    } finally {
+      compare.mockRestore();
+    }
+
+    Options.applyLoaded(JSON.parse(JSON.stringify(options.map)));
+    expect(options.map.biomes[4].name).toBe("Steppe");
+  });
 });
 
 describe("v1.163.0 biome references", () => {

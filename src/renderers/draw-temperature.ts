@@ -1,5 +1,6 @@
 // The Temperature layer: bands of colour between isotherms at round numbers of the unit shown, as on a weather map
 import { blur2, type ContourMultiPolygon, color, contours, extent, range, scaleLinear, select } from "d3";
+import { Grid } from "@/model/graph/grid-generator";
 import { convertTemperature } from "@/model/units";
 import { ClimateDisplay } from "@/renderers/climate-display";
 import type { Layer } from "@/renderers/layer";
@@ -41,10 +42,14 @@ const temperatureRenderer = (layer: Layer): void => {
   const temperature = select(layer.getEl());
   temperature.selectAll("*").remove();
 
-  const { cellsX, cellsY, spacing } = grid;
+  // contoured on square pixels: the lattice rows and columns are not square on every sampling
   const { width, height } = options.map.graph;
-  const degrees = Float32Array.from(ClimateDisplay.getClimate().temp);
-  blur2({ data: degrees, width: cellsX, height: cellsY }, SMOOTH);
+  const raster = Grid.getRaster();
+  const [cols, rows] = [raster.width, raster.height];
+  const [kx, ky] = [width / cols, height / rows];
+  const { temp } = ClimateDisplay.getClimate();
+  const degrees = Float32Array.from(raster.cells, cell => temp[cell]);
+  blur2({ data: degrees, width: cols, height: rows }, SMOOTH);
 
   // isotherms at round numbers of the unit shown
   const scale = options.map.units.temperature.unit as Scale;
@@ -58,7 +63,7 @@ const temperatureRenderer = (layer: Layer): void => {
     .sort((a, b) => a - b);
   const apart = step / Math.abs(slope);
 
-  const toPoint = ([x, y]: number[]): [number, number] => [rn(x * spacing, 1), rn(y * spacing, 1)];
+  const toPoint = ([x, y]: number[]): [number, number] => [rn(x * kx, 1), rn(y * ky, 1)];
   const toPath = ({ coordinates }: ContourMultiPolygon) =>
     coordinates
       .flat()
@@ -66,20 +71,20 @@ const temperatureRenderer = (layer: Layer): void => {
       .join("");
 
   // a band is what is at least as warm as its isotherm, less what is as warm as the next: no band lies over another
-  const areas = contours().size([cellsX, cellsY]).thresholds(levels)([...degrees]);
-  const whole = `M0,0H${rn(cellsX * spacing, 1)}V${rn(cellsY * spacing, 1)}H0Z`;
+  const areas = contours().size([cols, rows]).thresholds(levels)([...degrees]);
+  const whole = `M0,0H${width}V${height}H0Z`;
   const paths = [whole, ...areas.map(toPath)];
   const bands = temperature.append("g").attr("fill-rule", "evenodd").attr("stroke", "none");
   paths.forEach((path, n) => {
-    const from = n ? levels[n - 1] : levels[0] - apart;
+    const middle = n ? levels[n - 1] + apart / 2 : levels.length ? levels[0] - apart / 2 : coldest; // no isotherms: one band
     bands
       .append("path")
       .attr("d", path + (paths[n + 1] ?? ""))
-      .attr("fill", getColor(from + apart / 2));
+      .attr("fill", getColor(middle));
   });
 
   // the isotherms, not drawn along the edge of the Map, and their labels
-  const isEdge = ([x, y]: number[]) => x <= 0 || y <= 0 || x >= cellsX || y >= cellsY;
+  const isEdge = ([x, y]: number[]) => x <= 0 || y <= 0 || x >= cols || y >= rows;
   const lines = temperature.append("g").attr("fill", "none").attr("stroke-linejoin", "round");
   const labels: [number, number, number][] = [];
   areas.forEach((area, n) => {
@@ -97,7 +102,7 @@ const temperatureRenderer = (layer: Layer): void => {
         path += drawing ? `L${x},${y}` : `M${toPoint(from)}L${x},${y}`;
         drawing = true;
 
-        length += Math.hypot(to[0] - from[0], to[1] - from[1]) * spacing;
+        length += Math.hypot((to[0] - from[0]) * kx, (to[1] - from[1]) * ky);
         if (length < LABEL_EVERY || x < EDGE || y < EDGE || x > width - EDGE || y > height - EDGE) continue;
         if (labels.some(([lx, ly]) => Math.hypot(lx - x, ly - y) < LABEL_APART)) continue;
         labels.push([x, y, levels[n]]);

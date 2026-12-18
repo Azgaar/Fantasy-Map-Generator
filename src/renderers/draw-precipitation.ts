@@ -1,6 +1,7 @@
 // The Precipitation layer: a circle on every land cell sized by its rain; or, in the style's fill mode,
 // the land coloured by its rain, dry brown through green to wet blue, in fine bands
 import { blur2, type ContourMultiPolygon, contours, easeSinIn, range, scaleLinear, select, transition } from "d3";
+import { Grid } from "@/model/graph/grid-generator";
 import { ClimateDisplay } from "@/renderers/climate-display";
 import type { Layer } from "@/renderers/layer";
 import { log } from "@/utils/logger";
@@ -36,22 +37,28 @@ export function drawPrecipitation(layer: Layer): void {
 }
 
 function drawFill(el: Element, prec: ArrayLike<number>): void {
-  const { cellsX, cellsY, spacing, cells } = grid;
+  // contoured on square pixels: the lattice rows and columns are not square on every sampling
+  const { width, height } = options.map.graph;
+  const raster = Grid.getRaster();
+  const [cols, rows] = [raster.width, raster.height];
+  const [kx, ky] = [width / cols, height / rows];
+  const { h } = grid.cells;
 
   // blurred over the land alone, so the coast keeps its rain and the sea beside it takes the coast's
-  const size = cellsX * cellsY;
+  const size = cols * rows;
   const rain = new Float32Array(size);
   const land = new Float32Array(size);
   for (let i = 0; i < size; i++) {
-    if (cells.h[i] < 20) continue;
+    const cell = raster.cells[i];
+    if (h[cell] < 20) continue;
     land[i] = 1;
-    rain[i] = prec[i] * 100;
+    rain[i] = prec[cell] * 100;
   }
-  blur2({ data: rain, width: cellsX, height: cellsY }, SMOOTH);
-  blur2({ data: land, width: cellsX, height: cellsY }, SMOOTH);
+  blur2({ data: rain, width: cols, height: rows }, SMOOTH);
+  blur2({ data: land, width: cols, height: rows }, SMOOTH);
   const mm = rain.map((sum, i) => (land[i] > 0.01 ? sum / land[i] : -1));
 
-  const toPoint = ([x, y]: number[]): [number, number] => [rn(x * spacing, 1), rn(y * spacing, 1)];
+  const toPoint = ([x, y]: number[]): [number, number] => [rn(x * kx, 1), rn(y * ky, 1)];
   const toPath = ({ coordinates }: ContourMultiPolygon) =>
     coordinates
       .flat()
@@ -61,7 +68,7 @@ function drawFill(el: Element, prec: ArrayLike<number>): void {
   // a band is what has at least its level of rain, less what has the next: no band lies over another
   const levels = [0, ...LEVELS];
   const paths = contours()
-    .size([cellsX, cellsY])
+    .size([cols, rows])
     .thresholds(levels)([...mm])
     .map(toPath);
   const bands = select(el).append("g").attr("mask", "url(#land)").attr("fill-rule", "evenodd").attr("stroke", "none");
