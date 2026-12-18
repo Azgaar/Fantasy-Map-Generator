@@ -408,7 +408,7 @@ export const portuguese: WrittenNameBase = {
 ú(?=\p{L}*\+\p{L}*[áâãéêíóôú]) => u | join
 (?<=q)ue\+(?=[aâ]) =>  | join
 q(?=[aâ](?:nha|nia)$) => c | join
-^(\S+) (dois|duas|três|cinco|sete|nove|dez|cem|mil)$ => $2 $1 | join
+^(\S+) (dois|duas|três|quatro|cinco|sete|nove|dez|cem|mil)$ => $2 $1 | join
 ^são ([aeiouáéíóúâêô]) => santo $1 | join
 ^santa ana$ => santana | join
 ão\+(?=(?:ães|im|iz)$) =>  | join
@@ -714,6 +714,7 @@ miller: D'Moleiros
 # numerals
 two: Dois/twom, Duas/twof
 three: Três/pl
+four: Quatro/pl
 five: Cinco/pl
 seven: Sete/pl
 nine: Nove/pl

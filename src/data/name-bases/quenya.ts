@@ -873,6 +873,7 @@ cross: tarwe
 # numerals
 two: atta 3
 three: nelde 3, nel+ 2
+four: canta 3
 five: lempe 3
 seven: otso 3
 nine: nerte 3

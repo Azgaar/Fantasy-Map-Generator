@@ -650,6 +650,7 @@ bee: misqui
 # numerals
 two: iscay
 three: quimsa
+four: tahua
 five: pichca
 seven: canchis
 nine: isccon

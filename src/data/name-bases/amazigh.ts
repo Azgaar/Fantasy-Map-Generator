@@ -547,6 +547,7 @@ giant: Awaghzen
 # numerals
 two: Sin 2
 three: Kradh 2
+four: Kuz 2
 five: Semmus 2
 seven: Sa 2
 nine: Tza

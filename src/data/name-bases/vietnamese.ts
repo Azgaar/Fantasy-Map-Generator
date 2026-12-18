@@ -622,6 +622,7 @@ elder: +gia
 # numerals
 two: +hai 3, nhi+ 2
 three: tam+ 5, +ba 3
+four: tu+ 3, +bon 3
 five: ngu+ 3, +nam 3
 seven: that+ 3, +bay 4
 nine: cuu+ 4, +chin 2

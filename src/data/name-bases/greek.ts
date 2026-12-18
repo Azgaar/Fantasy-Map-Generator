@@ -801,6 +801,7 @@ ship: nau+
 # numerals
 two: di+
 three: tri+
+four: tetra+
 five: penta+
 seven: hepta+
 nine: ennea+

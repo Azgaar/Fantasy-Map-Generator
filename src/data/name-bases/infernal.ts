@@ -533,6 +533,7 @@ treasure: thezur 2
 feast: epulz 2
 two: duzel
 three: trezh
+four: kuathr
 five: kuivr
 seven: zevth
 nine: novz

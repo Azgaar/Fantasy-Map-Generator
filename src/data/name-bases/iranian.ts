@@ -390,7 +390,7 @@ export const iranian: WrittenNameBase = {
     { match: "(?<=[aiou]|\\S\\Seh)-e ", replace: "-ye ", at: "join" }, // the ezafe after a vowel: Tappeh-ye Sorkh, but Deh-e
     // a number stands apart but before the shortest words: Haft Tappeh, Dorud, Sedeh
     {
-      match: "^(do|panj|haft|noh|dah|sad|hezar)\\+(?!(?:ab|rud|deh|kuh|gerd|dar|sar|bar|chah|estan)$)",
+      match: "^(do|chahar|panj|haft|noh|dah|sad|hezar)\\+(?!(?:ab|rud|deh|kuh|gerd|dar|sar|bar|chah|estan)$)",
       replace: "$1 ",
       at: "join"
     },
@@ -682,6 +682,7 @@ crimson: argavan
 # numerals
 two: do+
 three: se+
+four: chahar+
 five: panj+
 seven: haft+
 nine: noh+

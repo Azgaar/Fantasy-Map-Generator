@@ -567,18 +567,18 @@ oe?f\+(?=ing|egem) => ov+ | join
 ^([^aeiou]*[aeiou])([bdfgklmnprst])\+(?=ing|egem) => $1$2$2+ | join
 tto\+(?=ing|egem) => tt+ | join
 s\+hem$ => s+em | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)brug$ => $1bruggen | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)put$ => $1putten | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)bos$ => $1bossen | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)bult$ => $1bulten | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)(?:loo|lo)$ => $1lo | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)b(?:oom)$ => $1bomen | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)hol$ => $1holen | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)top$ => $1toppen | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)klif$ => $1kliffen | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*[aeiou])(molen|toren)$ => $1$2s | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(molen|toren)$ => $1s | join
-(?<=^(?:twee|drie|vijf|zeven|negen|tien|honderd|duizend)\+)(.*(?:berg|heuvel|eiland|poel|steen|horn|bron|voort|oog|kolk|plas|wiel|terp|duin|meer))$ => $1en | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)brug$ => $1bruggen | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)put$ => $1putten | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)bos$ => $1bossen | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)bult$ => $1bulten | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)(?:loo|lo)$ => $1lo | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)b(?:oom)$ => $1bomen | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)hol$ => $1holen | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)top$ => $1toppen | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*)klif$ => $1kliffen | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*[aeiou])(molen|toren)$ => $1$2s | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(molen|toren)$ => $1s | join
+(?<=^(?:twee|drie|vier|vijf|zeven|negen|tien|honderd|duizend)\+)(.*(?:berg|heuvel|eiland|poel|steen|horn|bron|voort|oog|kolk|plas|wiel|terp|duin|meer))$ => $1en | join
 heuvelen$ => heuvels | join
 plasen$ => plassen | join
 bronen$ => bronnen | join
@@ -1005,6 +1005,7 @@ wonder: wonder+
 # numerals
 two: twee+
 three: drie+
+four: vier+
 five: vijf+
 seven: zeven+
 nine: negen+

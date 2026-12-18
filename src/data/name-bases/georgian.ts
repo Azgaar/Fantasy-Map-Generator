@@ -898,6 +898,7 @@ wonder: sastsaul^
 # numerals
 two: or+
 three: sam+
+four: otkh+
 five: khut+
 seven: shvid+
 nine: tskhra+

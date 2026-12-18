@@ -486,7 +486,7 @@ a\+'s => os | join
 (?<=\p{L}{2})(?:oji|ius|as|[iy]s|(?<!^sa)us|ia|iai|ai|uo|a|ė)\+(?=\p{L}) => + | join
 ^pa\+a => paa | join
 ^už\+ž => užuž | join
-^(dvi|tri|penk|septyn|devyn|dešimt|šimt|tūkstant)\+(?:ynė|ynai)$ => $1+kalniai | join
+^(dvi|tri|ketur|penk|septyn|devyn|dešimt|šimt|tūkstant)\+(?:ynė|ynai)$ => $1+kalniai | join
 ^(dvi|tri)\+(?=[aeiuė]) => $1 | join
 (?<=^(?:nauj|sen|balt|juod|raudon|rud|maž|ilg|aukšt|žem|pilk|žil|mėlyn|šalt|šilt|saus|šlap|ram|graž|švent|žal|kreiv|plik|lyg|tvirt|plat|stat|sald|kart|skaist|sraun|auks|ryt|vakar|šiaur|piet|vidur|vien|linksm|siaur|kiet|slapt|tams|švies))\+'ai$ => +ėnai | join
 t\+i(?=[aou]) => či | join
@@ -917,6 +917,7 @@ wonder: Stebuklų
 # numerals
 two: dvi+ 2, Du/pl, Dvi/fpl
 three: tri+ 3, Trys/pl, Trys/fpl
+four: ketur+ 2, Keturi/pl, Keturios/fpl
 five: penk+ 2, Penki/pl, Penkios/fpl
 seven: septyn+ 2, Septyni/pl, Septynios/fpl
 nine: devyn+ 2, Devyni/pl, Devynios/fpl

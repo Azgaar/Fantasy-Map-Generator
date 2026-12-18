@@ -461,6 +461,7 @@ const MODIFIERS = {
 const NUMERALS = {
   two: { weight: 6 },
   three: { weight: 9 },
+  four: { weight: 5 },
   five: { weight: 6 },
   seven: { weight: 9 },
   nine: { weight: 3 },

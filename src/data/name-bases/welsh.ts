@@ -857,6 +857,7 @@ wonder: +gwyrth, Gwyrth
 # numerals
 two: *dau+
 three: *tri+
+four: pedwar+
 five: pum+
 seven: saith+
 nine: naw+

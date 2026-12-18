@@ -5,7 +5,7 @@ const HEADS =
   "bahay|tahanan|bukid|sakahan|bulwagan|parang|kapatagan|palayan|lupa|gubat|kakahuyan|burol|gulod|bundok|tawiran|kuta|moog|tulay|daungan|pantalan|lambak|pamilihan|wawa|baybay|pulo|lawa|latian|putikan|bukal|damuhan|pampang|gilingan|tangos|bangin|bantayan|tagaytay|lagusan|balon|himpilan|minahan|hukay|tibagan|dambana|simbahan|ilog|sapa|batis|tubig|pahingahan|dulo|pintuan|tarangkahan|bakod|bato|agos|talon|halamanan|lungga|pugad|dapugan|luklukan|sungay|ulo|buhanginan|ilang|libis|tuktok|yungib|pandayan|punso|libingan|sangandaan|sanga|liko|liwasan|tuluyan|kamalig|bangan|kubo|puno|kahoy|daan|pilapil|bantay|awit|pag-asa|hagdan|puso|mata|sibat|kalasag|bayan|nayon|lungsod|pook|lupain|kaharian|kapuluan|baybayin";
 // describing words and numerals: they lead, linked: Bagong Bayan, Mataas na Kahoy
 const LEADS =
-  "bago|luma|matanda|malaki|munti|maliit|mahaba|malapad|malalim|mataas|mababa|ilaya|itaas|ibaba|gitna|hilaga|timog|silangan|kanluran|itim|puti|pula|lunti|dilaw|ginto|abo|bughaw|madilim|maliwanag|maputla|malamig|mainit|tuyo|basa|tahimik|maganda|marikit|banal|malaya|malayo|bugtong|sunog|matamis|masaya|baluktot|masagana|mayaman|makitid|matarik|patag|bilog|mabilis|malinaw|sira|mapait|matigas|malakas|matalim|patay|tapat|mapalad|tigang|huli|mailap|tago|tulog|gala|dukha|pinagpala|lunod|dalawa|tatlo|lima|pito|siyam|sampu|sandaan|sanlibo";
+  "bago|luma|matanda|malaki|munti|maliit|mahaba|malapad|malalim|mataas|mababa|ilaya|itaas|ibaba|gitna|hilaga|timog|silangan|kanluran|itim|puti|pula|lunti|dilaw|ginto|abo|bughaw|madilim|maliwanag|maputla|malamig|mainit|tuyo|basa|tahimik|maganda|marikit|banal|malaya|malayo|bugtong|sunog|matamis|masaya|baluktot|masagana|mayaman|makitid|matarik|patag|bilog|mabilis|malinaw|sira|mapait|matigas|malakas|matalim|patay|tapat|mapalad|tigang|huli|mailap|tago|tulog|gala|dukha|pinagpala|lunod|dalawa|tatlo|apat|lima|pito|siyam|sampu|sandaan|sanlibo";
 
 export const tagalog: WrittenNameBase = {
   description: "Places of the Tagalog lands of Luzon, in modern Filipino spelling",
@@ -834,6 +834,7 @@ victory: tagumpay 3
 # numerals
 two: dalawa+ 4
 three: tatlo+ 5
+four: apat+ 3
 five: lima+ 4
 seven: pito+ 5
 nine: siyam+ 2

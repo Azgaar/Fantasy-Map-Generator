@@ -708,6 +708,7 @@ flower: Zahr 2
 # numerals
 two: /du
 three: Thalathah
+four: Arbaah
 five: Khamsah
 seven: Saba
 nine: Tisah

@@ -754,6 +754,7 @@ cup: phor+ 2
 # numerals
 two: +nyi 5
 three: +sum 7, sum+ 3
+four: +zhi 5
 five: +nga 6
 seven: +dun 5
 nine: +gu 5

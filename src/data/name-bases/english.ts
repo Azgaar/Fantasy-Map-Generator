@@ -1169,6 +1169,7 @@ wonder: wonder+
 # numerals
 two: Twin/pl 6, Two/pl 2, twi+
 three: Three/pl
+four: Four/pl
 five: Five/pl
 seven: Seven/pl
 nine: Nine/pl

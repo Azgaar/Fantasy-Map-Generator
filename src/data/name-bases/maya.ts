@@ -805,6 +805,7 @@ wonder: mactzil
 # numerals
 two: ca+
 three: ox+
+four: can+
 five: ho+
 seven: uuc+
 nine: bolon+

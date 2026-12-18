@@ -801,6 +801,7 @@ harp: knar+ 2
 # numerals
 two: yerk+
 three: yerek+
+four: chorek+
 five: hing+
 seven: yotn+ 3
 nine: inn+

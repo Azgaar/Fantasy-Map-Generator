@@ -498,7 +498,7 @@ export const serbian: WrittenNameBase = {
   rules: [
     { match: "(.)\\1+", replace: "$1" },
     String.raw`
-^([^ ]+) (dva|dve|tri|pet|sedam|devet|deset)$ => $2 $1 | join
+^([^ ]+) (dva|dve|tri|četiri|pet|sedam|devet|deset)$ => $2 $1 | join
 (?<!o')\+(grad|dol|vrh)$ => +ov $1 | join
 (?<!o')\+(polje|brdo|selo)$ => +ovo $1 | join
 (?<!o')\+(gora)$ => +ova $1 | join
@@ -1013,6 +1013,7 @@ wonder: čud^ 3
 # numerals
 two: Dva/few, Dve/fewf, dvo'+
 three: Tri/few 2, Tri/fewf 2, tro'+
+four: Četiri/few, Četiri/fewf, četvoro'+
 five: Pet/many
 seven: Sedam/many
 nine: Devet/many

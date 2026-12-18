@@ -562,6 +562,7 @@ glory: -Melammi/c
 # numerals
 two: -Shina/c
 three: -Shalashti/c
+four: -Erbetti/c
 five: -Hamshat/c
 seven: -Sibitti/c
 nine: -Tishit/c

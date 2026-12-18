@@ -479,6 +479,7 @@ priest: alfa
 # numerals
 two: Hinka
 three: Hinza
+four: Taci
 seven: Iyye
 ten: Iway
 hundred: Zangou

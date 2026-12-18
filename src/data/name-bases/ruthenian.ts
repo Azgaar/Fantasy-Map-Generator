@@ -1086,6 +1086,7 @@ wonder: chudo+ 2, chud^ 4, chudn^ 2, chudn* 4, chudesn* 2
 # numerals
 two: dvu+ 2, Dva/few 2, Dve/fewf 2
 three: treh+ 2, Tri/few 3, Tri/fewf 3
+four: chetyreh+, Chetyre/few 2, Chetyre/fewf 2
 five: pyati+ 2, Pyat/many 2
 seven: semi+ 3, Sem/many 2
 nine: devyati+, Devyat/many

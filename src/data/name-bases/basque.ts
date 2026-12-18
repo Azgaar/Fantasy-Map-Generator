@@ -617,6 +617,7 @@ monk: fraide+ 2
 # numerals
 two: bi+
 three: hiru+
+four: lau+
 five: bost+
 seven: zazpi+
 nine: bederatzi+

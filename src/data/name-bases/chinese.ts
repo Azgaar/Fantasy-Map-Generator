@@ -729,6 +729,7 @@ dusk: hun
 # numerals
 two: shuang 3, er
 three: san
+four: si
 five: wu
 seven: qi
 nine: jiu

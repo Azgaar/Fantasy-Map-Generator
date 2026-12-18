@@ -634,6 +634,7 @@ crystal: sphatika
 # numerals
 two: eradu+
 three: muru+
+four: nalku+
 five: aidu+
 seven: elu+
 nine: ombattu+

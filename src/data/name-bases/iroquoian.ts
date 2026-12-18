@@ -510,6 +510,7 @@ ship: kahonweiakowa^
 # numerals
 two: tekeni^
 three: ahsen^
+four: kaieri^
 five: wisk^
 seven: tsiata^
 nine: tiohton^

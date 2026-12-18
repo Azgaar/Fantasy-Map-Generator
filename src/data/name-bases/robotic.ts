@@ -638,6 +638,7 @@ stone: si
 # numerals
 two: 2
 three: 3
+four: 4
 five: 5
 seven: 7
 nine: 9

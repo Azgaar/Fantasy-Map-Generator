@@ -897,6 +897,7 @@ miller: sigayo
 # numerals
 two: +mbili
 three: +ntathu
+four: +ne
 five: +nhlanu
 
 # lands

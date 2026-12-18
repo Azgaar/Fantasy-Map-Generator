@@ -842,6 +842,7 @@ victory: sigers+
 # numerals
 two: tvi+ 3, tve+ 2
 three: tre+
+four: fire+
 five: fem+
 seven: sju+ 3, syv+ 2
 nine: ni+

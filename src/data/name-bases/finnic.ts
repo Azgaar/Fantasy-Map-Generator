@@ -754,6 +754,7 @@ boat: vene+
 # numerals
 two: kaksi+
 three: kolmi+
+four: neli+
 five: viisi+
 seven: seitsemän+
 nine: yhdeksän+

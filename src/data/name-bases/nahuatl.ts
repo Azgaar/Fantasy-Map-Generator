@@ -641,6 +641,7 @@ clear: chipahua+
 # numerals
 two: ome+
 three: yei+
+four: nauh+
 five: macuil+
 seven: chicom+
 nine: chiconauh+

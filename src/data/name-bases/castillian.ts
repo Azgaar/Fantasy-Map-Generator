@@ -389,7 +389,7 @@ export const castillian: WrittenNameBase = {
     { match: "([^lr])\\1+", replace: "$1" },
     String.raw`
 ^((?:blanc|negr|roj|rubi|roy|verd|pard|sec|frí|hond|larg|anch|baj|clar|franc|dorad|oscur|brav|redond|llan|quemad|bermej|viej|alb|alt)\+?[oa]s?|verdes?|mayor|menor|alegre|dulce|azul|caliente|norte|sur|este|oeste|levante|poniente) (\S+)$ => $2 $1 | join
-^(\S+) (dos|tres|cinco|siete|nueve|diez|cien|mil)$ => $2 $1 | join
+^(\S+) (dos|tres|cuatro|cinco|siete|nueve|diez|cien|mil)$ => $2 $1 | join
 \bgrande(?= \p{L}) => gran | join
 (?<=q)ue\+(?=[aá]) => + | join
 q\+(?=[aá]) => c+ | join
@@ -724,6 +724,7 @@ miller: +molineros
 # numerals
 two: dos+/pl 2, Dos/pl 2
 three: tres+/pl, Tres/pl 3
+four: cuatro+/pl, Cuatro/pl 3
 five: cinco+/pl 2, Cinco/pl 2
 seven: siete+/pl, Siete/pl 3
 nine: Nueve/pl

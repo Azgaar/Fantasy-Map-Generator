@@ -2,7 +2,7 @@ import type { WrittenNameBase } from "@/types/names";
 
 // what describes a noun follows it, Paha Sapa; another noun goes first, Mato Tipila
 const DESCRIBING =
-  "sapa|ska|luta|sha|to|zi|hota|gi|tanka|chikala|techa|ehanni|hanska|shma|wangkatuya|wangkal|kul|chokaya|waziyata|itokagata|wiyohinyanpata|wiyohpeyata|washte|wakan|luzahan|spaya|puza|sni|kata|tehan|wanzhila|skuya|washaka|unshika|blaska|mimela|omani|nunpa|yamni|zaptan|shakowin|napchiyunka|wikchemna|opawinge|kektopawinge";
+  "sapa|ska|luta|sha|to|zi|hota|gi|tanka|chikala|techa|ehanni|hanska|shma|wangkatuya|wangkal|kul|chokaya|waziyata|itokagata|wiyohinyanpata|wiyohpeyata|washte|wakan|luzahan|spaya|puza|sni|kata|tehan|wanzhila|skuya|washaka|unshika|blaska|mimela|omani|nunpa|yamni|topa|zaptan|shakowin|napchiyunka|wikchemna|opawinge|kektopawinge";
 
 export const siouan: WrittenNameBase = {
   description: "Places of the Lakota, Dakota and Nakota, in their own words",
@@ -462,6 +462,7 @@ friend: Kola
 # numerals
 two: Nunpa
 three: Yamni
+four: Topa
 five: Zaptan
 seven: Shakowin
 nine: Napchiyunka

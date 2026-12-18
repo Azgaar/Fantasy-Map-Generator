@@ -743,6 +743,7 @@ giant: ye'iitsoh^ 2
 # numerals
 two: +naaki 3
 three: +taa' 3
+four: +dii' 3
 five: +ashdla' 2
 seven: +tsosts'id 3
 nine: +nahast'ei 2

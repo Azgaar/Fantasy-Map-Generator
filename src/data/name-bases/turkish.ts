@@ -785,6 +785,7 @@ wool: yün+
 # numerals
 two: iki'+
 three: üç'+
+four: dört'+
 five: beş'+
 seven: yedi'+
 nine: dokuz'+

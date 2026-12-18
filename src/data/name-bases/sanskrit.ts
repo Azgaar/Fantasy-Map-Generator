@@ -901,6 +901,7 @@ wonder: chitra+ 3
 # numerals
 two: dvi+
 three: tri+ 3
+four: chatur+ 2
 five: pancha+ 3
 seven: sapta+ 3
 nine: nava+

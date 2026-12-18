@@ -746,6 +746,7 @@ cursed: kharaal
 # numerals
 two: khoyor
 three: gurvan 8, Gurvan
+four: dorvon
 five: tavan
 seven: doloon
 nine: yeson

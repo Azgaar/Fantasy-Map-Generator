@@ -672,6 +672,7 @@ mud: sorfo 2
 # numerals
 two: Akat 3
 three: Sen 3
+four: Tor 3
 five: Mek 3
 seven: Fekh 3
 nine: Qazat 3

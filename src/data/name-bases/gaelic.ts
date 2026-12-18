@@ -804,6 +804,7 @@ ship: +nalong 3
 # numerals
 two: da+
 three: tri+
+four: keher+
 five: cuig+
 seven: shaght+
 nine: nee+

@@ -838,6 +838,7 @@ broken: krakkel
 # numerals
 two: dubb
 three: trikk
+four: forr
 five: fimm
 seven: zevv
 nine: nonn

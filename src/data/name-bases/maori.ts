@@ -882,6 +882,7 @@ love: aroha 2
 # numerals
 two: rua 3
 three: toru 3
+four: wha 2
 five: rima 2
 seven: whitu 3
 nine: iwa 2

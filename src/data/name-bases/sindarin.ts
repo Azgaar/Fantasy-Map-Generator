@@ -858,6 +858,7 @@ bone: asg
 # numerals
 two: tad+ 3
 three: nel+ 3, neledh+
+four: canad+ 3
 five: leben+ 3
 seven: odog+ 3
 nine: neder+ 3

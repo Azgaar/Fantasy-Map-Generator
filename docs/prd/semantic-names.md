@@ -723,7 +723,7 @@ Not done: numerals (Three Towers, Pyatigorsk), since they need plural nouns; the
 
 ### Numerals
 
-- **Eight numerals**, two to thousand, are a kind of concept of their own. They stand where a describing word does, and only with something there may be several of: towers, hills, springs, islands.
+- **Nine numerals**, two to thousand, are a kind of concept of their own. They stand where a describing word does, and only with something there may be several of: towers, hills, springs, islands.
 - **Counted nouns.** A sound rule with `as` and a noun class makes a noun of that class. A counting word written with the class makes the noun beside it take that form. English has one class, the plural: Three Towers, Seven Falls, Twin Peaks. Ruthenian has a class for a few, in two genders, and one for many: Tri Ozera, Dve Gory, Sem Holmov.
 - **Joined numerals** need no rule: Pyatigorsk, Semiluki, Trehgorka.
 

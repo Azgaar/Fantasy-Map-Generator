@@ -743,6 +743,7 @@ gallows: akasztó+
 # numerals
 two: két+
 three: három+
+four: négy+
 five: öt+
 seven: hét+
 nine: kilenc+

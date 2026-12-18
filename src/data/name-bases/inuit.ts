@@ -571,6 +571,7 @@ quiet: Nipaitsoq
 # numerals
 two: Marluk/pl
 three: Pingasut/pl
+four: Sisamat/pl
 five: Tallimat/pl
 seven: Arfineq-marluk/pl
 nine: Qulingiluat/pl

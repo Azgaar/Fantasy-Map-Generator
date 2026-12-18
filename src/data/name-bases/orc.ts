@@ -677,6 +677,7 @@ holy: modhu+ 2
 # numerals
 two: krul+ 2
 three: gakh+ 3
+four: zag+ 2
 five: kamb+ 2
 seven: udu+ 2
 nine: krith+ 3

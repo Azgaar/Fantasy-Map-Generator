@@ -729,6 +729,7 @@ victory: boudo+ 3, sego+
 # numerals
 two: duo+
 three: tri+
+four: petru+
 five: pempe+
 seven: sextan+
 nine: navan+

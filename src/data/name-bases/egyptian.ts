@@ -709,6 +709,7 @@ wonder: -Biayt
 # numerals
 two: -Senwy 2
 three: -Khemet 2
+four: -Fedu 2
 five: -Diu 2
 seven: -Sefekh 2
 nine: -Pesedj 2

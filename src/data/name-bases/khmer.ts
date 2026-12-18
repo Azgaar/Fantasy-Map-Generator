@@ -750,6 +750,7 @@ bell: +chuong 2
 # numerals
 two: +pir 4
 three: +bei 5
+four: +buon 3
 five: +pram 4
 seven: +prampir 3
 ten: +dop 2

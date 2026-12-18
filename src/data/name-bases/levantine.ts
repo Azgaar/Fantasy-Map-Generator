@@ -848,6 +848,7 @@ pearl: -Pnina
 # numerals
 two: /du
 three: -Shalosh 3
+four: -Arba 3
 five: -Hamesh 2
 seven: -Sheva 4
 nine: -Tesha 2

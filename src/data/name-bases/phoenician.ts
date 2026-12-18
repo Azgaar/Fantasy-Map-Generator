@@ -729,6 +729,7 @@ feast: -Marzeh 3
 # numerals
 two: /du
 three: -Shalosh 3
+four: -Arba 3
 five: -Hamesh 2
 seven: -Sheba 4
 nine: -Teshe 2

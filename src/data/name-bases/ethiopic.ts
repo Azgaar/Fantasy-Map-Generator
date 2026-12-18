@@ -814,6 +814,7 @@ dead: mut+
 # numerals
 two: hulet+ 3, kilte+ 2
 three: sost+ 4, seleste+
+four: arat+
 five: amist+
 seven: sebat+
 nine: zetegn+

@@ -686,6 +686,7 @@ sand: rizm+ 4, Rizmo 2
 # numerals
 two: Lanta 3, lant+
 three: Hare 3, har+
+four: Izula 3
 five: Toma 3
 seven: Sikuda 3
 nine: Vore 3

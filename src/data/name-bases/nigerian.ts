@@ -642,6 +642,7 @@ wheat: -Alikama/yo
 # numerals
 two: -Meji/yo, -Abuo/ig
 three: -Meta/yo, -Ato/ig
+four: -Merin/yo, -Ano/ig
 five: -Marun/yo, -Ise/ig
 seven: -Meje/yo, -Asaa/ig
 nine: -Mesan/yo, -Itoolu/ig

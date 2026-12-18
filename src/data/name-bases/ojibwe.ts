@@ -738,6 +738,7 @@ love: zaagii+
 # numerals
 two: niizho+
 three: niso+
+four: niiyo+
 five: naano+
 seven: niizhwaaso+
 nine: zhaangaso+

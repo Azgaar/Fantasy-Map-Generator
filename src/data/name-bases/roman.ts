@@ -417,7 +417,12 @@ export const roman: WrittenNameBase = {
   },
   rules: [
     { match: "([^ln])\\1+", replace: "$1" },
-    { match: "\\b(duo|duae|tres|tria|quinque|septem|novem|decem|centum|mille)\\+", replace: "$1 ", at: "join" }, // Tres Tabernae
+    // Tres Tabernae
+    {
+      match: "\\b(duo|duae|tres|tria|quattuor|quinque|septem|novem|decem|centum|mille)\\+",
+      replace: "$1 ",
+      at: "join"
+    },
     String.raw`
 %\+etum => +aria | join
 % =>  | join
@@ -827,6 +832,7 @@ yellow: flav* 2
 # numerals
 two: du*n+/pl 3
 three: tr*t+/pl 4
+four: quattuor+/pl 2
 five: quinque+/pl 2
 seven: septem+/pl 3
 nine: novem+/pl

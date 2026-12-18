@@ -969,6 +969,7 @@ wonder: ajab+
 # numerals
 two: do+ 3, dvi+
 three: tri+ 4, tin+ 3
+four: char+ 4, chau+ 2, chatur+
 five: panch+
 seven: sat+ 4, sapt+
 nine: nau+

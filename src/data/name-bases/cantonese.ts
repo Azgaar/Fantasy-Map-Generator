@@ -658,6 +658,7 @@ singing: ko
 # numerals
 two: yi 3, sheung 2
 three: sam
+four: sze
 five: ng
 seven: tsat
 nine: kau

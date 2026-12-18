@@ -662,6 +662,7 @@ wine: waina
 # numerals
 two: lua
 three: kolu
+four: ha
 five: lima
 seven: hiku
 nine: iwa

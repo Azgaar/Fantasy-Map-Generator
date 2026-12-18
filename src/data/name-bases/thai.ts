@@ -3,7 +3,7 @@ import type { WrittenNameBase } from "@/types/names";
 // Tai words that head a name: what stands at a place, then what a settlement is and the numerals
 const PLACES =
   "kamphaeng|krathom|saphan|prasat|khlong|thanon|ruean|thung|talat|bueng|chedi|chong|pratu|khung|thang|suan|sala|dong|khao|khok|noen|khai|khua|huai|wang|fang|nong|phru|laem|that|pang|thap|plai|tham|rang|chom|kuti|yung|khan|rai|don|tha|pom|hup|kat|pak|sop|doi|phu|hat|sap|pha|san|dan|kio|wat|mae|nam|lam|hua|hin|tat|sai|lum|yot|tao|lan|ton|fai|na|ho|pa|ko|ao|bo|sa";
-const HEADS = `${PLACES}|ban|bang|chiang|wiang|mueang|nakhon|krung|phra|khwaen|monthon|thap|khum|lan|song|sam|ha|chet|kao|sip|roi|phan`;
+const HEADS = `${PLACES}|ban|bang|chiang|wiang|mueang|nakhon|krung|phra|khwaen|monthon|thap|khum|lan|song|sam|chatu|ha|chet|kao|sip|roi|phan`;
 
 export const thai: WrittenNameBase = {
   description: "Places of Thailand and Laos",
@@ -843,6 +843,7 @@ friend: mit+ 2
 # numerals
 two: song+
 three: sam+
+four: chatu+
 five: ha+
 seven: chet+
 nine: kao+

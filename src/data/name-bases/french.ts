@@ -463,7 +463,7 @@ export const french: WrittenNameBase = {
     { match: "([^nlrs])\\1+", replace: "$1" },
     String.raw`
 ^(nord|sud|est|ouest|(?:noir|vert|gris|bleu|doré|clair|froid|chaud)\+?e?s?|blanc(?:he)?s?|rouges?|franc(?:he)?|s(?:ec|èche)|creu(?:x|se)|large) (\S+)$ => $2 $1 | join
-^(\S+) (deux|trois|cinq|sept|dix|cent|mille)$ => $2 $1 | join
+^(\S+) (deux|trois|quatre|cinq|sept|dix|cent|mille)$ => $2 $1 | join
 ^louis(?=\+(?:igny|illy|igné)$) => louv | join
 ^jean(?:ne)?(?=\+(?:igny|illy|igné)$) => juv | join
 ^pierre(?=\+(?:igny|illy|igné)$) => perr | join
@@ -808,6 +808,7 @@ miller: +meunier
 # numerals
 two: Deux/pl
 three: Trois/pl
+four: Quatre/pl
 five: Cinq/pl
 seven: Sept/pl
 nine: Neuf/pl

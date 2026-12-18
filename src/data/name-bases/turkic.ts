@@ -954,6 +954,7 @@ strong: kushti+
 # numerals
 two: eki+, Eki
 three: ush+ 3, uch+ 2, Uch
+four: tort+ 2, Tort
 five: bes+ 2, besh+, Besh
 seven: jeti+, Jeti
 nine: togyz+

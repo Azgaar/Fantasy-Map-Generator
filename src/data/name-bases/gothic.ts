@@ -537,10 +537,10 @@ s\+s(?=[tkw]) => +s | join
 u\+(?=[aeiou]) => w+ | join
 [aeo]\+(?=[aeiou]) => + | join
 (?<=[^aeiouw])\+(?=[bdfghklmnrstw][a-z]*$)(?<=(?:mund|mer|mar|had|bad|rith|wulf|gild|gisl|win|wig|laib|laif|rig|nd|nth|st|pt|ld|but|red|gais|rak|per|ter|par|dag|hunin|kar|lm)\+) => a | join
-^(twa|thri|fimf|sibun|niun|taihun|hunda|thusundi)\+?(.*(?:haim|gard|stain|bagm|brunn|bairg|hlain|rinn|hus))s$ => $1$2os | join
-^(twa|thri|fimf|sibun|niun|taihun|hunda|thusundi)\+?(.*(?:ahw|brugj|fer|mark|hallu|halb|groft))a$ => $1$2os | join
-^(twa|thri|fimf|sibun|niun|taihun|hunda|thusundi)\+?(.*)(?:aujo|awi)$ => $1$2aujos | join
-^(twa|thri|fimf|sibun|niun|taihun|hunda|thusundi)\+?(.*)(kelikn|daur)$ => $1$2$3a | join
+^(twa|thri|fidur|fimf|sibun|niun|taihun|hunda|thusundi)\+?(.*(?:haim|gard|stain|bagm|brunn|bairg|hlain|rinn|hus))s$ => $1$2os | join
+^(twa|thri|fidur|fimf|sibun|niun|taihun|hunda|thusundi)\+?(.*(?:ahw|brugj|fer|mark|hallu|halb|groft))a$ => $1$2os | join
+^(twa|thri|fidur|fimf|sibun|niun|taihun|hunda|thusundi)\+?(.*)(?:aujo|awi)$ => $1$2aujos | join
+^(twa|thri|fidur|fimf|sibun|niun|taihun|hunda|thusundi)\+?(.*)(kelikn|daur)$ => $1$2$3a | join
 (.)\+\1 => $1 | join
 aa => a | join
 kk(?=[^aeiou]) => k | long
@@ -922,6 +922,7 @@ wonder: sildaleika+
 # numerals
 two: twa+
 three: thri+
+four: fidur+
 five: fimf+
 seven: sibun+
 nine: niun+

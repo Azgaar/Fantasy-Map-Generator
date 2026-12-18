@@ -796,6 +796,7 @@ widow: mjane/of
 # numerals
 two: Miwili/plm, Viwili/plki
 three: Mitatu/plm, Vitatu/plki
+four: Minne/plm, Vinne/plki
 five: Mitano/plm, Vitano/plki
 seven: Saba/plm, Saba/plki
 nine: Tisa/plm, Tisa/plki

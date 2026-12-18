@@ -545,7 +545,7 @@ export const romanian: WrittenNameBase = {
     { match: "(.)\\1+", replace: "$1" },
     String.raw`
 ( )de-(?=\p{L}) => $1de$1 | join
-^([^ ]+) (două|doi|trei|cinci|șapte|zece)$ => $2 $1 | join
+^([^ ]+) (două|doi|trei|patru|cinci|șapte|zece)$ => $2 $1 | join
 ^([^ ]+) nou'ă$ => nouă $1 | join
 vedea\+'s => vedei | join
 dunărea\+'s => dunării | join
@@ -1049,6 +1049,7 @@ wonder: minunat*
 # numerals
 two: Două/few 2, Doi/fewm
 three: Trei/few, Trei/fewm
+four: Patru/few, Patru/fewm
 five: Cinci/few, Cinci/fewm
 seven: Șapte/few, Șapte/fewm
 nine: Nou'ă/few, Nou'ă/fewm

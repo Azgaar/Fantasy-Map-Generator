@@ -717,6 +717,7 @@ song: uta
 # numerals
 two: futa 4, ni 2
 three: mi 5, san 2
+four: yo 4, shi 2
 five: itsu 3, go 3
 seven: nana 4, shichi
 nine: ku 3, kokono 2

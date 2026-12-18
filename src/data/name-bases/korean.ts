@@ -671,6 +671,7 @@ elder: no
 # numerals
 two: yang 2, ssang, i
 three: sam
+four: sa
 five: o
 seven: chil
 nine: gu

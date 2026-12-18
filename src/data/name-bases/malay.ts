@@ -516,6 +516,7 @@ export const malay: WrittenNameBase = {
 \+sela$ => +batu | join
 \+dwi$ => +dua | join
 \+tri$ => +tiga | join
+\+catur$ => +empat | join
 \+panca$ => +lima | join
 \+sapta$ => +tujuh | join
 \+dasa$ => +sepuluh | join
@@ -951,6 +952,7 @@ wonder: +ajaib 2
 # numerals
 two: +dua 5, dwi+
 three: +tiga 5, tri+ 2
+four: +empat 5, +papat 2, catur+
 five: +lima 5, panca+
 seven: +tujuh 5, +pitu 2, sapta+
 nine: +sembilan 4, +sanga 2

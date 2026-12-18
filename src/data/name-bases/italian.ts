@@ -479,7 +479,7 @@ export const italian: WrittenNameBase = {
   },
   rules: [
     { match: "([^cltr])\\1+", replace: "$1" },
-    { match: "\\b(due|tre|cinque|sette|nove|dieci|cento|mille)\\+", replace: "$1 ", at: "join", chance: 0.5 }, // Tre Torri, Settefonti
+    { match: "\\b(due|tre|quattro|cinque|sette|nove|dieci|cento|mille)\\+", replace: "$1 ", at: "join", chance: 0.5 }, // Tre Torri, Settefonti
     // Civita Acquaontano keeps both letters where two meet
     {
       match:
@@ -869,6 +869,7 @@ heart: +cuore
 # numerals
 two: due+/pl 2
 three: tre+/pl 3
+four: quattro+/pl 2
 five: cinque+/pl 2
 seven: sette+/pl 3
 nine: nove+/pl
