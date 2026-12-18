@@ -6,6 +6,7 @@ import { IconPictures } from "@/controllers/icon-picker/pictures";
 import { isDrawable } from "@/controllers/political/emblems/drawability";
 import { type Biome, getDefaultBiomes } from "@/data/biomes";
 import { DEFAULT_DEVELOPMENT } from "@/data/development";
+import { GOODS_DATA } from "@/data/goods";
 import { compressKoppen, KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { NAME_BASES } from "@/data/name-bases";
 import { AddedLabels } from "@/model/annotations/added-labels";
@@ -2561,15 +2562,18 @@ export function migrateSettings(settings: LegacySettings, version: string): void
     delete limited.biomes;
   }
   for (const good of toRecords(goods) as LegacyGood[]) {
-    if (good.biomeOutput) good.koppenOutput = toKoppenRecord(good.biomeOutput);
+    const preset = GOODS_DATA.find(({ name }) => name === good.name); // a default good takes its new rules
+    if (good.biomeOutput) good.koppenOutput = preset ? preset.koppenOutput : toKoppenRecord(good.biomeOutput);
     delete good.biomeOutput;
     if (good.multipliers?.biome) good.multipliers.koppen = toKoppenRecord(good.multipliers.biome);
     delete good.multipliers?.biome;
-    if (typeof good.distribution === "string")
-      good.distribution = good.distribution.replace(/\bbiome\(([^)]*)\)/g, (_, ids: string) => {
-        const classes = compressKoppen(toKoppen(ids));
-        return `koppen(${classes.map(name => `"${name}"`).join(", ")})`;
-      });
+    if (typeof good.distribution === "string" && /\bbiome\(/.test(good.distribution))
+      good.distribution =
+        preset?.distribution ??
+        good.distribution.replace(/\bbiome\(([^)]*)\)/g, (_, ids: string) => {
+          const classes = compressKoppen(toKoppen(ids));
+          return `koppen(${classes.map(name => `"${name}"`).join(", ")})`;
+        });
   }
 }
 
@@ -2620,6 +2624,7 @@ type LegacySettings = {
 };
 
 type LegacyGood = {
+  name?: unknown;
   biomeOutput?: Record<string, number>;
   koppenOutput?: Record<string, number>;
   multipliers?: { biome?: Record<string, number>; koppen?: Record<string, number> };

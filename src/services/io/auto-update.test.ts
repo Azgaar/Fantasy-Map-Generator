@@ -8,6 +8,7 @@ import "@/model/political/burgs-generator"; // the burg sets that tell style ico
 import { Goods } from "@/model/economy/goods-generator"; // also the goods icon namespace the 1.154 step migrates into
 import "@/model/physical/relief-generator"; // the relief set namespace the 1.154 step migrates into
 import { getDefaultBiomes } from "@/data/biomes";
+import { GOODS_DATA } from "@/data/goods";
 import { NAME_BASES, readNameBase } from "@/data/name-bases";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Pack } from "@/model/graph/pack-generator";
@@ -1624,8 +1625,10 @@ describe("v1.163.0 biome references", () => {
     old.military.units[0] = { ...old.military.units[0], biomes: [1, 2] };
     old.burgs.groups[0] = { ...old.burgs.groups[0], biomes: "1,2,3" };
     old.goods = [
-      { i: 0, name: "Dates", distribution: "biome(1)", biomeOutput: { 1: 0.1 }, multipliers: { biome: { 1: 2 } } },
-      { i: 1, name: "Salt", distribution: "biome(1, 2) || (biome(12) && nth(10))" }
+      { i: 0, name: "Figs", distribution: "biome(1)", biomeOutput: { 1: 0.1 }, multipliers: { biome: { 1: 2 } } },
+      { i: 1, name: "Peat", distribution: "biome(1, 2) || (biome(12) && nth(10))" },
+      { i: 2, name: "Dates", distribution: "biome(1)", biomeOutput: { 1: 0.1 } },
+      { i: 3, name: "Olives", distribution: "shore(1, 2)", biomeOutput: { 3: 0.1 } }
     ];
     return old;
   };
@@ -1638,6 +1641,12 @@ describe("v1.163.0 biome references", () => {
     expect(map.goods[0]).not.toHaveProperty("biomeOutput");
     expect(map.goods[0].multipliers).toEqual({ koppen: { BWh: 2 } });
     expect(map.goods[1].distribution).toBe('koppen("BW") || (koppen() && nth(10))'); // the wetland had no climate
+    const preset = (name: string) => GOODS_DATA.find(good => good.name === name)!;
+    expect(map.goods[2]).toMatchObject({
+      distribution: preset("Dates").distribution,
+      koppenOutput: preset("Dates").koppenOutput
+    }); // a default good takes its new rules
+    expect(map.goods[3]).toMatchObject({ distribution: "shore(1, 2)", koppenOutput: preset("Olives").koppenOutput }); // an edited rule is kept
   };
 
   it("turns the biome limits and outputs of a file's settings into Köppen classes before they are read", () => {
