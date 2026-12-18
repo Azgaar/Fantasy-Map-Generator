@@ -287,19 +287,19 @@ export const GOODS_DATA: GoodData[] = [
     unit: "barrel",
     demandCoverage: { food: 0.6 },
     koppenOutput: {
-      Csa: 0.02,
-      Csb: 0.02,
+      Csa: 0.01,
+      Csb: 0.01,
       Cwa: 0.01,
-      Cwb: 0.02,
-      Cfa: 0.02,
-      Cfb: 0.02,
+      Cwb: 0.01,
+      Cfa: 0.01,
+      Cfb: 0.01,
       Cfc: 0.01,
       Dsa: 0.01,
       Dsb: 0.01,
-      Dwa: 0.02,
-      Dwb: 0.02,
-      Dfa: 0.02,
-      Dfb: 0.02
+      Dwa: 0.01,
+      Dwb: 0.01,
+      Dfa: 0.01,
+      Dfb: 0.01
     }
   },
   {
@@ -624,11 +624,11 @@ export const GOODS_DATA: GoodData[] = [
     value: 4,
     carriage: 0.5,
     deposits: [1, 3],
-    distribution: 'koppen("A", "Cwa")',
+    distribution: 'koppen("Am", "Aw", "Cwa")',
     development: 12,
     unit: "bag",
     demandCoverage: { food: 0.3, luxury: 0.7 },
-    koppenOutput: { Af: 0.03, Am: 0.04, Aw: 0.01, Cwa: 0.02 }
+    koppenOutput: { Aw: 0.01 }
   },
   {
     name: "Tea",

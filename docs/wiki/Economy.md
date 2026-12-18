@@ -32,15 +32,15 @@ With no good selected in the _Goods Editor_, the Goods layer shows an overview: 
 
 Click a good in the editor to change it:
 
-| Field                             | What it does                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Base Price**                    | The good's list value. Market prices move around it, from a fiftieth of it to five times it                                                                                                                                                                                                                                                                                                                                     |
-| **Carriage Price**                | What it costs to carry one unit one _decima_, a tenth of the map's diagonal. Bulky goods like wood or stone are expensive to carry for their value and stay local; gold, spices or jewelry travel far. Goods bought from another state's market pay twice the carriage                                                                                                                                                          |
-| **Development**                   | The least development a land needs to gather or make the good, 0 for none. See [Development](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Development)                                                                                                                                                                                                                                                                  |
-| **Demand Coverage**               | Which needs one unit covers: 🍖 food, 🛠️ utilities, 🧱 construction, 🛡️ military or 💎 luxury, and how much. A good with no coverage is only an ingredient                                                                                                                                                                                                                                                                      |
-| **Recipes**                       | What it is made from. A good can have several alternative recipes                                                                                                                                                                                                                                                                                                                                                               |
-| **Rural production**             | How much rural people produce per population point in each Köppen climate class: grain in the temperate classes, dates in the hot desert. The classes are listed in the Köppen Overview |
-| **Multipliers**                   | Production bonuses or penalties by culture type, culture, state, religion, Köppen class or zone. Make one culture famous for its wine, or one zone a mining district                                                                                                                                                                                                                                                                   |
+| Field                             | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Base Price**                    | The good's list value. Market prices move around it, from a fiftieth of it to five times it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Carriage Price**                | What it costs to carry one unit one _decima_, a tenth of the map's diagonal. Bulky goods like wood or stone are expensive to carry for their value and stay local; gold, spices or jewelry travel far. Goods bought from another state's market pay twice the carriage                                                                                                                                                                                                                                                                                                                                       |
+| **Development**                   | The least development a land needs to gather or make the good, 0 for none. See [Development](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Development)                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Demand Coverage**               | Which needs one unit covers: 🍖 food, 🛠️ utilities, 🧱 construction, 🛡️ military or 💎 luxury, and how much. A good with no coverage is only an ingredient                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Recipes**                       | What it is made from. A good can have several alternative recipes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Rural production**              | How much rural people produce per population point in each Köppen climate class: grain in the temperate classes, dates in the hot desert. The classes are listed in the Köppen Overview                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Multipliers**                   | Production bonuses or penalties by culture type, culture, state, religion, Köppen class or zone. Make one culture famous for its wine, or one zone a mining district                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Distribution** and **Deposits** | Where deposits can appear, and how many the map gets, whatever its size. **Deposit yield** multiplies what each deposit gives: 0.1 for a tenth, 4 for four times. **Clustering**, from 0 to 1, is the chance a deposit lands beside the previous one: 0 scatters them, 1 keeps them in one patch. The Goods Editor can show how many are placed in its Deposits column, hidden by default and turned on from the column menu. Click a good's Produced value to see which states and provinces make it in their cells, and which burgs make it. See [Deposits and distributions](#deposits-and-distributions) |
 
 Your goods are saved with the map and in the browser, and a new map starts from them. Only multipliers set for one map's cultures, states, religions or zones are left behind. Opening a `.map` replaces your goods with that map's, and _Restore default goods_ in the **Economy Regeneration** dialog starts over, also bringing in changes to the default goods from newer versions. Changed goods affect where people settle, so the same seed gives a different map than with the default goods.
@@ -247,36 +247,38 @@ A deposit yields its cell's population in units a day, counting up to 10 populat
 The good's editor can also place deposits by output: set how many units a day its deposits should yield, and they are re-placed the same way until they yield it.
 
 ## Distribution expressions
+
 Technically a distribution is an expression evaluated for each cell to return `true` or `false`. If `true` is returned, the good can be placed in the cell. The expression is plain JS, so you can use logical operators (`!` for NOT, `||` for OR, `&&` for AND) and parentheses.
 
 The expression can only call the built-in functions below. They make the syntax easier to read and write:
-* `random(number)`: percentage of true, e.g. `50` will return true in 50% of cases
-* `nth(number)`: true only for every n-th cell (cells whose id is divisible by the number). For example `nth(2)` skips 1/2 (50%) of cells and `nth(5)` skips 4/5 (80%) of cells. Unlike `random()`, this is deterministic for a given cell
-* `minPop(number)`: true if the cell's rural population is at least the number of population points. Burgs are not counted. Population is set after goods, so on a new map every cell has none: use it for regenerated deposits
-* `maxPop(number)`: true if the cell's rural population is at most the number of population points. Water cells have none
-* `minHabitability(number)`: true if biome habitability is at least the supplied value
-* `habitability()`: check against biome habitability. Always true for habitability `>=100`, false for `0`, skips 50% of cells if habitability is `50` and so on
-* `elevation()`: random check against the cell height — the higher the cell, the greater the chance. To make a good more frequent in low areas, negate it: `!elevation()`. The function takes no arguments; anything passed to it is ignored
-* `koppen("class", "class", ...)`: true for land of the Köppen climate classes named, see the reference below. A group names all its classes: `koppen("BW")` is both deserts, `koppen("C")` every temperate class
-* `minHeight(number)`: true if cell height >= number. Number is in range `[0-100]`, where `0` is deep ocean and `20` is minimal land elevation
-* `maxHeight(number)`: true if cell height <= number
-* `minTemp(number)`: true if cell temperature (in Celsius) >= number
-* `maxTemp(number)`: true if cell temperature <= number
-* `minPrec(number)`: true if the cell gets at least the number of millimetres of precipitation a year. A climate class can be wide: `koppen("C") && minPrec(1500)` is its wettest part
-* `maxPrec(number)`: true if annual precipitation <= number
-* `shore(ringId, ringId, ...)`: check against distance to the closest shoreline. `1` is land cells next to water (coastline), `2` - next land ring, `-1` - water cells next to land (shallow water), `-2, -3, ...` - deeper water cells
-* `type(string, string, ...)`: check against the feature subtype (or feature type). Types of all water cells connected to map border is `ocean`, lake types are `freshwater`, `salt`, `sinkhole`, `frozen`, `lava` and `dry`. Land subtypes are `continent`, `island`, `isle` and `lake_island`
-* `river()`: true if there is a river in the cell
+
+- `random(number)`: percentage of true, e.g. `50` will return true in 50% of cases
+- `nth(number)`: true only for every n-th cell (cells whose id is divisible by the number). For example `nth(2)` skips 1/2 (50%) of cells and `nth(5)` skips 4/5 (80%) of cells. Unlike `random()`, this is deterministic for a given cell
+- `minPop(number)`: true if the cell's rural population is at least the number of population points. Burgs are not counted. Population is set after goods, so on a new map every cell has none: use it for regenerated deposits
+- `maxPop(number)`: true if the cell's rural population is at most the number of population points. Water cells have none
+- `minHabitability(number)`: true if biome habitability is at least the supplied value
+- `habitability()`: check against biome habitability. Always true for habitability `>=100`, false for `0`, skips 50% of cells if habitability is `50` and so on
+- `elevation()`: random check against the cell height — the higher the cell, the greater the chance. To make a good more frequent in low areas, negate it: `!elevation()`. The function takes no arguments; anything passed to it is ignored
+- `koppen("class", "class", ...)`: true for land of the Köppen climate classes named, see the reference below. A group names all its classes: `koppen("BW")` is both deserts, `koppen("C")` every temperate class
+- `minHeight(number)`: true if cell height >= number. Number is in range `[0-100]`, where `0` is deep ocean and `20` is minimal land elevation
+- `maxHeight(number)`: true if cell height <= number
+- `minTemp(number)`: true if cell temperature (in Celsius) >= number
+- `maxTemp(number)`: true if cell temperature <= number
+- `minPrec(number)`: true if the cell gets at least the number of millimetres of precipitation a year. A climate class can be wide: `koppen("C") && minPrec(1500)` is its wettest part
+- `maxPrec(number)`: true if annual precipitation <= number
+- `shore(ringId, ringId, ...)`: check against distance to the closest shoreline. `1` is land cells next to water (coastline), `2` - next land ring, `-1` - water cells next to land (shallow water), `-2, -3, ...` - deeper water cells
+- `type(string, string, ...)`: check against the feature subtype (or feature type). Types of all water cells connected to map border is `ocean`, lake types are `freshwater`, `salt`, `sinkhole`, `frozen`, `lava` and `dry`. Land subtypes are `continent`, `island`, `isle` and `lake_island`
+- `river()`: true if there is a river in the cell
 
 ### Köppen classes
 
 A class is a code of two or three letters, such as `Cfb`, and the start of a code names a group:
 
-* `A`: tropical. `Af` rainforest, `Am` monsoon, `Aw` savanna;
-* `B`: arid. `BW` desert (`BWh` hot, `BWk` cold), `BS` semi-arid (`BSh` hot, `BSk` cold);
-* `C`: temperate. `Cs` dry summer (Mediterranean), `Cw` dry winter, `Cf` no dry season; the third letter is the summer: `a` hot, `b` warm, `c` cold;
-* `D`: continental, with the same second and third letters as `C`, and `d` for a very cold winter;
-* `E`: polar. `ET` tundra, `EF` ice cap.
+- `A`: tropical. `Af` rainforest, `Am` monsoon, `Aw` savanna;
+- `B`: arid. `BW` desert (`BWh` hot, `BWk` cold), `BS` semi-arid (`BSh` hot, `BSk` cold);
+- `C`: temperate. `Cs` dry summer (Mediterranean), `Cw` dry winter, `Cf` no dry season; the third letter is the summer: `a` hot, `b` warm, `c` cold;
+- `D`: continental, with the same second and third letters as `C`, and `d` for a very cold winter;
+- `E`: polar. `ET` tundra, `EF` ice cap.
 
 The _Köppen_ layer shows the classes of your map, and _Tools ⭢ Köppen_ lists them. Goods follow the climate, not the biomes: a biome can be renamed, repainted or removed without a good losing its land.
 
@@ -285,51 +287,3 @@ The _Köppen_ layer shows the classes of your map, and _Tools ⭢ Köppen_ lists
 Let's say we want a good to be generated in hot and highly elevated areas. If the altitude is medium, let it also be allowed, but rarely. The expression will be something like `minTemp(15) && (minHeight(70) || (minHeight(40) && nth(5)))`.
 
 Another common case is a good whose frequency varies by climate. Combine `koppen()` with `nth()` or `random()`: `koppen("BWh") || (koppen("BWk") && nth(2)) || (koppen("BS") && nth(3))`.
-
-### Default distributions
-
-The distributions used by the built-in goods, as a starting point for your own:
-
-| Good | Distribution |
-| --- | --- |
-| Wood | `koppen("Af", "Am", "C", "D")` |
-| Stone | `minHeight(40) || (minHeight(20) && elevation())` |
-| Marble | `minHeight(60) || (minHeight(30) && elevation())` |
-| Iron | `minHeight(50) || (koppen("Cfb", "Cfc", "Dfb", "Dfc") && maxHeight(25) && nth(5))` |
-| Copper | `minHeight(60) || (minHeight(30) && elevation())` |
-| Tin | `minHeight(60) || (minHeight(30) && elevation())` |
-| Silver | `minHeight(60) || (minHeight(30) && elevation())` |
-| Gold | `river() && minHeight(40)` |
-| Grain | `koppen("BS", "C", "D") && minTemp(4) && (river() || random(30))` |
-| Cattle | `koppen("Aw", "BS", "C", "D") && minTemp(4) && !elevation()` |
-| Fish | `shore(-1) && type("ocean", "freshwater", "salt") || river()` |
-| Game | `koppen("Af", "Am", "C", "D")` |
-| Wine | `koppen("Cs", "Cfa", "Cfb") || (koppen("BSk", "Dfa", "Dfb") && river())` |
-| Olives | `koppen("Cs", "BSh") && shore(1, 2)` |
-| Honey | `koppen("C", "D")` |
-| Salt | `shore(-1) && type("salt", "dry") || (koppen("BW") && random(70)) || (koppen("BS", "Cs") && shore(1) && nth(5))` |
-| Dates | `koppen("BWh") || (koppen("BSh") && river())` |
-| Horses | `koppen("BS") || (koppen("BWk") && nth(4))` |
-| Ivory | `koppen("A", "BSh")` |
-| Camels | `koppen("BW")` |
-| Hemp | `koppen("Cw", "Cf", "Dw", "Df") && minTemp(4)` |
-| Pearls | `shore(-1) && minTemp(18)` |
-| Gemstones | `minHeight(60) || (minHeight(30) && elevation() && nth(3))` |
-| Dyes | `koppen("A", "Cwa") || (shore(-1) && minTemp(18))` |
-| Incense | `koppen("BWh", "BSh")` |
-| Silk | `koppen("Cwa", "Cfa")` |
-| Spices | `koppen("Af", "Am")` |
-| Amber | `shore(1) && koppen("C", "D")` |
-| Furs | `koppen("D") || (koppen("ET") && nth(2)) || (koppen("C") && nth(5))` |
-| Wool | `koppen("BSk", "Cs", "Cfb", "Cfc")` |
-| Slaves | `shore(1) && minHabitability(1) && !habitability()` |
-| Saltpeter | `koppen("BW") || (minHeight(50) && random(20))` |
-| Coal | `minHeight(40) || (minHeight(20) && elevation(25))` |
-| Oil | `koppen("BW", "ET") || (shore(-1) && minTemp(18) && random(15))` |
-| Mahogany | `koppen("A") && random(50)` |
-| Blubber | `shore(-1) && type('ocean') && maxTemp(7)` |
-| Sugar | `koppen("A", "Cwa")` |
-| Tea | `minHeight(40) && koppen("A", "Cw", "Cf")` |
-| Tobacco | `koppen("A", "Cs", "Cw", "Cfa") && random(20)` |
-| Clay | `minTemp(8) && (shore(1) || river())` |
-| White sand | `minTemp(8) && (shore(1) || river())` |
