@@ -74,24 +74,10 @@ function getNameDevelopment(name: string): number {
 
 class CulturesGenerator {
   cells!: PackedGraph["cells"];
-  private developmentByName: Map<string, number> | null = null;
 
   getRandomShield() {
     const type = rw(Emblems.shields.types);
     return rw(Emblems.shields[type]);
-  }
-
-  /** A predefined culture's development by name, for older maps; sets naming at random are skipped */
-  getDefaultDevelopment(name: string): number | undefined {
-    if (!this.developmentByName) {
-      this.developmentByName = new Map();
-      for (const set of Object.keys(CULTURE_SETS)) {
-        if (set === "english" || set === "random") continue;
-        for (const culture of this.getDefault(0, set))
-          if (culture.development !== undefined) this.developmentByName.set(culture.name, culture.development);
-      }
-    }
-    return this.developmentByName.get(name);
   }
 
   getDefault(count: number = 0, set = options.map.cultures.set): Omit<Culture, "i" | "type">[] {

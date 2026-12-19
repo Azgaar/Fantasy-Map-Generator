@@ -244,7 +244,7 @@ and each one is a site that can silently fall behind when a generation step is a
 - **Economy**: goods and markets with a living center burg are kept, everything cell-bound is rebuilt.
 
 Partial regenerations triggered from the UI (`regenerate` methods on the generator modules,
-[`auto-update.ts`](../../src/services/io/auto-update.ts) migrations,
+[`map-update.ts`](../../src/services/migrations/map-update.ts) migrations,
 [`update-climate.ts`](../../src/model/physical/climate/update-climate.ts) for the World and Climate Editors and the Assistant) do not
 replicate the pipeline, but they belong to the same dependency graph — check whether their scope
 reaches a phase you change.
@@ -263,7 +263,7 @@ reaches a phase you change.
    `map-restoration.scenarios.test.ts`, which restores real maps and fails on any id the restore breaks: a
    missed id does not throw, it silently points at an unrelated cell. See
    [the test plan](../prd/map-restoration-tests.md).
-5. Add a version-bump migration in [`auto-update.ts`](../../src/services/io/auto-update.ts) so older
+5. Add a version-bump migration in [`map-update.ts`](../../src/services/migrations/map-update.ts) so older
    saves gain the new fields on load.
 6. Update the phase table above.
 

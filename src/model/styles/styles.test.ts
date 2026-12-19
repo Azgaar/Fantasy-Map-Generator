@@ -4,7 +4,6 @@ import { log } from "@/utils/logger";
 import "@/model/physical/relief-generator"; // the models own the icon sets that tell references from text
 import "@/model/political/burgs-generator";
 import "@/model/economy/goods-generator";
-import { normalizeStyles } from "@/services/io/styles-legacy";
 import { Styles } from "./styles";
 import { FORMATS, isLabelStyle } from "./styles-formats";
 import { stylesSchema } from "./styles-schema";
@@ -83,83 +82,6 @@ describe("attr formats", () => {
       expect(isLabelStyle(value), value).toBe(true);
     for (const value of ["display: none", "transform: translate(1px, 1px)", "text-transform: bold", "color: red"])
       expect(isLabelStyle(value), value).toBe(false);
-  });
-});
-
-describe("normalizeStyles", () => {
-  test('"" and "inherit" become null where they meant "not set", other strings are trimmed', () => {
-    const doc = structuredClone(Styles.defaults) as any;
-    doc.biomes.attrs.filter = "";
-    doc.cells.attrs.mask = " url(#land) ";
-    doc.zones.attrs["stroke-linecap"] = "inherit";
-    doc.zones.attrs["stroke-dasharray"] = "";
-    doc.scaleBar.options.label = "";
-    doc.vignette.options.filter = "blur(30px) ";
-    const normalized = normalizeStyles(doc);
-    expect(normalized).toBe(doc);
-    expect(doc.biomes.attrs.filter).toBeNull();
-    expect(doc.cells.attrs.mask).toBe("url(#land)");
-    expect(doc.zones.attrs["stroke-linecap"]).toBeNull();
-    expect(doc.zones.attrs["stroke-dasharray"]).toBeNull();
-    expect(doc.scaleBar.options.label).toBe("");
-    expect(doc.vignette.options.filter).toBe("blur(30px)");
-    expect(stylesSchema.safeParse(doc).success).toBe(true);
-  });
-
-  test("a font size keeps its number and takes the unit its element pins", () => {
-    const doc = structuredClone(Styles.defaults) as any;
-    doc.labels.groups.capital.attrs["font-size"] = "6px"; // 6px of the 100px layer is 6%
-    doc.labels.groups.city.attrs["font-size"] = "5";
-    doc.labels.groups.town.attrs["font-size"] = " 4.5% ";
-    doc.temperature.attrs["font-size"] = "8%";
-    doc.scaleBar.attrs["font-size"] = 10; // a pre-v1.154 number
-    normalizeStyles(doc);
-    expect(doc.labels.groups.capital.attrs["font-size"]).toBe("6%");
-    expect(doc.labels.groups.city.attrs["font-size"]).toBe("5%");
-    expect(doc.labels.groups.town.attrs["font-size"]).toBe("4.5%");
-    expect(doc.temperature.attrs["font-size"]).toBe("8px");
-    expect(doc.scaleBar.attrs["font-size"]).toBe("10px");
-    expect(stylesSchema.safeParse(doc).success).toBe(true);
-  });
-
-  test("a pre-v1.154 record folds its mirrored fields into the attrs", () => {
-    const doc = structuredClone(Styles.defaults) as any;
-    doc.map = { attrs: { filter: null }, options: { dataFilter: "sepia" } };
-    doc.ocean.options = { pattern: "./images/waves.png", patternOpacity: 0.4, bands: doc.ocean.options.bands };
-    delete doc.ocean.groups.pattern;
-    doc.states.groups.statesHalo = { attrs: { opacity: 0.4, filter: null }, options: { width: 12 } };
-    doc.military.options = { fontSize: 8, boxSize: 4 };
-    doc.labels.attrs = { "font-size": "100px" };
-    doc.coordinates.options = { fontSize: 14 };
-    doc.rulers.options = { fontSize: 24 };
-    doc.legend.options = { fontSize: 11, x: 50, y: 60, columns: 5 };
-    doc.temperature.attrs = { ...doc.temperature.attrs, opacity: 0.7 };
-    doc.markets.options = { size: 3, fontSize: 6, icon: "x" };
-    doc.markers.options = { rescale: 1 };
-    doc.coastline.groups.sea_island.options = { autoFilter: 1 };
-    doc.compass.attrs["shape-rendering"] = "optimizespeed";
-    doc.heightmap.groups.landHeights.options.render = true;
-    normalizeStyles(doc);
-    expect(doc.map).toEqual({ attrs: { filter: "url(#filter-sepia)" } });
-    expect(doc.ocean.groups.pattern).toEqual({ attrs: { href: "./images/waves.png", opacity: 0.4 } });
-    expect(doc.ocean.options).toEqual({ bands: Styles.defaults.ocean.options.bands });
-    expect(doc.states.groups.statesHalo).toEqual({ attrs: { opacity: 0.4, filter: null, "stroke-width": 12 } });
-    expect(doc.military.attrs["font-size"]).toBeUndefined();
-    expect(doc.military.options).toEqual({ boxSize: 4 });
-    expect(doc.labels.attrs).toBeUndefined();
-    expect(doc.coordinates.attrs["font-size"]).toBe("14px");
-    expect(doc.coordinates.options).toBeUndefined();
-    expect(doc.rulers.attrs["font-size"]).toBe("24px");
-    expect(doc.legend.attrs["font-size"]).toBe("11px");
-    expect(doc.legend.options).toEqual({ columns: 5 });
-    expect(doc.temperature.attrs.opacity).toBeUndefined();
-    expect(doc.temperature.attrs["stroke-opacity"]).toBe(0.7);
-    expect(doc.markets.options).toEqual({ size: 3, iconSize: 6, icon: "glyph-78" });
-    expect(doc.markers.options).toEqual({});
-    expect(doc.coastline.groups.sea_island.options).toBeUndefined();
-    expect(doc.compass.attrs["shape-rendering"]).toBeUndefined();
-    expect(doc.heightmap.groups.landHeights.options.render).toBeUndefined();
-    expect(stylesSchema.safeParse(doc).success).toBe(true);
   });
 });
 

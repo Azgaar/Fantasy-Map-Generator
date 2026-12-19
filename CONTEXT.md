@@ -16,7 +16,8 @@
 - `src/renderers/`: Code responsible for transforming world data into SVG layers; the layers registry.
 - `src/ui/`: Shared UI — dialog toolkit, tooltips, custom elements, map canvas interaction.
 - `src/app/`: Composition root — boot, lifecycle, shell, hotkeys; always-on chrome in `src/app/chrome/`.
-- `src/services/io/`: Serialization and persistence — save, load, export, and `auto-update.ts`.
+- `src/services/io/`: Serialization and persistence — save, load, export.
+- `src/services/migrations/`: Everything that knows a shape an older version stored — `map-update.ts`, `options-update.ts`, `styles-update.ts`.
 - `src/services/`: App-shell & platform lifecycle, unrelated to map state.
 - `src/data/`: Static content / reference data.
 - `src/locales/`: Interface strings per language.
@@ -35,7 +36,9 @@
 - **Idempotency**: Renderers SHOULD be stateless and idempotent.
 - **Separation of Concerns**: UI logic and simulation logic MUST remain separate.
 - **Serialization**: The entire world state must remain serializable into a single JSON object for `.map` saving and loading.
-- **Map Migrations**: Upgrading older `.map` files lives only in `src/services/io/auto-update.ts`, run once on load. Never back-fill or guard for old data in `load.ts`, generators, renderers or editors: they assume the current shape.
+- **Migrations**: Code that knows an older shape lives only in `src/services/migrations/`. The rest of the app calls it at three places: the boot (`OptionsUpdate.updateStored`), the map load (`MapUpdate.updateRecords`, `MapUpdate.resolveVersionConflicts`) and the style preset reader (`StylesUpdate.readPreset`).
+- **Map Migrations**: Upgrading older `.map` files lives only in `src/services/migrations/map-update.ts`, run once on load. Never back-fill or guard for old data in `load.ts`, generators, renderers or editors: they assume the current shape.
+- **Options Migrations**: Changes to the options' shape live only in `src/services/migrations/options-update.ts`. It runs at boot on the options a browser kept and as a step of the map file update. The options schema and `Options` know the current shape only.
 
 # Coding Conventions
 

@@ -10,7 +10,6 @@ import { DEFAULT_TRADE_ANIMATION } from "@/data/trade-animation-options";
 import { DEFAULT_THREE_D } from "@/data/view-3d-options";
 import { Labels } from "@/model/annotations/labels-generator";
 import { DEFAULT_JITTER } from "@/model/graph/lattice";
-import { adoptLegacyOptions } from "@/model/options/options-legacy";
 import {
   AUTO_BURG_LIMIT,
   type MapData,
@@ -241,13 +240,8 @@ class OptionsModel {
   /** Boot: adopt what this browser kept from the last session, validated and repaired */
   restore(): void {
     this.dbRestored.clear(); // until `fromIndexedDB` reads them again
-    const stored = readStoredOptions();
-
-    const source = deepMerge(this.getDefaultOptions(), adoptLegacyOptions() ?? {});
-    deepMerge(source, stored);
-
+    const source = deepMerge(this.getDefaultOptions(), readStoredOptions());
     options = parseSections<OptionsData>(optionsSchema, this.getDefaultOptions(), source, "Options.restore");
-    delete options.map.viewOnly; // kept by earlier versions
     this.repairSets();
     this.setGraphSize(Pins.valueOr("mapWidth", window.innerWidth), Pins.valueOr("mapHeight", window.innerHeight));
     log.setDebug(options.app.debug);

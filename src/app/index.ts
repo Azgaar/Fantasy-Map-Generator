@@ -37,7 +37,6 @@ import "@/services/platform";
 import "@/services/autosave";
 import "@/services/url-params";
 import "@/services/versioning";
-import "@/services/io/styles-legacy";
 import "./fmg";
 
 bindApp({

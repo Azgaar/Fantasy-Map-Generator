@@ -572,12 +572,22 @@ Static content: lookup tables, templates, tuning constants, reference lists.
   silently dropped field corrupts saves.
 - **Pure functions.** Serialization reads state and returns bytes; it owns no state of its
   own.
-- **Migrations are isolated and one-time.** Upgrading an older `.map` belongs only in
-  `src/services/io/auto-update.ts`, in the `isOlderThan("<version>")` block of the version that
-  changed the format. It runs once, on load of an older file; saving writes the current shape, so
-  the next load skips it. Code outside `auto-update` (the loader, generators, renderers, editors)
-  assumes the current shape: it never back-fills fields older maps lack, nor carries fallbacks for
-  them. When a format changes, add the migration block, not a guard in the code that reads the field.
+- **Migrations live in one folder.** `src/services/migrations/` holds every piece of code that knows
+  a shape an older version stored, and nothing else does. The app enters it at three places: the boot
+  (`OptionsUpdate.updateStored`), the map load (`MapUpdate.updateRecords` before the records are read,
+  `MapUpdate.resolveVersionConflicts` after) and the style preset reader (`StylesUpdate.readPreset`, `StylesUpdate.updatePreset`). Each file is one
+  singleton class (`MapUpdate`, `OptionsUpdate`, `StylesUpdate`) read top to bottom: the entry points,
+  the version steps in the order they run, the helpers. `MapUpdate` uses `OptionsUpdate`, and both use
+  `StylesUpdate`.
+- **Migrations are one-time.** Upgrading an older `.map` belongs only in `map-update.ts`, in the
+  step of the version that changed the format (`v1_157_0`), listed in `runSteps`. It runs once, on load of
+  an older file; saving writes the current shape, so the next load skips it. Code outside the folder
+  (the loader, generators, renderers, editors) assumes the current shape: it never back-fills fields
+  or records older maps lack, nor carries fallbacks for them. When a format changes, add the
+  migration block, not a guard in the code that reads the field.
+- **Options are updated in one place.** A change to the options' shape belongs only in
+  `options-update.ts`, gated on the version. The boot runs it on the options this browser kept, the
+  file update runs it as a step on a file's settings.
 - **Migrations keep the user's data.** A migration converts what the file holds. It never reruns a
   generator over it: a generator only fills in what the file lacks.
 
@@ -676,7 +686,7 @@ The active set and the layer order are serialized with the map (`data[50]`) and 
 the file predates slot in after their registration-order predecessor. A layer id never changes, and
 it is also the id of the layer's svg group; a file carries no groups for the load to adopt. The ids
 older files gave some groups (`terrs`, `regions`, `ruler`, …) live only in the migrations that read
-those files (`legacyGroupId` in `services/io/styles-legacy.ts`).
+those files (`legacyGroupId` in `services/migrations/styles-update.ts`).
 
 Code reaches a layer's group through its `Layer`, never by a hand-written element id:
 

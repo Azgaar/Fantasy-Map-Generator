@@ -5,9 +5,8 @@ import { extent, min, select } from "d3";
 import { IconPictures } from "@/controllers/icon-picker/pictures";
 import { isDrawable } from "@/controllers/political/emblems/drawability";
 import { type Biome, getDefaultBiomes } from "@/data/biomes";
+import { CULTURE_SETS } from "@/data/culture-sets";
 import { DEFAULT_DEVELOPMENT } from "@/data/development";
-import { GOODS_DATA } from "@/data/goods";
-import { compressKoppen, KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { NAME_BASES } from "@/data/name-bases";
 import { AddedLabels } from "@/model/annotations/added-labels";
 import { type Label, type LabelNameMode, Labels } from "@/model/annotations/labels-generator";
@@ -21,9 +20,7 @@ import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
 import { CustomIcons, Icons, IMAGE_FRAME } from "@/model/icons";
 import { type EntityRef, MapEntities } from "@/model/map-entities";
-import { normalizeLegacyBurgGroupFilters } from "@/model/options/options-legacy";
 import type { MapData } from "@/model/options/options-schema";
-import { OPTIONS_STORAGE_KEY, readStoredOptions } from "@/model/options/options-storage";
 import { Biomes } from "@/model/physical/biomes-generator";
 import { type Feature, Features, LAKE_SUBTYPES, OCEAN_SUBTYPES } from "@/model/physical/features-generator";
 import { Lakes } from "@/model/physical/lakes";
@@ -53,21 +50,8 @@ import { getHeightUnitRatio, heightToMeters } from "@/model/units";
 import { Hatches } from "@/renderers/hatches";
 import { getContourInterval } from "@/renderers/heightmap/heightmap-contours";
 import { getGroupStyle } from "@/renderers/labels/label-groups";
-import { type LayerId, Layers, type LayersState } from "@/renderers/layers";
-import {
-  adoptLegacyIconSlots,
-  groupRiverStyles,
-  LEGACY_LAYER_CHILDREN,
-  type LegacySvg,
-  labelGroupFromLegacy,
-  lakeGroupFromSvg,
-  legacyGroupId,
-  migrateStyles,
-  normalizeStyles,
-  restoreStrippedLayerStyles,
-  stripDisplay,
-  stylesFromMap
-} from "@/services/io/styles-legacy";
+import { Layers, type LayersState } from "@/renderers/layers";
+import { Csv } from "@/services/io/csv";
 import { StylePresetsService } from "@/services/style-presets";
 import { compareVersions } from "@/services/versioning";
 import type { Deal, Good } from "@/types/economy";
@@ -83,68 +67,152 @@ import { minmax, rn } from "@/utils/number-utils";
 import { parsePathPoints } from "@/utils/path-utils";
 import { rw } from "@/utils/probability-utils";
 import { parseTransform, safeParseJSON } from "@/utils/string-utils";
-import { Csv } from "./csv";
+import { LEGACY_LAYER_IDS, OptionsUpdate } from "./options-update";
+import { LEGACY_LAYER_CHILDREN, type LegacySvg, StylesUpdate } from "./styles-update";
 
-const LEGACY_LAYER_IDS: Record<string, LayerId> = {
-  toggleTexture: "texture",
-  toggleHeight: "heightmap",
-  toggleLakes: "lakes",
-  toggleBiomes: "biomes",
-  toggleCells: "cells",
-  toggleGrid: "grid",
-  toggleCoordinates: "coordinates",
-  toggleCompass: "compass",
-  toggleRivers: "rivers",
-  toggleRelief: "relief",
-  toggleReligions: "religions",
-  toggleCultures: "cultures",
-  toggleStates: "states",
-  toggleProvinces: "provinces",
-  toggleZones: "zones",
-  toggleBorders: "borders",
-  toggleRoutes: "routes",
-  toggleTemperature: "temperature",
-  toggleIce: "ice",
-  toggleGoods: "goods",
-  toggleMarketsLayer: "markets",
-  toggleTrade: "trade",
-  togglePrecipitation: "precipitation",
-  togglePopulation: "population",
-  toggleEmblems: "emblems",
-  toggleBurgIcons: "burgIcons",
-  toggleLabels: "labels",
-  toggleMilitary: "military",
-  toggleMarkers: "markers",
-  toggleRulers: "rulers",
-  toggleScaleBar: "scaleBar",
-  toggleVignette: "vignette"
-};
+type LegacyReliefIcon = { icon: string; x: number; y: number; s: number };
 
-export async function resolveVersionConflicts(mapVersion: string, data: string[]): Promise<void> {
-  const isLegacy = compareVersions(mapVersion, "1.156.0").isOlder;
-  if (isLegacy && !data[5]) log.warn("[Auto-update] The svg record is missing: data kept only there is lost");
-  const legacySvg = isLegacy && data[5] ? parseLegacySvg(data[5]) : null;
-  try {
-    await migrateLegacyMap(mapVersion, data, legacySvg ?? new DocumentFragment());
-  } finally {
-    legacySvg?.host.remove();
-  }
+const LEGACY_BASES = 43; // how many bases shipped before v1.160.0
+
+const LIST_RECORDS = [32, 35, 37, 38, 39, 42, 43, 46, 47, 49, 52, 53, 56]; // rivers to events
+const CELL_RECORDS = [26, 27, 40, 44]; // the religion, province, good and market of each cell
+
+interface LegacyCampaign {
+  name: string;
+  start: number;
+  end?: number;
+  attacker: number;
+  defender: number;
 }
 
-async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacySvg): Promise<void> {
-  const isOlderThan = (tagVersion: string) => compareVersions(mapVersion, tagVersion).isOlder;
-  const selectInSvg = (selector: string) => select(svg as unknown as Element).select(selector);
-  const findInSvg = <T extends Element = HTMLElement>(id: string) => svg.getElementById(id) as T | null;
-  const attrInSvg = (id: string, name: string) => findInSvg(id)?.getAttribute(name) ?? null; // an absent element has none
-  const noteRenames = new Map<string, string>(); // legacy element id -> the id the element has now
-  type LegacyReliefIcon = { icon: string; x: number; y: number; s: number };
-  let extractedRelief: LegacyReliefIcon[] | null = null; // read by the 1.154 relief step
+class MapUpdateService {
+  // the file under update: its version, its records and the svg older versions kept data in
+  private mapVersion = "";
+  private data: string[] = [];
+  private svg!: LegacySvg;
+  private noteRenames = new Map<string, string>(); // legacy element id -> the id the element has now
+  private extractedRelief: LegacyReliefIcon[] | null = null; // read by the 1.154 relief step
 
-  // v1.160.0 reworked name bases. This must run before older migrations that name things
-  if (isOlderThan("1.160.0")) await migrateLegacyNameBases(data);
+  private isOlderThan = (tagVersion: string) => compareVersions(this.mapVersion, tagVersion).isOlder;
+  private selectInSvg = (selector: string) => select(this.svg as unknown as Element).select(selector);
+  private findInSvg = <T extends Element = HTMLElement>(id: string) => this.svg.getElementById(id) as T | null;
+  private attrInSvg = (id: string, name: string) => this.findInSvg(id)?.getAttribute(name) ?? null; // an absent element has none
+
+  private cultureDevelopments: Map<string, number> | undefined; // predefined cultures by name
+
+  /** A file's records, brought to the current layout before they are read */
+  updateRecords(mapVersion: string, data: string[]): void {
+    this.updateSettings(mapVersion, data);
+    this.addMissingRecords(data);
+  }
+
+  /** The settings record of a file, brought to the current shape */
+  updateSettings(mapVersion: string, data: string[]): void {
+    const isObject = data[1]?.trimStart().startsWith("{");
+    if (!isObject && !compareVersions(mapVersion, "1.152.0").isOlder) return;
+    const settings = isObject ? safeParseJSON(data[1]) : this.readPipeSettings(data);
+    if (!settings) return;
+
+    // before v1.157.0 the goods had a record of their own
+    const goods = safeParseJSON(data[41] ?? "");
+    if (goods) {
+      settings.goods = goods;
+      data[41] = "";
+    }
+
+    OptionsUpdate.updateMap(settings, mapVersion);
+    data[1] = JSON.stringify(settings);
+  }
+
+  /** The map of a file, brought to the current version once its records are read */
+  async resolveVersionConflicts(version: string, records: string[]): Promise<void> {
+    const isLegacy = compareVersions(version, "1.156.0").isOlder;
+    if (isLegacy && !records[5]) log.warn("[Map update] The svg record is missing: data kept only there is lost");
+    const legacySvg = isLegacy && records[5] ? this.parseSvg(records[5]) : null;
+
+    this.mapVersion = version;
+    this.data = records;
+    this.svg = legacySvg ?? new DocumentFragment();
+    this.noteRenames.clear();
+    this.extractedRelief = null;
+    try {
+      await this.runSteps();
+    } finally {
+      legacySvg?.host.remove();
+      this.data = [];
+      this.svg = new DocumentFragment();
+    }
+  }
+
+  /** Every step of the update, in the order they run */
+  private async runSteps(): Promise<void> {
+    const { isOlderThan, data } = this;
+
+    // steps that run ahead of their version: the older ones name things and read the biomes
+    if (isOlderThan("1.160.0")) await this.updateNameBases(data);
+    if (isOlderThan("1.163.0")) this.v1_163_0_biomes();
+    if (isOlderThan("1.139.0")) this.v1_139_0_biomes();
+    if (isOlderThan("1.142.0")) this.v1_142_0_shorelines();
+
+    if (isOlderThan("1.0.0")) this.v1_0_0();
+    if (isOlderThan("1.1.0")) this.v1_1_0();
+    if (isOlderThan("1.11.0")) this.v1_11_0();
+    if (isOlderThan("1.21.0")) this.v1_21_0();
+    if (isOlderThan("1.22.0")) this.v1_22_0();
+    if (isOlderThan("1.3.0")) this.v1_3_0();
+    if (isOlderThan("1.4.0")) this.v1_4_0();
+    if (isOlderThan("1.5.0")) this.v1_5_0();
+    if (isOlderThan("1.6.0")) this.v1_6_0();
+    if (isOlderThan("1.61.0")) this.v1_61_0();
+    if (isOlderThan("1.62.0")) this.v1_62_0();
+    if (isOlderThan("1.63.0")) this.v1_63_0();
+    if (isOlderThan("1.64.0")) this.v1_64_0();
+    if (isOlderThan("1.65.0")) this.v1_65_0();
+    if (isOlderThan("1.65.2")) this.v1_65_2();
+    if (isOlderThan("1.7.0")) this.v1_7_0();
+    if (isOlderThan("1.73.0")) this.v1_73_0();
+    if (isOlderThan("1.86.0")) this.v1_86_0();
+    if (isOlderThan("1.88.0")) this.v1_88_0();
+    if (isOlderThan("1.91.0")) this.v1_91_0();
+    if (isOlderThan("1.94.0")) this.v1_94_0();
+    if (isOlderThan("1.95.0")) this.v1_95_0();
+    if (isOlderThan("1.96.0")) this.v1_96_0();
+    if (isOlderThan("1.98.0")) this.v1_98_0();
+    if (isOlderThan("1.99.0")) this.v1_99_0();
+    if (isOlderThan("1.100.0")) this.v1_100_0();
+    if (isOlderThan("1.104.0")) this.v1_104_0();
+    if (isOlderThan("1.105.0")) this.v1_105_0();
+    if (isOlderThan("1.106.0")) this.v1_106_0();
+    if (isOlderThan("1.108.0")) this.v1_108_0();
+    if (isOlderThan("1.109.0")) this.v1_109_0();
+    if (isOlderThan("1.111.0")) this.v1_111_0();
+    if (isOlderThan("1.113.0")) this.v1_113_0();
+    if (isOlderThan("1.124.0")) this.v1_124_0();
+    if (isOlderThan("1.138.0")) this.v1_138_0();
+    if (isOlderThan("1.139.0")) this.v1_139_0();
+    if (isOlderThan("1.140.0")) this.v1_140_0();
+    if (isOlderThan("1.142.0")) this.v1_142_0();
+    if (isOlderThan("1.144.0")) this.v1_144_0();
+    if (isOlderThan("1.145.0")) this.v1_145_0();
+    if (isOlderThan("1.146.0")) this.v1_146_0();
+    if (isOlderThan("1.150.0")) await this.v1_150_0();
+    if (isOlderThan("1.151.2")) this.v1_151_2();
+    if (isOlderThan("1.152.0")) this.v1_152_0();
+    if (isOlderThan("1.153.0")) this.v1_153_0();
+    if (isOlderThan("1.153.2")) this.v1_153_2();
+    if (isOlderThan("1.154.0")) await this.v1_154_0();
+    if (isOlderThan("1.154.1")) this.v1_154_1();
+    if (isOlderThan("1.155.0")) this.v1_155_0();
+    if (isOlderThan("1.156.0")) this.v1_156_0();
+    if (isOlderThan("1.157.0")) this.v1_157_0();
+    if (isOlderThan("1.159.0")) this.v1_159_0();
+    if (isOlderThan("1.162.1")) this.v1_162_1();
+    if (isOlderThan("1.163.0")) this.v1_163_0();
+  }
 
   // v1.163.0 moved the biomes from their record into the settings
-  if (isOlderThan("1.163.0")) {
+  private v1_163_0_biomes(): void {
+    const { data } = this;
     function readBiomesRecord(record: string | undefined): Biome[] {
       if (!record?.startsWith("[")) return [];
       const biomes: (Biome & { cells?: number; area?: number; rural?: number; urban?: number })[] = JSON.parse(record);
@@ -164,7 +232,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     });
   }
 
-  if (isOlderThan("1.139.0")) {
+  private v1_139_0_biomes(): void {
+    const { data } = this;
     // v1.139.0 moved biomes data from the legacy pipe-delimited format to a list.
     // This must run before older migrations that consume biome data.
     const [colorData = "", habitabilityData = "", nameData = ""] = data[3].split("|");
@@ -193,14 +262,15 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     });
   }
 
-  if (isOlderThan("1.142.0")) {
+  private v1_142_0_shorelines(): void {
     // v1.142 still has issue with missing shoreline
     for (const f of pack.features) {
       if (f?.type === "lake" && !f.shoreline) f.shoreline = Lakes.defineShoreline(f);
     }
   }
 
-  if (isOlderThan("1.0.0")) {
+  private v1_0_0(): void {
+    const { selectInSvg, attrInSvg } = this;
     // v1.0 added a new religions layer
     selectInSvg("#viewbox").insert("g", "#terrain").attr("id", "relig");
     Religions.generate();
@@ -280,7 +350,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       });
   }
 
-  if (isOlderThan("1.1.0")) {
+  private v1_1_0(): void {
+    const { selectInSvg, findInSvg } = this;
     // v1.0 code had a bug with religion layer id
     if (!selectInSvg("#relig").size()) selectInSvg("#viewbox").insert("g", "#terrain").attr("id", "relig");
 
@@ -373,7 +444,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     Measurers.createDefaultRuler();
   }
 
-  if (isOlderThan("1.11.0")) {
+  private v1_11_0(): void {
+    const { selectInSvg, attrInSvg } = this;
     // v1.11 added new attributes
     selectInSvg("#terrs")
       .attr("scheme", "bright")
@@ -402,7 +474,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     if (!attrInSvg("terrain", "density")) terrain.attr("density", 0.4);
   }
 
-  if (isOlderThan("1.21.0")) {
+  private v1_21_0(): void {
+    const { selectInSvg } = this;
     // v1.11 replaced "display" attribute by "display" style. Only "none" hid the element: layers
     // that were on carry "block" (compass, prec, fogging), so those just lose the attribute
     selectInSvg("#viewbox")
@@ -441,12 +514,13 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       });
   }
 
-  if (isOlderThan("1.22.0")) {
+  private v1_22_0(): void {
     // v1.22 changed state neighbors from Set object to array
     States.collectStatistics();
   }
 
-  if (isOlderThan("1.3.0")) {
+  private v1_3_0(): void {
+    const { selectInSvg } = this;
     // v1.3 added campaings data for all states
     States.generatePastWars();
 
@@ -464,7 +538,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     Military.generate();
   }
 
-  if (isOlderThan("1.4.0")) {
+  private v1_4_0(): void {
+    const { selectInSvg } = this;
     // v1.35 added dry lakes
     if (!selectInSvg("#lakes").select("#dry").size()) {
       selectInSvg("#lakes").append("g").attr("id", "dry");
@@ -496,7 +571,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       });
   }
 
-  if (isOlderThan("1.5.0")) {
+  private v1_5_0(): void {
+    const { selectInSvg, findInSvg } = this;
     // not need to store default styles from v 1.5
     localStorage.removeItem("styleClean");
     localStorage.removeItem("styleGloom");
@@ -535,7 +611,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       });
   }
 
-  if (isOlderThan("1.6.0")) {
+  private v1_6_0(): void {
+    const { findInSvg } = this;
     // v1.6 changed rivers data
     for (const river of pack.rivers) {
       const el = findInSvg(`river${river.i}`);
@@ -566,7 +643,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.61.0")) {
+  private v1_61_0(): void {
+    const { selectInSvg, findInSvg } = this;
     // v1.61 changed rulers data
     selectInSvg("#ruler").style("display", null);
     pack.measurers = [];
@@ -625,12 +703,14 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.62.0")) {
+  private v1_62_0(): void {
+    const { selectInSvg } = this;
     // v1.62 changed grid data
     selectInSvg("#gridOverlay").attr("size", null);
   }
 
-  if (isOlderThan("1.63.0")) {
+  private v1_63_0(): void {
+    const { findInSvg } = this;
     // v1.63 changed ocean pattern opacity element
     const oceanPattern = findInSvg("oceanPattern");
     if (oceanPattern) oceanPattern.removeAttribute("opacity");
@@ -638,7 +718,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     if (oceanicPattern && !oceanicPattern.getAttribute("opacity")) oceanicPattern.setAttribute("opacity", "0.2");
   }
 
-  if (isOlderThan("1.64.0")) {
+  private v1_64_0(): void {
+    const { attrInSvg, selectInSvg } = this;
     // v1.64 change states style
     const opacity = attrInSvg("regions", "opacity");
     const filter = attrInSvg("regions", "filter");
@@ -647,7 +728,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     selectInSvg("#regions").attr("opacity", null).attr("filter", null);
   }
 
-  if (isOlderThan("1.65.0")) {
+  private v1_65_0(): void {
+    const { selectInSvg, findInSvg } = this;
     // v1.65 changed rivers data
     selectInSvg("#rivers").attr("style", null); // remove style to unhide layer
     const { cells, rivers } = pack;
@@ -689,13 +771,15 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.65.2")) {
+  private v1_65_2(): void {
+    const { selectInSvg } = this;
     // remove style to unhide layers
     selectInSvg("#rivers").attr("style", null);
     selectInSvg("#borders").attr("style", null);
   }
 
-  if (isOlderThan("1.7.0")) {
+  private v1_7_0(): void {
+    const { findInSvg, noteRenames } = this;
     // v1.7 changed markers data
     const defs = findInSvg("defs-markers");
     const markersGroup = findInSvg("markers");
@@ -747,7 +831,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.73.0")) {
+  private v1_73_0(): void {
+    const { svg } = this;
     // v1.73 added zone type to UI, ensure type is populated
     const zones = Array.from(svg.querySelectorAll<SVGGElement>("#zones > g"));
     zones.forEach(zone => {
@@ -755,7 +840,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     });
   }
 
-  if (isOlderThan("1.86.0")) {
+  private v1_86_0(): void {
     // v1.86.0 added multi-origin culture and religion hierarchy trees
     for (const culture of pack.cultures) {
       const c = culture as typeof culture & { origin?: number };
@@ -770,14 +855,14 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.88.0")) {
+  private v1_88_0(): void {
     // v1.87 may have incorrect shield for some reason
     pack.states.forEach(({ coa }) => {
       if (coa && typeof coa === "object" && coa.shield === "state") delete coa.shield;
     });
   }
 
-  if (isOlderThan("1.91.0")) {
+  private v1_91_0(): void {
     // from 1.91.00 custom coa is moved to coa object
     pack.states.forEach(state => {
       if ((state.coa as unknown) === "custom") state.coa = { custom: true } as unknown as typeof state.coa;
@@ -815,7 +900,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     });
   }
 
-  if (isOlderThan("1.94.0")) {
+  private v1_94_0(): void {
+    const { selectInSvg } = this;
     // from v1.94.00 texture image is removed when layer is off
     const textureImage = selectInSvg("#texture").select<SVGImageElement>("image");
     if (textureImage.size()) {
@@ -828,7 +914,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.95.0")) {
+  private v1_95_0(): void {
+    const { selectInSvg } = this;
     // v1.95.00 added vignette visual layer
     const vignette = selectInSvg("#map")
       .append("g")
@@ -840,7 +927,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     vignette.append("rect").attr("x", 0).attr("y", 0).attr("width", "100%").attr("height", "100%");
   }
 
-  if (isOlderThan("1.96.0")) {
+  private v1_96_0(): void {
+    const { selectInSvg, attrInSvg } = this;
     // v1.96 added ocean rendering for heightmap
     selectInSvg("#terrs").selectAll("*").remove();
 
@@ -915,7 +1003,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       .attr("data-left", 10);
   }
 
-  if (isOlderThan("1.98.0")) {
+  private v1_98_0(): void {
+    const { selectInSvg } = this;
     // v1.98.00 changed compass layer
     if (!selectInSvg("#compass").selectAll("*").size()) {
       selectInSvg("#compass").style("display", "none");
@@ -926,7 +1015,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.99.0")) {
+  private v1_99_0(): void {
+    const { selectInSvg, svg, noteRenames } = this;
     // v1.99.00 changed routes generation algorithm and data format
     selectInSvg("#routes").attr("display", null).attr("style", null);
 
@@ -994,7 +1084,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.100.0")) {
+  private v1_100_0(): void {
+    const { selectInSvg } = this;
     // v1.100.00 added zones to pack data
     pack.zones = [];
     selectInSvg("#zones")
@@ -1010,13 +1101,14 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     selectInSvg("#zones").style("display", null).selectAll("*").remove();
   }
 
-  if (isOlderThan("1.104.0")) {
+  private v1_104_0(): void {
     // v1.104.00 separated pole of inaccessibility detection from layer rendering
     States.getPoles();
     Provinces.getPoles();
   }
 
-  if (isOlderThan("1.105.0")) {
+  private v1_105_0(): void {
+    const { selectInSvg } = this;
     // v1.104.0 introduced some bugs with layers visibility
     selectInSvg("#viewbox").select("#icons").style("display", null);
     selectInSvg("#viewbox").select("#ice").style("display", null);
@@ -1024,7 +1116,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     selectInSvg("#viewbox").select("#armies").style("display", null);
   }
 
-  if (isOlderThan("1.106.0")) {
+  private v1_106_0(): void {
+    const { selectInSvg } = this;
     // v1.104.0 introduced bugs with coastlines: the feature placement is read again from the data
     selectInSvg("#viewbox").select("#coastline").selectAll("path, use").remove();
 
@@ -1041,7 +1134,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     Provinces.getPoles();
   }
 
-  if (isOlderThan("1.108.0")) {
+  private v1_108_0(): void {
+    const { selectInSvg } = this;
     // v1.108.0 changed features rendering method
     pack.features.forEach(f => {
       // fix lakes with missing group
@@ -1052,7 +1146,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     selectInSvg("#viewbox").selectAll("#heights").remove();
   }
 
-  if (isOlderThan("1.109.0")) {
+  private v1_109_0(): void {
+    const { selectInSvg } = this;
     // v1.109.0 added customizable burg groups and icons
     options.map.burgs.groups = [];
 
@@ -1125,7 +1220,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     delete opts.villageMaxPopulation;
   }
 
-  if (isOlderThan("1.111.0")) {
+  private v1_111_0(): void {
+    const { findInSvg, selectInSvg } = this;
     // v1.111.0 moved ice data from SVG to data model
     // Migrate old ice SVG elements to new pack.ice structure
     if (!pack.ice.length) {
@@ -1188,14 +1284,15 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.113.0")) {
+  private v1_113_0(): void {
     // v1.113.0 fixed issue with zone.cells getting rediculously long
     pack.zones.forEach(zone => {
       zone.cells = unique(zone.cells);
     });
   }
 
-  if (isOlderThan("1.124.0")) {
+  private v1_124_0(): void {
+    const { selectInSvg } = this;
     // v1.124.0 added goods, markets, deals and trade animation data
     selectInSvg("#viewbox")
       .insert("g", "#emblems")
@@ -1223,7 +1320,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     Markets.generate();
   }
 
-  if (isOlderThan("1.138.0")) {
+  private v1_138_0(): void {
+    const { data } = this;
     // v1.138.0 migrated measurers from the global rulers string (data[33]) to pack.measurers
     const MEASURER_TYPES = ["Ruler", "Opisometer", "RouteOpisometer", "Planimeter"];
     const isMeasurerType = (type: string): type is MeasurerType => MEASURER_TYPES.includes(type);
@@ -1246,7 +1344,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     if (data[33]) pack.measurers = parse(data[33]);
   }
 
-  if (isOlderThan("1.139.0")) {
+  private v1_139_0(): void {
+    const { selectInSvg, attrInSvg } = this;
     // fix for old issue with heightmap getting styles on top level
     const terrs = selectInSvg("#terrs");
     if (
@@ -1266,7 +1365,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.140.0")) {
+  private v1_140_0(): void {
+    const { svg, findInSvg, noteRenames, selectInSvg } = this;
     // v1.140.0 migrated label data and styles to the unified flat Label Group model
     let labels = svg.querySelector<SVGGElement>("#labels");
     if (!labels) {
@@ -1317,7 +1417,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       const zoom = legacyBurgGroupZoom(name, Number.parseFloat(oldStyle["font-size"] as string));
 
       options.map.labels.groups.push({ name, type: "burg", isDefault: name === "towns", zoom });
-      styles.labels.groups[name] = labelGroupFromLegacy(oldStyle);
+      styles.labels.groups[name] = StylesUpdate.labelGroupFromLegacy(oldStyle);
     }
 
     const migratedBurgStyle = burgGroups.length ? styles.labels.groups[burgGroups[0].id] : undefined;
@@ -1363,7 +1463,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
         layerDependency: "provinces",
         active: false
       });
-      styles.labels.groups.province = labelGroupFromLegacy(oldStyle);
+      styles.labels.groups.province = StylesUpdate.labelGroupFromLegacy(oldStyle);
     } else {
       options.map.labels.groups.push(Labels.getFallbackGroup("province"));
       styles.labels.groups.province = getGroupStyle({ name: "province", type: "province" });
@@ -1386,7 +1486,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
         isDefault: name === "added",
         zoom: deriveZoomExtent(fontSize)
       });
-      styles.labels.groups[name] = labelGroupFromLegacy(oldStyle);
+      styles.labels.groups[name] = StylesUpdate.labelGroupFromLegacy(oldStyle);
 
       for (const textEl of Array.from(addedGroup.children).filter(el => el.tagName === "text") as SVGTextElement[]) {
         const pathEl = findInSvg<SVGPathElement>(`textPath_${textEl.id}`);
@@ -1413,7 +1513,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
         zoom: deriveZoomExtent(fontSize),
         mode: stateMode
       });
-      styles.labels.groups.state = labelGroupFromLegacy(oldStyle);
+      styles.labels.groups.state = StylesUpdate.labelGroupFromLegacy(oldStyle);
     } else {
       options.map.labels.groups.push({ ...Labels.getFallbackGroup("state"), mode: stateMode });
       styles.labels.groups.state = getGroupStyle({ name: "state", type: "state" });
@@ -1503,7 +1603,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     selectInSvg("#coastline > #sea_island").attr("filter", null);
   }
 
-  if (isOlderThan("1.142.0")) {
+  private v1_142_0(): void {
+    const { findInSvg } = this;
     // v1.142.0 moved relief icons from the svg to pack.relief, rendered within the viewport only
     const terrainEl = findInSvg("terrain");
     if (terrainEl) {
@@ -1518,7 +1619,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
 
       const iconElements = Array.from(terrainEl.querySelectorAll("use"));
       if (iconElements.length) {
-        extractedRelief = iconElements.map(useEl => ({
+        this.extractedRelief = iconElements.map(useEl => ({
           icon: (useEl.getAttribute("href") || useEl.getAttribute("xlink:href") || "").replace("#", ""),
           x: rn(Number(useEl.getAttribute("x")), 2),
           y: rn(Number(useEl.getAttribute("y")), 2),
@@ -1530,7 +1631,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.144.0")) {
+  private v1_144_0(): void {
+    const { svg, findInSvg, data } = this;
     // v1.144.0 replaced the toggleLayer ids with layer ids
     const storedPresets: Record<string, string[]> | null = safeParseJSON(localStorage.getItem("presets") ?? "");
     if (storedPresets) {
@@ -1554,7 +1656,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     function recoverLayersState(): LayersState {
       // legacy maps can hide layers with the `display` presentation attribute
       for (const layer of Layers.all) {
-        const el = findInSvg<SVGGElement>(legacyGroupId(layer));
+        const el = findInSvg<SVGGElement>(StylesUpdate.legacyGroupId(layer));
         if (el?.getAttribute("display") !== "none") continue;
         el.removeAttribute("display");
         el.style.display = "none";
@@ -1606,19 +1708,20 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
         Array.from(svg.querySelectorAll("#viewbox > *, #map > g"), (node, index) => [node.id, index])
       );
       const order = Layers.all
-        .filter(layer => positions.has(legacyGroupId(layer)))
-        .sort((a, b) => positions.get(legacyGroupId(a))! - positions.get(legacyGroupId(b))!)
+        .filter(layer => positions.has(StylesUpdate.legacyGroupId(layer)))
+        .sort((a, b) => positions.get(StylesUpdate.legacyGroupId(a))! - positions.get(StylesUpdate.legacyGroupId(b))!)
         .map(layer => layer.id);
 
       return { order, active };
     }
   }
 
-  if (isOlderThan("1.145.0")) {
+  private v1_145_0(): void {
+    const { svg } = this;
     // Old maps can have duplicate groups
     const groups = new Set<SVGGElement>();
     for (const layer of Layers.all) {
-      for (const group of svg.querySelectorAll<SVGGElement>(`#map g#${legacyGroupId(layer)}`)) {
+      for (const group of svg.querySelectorAll<SVGGElement>(`#map g#${StylesUpdate.legacyGroupId(layer)}`)) {
         groups.add(group);
         for (const child of group.querySelectorAll<SVGGElement>("g[id]")) groups.add(child);
       }
@@ -1636,7 +1739,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
 
     const declared = new Set<string>();
     for (const layer of Layers.all) {
-      declared.add(legacyGroupId(layer));
+      declared.add(StylesUpdate.legacyGroupId(layer));
       for (const child of layer.children) declared.add(child.id);
       for (const id of LEGACY_LAYER_CHILDREN[layer.id] ?? []) declared.add(id);
     }
@@ -1650,7 +1753,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.146.0")) {
+  private v1_146_0(): void {
+    const { svg, data, findInSvg } = this;
     // v1.146.0 renamed the feature group to subtype and reused group for the svg rendering
     for (const feature of pack.features) {
       if (!feature) continue;
@@ -1757,26 +1861,30 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.150.0")) {
+  private async v1_150_0(): Promise<void> {
+    const { isOlderThan, svg, data } = this;
     // v1.145-1.147 stripped the layer style from saved maps; the migration harvest reads what this re-seeds
     if (!isOlderThan("1.145.0") && isOlderThan("1.148.0")) {
       const { styles: preset } = await StylePresetsService.load(options.map.style.preset || "default");
-      restoreStrippedLayerStyles(svg, preset as Record<string, unknown>);
+      StylesUpdate.restoreStrippedLayerStyles(svg, preset as Record<string, unknown>);
     }
     // v1.150.0 made the styles store the source of truth
-    data[48] = await migrateStyles(svg, data[48]);
+    data[48] = await StylesUpdate.migrateStyles(svg, data[48]);
   }
 
-  if (isOlderThan("1.151.2")) {
+  private v1_151_2(): void {
+    const { data } = this;
     // v1.140-1.151 harvested the zoom auto-visibility display: none into the persisted label group
     // styles, and the store is applied over the saved svg, so the hidden tiers never came back
     const record = data[48] ? safeParseJSON(data[48]) : undefined;
     const groups: { attrs?: { style?: string | null } }[] = Object.values(record?.labels?.groups || {});
-    for (const group of groups) if (group?.attrs) group.attrs.style = stripDisplay(group.attrs.style ?? null);
+    for (const group of groups)
+      if (group?.attrs) group.attrs.style = StylesUpdate.stripDisplay(group.attrs.style ?? null);
     if (record) data[48] = JSON.stringify(record);
   }
 
-  if (isOlderThan("1.152.0")) {
+  private v1_152_0(): void {
+    const { data, noteRenames } = this;
     // v1.152.0 moved notes off the flat array in data[4] and onto the entity each one describes
     type LegacyNote = { id: string; name: string; legend: string };
     const unattachedNotes: LegacyNote[] = [];
@@ -1828,7 +1936,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       // an untitled note was titled with its own element id, which is no title at all
       const named = note.name === note.id || note.name === MapEntities.getName(ref) || note.name === shortName(ref);
       const heading = note.name && !named ? `<h3>${note.name}</h3>` : "";
-      if (!Notes.append(ref, note.legend && `${heading}${note.legend}`) && ref.type !== "regiment") orphan(note);
+      if (!this.appendNote(ref, note.legend && `${heading}${note.legend}`) && ref.type !== "regiment") orphan(note);
     }
 
     for (const marker of pack.markers || []) marker.name ||= getDefaultMarkerName(marker.type);
@@ -1837,7 +1945,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
 
     // a note with nothing left to describe cannot be kept, so the text is offered back to the user
     if (unattachedNotes.length) {
-      log.warn(`[Auto-update] ${unattachedNotes.length} note(s) belong to no map element`);
+      log.warn(`[Map update] ${unattachedNotes.length} note(s) belong to no map element`);
 
       const rows = unattachedNotes.map(note => [note.id, note.name, note.legend]);
 
@@ -1851,7 +1959,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.153.0")) {
+  private v1_153_0(): void {
+    const { data, svg } = this;
     // v1.153.0 made the feature group a pure rendering choice, separate from the subtype generators read
     const lakeSubtypes = new Set<string>(LAKE_SUBTYPES);
     const oceanSubtypes = new Set<string>(OCEAN_SUBTYPES);
@@ -1887,7 +1996,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       const template = groups.freshwater || Object.values(groups)[0];
       for (const el of Array.from(svg.querySelectorAll<SVGGElement>("#lakes > g"))) {
         if (!el.id) continue;
-        if (!groups[el.id] && template) groups[el.id] = lakeGroupFromSvg(el, template);
+        if (!groups[el.id] && template) groups[el.id] = StylesUpdate.lakeGroupFromSvg(el, template);
       }
     }
     const empty = (["burgIcons", "anchors"] as const).filter(type => {
@@ -1896,7 +2005,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     });
     if (empty.length) {
       // the harvest is already the merged shape; split it back into the two records this version keeps
-      const harvested = stylesFromMap(svg);
+      const harvested = StylesUpdate.stylesFromMap(svg);
       for (const type of empty) {
         record.burgIcons[type].groups = Object.fromEntries(
           Object.entries(harvested.burgIcons.groups).map(([name, entry]) => [
@@ -1909,7 +2018,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     if (record) data[48] = JSON.stringify(record);
   }
 
-  if (isOlderThan("1.153.2")) {
+  private v1_153_2(): void {
+    const { data } = this;
     // the 1.61 step wrote the "no pattern" href unquoted, leaving the text width="100" as the pattern
     const isBroken = (href: unknown) => typeof href === "string" && href !== "" && !/^(\.\/images\/|data:)/.test(href);
     const record = data[48] ? safeParseJSON(data[48]) : undefined;
@@ -1919,7 +2029,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.154.0")) {
+  private async v1_154_0(): Promise<void> {
+    const { data, extractedRelief, findInSvg } = this;
     // v1.154.0 pinned the string attr formats and folded the fields that mirrored an attr into the attr
     const record = data[48] ? safeParseJSON(data[48]) : undefined;
     if (record) {
@@ -1929,7 +2040,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
           group.options.icon = "#ports-anchor";
         }
       }
-      normalizeStyles(record);
+      StylesUpdate.normalizeStyles(record);
       // these icons were drawn at half scale, outline included; their files are now at the set's scale
       const halfScale = [
         "burgs-atlas-circle-dotted",
@@ -2028,7 +2139,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     // images become custom icons, text becomes glyphs. The style record is converted by normalizeStyles above
     const kept = new Set(CustomIcons.all.map(icon => icon.id));
     if (data[45]) adoptGoodsUploads(data[45]);
-    adoptLegacyIconSlots([
+    StylesUpdate.adoptLegacyIconSlots([
       ...options.map.goods,
       ...(pack.markers ?? []),
       ...(pack.states ?? []).flatMap(state => state?.military ?? []),
@@ -2112,7 +2223,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.154.1")) {
+  private v1_154_1(): void {
+    const { data } = this;
     // a biome's relief spacing held within each cell only, so a sparse pool placed one icon per cell, or in
     // density/10 of the cells below 10. Now it holds across cells: raise the density to place as many (fit on generated maps)
     const biomes = options.map.biomes.filter(biome => biome.iconsDensity);
@@ -2127,7 +2239,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.155.0")) {
+  private v1_155_0(): void {
     // v1.155.0 added tags to every taggable entity
     const { states, provinces, cultures, religions, burgs, markers, rivers, routes, zones, features } = pack;
     const regiments = (states ?? []).flatMap(state => state?.military ?? []);
@@ -2162,7 +2274,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.156.0")) {
+  private v1_156_0(): void {
+    const { findInSvg } = this;
     // v1.156.0 moved the legend boxes from the svg to pack.legends
     const layer = findInSvg("legend");
     const boxes: { name: string; data: string | null }[] = [];
@@ -2191,7 +2304,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }));
   }
 
-  if (isOlderThan("1.157.0")) {
+  private v1_157_0(): void {
+    const { data, isOlderThan } = this;
     // v1.157.0 spaces contours in height units, not generator heights: keep about as many lines
     const record = data[48] ? safeParseJSON(data[48]) : undefined;
     const land = record?.heightmap?.groups?.landHeights?.options?.contours;
@@ -2224,7 +2338,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     // v1.157.0 draws rivers in style groups, as routes are: they all start in the default one
     for (const river of pack.rivers ?? []) river.group ??= "regular";
     if (record) {
-      groupRiverStyles(record);
+      StylesUpdate.groupRiverStyles(record);
       data[48] = JSON.stringify(record);
     }
 
@@ -2281,15 +2395,15 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     for (const burg of pack.burgs ?? []) delete (burg as { market?: number } | undefined)?.market;
 
     /** v1.157.0 keeps each cell's technological development */
-    function addDevelopment() {
+    const addDevelopment = () => {
       if (!pack.cells?.h || !pack.cultures || pack.cells.development?.length) return;
       const biomes = Biomes.getDefault();
       for (const biome of options.map.biomes) if (biome) biome.development ??= biomes[biome.i]?.development ?? 0;
       for (const culture of pack.cultures ?? [])
         if (culture?.i && !culture.removed)
-          culture.development ??= Cultures.getDefaultDevelopment(culture.name) ?? DEFAULT_DEVELOPMENT;
+          culture.development ??= this.getCultureDevelopment(culture.name) ?? DEFAULT_DEVELOPMENT;
       Development.generate();
-    }
+    };
     addDevelopment();
 
     /** v1.157.0 sums a burg's trades by market, good and kind. Trade between markets has no burg */
@@ -2358,7 +2472,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     migrateEconomyRun();
   }
 
-  if (isOlderThan("1.159.0")) {
+  private v1_159_0(): void {
     // v1.159.0 keeps wars, alliances and vassalages as events and retires the Relations history
     migrateHistory();
     function migrateHistory(): void {
@@ -2477,7 +2591,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.162.1")) {
+  private v1_162_1(): void {
+    const { data } = this;
     // a map older than v1.150.0 loaded in v1.154.0-1.162.0 lost the colour of its relief and goods icon lines
     const record = data[48] ? safeParseJSON(data[48]) : undefined;
     const relief = record?.relief?.attrs;
@@ -2493,7 +2608,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
-  if (isOlderThan("1.163.0")) {
+  private v1_163_0(): void {
+    const { data } = this;
     // v1.163.0 reworks the climate model
 
     // the bands of the Temperature layer no longer lie over one another: the same look takes twice the opacity
@@ -2505,379 +2621,207 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       data[48] = JSON.stringify(record);
     }
   }
-}
 
-// rendered for the geometry the steps measure, in a shadow root so its ids never meet the live map's
-function parseLegacySvg(markup: string): ShadowRoot {
-  const host = document.createElement("div");
-  host.style.cssText =
-    "position: fixed; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none";
-  document.body.append(host);
-  const root = host.attachShadow({ mode: "open" });
-  root.innerHTML = markup;
-  return root;
-}
-
-const LEGACY_BASES = 43; // how many bases shipped before v1.160.0
-/** v1.160.0 keeps the edited and custom name bases in `options.map.nameBases` under stable ids */
-export async function migrateLegacyNameBases(data: string[]): Promise<void> {
-  const legacy = NAME_BASES.slice(0, LEGACY_BASES).map(({ id }) => id);
-  const taken = NAME_BASES.map(({ id }) => id);
-
-  const stored = data[31] ? splitLegacyBases(data[31]) : [];
-  const ids = stored.map(([name, min, max, doubled, , names = ""], index) => {
-    if (names.split(",").length <= 2 && legacy[index]) return legacy[index];
-    const id = NameBases.uniqueId(
-      name,
-      taken.filter(id => id !== legacy[index]) // a shipped base edited in its place
-    );
-    taken.push(id);
-    NameBases.add(NameBases.compose(id, name, [+min, +max], names ? names.split(",") : [], doubled));
-    return id;
-  });
-
-  for (const culture of (pack.cultures ?? []) as { base: string | number }[])
-    if (typeof culture?.base === "number") culture.base = (data[31] ? ids : legacy)[culture.base] ?? legacy[0];
-  await NameBases.loadUsed();
-}
-
-// the record never escaped its "/" separator: a slash typed into a field splits a base, so pieces are joined back to six fields
-function splitLegacyBases(record: string): string[][] {
-  const bases: string[][] = [];
-  let piece: string | null = null;
-  for (const part of record.split("/")) {
-    piece = piece === null ? part : `${piece}/${part}`;
-    if (piece.split("|").length < 6) continue;
-    bases.push(piece.split("|"));
-    piece = null;
-  }
-  if (piece !== null) bases.push(piece.split("|"));
-  return bases;
-}
-
-/** Settings an older version kept, in a file or in a browser: every change to their shape is made here */
-export function migrateSettings(settings: LegacySettings, version: string): void {
-  if (!compareVersions(version, "1.163.0").isOlder) return;
-  const { climate, lore, military, burgs, goods } = settings;
-
-  // v1.163.0 reworks the climate: the six 30° wind tiers become prevailing winds, the calendar gets a day
-  if (climate) {
-    const winds = climate.winds;
-    if (Array.isArray(winds) && winds.length === 6 && winds.every(wind => typeof wind === "number"))
-      climate.winds = [75, 45, 15, -15, -45, -75].map((latitude, tier) => ({
-        latitude,
-        direction: ((winds[tier] % 360) + 360) % 360
-      }));
-    climate.monsoons ??= null;
-    climate.gyres ??= null;
-    climate.anomalies ??= [];
-  }
-  if (lore?.calendar) {
-    lore.calendar.month ??= 7; // 15 July: the day the old climate stood for
-    lore.calendar.day ??= 15;
-  }
-
-  // v1.163.0: military units, burg groups and goods name Köppen classes, not biome ids
-  for (const limited of [...toRecords(military?.units), ...toRecords(burgs?.groups)]) {
-    const koppen = toKoppen(limited.biomes);
-    if (koppen.length) limited.koppen = koppen;
-    delete limited.biomes;
-  }
-  for (const good of toRecords(goods) as LegacyGood[]) {
-    const preset = GOODS_DATA.find(({ name }) => name === good.name); // a default good takes its new rules
-    if (good.biomeOutput) good.koppenOutput = preset ? preset.koppenOutput : toKoppenRecord(good.biomeOutput);
-    delete good.biomeOutput;
-    if (good.multipliers?.biome) good.multipliers.koppen = toKoppenRecord(good.multipliers.biome);
-    delete good.multipliers?.biome;
-    if (typeof good.distribution === "string" && /\bbiome\(/.test(good.distribution))
-      good.distribution =
-        preset?.distribution ??
-        good.distribution.replace(/\bbiome\(([^)]*)\)/g, (_, ids: string) => {
-          const classes = compressKoppen(toKoppen(ids));
-          return `koppen(${classes.map(name => `"${name}"`).join(", ")})`;
-        });
-  }
-}
-
-/** the Köppen classes each default biome stood for; the marine and the wetland have none */
-const BIOME_KOPPEN: Record<number, KoppenClass[]> = {
-  1: ["BWh"],
-  2: ["BWk"],
-  3: ["Aw", "BSh"],
-  4: ["BSk"],
-  5: ["Am", "Aw", "Cwa"],
-  6: ["Csa", "Csb", "Cwb", "Cfa", "Cfb", "Dsa", "Dsb", "Dwa", "Dwb", "Dfa", "Dfb"],
-  7: ["Af", "Am"],
-  8: ["Cfb", "Cfc"],
-  9: ["Csc", "Cwc", "Cfc", "Dsc", "Dsd", "Dwc", "Dwd", "Dfc", "Dfd"],
-  10: ["ET"],
-  11: ["EF"]
-};
-
-/** biome ids, a list or the comma string older editors kept, as Köppen classes */
-function toKoppen(biomeIds: unknown): KoppenClass[] {
-  const classes = new Set(
-    String(biomeIds ?? "")
-      .split(",")
-      .flatMap(id => BIOME_KOPPEN[+id] ?? [])
-  );
-  return KOPPEN_CODES.filter(code => classes.has(code));
-}
-
-/** values by biome id as values by Köppen class; a class of two biomes takes the larger */
-function toKoppenRecord(byBiome: Record<string, number>): Record<string, number> {
-  const byClass: Record<string, number> = {};
-  for (const [id, value] of Object.entries(byBiome))
-    for (const code of toKoppen(id)) byClass[code] = Math.max(byClass[code] ?? value, value);
-  return byClass;
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-const toRecords = (list: unknown) => (Array.isArray(list) ? list.filter(isRecord) : []);
-
-type LegacySettings = {
-  climate?: { winds?: unknown; monsoons?: unknown; gyres?: unknown; anomalies?: unknown; [key: string]: unknown };
-  lore?: { calendar?: { month?: number; day?: number; [key: string]: unknown }; [key: string]: unknown };
-  military?: { units?: unknown };
-  burgs?: { groups?: unknown };
-  goods?: unknown;
-  [key: string]: unknown;
-};
-
-type LegacyGood = {
-  name?: unknown;
-  biomeOutput?: Record<string, number>;
-  koppenOutput?: Record<string, number>;
-  multipliers?: { biome?: Record<string, number>; koppen?: Record<string, number> };
-  distribution?: unknown;
-};
-
-/** The options a browser kept from an older version, upgraded where they are stored, before they are read */
-export function migrateStoredOptions(version: string): void {
-  const stored = readStoredOptions();
-  if (isRecord(stored.map)) {
-    migrateSettings(stored.map, version);
-    localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(stored));
-  }
-
-  // a browser not opened since the options became one object keeps its sets under their own keys
-  const units = safeParseJSON(localStorage.getItem("military") ?? "");
-  const groups = safeParseJSON(localStorage.getItem("burg-groups") ?? "");
-  migrateSettings({ military: { units }, burgs: { groups } }, version);
-  if (units) localStorage.setItem("military", JSON.stringify(units));
-  if (groups) localStorage.setItem("burg-groups", JSON.stringify(groups));
-}
-
-/** The settings of a file, upgraded before they are read */
-export function migrateLegacySettings(mapVersion: string, data: string[]): void {
-  // older maps keep goods outside the settings
-  const goods = safeParseJSON(data[41] ?? "");
-  if (goods) {
-    migrateSettings({ goods }, mapVersion);
-    data[41] = JSON.stringify(goods);
-  }
-
-  if (data[1]?.trimStart().startsWith("{")) {
-    const settings = safeParseJSON(data[1]);
-    if (!settings) return;
-    if (compareVersions(mapVersion, "1.154.0").isOlder) {
-      // v1.154.0 sizes the zoomed layers' fonts with the zoom always, so the labels flag is gone
-      if (settings.labels) delete settings.labels.resizeOnZoom;
-      settings.relief ??= { rules: Relief.getDefaultRules() }; // v1.154.0 made the fixed hills and mountains rules
-    }
-    if (compareVersions(mapVersion, "1.155.0").isOlder && settings.graph) {
-      // v1.155.0 added grid samplings, older maps sit on the jittered square lattice
-      settings.graph.sampling ??= "square";
-      settings.graph.jitter ??= 0.9;
-    }
-    migrateSettings(settings, mapVersion);
-    data[1] = JSON.stringify(settings);
-    return;
-  }
-
-  if (!compareVersions(mapVersion, "1.152.0").isOlder) return;
-
-  // v1.152.0 replaced the legacy pipe-delimited settings string with the map's settings object
-  const migrated = {
-    seed: "",
-    graph: { width: 1280, height: 800, points: 10000, sampling: "square", jitter: 0.9 },
-    geography: {
-      mapSize: 100,
-      latitude: 50,
-      longitude: 50,
-      coordinates: { latT: 180, latN: 90, latS: -90, lonT: 320, lonW: -160, lonE: 160 }
-    },
-    climate: {
-      temperature: { equator: 27, northPole: -30, southPole: -15 },
-      precipitation: 100,
-      winds: [225, 45, 225, 315, 135, 315]
-    },
-    cultures: { set: "world" },
-    lore: { name: "", description: "", calendar: { year: 1000, era: "Era", eraShort: "E" } },
-    units: {
-      distance: { unit: "km", scale: 3 },
-      area: { unit: "square" },
-      height: { unit: "m", exponent: 2 },
-      temperature: { unit: "\u00B0C" },
-      population: { scale: 1000, urbanization: { rate: 1, density: 10 } }
-    },
-    labels: { groups: [] as MapData["labels"]["groups"] },
-    style: { preset: "default" },
-    military: { units: [] as MapData["military"]["units"] },
-    transports: [] as MapData["transports"],
-    burgs: { groups: [] as LegacyBurgGroup[] },
-    coastline: {
-      enabled: true,
-      maxDepth: 4,
-      baseAmplitude: 1.5,
-      amplitudeDecay: 0.9,
-      minEdge: 1,
-      smoothThreshold: 0.25,
-      roughnessContrast: 1.5,
-      roughnessScale: 60,
-      lakeSmoothThreshMult: 2.0,
-      variant: 0
-    },
-    relief: { rules: Relief.getDefaultRules() }
-  };
-
-  const oldHeader = data[0].split("|");
-  const oldSettings = (data[1] || "").split("|");
-  const oldCoordinates = safeParseJSON(data[2] ?? "");
-
-  if (oldHeader[3]) migrated.seed = oldHeader[3];
-  if (oldHeader[4]) migrated.graph.width = +oldHeader[4];
-  if (oldHeader[5]) migrated.graph.height = +oldHeader[5];
-  migrated.graph.points = getLegacyPoints(data[6], migrated.graph.width, migrated.graph.height);
-
-  if (oldSettings[0]) migrated.units.distance.unit = oldSettings[0];
-  if (oldSettings[1]) migrated.units.distance.scale = +oldSettings[1];
-  if (oldSettings[2]) migrated.units.area.unit = oldSettings[2];
-  if (oldSettings[3]) migrated.units.height.unit = oldSettings[3];
-  if (oldSettings[4]) migrated.units.height.exponent = +oldSettings[4];
-  if (oldSettings[5]) migrated.units.temperature.unit = oldSettings[5];
-  if (oldSettings[12]) migrated.units.population.scale = +oldSettings[12];
-  if (oldSettings[13]) migrated.units.population.urbanization.rate = +oldSettings[13];
-  if (oldSettings[20]) migrated.lore.name = oldSettings[20];
-  if (oldSettings[22]) migrated.style.preset = oldSettings[22];
-  if (oldSettings[24]) migrated.units.population.urbanization.density = +oldSettings[24];
-
-  // very old maps kept the world configuration in the pipe string, and it wins over the object
-  if (oldSettings[14]) migrated.geography.mapSize = +oldSettings[14];
-  if (oldSettings[15]) migrated.geography.latitude = +oldSettings[15];
-  if (oldSettings[16]) migrated.climate.temperature.equator = +oldSettings[16];
-  if (oldSettings[17]) migrated.climate.temperature.northPole = +oldSettings[17];
-  if (oldSettings[17]) migrated.climate.temperature.southPole = +oldSettings[17];
-  if (oldSettings[18]) migrated.climate.precipitation = +oldSettings[18];
-  if (oldSettings[25]) migrated.geography.longitude = +oldSettings[25];
-
-  // before v1.3 the slot held the winds array, since then the whole options object
-  const oldSettings19 = safeParseJSON(oldSettings[19] ?? "");
-  if (Array.isArray(oldSettings19)) migrated.climate.winds = oldSettings19;
-  const oldOptions = (Array.isArray(oldSettings19) ? null : oldSettings19) ?? {};
-
-  if (oldOptions.labels) {
-    const { resizeOnZoom: _, ...labels } = oldOptions.labels; // the zoom sizes all text since v1.154.0
-    migrated.labels = labels;
-  }
-  if (oldOptions.military) migrated.military.units = oldOptions.military;
-  if (oldOptions.transports) migrated.transports = oldOptions.transports;
-  if (oldOptions.coastline) migrated.coastline = oldOptions.coastline;
-  if (oldOptions.burgs?.groups) migrated.burgs.groups = oldOptions.burgs.groups;
-
-  normalizeLegacyBurgGroupFilters(migrated.burgs.groups);
-
-  // The legacy font-size formula could save negative visibility bounds.
-  if (Array.isArray(migrated.labels?.groups)) {
-    for (const group of migrated.labels.groups) {
-      for (const key of ["min", "max"] as const) {
-        if (typeof group?.zoom?.[key] === "number" && group.zoom[key] < 0) group.zoom[key] = 0;
+  /** v1.152.0 replaced the pipe-delimited settings string, the options in it and the coordinates record with one object */
+  private readPipeSettings(data: string[]) {
+    const settings = {
+      seed: "",
+      graph: { width: 1280, height: 800, points: 10000 },
+      geography: {
+        mapSize: 100,
+        latitude: 50,
+        longitude: 50,
+        coordinates: { latT: 180, latN: 90, latS: -90, lonT: 320, lonW: -160, lonE: 160 }
+      },
+      climate: {
+        temperature: { equator: 27, northPole: -30, southPole: -15 },
+        precipitation: 100,
+        winds: [225, 45, 225, 315, 135, 315]
+      },
+      cultures: { set: "world" },
+      lore: { name: "", description: "", calendar: { year: 1000, era: "Era", eraShort: "E" } },
+      units: {
+        distance: { unit: "km", scale: 3 },
+        area: { unit: "square" },
+        height: { unit: "m", exponent: 2 },
+        temperature: { unit: "\u00B0C" },
+        population: { scale: 1000, urbanization: { rate: 1, density: 10 } }
+      },
+      labels: { groups: [] as MapData["labels"]["groups"] },
+      style: { preset: "default" },
+      military: { units: [] as MapData["military"]["units"] },
+      transports: [] as MapData["transports"],
+      burgs: { groups: [] as unknown[] },
+      coastline: {
+        enabled: true,
+        maxDepth: 4,
+        baseAmplitude: 1.5,
+        amplitudeDecay: 0.9,
+        minEdge: 1,
+        smoothThreshold: 0.25,
+        roughnessContrast: 1.5,
+        roughnessScale: 60,
+        lakeSmoothThreshMult: 2.0,
+        variant: 0
       }
-    }
-  }
-
-  if (oldOptions.mapSize !== undefined) migrated.geography.mapSize = oldOptions.mapSize;
-  if (oldOptions.latitude !== undefined) migrated.geography.latitude = oldOptions.latitude;
-  if (oldOptions.longitude !== undefined) migrated.geography.longitude = oldOptions.longitude;
-  if (oldOptions.temperatureEquator !== undefined) migrated.climate.temperature.equator = oldOptions.temperatureEquator;
-  if (oldOptions.temperatureNorthPole !== undefined)
-    migrated.climate.temperature.northPole = oldOptions.temperatureNorthPole;
-  if (oldOptions.temperatureSouthPole !== undefined)
-    migrated.climate.temperature.southPole = oldOptions.temperatureSouthPole;
-  if (oldOptions.prec !== undefined) migrated.climate.precipitation = oldOptions.prec;
-  if (oldOptions.winds) migrated.climate.winds = oldOptions.winds;
-  if (oldOptions.year !== undefined) migrated.lore.calendar.year = oldOptions.year;
-  if (oldOptions.era) migrated.lore.calendar.era = oldOptions.era;
-  if (oldOptions.eraShort) migrated.lore.calendar.eraShort = oldOptions.eraShort;
-
-  // v1.140.0 moved the label settings into the labels section and the naming mode onto the state group
-  // a pre-1.140 map carries no groups at all, so there is usually nothing here to write the mode onto
-  if (oldOptions.stateLabelsMode) {
-    const stateGroup = migrated.labels.groups.find(group => group.type === "state");
-    if (stateGroup) stateGroup.mode = oldOptions.stateLabelsMode;
-    else migrated.labels.groups.push({ ...Labels.getFallbackGroup("state"), mode: oldOptions.stateLabelsMode });
-  }
-
-  // v1.152.0 moved the mapCoordinates from own slot into the settings object
-  if (oldCoordinates) migrated.geography.coordinates = oldCoordinates;
-  else delete (migrated.geography as { coordinates?: unknown }).coordinates;
-
-  if (compareVersions(mapVersion, "1.144.0").isOlder && Array.isArray(migrated.labels?.groups)) {
-    for (const group of migrated.labels.groups) {
-      if (
-        group &&
-        typeof group.layerDependency === "string" &&
-        Object.hasOwn(LEGACY_LAYER_IDS, group.layerDependency)
-      ) {
-        group.layerDependency = LEGACY_LAYER_IDS[group.layerDependency];
-      }
-    }
-  }
-
-  if (compareVersions(mapVersion, "1.4.0").isOlder && Array.isArray(migrated.military.units)) {
-    const icons: Record<string, string> = {
-      naval: "🌊",
-      ranged: "🏹",
-      mounted: "🐴",
-      machinery: "💣",
-      armored: "🐢",
-      aviation: "🦅",
-      magical: "🔮"
     };
-    for (const unit of migrated.military.units) {
-      if (!unit || typeof unit !== "object") continue;
-      if (!unit.icon) unit.icon = icons[unit.type] ?? "⚔️";
-      const old = unit as { power?: number; crew: number; attack?: number }; // a single power, split into traits on restore
-      if (old.power === undefined && old.attack === undefined) old.power = old.crew;
+
+    const oldHeader = data[0].split("|");
+    const oldSettings = (data[1] || "").split("|");
+    const oldCoordinates = safeParseJSON(data[2] ?? "");
+
+    if (oldHeader[3]) settings.seed = oldHeader[3];
+    if (oldHeader[4]) settings.graph.width = +oldHeader[4];
+    if (oldHeader[5]) settings.graph.height = +oldHeader[5];
+    settings.graph.points = getLegacyPoints(data[6], settings.graph.width, settings.graph.height);
+
+    if (oldSettings[0]) settings.units.distance.unit = oldSettings[0];
+    if (oldSettings[1]) settings.units.distance.scale = +oldSettings[1];
+    if (oldSettings[2]) settings.units.area.unit = oldSettings[2];
+    if (oldSettings[3]) settings.units.height.unit = oldSettings[3];
+    if (oldSettings[4]) settings.units.height.exponent = +oldSettings[4];
+    if (oldSettings[5]) settings.units.temperature.unit = oldSettings[5];
+    if (oldSettings[12]) settings.units.population.scale = +oldSettings[12];
+    if (oldSettings[13]) settings.units.population.urbanization.rate = +oldSettings[13];
+    if (oldSettings[20]) settings.lore.name = oldSettings[20];
+    if (oldSettings[22]) settings.style.preset = oldSettings[22];
+    if (oldSettings[24]) settings.units.population.urbanization.density = +oldSettings[24];
+
+    // very old maps kept the world configuration in the pipe string, and it wins over the object
+    if (oldSettings[14]) settings.geography.mapSize = +oldSettings[14];
+    if (oldSettings[15]) settings.geography.latitude = +oldSettings[15];
+    if (oldSettings[16]) settings.climate.temperature.equator = +oldSettings[16];
+    if (oldSettings[17]) settings.climate.temperature.northPole = +oldSettings[17];
+    if (oldSettings[17]) settings.climate.temperature.southPole = +oldSettings[17];
+    if (oldSettings[18]) settings.climate.precipitation = +oldSettings[18];
+    if (oldSettings[25]) settings.geography.longitude = +oldSettings[25];
+
+    // before v1.3 the slot held the winds array, since then the whole options object
+    const oldSettings19 = safeParseJSON(oldSettings[19] ?? "");
+    if (Array.isArray(oldSettings19)) settings.climate.winds = oldSettings19;
+    const oldOptions = (Array.isArray(oldSettings19) ? null : oldSettings19) ?? {};
+
+    if (oldOptions.labels) settings.labels = oldOptions.labels;
+    if (oldOptions.military) settings.military.units = oldOptions.military;
+    if (oldOptions.transports) settings.transports = oldOptions.transports;
+    if (oldOptions.coastline) settings.coastline = oldOptions.coastline;
+    if (oldOptions.burgs?.groups) settings.burgs.groups = oldOptions.burgs.groups;
+
+    if (oldOptions.mapSize !== undefined) settings.geography.mapSize = oldOptions.mapSize;
+    if (oldOptions.latitude !== undefined) settings.geography.latitude = oldOptions.latitude;
+    if (oldOptions.longitude !== undefined) settings.geography.longitude = oldOptions.longitude;
+    if (oldOptions.temperatureEquator !== undefined)
+      settings.climate.temperature.equator = oldOptions.temperatureEquator;
+    if (oldOptions.temperatureNorthPole !== undefined)
+      settings.climate.temperature.northPole = oldOptions.temperatureNorthPole;
+    if (oldOptions.temperatureSouthPole !== undefined)
+      settings.climate.temperature.southPole = oldOptions.temperatureSouthPole;
+    if (oldOptions.prec !== undefined) settings.climate.precipitation = oldOptions.prec;
+    if (oldOptions.winds) settings.climate.winds = oldOptions.winds;
+    if (oldOptions.year !== undefined) settings.lore.calendar.year = oldOptions.year;
+    if (oldOptions.era) settings.lore.calendar.era = oldOptions.era;
+    if (oldOptions.eraShort) settings.lore.calendar.eraShort = oldOptions.eraShort;
+
+    // v1.140.0 moved the label settings into the labels section and the naming mode onto the state group
+    // a pre-1.140 map carries no groups at all, so there is usually nothing here to write the mode onto
+    if (oldOptions.stateLabelsMode) {
+      const stateGroup = settings.labels.groups.find(group => group.type === "state");
+      if (stateGroup) stateGroup.mode = oldOptions.stateLabelsMode;
+      else settings.labels.groups.push({ ...Labels.getFallbackGroup("state"), mode: oldOptions.stateLabelsMode });
+    }
+
+    // v1.152.0 moved the mapCoordinates from own slot into the settings object
+    if (oldCoordinates) settings.geography.coordinates = oldCoordinates;
+    else delete (settings.geography as { coordinates?: unknown }).coordinates;
+
+    return settings;
+
+    function getLegacyPoints(serialized: string, width: number, height: number): number {
+      const graph = safeParseJSON(serialized ?? "");
+      if (typeof graph?.cellsDesired === "number" && graph.cellsDesired > 0) return graph.cellsDesired;
+
+      // Frozen legacy density choices; spacing was rounded to two decimals when the grid was built.
+      const counts = [1000, 2000, 5000, 10000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000];
+      const count = counts.find(count => rn(Math.sqrt((width * height) / count), 2) === graph?.spacing);
+      return count ?? (Array.isArray(graph?.points) && graph.points.length ? graph.points.length : 10000);
     }
   }
 
-  migrateSettings(migrated, mapVersion);
-  data[1] = JSON.stringify(migrated);
+  /** Records an older version did not write, as those of a map with nothing in them */
+  private addMissingRecords(data: string[]): void {
+    data[29] ||= JSON.stringify([{ i: 0, name: "No religion" }]);
+    data[30] ||= "[0]"; // provinces
+    data[36] ||= "{}"; // the routes of each cell
+    for (const index of LIST_RECORDS) data[index] ||= "[]";
+    for (const index of CELL_RECORDS) data[index] ||= data[16].replace(/[^,]+/g, "0"); // a zero for each cell
+  }
 
-  function getLegacyPoints(serialized: string, width: number, height: number): number {
-    const graph = safeParseJSON(serialized ?? "");
-    if (typeof graph?.cellsDesired === "number" && graph.cellsDesired > 0) return graph.cellsDesired;
+  // rendered for the geometry the steps measure, in a shadow root so its ids never meet the live map's
+  private parseSvg(markup: string): ShadowRoot {
+    const host = document.createElement("div");
+    host.style.cssText =
+      "position: fixed; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none";
+    document.body.append(host);
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = markup;
+    return root;
+  }
 
-    // Frozen legacy density choices; spacing was rounded to two decimals when the grid was built.
-    const counts = [1000, 2000, 5000, 10000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000];
-    const count = counts.find(count => rn(Math.sqrt((width * height) / count), 2) === graph?.spacing);
-    return count ?? (Array.isArray(graph?.points) && graph.points.length ? graph.points.length : 10000);
+  /** v1.160.0 keeps the edited and custom name bases in `options.map.nameBases` under stable ids */
+  async updateNameBases(data: string[]): Promise<void> {
+    const legacy = NAME_BASES.slice(0, LEGACY_BASES).map(({ id }) => id);
+    const taken = NAME_BASES.map(({ id }) => id);
+
+    const stored = data[31] ? this.splitNameBases(data[31]) : [];
+    const ids = stored.map(([name, min, max, doubled, , names = ""], index) => {
+      if (names.split(",").length <= 2 && legacy[index]) return legacy[index];
+      const id = NameBases.uniqueId(
+        name,
+        taken.filter(id => id !== legacy[index]) // a shipped base edited in its place
+      );
+      taken.push(id);
+      NameBases.add(NameBases.compose(id, name, [+min, +max], names ? names.split(",") : [], doubled));
+      return id;
+    });
+
+    for (const culture of (pack.cultures ?? []) as { base: string | number }[])
+      if (typeof culture?.base === "number") culture.base = (data[31] ? ids : legacy)[culture.base] ?? legacy[0];
+    await NameBases.loadUsed();
+  }
+
+  // the record never escaped its "/" separator: a slash typed into a field splits a base, so pieces are joined back to six fields
+  private splitNameBases(record: string): string[][] {
+    const bases: string[][] = [];
+    let piece: string | null = null;
+    for (const part of record.split("/")) {
+      piece = piece === null ? part : `${piece}/${part}`;
+      if (piece.split("|").length < 6) continue;
+      bases.push(piece.split("|"));
+      piece = null;
+    }
+    if (piece !== null) bases.push(piece.split("|"));
+    return bases;
+  }
+
+  /** Notes of one entity collide into one */
+  private appendNote(ref: EntityRef, note: string): boolean {
+    if (!note) return true;
+    const existing = Notes.get(ref);
+    return Notes.set(ref, existing ? `${existing}${note}` : note);
+  }
+
+  /** A predefined culture's development by name; sets naming at random are skipped */
+  private getCultureDevelopment(name: string): number | undefined {
+    if (!this.cultureDevelopments) {
+      this.cultureDevelopments = new Map();
+      for (const set of Object.keys(CULTURE_SETS)) {
+        if (set === "english" || set === "random") continue;
+        for (const culture of Cultures.getDefault(0, set))
+          if (culture.development !== undefined) this.cultureDevelopments.set(culture.name, culture.development);
+      }
+    }
+    return this.cultureDevelopments.get(name);
   }
 }
 
-type LegacyBurgGroup = Omit<MapData["burgs"]["groups"][number], "biomes" | "states" | "cultures" | "religions"> & {
-  biomes?: number[] | string;
-  states?: number[] | string;
-  cultures?: number[] | string;
-  religions?: number[] | string;
-};
-
-interface LegacyCampaign {
-  name: string;
-  start: number;
-  end?: number;
-  attacker: number;
-  defender: number;
-}
+export const MapUpdate = new MapUpdateService();

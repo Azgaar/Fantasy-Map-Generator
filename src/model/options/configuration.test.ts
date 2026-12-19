@@ -58,9 +58,6 @@ it("never carries a loaded file's view-only flag into the next session", () => {
   expect(JSON.parse(localStorage.getItem("fmg-options")!).map).not.toHaveProperty("viewOnly");
   expect(options.map.viewOnly).toBe(true); // the open map stays view-only
 
-  const stored = Options.getDefaultOptions();
-  stored.map.viewOnly = true; // as an earlier version kept it
-  localStorage.setItem("fmg-options", JSON.stringify(stored));
   Options.restore();
   expect(options.map.viewOnly).toBeUndefined();
 });
@@ -378,38 +375,6 @@ describe("a file describes its map", () => {
   });
 
   describe("one object, one key", () => {
-    const LEGACY = {
-      uiSize: "1.4",
-      tooltipSize: "20",
-      themeColor: "#123456",
-      transparency: "30",
-      shapeRendering: "geometricPrecision",
-      onloadBehavior: "lastSaved",
-      emblemShape: "heater",
-      autosaveInterval: "5",
-      tileCols: "4",
-      noReminder: "true",
-      statesNumber: "99" // a pin from the same scheme, which the object answers for now
-    };
-
-    it("adopts the preferences that used to keep a key of their own, then drops the namespace", () => {
-      for (const [key, value] of Object.entries(LEGACY)) localStorage.setItem(key, value);
-
-      Options.restore();
-
-      expect(options.app.ui.size).toBe(1.4);
-      expect(options.app.ui.tooltipSize).toBe(20);
-      expect(options.app.ui.themeColor).toBe("#123456");
-      expect(options.app.ui.transparency).toBe(30);
-      expect(options.app.performance.shapeRendering).toBe("geometricPrecision");
-      expect(options.app.onLoad).toBe("lastSaved");
-      expect(options.app.emblems.shape).toBe("heater");
-      expect(options.app.autosave).toEqual({ interval: 5, remind: false });
-      expect(options.app.export.tiles.cols).toBe(4);
-
-      for (const key of Object.keys(LEGACY)) expect(localStorage.getItem(key)).toBeNull();
-    });
-
     it("keeps every preference in the one stored object", () => {
       Options.set(o => (o.app.ui.tooltipSize = 22));
       Options.persist();

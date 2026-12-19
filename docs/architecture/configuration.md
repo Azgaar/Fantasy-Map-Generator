@@ -278,10 +278,12 @@ whose old keys carry neither the vocabulary nor the shape the current ones claim
 _underneath_ the stored object rather than after it, so its values are validated like any other
 untrusted store.
 
-All of it lives in `auto-update.ts`. `migrateSettings(settings, version)` is the one place a change to
-the settings' shape is written, gated on the version. It serves both stores: `migrateLegacySettings`
-passes it the settings of a file, `migrateStoredOptions` what this browser kept from an older version,
-at its first boot of the new one.
+All of it lives in `src/services/migrations/options-update.ts`. `OptionsUpdate.updateMap(map, version)` is the one place a change to
+the options' shape is written, gated on the version. It serves both stores. `OptionsUpdate.updateStored` runs
+it at boot on what this browser kept from an older version, before `Options.restore` reads it, and
+adopts the per-control keys on the way. `MapUpdate.updateSettings` in `map-update.ts` runs it as a step of a
+file's update, once the file's old records are one settings object. The schema and `Options` know the
+current shape only.
 
 ---
 
