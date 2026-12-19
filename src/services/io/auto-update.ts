@@ -2497,8 +2497,13 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     // v1.163.0 reworks the climate model
 
     // the bands of the Temperature layer no longer lie over one another: the same look takes twice the opacity
-    const opacity = Number(styles.temperature.attrs["fill-opacity"]);
-    if (opacity > 0) styles.temperature.attrs["fill-opacity"] = Math.min(1, opacity * 2);
+    const record = data[48] ? safeParseJSON(data[48]) : undefined;
+    const temperature = record?.temperature?.attrs;
+    const opacity = Number(temperature?.["fill-opacity"]);
+    if (opacity > 0) {
+      temperature["fill-opacity"] = Math.min(1, opacity * 2);
+      data[48] = JSON.stringify(record);
+    }
   }
 }
 

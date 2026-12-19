@@ -349,7 +349,7 @@ describe("v1.151.2 label group display cleanup", () => {
     return record;
   }
 
-  it("strips display from stored label group styles, keeping the rest of the record", async () => {
+  it("strips display from stored label group styles, keeping the rest of the labels", async () => {
     const data: string[] = [];
     data[48] = JSON.stringify(
       stylesRecord("text-shadow: white 0px 0px 4px; display: none; transform: translate(0em, -0.4em)")
@@ -358,7 +358,7 @@ describe("v1.151.2 label group display cleanup", () => {
     await resolveVersionConflicts("1.151.1", data);
 
     const expected = stylesRecord("text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)");
-    expect(JSON.parse(data[48])).toEqual(expected);
+    expect(JSON.parse(data[48]).labels).toEqual(expected.labels);
   });
 
   it("stores null when display was the only declaration", async () => {
@@ -1602,6 +1602,19 @@ describe("v1.162.1 relief and goods icon lines", () => {
 });
 
 describe("v1.163.0 climate", () => {
+  it("doubles the Temperature fill opacity the file saved, up to full", async () => {
+    const migrate = async (opacity: number) => {
+      const record = structuredClone(Styles.defaults) as any;
+      record.temperature.attrs["fill-opacity"] = opacity;
+      const data: string[] = [];
+      data[48] = JSON.stringify(record);
+      await resolveVersionConflicts("1.162.0", data);
+      return JSON.parse(data[48]).temperature.attrs["fill-opacity"];
+    };
+    expect(await migrate(0.3)).toBe(0.6);
+    expect(await migrate(0.7)).toBe(1);
+  });
+
   it("turns the six wind tiers into prevailing winds at the old angles and dates the map 15 July", () => {
     const data = ["", JSON.stringify(Options.getDefaultOptions().map)];
     const old = JSON.parse(data[1]);
