@@ -117,7 +117,7 @@ const columns: EditorColumn<MarketDealRow>[] = [
     width: "6em",
     sortBy: row => row.income
   },
-  { key: "actions", width: "1.4em", permanent: true, hidden: true }
+  { key: "actions", width: "1.4em", permanent: true }
 ];
 
 const marketDealsTable = initEditorTable<MarketDealRow>({

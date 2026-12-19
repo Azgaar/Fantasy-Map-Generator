@@ -27,7 +27,7 @@ Customizable parameters are:
 - **Icon** - unit symbol, chosen in the icon picker: an emoji or short text (the defaults), a built-in icon or a custom icon linked or uploaded to the map. Emoji look different in different systems and browsers. See [Icons](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Icons)
 - **Name** - a unique unit name. Regiments follow a renamed unit
 - **Goods** - goods that equip the unit, such as arms for infantry or horses for cavalry. Click the cell to pick them; `none` means the unit needs no goods. A state fields only as many troops of the unit as its goods can equip, the rest serve as levies. See [Goods and levies](#goods-and-levies) below
-- **Biomes**, **States**, **Cultures**, **Religions** - optional limitations. By default a unit is generated everywhere (`all`); click the cell to restrict the unit to selected biomes, states, cultures or religions. The cell then shows how many are allowed, or the emblems of the allowed states. A cell or burg that fails any active limitation produces no troops of that unit
+- **Köppen**, **States**, **Cultures**, **Religions** - optional limitations. By default a unit is generated everywhere (`all`); click the cell to restrict the unit to selected Köppen climate classes, states, cultures or religions. The cell then shows how many are allowed, or the emblems of the allowed states. A cell or burg that fails any active limitation produces no troops of that unit
 - **Rural** - the most of the rural population, in percent, that can be raised to the unit. It defines how many troops of this unit are generated per cell population point at most: the number is then adjusted by the rules described in the next section, and a state lacking the unit's goods raises fewer. Set to 0 if you want the unit to be generated in burgs only
 - **Urban** - the most of the urban population, in percent, that can be raised to the unit. Works the same as _rural_, but for burg population
 - **Crew** - average number of people in one unit. Like tank crew is usually 4. This number is used for total people calculation and does not affect unit _power_ at all
@@ -103,8 +103,8 @@ The possession-specific divider is applied in 3 cases only:
 
 The cell type is determined by biome first, elevation second:
 
-- **Nomadic** — Hot desert, Cold desert, Savanna or Grassland
-- **Wetland** — Tropical rainforest, Temperate rainforest, Taiga or Wetland
+- **Nomadic** — a biome of the _nomadic_ type: Hot desert, Cold desert and Grassland by default
+- **Wetland** — any other biome of the _wetland_ type: Wetland by default
 - **Highland** — any other biome at height 70 or above
 - **Generic** — everything else, all modifiers are 1
 

@@ -9,6 +9,7 @@ import {
   CLIPS,
   CONTOUR_INTERVALS,
   CONTOUR_MODES,
+  FLOW_DISPLAYS,
   FONT_STYLES,
   FONT_WEIGHTS,
   HACHURE_MODES,
@@ -22,6 +23,7 @@ import {
   RELIEF_SETS,
   TEXT_DECORATIONS,
   WAVE_TYPES,
+  WIND_COLORS,
   ZOOM_SIZES,
   type ZoomSize
 } from "@/data/style-choices";
@@ -473,6 +475,18 @@ const padding = (side: string) =>
     tip: t("Background element padding in pixels")
   });
 
+// the trails or arrows of the Winds and Currents layers
+const flowDisplay = choice(FLOW_DISPLAYS, {
+  label: t("Display"),
+  tip: t("Moving trails, or still arrows as in exported images")
+}).default("animation");
+const flowOptions = {
+  density: range(0.2, 3, { label: t("Density"), range: [0.2, 3], step: 0.1 }),
+  length: range(0.2, 3, { label: t("Length"), range: [0.2, 3], step: 0.1 }),
+  speed: range(0.2, 3, { label: t("Speed"), range: [0.2, 3], step: 0.1 }),
+  width: range(0.2, 4, { label: t("Width"), range: [0.2, 4], step: 0.1 })
+};
+
 export const stylesSchema = z.strictObject({
   biomes: z.strictObject({ attrs: z.strictObject({ opacity, filter }) }),
   borders: z.strictObject({
@@ -536,6 +550,17 @@ export const stylesSchema = z.strictObject({
       "font-size": variant(fontSizePx, { effect: "draw" }), // the renderer derives the drawn size from it
       filter,
       mask: clip
+    })
+  }),
+  currents: z.strictObject({
+    attrs: z.strictObject({ opacity }),
+    options: z.strictObject({
+      display: flowDisplay,
+      warm: solidColor({ label: t("Warm") }),
+      cold: solidColor({ label: t("Cold") }),
+      neutral: solidColor({ label: t("Neutral") }).default("#ffffff"),
+      shading: flag({ label: t("Shading") }).default(false),
+      ...flowOptions
     })
   }),
   cultures: z.strictObject({ attrs: z.strictObject({ opacity, ...strokeGroup, filter }) }),
@@ -655,6 +680,7 @@ export const stylesSchema = z.strictObject({
   }),
   heightmap: z.strictObject({ groups: z.strictObject({ landHeights, oceanHeights }) }),
   ice: z.strictObject({ attrs: z.strictObject({ opacity, fill, ...strokeGroup, filter }) }),
+  koppen: z.strictObject({ attrs: z.strictObject({ opacity, filter, mask: clip }) }),
   journeys: z.strictObject({
     attrs: z.strictObject({ opacity, ...dashGroup, filter, mask: clip }),
     options: z
@@ -869,7 +895,10 @@ export const stylesSchema = z.strictObject({
     })
   }),
   precipitation: z.strictObject({
-    attrs: z.strictObject({ opacity, fill, ...strokeGroup, filter, mask: clip })
+    attrs: z.strictObject({ opacity, fill, ...strokeGroup, filter, mask: clip }),
+    options: z.strictObject({
+      mode: choice({ circles: t("Circle"), fill: t("Fill") }, { label: t("Style"), effect: "draw" })
+    })
   }),
   provinces: z.strictObject({ attrs: z.strictObject({ opacity, filter }) }),
   relief: z.strictObject({
@@ -1027,6 +1056,23 @@ export const stylesSchema = z.strictObject({
     })
   }),
   trade: z.strictObject({ attrs: z.strictObject({ opacity, filter }) }),
+  winds: z.strictObject({
+    attrs: z.strictObject({ opacity }),
+    options: z.strictObject({
+      display: flowDisplay,
+      colorBy: choice(WIND_COLORS, {
+        label: t("Color by"),
+        tip: t("Wet and dry colors, or a color for each force of the Beaufort scale")
+      }).default("humidity"),
+      wet: solidColor({ label: t("Wet") }),
+      dry: solidColor({ label: t("Dry") }),
+      shading: flag({ label: t("Shading") }).default(true),
+      storms: solidColor({ label: t("Storms") }).default("#5a3d8c"),
+      hurricanes: solidColor({ label: t("Hurricanes") }).default("#c0392b"),
+      calms: solidColor({ label: t("Calms") }).default("#f2d24b"),
+      ...flowOptions
+    })
+  }),
   vignette: z.strictObject({
     attrs: z.strictObject({ opacity, fill, mask, filter }),
     options: meta(

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
+import { Koppen } from "@/model/physical/climate/koppen";
 import type { Burg } from "./burgs-generator";
 import { Burgs } from "./burgs-generator";
 
@@ -548,6 +549,7 @@ describe("BurgsModule.getPreview — Watabou river and coast", () => {
     });
     Object.assign(Routes, { isCrossroad: () => false, getConnectivityRate: () => 0 });
     vi.stubGlobal("grid", { cells: { temp: [20] } });
+    vi.spyOn(Koppen, "getClass").mockReturnValue("Cfb");
     // River 5 passes coastal cell 1 and meets the sea at cell 2; cell 4 is a riverless coast.
     vi.stubGlobal("pack", {
       cells: {

@@ -451,7 +451,7 @@ Assistant services (no world state, no DOM)
     - FMG has hundreds of possible edits, and the registry grows one well-scoped operation at a time, in the order of "Operations catalogue". Arbitrary writes are never allowed.
 
 12. **Proposals (controller layer).** One mechanism for every operation:
-    - **Dry run.** Copy the map into a draft, run the operations in order on the draft, and compare it with the live map. The live map is never written, so proposing changes nothing, and whatever an operation writes outside the recorded data is dropped with the draft. Cell geometry, which no operation edits, is shared rather than copied. The recorded data is the same for every operation: the entity collections (burgs, states, provinces, cultures, religions, biomes, features, markers, zones, rivers, routes, added labels, journeys, markets, goods) — every type that can hold a note — compared by `i`, and the per-cell ownership fields (burg, state, province, culture, religion, rivers, route links). A dry run takes tens of milliseconds. The comparison is the proposal's **Change**: every changed path with its before and after values, including the side effects the methods made. If any operation throws, the draft is dropped and the whole proposal fails with that message, so a batch is all or nothing.
+    - **Dry run.** Copy the map into a draft, run the operations in order on the draft, and compare it with the live map. The live map is never written, so proposing changes nothing, and whatever an operation writes outside the recorded data is dropped with the draft. Cell geometry, which no operation edits, is shared rather than copied. The recorded data is the same for every operation: the entity collections (burgs, states, provinces, cultures, religions, biomes, features, markers, zones, rivers, routes, added labels, journeys, markets, goods) — every type that can hold a note — compared by `i`, the per-cell fields listed in `controllers/assistant/fields.ts`, and the map's lore, style, biomes matrix and climate inputs. After climate operations the draft's map follows its new climate (`updateClimate`), once for a run of them. A dry run takes tens of milliseconds. The comparison is the proposal's **Change**: every changed path with its before and after values, including the side effects the methods made. If any operation throws, the draft is dropped and the whole proposal fails with that message, so a batch is all or nothing.
     - **Card rows** come from the Change. Paths are labelled through the entity lookup ("Burg Vel · name"), and notes are rendered as a preview.
     - **Apply** checks that the map id matches and every "before" value still holds, writes the "after" values, redraws the layers that show the changed data and refreshes open editors. The layers follow from the Change, not from the operations: one table maps each entity field and cell field to the layers that draw it (`controllers/assistant/redraw.ts`).
     - **Undo** checks that every "after" value still holds, then writes the "before" values in reverse order and redraws.
@@ -590,7 +590,20 @@ Names follow one pattern: `rename`, `recolor`, `set<Field>`, `add`, `create` or 
 | Add a custom biome                                | `Biomes.add(name, color, habitability)`               | Registered             |
 | Remove a custom biome no cell uses                | `Biomes.remove(biomeId)`                              | Registered             |
 | Paint cells, restore the generated biomes         | `Biomes.setCells(biomeId, cells)`, `Biomes.restore()` | Registered             |
+| Biome rules, and the cells defined by them        | `Biomes.setRules(biomeId, rules)`, `restoreRules()`, `define()`                           | Registered |
 | Relief icon pool and density (Relief pool editor) | `Biomes.setReliefPool(biomeId, pool, density)`        | Snapshot: relief icons |
+
+**Climate**
+
+The inputs are `options.map.climate`, keyed `climate`. Applying one also writes the temperature and precipitation of the grid cells, rivers, biomes and lakes; the card shows these as counts.
+
+| Edit (Climate Editor)                         | Operation                                                                         | Status     |
+| --------------------------------------------- | --------------------------------------------------------------------------------- | ---------- |
+| Temperatures at the equator and the poles     | `Climate.setTemperature(equator, northPole, southPole)`                           | Registered |
+| Precipitation                                 | `Climate.setPrecipitation(percent)`                                               | Registered |
+| Prevailing winds                              | `Climate.setWinds(winds)`, `restoreWinds()`                                       | Registered |
+| Anomalies                                     | `Climate.setAnomalies(anomalies)`                                                 | Registered |
+| Monsoons, gyres                               | `Climate.setMonsoons`, `setGyres`: a list given by hand stops the model placing its own | No   |
 
 **Features and lakes**
 
@@ -699,7 +712,7 @@ Names follow one pattern: `rename`, `recolor`, `set<Field>`, `add`, `create` or 
 | Edit (where)                                                                   | Operation                                                              | Status                   |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------ |
 | Good name, icon, color, price, unit, tags (Good editor)                        | `Goods.rename`, `setIcon`, `recolor`, `setPrice`, `setUnit`, `setTags` | Registered               |
-| Good chance, recipes, biome output, multipliers, demand coverage (Good editor) | `Goods.setProduction(goodId, rules)`                                   | Registered               |
+| Good chance, recipes, Köppen output, multipliers, demand coverage (Good editor) | `Goods.setProduction(goodId, rules)`                                   | Registered               |
 | Add, remove a good, restore defaults, assign a good to a cell (Goods editor)   | `Goods.add`, `remove`, `restore()`, `setCells(goodId, cells)`          | Snapshot: `cells.good`   |
 | Market name, color (Market overview, Markets overview)                         | `Markets.rename(marketId, name)`, `recolor(marketId, color)`           | Registered               |
 | Add at a burg, relocate, remove, paint territory                               | `Markets.add(burgId)`, `move(marketId, burgId)`, `remove`, `setCells`  | Snapshot: `cells.market` |
@@ -719,7 +732,7 @@ The rows above hold `Biomes.setReliefPool`, which waits on relief icons; goods a
 
 | Edit (where)                                                      | Operation                                                                              | Status     |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------- |
-| Map name, year, era and its short form, description (Lore editor) | `Lore.rename(name)`, `setYear(year)`, `setEra(era, eraShort?)`, `setDescription(text)` | Registered |
+| Map name, year, day, era and its short form, description (Lore editor) | `Lore.rename(name)`, `setYear(year)`, `setDay(month, day)`, `setEra(era, eraShort?)`, `setDescription(text)` | Registered |
 
 **Style.** The snapshot records `styles` as one record, keyed `style`, its rows by store path (`ocean.groups.base.attrs.fill`). Apply and Undo run each value's declared effect, as the Style tab does. A value whose effect regenerates the relief (`relief.options.density`) is refused: Undo cannot restore the icons. A preset is a file: `Proposals.prepare` loads the presets a batch names before it runs. `read_docs(["Styles"])` lists the elements, presets and choices from the schema; `["Styles: ocean"]` each path with its type and current value.
 
@@ -735,7 +748,7 @@ The rows above hold `Biomes.setReliefPool`, which waits on relief icons; goods a
 | View                 | layers, zoom, fog, highlight, legends, filters, percentages, charts, extinct religions, displayed goods, the minimap, the 3D view, cell details, elevation profiles, temperature graphs, hierarchy trees, markers in radius, production chains | change what is shown, not the map                                                           |
 | Files                | save, load, export (SVG, PNG, JPEG, tiles, GeoJSON, JSON), every editor's CSV or JSON download and upload, custom emblem and icon uploads, heightmap templates, style presets                                                                  | a file the user asks for is built with `read_map`; uploads need the user's file             |
 | Regeneration         | Tools › Regenerate (burgs, cultures, economy, emblems, goods, ice, markers, markets, military, population, production, provinces, relief, religions, rivers, routes, states, state labels, zones), regenerate relations, recalculate military  | replaces a whole layer with random results; a batch of specific edits says what will change |
-| Terrain and new maps | Heightmap editor (brushes, templates, image converter), Wrap tool, World configurator, Submap, Transform, new map                                                                                                                              | rebuilds the graph, heights or climate, and everything generated from them                  |
+| Terrain and new maps | Heightmap editor (brushes, templates, image converter), Wrap tool, World Editor, Climate Editor, Submap, Transform, new map                                                                                                                              | rebuilds the graph or heights, and everything generated from them                  |
 | Settings             | Options, Units editor, saving style presets, burg, label, lake and route group definitions, marker generation settings, military unit types, relief rules, coastline defaults, trade animation                                                 | configuration, not map data                                                                 |
 | Hand-drawn geometry  | river, route, label and journey path points, measurers                                                                                                                                                                                         | shapes drawn with the mouse; the model has no sensible coordinates for them                 |
 | Code                 | a good's distribution function (Good and Distribution editors)                                                                                                                                                                                 | JavaScript the app runs; the Assistant never writes code into the map                       |

@@ -74,7 +74,7 @@ A generated burg's cell is at least 5 (`MIN_BURG`), a town being past the forage
 
 - **Generation**: its own step in the generation and erosion pipelines, right after routes, so state forms and markets can read it ([generation-pipeline.ts](../../src/model/generation-pipeline.ts)). It reads the cultures, burgs, rivers, coast and biomes, and draws no random numbers, so its place does not change the rest of the map.
 - **Map restoration** (resample, submap, heightmap edits): `restoreDevelopment` carries each peopled cell's level over, painted levels included, and generates it for land that had no people, before the economy is rebuilt.
-- **Load**: read from `.map` record 55. A map older than v1.157.0 gets it in auto-update (`addDevelopment`): cultures without a level get the predefined culture's of the same name (`Cultures.getDefaultDevelopment`), skipping the English and Random sets that name at random, and the field is made. Its default goods get their tiers by name (`Goods.getDefaultDevelopment`).
+- **Load**: read from `.map` record 55. A map older than v1.157.0 gets it in the map update (`addDevelopment`): cultures without a level get the predefined culture's of the same name, skipping the English and Random sets that name at random, and the field is made. Its default goods get their tiers by name (`Goods.getDefaultDevelopment`).
 - **Not on edits**: changing a culture, its level or type or a biome's offset does not remake the field; routes never enter it; the economy reads it as it was made. The Development Editor's Regenerate makes it again. Burgs and population keep it in step on their own (see above).
 
 ## Editing

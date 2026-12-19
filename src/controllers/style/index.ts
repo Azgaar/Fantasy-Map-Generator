@@ -1,18 +1,22 @@
 // The Style tab's editor
 import "@/ui/elements/slider-input";
+import { range } from "d3";
 import type { z } from "zod";
 import { Controllers } from "@/controllers";
 import { VIGNETTE_PRESET_LABELS } from "@/data/id-labels";
 import { layerLabel } from "@/data/layer-labels";
 import { VIGNETTE_PRESETS } from "@/data/vignette-presets";
 import { Options } from "@/model/options/options-model";
+import { Dates } from "@/model/story/dates";
 import { styleMeta, stylesSchema } from "@/model/styles/styles-schema";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
 import { type LayerId, Layers } from "@/renderers/layers";
 import { StyleWriter } from "@/renderers/style-writer";
 import { StylePresetsService } from "@/services/style-presets";
 import type { StyleElement, StyleSelection } from "@/types/styles";
 import { App } from "@/ui/app-commands";
+import { Dialog } from "@/ui/dialog/dialog";
 import { invokeActiveZooming } from "@/ui/map/zoom";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -310,6 +314,33 @@ class StyleEditorController {
       );
       extra.dataset.field = "showAll";
       this.rootBody(form).append(extra);
+    }
+
+    if (["temperature", "precipitation", "winds", "currents"].includes(sel.element)) {
+      const { month, day } = options.map.lore.calendar;
+      const select = document.createElement("select");
+      select.append(
+        new Option(t("Year"), "annual"),
+        new Option(`${t("Current date")}: ${day} ${Dates.monthName(month)}`, "date"),
+        ...range(1, 13).map(month => new Option(Dates.monthName(month), String(month)))
+      );
+      select.value = String(options.app.climate.mode);
+      select.addEventListener("change", () => {
+        Options.set(options => {
+          options.app.climate.mode =
+            select.value === "annual" || select.value === "date" ? select.value : +select.value;
+        });
+        ClimateDisplay.preview = null;
+        Layers.draw("temperature", "precipitation", "winds", "currents");
+        if (Dialog.isOpen("climateEditor")) void Controllers.ClimateEditor.refresh();
+      });
+      const extra = this.extraRow(
+        t("Month"),
+        t("Temperature, Precipitation, Winds and Currents show the same month; the map's date is kept"),
+        select
+      );
+      extra.dataset.field = "month";
+      this.rootBody(form).prepend(extra);
     }
   }
 

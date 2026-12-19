@@ -79,6 +79,11 @@ beforeEach(() => {
   });
 });
 
+// biomes are a definition set: they live in the options, not in the pack
+const setBiomes = (list: object[]) => {
+  options.map.biomes = list as never;
+};
+
 describe("recolor", () => {
   it.each([
     ["States", "states"],
@@ -88,12 +93,20 @@ describe("recolor", () => {
     ["Biomes", "biomes"],
     ["Zones", "zones"]
   ])("%s.recolor sets a HEX color and rejects anything else", (model, key) => {
-    vi.stubGlobal("pack", { events: [], [key]: [{ i: 0 }, { i: 1, color: "#000000" }, { i: 2, removed: true }] });
+    const list: { i: number; color?: string; removed?: boolean }[] = [
+      { i: 0 },
+      { i: 1, color: "#000000" },
+      { i: 2, removed: true }
+    ];
+    if (model === "Biomes") {
+      vi.stubGlobal("pack", { events: [] });
+      setBiomes(list);
+    } else vi.stubGlobal("pack", { events: [], [key]: list });
     const owner = MODELS[model];
     owner.recolor(1, "#A1B2C3");
-    expect(pack[key as "states"][1].color).toBe("#A1B2C3");
+    expect(list[1].color).toBe("#A1B2C3");
     owner.recolor(1, "red");
-    expect(pack[key as "states"][1].color).toBe("#ff0000");
+    expect(list[1].color).toBe("#ff0000");
     expect(() => owner.recolor(1, "not a color")).toThrow("HEX color");
     expect(() => owner.recolor(1, 5)).toThrow("HEX color");
     if (model !== "Zones") expect(() => owner.recolor(2, "#fff")).toThrow("does not exist");
@@ -232,13 +245,14 @@ describe("Cultures and Religions", () => {
 
 describe("Biomes", () => {
   it("renames and sets habitability", () => {
-    vi.stubGlobal("pack", { events: [], biomes: [{ i: 0, name: "Marine", habitability: 0 }] });
+    vi.stubGlobal("pack", { events: [] });
+    setBiomes([{ i: 0, name: "Marine", habitability: 0 }]);
     Biomes.rename(0, "Deep sea");
     Biomes.setHabitability(0, 40);
-    expect(pack.biomes[0]).toMatchObject({ name: "Deep sea", habitability: 40 });
+    expect(options.map.biomes[0]).toMatchObject({ name: "Deep sea", habitability: 40 });
     expect(() => Biomes.setHabitability(0, -5)).toThrow("non-negative");
     Biomes.setDevelopment(0, -6);
-    expect(pack.biomes[0].development).toBe(-6);
+    expect(options.map.biomes[0].development).toBe(-6);
     expect(() => Biomes.setDevelopment(0, 51)).toThrow("from -50 to 50");
     expect(() => Biomes.rename(3, "X")).toThrow("Biome 3 does not exist");
   });
@@ -916,30 +930,26 @@ describe("Biomes and Features", () => {
   it("paints land cells with a living biome", () => {
     vi.stubGlobal("pack", {
       events: [],
-      biomes: [{ i: 0 }, { i: 1 }, { i: 2, removed: true }],
       cells: { i: [0, 1, 2], h: Uint8Array.from([10, 30, 30]), biome: Uint8Array.from([0, 1, 0]) }
     });
+    setBiomes([{ i: 0, types: ["water"] }, { i: 1 }, { i: 2, removed: true }]);
     Biomes.setCells(1, [2]);
     expect(() => Biomes.setCells(1, [0])).toThrow("is water");
-    expect(() => Biomes.setCells(0, [1])).toThrow("water biome");
+    expect(() => Biomes.setCells(0, [1])).toThrow("is land");
     expect(() => Biomes.setCells(2, [1])).toThrow("Biome 2 does not exist");
     expect([...pack.cells.biome]).toEqual([0, 1, 1]);
   });
 
-  it("adds custom biomes and removes only unused custom ones", () => {
-    vi.stubGlobal("pack", {
-      events: [],
-      biomes: Array.from({ length: 13 }, (_, i) => ({ i, name: `B${i}` })),
-      cells: { biome: Uint8Array.from([1, 12]) }
-    });
+  it("adds biomes and removes only unused ones", () => {
+    vi.stubGlobal("pack", { events: [], cells: { biome: Uint8Array.from([1, 12]) } });
+    setBiomes(Array.from({ length: 13 }, (_, i) => ({ i, name: `B${i}` })));
     expect(Biomes.add("Ashland", "#555555", 5)).toBe(13);
-    expect(pack.biomes[13]).toMatchObject({ i: 13, name: "Ashland", color: "#555555", habitability: 5 });
-    expect(() => Biomes.remove(12)).toThrow("generated biome");
+    expect(options.map.biomes[13]).toMatchObject({ i: 13, name: "Ashland", color: "#555555", habitability: 5 });
     pack.cells.biome[1] = 13;
     expect(() => Biomes.remove(13)).toThrow("still has cells");
     pack.cells.biome[1] = 12;
     Biomes.remove(13);
-    expect(pack.biomes[13].removed).toBe(true);
+    expect(options.map.biomes[13].removed).toBe(true);
   });
 
   it("sets subtypes within the type, lake groups and own coastlines", () => {

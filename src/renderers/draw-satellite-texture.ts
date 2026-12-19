@@ -1,42 +1,15 @@
 import { color as parseColor } from "d3";
 import * as THREE from "three";
-import { Biomes } from "@/model/physical/biomes-generator";
+import { KOPPEN_CLASSES, KOPPEN_CODES } from "@/data/koppen";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { Rivers } from "@/model/physical/river-generator";
+import { SEA_LEVEL } from "@/utils/height-utils";
 import { log } from "@/utils/logger";
 import { buildGridTexture, type ErosionBakeResult, gridSize, heightAt } from "./erosion-bake";
 
 let renderTarget: THREE.WebGLRenderTarget | null = null;
 
-// biome id -> satellite albedo and vegetation density
-const BIOME_SATELLITE: Array<{ color: [number, number, number]; density: number }> = [
-  { color: [0.24, 0.58, 0.71], density: 0 }, // 0 Marine (only near data edges)
-  { color: [0.89, 0.78, 0.57], density: 0.02 }, // 1 Hot desert
-  { color: [0.75, 0.68, 0.54], density: 0.05 }, // 2 Cold desert
-  { color: [0.62, 0.61, 0.34], density: 0.35 }, // 3 Savanna
-  { color: [0.45, 0.59, 0.25], density: 0.45 }, // 4 Grassland
-  { color: [0.25, 0.48, 0.18], density: 0.85 }, // 5 Tropical seasonal forest
-  { color: [0.17, 0.4, 0.15], density: 0.9 }, // 6 Temperate deciduous forest
-  { color: [0.11, 0.36, 0.13], density: 1 }, // 7 Tropical rainforest
-  { color: [0.13, 0.38, 0.15], density: 1 }, // 8 Temperate rainforest
-  { color: [0.15, 0.3, 0.18], density: 0.85 }, // 9 Taiga
-  { color: [0.6, 0.57, 0.46], density: 0.12 }, // 10 Tundra
-  { color: [0.93, 0.95, 0.97], density: 0 }, // 11 Glacier
-  { color: [0.26, 0.4, 0.23], density: 0.65 } // 12 Wetland
-];
-
-export function getSatelliteBiomeData(biomeId: number, fallbackBiomeId: number) {
-  const fallback = BIOME_SATELLITE[fallbackBiomeId] || BIOME_SATELLITE[0];
-  const builtIn = BIOME_SATELLITE[biomeId];
-  if (builtIn) return builtIn;
-
-  const customColor = parseColor(pack.biomes[biomeId].color)?.rgb();
-  if (!customColor) return fallback;
-
-  return {
-    color: [customColor.r / 255, customColor.g / 255, customColor.b / 255] as [number, number, number],
-    density: fallback.density
-  };
-}
+const WATER: [number, number, number] = [61, 148, 181]; // under the sea level, seen only near the data edges
 
 // R: temperature °C packed as t + 128
 // G: moisture (precipitation) capped at 30
@@ -75,32 +48,19 @@ function buildClimateTexture() {
   return buildGridTexture(data);
 }
 
-// RGB: satellite albedo of the cell's biome
-function buildBiomeTexture() {
-  const { temp, prec, h } = grid.cells;
-  const n = temp.length;
+// RGB: the colour of the cell's climate from above, A: its vegetation density
+function buildLandTexture() {
+  const { h } = grid.cells;
+  const tints = Object.fromEntries(
+    KOPPEN_CODES.map(code => {
+      const { r, g, b } = parseColor(KOPPEN_CLASSES[code].satellite)!.rgb();
+      return [code, [r, g, b, KOPPEN_CLASSES[code].vegetation * 255]];
+    })
+  );
 
-  const biomeOfGrid = new Uint8Array(n);
-  const assigned = new Uint8Array(n);
-  const gridIds = pack.cells.g;
-  const biomes = pack.cells.biome;
-  for (let p = 0; p < gridIds.length; p++) {
-    const gridId = gridIds[p];
-    if (!assigned[gridId]) {
-      biomeOfGrid[gridId] = biomes[p];
-      assigned[gridId] = 1;
-    }
-  }
-
-  const data = new Uint8Array(n * 4);
-  for (let i = 0; i < n; i++) {
-    const fallbackBiomeId = Biomes.getId(prec[i] + 4, temp[i], h[i], false);
-    const biomeId = assigned[i] ? biomeOfGrid[i] : fallbackBiomeId;
-    const { color, density } = getSatelliteBiomeData(biomeId, fallbackBiomeId);
-    data[i * 4] = color[0] * 255;
-    data[i * 4 + 1] = color[1] * 255;
-    data[i * 4 + 2] = color[2] * 255;
-    data[i * 4 + 3] = density * 255;
+  const data = new Uint8Array(h.length * 4);
+  for (let i = 0; i < h.length; i++) {
+    data.set(h[i] < SEA_LEVEL ? [...WATER, 0] : tints[Koppen.getGridClass(i)], i * 4);
   }
 
   return buildGridTexture(data);
@@ -124,7 +84,7 @@ const fragmentShader = /* glsl */ `
   uniform sampler2D uCoast;   // R: blurred land mask (0.5 = true coastline), G: water surface byte 0-100,
                               // B: river mask, A: lake group code * 40
   uniform sampler2D uClimate; // R: temperature C + 128, G: moisture (prec capped at 30), B: grid height (bathymetry)
-  uniform sampler2D uBiome;   // RGB: biome satellite albedo, A: vegetation density
+  uniform sampler2D uBiome;   // RGB: the climate's colour from above, A: vegetation density
   uniform vec2 uResolution;   // output size in px (>= field size when supersampling)
   uniform vec2 uFieldSize;    // baked field size in px (uField/uCoast texels)
   uniform vec2 uGridSize;     // grid raster size in pixels, for half-texel climate alignment
@@ -492,7 +452,7 @@ export function generateSatelliteTexture(
     coastTexture.needsUpdate = true;
 
     climateTexture = buildClimateTexture();
-    biomeTexture = buildBiomeTexture();
+    biomeTexture = buildLandTexture();
 
     // supersample the output past the field size (up to 2x): the procedural
     // detail (breakup/dither noise, strata, biome edges) is generated per

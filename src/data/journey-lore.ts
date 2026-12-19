@@ -1,3 +1,5 @@
+import type { BiomeType } from "./biomes";
+
 /** Where a party travels. `stay` is a halt, not a way of moving, so it is not one of these */
 export type TravelDomain = "land" | "water" | "air";
 
@@ -539,20 +541,14 @@ export const HIGHLAND_TERMS = ["mountains", "mountain passes"];
 export const UPLAND_TERMS = ["hills", "highlands"];
 export const UNKNOWN_WILD = "wilderness";
 
-export const BIOME_TERMS: Record<string, string> = {
-  Marine: "open water",
-  "Hot desert": "desert",
-  "Cold desert": "cold desert",
-  Savanna: "savanna",
-  Grassland: "grasslands",
-  "Tropical seasonal forest": "jungle",
-  "Temperate deciduous forest": "forest",
-  "Tropical rainforest": "rainforest",
-  "Temperate rainforest": "rainforest",
-  Taiga: "pine forest",
-  Tundra: "tundra",
-  Glacier: "ice",
-  Wetland: "marshes"
+/** how a leg speaks of a biome of a type; a biome of none is spoken of by its own name */
+export const BIOME_TERMS: Record<BiomeType, string> = {
+  water: "open water",
+  desert: "desert",
+  forest: "forest",
+  wetland: "marshes",
+  ice: "ice",
+  nomadic: "grasslands"
 };
 
 export const LEG_NAMES = {

@@ -51,6 +51,7 @@ To report a problem or propose a feature, see [Reporting bugs and suggesting ide
 [Markers](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Markers) ·
 [Journeys](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Journeys) ·
 [Chronicle](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Chronicle) ·
+[Climate](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Climate) ·
 [Economy](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Economy) ·
 [Military Forces](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Military-Forces) ·
 [Battle Simulator](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Battle-Simulator) ·

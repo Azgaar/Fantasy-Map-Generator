@@ -19,7 +19,7 @@ import { BattleReport, type ReportText } from "./battle-report";
 type OptionGroup = keyof BattleOptions;
 
 /** What the battle screen lends the dialog */
-export interface BattleContext {
+interface BattleContext {
   tickMs: number;
   onChange: (group: OptionGroup) => void;
   getSource: () => BattleSource & { report: ReportText };

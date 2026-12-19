@@ -6,11 +6,11 @@ import { NameBases } from "@/model/society/names/name-bases";
 import { Lore } from "@/model/story/lore";
 import "@/model/graph/grid-generator";
 import { Grid } from "@/model/graph/grid-generator";
+import { Options } from "@/model/options/options-model";
+import { Pins } from "@/model/options/pins";
 import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
-import { migrateLegacySettings } from "@/services/io/auto-update";
 import { safeParseJSON } from "@/utils/string-utils";
-import { Options } from "./options-model";
-import { Pins } from "./pins";
+import { MapUpdate } from "./map-update";
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -26,7 +26,7 @@ function legacyFile() {
 
 it("converts the pipe settings still written by master 1.151.2", () => {
   const data = legacyFile();
-  migrateLegacySettings("1.151.2", data);
+  MapUpdate.updateSettings("1.151.2", data);
   expect(safeParseJSON(data[1])).toBeTruthy();
 });
 
@@ -51,41 +51,41 @@ it("drops a setting the current shape no longer has, and keeps the rest of the s
 it("preserves the grid's legacy requested density", () => {
   const data = legacyFile();
   data[6] = JSON.stringify({ ...JSON.parse(data[6]), cellsDesired: 100000 });
-  migrateLegacySettings("1.143.1", data);
+  MapUpdate.updateSettings("1.143.1", data);
   Options.applyLoaded(JSON.parse(data[1]));
   expect(options.map.graph.points).toBe(100000);
 });
 
 it("recovers density from spacing when older saves omitted cellsDesired", () => {
   const data = legacyFile();
-  migrateLegacySettings("1.143.1", data);
+  MapUpdate.updateSettings("1.143.1", data);
   Options.applyLoaded(JSON.parse(data[1]));
   expect(options.map.graph.points).toBe(10000);
 });
 
 it("leaves current JSON settings intact on repeated migration", () => {
   const data = legacyFile();
-  migrateLegacySettings("1.151.2", data);
+  MapUpdate.updateSettings("1.151.2", data);
   const migrated = data[1];
-  migrateLegacySettings("1.151.2", data);
+  MapUpdate.updateSettings("1.151.2", data);
   expect(data[1]).toBe(migrated);
 });
 
 it("preserves legacy burg groups with comma-separated biome filters through a reload", () => {
   const data = readFileSync("tests/fixtures/1.139.4.map", "utf8").split("\r\n");
-  migrateLegacySettings("1.139.4", data);
+  MapUpdate.updateSettings("1.139.4", data);
   Options.applyLoaded(JSON.parse(data[1]));
   const groups = structuredClone(options.map.burgs.groups);
 
   expect(groups).toHaveLength(9);
-  expect(groups.find(group => group.name === "caravanserai")?.biomes).toEqual([1, 2, 3]);
-  expect(groups.find(group => group.name === "trading_post")?.biomes).toEqual([5, 6, 7, 8, 9, 10, 11, 12]);
+  expect(groups.find(group => group.name === "caravanserai")?.koppen).toEqual(["Aw", "BWh", "BWk", "BSh"]);
+  expect(groups.find(group => group.name === "trading_post")?.koppen).not.toContain("BWh");
   Options.applyLoaded(JSON.parse(JSON.stringify(options.map)));
   expect(options.map.burgs.groups).toEqual(groups);
   expect(console.warn).not.toHaveBeenCalled();
 });
 
-it.each(["biomes", "states", "cultures", "religions"] as const)("normalizes legacy %s filters", key => {
+it.each(["states", "cultures", "religions"] as const)("normalizes legacy %s filters", key => {
   const data = legacyFile();
   const parts = data[1].split("|");
   const legacy = JSON.parse(parts[19]);
@@ -96,7 +96,7 @@ it.each(["biomes", "states", "cultures", "religions"] as const)("normalizes lega
   ];
   parts[19] = JSON.stringify(legacy);
   data[1] = parts.join("|");
-  migrateLegacySettings("1.143.1", data);
+  MapUpdate.updateSettings("1.143.1", data);
   Options.applyLoaded(JSON.parse(data[1]));
 
   expect(options.map.burgs.groups.map(group => group[key])).toEqual([[1, 2, 3], [], [4, 5]]);
@@ -119,7 +119,7 @@ it("repairs negative label zoom bounds already saved by legacy migrations", () =
   parts[19] = JSON.stringify(legacy);
   data[1] = parts.join("|");
 
-  migrateLegacySettings("1.143.1", data);
+  MapUpdate.updateSettings("1.143.1", data);
   Options.applyLoaded(JSON.parse(data[1]));
   expect(options.map.labels.groups.find(group => group.name === "forests")?.zoom).toEqual({ min: 0, max: 0 });
   expect(console.warn).not.toHaveBeenCalledWith('Options.applyLoaded: invalid "labels" values replaced with defaults');
@@ -166,14 +166,6 @@ it("names the map after its cultures, unless the name is pinned and pins are not
   expect(options.map.lore.name).not.toBe("");
   expect(options.map.lore.name).not.toBe("Pinned World");
   expect(Pins.has("mapName")).toBe(true);
-});
-
-it("adopts the user's legacy transport library", () => {
-  const transports = [{ i: 99, name: "Sky whale", speed: 30, domain: "air", hoursPerDay: 12 }];
-  localStorage.setItem("options-transports", JSON.stringify(transports));
-  Options.restore();
-  expect(options.map.transports).toEqual(transports);
-  expect(localStorage.getItem("options-transports")).toBeNull();
 });
 
 it("replaces the previous grid when generation asks for a different seed", async () => {
@@ -226,4 +218,15 @@ it("gives a map saved before the money unit the uncia, and keeps its other units
 
   expect(options.map.units.distance.unit).toBe("lg");
   expect(options.map.units.money.unit).toBe("uncia");
+});
+
+it("gives an older file the records its version did not write", () => {
+  const data = readFileSync("tests/fixtures/1.112.1.map", "utf8").split("\r\n");
+  const rivers = data[32];
+  expect(data[40]).toBeFalsy(); // no goods before v1.124.0
+  MapUpdate.updateRecords("1.112.1", data);
+  expect(data[40].split(",")).toHaveLength(data[16].split(",").length);
+  expect(new Set(data[40].split(","))).toEqual(new Set(["0"]));
+  expect(JSON.parse(data[56])).toEqual([]);
+  expect(data[32]).toBe(rivers);
 });

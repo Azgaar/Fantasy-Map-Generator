@@ -83,7 +83,7 @@ A relief icon is either a type slot, described below, or `{ icon }`: any icon re
 whatever the style's set. The renderer writes every `<use>` through `Icons.href`, so another family's set
 starts loading; `Relief.requiredIconSets` covers only the relief sets.
 
-A biome's **relief pool** (`pack.biomes[].icons`) weighs relief types and icon references for its lowland
+A biome's **relief pool** (`options.map.biomes[].icons`) weighs relief types and icon references for its lowland
 relief; a relief rule (`options.map.relief.rules`, see [the data model](data-model.md#relief)) carries its
 own pool for the cells it claims. Generation picks an entry with one roll against the cumulative weights in record order — the same
 entry the older list of repeated entries gave, so seeds reproduce — and a type entry then rolls its
@@ -284,11 +284,11 @@ Version 1.154 moved the icons out of `index.html` and derived every symbol id fr
 migrates old relief ids (`relief-mount-3-bw`) into descriptors after the style migrations, recovering pins
 against the incoming map's styles, and renames `#icon-<name>` to `#burgs-atlas-<name>` (or `#burgs-<name>`
 for names that already carried their style) / `#ports-<name>` in
-style records (`styles-legacy.ts`, so presets are covered too), `good-<name>` to `goods-<name>` and
+style records (`styles-update.ts`, so presets are covered too), `good-<name>` to `goods-<name>` and
 `good-custom-<id>` to `custom-goods-<id>` in the goods and field 45.
 
-Version 1.154.0 made every slot a bare icon reference. The 1.154.0 auto-update step migrates an older map,
-and startup (`adoptLegacyIconSlots` after restoring the options) migrates the unit types a browser keeps between maps:
+Version 1.154.0 made every slot a bare icon reference. The 1.154.0 step of the map update migrates an older map,
+and the options update (`OptionsUpdate.updateStored`, before the options are restored) migrates the unit types a browser keeps between maps:
 goods uploads in map field 45 become custom icons under their ids (field 45 is written empty since),
 inline `data:` images and URLs become one custom icon per distinct value, text becomes glyphs, and
 `#`-prefixed ids lose the `#`. Stored and shipped style presets are rewritten the same way by

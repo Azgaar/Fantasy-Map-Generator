@@ -123,7 +123,7 @@ export interface Module {
 
 // explicit inputs → data out. Deterministic, no DOM, trivially unit-tested
 function generate(seed: string): Module[] {
-  Math.random = Alea(seed); // seed once; same seed - same world
+  const random = Alea(`${seed}:modules`); // own stream; same inputs - same result
   return [];
 }
 

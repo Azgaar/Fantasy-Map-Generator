@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
+import { getDefaultBiomes } from "@/data/biomes";
 import { Pack } from "@/model/graph/pack-generator";
 import { MapEntities } from "./map-entities";
 
@@ -23,10 +24,10 @@ beforeEach(() => {
     journeys: [],
     markets: [],
     addedLabels: [],
-    religions: [],
-    biomes: []
+    religions: []
   } as unknown as typeof pack;
   options.map.goods = [];
+  options.map.biomes = getDefaultBiomes();
 });
 
 describe("resolveElementId", () => {
@@ -134,7 +135,7 @@ describe("shared entity geometry and context", () => {
       { i: 0, name: "First road" },
       { i: 5, removed: true }
     ] as unknown as typeof pack.routes;
-    pack.biomes = [{ i: 0, name: "Marine" }] as typeof pack.biomes;
+    options.map.biomes = [{ i: 0, name: "Marine" }] as typeof options.map.biomes;
     pack.journeys = [{ i: 0, name: "The Long Road", segments: [] }] as unknown as typeof pack.journeys;
     expect(MapEntities.collect("route").map(({ ref }) => ref.id)).toEqual([0]);
     expect(MapEntities.collect("biome").map(({ ref }) => ref.id)).toEqual([0]);
@@ -330,10 +331,6 @@ describe("records", () => {
         ],
         biome: [0, 1]
       },
-      biomes: [
-        { i: 0, name: "Marine" },
-        { i: 1, name: "Taiga" }
-      ],
       ice: [
         {
           i: 0,
@@ -363,6 +360,10 @@ describe("records", () => {
       map: {
         transports: [{ i: 2, name: "Galley", speed: 8, domain: "water" }],
         goods: [{ i: 0, name: "Salt" }],
+        biomes: [
+          { i: 0, name: "Marine" },
+          { i: 1, name: "Taiga" }
+        ],
         nameBases: []
       }
     } as unknown as typeof options;

@@ -1,5 +1,5 @@
 // What the app runs in: the desktop app or a browser, a local or a published build, a phone
-export type ElectronBridge = {
+type ElectronBridge = {
   isElectron: true;
   platform: string;
   versions: { electron: string; chrome: string; node: string };

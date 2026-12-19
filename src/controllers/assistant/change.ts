@@ -12,7 +12,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !ArrayBuffer.isView(value);
 const NAME_FIELDS = new Set(["name", "meaning", "removed"]);
 const WHOLE_FIELDS = new Set(["meaning"]); // recorded as one value, as its parts say nothing alone
-const isSame = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
+export const isSame = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 /** Where `items` were last appended to `list`, or -1 */
 function findAppended(list: unknown[], items: unknown[]): number {
@@ -27,6 +27,7 @@ export class Change {
   static readonly CELLS = "cells"; // the key of per-cell rows
   static readonly LORE = "lore"; // the key of the map's lore rows
   static readonly STYLE = "style"; // the key of the map's style rows, by store path
+  static readonly CLIMATE = "climate"; // the key of the climate's input rows
   static readonly DEALS = "deals"; // the key of the row of deals pruned with what they named
 
   /** Entities the change adds or removes, so they may be missing on one side */
@@ -44,7 +45,8 @@ export class Change {
       ...Change.cellRows(live, draft),
       ...Change.dealRows(live, draft),
       ...Change.recordRows(Change.LORE, live, draft),
-      ...Change.recordRows(Change.STYLE, live, draft)
+      ...Change.recordRows(Change.STYLE, live, draft),
+      ...Change.recordRows(Change.CLIMATE, live, draft)
     ];
   }
 
@@ -166,17 +168,19 @@ export class Change {
     return [{ key: Change.DEALS, field: "pruned", before: pruned, after: [] }];
   }
 
-  /** The map's lore or style, recorded field by field */
+  /** The map's lore, style or climate inputs, recorded field by field */
   private static recordRows(key: string, live: World, draft: World): Row[] {
-    const was = Change.recordOf(live, key);
-    return was ? Change.diff(was, Change.recordOf(draft, key)).map(row => ({ key, ...row })) : [];
+    const [was, now] = [Change.recordOf(live, key), Change.recordOf(draft, key)];
+    if (!was) return [];
+    return Change.diff(was, now).map(row => ({ key, ...row }));
   }
 
   private static isRecord(key: string): boolean {
-    return key === Change.LORE || key === Change.STYLE;
+    return RECORDS.has(key);
   }
 
   private static recordOf(world: World, key: string): Record<string, unknown> | undefined {
+    if (key === Change.CLIMATE) return world.climate as unknown as Record<string, unknown> | undefined;
     return (key === Change.LORE ? world.lore : world.styles) as Record<string, unknown> | undefined;
   }
 
@@ -325,3 +329,5 @@ export class Change {
     else node[last] = structuredClone(value);
   }
 }
+
+const RECORDS = new Set<string>([Change.LORE, Change.STYLE, Change.CLIMATE]);

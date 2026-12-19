@@ -32,7 +32,7 @@ const columns: EditorColumn[] = [
     tip: t("Icon size at the lowest height, growing with height. Each pool entry scales it")
   },
   { key: "relief", label: t("Relief"), width: "8em", permanent: true },
-  { key: "remove", width: "1.2em", permanent: true }
+  { key: "remove", width: "1.4em", permanent: true }
 ];
 
 const STYLE = /* css */ `
@@ -101,7 +101,7 @@ function render(): void {
       <div data-col="name"><input data-field="name" value="${escapeHtml(rule.name)}" data-tip="${t("Name")}" /></div>
       <div data-col="height" data-tip="${t("Height range: {{min}} to {{max}}", { min: getHeight(rule.height.min), max: getHeight(rule.height.max) })}">${range("height", rule.height, 'min="20" max="100" step="1"')}</div>
       <div data-col="temperature" data-tip="${sentences(t("Temperature range in °C"), t("An empty bound is open"))}">${range("temperature", rule.temperature, 'step="1" placeholder="any"')}</div>
-      <div data-col="biomes"><span class="ruleBiomes pointer" data-tip="${sentences(`${t("Biomes")}: ${limitationTip(rule.biomes, pack.biomes)}`, t("Click to change"))}">${biomesLabel(rule)}</span></div>
+      <div data-col="biomes"><span class="ruleBiomes pointer" data-tip="${sentences(`${t("Biomes")}: ${limitationTip(rule.biomes, options.map.biomes)}`, t("Click to change"))}">${biomesLabel(rule)}</span></div>
       <div data-col="size" data-tip="${t("Icon size at the lowest height, growing with height up to the second value")}">${range("size", rule.size, 'min="0.1" step="0.1"')}</div>
       <div data-col="relief">${poolPreviewHtml(rule.icons, rule.density, "rulePool")}</div>
       <span data-col="remove" data-tip="${t("Remove")}" class="icon-trash-empty"></span>
@@ -116,7 +116,7 @@ const biomesLabel = ({ biomes }: ReliefRule) =>
   !biomes?.length
     ? "all"
     : biomes.length === 1
-      ? (pack.biomes[biomes[0]]?.name ?? "1 biome")
+      ? (options.map.biomes[biomes[0]]?.name ?? "1 biome")
       : `${biomes.length} biomes`;
 
 const ruleOf = (element: Element): ReliefRule | undefined =>
@@ -167,7 +167,7 @@ function pickBiomes(rule: ReliefRule): void {
   pickLimitation({
     title: t("Limit rule"),
     heading: t("Biomes the {{rule}} rule claims", { rule: rule.name }),
-    items: pack.biomes,
+    items: options.map.biomes,
     allowed: rule.biomes,
     onApply: allowed => {
       if (allowed.length) rule.biomes = allowed;

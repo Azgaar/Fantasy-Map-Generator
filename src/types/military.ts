@@ -1,3 +1,5 @@
+import type { KoppenClass } from "@/data/koppen";
+
 export type MilitaryUnit = {
   icon: string;
   name: string;
@@ -11,7 +13,7 @@ export type MilitaryUnit = {
   morale: number; // steadiness: 1 is ordinary, lower breaks sooner
   type: string;
   separate: number;
-  biomes?: number[];
+  koppen?: KoppenClass[]; // the climates it is raised in
   states?: number[];
   cultures?: number[];
   religions?: number[];

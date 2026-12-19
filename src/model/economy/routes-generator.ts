@@ -328,7 +328,7 @@ class RoutesModule {
     if (pack.cells.h[next] < 20) return Infinity; // ignore water cells
     if (this.impassable[next]) return Infinity;
 
-    const habitability = pack.biomes[pack.cells.biome[next]].habitability;
+    const habitability = options.map.biomes[pack.cells.biome[next]].habitability;
     if (!habitability) return Infinity; // inhabitable cells are not passable (e.g. glacier)
 
     const distanceCost = distanceSquared(pack.cells.p[current], pack.cells.p[next]);

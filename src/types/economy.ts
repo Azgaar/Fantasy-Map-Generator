@@ -1,6 +1,7 @@
 // The economy's data shapes, free of the models that work on them
 
 import type { CultureType } from "@/data/culture-types";
+import type { KoppenClass } from "@/data/koppen";
 
 export type DemandCategory = "food" | "utilities" | "construction" | "military" | "luxury";
 
@@ -12,7 +13,7 @@ export interface Good {
   depositYield?: number; // multiplier on each deposit's output; absent = 1
   clustering?: number; // chance, 0–1, a deposit lands beside the previous one of its good; absent = DEFAULT_CLUSTERING
   distribution?: string;
-  biomeOutput?: Partial<Record<number, number>>;
+  koppenOutput?: Partial<Record<KoppenClass, number>>; // units a rural population point makes a day, by the Köppen class of its cell
   recipes?: Record<number, number>[];
   development?: number; // the least technological development, 0–100, a cell needs to produce it
 
@@ -22,7 +23,7 @@ export interface Good {
     culture?: Partial<Record<number, number>>;
     state?: Partial<Record<number, number>>;
     religion?: Partial<Record<number, number>>;
-    biome?: Partial<Record<number, number>>;
+    koppen?: Partial<Record<KoppenClass, number>>;
     zone?: Partial<Record<number, number>>; // keyed by zone.i; rare, resolved via cell membership
   };
 
@@ -56,7 +57,7 @@ export type Market = {
 };
 
 /** A market's rural day: earnings, purchases, unsold produce, poll tax owed and paid by state */
-export type RuralDay = {
+type RuralDay = {
   earned: number;
   spent: number;
   bought: [goodId: number, units: number][];

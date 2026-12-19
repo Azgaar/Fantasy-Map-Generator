@@ -32,6 +32,7 @@ export const Controllers = createRegistry(
     ErasEditor: () => import("@/controllers/society/eras-editor").then(m => m.ErasEditor),
     GoodEditor: () => import("@/controllers/economy/goods/good-editor").then(m => m.GoodEditor),
     GoodsEditor: () => import("@/controllers/economy/goods/goods-editor").then(m => m.GoodsEditor),
+    KoppenOverview: () => import("@/controllers/physical/climate/koppen-overview").then(m => m.KoppenOverview),
     FeaturesOverview: () => import("@/controllers/physical/features-overview").then(m => m.FeaturesOverview),
     HeightmapEditor: () => import("@/controllers/physical/heightmap-editor").then(m => m.HeightmapEditor),
     HeightmapSelection: () => import("@/controllers/physical/heightmap-selection").then(m => m.HeightmapSelection),
@@ -96,7 +97,7 @@ export const Controllers = createRegistry(
     StyleEditor: () => import("@/controllers/style").then(m => m.StyleEditor),
     StylePresetsEditor: () => import("@/controllers/style/style-preset").then(m => m.StylePreset),
     SubmapTool: () => import("@/controllers/graph/submap-tool").then(m => m.SubmapTool),
-    TemperatureGraph: () => import("@/controllers/physical/temperature-graph").then(m => m.TemperatureGraph),
+    TemperatureGraph: () => import("@/controllers/physical/climate/temperature-graph").then(m => m.TemperatureGraph),
     TradeAnimationEditor: () =>
       import("@/controllers/economy/trade/trade-animation-editor").then(m => m.TradeAnimationEditor),
     TradeDetails: () => import("@/controllers/economy/trade/trade-details").then(m => m.TradeDetails),
@@ -105,7 +106,8 @@ export const Controllers = createRegistry(
     TransportEditor: () => import("@/controllers/story/journeys/transport-editor").then(m => m.TransportEditor),
     UnitsEditor: () => import("@/controllers/units-editor").then(m => m.UnitsEditor),
     View3d: () => import("@/controllers/view-3d").then(m => m.View3d),
-    WorldConfigurator: () => import("@/controllers/world-configurator").then(m => m.WorldConfigurator),
+    ClimateEditor: () => import("@/controllers/physical/climate/climate-editor").then(m => m.ClimateEditor),
+    WorldEditor: () => import("@/controllers/physical/world-editor").then(m => m.WorldEditor),
     ZonesEditor: () => import("@/controllers/political/zones-editor").then(m => m.ZonesEditor)
   },
   loadingTip

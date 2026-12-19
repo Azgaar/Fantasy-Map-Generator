@@ -367,6 +367,7 @@ describe("Submap and Transform", () => {
     it(`a Risk edit that changes no height after ${name} keeps the map as it was`, async () => {
       await generateMap({ seed: "restoration-fixed-point" });
       resample(projection, inverse, scale);
+      riskEdit(() => {}, false); // reruns the climate the resample carried from the parent, and the Köppen goods with it
       const before = fingerprint();
 
       riskEdit(() => {}, false);

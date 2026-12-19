@@ -90,8 +90,8 @@ World data is mainly stored in typed arrays within `cells` object in both `grid`
 - `grid.cells.h`: `number[]` - cells elevation in `[0, 100]` range, where `20` is the minimal land elevation. `Uint8Array`
 - `grid.cells.f`: `number[]` - indexes of feature. `Uint16Array` or `Uint32Array` (depending on cells number)
 - `grid.cells.t`: `number[]` - [distance field](https://prideout.net/blog/distance_fields/) from water level. `1, 2, ...` - land cells, `-1, -2, ...` - water cells, `0` - unmarked cell. `Uint8Array`
-- `grid.cells.temp`: `number[]` - cells temperature in Celsius. `Uint8Array`
-- `grid.cells.prec`: `number[]` - cells precipitation in unspecified scale. `Uint8Array`
+- `grid.cells.temp`: `number[]` - cells annual mean temperature in Celsius. `Int8Array`
+- `grid.cells.prec`: `number[]` - cells annual precipitation in units of 100 mm. `Uint8Array`. The climate of a date, winds and currents are not stored: `Climate` derives them from `options.map.climate`, see [climate](../prd/climate.md)
 
 ### Pack object
 
@@ -310,7 +310,7 @@ Rivers data is stored as an unordered array of objects (so element id is _not_ t
 - `sourceWidth`: `number` - additional width added to river source on rendering. Used to make lake outlets start with some width depending on flux. Can be also used to manually create channels
 - `note`: `string` - optional. The user's note (legend) about the river, as html. Removed with it
 - `meaning`: `object` - what the name says. Optional. See [Name meanings](#name-meanings)
-- `lock`: `boolean` - `true` if river is locked: regeneration (Regenerate rivers, a World Configurator change, a
+- `lock`: `boolean` - `true` if river is locked: regeneration (Regenerate rivers, a Climate Editor change, a
   Risk heightmap edit with erosion) keeps its course and data and generates the other rivers around it. Optional
 
 ## Markers
@@ -515,10 +515,10 @@ Goods (tradable resources and products) are stored in `options.map.goods: Good[]
 - `depositYield`: `number` - multiplier on each deposit's output, to its cell and to a burg working it. Absent = 1. Optional
 - `clustering`: `number` - chance, 0–1, a deposit lands beside the previous one of its good: 0 scatters them, 1 keeps them in one patch. Absent = `DEFAULT_CLUSTERING` (0.5). Optional
 - `distribution`: `string` - JS expression evaluated per cell to decide where the raw good is placed (see [Deposits and distributions](../wiki/Economy.md#deposits-and-distributions)). Optional
-- `biomeOutput`: `Record<biomeId, number>` - units produced per rural population point per production cycle, per biome. Optional
+- `koppenOutput`: `Record<KoppenClass, number>` - units produced per rural population point per production cycle, by the [Köppen class](../prd/climate.md#köppen-classification) of the cell. Optional. Before v1.163.0 `biomeOutput`, by biome id
 - `recipes`: `Record<goodId, number>[]` - array of alternative recipes; each maps input good id → units consumed per 1 unit of output. Optional
 - `development`: `number` - the least cell development, 1–100, needed to produce the good, raw or made. Optional: absent is no tier
-- `multipliers`: `object` - per-dimension production scalars, each an optional `Record<id, number>`: `cultureType`, `culture`, `state`, `religion`, `biome`, `zone`. Absent or `1` = no effect, `0` = fully suppressed; active factors combine multiplicatively. Only the map-independent `cultureType` is present in `GOODS_DATA`; the rest are set per map via the editor. Optional
+- `multipliers`: `object` - per-dimension production scalars, each an optional `Record<id, number>`: `cultureType`, `culture`, `state`, `religion`, `koppen` (by Köppen class), `zone`. Absent or `1` = no effect, `0` = fully suppressed; active factors combine multiplicatively. Only the map-independent `cultureType` is present in `GOODS_DATA`; the rest are set per map via the editor. Optional
 - `demandCoverage`: `Record<category, number>` - how much one unit of the good covers each demand category (`food`, `utilities`, `construction`, `military`, `luxury`). Optional
 - `note`: `string` - optional. The user's note (legend) about the good, as html. Removed with it
 
@@ -537,7 +537,7 @@ Markets (regional economic hubs) are stored in `pack.markets: Market[]`. Note th
 
 ## Biomes
 
-Biome definitions are stored in `pack.biomes: Biome[]`, where `i` equals the array index. Cells refer to a biome through `pack.cells.biome`. Object structure:
+Biomes are stored in `options.map.biomes`, a [definition set](./configuration.md#the-definition-sets): a list where `i` equals the array index. Cells refer to a biome through `pack.cells.biome`. Object structure:
 
 - `i`: `number` - biome id, always equal to the array index
 - `name`: `string` - biome name
@@ -547,10 +547,12 @@ Biome definitions are stored in `pack.biomes: Biome[]`, where `i` equals the arr
 - `development`: `number` - points the biome adds to its people's development: `2` temperate deciduous forest to `-8` glacier, `0` custom. See [development](../domain/development.md)
 - `icons`: `Record<string, { weight: number; size?: number }>` - the relief pool: lowland relief entries in insertion order, each with a positive weight and an optional positive `size`, a multiplier of the pool's icon size (absent is 1). A key is a relief type (`dune`) or an icon reference (`custom-1a2b3c4d`). Before v1.154.0 a list of repeated entries
 - `iconsDensity`: `number` - how packed the biome's lowland relief is. An integer from `0` (none) to `250`
-- `removed`: `boolean` - optional marker for a removed custom biome
+- `types`: `string[]` - optional. What the biome is to what depends on it, any of `water`, `desert`, `forest`, `wetland`, `ice`, `nomadic`; absent is plain land. A `water` biome is given to cells under the sea level, the others to land. Nothing reads a biome by its id or name: readers ask `Biomes.is(biomeId, type)`, and what follows the climate asks the Köppen class instead
+- `removed`: `boolean` - optional marker for a removed biome
 - `note`: `string` - optional. The user's note (legend) about the biome, as html. Removed with it
+- `rules`: `object[]` - optional. The land the biome is given at generation, by any of the rules; a biome without rules is only painted. A rule holds when all it names holds: `koppen`, a list of [Köppen classes](../prd/climate.md#köppen-classification); `height`, `temp` (°C of the year) and `prec` (mm a year), each `[min, max]` with `null` for an open bound. A rule keeps only what it asks for. Land takes the biome of the rule that asks the most of those it meets, the later one of equals, and the first land biome when it meets none; water takes a `water` biome the same way. `Biomes.setRules(biomeId, rules)` edits them
 
-The temperature and moisture lookup matrix used to assign default biome ids is generator configuration, not map state. Cell count, area and population statistics are calculated on demand and are not stored on biome objects.
+Cell count, area and population statistics are calculated on demand and are not stored on biome objects.
 
 ## Deals
 

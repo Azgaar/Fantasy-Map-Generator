@@ -138,7 +138,7 @@ value into the control still applies it, and it stands until the next fit re-der
 
 ### The definition sets
 
-Military unit types, transport types, development eras, burg groups, label groups, goods, name bases, the custom icons
+Military unit types, transport types, development eras, burg groups, label groups, goods, biomes, name bases, the custom icons
 and the coastline settings sit in `options.map` however much they look like user settings, because **entities
 point at them by name or id**: a set that travels separately from its entities opens a map with unresolved
 references. Eras are read by level rather than pointed at, and travel with the map so it shows the names it was
@@ -155,6 +155,12 @@ one map's culture, state, religion or zone ids. Goods feed population, so a chan
 They also keep old tuning across releases until the user restores the defaults. Files before v1.157.0 keep goods
 in record 41, which `load.ts` moves to `options.map.goods`. Goods may be empty until `Goods.generate` restores the
 defaults.
+
+`biomes` is the list of biomes, with ids that are indexes; each carries its `types`, which its readers ask in
+place of its id, and the `rules` of the land it is given, by default its Köppen classes. The next map keeps them, so a renamed biome, a custom one and edited rules stay until
+`Biomes.restore()`. A biome entry that cannot be repaired is marked removed instead of dropped, since cells point
+at biomes by index; a biome whose rules are broken is kept without them.
+Files before v1.163.0 keep biomes in record 3, which the migration moves here, the generated biomes with their default rules.
 
 `nameBases` holds only the bases the user added or edited, each in full. The built-in ones come with the app and are
 never stored: they are large, and a stored copy would miss what later releases add to them. A base under the id of a
@@ -271,6 +277,13 @@ once, definition sets built by hand) and drops what they would re-set without no
 whose old keys carry neither the vocabulary nor the shape the current ones claim). It runs
 _underneath_ the stored object rather than after it, so its values are validated like any other
 untrusted store.
+
+All of it lives in `src/services/migrations/options-update.ts`. `OptionsUpdate.updateMap(map, version)` is the one place a change to
+the options' shape is written, gated on the version. It serves both stores. `OptionsUpdate.updateStored` runs
+it at boot on what this browser kept from an older version, before `Options.restore` reads it, and
+adopts the per-control keys on the way. `MapUpdate.updateSettings` in `map-update.ts` runs it as a step of a
+file's update, once the file's old records are one settings object. The schema and `Options` know the
+current shape only.
 
 ---
 

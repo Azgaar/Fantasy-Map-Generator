@@ -44,3 +44,15 @@ catalog's terms are in [zh.md](zh.md); this file lists where Taiwan usage differ
 
 Terms that match Simplified in Taiwan too (生成, 更改, 配置, 文件 for documentation, 單元格 for cell)
 are kept as in `zh.md`.
+
+## Climate
+
+| English          | Translation |
+| ---------------- | ----------- |
+| Climate Editor   | 氣候編輯器       |
+| World Editor     | 世界編輯器       |
+| prevailing winds | 盛行風         |
+| monsoon          | 季風          |
+| gyre             | 環流          |
+| anomaly          | 氣候異常        |
+| wind force       | 風力          |

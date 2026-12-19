@@ -28,7 +28,7 @@ const ROUNDS = 24; // of cutting gullies before a field gives up its escarpments
 type Noise = (x: number, y: number) => number;
 
 /** A grid of nodes so many metres apart */
-export interface Grid {
+interface Grid {
   cols: number;
   rows: number;
   cell: number;

@@ -116,3 +116,15 @@ Terms every `th.json` string uses the same way. Rules for all catalogs are in
 | guest / member / key            | ผู้เยี่ยมชม / สมาชิก / คีย์      |
 | provider                        | ผู้ให้บริการ                     |
 | view-only                       | ดูอย่างเดียว                     |
+
+## Climate
+
+| English          | Translation          |
+| ---------------- | -------------------- |
+| Climate Editor   | ตัวแก้ไขภูมิอากาศ    |
+| World Editor     | ตัวแก้ไขโลก          |
+| prevailing winds | ลมประจำ              |
+| monsoon          | มรสุม                |
+| gyre             | วงวนกระแสน้ำ         |
+| anomaly          | ความผิดปกติ          |
+| wind force       | กำลังลม              |

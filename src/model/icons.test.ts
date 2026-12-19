@@ -114,13 +114,13 @@ test("every slot kind's uses of an icon are counted", () => {
     relief: [
       { icon: "custom-a", x: 0, y: 0, s: 1 },
       { type: "mount", x: 0, y: 0, s: 1 }
-    ],
-    biomes: [
-      { icons: {} },
-      { icons: { grass: { weight: 3 }, "custom-a": { weight: 1 } } },
-      { icons: { "custom-a": { weight: 2 }, "custom-b": { weight: 1 } } }
     ]
   } as unknown as typeof pack;
+  options.map.biomes = [
+    { icons: {} },
+    { icons: { grass: { weight: 3 }, "custom-a": { weight: 1 } } },
+    { icons: { "custom-a": { weight: 2 }, "custom-b": { weight: 1 } } }
+  ] as typeof options.map.biomes;
   options.map.goods = [{ icon: "goods-wood" }] as never;
 
   expect(Icons.uses("custom-a")).toEqual({

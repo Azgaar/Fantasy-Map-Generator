@@ -19,6 +19,9 @@ const TEMPLATE = /* html */ `
     >
       ${t("Coastlines")}
     </button>
+    <button id="editClimateButton" data-tip="${t("Climate Editor")}">
+      ${t("Climate")}
+    </button>
     <button id="openChronicleButton" data-tip="${t("Chronicle: events history")}">
       ${t("Chronicle")}
     </button>
@@ -49,6 +52,7 @@ const TEMPLATE = /* html */ `
     >
       ${t("Heightmap")}
     </button>
+    <button id="overviewKoppenButton" data-tip="${t("Köppen Classes Overview")}">${t("Köppen")}</button>
     <button id="overviewMarkersButton" data-tip="${t("Markers Overview")}" data-shortcut="Shift + K">
       ${t("Markers")}
     </button>
@@ -94,6 +98,7 @@ const TEMPLATE = /* html */ `
       ${t("Trade")}
     </button>
     <button id="editUnitsButton" data-tip="${t("Units Editor")}" data-shortcut="Shift + Q">${t("Units")}</button>
+    <button id="editWorldButton" data-tip="${t("World Editor")}">${t("World")}</button>
     <button id="editZonesButton" data-tip="${t("Zones Editor")}" data-shortcut="Shift + Z">${t("Zones")}</button>
   </div>
   <div class="separator">${t("Regenerate")}</div>

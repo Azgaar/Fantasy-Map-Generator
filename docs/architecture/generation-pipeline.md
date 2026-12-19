@@ -12,7 +12,7 @@ rebuilds part of a map. It is now declared once, as data:
 | File                                                                                                                            | Role                                                                                               |
 | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | [`src/model/pipeline.ts`](../../src/model/pipeline.ts)                                                                          | The runner. Generic, knows nothing about generators, `pack` or `grid`                              |
-| [`src/model/graph/grid-generator.ts`](../../src/model/graph/grid-generator.ts)                                                  | The `Grid` module and its siblings `Temperature`, `Precipitation` and `Pack` (see below)           |
+| [`src/model/graph/grid-generator.ts`](../../src/model/graph/grid-generator.ts)                                                  | The `Grid` module and its siblings `Climate` and `Pack` (see below)                                  |
 | [`src/model/generation-pipeline.ts`](../../src/model/generation-pipeline.ts)                                                    | The configuration: `GenerationPipeline` and `ErasePipeline` step lists                             |
 | [`src/app/lifecycle.ts`](../../src/app/lifecycle.ts) → `generate()`                                                             | Drives `GenerationPipeline` and owns everything around it (seed, sizing, statistics, error dialog) |
 | [`src/controllers/physical/heightmap-editor.ts`](../../src/controllers/physical/heightmap-editor.ts) → `regenerateErasedData()` | Drives `ErasePipeline`                                                                             |
@@ -66,9 +66,9 @@ bases the cultures use; a pinned name stays.
 | ------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------- |
 | Grid + heightmap         | `grid`, `heightmap`                             | `grid`, `grid.cells.h`; resets `pack`                                           |
 | Hydrology base           | `markupGrid`, `depressionLakes`, `nearSeaLakes` | `grid.cells.f/t/b`, lake and ocean topology                                     |
-| World position & climate | `mapSize`, `temperatures`, `precipitation`      | `options.map.geography.*` (incl. `coordinates`), `grid.cells.temp/prec`         |
+| World position & climate | `mapSize`, `winds`, `climate`                   | `options.map.geography.*` (incl. `coordinates`), `options.map.climate.winds`, `grid.cells.temp/prec` |
 | Repack                   | `regraph`, `markupPack`, `defaultRuler`         | `pack.cells.*` (**invalidates every earlier `pack` cell index**), default ruler |
-| Rivers & biomes          | `rivers`, `biomes`, `featureGroups`             | `pack.rivers`, `cells.r/fl/conf`, `pack.biomes`, `cells.biome`                  |
+| Rivers & biomes          | `rivers`, `biomes`, `featureGroups`             | `pack.rivers`, `cells.r/fl/conf`, `cells.biome`                                 |
 | Climate art              | `ice`                                           | `pack.ice`                                                                      |
 | Goods catalogue          | `goods`                                         | `options.map.goods`, `cells.good`                                    |
 | Ranking & cultures       | `rankCells`, `cultures`, `culturesExpand`       | `cells.s`, `cells.pop`, `pack.cultures`, `cells.culture`                        |
@@ -107,8 +107,8 @@ flowchart TD
     mg["markupGrid<br/><i>writes: grid.cells.f/t/b</i>"]
     lakes["addLakesInDeepDepressions +<br/>openNearSeaLakes<br/><i>writes: grid.cells.h/f</i>"]
     coord["Coordinates.generate<br/><i>writes: options.map.geography.*</i>"]
-    temp["temperatures<br/><i>writes: grid.cells.temp</i>"]
-    prec["precipitation<br/><i>writes: grid.cells.prec</i>"]
+    winds["winds<br/><i>Climate.rollWinds; writes: options.map.climate.winds</i>"]
+    climate["climate<br/><i>writes: grid.cells.temp, grid.cells.prec</i>"]
     repack["regraph + markupPack<br/><i>writes: pack.* (new graph)</i>"]
     ruler["defaultRuler"]
     rivers["rivers<br/><i>writes: pack.rivers, cells.r/fl/conf</i>"]
@@ -131,16 +131,16 @@ flowchart TD
     mil["military + markers + zones + addedLabels"]
     journeys["journeys + legends"]
 
-    gg --> hm --> mg --> lakes --> coord --> temp --> prec --> repack --> ruler --> rivers --> biomes --> fg --> ice --> goods --> rank --> cult --> bases --> names --> burgs --> states --> routes --> dev --> relig --> spec --> prov --> econ --> mil --> journeys
+    gg --> hm --> mg --> lakes --> coord --> winds --> climate --> repack --> ruler --> rivers --> biomes --> fg --> ice --> goods --> rank --> cult --> bases --> names --> burgs --> states --> routes --> dev --> relig --> spec --> prov --> econ --> mil --> journeys
 
     %% cross-step (non-adjacent) global dependencies
-    hm -. "grid.cells.h" .-> temp
+    hm -. "grid.cells.h" .-> climate
     hm -. "grid.cells.h" .-> repack
-    coord -. "options.map.geography.coordinates" .-> prec
-    temp -. "grid.cells.temp" .-> biomes
-    temp -. "grid.cells.temp" .-> ice
-    prec -. "grid.cells.prec" .-> biomes
-    prec -. "grid.cells.prec" .-> rivers
+    coord -. "options.map.geography.coordinates" .-> climate
+    climate -. "grid.cells.temp" .-> biomes
+    climate -. "grid.cells.temp" .-> ice
+    climate -. "grid.cells.prec" .-> biomes
+    climate -. "grid.cells.prec" .-> rivers
     repack -. "pack.*" .-> rivers
     repack -. "pack.*" .-> rank
     biomes -. "cells.biome" .-> rank
@@ -173,8 +173,8 @@ sync by hand. Differences, all deliberate:
 - **`erosion` context:** `addLakesInDeepDepressions` and `openNearSeaLakes` run only when erosion is
   allowed; `rivers` calls `Rivers.generate(erosion)` and, when it isn't, snaps `pack.cells.h` back to
   the grid heights wherever the land/water side didn't flip.
-- **`biomes` calls `Biomes.define()`**, recomputing `cells.biome` against the existing catalogue
-  instead of resetting `pack.biomes`.
+- **`winds` is dropped:** the prevailing winds are rolled once, for a new map; `climate` reruns with the
+  winds the map has.
 - Redrawing is not part of the pipeline: `finalizeHeightmap()` draws `ocean`, `landmass`, `lakes` and
   `coastline` after the mode handler returns, for all three modes.
 
@@ -190,7 +190,7 @@ and each one is a site that can silently fall behind when a generation step is a
 | `markupGrid`                  | ✅                         | ✅                         | ❌                                                         | ✅                                                         | ✅                                      |
 | `regraph` (pack rebuilt)      | ✅                         | ✅                         | ❌                                                         | ✅                                                         | ✅                                      |
 | Rivers                        | generate                   | generate (parameterized)   | keep                                                       | generate _or_ restore                                      | restore                                 |
-| Biomes                        | `generate` (new catalogue) | `define` (reuse catalogue) | keep                                                       | restore, compute where new                                 | restore, compute where new              |
+| Biomes                        | `define`                   | `define`                   | keep                                                       | restore, compute where new                                 | restore, compute where new              |
 | Cultures / burgs / states / … | generate                   | generate                   | keep                                                       | restore                                                    | restore                                 |
 | Economy                       | generate                   | generate                   | keep                                                       | rebuild                                                    | rebuild                                 |
 | Coastline can change          | ✅                         | ✅                         | ❌                                                         | ✅                                                         | ✅                                      |
@@ -244,8 +244,8 @@ and each one is a site that can silently fall behind when a generation step is a
 - **Economy**: goods and markets with a living center burg are kept, everything cell-bound is rebuilt.
 
 Partial regenerations triggered from the UI (`regenerate` methods on the generator modules,
-[`auto-update.ts`](../../src/services/io/auto-update.ts) migrations,
-[`world-configurator.ts`](../../src/controllers/world-configurator.ts) → `updateWorld`) do not
+[`map-update.ts`](../../src/services/migrations/map-update.ts) migrations,
+[`update-climate.ts`](../../src/model/physical/climate/update-climate.ts) for the World and Climate Editors and the Assistant) do not
 replicate the pipeline, but they belong to the same dependency graph — check whether their scope
 reaches a phase you change.
 
@@ -263,7 +263,7 @@ reaches a phase you change.
    `map-restoration.scenarios.test.ts`, which restores real maps and fails on any id the restore breaks: a
    missed id does not throw, it silently points at an unrelated cell. See
    [the test plan](../prd/map-restoration-tests.md).
-5. Add a version-bump migration in [`auto-update.ts`](../../src/services/io/auto-update.ts) so older
+5. Add a version-bump migration in [`map-update.ts`](../../src/services/migrations/map-update.ts) so older
    saves gain the new fields on load.
 6. Update the phase table above.
 
@@ -284,16 +284,20 @@ singleton like `Features`, `Rivers` and the other generators:
 | `findCell(x, y)` / `findAll(x, y, radius)` / `getPolygon(id)` | exact Voronoi lookups, starting from the lattice slot; all take an optional graph                       |
 | `addDeepDepressionLakes()` / `openNearSeaLakes()`             | lake topology over `grid.cells.h/t/f` and `grid.features`                                               |
 
-### `Temperature` — [`temperature-generator.ts`](../../src/model/physical/temperature-generator.ts)
+### `Climate` — [`climate/climate.ts`](../../src/model/physical/climate/climate.ts)
 
-`generate()` fills `grid.cells.temp` from each row's latitude and each cell's altitude.
+The climate is a pure function of the heights and of the inputs in `options.map.climate` (see
+[the PRD](../prd/climate.md)). `rollWinds()` is the `winds` step: it turns Earth's prevailing winds
+gently for a new map, or keeps the pinned ones. `generate()` is the `climate` step: it solves winds,
+currents, temperature and precipitation on a raster and writes the annual baseline to
+`grid.cells.temp` and `grid.cells.prec`. It rolls nothing: it reseeds `Math.random` from the map seed,
+so the steps after it roll the same whatever the heightmap took.
 
-### `Precipitation` — [`precipitation-generator.ts`](../../src/model/physical/precipitation-generator.ts)
-
-`generate()` passes the winds over the cells, filling `grid.cells.prec`. `getWinds()` returns the
-bands they enter through; it is free of randomness — derived from `options.map.climate.winds` and the map
-position — so [`drawPrecipitation`](../../src/renderers/draw-precipitation.ts) calls it to draw the
-wind arrows whenever the layer is rendered. The generators never touch the DOM.
+Nothing else of the climate is stored. `at(day)` gives winds, currents and the climate of a day of the
+year for the renderers, `getDay(day)` and `getMonths(cell)` the same per grid cell; all derive from the
+saved inputs on first use and are kept until an input changes. `compute(heights, coarse)` returns the
+baseline other heights would get, for previews, and touches neither the grid nor the random sequence.
+The model never touches the DOM.
 
 ### `Coordinates` — [`coordinates.ts`](../../src/model/physical/coordinates.ts)
 

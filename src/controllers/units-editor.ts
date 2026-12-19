@@ -3,7 +3,7 @@
 import { updateGridSizeReadout } from "@/controllers/style/controls";
 import { Options } from "@/model/options/options-model";
 import { Pins } from "@/model/options/pins";
-import { Temperature } from "@/model/physical/temperature-generator";
+import { Climate } from "@/model/physical/climate/climate";
 import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -263,7 +263,7 @@ function onUnitChange(event: Event): void {
     case "heightExponentInput":
       units.height.exponent = +value;
       Pins.set("heightExponent", +value);
-      Temperature.generate();
+      Climate.generate();
       Layers.draw("temperature", "heightmap");
       break;
 
@@ -349,7 +349,7 @@ function restoreDefaultUnits(): void {
   Options.save();
 
   fillInputs();
-  Temperature.generate();
+  Climate.generate();
   redrawDistances();
   Layers.draw("temperature", "heightmap");
   LegendBoxes.refreshAltitude();

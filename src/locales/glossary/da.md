@@ -115,3 +115,15 @@ Terms every `da.json` string uses the same way. Rules for all catalogs are in
 | guest / member / key            | gæst / medlem / nøgle            |
 | provider                        | udbyder                          |
 | view-only                       | kun til visning                  |
+
+## Climate
+
+| English          | Translation         |
+| ---------------- | ------------------- |
+| Climate Editor   | Klimaeditor         |
+| World Editor     | Verdenseditor       |
+| prevailing winds | Fremherskende vinde |
+| monsoon          | Monsun              |
+| gyre             | Strømhvirvel        |
+| anomaly          | Anomali             |
+| wind force       | Vindstyrke          |

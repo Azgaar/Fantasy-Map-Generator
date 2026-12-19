@@ -1,6 +1,7 @@
 // All app configuration options, options.map saved to `.map` file as settings; docs/architecture/configuration.md
 
 import { DEFAULT_BATTLE_OPTIONS } from "@/data/battle-options";
+import { getDefaultBiomes } from "@/data/biomes";
 import { CULTURE_SETS } from "@/data/culture-sets";
 import { clearEntityMultipliers } from "@/data/goods";
 import { DEFAULT_DENSITY, getPointsNumber } from "@/data/graph-density";
@@ -9,7 +10,6 @@ import { DEFAULT_TRADE_ANIMATION } from "@/data/trade-animation-options";
 import { DEFAULT_THREE_D } from "@/data/view-3d-options";
 import { Labels } from "@/model/annotations/labels-generator";
 import { DEFAULT_JITTER } from "@/model/graph/lattice";
-import { adoptLegacyOptions } from "@/model/options/options-legacy";
 import {
   AUTO_BURG_LIMIT,
   type MapData,
@@ -18,6 +18,7 @@ import {
   optionsSchema
 } from "@/model/options/options-schema";
 import { Pins } from "@/model/options/pins";
+import { DEFAULT_WINDS } from "@/model/physical/climate/winds";
 import { Coastline } from "@/model/physical/coastline-generator";
 import { Coordinates } from "@/model/physical/coordinates";
 import { Relief } from "@/model/physical/relief-generator";
@@ -72,13 +73,16 @@ class OptionsModel {
           coordinates: { latT: 180, latN: 90, latS: -90, lonT: 320, lonW: -160, lonE: 160 }
         },
         climate: {
-          temperature: { equator: 27, northPole: -30, southPole: -15 },
+          temperature: { equator: 27, northPole: -20, southPole: -25 },
           precipitation: 100,
-          winds: [225, 45, 225, 315, 135, 315]
+          winds: DEFAULT_WINDS.map(wind => ({ ...wind })),
+          monsoons: null,
+          gyres: null,
+          anomalies: []
         },
         cultures: { set: "world" },
         names: { mode: "semantic" },
-        lore: { name: "", description: "", calendar: { year: 1000, era: "Era", eraShort: "E" } },
+        lore: { name: "", description: "", calendar: { year: 1000, month: 7, day: 15, era: "Era", eraShort: "E" } },
         units: {
           distance: { unit: isImperial() ? "mi" : "km", scale: 3 },
           area: { unit: "square" },
@@ -95,6 +99,7 @@ class OptionsModel {
         eras: Development.getDefaultEras(),
         customIcons: [],
         goods: [],
+        biomes: getDefaultBiomes(),
         nameBases: [],
         coastline: Coastline.getDefaultSettings(),
         relief: { rules: Relief.getDefaultRules() }
@@ -116,6 +121,7 @@ class OptionsModel {
         notesPinned: false,
         emblems: { showAll: false, shape: "culture" },
         labels: { showAll: false },
+        climate: { mode: "date" },
         heightmapEditor: { renderOcean: false, showDrainage: false, allowErosion: true },
         performance: { shapeRendering: "optimizeSpeed", stateHalos: false, viewportRedraw: "continuous" }, // "balance"
         onLoad: "random",
@@ -234,13 +240,8 @@ class OptionsModel {
   /** Boot: adopt what this browser kept from the last session, validated and repaired */
   restore(): void {
     this.dbRestored.clear(); // until `fromIndexedDB` reads them again
-    const stored = readStoredOptions();
-
-    const source = deepMerge(this.getDefaultOptions(), adoptLegacyOptions() ?? {});
-    deepMerge(source, stored);
-
+    const source = deepMerge(this.getDefaultOptions(), readStoredOptions());
     options = parseSections<OptionsData>(optionsSchema, this.getDefaultOptions(), source, "Options.restore");
-    delete options.map.viewOnly; // kept by earlier versions
     this.repairSets();
     this.setGraphSize(Pins.valueOr("mapWidth", window.innerWidth), Pins.valueOr("mapHeight", window.innerHeight));
     log.setDebug(options.app.debug);
@@ -310,6 +311,7 @@ class OptionsModel {
     map.coastline = previous.coastline;
     map.relief = previous.relief;
     map.goods = previous.goods;
+    map.biomes = previous.biomes;
     map.nameBases = previous.nameBases;
     map.names = previous.names;
     clearEntityMultipliers(map.goods);
@@ -325,15 +327,15 @@ class OptionsModel {
     const { temperature } = climate;
 
     temperature.equator = Pins.rolls("temperatureEquator")
-      ? gauss(25, 7, 20, 35, 0)
+      ? gauss(27, 4, 20, 35, 0)
       : Pins.valueOr("temperatureEquator", temperature.equator);
     temperature.northPole = Pins.rolls("temperatureNorthPole")
-      ? gauss(-25, 7, -40, 10, 0)
+      ? gauss(-20, 5, -40, 10, 0)
       : Pins.valueOr("temperatureNorthPole", temperature.northPole);
     temperature.southPole = Pins.rolls("temperatureSouthPole")
-      ? gauss(-15, 7, -40, 10, 0)
+      ? gauss(-25, 5, -40, 10, 0)
       : Pins.valueOr("temperatureSouthPole", temperature.southPole);
-    climate.precipitation = Pins.rolls("prec") ? gauss(100, 40, 5, 500) : Pins.valueOr("prec", climate.precipitation);
+    climate.precipitation = Pins.rolls("prec") ? gauss(170, 25, 5, 500) : Pins.valueOr("prec", climate.precipitation);
     units.distance.scale = Pins.rolls("distanceScale")
       ? gauss(3, 1, 1, 5)
       : Pins.valueOr("distanceScale", units.distance.scale);
@@ -392,6 +394,7 @@ class OptionsModel {
     if (!map.military.units.length) map.military.units = defaults.military.units;
     if (!map.transports.length) map.transports = defaults.transports;
     if (!map.eras.length) map.eras = defaults.eras;
+    if (!map.biomes.length) map.biomes = defaults.biomes;
 
     Burgs.ensureDefaultGroup(map.burgs.groups);
     Labels.restoreMissingTypes(map.labels.groups);

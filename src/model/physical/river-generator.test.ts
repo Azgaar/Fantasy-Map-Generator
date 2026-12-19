@@ -356,6 +356,46 @@ describe("river groups", () => {
     });
   });
 
+  describe("lava", () => {
+    type River = import("./river-generator").River;
+    const highland = { h: [70, 60, 55, 50, 45] };
+    const setMouth = (feature: object) => {
+      Object.assign(pack.cells, { f: [1, 1, 1, 1, 1, 2] });
+      pack.features = [0, { type: "island" }, feature] as unknown as typeof pack.features;
+    };
+
+    it("runs from the highlands to the sea or a lava lake", () => {
+      setCourse(highland);
+      setMouth({ type: "ocean" });
+      expect(Rivers.pickGroup([0, 1, 2, 3, 4, 5])).toBe("lava");
+      setMouth({ type: "lake", subtype: "lava" });
+      expect(Rivers.pickGroup([0, 1, 2, 3, 4, 5])).toBe("lava");
+    });
+
+    it("does not end in a lake of water or beyond the map edge", () => {
+      setCourse(highland);
+      setMouth({ type: "lake", subtype: "freshwater" });
+      expect(Rivers.pickGroup([0, 1, 2, 3, 4, 5])).toBe("regular");
+      expect(Rivers.pickGroup([0, 1, 2, 3, 4, -1])).toBe("regular");
+    });
+
+    it("cools with its lava tributaries where it joins a river of another group", () => {
+      const river = (i: number, parent: number, group: string, lock?: boolean) => ({ i, parent, group, lock }) as River;
+      globalThis.pack = {
+        rivers: [
+          river(1, 0, "regular"),
+          river(2, 1, "lava"),
+          river(3, 2, "lava"),
+          river(4, 1, "lava", true),
+          river(5, 0, "lava"),
+          river(6, 5, "lava")
+        ]
+      } as unknown as typeof pack;
+      (Rivers as unknown as { coolLava(rivers: River[]): void }).coolLava(pack.rivers);
+      expect(pack.rivers.map(r => r.group)).toEqual(["regular", "regular", "regular", "lava", "lava", "lava"]);
+    });
+  });
+
   it("is regular without a land course", () => {
     setCourse({});
     expect(Rivers.pickGroup([5, -1])).toBe("regular");

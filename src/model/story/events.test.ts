@@ -19,7 +19,9 @@ const statesPack = (count: number) => ({
 });
 
 beforeEach(() => {
-  vi.stubGlobal("options", { map: { seed: "1", lore: { calendar: { year: 120, eraShort: "WE" } } } });
+  vi.stubGlobal("options", {
+    map: { seed: "1", lore: { calendar: { year: 120, eraShort: "WE" } }, biomes: [] }
+  });
   vi.stubGlobal("pack", statesPack(4));
 });
 

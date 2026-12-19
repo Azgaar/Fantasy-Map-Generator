@@ -1,4 +1,5 @@
 import { beforeAll, expect, it, vi } from "vitest";
+import { updateClimate } from "@/model/physical/climate/update-climate";
 import { Rivers } from "@/model/physical/river-generator";
 import { log } from "@/utils/logger";
 import { generateMap } from "../real-map.testing";
@@ -21,4 +22,17 @@ it("sets the heights back when depressions stop resolving", async () => {
   Rivers.resolveDepressions(heights);
   expect(heights).toEqual(Rivers.alterHeights());
   expect(warn).toHaveBeenCalledWith("Unresolved depressions: 1. Edit heightmap to fix");
+});
+
+it("leaves no river its own ancestor when a new climate redraws the rivers", async () => {
+  await generateMap({ seed: "climate-loops", template: "continents", points: 10000 });
+  for (const equator of [5, 27, 0, 30, 15]) {
+    options.map.climate.temperature = { equator, northPole: equator - 45, southPole: equator - 45 };
+    updateClimate(); // a loop of parents overflows the stack
+    for (const lake of pack.features.filter(feature => feature?.type === "lake"))
+      for (const id of lake.inlets ?? []) {
+        const river = pack.rivers.find(({ i }) => i === id)!;
+        expect(river.cells.some(cell => pack.cells.f[cell] === lake.i)).toBe(true);
+      }
+  }
 });

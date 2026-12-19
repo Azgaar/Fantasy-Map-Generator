@@ -5,7 +5,7 @@ Each culture gets a type assigned on generation. The type defines how the cultur
 When a culture is generated, its type is determined by the geographical features it spawned in. A culture is assigned the first culture type that meets the criteria in the listed order, except that Naval also requires a random probability check.
 
 ### Nomadic
-Nomadic cultures are generated in Hot desert, Cold desert or Grassland biomes with height below 70 points.
+Nomadic cultures are generated in biomes of the _nomadic_ type, with height below 70 points: Hot desert, Cold desert and Grassland by default. A biome's types are set in the Biomes Editor.
 
 ### Highland
 Highland cultures are generated in cells where height is over 50 points.
@@ -20,7 +20,7 @@ Naval cultures can be generated in coastal cells. The generator checks a 10% cha
 River cultures are generated in cells with a river of over 100 flux points.
 
 ### Hunting
-Hunting cultures are generated in cells further than two cells from the coast whose biome is Savanna, Tropical rainforest, Temperate rainforest, Taiga, Tundra or Wetland.
+Hunting cultures are generated in cells further than two cells from the coast whose biome is of the _forest_ type: the forests, the rainforests and Taiga by default.
 
 ### Generic
 A culture is set to Generic when its spawn location is ineligible for any other culture type, or when it was eligible for Naval but failed the random probability check.
@@ -57,7 +57,7 @@ The base biome costs are as follows:
 * Glacier: 5000
 * Wetland: 150
 
-The cost is a flat 10 if the biome matches the biome of the culture center (its native biome). Otherwise the base cost is multiplied by 5 for Hunting cultures, by 10 for Nomadic cultures in the forest biomes (Tropical seasonal forest, Temperate deciduous forest, Tropical rainforest, Temperate rainforest and Taiga), and by 2 in all other cases. Additionally, if the target cell has a different biome than the cell the culture is spreading from, 20 is added.
+The cost is a flat 10 on native ground: the biome of the culture center, or a biome of the same types (any forest for a culture of a forest). Otherwise the base cost is multiplied by 5 for Hunting cultures, by 10 for Nomadic cultures in biomes of the _forest_ type, and by 2 in all other cases. Additionally, if the target cell has a different biome than the cell the culture is spreading from, 20 is added.
 
 ### Height cost
 This cost covers both water crossing and elevation. It is checked in order:

@@ -16,6 +16,7 @@ import {
   getFriendlyPrecipitation,
   getHeight
 } from "@/model/units";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import { Dialog } from "@/ui/dialog/dialog";
 import { debounce, getLatitude, getLongitude } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
@@ -54,6 +55,7 @@ function renderDialog(): void {
     <p><b>${t("Elevation")}:</b> <span id="infoElevation">0</span></p>
     <p><b>${t("Depth")}:</b> <span id="infoDepth">0</span></p>
     <p><b>${t("Temperature")}:</b> <span id="infoTemp">0</span></p>
+    <p><b>${t("Wind")}:</b> <span id="infoWind"></span></p>
     <p><b>${t("Biome")}:</b> <span id="infoBiome">n/a</span></p>
     <p><b>${t("State")}:</b> <span id="infoState">n/a</span></p>
     <p><b>${t("Province")}:</b> <span id="infoProvince">n/a</span></p>
@@ -101,6 +103,7 @@ function updateFields(point: Point, cellId: number, gridCellId: number): void {
   set("infoElevation", getElevation(feature, cells.h[cellId]));
   set("infoDepth", getDepth(feature, point));
   set("infoTemp", convertTemperature(grid.cells.temp[gridCellId]));
+  set("infoWind", ClimateDisplay.getWind(...point, null));
   set("infoPrec", cells.h[cellId] >= 20 ? getFriendlyPrecipitation(cellId, pack, grid) : "n/a");
   set("infoRiver", cells.h[cellId] >= 20 && cells.r[cellId] ? getRiverInfo(cells.r[cellId]) : "no");
   set("infoState", getStateInfo(cellId));
@@ -110,7 +113,7 @@ function updateFields(point: Point, cellId: number, gridCellId: number): void {
   set("infoPopulation", getFriendlyPopulation(cellId));
   set("infoBurg", getNamedInfo(pack.burgs, cells.burg[cellId], "name"));
   set("infoFeature", featureId ? `${feature.subtype || feature.type} (${featureId})` : "n/a");
-  set("infoBiome", pack.biomes[cells.biome[cellId]].name);
+  set("infoBiome", options.map.biomes[cells.biome[cellId]].name);
   const good = Goods.get(cells.good[cellId]);
   set("infoGood", good ? `${good.name} (${good.i})` : "no");
   set("infoMarket", getMarketInfo(cells.market?.[cellId]));

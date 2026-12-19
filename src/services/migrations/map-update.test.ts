@@ -7,6 +7,8 @@ import "@/model/physical/features-generator"; // migrations call the Features mo
 import "@/model/political/burgs-generator"; // the burg sets that tell style icon references from text
 import { Goods } from "@/model/economy/goods-generator"; // also the goods icon namespace the 1.154 step migrates into
 import "@/model/physical/relief-generator"; // the relief set namespace the 1.154 step migrates into
+import { getDefaultBiomes } from "@/data/biomes";
+import { GOODS_DATA } from "@/data/goods";
 import { NAME_BASES, readNameBase } from "@/data/name-bases";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Pack } from "@/model/graph/pack-generator";
@@ -17,12 +19,12 @@ import { NameBases } from "@/model/society/names/name-bases";
 import { Names } from "@/model/society/names/names-generator";
 import { SoundRules } from "@/model/society/names/sound-rules";
 import { Styles } from "@/model/styles/styles";
+import { Csv } from "@/services/io/csv";
 import * as versioning from "@/services/versioning";
 import { VERSION } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 import { safeParseJSON } from "@/utils/string-utils";
-import { migrateLegacyNameBases, migrateLegacySettings, resolveVersionConflicts } from "./auto-update";
-import { Csv } from "./csv";
+import { MapUpdate } from "./map-update";
 
 /** the record an old map keeps its svg in: the migrations read it, never the live map */
 const savedSvg = (markup: string, data: string[] = []): string[] => {
@@ -35,6 +37,8 @@ beforeEach(() => {
   localStorage.clear();
   options.map.labels.groups = [];
   options.map.style.preset = "default";
+  options.map.biomes = getDefaultBiomes();
+  options.map.goods = Options.getDefaultOptions().map.goods; // a loaded file brings its own
   globalThis.pack = { features: [] } as unknown as typeof globalThis.pack; // migrations run against a loaded map
 });
 
@@ -47,7 +51,7 @@ vi.mock("@/services/style-presets", () => ({
 
 it.each([18, 180])("keeps legacy custom labels after saving and reloading a font size of %s", async fontSize => {
   const data = readFileSync("tests/fixtures/1.139.4.map", "utf8").split("\r\n");
-  migrateLegacySettings("1.139.4", data);
+  MapUpdate.updateSettings("1.139.4", data);
   Options.applyLoaded(JSON.parse(data[1]));
   data[5] = data[5].replace(
     'letter-spacing="0" data-size="18" font-size="9.45" font-family="Cinzel"',
@@ -68,7 +72,7 @@ it.each([18, 180])("keeps legacy custom labels after saving and reloading a font
     isEqual: false
   }));
   try {
-    await resolveVersionConflicts("1.139.4", data);
+    await MapUpdate.resolveVersionConflicts("1.139.4", data);
   } finally {
     compare.mockRestore();
   }
@@ -95,8 +99,8 @@ describe("v1.144 layer id migration", () => {
     settings[19] = JSON.stringify({ labels: { groups } });
     const data = ["1.143.0||||1280|800", settings.join("|")];
 
-    migrateLegacySettings("1.143.0", data);
-    await resolveVersionConflicts("1.143.0", data);
+    MapUpdate.updateSettings("1.143.0", data);
+    await MapUpdate.resolveVersionConflicts("1.143.0", data);
 
     const migratedGroups: { layerDependency: string }[] = JSON.parse(data[1]).labels.groups;
     expect(migratedGroups.map(group => group.layerDependency)).toEqual([
@@ -114,7 +118,7 @@ describe("v1.144 layer id migration", () => {
       <g id="rivers"><path></path></g><g id="biomes"></g><g id="ruler" style="display: none;"></g>
     </g></svg>`);
 
-    await resolveVersionConflicts("1.143.0", data);
+    await MapUpdate.resolveVersionConflicts("1.143.0", data);
 
     const { order, active } = JSON.parse(data[50]);
     expect(order).toEqual(["rivers", "biomes", "rulers"]);
@@ -131,7 +135,7 @@ describe("v1.144 layer id migration", () => {
       })
     );
 
-    await resolveVersionConflicts("1.143.0", []);
+    await MapUpdate.resolveVersionConflicts("1.143.0", []);
 
     expect(JSON.parse(localStorage.getItem("presets")!)).toEqual({
       political: ["states", "borders", "scaleBar"],
@@ -142,8 +146,8 @@ describe("v1.144 layer id migration", () => {
   it("rewrites already-current presets to themselves, so a repeated pass is harmless", async () => {
     localStorage.setItem("presets", JSON.stringify({ mine: ["biomes", "states"] }));
 
-    await resolveVersionConflicts("1.143.0", []);
-    await resolveVersionConflicts("1.143.0", []);
+    await MapUpdate.resolveVersionConflicts("1.143.0", []);
+    await MapUpdate.resolveVersionConflicts("1.143.0", []);
 
     expect(JSON.parse(localStorage.getItem("presets")!)).toEqual({ mine: ["biomes", "states"] });
   });
@@ -151,7 +155,7 @@ describe("v1.144 layer id migration", () => {
   it("leaves unparsable stored presets alone instead of failing the load", async () => {
     localStorage.setItem("presets", "{not json");
 
-    await expect(resolveVersionConflicts("1.143.0", [])).resolves.not.toThrow();
+    await expect(MapUpdate.resolveVersionConflicts("1.143.0", [])).resolves.not.toThrow();
     expect(localStorage.getItem("presets")).toBe("{not json");
   });
 });
@@ -165,7 +169,7 @@ describe("v1.145 svg layer cleanup", () => {
       </g>
     </g></svg>`);
 
-    await resolveVersionConflicts("1.144.0", data);
+    await MapUpdate.resolveVersionConflicts("1.144.0", data);
 
     expect(styles.routes.groups.roads.attrs.stroke).toBe("#123456");
   });
@@ -179,7 +183,7 @@ describe("v1.145 svg layer cleanup", () => {
       <g id="texture" data-href="./images/textures/marble-big.jpg" mask="url(#land)" style="display: none;"></g>
     </g></svg>`);
 
-    await resolveVersionConflicts("1.144.0", data);
+    await MapUpdate.resolveVersionConflicts("1.144.0", data);
 
     expect(styles.routes.groups.searoutes.attrs.stroke).toBe("#ffffff");
     expect(styles.routes.groups.searoutes.attrs["stroke-width"]).toBe(0.35);
@@ -219,7 +223,7 @@ describe("v1.145.2 moved vertices recovery", () => {
   it("recovers a vertex dragged out of its generated position", async () => {
     const data = savedSvg(withStates("M0,0 L20,0 24.5,21 0,20 Z")); // vertex 3 was dragged
 
-    await resolveVersionConflicts("1.145.1", data);
+    await MapUpdate.resolveVersionConflicts("1.145.1", data);
 
     expect(JSON.parse(data[51])).toEqual({
       pack: {
@@ -238,7 +242,7 @@ describe("v1.145.2 moved vertices recovery", () => {
   it("keeps out of the way when nothing was dragged", async () => {
     const data = savedSvg(withStates("M0,0 L20,0 20,20 0,20 Z"));
 
-    await resolveVersionConflicts("1.145.1", data);
+    await MapUpdate.resolveVersionConflicts("1.145.1", data);
 
     expect(data[51]).toBeUndefined();
   });
@@ -246,7 +250,7 @@ describe("v1.145.2 moved vertices recovery", () => {
   it("ignores an svg that does not match the graph", async () => {
     const data = savedSvg(withStates("M1,1 L2,2 3,3 4,4 5,5 6,6 7,7 8,8 Z"));
 
-    await resolveVersionConflicts("1.145.1", data);
+    await MapUpdate.resolveVersionConflicts("1.145.1", data);
 
     expect(data[51]).toBeUndefined();
   });
@@ -255,8 +259,8 @@ describe("v1.145.2 moved vertices recovery", () => {
     const data = savedSvg(withStates("M0,0 L20,0 24.5,21 0,20 Z"));
     data[51] = "{}";
 
-    await resolveVersionConflicts("1.145.1", data);
-    await resolveVersionConflicts("1.146.0", data);
+    await MapUpdate.resolveVersionConflicts("1.145.1", data);
+    await MapUpdate.resolveVersionConflicts("1.146.0", data);
 
     expect(data[51]).toBe("{}");
   });
@@ -292,7 +296,7 @@ describe("v1.146 rendering groups", () => {
   });
 
   it("adopts the svg placement of every feature", async () => {
-    await resolveVersionConflicts("1.145.1", savedSvg(placement));
+    await MapUpdate.resolveVersionConflicts("1.145.1", savedSvg(placement));
 
     expect(pack.features.slice(1).map(feature => feature.group)).toEqual([
       "sea_island",
@@ -309,7 +313,7 @@ describe("v1.146 rendering groups", () => {
   });
 
   it("derives a group for features the svg does not place", async () => {
-    await resolveVersionConflicts("1.145.1", savedSvg('<svg id="map"><g id="viewbox"></g></svg>')); // nothing was drawn
+    await MapUpdate.resolveVersionConflicts("1.145.1", savedSvg('<svg id="map"><g id="viewbox"></g></svg>')); // nothing was drawn
 
     expect(pack.features.slice(1).map(feature => feature.group)).toEqual([
       "sea_island",
@@ -320,7 +324,7 @@ describe("v1.146 rendering groups", () => {
   });
 
   it("leaves current maps alone", async () => {
-    await resolveVersionConflicts(VERSION, []);
+    await MapUpdate.resolveVersionConflicts(VERSION, []);
 
     expect(pack.features.slice(1).every(feature => !feature.subtype)).toBe(true);
   });
@@ -341,23 +345,23 @@ describe("v1.151.2 label group display cleanup", () => {
     return record;
   }
 
-  it("strips display from stored label group styles, keeping the rest of the record", async () => {
+  it("strips display from stored label group styles, keeping the rest of the labels", async () => {
     const data: string[] = [];
     data[48] = JSON.stringify(
       stylesRecord("text-shadow: white 0px 0px 4px; display: none; transform: translate(0em, -0.4em)")
     );
 
-    await resolveVersionConflicts("1.151.1", data);
+    await MapUpdate.resolveVersionConflicts("1.151.1", data);
 
     const expected = stylesRecord("text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)");
-    expect(JSON.parse(data[48])).toEqual(expected);
+    expect(JSON.parse(data[48]).labels).toEqual(expected.labels);
   });
 
   it("stores null when display was the only declaration", async () => {
     const data: string[] = [];
     data[48] = JSON.stringify(stylesRecord("display: none"));
 
-    await resolveVersionConflicts("1.151.1", data);
+    await MapUpdate.resolveVersionConflicts("1.151.1", data);
 
     expect(JSON.parse(data[48]).labels.groups.hamlet.attrs.style).toBeNull();
   });
@@ -366,7 +370,7 @@ describe("v1.151.2 label group display cleanup", () => {
     const data: string[] = [];
     data[48] = JSON.stringify(stylesRecord("display: none"));
 
-    await resolveVersionConflicts(VERSION, data);
+    await MapUpdate.resolveVersionConflicts(VERSION, data);
 
     expect(JSON.parse(data[48]).labels.groups.hamlet.attrs.style).toBe("display: none");
   });
@@ -388,7 +392,7 @@ describe("v1.153.0 empty burg style groups", () => {
     </svg>`);
     data[48] = JSON.stringify(legacyBurgRecord());
 
-    await resolveVersionConflicts("1.152.0", data);
+    await MapUpdate.resolveVersionConflicts("1.152.0", data);
     const parsed = Styles.parse(JSON.parse(data[48]));
     expect(parsed.burgIcons.groups.cities.groups.icons.options.size).toBe(18);
     expect(parsed.burgIcons.groups.cities.groups.anchors.options.size).toBe(18);
@@ -396,7 +400,7 @@ describe("v1.153.0 empty burg style groups", () => {
     parsed.burgIcons.groups.cities.groups.icons.options.size = 6;
     data[48] = JSON.stringify(parsed);
 
-    await resolveVersionConflicts(VERSION, data);
+    await MapUpdate.resolveVersionConflicts(VERSION, data);
     expect(Styles.parse(JSON.parse(data[48])).burgIcons.groups.cities.groups.icons.options.size).toBe(6);
   });
 
@@ -404,7 +408,7 @@ describe("v1.153.0 empty burg style groups", () => {
     const data: string[] = [];
     data[48] = JSON.stringify(legacyBurgRecord());
 
-    await resolveVersionConflicts("1.152.0", data);
+    await MapUpdate.resolveVersionConflicts("1.152.0", data);
 
     expect(Styles.parse(JSON.parse(data[48])).burgIcons).toEqual(Styles.defaults.burgIcons);
   });
@@ -422,7 +426,7 @@ describe("v1.154.0 style record normalization", () => {
     const data: string[] = [];
     data[48] = JSON.stringify(record);
 
-    await resolveVersionConflicts("1.153.0", data);
+    await MapUpdate.resolveVersionConflicts("1.153.0", data);
     const parsed = Styles.parse(JSON.parse(data[48]));
     expect(parsed.burgIcons.groups.town.groups.anchors.options).toEqual({ size: 2, icon: "ports-anchor" });
     expect(parsed.burgIcons.groups.town.groups.icons.options.icon).toBe("burgs-atlas-circle");
@@ -446,7 +450,7 @@ describe("v1.154.0 style record normalization", () => {
     const data: string[] = [];
     data[48] = JSON.stringify(record);
 
-    await resolveVersionConflicts("1.153.0", data);
+    await MapUpdate.resolveVersionConflicts("1.153.0", data);
     const { groups } = Styles.parse(JSON.parse(data[48])).burgIcons;
     expect(groups.town.groups.icons.attrs["stroke-width"]).toBe(0.75);
     expect(groups.town.groups.anchors.attrs["stroke-width"]).toBe(0.5);
@@ -501,7 +505,7 @@ describe("v1.153.0 feature subtype and lake group styles", () => {
   });
 
   it("keeps stock subtypes, resets invented ones and clears the ocean group", async () => {
-    await resolveVersionConflicts("1.152.0", []);
+    await MapUpdate.resolveVersionConflicts("1.152.0", []);
 
     expect(pack.features.slice(1).map(feature => feature.subtype)).toEqual(["ocean", "isle", "freshwater", "salt"]);
     expect(pack.features.slice(1).map(feature => feature.group)).toEqual([
@@ -515,7 +519,7 @@ describe("v1.153.0 feature subtype and lake group styles", () => {
 
   it("names the features that had no name and keeps the existing ones", async () => {
     const random = vi.spyOn(Math, "random").mockReturnValue(0.5); // no adjective roll
-    await resolveVersionConflicts("1.152.0", []);
+    await MapUpdate.resolveVersionConflicts("1.152.0", []);
     random.mockRestore();
 
     expect(pack.features[1].name).toBeTruthy();
@@ -527,7 +531,7 @@ describe("v1.153.0 feature subtype and lake group styles", () => {
   it("names a feature by an adjective when its cell points at a dropped culture", async () => {
     pack.cells.culture = [0, 7] as unknown as typeof pack.cells.culture; // no such culture in the map
     const random = vi.spyOn(Math, "random").mockReturnValue(0.5);
-    await resolveVersionConflicts("1.152.0", []);
+    await MapUpdate.resolveVersionConflicts("1.152.0", []);
     random.mockRestore();
 
     expect(pack.features[2].name).toBeTruthy();
@@ -538,7 +542,7 @@ describe("v1.153.0 feature subtype and lake group styles", () => {
     const data = savedSvg(lakesSvg);
     data[48] = JSON.stringify(stylesRecord());
 
-    await resolveVersionConflicts("1.152.0", data);
+    await MapUpdate.resolveVersionConflicts("1.152.0", data);
 
     const { groups } = JSON.parse(data[48]).lakes;
     expect(Object.keys(groups)).toEqual([...Object.keys(Styles.defaults.lakes.groups), "my_lakes"]);
@@ -552,7 +556,7 @@ describe("v1.153.0 feature subtype and lake group styles", () => {
     const data: string[] = [];
     data[48] = JSON.stringify(Styles.defaults);
 
-    await resolveVersionConflicts("1.152.0", data);
+    await MapUpdate.resolveVersionConflicts("1.152.0", data);
 
     const { lakes } = JSON.parse(data[48]);
     expect(Object.keys(lakes)).toEqual(["groups"]);
@@ -563,7 +567,7 @@ describe("v1.153.0 feature subtype and lake group styles", () => {
     const data: string[] = [];
     data[48] = JSON.stringify(stylesRecord());
 
-    await resolveVersionConflicts(VERSION, data);
+    await MapUpdate.resolveVersionConflicts(VERSION, data);
 
     expect(pack.features[3].subtype).toBe("my_lakes");
     expect(JSON.parse(data[48]).lakes.groups).toBeUndefined();
@@ -579,7 +583,7 @@ describe("v1.61 ocean pattern migration", () => {
     const compare = vi.spyOn(versioning, "compareVersions");
     compare.mockImplementation((_a, b) => ({ isOlder: steps.includes(b ?? ""), isNewer: false, isEqual: false }));
     try {
-      await resolveVersionConflicts("1.60.0", data);
+      await MapUpdate.resolveVersionConflicts("1.60.0", data);
     } finally {
       compare.mockRestore();
     }
@@ -597,7 +601,7 @@ describe("v1.61 ocean pattern migration", () => {
     const data: string[] = [];
     data[48] = JSON.stringify(record);
 
-    await resolveVersionConflicts("1.153.1", data);
+    await MapUpdate.resolveVersionConflicts("1.153.1", data);
 
     expect(JSON.parse(data[48]).ocean.groups.pattern.attrs.href).toBe(expected);
   });
@@ -607,7 +611,7 @@ vi.mock("@/ui/dialog/dialog", async importOriginal => {
   const { Dialog } = await importOriginal<typeof import("@/ui/dialog/dialog")>();
   return { Dialog: Object.assign(Dialog, { confirm: vi.fn(), destroy: vi.fn() }) };
 });
-vi.mock("./csv", () => ({ Csv: { download: vi.fn() } }));
+vi.mock("@/services/io/csv", () => ({ Csv: { download: vi.fn() } }));
 
 describe("v1.152.0 notes moved onto entities", () => {
   async function migrate(notes: object[], versions = ["1.152.0"], svg = "") {
@@ -622,7 +626,7 @@ describe("v1.152.0 notes moved onto entities", () => {
       isEqual: false
     }));
     try {
-      await resolveVersionConflicts("1.151.2", data);
+      await MapUpdate.resolveVersionConflicts("1.151.2", data);
     } finally {
       compare.mockRestore();
     }
@@ -864,7 +868,7 @@ describe("v1.154 relief descriptors", () => {
       isEqual: false
     }));
     try {
-      await resolveVersionConflicts(mapVersion, data);
+      await MapUpdate.resolveVersionConflicts(mapVersion, data);
     } finally {
       compare.mockRestore();
     }
@@ -881,21 +885,19 @@ describe("v1.154 relief descriptors", () => {
   it("turns a biome's list of repeated relief entries into weights, in order of first appearance", async () => {
     const data: string[] = [];
     data[48] = stylesPayload("colored");
-    globalThis.pack = {
-      relief: [],
-      biomes: [
-        { icons: [] },
-        { icons: ["dune", "cactus", "dune", "deadTree", "dune"] },
-        { icons: { grass: { weight: 1 } } }
-      ]
-    } as unknown as typeof pack;
+    globalThis.pack = { relief: [] } as unknown as typeof pack;
+    options.map.biomes = [
+      { icons: [] },
+      { icons: ["dune", "cactus", "dune", "deadTree", "dune"] },
+      { icons: { grass: { weight: 1 } } }
+    ] as unknown as typeof options.map.biomes;
     await runMigration("1.153.1", data, ["1.154.0"]);
-    expect(pack.biomes.map(biome => biome.icons)).toEqual([
+    expect(options.map.biomes.map(biome => biome.icons)).toEqual([
       {},
       { dune: { weight: 3 }, cactus: { weight: 1 }, deadTree: { weight: 1 } },
       { grass: { weight: 1 } }
     ]);
-    expect(Object.keys(pack.biomes[1].icons)).toEqual(["dune", "cactus", "deadTree"]);
+    expect(Object.keys(options.map.biomes[1].icons)).toEqual(["dune", "cactus", "deadTree"]);
   });
 
   it("renames goods symbols into the set namespace and uploads into the reserved custom one", async () => {
@@ -1042,13 +1044,13 @@ describe("v1.154 relief descriptors", () => {
 describe("v1.154.1 relief pool density", () => {
   const load = async (version: string) => {
     globalThis.pack = {
-      cells: { i: [0, 1, 2, 3], h: [30, 30, 30, 10], area: [124, 124, 124, 124] },
-      biomes: [0, 3, 20, 120].map(iconsDensity => ({ iconsDensity }))
+      cells: { i: [0, 1, 2, 3], h: [30, 30, 30, 10], area: [124, 124, 124, 124] }
     } as unknown as typeof globalThis.pack;
     const data: string[] = [];
+    data[3] = JSON.stringify([0, 3, 20, 120].map(iconsDensity => ({ iconsDensity }))); // the biomes record of a file that old
     data[48] = JSON.stringify(Styles.defaults);
-    await resolveVersionConflicts(version, data);
-    return pack.biomes.map(biome => biome.iconsDensity);
+    await MapUpdate.resolveVersionConflicts(version, data);
+    return options.map.biomes.map(biome => biome.iconsDensity);
   };
 
   it("raises sparse pools to place as many icons as their old per-cell placement did", async () => {
@@ -1070,7 +1072,7 @@ describe("an old map with an empty svg record", () => {
     const data: string[] = [];
     data[3] = "||"; // the pre-1.139 biomes record
     try {
-      await resolveVersionConflicts("1.10.0", data);
+      await MapUpdate.resolveVersionConflicts("1.10.0", data);
     } finally {
       compare.mockRestore();
       warn.mockRestore();
@@ -1085,7 +1087,7 @@ describe("v1.156 legend migration", () => {
   const load = async (version: string, legend: string) => {
     const data: string[] = [];
     data[5] = /* html */ `<svg id="map"><g id="viewbox"></g>${legend}</svg>`;
-    await resolveVersionConflicts(version, data);
+    await MapUpdate.resolveVersionConflicts(version, data);
     return pack.legends;
   };
 
@@ -1146,7 +1148,7 @@ describe("v1.109 burg groups", () => {
       isEqual: false
     }));
     const svg = /* html */ `<svg id="map"><g id="viewbox"><g id="burgIcons"><g id="cities"></g><g id="towns"></g></g></g></svg>`;
-    await resolveVersionConflicts("1.108.0", savedSvg(svg));
+    await MapUpdate.resolveVersionConflicts("1.108.0", savedSvg(svg));
     compare.mockRestore();
 
     const [cities, towns] = options.map.burgs.groups;
@@ -1176,14 +1178,14 @@ describe("v1.157.0 contour spacing in height units", () => {
   it("turns generator-height spacing into the round height that draws about as many lines", async () => {
     const data: string[] = [];
     data[48] = JSON.stringify(stylesRecord(5, 5)); // 9 land levels up to 2704 m, 2 ocean levels down to 150 m
-    await resolveVersionConflicts("1.156.0", data);
+    await MapUpdate.resolveVersionConflicts("1.156.0", data);
     expect(intervals(data)).toEqual([200, 100]);
   });
 
   it("leaves current maps alone", async () => {
     const data: string[] = [];
     data[48] = JSON.stringify(stylesRecord(20, 10));
-    await resolveVersionConflicts(VERSION, data);
+    await MapUpdate.resolveVersionConflicts(VERSION, data);
     expect(intervals(data)).toEqual([20, 10]);
   });
 });
@@ -1203,7 +1205,7 @@ describe("v1.157.0 economy", () => {
     } as unknown as typeof pack;
     options.map.goods = [{ i: 1, name: "Wood", value: 1, carriage: 0.5 }] as never;
 
-    await resolveVersionConflicts("1.156.0", []);
+    await MapUpdate.resolveVersionConflicts("1.156.0", []);
 
     expect(pack.burgs[1]).not.toHaveProperty("market");
     expect(pack.states[1]).not.toHaveProperty("treasury");
@@ -1251,7 +1253,7 @@ describe("v1.157.0 economy", () => {
       { i: 2, name: "Iron", value: 2, carriage: 0.5 }
     ] as never;
 
-    await resolveVersionConflicts("1.156.0", []);
+    await MapUpdate.resolveVersionConflicts("1.156.0", []);
 
     expect(pack.deals).toEqual([
       [1, 1, 1, DEAL_KINDS.input, 1, 2, 0, 0, 0],
@@ -1285,7 +1287,7 @@ describe("v1.157.0 economy", () => {
       { i: 2, name: "Iron", value: 2, carriage: 0.5 }
     ] as never;
 
-    await resolveVersionConflicts("1.156.0", []);
+    await MapUpdate.resolveVersionConflicts("1.156.0", []);
 
     expect(pack.burgs[1].production).toEqual([
       [1, 3],
@@ -1313,7 +1315,7 @@ describe("v1.157.0 armies", () => {
     options.map.goods = [{ i: 1, name: "Wood", value: 1, carriage: 0.5 }] as never;
     options.map.military.units = getDefaultMilitaryUnits(); // an earlier test leaves only levies
 
-    await resolveVersionConflicts("1.156.0", []);
+    await MapUpdate.resolveVersionConflicts("1.156.0", []);
 
     expect(pack.deals.length).toBe(1);
     expect(Military.getUpkeepNeed(1)).toBeGreaterThan(0);
@@ -1339,7 +1341,7 @@ describe("v1.157.0 regiments in population points", () => {
     const { scale } = options.map.units.population;
     options.map.units.population.scale = 100;
 
-    await resolveVersionConflicts("1.156.0", []);
+    await MapUpdate.resolveVersionConflicts("1.156.0", []);
 
     expect(regiment).toEqual({ a: 3, u: { infantry: 2, archers: 1 }, children: [{ a: 0.5, u: { infantry: 0.5 } }] });
     expect(Military.getTroops(regiment.a)).toBe(300);
@@ -1358,7 +1360,7 @@ describe("v1.157.0 carriage per good", () => {
       { i: 3, name: "Gold", value: 15, carriage: 2 }
     ] as never;
 
-    await resolveVersionConflicts("1.156.0", []);
+    await MapUpdate.resolveVersionConflicts("1.156.0", []);
 
     expect(options.map.goods.map(good => good.carriage)).toEqual([0.5, 3, 2]);
   });
@@ -1373,7 +1375,7 @@ describe("v1.157.0 carriage per good", () => {
       { i: 3, name: "Dragon scales", value: 30 }
     ] as never;
 
-    await resolveVersionConflicts("1.156.0", []);
+    await MapUpdate.resolveVersionConflicts("1.156.0", []);
 
     expect(options.map.goods.map(good => good.development)).toEqual([15, undefined, undefined]);
   });
@@ -1395,7 +1397,7 @@ describe("v1.157.0 deposit counts", () => {
       { i: 5, name: "Custom", value: 1, carriage: 1, chance: 1, distribution: "true" } // none on the map
     ] as never;
 
-    await resolveVersionConflicts("1.156.0", []);
+    await MapUpdate.resolveVersionConflicts("1.156.0", []);
 
     expect(pack.cells.good).toEqual(deposits);
     expect(options.map.goods[0].deposits).toEqual([300, 500]);
@@ -1437,7 +1439,7 @@ describe("v1.159.0 history as events", () => {
 
   it("turns campaigns into wars, merging the ongoing copies, and the chronicle into one note", async () => {
     campaignsPack();
-    await resolveVersionConflicts("1.158.0", []);
+    await MapUpdate.resolveVersionConflicts("1.158.0", []);
 
     expect(pack.states.some(state => "campaigns" in state)).toBe(false);
     expect(pack.states[0].diplomacy).toBeUndefined();
@@ -1471,10 +1473,10 @@ describe("v1.159.0 history as events", () => {
 
   it("gives the same years when run twice on the same data", async () => {
     campaignsPack();
-    await resolveVersionConflicts("1.158.0", []);
+    await MapUpdate.resolveVersionConflicts("1.158.0", []);
     const first = JSON.stringify(pack.events);
     campaignsPack();
-    await resolveVersionConflicts("1.158.0", []);
+    await MapUpdate.resolveVersionConflicts("1.158.0", []);
     expect(JSON.stringify(pack.events)).toBe(first);
   });
 });
@@ -1491,7 +1493,7 @@ describe("v1.160 name bases migration", () => {
   const migrate = (record?: string) => {
     const data: string[] = [];
     if (record) data[31] = record;
-    return migrateLegacyNameBases(data);
+    return MapUpdate.updateNameBases(data);
   };
 
   afterEach(() => {
@@ -1553,10 +1555,10 @@ describe("v1.160 name bases migration", () => {
 
   it("runs on older maps only", async () => {
     setCultures(1);
-    await resolveVersionConflicts(VERSION, []);
+    await MapUpdate.resolveVersionConflicts(VERSION, []);
     expect(cultureBases()).toEqual([1]);
     pack.features = [];
-    await resolveVersionConflicts("1.158.0", []);
+    await MapUpdate.resolveVersionConflicts("1.158.0", []);
     expect(cultureBases()).toEqual(["english"]);
   });
 
@@ -1580,7 +1582,7 @@ describe("v1.162.1 relief and goods icon lines", () => {
     record.goods.groups.goodsIcons.attrs.stroke = goodsIcons;
     const data: string[] = [];
     data[48] = JSON.stringify(record);
-    await resolveVersionConflicts("1.162.0", data);
+    await MapUpdate.resolveVersionConflicts("1.162.0", data);
     const { relief: migrated, goods } = JSON.parse(data[48]);
     return [migrated.attrs.stroke, goods.groups.goodsIcons.attrs.stroke];
   };
@@ -1592,5 +1594,118 @@ describe("v1.162.1 relief and goods icon lines", () => {
 
   it("keeps the colours a map sets", async () => {
     expect(await migrate("#123456", "#654321")).toEqual(["#123456", "#654321"]);
+  });
+});
+
+describe("v1.163.0 climate", () => {
+  it("doubles the Temperature fill opacity the file saved, up to full", async () => {
+    const migrate = async (opacity: number) => {
+      const record = structuredClone(Styles.defaults) as any;
+      record.temperature.attrs["fill-opacity"] = opacity;
+      const data: string[] = [];
+      data[48] = JSON.stringify(record);
+      await MapUpdate.resolveVersionConflicts("1.162.0", data);
+      return JSON.parse(data[48]).temperature.attrs["fill-opacity"];
+    };
+    expect(await migrate(0.3)).toBe(0.6);
+    expect(await migrate(0.7)).toBe(1);
+  });
+
+  it("turns the six wind tiers into prevailing winds at the old angles and dates the map 15 July", () => {
+    const data = ["", JSON.stringify(Options.getDefaultOptions().map)];
+    const old = JSON.parse(data[1]);
+    old.climate = { temperature: old.climate.temperature, precipitation: 100, winds: [225, 45, 180, 315, 135, 0] };
+    delete old.lore.calendar.month;
+    delete old.lore.calendar.day;
+    delete old.biomes;
+    data[1] = JSON.stringify(old);
+
+    MapUpdate.updateSettings("1.162.0", data);
+    Options.applyLoaded(JSON.parse(data[1]));
+
+    expect(options.map.climate.winds.map(wind => wind.direction)).toEqual([225, 45, 180, 315, 135, 0]);
+    expect(options.map.climate.winds.map(wind => wind.latitude)).toEqual([75, 45, 15, -15, -45, -75]);
+    expect(options.map.climate).toMatchObject({ monsoons: null, gyres: null, anomalies: [] });
+    expect(options.map.lore.calendar).toMatchObject({ month: 7, day: 15 });
+  });
+
+  it("moves the biomes of the file into the settings under the same ids, with the default rules", async () => {
+    globalThis.pack = { cells: { i: [0], h: [30], area: [124] } } as unknown as typeof globalThis.pack;
+    const biomes = getDefaultBiomes().map(({ rules, ...biome }) => ({ ...biome, cells: 5, area: 9 })); // old files kept statistics, and had no rules
+    biomes[4].name = "Steppe";
+    biomes.push({ ...biomes[4], i: 13, name: "Fungal forest" });
+    const data: string[] = [];
+    data[3] = JSON.stringify(biomes);
+    data[48] = JSON.stringify(Styles.defaults);
+
+    await MapUpdate.resolveVersionConflicts("1.162.0", data);
+
+    expect(options.map.biomes.map(biome => biome.name).slice(4)).toContain("Steppe");
+    expect(options.map.biomes[13]).toMatchObject({ i: 13, name: "Fungal forest" });
+    expect(options.map.biomes[4]).not.toHaveProperty("cells");
+    expect(options.map.biomes.slice(0, 13).map(biome => biome.rules)).toEqual(
+      getDefaultBiomes().map(biome => biome.rules)
+    );
+    expect(options.map.biomes[13]).not.toHaveProperty("rules");
+  });
+
+  it("keeps the biomes of a pre-1.139 file through a save and reload", async () => {
+    globalThis.pack = { features: [], cultures: [] } as unknown as typeof pack;
+    const compare = vi.spyOn(versioning, "compareVersions");
+    compare.mockImplementation((_a, b) => ({
+      isOlder: ["1.139.0", "1.163.0"].includes(b ?? ""),
+      isNewer: false,
+      isEqual: false
+    }));
+    const names = getDefaultBiomes().map(biome => biome.name);
+    names[4] = "Steppe";
+    const data: string[] = [];
+    data[3] = `||${names.join(",")}`;
+    try {
+      await MapUpdate.resolveVersionConflicts("1.112.1", data);
+    } finally {
+      compare.mockRestore();
+    }
+
+    Options.applyLoaded(JSON.parse(JSON.stringify(options.map)));
+    expect(options.map.biomes[4].name).toBe("Steppe");
+  });
+});
+
+describe("v1.163.0 biome references", () => {
+  const oldSettings = () => {
+    const old = structuredClone(Options.getDefaultOptions().map) as unknown as Record<string, any>;
+    old.military.units[0] = { ...old.military.units[0], biomes: [1, 2] };
+    old.burgs.groups[0] = { ...old.burgs.groups[0], biomes: "1,2,3" };
+    old.goods = [
+      { i: 0, name: "Figs", distribution: "biome(1)", biomeOutput: { 1: 0.1 }, multipliers: { biome: { 1: 2 } } },
+      { i: 1, name: "Peat", distribution: "biome(1, 2) || (biome(12) && nth(10))" },
+      { i: 2, name: "Dates", distribution: "biome(1)", biomeOutput: { 1: 0.1 } },
+      { i: 3, name: "Olives", distribution: "shore(1, 2)", biomeOutput: { 3: 0.1 } }
+    ];
+    return old;
+  };
+
+  const expectUpgraded = (map: Record<string, any>) => {
+    expect(map.military.units[0].koppen).toEqual(["BWh", "BWk"]);
+    expect(map.military.units[0]).not.toHaveProperty("biomes");
+    expect(map.burgs.groups[0].koppen).toEqual(["Aw", "BWh", "BWk", "BSh"]);
+    expect(map.goods[0]).toMatchObject({ distribution: 'koppen("BWh")', koppenOutput: { BWh: 0.1 } });
+    expect(map.goods[0]).not.toHaveProperty("biomeOutput");
+    expect(map.goods[0].multipliers).toEqual({ koppen: { BWh: 2 } });
+    expect(map.goods[1].distribution).toBe('koppen("BW") || (koppen() && nth(10))'); // the wetland had no climate
+    const preset = (name: string) => GOODS_DATA.find(good => good.name === name)!;
+    expect(map.goods[2]).toMatchObject({
+      distribution: preset("Dates").distribution,
+      koppenOutput: preset("Dates").koppenOutput
+    }); // a default good takes its new rules
+    expect(map.goods[3]).toMatchObject({ distribution: "shore(1, 2)", koppenOutput: preset("Olives").koppenOutput }); // an edited rule is kept
+  };
+
+  it("turns the biome limits and outputs of a file's settings into Köppen classes before they are read", () => {
+    const data = ["", JSON.stringify(oldSettings())];
+    MapUpdate.updateSettings("1.162.0", data);
+    Options.applyLoaded(JSON.parse(data[1]));
+    expectUpgraded(options.map);
   });
 });

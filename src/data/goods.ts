@@ -24,11 +24,36 @@ export const GOODS_DATA: GoodData[] = [
     value: 1,
     carriage: 0.5,
     deposits: [2, 4],
-    distribution: "biome(5, 6, 7, 8, 9)",
+    distribution: 'koppen("Af", "Am", "C", "D")',
     unit: "pile",
     demandCoverage: { utilities: 0.4, construction: 0.8 },
     multipliers: { cultureType: { Hunting: 2 } },
-    biomeOutput: { 5: 0.05, 6: 0.03, 7: 0.08, 8: 0.08, 9: 0.1 }
+    koppenOutput: {
+      Af: 0.07,
+      Am: 0.07,
+      Aw: 0.02,
+      Csa: 0.02,
+      Csb: 0.02,
+      Csc: 0.1,
+      Cwa: 0.04,
+      Cwb: 0.06,
+      Cwc: 0.1,
+      Cfa: 0.05,
+      Cfb: 0.06,
+      Cfc: 0.1,
+      Dsa: 0.01,
+      Dsb: 0.01,
+      Dsc: 0.1,
+      Dsd: 0.1,
+      Dwa: 0.02,
+      Dwb: 0.03,
+      Dwc: 0.1,
+      Dwd: 0.1,
+      Dfa: 0.02,
+      Dfb: 0.03,
+      Dfc: 0.1,
+      Dfd: 0.1
+    }
   },
   {
     name: "Stone",
@@ -38,7 +63,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 1.5,
     carriage: 1,
     deposits: [4, 8],
-    distribution: "(minHeight(40) || (minHeight(20) && elevation())) && biome(1, 2, 3, 4)",
+    distribution: "minHeight(40) || (minHeight(20) && elevation())",
     unit: "pallet",
     demandCoverage: { construction: 1 },
     multipliers: { cultureType: { Highland: 2, Hunting: 0.6, Nomadic: 0.6 } }
@@ -65,11 +90,11 @@ export const GOODS_DATA: GoodData[] = [
     value: 3,
     carriage: 0.7,
     deposits: [2, 4],
-    distribution: "minHeight(50) || (biome(12) && nth(5))",
+    distribution: 'minHeight(50) || (koppen("Cfb", "Cfc", "Dfb", "Dfc") && maxHeight(25) && nth(5))',
     development: 18,
     unit: "wagon",
     multipliers: { cultureType: { Highland: 2.5 } },
-    biomeOutput: { 12: 0.06 }
+    koppenOutput: { Cfb: 0.01, Cfc: 0.01, Dfb: 0.01, Dfc: 0.01 }
   },
   {
     name: "Copper",
@@ -131,12 +156,26 @@ export const GOODS_DATA: GoodData[] = [
     value: 1.5,
     carriage: 0.5,
     deposits: [3, 5],
-    distribution: "biome(4, 6) && (river() || random(30))",
+    distribution: 'koppen("BS", "C", "D") && minTemp(4) && (river() || random(30))',
     development: 6,
     unit: "wain",
     demandCoverage: { food: 0.4 },
     multipliers: { cultureType: { River: 2, Lake: 1.5, Nomadic: 0.5 } },
-    biomeOutput: { 4: 0.06, 6: 0.06 }
+    koppenOutput: {
+      BSk: 0.05,
+      Csa: 0.05,
+      Csb: 0.05,
+      Cwa: 0.03,
+      Cwb: 0.03,
+      Cfa: 0.03,
+      Cfb: 0.03,
+      Dsa: 0.05,
+      Dsb: 0.05,
+      Dwa: 0.05,
+      Dwb: 0.05,
+      Dfa: 0.05,
+      Dfb: 0.05
+    }
   },
   {
     name: "Cattle",
@@ -146,12 +185,12 @@ export const GOODS_DATA: GoodData[] = [
     value: 2,
     carriage: 0.3,
     deposits: [3, 4],
-    distribution: "(biome(3, 4) && !elevation()) || (biome(6) && random(70)) || (biome(5) && nth(5))",
+    distribution: 'koppen("Aw", "BS", "C", "D") && minTemp(4) && !elevation()',
     development: 6,
     unit: "head",
     demandCoverage: { food: 1 },
     multipliers: { cultureType: { Nomadic: 3 } },
-    biomeOutput: { 3: 0.03, 4: 0.04 }
+    koppenOutput: { Aw: 0.02, BSh: 0.03, BSk: 0.04, Cwa: 0.01, Cfb: 0.01, Dfa: 0.02, Dfb: 0.01 }
   },
   {
     name: "Fish",
@@ -174,11 +213,37 @@ export const GOODS_DATA: GoodData[] = [
     value: 2,
     carriage: 0.5,
     deposits: [2, 4],
-    distribution: "biome(5, 6, 7, 8, 9)",
+    distribution: 'koppen("Af", "Am", "C", "D")',
     unit: "wain",
     demandCoverage: { food: 1 },
     multipliers: { cultureType: { Naval: 0.6, Nomadic: 1.5, Hunting: 3 } },
-    biomeOutput: { 3: 0.01, 6: 0.01, 7: 0.01, 8: 0.02, 9: 0.03, 10: 0.01, 12: 0.01 }
+    koppenOutput: {
+      Af: 0.01,
+      Am: 0.01,
+      Aw: 0.01,
+      Csa: 0.01,
+      Csb: 0.01,
+      Csc: 0.03,
+      Cwa: 0.01,
+      Cwb: 0.01,
+      Cwc: 0.03,
+      Cfa: 0.01,
+      Cfb: 0.02,
+      Cfc: 0.02,
+      Dsa: 0.01,
+      Dsb: 0.01,
+      Dsc: 0.03,
+      Dsd: 0.03,
+      Dwa: 0.01,
+      Dwb: 0.01,
+      Dwc: 0.03,
+      Dwd: 0.03,
+      Dfa: 0.01,
+      Dfb: 0.01,
+      Dfc: 0.03,
+      Dfd: 0.03,
+      ET: 0.01
+    }
   },
   {
     name: "Wine",
@@ -188,12 +253,12 @@ export const GOODS_DATA: GoodData[] = [
     value: 8,
     carriage: 0.3,
     deposits: [3, 5],
-    distribution: "biome(6) || (biome(4) && random(50) && river())",
+    distribution: 'koppen("Cs", "Cfa", "Cfb") || (koppen("BSk", "Dfa", "Dfb") && river())',
     development: 6,
     unit: "barrel",
     demandCoverage: { food: 1, luxury: 0.5 },
     multipliers: { cultureType: { Highland: 1.2, Nomadic: 0.5 } },
-    biomeOutput: { 6: 0.005 }
+    koppenOutput: { Csa: 0.02, Csb: 0.01 }
   },
   {
     name: "Olives",
@@ -203,12 +268,12 @@ export const GOODS_DATA: GoodData[] = [
     value: 1.5,
     carriage: 0.3,
     deposits: [1, 2],
-    distribution: "biome(3) && shore(1, 2)",
+    distribution: 'koppen("Cs", "BSh") && shore(1, 2)',
     development: 9,
     unit: "barrel",
     demandCoverage: { food: 0.4 },
     multipliers: { cultureType: { Generic: 0.8, Nomadic: 0.5 } },
-    biomeOutput: { 3: 0.1 }
+    koppenOutput: { BSh: 0.04, Csa: 0.1, Csb: 0.05 }
   },
   {
     name: "Honey",
@@ -218,10 +283,24 @@ export const GOODS_DATA: GoodData[] = [
     value: 2,
     carriage: 0.3,
     deposits: [3, 4],
-    distribution: "biome(6, 8, 9)",
+    distribution: 'koppen("C", "D")',
     unit: "barrel",
     demandCoverage: { food: 0.6 },
-    biomeOutput: { 6: 0.03, 8: 0.01 }
+    koppenOutput: {
+      Csa: 0.01,
+      Csb: 0.01,
+      Cwa: 0.01,
+      Cwb: 0.01,
+      Cfa: 0.01,
+      Cfb: 0.01,
+      Cfc: 0.01,
+      Dsa: 0.01,
+      Dsb: 0.01,
+      Dwa: 0.01,
+      Dwb: 0.01,
+      Dfa: 0.01,
+      Dfb: 0.01
+    }
   },
   {
     name: "Salt",
@@ -231,12 +310,13 @@ export const GOODS_DATA: GoodData[] = [
     value: 2,
     carriage: 0.4,
     deposits: [4, 8],
-    distribution: 'shore(-1) && type("salt", "dry") || (biome(1, 2) && random(70)) || (biome(12) && nth(10))',
+    distribution:
+      'shore(-1) && type("salt", "dry") || (koppen("BW") && random(70)) || (koppen("BS", "Cs") && shore(1) && nth(5))',
     development: 6,
     unit: "bag",
     demandCoverage: { utilities: 1 },
     multipliers: { cultureType: { Naval: 2 } },
-    biomeOutput: { 1: 0.02, 2: 0.02 }
+    koppenOutput: { BWh: 0.02, BWk: 0.02 }
   },
   {
     name: "Dates",
@@ -246,12 +326,12 @@ export const GOODS_DATA: GoodData[] = [
     value: 2,
     carriage: 0.5,
     deposits: [3, 6],
-    distribution: "biome(1)",
+    distribution: 'koppen("BWh") || (koppen("BSh") && river())',
     development: 6,
     unit: "wain",
     demandCoverage: { food: 1 },
     multipliers: { cultureType: { Hunting: 0.8, Highland: 0.8 } },
-    biomeOutput: { 1: 0.03 }
+    koppenOutput: { BWh: 0.03 }
   },
   {
     name: "Horses",
@@ -261,12 +341,12 @@ export const GOODS_DATA: GoodData[] = [
     value: 3,
     carriage: 0.4,
     deposits: [3, 6],
-    distribution: "biome(3) || (biome(2) && nth(4))",
+    distribution: 'koppen("BS") || (koppen("BWk") && nth(4))',
     development: 12,
     unit: "head",
     demandCoverage: { utilities: 0.45, military: 0.9 },
     multipliers: { cultureType: { Nomadic: 3, Naval: 0.5, Highland: 0.5 } },
-    biomeOutput: { 2: 0.005, 4: 0.03 }
+    koppenOutput: { BWk: 0.01, BSh: 0.02, BSk: 0.04, Dsa: 0.03, Dsb: 0.03, Dfa: 0.02 }
   },
   {
     name: "Ivory",
@@ -276,7 +356,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 15,
     carriage: 0.3,
     deposits: [2, 3],
-    distribution: "biome(1, 3, 5, 7)",
+    distribution: 'koppen("A", "BSh")',
     unit: "tusk",
     demandCoverage: { luxury: 0.55 },
     multipliers: { cultureType: { Highland: 0.2 } }
@@ -289,12 +369,12 @@ export const GOODS_DATA: GoodData[] = [
     value: 4,
     carriage: 0.4,
     deposits: [2, 4],
-    distribution: "biome(1, 2)",
+    distribution: 'koppen("BW")',
     development: 12,
     unit: "head",
     demandCoverage: { utilities: 0.7, military: 0.6 },
     multipliers: { cultureType: { Nomadic: 4, Generic: 0.8, Naval: 0.25, Highland: 0.25 } },
-    biomeOutput: { 1: 0.01, 2: 0.01 }
+    koppenOutput: { BWh: 0.01, BWk: 0.01 }
   },
   {
     name: "Hemp",
@@ -304,11 +384,11 @@ export const GOODS_DATA: GoodData[] = [
     value: 0.5,
     carriage: 0.5,
     deposits: [2, 4],
-    distribution: "biome(6, 7, 8)",
+    distribution: 'koppen("Cw", "Cf", "Dw", "Df") && minTemp(4)',
     development: 6,
     unit: "wain",
     multipliers: { cultureType: { River: 2, Lake: 2 } },
-    biomeOutput: { 6: 0.01, 8: 0.01 }
+    koppenOutput: { Cwa: 0.01, Cwb: 0.01, Cfa: 0.01, Cfb: 0.01, Dwa: 0.01, Dwb: 0.01, Dfa: 0.01, Dfb: 0.01 }
   },
   {
     name: "Pearls",
@@ -346,7 +426,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 4.5,
     carriage: 0.5,
     deposits: [2, 3],
-    distribution: "biome(3, 5, 7) || (shore(-1) && minTemp(18))",
+    distribution: 'koppen("A", "Cwa") || (shore(-1) && minTemp(18))',
     development: 12,
     unit: "bag",
     multipliers: { cultureType: { Generic: 1.2 } }
@@ -359,7 +439,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 11,
     carriage: 0.8,
     deposits: [2, 3],
-    distribution: "biome(1, 7)",
+    distribution: 'koppen("BWh", "BSh")',
     development: 12,
     unit: "chest",
     demandCoverage: { luxury: 1 }
@@ -372,7 +452,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 9,
     carriage: 0.4,
     deposits: [1, 2],
-    distribution: "biome(7)",
+    distribution: 'koppen("Cwa", "Cfa")',
     development: 9,
     unit: "bolt",
     demandCoverage: { luxury: 1 },
@@ -386,7 +466,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 17,
     carriage: 1,
     deposits: [1, 2],
-    distribution: "biome(7)",
+    distribution: 'koppen("Af", "Am")',
     development: 15,
     unit: "chest",
     demandCoverage: { luxury: 1 },
@@ -400,7 +480,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 7,
     carriage: 0.2,
     deposits: [2, 2],
-    distribution: "shore(1) && biome(6, 7, 8, 9)",
+    distribution: 'shore(1) && koppen("C", "D")',
     unit: "stone",
     demandCoverage: { luxury: 0.7 },
     multipliers: { cultureType: { Generic: 1.2 } }
@@ -413,11 +493,22 @@ export const GOODS_DATA: GoodData[] = [
     value: 3,
     carriage: 0.3,
     deposits: [1, 2],
-    distribution: "biome(9) || (biome(10) && nth(2)) || (biome(6, 8) && nth(5)) || (biome(12) && nth(10))",
+    distribution: 'koppen("D") || (koppen("ET") && nth(2)) || (koppen("C") && nth(5))',
     unit: "pelt",
     demandCoverage: { utilities: 0.25, luxury: 0.75 },
     multipliers: { cultureType: { Hunting: 3 } },
-    biomeOutput: { 9: 0.06, 10: 0.04 }
+    koppenOutput: {
+      Csc: 0.06,
+      Cwc: 0.06,
+      Cfc: 0.01,
+      Dsc: 0.06,
+      Dsd: 0.06,
+      Dwc: 0.06,
+      Dwd: 0.06,
+      Dfc: 0.06,
+      Dfd: 0.06,
+      ET: 0.03
+    }
   },
   {
     name: "Wool",
@@ -427,11 +518,11 @@ export const GOODS_DATA: GoodData[] = [
     value: 2,
     carriage: 0.4,
     deposits: [3, 5],
-    distribution: "(biome(3, 4) && !elevation()) || (biome(6) && random(70)) || (biome(5) && nth(5))",
+    distribution: 'koppen("BSk", "Cs", "Cfb", "Cfc")',
     development: 9,
     unit: "bale",
     multipliers: { cultureType: { Naval: 1.4, Highland: 2 } },
-    biomeOutput: { 2: 0.005, 4: 0.04 }
+    koppenOutput: { BSk: 0.04, Csa: 0.01, Csb: 0.01, Cfb: 0.01, Cfc: 0.02 }
   },
   {
     name: "Slaves",
@@ -467,7 +558,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 1.5,
     carriage: 0.3,
     deposits: [2, 4],
-    distribution: "biome(1, 2) || (minHeight(50) && random(20))",
+    distribution: 'koppen("BW") || (minHeight(50) && random(20))',
     development: 12,
     unit: "barrel"
   },
@@ -493,7 +584,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 8,
     carriage: 0.7,
     deposits: [2, 4],
-    distribution: "biome(1, 2, 10) || (shore(-1) && minTemp(18) && random(15))",
+    distribution: 'koppen("BW", "ET") || (shore(-1) && minTemp(18) && random(15))',
     development: 9,
     unit: "barrel",
     demandCoverage: { utilities: 0.65 },
@@ -507,7 +598,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 4,
     carriage: 1,
     deposits: [1, 2],
-    distribution: "biome(5, 7) && random(50)",
+    distribution: 'koppen("A") && random(50)',
     development: 12,
     unit: "pile",
     demandCoverage: { luxury: 0.75 }
@@ -533,11 +624,11 @@ export const GOODS_DATA: GoodData[] = [
     value: 4,
     carriage: 0.5,
     deposits: [1, 3],
-    distribution: "biome(7)",
+    distribution: 'koppen("Am", "Aw", "Cwa")',
     development: 12,
     unit: "bag",
     demandCoverage: { food: 0.3, luxury: 0.7 },
-    biomeOutput: { 5: 0.02, 7: 0.04 }
+    koppenOutput: { Aw: 0.01 }
   },
   {
     name: "Tea",
@@ -547,7 +638,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 7,
     carriage: 0.5,
     deposits: [1, 2],
-    distribution: "minHeight(40) && (biome(5) || (biome(7) || biome(8)))",
+    distribution: 'minHeight(40) && koppen("A", "Cw", "Cf")',
     development: 21,
     unit: "bag",
     demandCoverage: { luxury: 1 },
@@ -561,7 +652,7 @@ export const GOODS_DATA: GoodData[] = [
     value: 3,
     carriage: 0.5,
     deposits: [1, 2],
-    distribution: "random(20) && (biome(3) || (biome(5) || biome(6)))",
+    distribution: 'koppen("A", "Cs", "Cw", "Cfa") && random(20)',
     development: 6,
     unit: "bag",
     demandCoverage: { luxury: 1 }
