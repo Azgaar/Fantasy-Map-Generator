@@ -20,6 +20,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.useRealTimers();
+  window.history.replaceState({}, "", "/");
 });
 
 const lastToast = () => shownToasts().at(-1) ?? "";
@@ -88,8 +89,24 @@ describe("Save.toMachine", () => {
     expect(lastToast()).toContain("EDIT mode");
   });
 
-  it("cancels without attempting serialization or showing an error dialog", async () => {
+  it("posts the map to the embedding page and skips the file picker", async () => {
     window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    const post = vi.spyOn(window.parent, "postMessage");
+    const picker = vi.fn();
+    vi.stubGlobal("showSaveFilePicker", picker);
+    vi.spyOn(Save, "prepareMapData").mockReturnValue("MAP-TEXT");
+
+    await Save.toMachine();
+
+    expect(picker).not.toHaveBeenCalled();
+    expect(post).toHaveBeenCalledExactlyOnceWith(
+      { type: "lore-n-roll:azgaar-save", map: "MAP-TEXT" },
+      "https://app.loreandroll.com"
+    );
+    expect(lastToast()).toContain("Map is saved");
+  });
+
+  it("cancels without attempting serialization or showing an error dialog", async () => {
     const post = vi.spyOn(window.parent, "postMessage");
     vi.stubGlobal("showSaveFilePicker", vi.fn().mockRejectedValue(new DOMException("Cancelled", "AbortError")));
     await Save.toMachine();

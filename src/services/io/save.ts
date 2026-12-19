@@ -19,7 +19,7 @@ import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
-import { publishEditableMap } from "./parent-save";
+import { parentOrigin, publishEditableMap } from "./parent-save";
 import { type SaveOutcome, saveToFileSystem } from "./save-to-file";
 
 type Writer = () => Promise<void>;
@@ -218,6 +218,13 @@ async function writeToStorage(mapData: string, kind: "quick" | "auto"): Promise<
 
 // a view-only copy never becomes the file an overwrite updates: that is the author's editable map
 async function writeToMachine(overwrite: boolean, viewOnly: boolean): Promise<void> {
+  // A cross-origin iframe cannot open the file picker. The embedding page stores the map.
+  if (!viewOnly && parentOrigin()) {
+    publishEditableMap(Save.prepareMapData());
+    toast(t("Map is saved"), "success");
+    return;
+  }
+
   const outcome = await saveToFileSystem(() => prepareMapData(viewOnly), mapFileName(viewOnly), overwrite, viewOnly);
   if (outcome.type === "saved" || outcome.type === "downloaded-fallback") publishEditableMap(prepareMapData());
   notifySaveOutcome(outcome);
