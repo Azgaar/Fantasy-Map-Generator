@@ -3,6 +3,7 @@ import { select } from "d3";
 import { Options } from "@/model/options/options-model";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
+import { listenForParentSaveRequest, parentOrigin } from "@/services/io/parent-save";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
 import { toast } from "@/ui/toasts";
@@ -73,6 +74,13 @@ const BROWSER_SAVES_STYLE = /* css */ `
 
 const TEMPLATE = /* html */ `
   <div id="exportMapData" style="display: none" class="dialog">
+    <div id="loreSaveBlock" style="display: none; margin-bottom: 0.8em">
+      <div style="margin-bottom: 0.3em; font-weight: bold">${t("Save to Lore N' Roll")}</div>
+      <button data-action="saveToLore" data-tip="${t("Store this map on the Lore N' Roll location")}">
+        ${t("Save map")}
+      </button>
+      <p>${t("The Lore page stores this map. Use the options below to download an image or a data file.")}</p>
+    </div>
     <div style="margin-bottom: 0.3em; font-weight: bold">${t("Download image")}</div>
     <div>
       <button data-action="svg" data-tip="${t("Download the map as vector image (open directly in browser or Inkscape)")}">.svg</button>
@@ -225,6 +233,7 @@ const ACTIONS: Record<string, (event: MouseEvent) => void> = {
   jsonMinimal: () => Services.ExportJson.exportToJson("Minimal"),
   jsonPackCells: () => Services.ExportJson.exportToJson("PackCells"),
   jsonGridCells: () => Services.ExportJson.exportToJson("GridCells"),
+  saveToLore: () => Services.Save.toMachine(),
   saveToMachine: event => Services.Save.toMachine(event.shiftKey, isViewOnlyCopy()),
   saveToDropbox: () => Services.Save.toDropbox(isViewOnlyCopy()),
   saveToStorage: () => Services.Save.toStorage(),
@@ -248,6 +257,11 @@ function syncViewOnlyCopy(): void {
 const closeButton = (id: string) => [{ label: t("Close"), onClick: () => Dialog.close(id) }];
 
 function showSavePane(): void {
+  if (parentOrigin()) {
+    showEmbeddedSaveExportPane();
+    return;
+  }
+
   ensureEl<HTMLInputElement>("saveViewOnly").checked = false; // a view-only save is chosen each time
   syncViewOnlyCopy();
 
@@ -261,10 +275,25 @@ function showSavePane(): void {
 }
 
 function showExportPane(): void {
+  if (parentOrigin()) {
+    showEmbeddedSaveExportPane();
+    return;
+  }
+
+  openExportPane(t("Export map data"));
+}
+
+function showEmbeddedSaveExportPane(): void {
+  ensureEl("loreSaveBlock").style.display = "";
+  openExportPane(t("Save and export map"));
+}
+
+function openExportPane(title: string): void {
+  if (!parentOrigin()) ensureEl("loreSaveBlock").style.display = "none";
   ensureEl<HTMLInputElement>("showLabels").checked = options.app.labels.showAll;
 
   Dialog.open("exportMapData", {
-    title: t("Export map data"),
+    title,
     width: "26em",
     position: { my: "center", at: "center", of: "svg" },
     buttons: closeButton("exportMapData"),
@@ -493,6 +522,7 @@ export function pickMapFile(): void {
 
 function initialize(): void {
   ensureEl("dialogs").insertAdjacentHTML("afterbegin", TEMPLATE);
+  listenForParentSaveRequest(() => Services.Save.prepareMapData());
   for (const id of ["exportMapData", "saveMapData", "loadMapData"]) {
     ensureEl(id).addEventListener("click", event => {
       const action = (event.target as HTMLElement).closest<HTMLElement>("[data-action]")?.dataset.action;

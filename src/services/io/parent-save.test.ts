@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parentOrigin, publishEditableMap } from "./parent-save";
+import { listenForParentSaveRequest, PARENT_SAVE_REQUEST_TYPE, parentOrigin, publishEditableMap } from "./parent-save";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -49,5 +49,44 @@ describe("publishEditableMap", () => {
       throw new Error("blocked");
     });
     expect(() => publishEditableMap("editable")).not.toThrow();
+  });
+});
+
+describe("listenForParentSaveRequest", () => {
+  it("posts the current map when the parent asks", async () => {
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    const post = vi.spyOn(window.parent, "postMessage");
+    listenForParentSaveRequest(() => "MAP-TEXT");
+
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        origin: "https://app.loreandroll.com",
+        source: window.parent,
+        data: { type: PARENT_SAVE_REQUEST_TYPE }
+      })
+    );
+    await Promise.resolve();
+
+    expect(post).toHaveBeenCalledExactlyOnceWith(
+      { type: "lore-n-roll:azgaar-save", map: "MAP-TEXT" },
+      "https://app.loreandroll.com"
+    );
+  });
+
+  it("ignores a request from another origin", async () => {
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    const post = vi.spyOn(window.parent, "postMessage");
+    listenForParentSaveRequest(() => "MAP-TEXT");
+
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        origin: "https://evil.example",
+        source: window.parent,
+        data: { type: PARENT_SAVE_REQUEST_TYPE }
+      })
+    );
+    await Promise.resolve();
+
+    expect(post).not.toHaveBeenCalled();
   });
 });
