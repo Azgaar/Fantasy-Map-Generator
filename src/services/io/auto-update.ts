@@ -2477,6 +2477,22 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     }
   }
 
+  if (isOlderThan("1.162.1")) {
+    // a map older than v1.150.0 loaded in v1.154.0-1.162.0 lost the colour of its relief and goods icon lines
+    const record = data[48] ? safeParseJSON(data[48]) : undefined;
+    const relief = record?.relief?.attrs;
+    const goodsIcons = record?.goods?.groups?.goodsIcons?.attrs;
+    if (relief?.stroke === null) {
+      relief.stroke = Styles.defaults.relief.attrs.stroke;
+    }
+    if (goodsIcons?.stroke === null) {
+      goodsIcons.stroke = Styles.defaults.goods.groups.goodsIcons.attrs.stroke;
+    }
+    if (record) {
+      data[48] = JSON.stringify(record);
+    }
+  }
+
   if (isOlderThan("1.163.0")) {
     // v1.163.0 reworks the climate model
 

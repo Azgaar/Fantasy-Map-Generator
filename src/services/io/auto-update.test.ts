@@ -1579,6 +1579,28 @@ describe("v1.160 name bases migration", () => {
   });
 });
 
+describe("v1.162.1 relief and goods icon lines", () => {
+  const migrate = async (relief: string | null, goodsIcons: string | null) => {
+    const record = structuredClone(Styles.defaults) as any;
+    record.relief.attrs.stroke = relief;
+    record.goods.groups.goodsIcons.attrs.stroke = goodsIcons;
+    const data: string[] = [];
+    data[48] = JSON.stringify(record);
+    await resolveVersionConflicts("1.162.0", data);
+    const { relief: migrated, goods } = JSON.parse(data[48]);
+    return [migrated.attrs.stroke, goods.groups.goodsIcons.attrs.stroke];
+  };
+
+  it("gives the lines an old map was saved without the default colour", async () => {
+    const defaults = [Styles.defaults.relief.attrs.stroke, Styles.defaults.goods.groups.goodsIcons.attrs.stroke];
+    expect(await migrate(null, null)).toEqual(defaults);
+  });
+
+  it("keeps the colours a map sets", async () => {
+    expect(await migrate("#123456", "#654321")).toEqual(["#123456", "#654321"]);
+  });
+});
+
 describe("v1.163.0 climate", () => {
   it("turns the six wind tiers into prevailing winds at the old angles and dates the map 15 July", () => {
     const data = ["", JSON.stringify(Options.getDefaultOptions().map)];
