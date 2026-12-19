@@ -176,6 +176,25 @@ describe("fromChatResponse", () => {
     expect(completion.usage).toEqual({ input: 200, output: 20, cached: 800 });
   });
 
+  it("keeps a reasoning model's thoughts out of the answer, from their own field or <think> tags", () => {
+    const field = fromChatResponse({ choices: [{ message: { content: "Vel", reasoning: "The capital is Vel." } }] });
+    expect(field.content).toEqual([{ type: "text", text: "Vel" }]);
+    expect(field.reasoning).toBe("The capital is Vel.");
+
+    const tags = fromChatResponse({
+      choices: [{ message: { content: "<think>\nCount them.\n</think>\n\n42 burgs" } }]
+    });
+    expect(tags.content).toEqual([{ type: "text", text: "42 burgs" }]);
+    expect(tags.reasoning).toBe("Count them.");
+
+    const cut = fromChatResponse({
+      choices: [{ message: { content: "<think>Still counting" }, finish_reason: "length" }]
+    });
+    expect(cut.content).toEqual([]);
+    expect(cut.reasoning).toBe("Still counting");
+    expect(fromChatResponse({ choices: [{ message: { content: "42" } }] })).not.toHaveProperty("reasoning");
+  });
+
   it("maps tool_calls to tool_use blocks with parsed arguments", () => {
     const completion = fromChatResponse({
       choices: [

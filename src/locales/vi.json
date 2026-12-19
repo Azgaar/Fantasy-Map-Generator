@@ -3629,6 +3629,7 @@
   "This segment has no path yet: set both endpoints first": "Chặng này chưa có đường: hãy đặt cả hai điểm cuối trước",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Phương tiện này là đường bộ — điểm cuối phải nằm trên đất liền (ven biển cũng được).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Phương tiện này là đường thủy — điểm cuối phải ở trong nước, trên bờ giáp nước hoặc trên sông đi lại được.",
+  "Thought process": "Quá trình suy nghĩ",
   "Thriving": "Thịnh đạt",
   "Ticks the generals play planning the battle": "Số nhịp các tướng dùng để lập kế hoạch trận chiến",
   "Tile size": "Kích thước ô",

@@ -82,6 +82,8 @@ export function fromChatResponse(json: {
   choices?: {
     message?: {
       content?: string | null;
+      reasoning?: string | null; // Ollama, OpenRouter
+      reasoning_content?: string | null; // DeepSeek, vLLM, llama.cpp
       tool_calls?: {
         id: string;
         function: { name: string; arguments: string };
@@ -99,8 +101,9 @@ export function fromChatResponse(json: {
 }): Completion {
   const message = json.choices?.[0]?.message ?? {};
   const content: (TextBlock | ToolUseBlock)[] = [];
+  const { text, reasoning } = splitReasoning(message.content ?? "", message.reasoning ?? message.reasoning_content);
 
-  if (message.content) content.push({ type: "text", text: message.content });
+  if (text) content.push({ type: "text", text });
   for (const call of message.tool_calls ?? []) {
     content.push({
       type: "tool_use",
@@ -118,8 +121,22 @@ export function fromChatResponse(json: {
   return {
     content,
     truncated: json.choices?.[0]?.finish_reason === "length",
-    usage: { input: (json.usage?.prompt_tokens ?? 0) - cached, output: json.usage?.completion_tokens ?? 0, cached }
+    usage: { input: (json.usage?.prompt_tokens ?? 0) - cached, output: json.usage?.completion_tokens ?? 0, cached },
+    ...(reasoning ? { reasoning } : {})
   };
+}
+
+const THINK_BLOCK = /<think>([\s\S]*?)(?:<\/think>|$)/g;
+
+/** Separates a reasoning model's thoughts from its reply: servers send them in a field of their own or inline
+ * in <think> tags, which would otherwise end up in the answer and in what the answer is used for */
+export function splitReasoning(content: string, field?: string | null): { text: string; reasoning: string } {
+  const thoughts = field?.trim() ? [field.trim()] : [];
+  const text = content.replace(THINK_BLOCK, (_block, thought: string) => {
+    if (thought.trim()) thoughts.push(thought.trim());
+    return "";
+  });
+  return { text: text.trim(), reasoning: thoughts.join("\n\n") };
 }
 
 function parseArguments(raw: string): ToolInput {

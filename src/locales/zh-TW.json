@@ -3629,6 +3629,7 @@
   "This segment has no path yet: set both endpoints first": "此路段尚無路徑：請先設定兩個終點",
   "This transport type is land — endpoints must be on land (coastal is fine).": "此運輸類型為陸路——終點必須位於陸地上（沿海也可以）。",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "此運輸類型為水路——終點必須位於水中、臨水的海岸，或可通航的河流上。",
+  "Thought process": "思考過程",
   "Thriving": "興旺",
   "Ticks the generals play planning the battle": "將領謀劃戰鬥時推演的刻數",
   "Tile size": "圖塊大小",

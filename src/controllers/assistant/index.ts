@@ -174,6 +174,9 @@ const STYLES = /* html */ `
     #assistant .assistantStep { width: fit-content; margin: 0 0 .5em; font-size: .9em; opacity: .75; }
     #assistant .assistantStep summary { cursor: pointer; }
     #assistant .assistantStep.failed summary { color: #a3262e; }
+    #assistant .assistantReasoning { margin: 0 0 .5em; padding-left: .6em; border-left: 2px solid rgb(0 0 0 / 15%); font-size: .9em; opacity: .75; }
+    #assistant .assistantReasoning summary { cursor: pointer; }
+    #assistant .assistantReasoning > div { margin-top: .3em; }
     #assistant .assistantProposal { width: 100%; overflow: hidden; border: 1px solid rgb(0 0 0 / 14%); border-radius: .55em; background: rgb(255 255 255 / 60%); }
     #assistant .assistantProposalHeader { display: flex; align-items: center; gap: .55em; padding: .5em .7em; border-bottom: 1px solid rgb(0 0 0 / 8%); background: rgb(0 0 0 / 3%); }
     #assistant .assistantProposalState { flex: none; padding: .1em .55em; border-radius: 1em; background: var(--header); color: #fff; font-size: .72em; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
@@ -606,6 +609,11 @@ function itemHtml(item: TranscriptItem, context: WidgetContext): string {
       <pre>${escapeHtml(item.code)}</pre>${output ? `<pre>${escapeHtml(output)}</pre>` : ""}
     </details>`;
   }
+  if (item.kind === "reasoning")
+    return /* html */ `<details class="assistantItem assistantReasoning">
+      <summary>${t("Thought process")}</summary>
+      <div>${renderMarkdown(item.text)}</div>
+    </details>`;
   if (item.kind === "proposal") return ProposalCard.html(item.proposal, index, AssistantMap.id());
   if (item.kind === "divider") return `<div class="assistantDivider">${t("New memory")}</div>`;
   if (item.kind === "widget") return AssistantWidgets.html(item.widget, context);

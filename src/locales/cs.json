@@ -3635,6 +3635,7 @@
   "This segment has no path yet: set both endpoints first": "Tento úsek zatím nemá cestu: nejprve nastavte oba koncové body",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Tento typ dopravy je pozemní — koncové body musí být na souši (pobřeží stačí).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Tento typ dopravy je vodní — koncové body musí být ve vodě, na pobřeží dotýkajícím se vody nebo na splavné řece.",
+  "Thought process": "Myšlenkový postup",
   "Thriving": "Rozkvět",
   "Ticks the generals play planning the battle": "Počet tiků, které vojevůdci přehrají při plánování bitvy",
   "Tile size": "Velikost dlaždice",

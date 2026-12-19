@@ -3629,6 +3629,7 @@
   "This segment has no path yet: set both endpoints first": "この区間にはまだパスがありません。先に両方の終点を設定してください",
   "This transport type is land — endpoints must be on land (coastal is fine).": "この輸送手段は陸上です。終点は陸地上にある必要があります（沿岸でも可）。",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "この輸送手段は水上です。終点は水域、水域に接する海岸、または航行可能な川にある必要があります。",
+  "Thought process": "思考過程",
   "Thriving": "繁盛",
   "Ticks the generals play planning the battle": "将軍が戦闘の計画のために試すティック数",
   "Tile size": "タイルサイズ",

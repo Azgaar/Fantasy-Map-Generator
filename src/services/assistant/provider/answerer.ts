@@ -140,6 +140,7 @@ export async function askProvider(
       chat.usage.input += completion.usage.input;
       chat.usage.output += completion.usage.output;
       chat.usage.cached += completion.usage.cached;
+      if (completion.reasoning) onItem({ kind: "reasoning", text: completion.reasoning });
       if (completion.content.length) chat.messages.push({ role: "assistant", content: completion.content });
       const answer = completion.content
         .filter(block => block.type === "text")

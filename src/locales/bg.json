@@ -3631,6 +3631,7 @@
   "This segment has no path yet: set both endpoints first": "Тази отсечка още няма път; първо задайте двете крайни точки",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Този вид транспорт е сухопътен – крайните точки трябва да са на сушата (крайбрежните са наред).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Този вид транспорт е воден – крайните точки трябва да са във водата, на брега, който допира водата, или на плавателна река.",
+  "Thought process": "Ход на мисълта",
   "Thriving": "Процъфтяване",
   "Ticks the generals play planning the battle": "Тактове, които генералите разиграват, докато планират битката",
   "Tile size": "Размер на плочката",

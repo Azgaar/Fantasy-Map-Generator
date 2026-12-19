@@ -3631,6 +3631,7 @@
   "This segment has no path yet: set both endpoints first": "এই অংশের এখনও কোনো পথ নেই: আগে দুটি শেষ বিন্দু সেট করুন",
   "This transport type is land — endpoints must be on land (coastal is fine).": "এই পরিবহনের ধরন স্থল — শেষ বিন্দু স্থলভাগে হতে হবে (উপকূল ঠিক আছে)।",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "এই পরিবহনের ধরন জল — শেষ বিন্দু পানিতে, পানি স্পর্শকারী উপকূলে, বা নৌচলাচলযোগ্য নদীতে হতে হবে।",
+  "Thought process": "চিন্তার প্রক্রিয়া",
   "Thriving": "সমৃদ্ধিশালী",
   "Ticks the generals play planning the battle": "যুদ্ধের পরিকল্পনায় সেনাপতিরা যত টিক আগাম খেলে দেখেন",
   "Tile size": "টাইলের আকার",

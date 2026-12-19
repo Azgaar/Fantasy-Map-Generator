@@ -71,6 +71,7 @@ export interface Completion {
   content: (TextBlock | ToolUseBlock)[];
   usage: Usage;
   truncated?: boolean; // stopped at the output limit; reasoning models can spend all of it before a word
+  reasoning?: string; // a reasoning model's thoughts, shown apart and never sent back
 }
 
 export interface ProviderSpec {

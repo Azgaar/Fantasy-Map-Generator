@@ -14,6 +14,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 
 **Unreleased**:
 
+- Assistant: a reasoning model's thoughts are shown in a collapsible block and kept out of its answers
 - Data Charts: sort grouped segments along the x-axis by value, name, or natural order
 - Relief and goods icons: restore the lines lost on maps made before v1.150.0, such as the invisible wetland icons [1.162.1]
 
