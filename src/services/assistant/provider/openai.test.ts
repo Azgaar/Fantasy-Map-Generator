@@ -154,6 +154,66 @@ describe("completeOpenAI", () => {
     expect(mistral).not.toHaveProperty("reasoning_effort");
     fetchStub.mockRestore();
   });
+
+  it("streams a local model's thoughts as they grow and returns the assembled completion", async () => {
+    const events = [
+      { choices: [{ delta: { reasoning: "Count " } }] },
+      { choices: [{ delta: { reasoning: "the states." } }] },
+      {
+        choices: [{ delta: { tool_calls: [{ index: 0, id: "c1", function: { name: "run", arguments: '{"code":' } }] } }]
+      },
+      { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: '"return 2;"}' } }] } }] },
+      { choices: [{ delta: { content: "Two" }, finish_reason: "stop" }] },
+      { choices: [], usage: { prompt_tokens: 7, completion_tokens: 3 } }
+    ];
+    const body = `${events.map(event => `data: ${JSON.stringify(event)}\n\n`).join("")}data: [DONE]\n\n`;
+    const fetchStub = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+    const thoughts: string[] = [];
+    const completion = await completeOpenAI("http://localhost:11434/v1", {
+      provider: "local",
+      localUrl: "http://localhost:11434/v1",
+      key: "",
+      model: "qwen",
+      system,
+      messages: [],
+      tools: [],
+      onReasoning: text => thoughts.push(text)
+    });
+
+    expect(JSON.parse(fetchStub.mock.calls[0][1]?.body as string)).toMatchObject({ stream: true });
+    expect(thoughts).toEqual(["Count", "Count the states."]);
+    expect(completion.reasoning).toBe("Count the states.");
+    expect(completion.content).toEqual([
+      { type: "text", text: "Two" },
+      { type: "tool_use", id: "c1", name: "run", input: { code: "return 2;" } }
+    ]);
+    expect(completion.usage).toEqual({ input: 7, output: 3, cached: 0 });
+    fetchStub.mockRestore();
+  });
+
+  it("streams thoughts inline in <think> tags too, and asks hosted providers for one response", async () => {
+    const events = ["<think>Look", " closer</think>", "Vel"].map(content => ({ choices: [{ delta: { content } }] }));
+    const body = events.map(event => `data: ${JSON.stringify(event)}\n\n`).join("");
+    const fetchStub = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+    const thoughts: string[] = [];
+    const request = { localUrl: "", key: "", model: "m", system, messages: [], tools: [] };
+    const completion = await completeOpenAI("http://localhost:1234/v1", {
+      ...request,
+      provider: "local",
+      onReasoning: text => thoughts.push(text)
+    });
+    expect(thoughts.at(-1)).toBe("Look closer");
+    expect(completion.content).toEqual([{ type: "text", text: "Vel" }]);
+
+    fetchStub.mockImplementation(async () => new Response(JSON.stringify({ choices: [] })));
+    await completeOpenAI("https://api.mistral.ai/v1", { ...request, provider: "mistral", onReasoning: () => {} });
+    expect(JSON.parse(fetchStub.mock.calls[1][1]?.body as string)).not.toHaveProperty("stream");
+    fetchStub.mockRestore();
+  });
 });
 
 describe("toChatMessages content null", () => {

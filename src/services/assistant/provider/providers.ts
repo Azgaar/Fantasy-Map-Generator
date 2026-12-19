@@ -59,6 +59,7 @@ export interface CompletionRequest extends Connection {
   messages: Message[];
   tools: ToolDefinition[];
   signal?: AbortSignal;
+  onReasoning?: (thoughts: string) => void; // a local model's thoughts so far, while it works
 }
 
 export interface Usage {

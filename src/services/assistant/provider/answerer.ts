@@ -84,6 +84,7 @@ interface ProviderOptions {
   tools: Tool[]; // map tools, beside the knowledge ones
   context: () => Promise<string>;
   onStatus?: (status: string) => void;
+  onReasoning?: (thoughts: string) => void;
   images?: string[]; // data URLs the user attached to the question
 }
 
@@ -92,7 +93,7 @@ export async function askProvider(
   question: string,
   onItem: (item: TranscriptItem) => void,
   signal: AbortSignal,
-  { tools: mapTools, context, onStatus, images = [] }: ProviderOptions
+  { tools: mapTools, context, onStatus, onReasoning, images = [] }: ProviderOptions
 ): Promise<void> {
   const tools = [...KNOWLEDGE, ...mapTools];
   const definitions = tools.map(tool => tool.definition);
@@ -128,7 +129,14 @@ export async function askProvider(
       else if (mapContext !== sentContext) chat.messages.at(-1)!.content.push({ type: "text", text: mapContext });
       sentContext = mapContext;
       trimToBudget(chat.messages.slice(start));
-      const request = { ...get(), system: SYSTEM_PROMPT, messages: chat.messages, tools: definitions, signal };
+      const request = {
+        ...get(),
+        system: SYSTEM_PROMPT,
+        messages: chat.messages,
+        tools: definitions,
+        signal,
+        onReasoning
+      };
       // A model without vision rejects images: tell it they are unavailable and ask once more
       const completion = await complete(request).catch(error => {
         const dropped = !signal.aborted && IMAGE_REJECTED.test(errorText(error)) && dropImages(chat.messages);

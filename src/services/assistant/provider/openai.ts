@@ -158,9 +158,11 @@ const outputLimit = (baseUrl: string) =>
 
 export async function completeOpenAI(
   baseUrl: string,
-  { provider, key, model, system, messages, tools, signal }: CompletionRequest
+  { provider, key, model, system, messages, tools, signal, onReasoning }: CompletionRequest
 ): Promise<Completion> {
   const openAI = baseUrl === "https://api.openai.com/v1";
+  // A local model can think for minutes: its thoughts are streamed so they show while it works
+  const stream = provider === "local" && Boolean(onReasoning);
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     signal,
@@ -170,10 +172,72 @@ export async function completeOpenAI(
       messages: toChatMessages(system, messages, provider === "gemini"),
       tools: toChatTools(tools),
       ...(openAI ? { max_completion_tokens: 4096 } : { max_tokens: outputLimit(baseUrl) }),
-      ...(openAI && /^gpt-6-(sol|luna)$/.test(model) ? { reasoning_effort: "none" } : {})
+      ...(openAI && /^gpt-6-(sol|luna)$/.test(model) ? { reasoning_effort: "none" } : {}),
+      ...(stream ? { stream: true, stream_options: { include_usage: true } } : {})
     })
   });
 
   if (!response.ok) throw new Error(await readError(response));
-  return fromChatResponse(await response.json());
+  const isStream = stream && response.headers.get("Content-Type")?.includes("text/event-stream");
+  return fromChatResponse(isStream ? await readChatStream(response, onReasoning!) : await response.json());
+}
+
+type ChatResponse = Parameters<typeof fromChatResponse>[0];
+
+/** Assembles a streamed chat completion into the response it streams, reporting the thoughts as they grow */
+export async function readChatStream(
+  response: Response,
+  onReasoning: (thoughts: string) => void
+): Promise<ChatResponse> {
+  let content = "";
+  let reasoning = "";
+  let finish: string | null = null;
+  let usage: ChatResponse["usage"];
+  const calls: { id: string; name: string; arguments: string }[] = [];
+
+  const read = (data: string) => {
+    if (!data || data === "[DONE]") return;
+    const chunk = JSON.parse(data);
+    if (chunk.usage) usage = chunk.usage;
+    const choice = chunk.choices?.[0];
+    if (!choice) return;
+    const delta = choice.delta ?? {};
+    const thought = delta.reasoning ?? delta.reasoning_content ?? "";
+    content += delta.content ?? "";
+    reasoning += thought;
+    for (const call of delta.tool_calls ?? []) {
+      const at = call.index ?? calls.length;
+      calls[at] ??= { id: "", name: "", arguments: "" };
+      const entry = calls[at];
+      entry.id ||= call.id ?? "";
+      entry.name ||= call.function?.name ?? "";
+      entry.arguments += call.function?.arguments ?? "";
+    }
+    if (choice.finish_reason) finish = choice.finish_reason;
+    if (thought || delta.content?.includes("<think>") || content.startsWith("<think>")) {
+      const thoughts = splitReasoning(content, reasoning).reasoning;
+      if (thoughts) onReasoning(thoughts);
+    }
+  };
+
+  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const lines = (buffer + value).split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) if (line.startsWith("data:")) read(line.slice(5).trim());
+  }
+  if (buffer.startsWith("data:")) read(buffer.slice(5).trim());
+
+  const toolCalls = calls
+    .filter(Boolean)
+    .map(({ id, name, arguments: args }) => ({ id, function: { name, arguments: args } }));
+  return {
+    choices: [
+      { message: { content, reasoning, ...(toolCalls.length ? { tool_calls: toolCalls } : {}) }, finish_reason: finish }
+    ],
+    usage
+  };
 }
