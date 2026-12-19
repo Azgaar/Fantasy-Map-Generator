@@ -2,8 +2,9 @@ import { layerLabel } from "@/data/layer-labels";
 import { Icons } from "@/model/icons";
 import { MapEntities } from "@/model/map-entities";
 import { Meanings } from "@/model/society/names/meanings";
-import { formatPrice, getArea, getAreaUnit, getPeople } from "@/model/units";
+import { convertTemperature, formatPrice, getArea, getAreaUnit, getPeople } from "@/model/units";
 import type { ChangeRow, Proposal } from "@/services/assistant/chats";
+import type { Anomaly, PrevailingWind } from "@/types/climate";
 import type { Meaning } from "@/types/names";
 import { t } from "@/utils/i18n";
 import { rn, si } from "@/utils/number-utils";
@@ -35,9 +36,13 @@ const ADDED_FIELDS: Record<string, string[]> = {
   religion: ["type", "culture"],
   marker: ["type"]
 };
+// what a climate change redoes along with the climate: one line of counts each, not a row per field
+const CLIMATE_EFFECTS: Record<string, string> = { river: t("Rivers"), feature: t("Lakes") };
+const CLIMATE_HIDDEN_CELLS = new Set(["r", "fl", "conf"]); // told by the rivers
 const STYLE_BAGS = new Set(["groups", "attrs", "options"]);
 const COLOR = /^#[0-9a-f]{3,8}$/i;
 
+const latitudeText = (latitude: number) => `${Math.abs(latitude)}°${latitude < 0 ? "S" : "N"}`;
 const plural = (count: number, noun: string) => `${si(count)} ${noun}${count === 1 ? "" : "s"}`;
 
 /** A proposal's change as the user reads it: rows of entity, field and before → after, with the next action. The
@@ -101,6 +106,7 @@ class ProposalCardView {
       if (row.field === "coa") return `${row.entity} · ${t("Emblem: redrawn")}`;
       if (row.key === "cells")
         return `Cells · ${CELL_FIELDS[row.field]?.label ?? row.field}: ${plural(Object.keys(row.after as object).length, "cell")}`;
+      if (CLIMATE_EFFECTS[row.key]) return `${row.entity}: ${row.after}`;
       if (row.field === "note") return `${row.entity} · ${t("Note: rewritten")}`;
       if (row.append) return `${this.entityLabel(row)} · ${this.fieldLabel(row)}: + ${this.addedText(row)}`;
       const [before, after] = [this.valueText(row, row.before), this.valueText(row, row.after)];
@@ -113,7 +119,7 @@ class ProposalCardView {
   /** An added or removed entity shows as one row, not as every field it had, and so does an emblem; bookkeeping
    * fields only when nothing else changed */
   private displayRows(change: ChangeRow[]): ChangeRow[] {
-    const rows = this.wholeRows(change);
+    const rows = this.climateRows(this.wholeRows(change));
     const emblems = new Set<string>();
     const shown = rows.flatMap(row => {
       if (row.field !== "coa" && !row.field.startsWith("coa.")) return [row];
@@ -123,6 +129,28 @@ class ProposalCardView {
     });
     const visible = shown.filter(row => !(row.key.includes(":") && DERIVED_FIELDS.has(row.field.split(".")[0])));
     return visible.length ? visible : shown;
+  }
+
+  /** A change of climate shows its inputs first, and what follows them as counts */
+  private climateRows(rows: ChangeRow[]): ChangeRow[] {
+    const inputs = rows.filter(({ key }) => key === "climate");
+    if (!inputs.length) return rows;
+    const effects = Object.entries(CLIMATE_EFFECTS).flatMap(([type, entity]) => {
+      const of = rows.filter(({ key }) => key.startsWith(`${type}:`));
+      if (!of.length) return [];
+      const added = of.filter(({ field, before }) => !field && before === undefined).length;
+      const removed = of.filter(({ field, before }) => !field && before !== undefined).length;
+      const changed = new Set(of.filter(({ field }) => field).map(({ key }) => key)).size;
+      const counts = Object.entries({ added, removed, changed }).filter(([, count]) => count);
+      return [{ key: type, entity, field: "count", after: counts.map(([what, n]) => `${n} ${what}`).join(", ") }];
+    });
+    const rest = rows.filter(
+      ({ key, field }) =>
+        key !== "climate" &&
+        !CLIMATE_EFFECTS[key.split(":")[0]] &&
+        !(key === "cells" && CLIMATE_HIDDEN_CELLS.has(field))
+    );
+    return [...inputs, ...effects, ...rest];
   }
 
   private wholeRows(change: ChangeRow[]): ChangeRow[] {
@@ -157,6 +185,7 @@ class ProposalCardView {
     if (field === "coa") return line("Emblem", "redrawn");
     if (key === "cells")
       return line(CELL_FIELDS[field]?.label ?? capitalize(field), plural(Object.keys(after as object).length, "cell"));
+    if (CLIMATE_EFFECTS[key]) return line(t("Generated"), escapeHtml(String(after)));
     const label = escapeHtml(this.fieldLabel(row));
     if (row.append) return line(label, `<ins>+ ${escapeHtml(this.addedText(row))}</ins>`);
     if (field === "note") {
@@ -206,6 +235,14 @@ class ProposalCardView {
     const field = unnest(row.field);
     if (value === undefined || value === null || value === "") return null;
     const type = key.slice(0, key.indexOf(":"));
+    if (key === "climate") {
+      if (field.startsWith("temperature")) return convertTemperature(value as number);
+      if (field === "precipitation") return `${value}%`;
+      if (field.endsWith(".direction")) return `${value}°`;
+      if (field.endsWith(".latitude")) return latitudeText(value as number);
+      if (field === "winds")
+        return (value as PrevailingWind[]).map(wind => `${latitudeText(wind.latitude)}: ${wind.direction}°`).join(", ");
+    }
     if (typeof value === "number") {
       if (field === "population" && type === "burg") return si(getPeople(0, value));
       if (field === "rural") return si(getPeople(value, 0));
@@ -241,6 +278,12 @@ class ProposalCardView {
 
   /** Items an append row adds */
   private addedText(row: ChangeRow): string {
+    if (row.key === "climate" && row.field === "anomalies") {
+      const signed = (value: number) => `${value > 0 ? "+" : ""}${value}`;
+      const anomalies = row.after as Anomaly[];
+      const added = anomalies.map(one => `${signed(one.temperature)} °C, ${signed(one.precipitation)} mm a year`);
+      return `${plural(anomalies.length, "item")} (${added.join("; ")})`;
+    }
     return plural((row.after as unknown[]).length, "item");
   }
 

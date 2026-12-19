@@ -40,6 +40,7 @@ import { MapRestoration } from "@/model/map-restoration";
 import { Options } from "@/model/options/options-model";
 import { Pins } from "@/model/options/pins";
 import { Biomes } from "@/model/physical/biomes-generator";
+import { Climate } from "@/model/physical/climate/climate";
 import { Coastline } from "@/model/physical/coastline-generator";
 import { Coordinates } from "@/model/physical/coordinates";
 import { Features } from "@/model/physical/features-generator";
@@ -47,10 +48,8 @@ import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
 import { Ice } from "@/model/physical/ice-generator";
 import { Lakes } from "@/model/physical/lakes";
 import { Ocean } from "@/model/physical/ocean-generator";
-import { Precipitation } from "@/model/physical/precipitation-generator";
 import { Relief } from "@/model/physical/relief-generator";
 import { Rivers } from "@/model/physical/river-generator";
-import { Temperature } from "@/model/physical/temperature-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Emblems } from "@/model/political/emblems-generator";
 import { Military } from "@/model/political/military-generator";
@@ -151,6 +150,7 @@ const FMG = {
   AddedLabels,
   Biomes,
   Burgs,
+  Climate,
   Coastline,
   Coordinates,
   Cultures,
@@ -193,7 +193,6 @@ const FMG = {
   Pack,
   Pins,
   Population,
-  Precipitation,
   Production,
   Prosperity,
   Provinces,
@@ -208,7 +207,6 @@ const FMG = {
   Styles,
   Tags,
   Taxes,
-  Temperature,
   Trade,
   TradeRoutes,
   TradeTraffic,

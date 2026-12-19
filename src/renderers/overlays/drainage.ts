@@ -1,9 +1,8 @@
 // Water drainage over a raw heightmap: flow arrows, the depressions that get filled and the lakes to be
 
 import { Grid } from "@/model/graph/grid-generator";
-import { Precipitation } from "@/model/physical/precipitation-generator";
+import { Climate } from "@/model/physical/climate/climate";
 import { MIN_FLUX_TO_FORM_RIVER } from "@/model/physical/river-generator";
-import { Temperature } from "@/model/physical/temperature-generator";
 import { Layers } from "@/renderers/layers";
 import { FlatQueue } from "@/utils/flat-queue";
 import { SEA_LEVEL } from "@/utils/height-utils";
@@ -94,7 +93,7 @@ export function drawDrainage(lakesForm: boolean): void {
 }
 
 // precipitation the edited heightmap will get; the grid stays untouched
-const computePrecipitation = (h: Uint8Array): Uint8Array => Precipitation.compute(h, Temperature.compute(h));
+const computePrecipitation = (h: Uint8Array): Uint8Array => Climate.compute(h, true).prec;
 
 /** Remove the drainage overlay */
 export function removeDrainage(): void {

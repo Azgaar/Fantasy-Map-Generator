@@ -68,8 +68,8 @@ const PUSH = 0.25; // battalion fronts a battalion is pushed aside in a tick at 
 const HIGH_GROUND = 20; // metres the defenders' ground above the attackers' turns the attack its way in full
 const AXIS_SHIFTS = [-0.3, 0, 0.3]; // across the field, in shares of its reach: where the sides' ground is looked at
 
-export type BattalionStatus = "ready" | "routed" | "surrendered" | "fled" | "destroyed";
-export type BattalionAction = "hold" | "move" | "shoot" | "fight" | "flee" | "build";
+type BattalionStatus = "ready" | "routed" | "surrendered" | "fled" | "destroyed";
+type BattalionAction = "hold" | "move" | "shoot" | "fight" | "flee" | "build";
 export type Role = "line" | "support" | "battery" | "wing" | "reserve" | "wedge";
 export type Mission = "line" | "support" | "battery" | "guard" | "reserve" | "flank" | "hunt" | "withdraw" | "feint";
 
@@ -185,7 +185,7 @@ export interface Battalion {
 }
 
 /** What a battalion's unit fights with, fixed for the battle */
-export interface BattalionStats {
+interface BattalionStats {
   power: number; // of the unit
   attack: number;
   defense: number;
@@ -212,7 +212,7 @@ const POINTED_TASKS: TaskKind[] = ["move", "attack", "pursue", "protect"];
 const REHEARSED: Intervention["kind"][] = ["dig", "tactic", "order", "morale"]; // set before the start, and kept in the generals' minds
 
 /** What the user tells a battalion to do; retreat and surrender are done at once and stand as no task */
-export interface Task {
+interface Task {
   kind: TaskKind;
   x: number;
   y: number;
@@ -233,7 +233,7 @@ export interface BattleRegiment {
   distance: number; // to its base
 }
 
-export interface BattleSide {
+interface BattleSide {
   regiments: BattleRegiment[];
   morale: number;
   casualties: number; // share of the initial troops fallen
@@ -304,7 +304,7 @@ export interface LogEntry {
   params?: Record<string, string>;
 }
 
-export interface BattleResult {
+interface BattleResult {
   winner: Side | null;
   status: [string, string]; // as the attackers and the defenders see it
 }
@@ -365,7 +365,7 @@ interface Rehearsal {
 }
 
 /** Optional ground and time default to clear weather at midday */
-export interface BattleSetup
+interface BattleSetup
   extends Pick<Battle, "type" | "name" | "place" | "x" | "y" | "cell" | "axis" | "field" | "units" | "populationScale">,
     Partial<Pick<Battle, "settings" | "seed" | "weather" | "mud" | "ice" | "heat" | "hour" | "latitude">> {
   attackers: BattleRegiment[];

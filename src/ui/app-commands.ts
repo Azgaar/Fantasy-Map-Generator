@@ -5,13 +5,14 @@ import type { pickMapFile, showExportPane } from "@/app/chrome/io-panes";
 import type { openTab } from "@/app/chrome/options-panel";
 import type { changeCellsDensity, syncOptionInputs } from "@/app/chrome/tabs/options-tab";
 import type { applyLayersPreset, applyURLLayers } from "@/app/layers-presets";
-import type { generate, regenerateMap, regeneratePrompt } from "@/app/lifecycle";
+import type { generate, regenerateMap, regeneratePrompt, updateWorld } from "@/app/lifecycle";
 import type { isLinkable, MAP_COMMANDS, openEconomyRegeneration, openMilitaryRegeneration } from "@/app/map-commands";
 
 interface AppCommands {
   generate: typeof generate;
   regenerateMap: typeof regenerateMap;
   regeneratePrompt: typeof regeneratePrompt;
+  updateWorld: typeof updateWorld;
   syncOptionInputs: typeof syncOptionInputs;
   changeCellsDensity: typeof changeCellsDensity;
   openTab: typeof openTab;

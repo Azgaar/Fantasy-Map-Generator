@@ -115,3 +115,15 @@ Terms every `vi.json` string uses the same way. Rules for all catalogs are in
 | guest / member / key            | khách / thành viên / khóa        |
 | provider                        | nhà cung cấp                     |
 | view-only                       | chỉ xem                          |
+
+## Climate
+
+| English          | Translation              |
+| ---------------- | ------------------------ |
+| Climate Editor   | Trình chỉnh sửa khí hậu  |
+| World Editor     | Trình chỉnh sửa thế giới |
+| prevailing winds | Gió thịnh hành           |
+| monsoon          | Gió mùa                  |
+| gyre             | Hoàn lưu                 |
+| anomaly          | Dị thường                |
+| wind force       | Cấp gió                  |

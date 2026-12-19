@@ -101,3 +101,15 @@ Terms every `bn.json` string uses the same way. Rules for all catalogs are in
 | Azgaar Assistant               | আজগার সহকারী                         |
 | chat / provider / API key      | চ্যাট / প্রদানকারী / API কী          |
 | view-only                      | শুধু দেখার জন্য                         |
+
+## Climate
+
+| English          | Translation        |
+| ---------------- | ------------------ |
+| Climate Editor   | জলবায়ু সম্পাদক    |
+| World Editor     | বিশ্ব সম্পাদক      |
+| prevailing winds | প্রধান বায়ুপ্রবাহ |
+| monsoon          | মৌসুমি বায়ু       |
+| gyre             | স্রোতচক্র          |
+| anomaly          | অস্বাভাবিকতা       |
+| wind force       | বাতাসের বেগমাত্রা  |

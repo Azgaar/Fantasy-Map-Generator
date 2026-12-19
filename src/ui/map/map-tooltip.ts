@@ -8,9 +8,11 @@ import { TradeTraffic } from "@/model/economy/trade-traffic";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { MapEntities } from "@/model/map-entities";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { Development } from "@/model/society/development-generator";
 import { Notes } from "@/model/story/notes";
 import { convertTemperature, getCellPopulation, getFriendlyHeight, getFriendlyPrecipitation } from "@/model/units";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import { goodBadge } from "@/renderers/draw-goods";
 import { Layers } from "@/renderers/layers";
 import { isDevelopmentOverlayShown } from "@/renderers/overlays/development-overlay";
@@ -147,10 +149,7 @@ export function showMapTooltip(point: Point, event: Event, cellId: number, gridC
   const group = path[path.length - 7]?.dataset?.layer ?? ""; // the hovered layer
   const tip =
     getDataTip(target) ||
-    (isOnMap
-      ? (getElementTip({ group, target, event, path, cellId }) ??
-        getLayerTip(point, cellId, gridCellId, pack.cells.h[cellId] >= 20))
-      : "");
+    (isOnMap ? (getElementTip({ group, target, event, path, cellId }) ?? getCellTip(point, cellId, gridCellId)) : "");
   StatusLine.readout(tip || "");
 }
 
@@ -384,19 +383,40 @@ function getGoodsTip(target: SVGElement, cellId: number): string | undefined {
   return undefined;
 }
 
+/** The wind, what its shading marks and the sea current at the point while their layers are on, then the value of the data layer under them */
+function getCellTip(point: Point, cellId: number, gridCellId: number): string {
+  const [x, y] = point;
+  const isLand = pack.cells.h[cellId] >= 20;
+  const current = Layers.isOn("currents") && !isLand && ClimateDisplay.getCurrent(x, y);
+  const tips = [
+    Layers.isOn("winds") && `${t("Wind")}, ${ClimateDisplay.getPeriod()}: ${ClimateDisplay.getWind(x, y)}`,
+    Layers.isOn("winds") && styles.winds.options.shading && ClimateDisplay.getWindZones(x, y, cellId).join(", "),
+    current && `${current} (${ClimateDisplay.getPeriod()})`,
+    getLayerTip(point, cellId, gridCellId, isLand)
+  ].filter(tip => !!tip) as string[];
+  return tips.length ? sentences(...tips) : "";
+}
+
 /** The value of the active data layer in the hovered cell */
 function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: boolean): string | undefined {
   const { cells } = pack;
-  if (Layers.isOn("precipitation") && isLand)
-    return t("Annual Precipitation: {{value}}", { value: getFriendlyPrecipitation(cellId, pack, grid) });
+  if (Layers.isOn("precipitation") && isLand) {
+    if (!ClimateDisplay.getMonth()) {
+      return t("Annual Precipitation: {{value}}", { value: getFriendlyPrecipitation(cellId, pack, grid) });
+    }
+    return `${t("Precipitation")}, ${ClimateDisplay.getPeriod()}: ${rn((ClimateDisplay.getCell(gridCellId).prec * 100) / 12)} mm`;
+  }
   if (Layers.isOn("population")) return getPopulationTip(cellId);
-  if (Layers.isOn("temperature")) return `${t("Temperature")}: ${convertTemperature(grid.cells.temp[gridCellId])}`;
+  if (Layers.isOn("temperature")) {
+    return `${t("Temperature")}, ${ClimateDisplay.getPeriod()}: ${convertTemperature(ClimateDisplay.getCell(gridCellId).temp)}`;
+  }
   if (isDevelopmentOverlayShown() && cells.development?.[cellId]) {
     return developmentTip(cells.development[cellId]);
   }
-  if (Layers.isOn("biomes") && cells.biome[cellId]) {
+  if (Layers.isOn("koppen") && isLand) return `${t("Climate")}: ${Koppen.getLabel(Koppen.getClass(cellId))}`;
+  if (Layers.isOn("biomes") && isLand) {
     const biomeId = cells.biome[cellId];
-    return `${t("Biome")}: ${escapeHtml(pack.biomes[biomeId].name)}`;
+    return `${t("Biome")}: ${escapeHtml(options.map.biomes[biomeId].name)}`;
   }
   if (Layers.isOn("religions") && cells.religion[cellId]) {
     const religionId = cells.religion[cellId];

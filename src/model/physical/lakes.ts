@@ -57,8 +57,8 @@ class LakesModule {
 
     const getLakeEvaporation = (lake: Feature) => {
       const height = (lake.height - 18) ** options.map.units.height.exponent; // height in meters
-      const evaporation = ((700 * (lake.temp + 0.006 * height)) / 50 + 75) / (80 - lake.temp); // based on Penman formula, [1-11]
-      return rn(evaporation * lake.cells);
+      const evaporation = (35 * (lake.temp + 0.006 * height) + 187.5) / (80 - lake.temp); // based on Penman formula, 100 mm a year
+      return rn(Math.max(evaporation, 0) * lake.cells);
     };
 
     const getLowestShoreCell = (lake: Feature) => {

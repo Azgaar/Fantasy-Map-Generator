@@ -460,8 +460,8 @@ class EntityLookup {
       scale: 2,
       layers: ["biomes"],
       collection: { field: "biomes", indexed: true },
-      name: id => this.byId(pack.biomes, id)?.name || "",
-      refs: () => this.refsOf("biome", pack.biomes),
+      name: id => this.byId(options.map.biomes, id)?.name || "",
+      refs: () => this.refsOf("biome", options.map.biomes),
       highlight: id => `#biome${id}`,
       cells: () => pack.cells.biome
     },
@@ -494,7 +494,7 @@ class EntityLookup {
       name: id => `Cell ${id}`,
       refs: () => Array.from(pack.cells?.i ?? [], id => ({ type: "cell" as const, id })),
       position: id => this.cellPoint(id),
-      context: ref => this.byId(pack.biomes, pack.cells.biome?.[ref.id])?.name || ""
+      context: ref => this.byId(options.map.biomes, pack.cells.biome?.[ref.id])?.name || ""
     },
     ice: {
       label: t("Ice"),
@@ -614,9 +614,10 @@ class EntityLookup {
     return isEntityType(type) ? this.types[type].collection?.references?.[field] : undefined;
   }
 
-  /** A `pack` list by its field, of the live map or another one such as a proposal's draft */
+  /** A list of entities by its field: of the live map or another one such as a proposal's draft, or a definition set */
   list(field: string, map = pack): MapEntity[] | undefined {
     if (field === "goods") return options.map.goods;
+    if (field === "biomes") return options.map.biomes;
     return (map as unknown as Record<string, MapEntity[] | undefined>)[field];
   }
 

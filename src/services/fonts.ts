@@ -3,7 +3,7 @@ import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 
-export type FontDefinition = {
+type FontDefinition = {
   family: string;
   src?: string;
   unicodeRange?: string;

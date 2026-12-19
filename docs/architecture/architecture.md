@@ -44,6 +44,35 @@ All the map-related state should be represented by a single gigantic `map` objec
 
 ---
 
+# The Edit Model
+
+Users should control generation freely, the map data should stay minimal, and an edit should be
+clean and never break what depends on it. One idea serves all three: **generation is a pure
+function of editable inputs.** The inputs are settings and local overrides, and the same inputs
+always produce the same result. To change a result, the user changes an input.
+
+This is a guiding concept, applied per kind of data, not a recipe for every change.
+
+- **The file stores what the map is.** Whatever the user would notice changing is data and is
+  saved. Loading never reruns a generator over saved data.
+- **What follows from stored data may be derived at runtime** when it is cheap and never edited
+  directly: the Voronoi geometry from its points, a coastline's detail from the coastline settings,
+  the winds of a date from the climate inputs.
+- **Each aspect picks its side.** Where the user cares about the character of a result (the
+  climate), they edit its inputs and nothing is painted over the output. Where they care about the
+  exact result (a border, a burg, a name), the result is the data and is edited directly.
+
+What an aspect on the inputs side needs:
+
+- **All its inputs are map config.** Recalculation reads them long after generation, so by
+  [the test](./configuration.md#the-test) they live in `options.map`, overrides included.
+- **Overrides are addressed by position, not by id.** A wind or an anomaly placed at coordinates
+  with a reach survives a new graph; one keyed to a cell or an entity does not.
+- **A random stream of its own**, seeded from the map seed and the aspect's name, so nothing rolled
+  elsewhere shifts its rolls and a small change of input stays a small change of result.
+
+---
+
 # Layer Responsibilities
 
 ## 1. World Data Layer (State)
@@ -104,7 +133,7 @@ Responsibilities:
 Key design ideas:
 
 - Generators operate on pure world data
-- Inputs and outputs should be deterministic (seeded)
+- Inputs and outputs should be deterministic (seeded): see [The Edit Model](#the-edit-model)
 - Generators must not directly manipulate SVG or UI
 - Systems should be independently runnable (ideally)
 - Pipeline stages should be a composable as possible
@@ -436,8 +465,9 @@ A generator turns inputs into world data.
   data to write. The fewer hidden inputs (ambient globals) it reads, the easier it is to
   reason about and to test. New generators ship with unit tests (`*-generator.test.ts`) —
   design for that from line one.
-- **Deterministic.** The same seed reproduces the same world. Seed the RNG once, up front;
-  never depend on wall-clock time or unspecified iteration order.
+- **Deterministic.** The same inputs reproduce the same result ([The Edit Model](#the-edit-model)).
+  A generator seeds a random stream of its own from the map seed and its name, instead of drawing
+  from one shared stream; never depend on wall-clock time or unspecified iteration order.
 - **No view, no UI.** A generator never reads the DOM, builds SVG, or opens a dialog. If it
   needs to _show_ something, that is a renderer's or controller's job.
 - **Model classes own their edits.** An edit to an entity (`Burgs.rename`, `States.recolor`,

@@ -197,6 +197,18 @@ describe("a file describes its map", () => {
       expect(options.map.goods.map(good => good.name)).toEqual(["Theirs"]);
     });
 
+    it("carries the biomes and their rules to a new map, and a loaded map brings its own", () => {
+      options.map.biomes[4].name = "Steppe";
+      options.map.biomes[4].rules = [{ koppen: ["BSk"], prec: [null, 500] }];
+      Options.randomize();
+      expect(options.map.biomes[4].name).toBe("Steppe");
+      expect(options.map.biomes[4].rules).toEqual([{ koppen: ["BSk"], prec: [null, 500] }]);
+
+      load(savedFile(map => (map.biomes[4].name = "Theirs")));
+      expect(options.map.biomes[4].name).toBe("Theirs");
+      expect(options.map.biomes[4].rules).toEqual(defaults().biomes[4].rules);
+    });
+
     it("carries the custom icons to a new map, and a loaded map brings its own", () => {
       const icon = {
         id: "custom-1a2b3c4d",
@@ -356,12 +368,12 @@ describe("a file describes its map", () => {
 
     it("keeps nothing else of the map it replaces", () => {
       options.map.lore.description = "the previous author's note";
-      options.map.climate.winds = [0, 0, 0, 0, 0, 0];
+      options.map.climate.anomalies = [{ x: 1, y: 1, reach: 10, temperature: 5, precipitation: 0 }];
 
       Options.randomize();
 
       expect(options.map.lore.description).toBe("");
-      expect(options.map.climate.winds).toEqual(defaults().climate.winds);
+      expect(options.map.climate.anomalies).toEqual([]);
     });
   });
 
@@ -459,7 +471,7 @@ describe("a file describes its map", () => {
       const file = savedFile(map => {
         map.lore.name = "Narnia";
         map.lore.description = "A world of talking beasts, under a long winter.";
-        map.lore.calendar = { year: 1300, era: "Winter Era", eraShort: "WE" };
+        map.lore.calendar = { year: 1300, month: 1, day: 6, era: "Winter Era", eraShort: "WE" };
       });
 
       load(file);

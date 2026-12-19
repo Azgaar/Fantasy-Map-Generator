@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { getDefaultBiomes } from "@/data/biomes";
 import { Goods } from "@/model/economy/goods-generator";
 import { Names } from "@/model/society/names/names-generator";
 import type { Marker } from "./markers-generator";
@@ -29,9 +30,9 @@ describe("MarkersModule.addEncounter", () => {
       cells: {
         culture: Uint8Array.from([0, 2, 0, 0]),
         biome: Uint8Array.from([0, 3, 0, 0])
-      },
-      biomes: [{ name: "" }, { name: "" }, { name: "" }, { name: "Forest" }]
+      }
     } as any;
+    options.map.biomes = [{ name: "" }, { name: "" }, { name: "" }, { name: "Forest" }] as any;
 
     Object.assign(Names, {
       getCulture: () => "Aeloran"
@@ -42,6 +43,7 @@ describe("MarkersModule.addEncounter", () => {
   });
 
   afterEach(() => {
+    options.map.biomes = getDefaultBiomes();
     if (originalNavigatorDescriptor) {
       Object.defineProperty(globalThis, NAV_KEY, originalNavigatorDescriptor);
     } else {

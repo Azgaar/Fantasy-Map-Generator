@@ -4,10 +4,10 @@ import { Measurers } from "@/model/annotations/measurers-generator";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { MapRestoration } from "@/model/map-restoration";
+import { Climate } from "@/model/physical/climate/climate";
 import { Coordinates } from "@/model/physical/coordinates";
 import { Features } from "@/model/physical/features-generator";
 import { Ice } from "@/model/physical/ice-generator";
-import { Temperature } from "@/model/physical/temperature-generator";
 import type { GridGraph } from "@/types/grid-graph";
 import type { PackedGraph } from "@/types/packed-graph";
 import { isWater, SEA_LEVEL } from "@/utils/height-utils";
@@ -82,8 +82,8 @@ class Resampler {
     Grid.addDeepDepressionLakes();
     Grid.openNearSeaLakes();
 
-    Coordinates.calculate();
-    Temperature.generate();
+    Coordinates.calculate(); // temperature and precipitation are carried from the parent: a part keeps the climate of the whole
+    Climate.movePlaced(projection);
 
     Pack.generate();
     if (!pack.cells.i.length) throw new Error("The area holds no land");

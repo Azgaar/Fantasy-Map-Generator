@@ -9,6 +9,10 @@ type ReliefSet = (typeof Relief.sets)[number];
 beforeEach(() => vi.stubGlobal("options", { map: { relief: { rules: Relief.getDefaultRules() } } }));
 afterEach(() => vi.unstubAllGlobals());
 
+const setBiomes = (list: object[]) => {
+  options.map.biomes = list as never;
+};
+
 test("z-order follows the box bottom, not the centre", () => {
   const bigMount: ReliefIcon = { type: "mount", x: 0, y: 0, s: 40 }; // centre 20, box bottom 40
   const smallHill: ReliefIcon = { type: "hill", x: 0, y: 20, s: 12 }; // centre 26, box bottom 32
@@ -93,14 +97,12 @@ test("a pool places its types and its icon references; an empty pool places noth
   vi.stubGlobal("styles", { relief: { options: { size: 1, density: 1, set: "simple" } } });
   vi.stubGlobal("grid", { cells: { temp: [10, 10] } });
   Object.assign(Pack, { getPolygon: square });
-  vi.stubGlobal("pack", {
-    cells: { i: [0, 1], h: [30, 30], r: [0, 0], g: [0, 1], biome: [1, 2] },
-    biomes: [
-      {},
-      { iconsDensity: 250, icons: { grass: { weight: 1 }, "custom-a": { weight: 1 } } },
-      { iconsDensity: 250, icons: {} }
-    ]
-  });
+  vi.stubGlobal("pack", { cells: { i: [0, 1], h: [30, 30], r: [0, 0], g: [0, 1], biome: [1, 2] } });
+  setBiomes([
+    {},
+    { iconsDensity: 250, icons: { grass: { weight: 1 }, "custom-a": { weight: 1 } } },
+    { iconsDensity: 250, icons: {} }
+  ]);
 
   const icons = Relief.generate();
 
@@ -126,13 +128,13 @@ test.each([false, true])("re-placing preserves unaffected icons, including manua
   Object.assign(Pack, { getPolygon: square, findCell: (x: number) => (x < 20 ? 0 : 1) });
   vi.stubGlobal("pack", {
     cells: { i: [0, 1], h: [30, 30], r: [0, 0], g: [0, 1], biome: [1, 2] },
-    biomes: [
-      {},
-      { iconsDensity: 250, icons: { "custom-a": { weight: 1 } } },
-      { iconsDensity: 250, icons: { grass: { weight: 1 } } }
-    ],
     relief: [kept[0], replaced, kept[1]]
   });
+  setBiomes([
+    {},
+    { iconsDensity: 250, icons: { "custom-a": { weight: 1 } } },
+    { iconsDensity: 250, icons: { grass: { weight: 1 } } }
+  ]);
 
   const covers = (cell: number) => Relief.isPoolCell(cell, 1);
   expect(Relief.iconsOn(covers)).toEqual([replaced]);
@@ -153,10 +155,8 @@ test("a rule with an empty pool claims its cells and places nothing there", () =
   Object.assign(Pack, { getPolygon: square });
   const [, , hills] = Relief.getDefaultRules();
   vi.stubGlobal("options", { map: { relief: { rules: [{ ...hills, icons: {} }] } } });
-  vi.stubGlobal("pack", {
-    cells: { i: [0], h: [60], r: [0], g: [0], biome: [1] },
-    biomes: [{}, { iconsDensity: 250, icons: { grass: { weight: 1 } } }]
-  });
+  vi.stubGlobal("pack", { cells: { i: [0], h: [60], r: [0], g: [0], biome: [1] } });
+  setBiomes([{}, { iconsDensity: 250, icons: { grass: { weight: 1 } } }]);
 
   expect(Relief.generate()).toEqual([]);
 });

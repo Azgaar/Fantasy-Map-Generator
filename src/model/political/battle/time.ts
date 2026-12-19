@@ -23,7 +23,7 @@ const FIRST_LIGHT = 3; // and begins
 const LOWEST_NOON = 15;
 const BY_DAY = 0.8; // share of battles begun in daylight: generals mostly wait for the light
 
-export interface Sun {
+interface Sun {
   azimuth: number; // radians clockwise from north
   altitude: number; // radians above the horizon, below it negative
 }

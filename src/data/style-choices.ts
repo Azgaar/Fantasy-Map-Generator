@@ -28,6 +28,9 @@ export const RELIEF_SET_LABELS: Record<(typeof RELIEF_SETS)[number], string> = {
 
 export const POPULATION_TYPES = { bars: t("Bars"), cells: t("Cells") };
 
+export const FLOW_DISPLAYS = { animation: t("Animation"), arrows: t("Arrows") };
+export const WIND_COLORS = { humidity: t("Humidity"), force: t("Wind force") };
+
 export const ZOOM_SIZES = {
   map: t("Grow with zoom 1:1"),
   arithmetic: t("Grow with zoom: arithmetic"),

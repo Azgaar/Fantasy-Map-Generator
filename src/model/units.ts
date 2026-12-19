@@ -195,7 +195,7 @@ export function getDistanceUnitRatio(): number {
   return km ? 1 / km : 1;
 }
 
-export interface LengthUnit {
+interface LengthUnit {
   name: string;
   metres: number;
 }

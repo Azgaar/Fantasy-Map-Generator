@@ -1,5 +1,6 @@
 import { sum } from "d3";
 import { DEFAULT_CULTURE_TYPE } from "@/data/culture-types";
+import { Koppen } from "@/model/physical/climate/koppen";
 import type { Zone } from "@/model/political/zones-generator";
 import { Development } from "@/model/society/development-generator";
 import type { Good } from "@/types/economy";
@@ -23,8 +24,8 @@ class OutputModule {
 
   /** Each cell's rural output a day, units by good id */
   getRural(): Record<number, number>[] {
-    const biomes = Goods.getBiomesProduction();
-    return Array.from(pack.cells.i, cellId => this.getCell(cellId, biomes));
+    const climates = Goods.getClimateProduction();
+    return Array.from(pack.cells.i, cellId => this.getCell(cellId, climates));
   }
 
   /** The land cell whose people work a cell's output: its own, or a shore cell of the same market */
@@ -36,10 +37,10 @@ class OutputModule {
   }
 
   ofCell(cellId: number): Record<number, number> {
-    return this.getCell(cellId, Goods.getBiomesProduction());
+    return this.getCell(cellId, Goods.getClimateProduction());
   }
 
-  private getCell(cellId: number, biomes: ReturnType<typeof Goods.getBiomesProduction>): Record<number, number> {
+  private getCell(cellId: number, climates: ReturnType<typeof Goods.getClimateProduction>): Record<number, number> {
     const produced: Record<number, number> = {};
 
     const modifier = (good: Good) => this.getModifiers(good, cellId);
@@ -49,7 +50,8 @@ class OutputModule {
 
     const pop = this.getCellPopulation(cellId);
     if (pop > 0) {
-      for (const { goodId, production } of biomes[pack.cells.biome[cellId]] || []) {
+      const ofClimate = pack.cells.h[cellId] >= 20 ? climates[Koppen.getClass(cellId)] : undefined; // the land's own
+      for (const { goodId, production } of ofClimate || []) {
         const good = Goods.get(goodId);
         if (good) add(goodId, pop * production * modifier(good));
       }
@@ -83,7 +85,6 @@ class OutputModule {
     const mult = good.multipliers;
     if (!mult) return productivity;
 
-    const biomeId = pack.cells.biome[cellId];
     const cultureId = pack.cells.culture[cellId];
     const stateId = pack.cells.state[cellId];
     const religionId = pack.cells.religion[cellId];
@@ -96,7 +97,7 @@ class OutputModule {
       (mult.culture?.[cultureId] ?? 1) *
       (mult.state?.[stateId] ?? 1) *
       (mult.religion?.[religionId] ?? 1) *
-      (mult.biome?.[biomeId] ?? 1);
+      (mult.koppen ? (mult.koppen[Koppen.getClass(cellId)] ?? 1) : 1);
 
     if (mult.zone) {
       const zoneCellSets = this.getZoneCellSets();

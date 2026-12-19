@@ -122,3 +122,15 @@ Terms every `es.json` string uses the same way. Rules for all catalogs are in
 | guest / member / key             | invitado / miembro / clave              |
 | provider                         | proveedor                               |
 | view-only                        | solo lectura                            |
+
+## Climate
+
+| English          | Translation        |
+| ---------------- | ------------------ |
+| Climate Editor   | Editor de clima    |
+| World Editor     | Editor de mundo    |
+| prevailing winds | Vientos dominantes |
+| monsoon          | Monzón             |
+| gyre             | Giro oceánico      |
+| anomaly          | Anomalía           |
+| wind force       | Fuerza del viento  |

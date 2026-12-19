@@ -2,6 +2,7 @@
 import { color, extent } from "d3";
 import { Legends } from "@/model/annotations/legends";
 import { getHeightUnitRatio, metersToHeight } from "@/model/units";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import { hasHeightTints } from "@/renderers/heightmap/draw-heightmap";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { legendPositions } from "@/renderers/legend-positions";
@@ -111,4 +112,20 @@ function refreshAltitude(): void {
   if (Legends.has(ALTITUDE)) show(ALTITUDE, getAltitudeItems(), noAltitudeMessage());
 }
 
-export const LegendBoxes = { hide, toggle, toggleAltitude, refreshAltitude };
+const KOPPEN = "Köppen classes";
+
+/** Show the Köppen box, the classes the Map has, or hide it if it is shown */
+function toggleKoppen(): void {
+  if (Legends.has(KOPPEN)) return void hide(KOPPEN);
+  Legends.set(KOPPEN, ClimateDisplay.getKoppenLegend());
+  Layers.draw("legend");
+}
+
+/** Redraw a shown Köppen box after the climate has changed */
+function refreshKoppen(): void {
+  if (!Legends.has(KOPPEN)) return;
+  Legends.set(KOPPEN, ClimateDisplay.getKoppenLegend());
+  Layers.draw("legend");
+}
+
+export const LegendBoxes = { show, hide, toggle, toggleAltitude, refreshAltitude, toggleKoppen, refreshKoppen };

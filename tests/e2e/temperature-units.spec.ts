@@ -31,7 +31,7 @@ test.describe("Temperature units", () => {
       await (window as any).FMG.Controllers.BurgEditor.open(burg.i);
     });
 
-    const temperature = await page.locator("#burgTemperature").textContent();
-    expect(temperature).toMatch(/^-?[\d.]+K$/);
+    const temperature = await page.locator("#burgClimate").textContent();
+    expect(temperature).toMatch(/, -?[\d.]+K$/);
   });
 });

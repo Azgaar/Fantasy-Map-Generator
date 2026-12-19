@@ -58,7 +58,7 @@ function getMinimalDataJson(): string {
   const settings = getSettings();
   const packData = {
     features: pack.features,
-    biomes: pack.biomes,
+    biomes: options.map.biomes,
     cultures: pack.cultures,
     burgs: pack.burgs,
     states: pack.states,
@@ -194,7 +194,7 @@ function getPackCellsData() {
       c: pack.vertices.c[vertexId]
     })),
     features: pack.features,
-    biomes: pack.biomes,
+    biomes: options.map.biomes,
     cultures: pack.cultures,
     burgs: pack.burgs,
     states: pack.states,

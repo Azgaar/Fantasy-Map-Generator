@@ -140,9 +140,9 @@ describe("Options.restore, migrating", () => {
   });
 
   it("converts a legacy comma-separated ID filter instead of dropping the whole set", async () => {
-    seed({ "burg-groups": JSON.stringify([{ ...A_BURG_GROUP, biomes: "1,2,3" }]) });
+    seed({ "burg-groups": JSON.stringify([{ ...A_BURG_GROUP, states: "1,2,3" }]) });
     const { options, defaults } = await restore();
-    expect(options.map.burgs.groups).toEqual([{ ...A_BURG_GROUP, isDefault: true, biomes: [1, 2, 3] }]);
+    expect(options.map.burgs.groups).toEqual([{ ...A_BURG_GROUP, isDefault: true, states: [1, 2, 3] }]);
     expect(options.map.burgs.groups).not.toEqual(defaults.map.burgs.groups);
   });
 

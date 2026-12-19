@@ -9,12 +9,11 @@ import { Taxes } from "@/model/economy/taxes";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Biomes } from "@/model/physical/biomes-generator";
+import { Climate } from "@/model/physical/climate/climate";
 import { Features } from "@/model/physical/features-generator";
 import { Ice } from "@/model/physical/ice-generator";
-import { Precipitation } from "@/model/physical/precipitation-generator";
 import { Relief } from "@/model/physical/relief-generator";
 import { Rivers } from "@/model/physical/river-generator";
-import { Temperature } from "@/model/physical/temperature-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Provinces } from "@/model/political/provinces-generator";
 import { States } from "@/model/political/states-generator";
@@ -81,8 +80,7 @@ class MapRestorationModule {
       grid.cells.h = heights;
       Features.markupGrid();
       if (erosion) Grid.addDeepDepressionLakes();
-      Temperature.generate();
-      Precipitation.generate();
+      Climate.generate();
       Pack.generate();
       Features.markupPack();
       GraphOverride.restore(); // re-apply the user's vertex edits that still fit the new graph
@@ -514,7 +512,6 @@ class MapRestorationModule {
     const n = cells.i.length;
     const from = parent.cells;
 
-    pack.biomes = parent.biomes;
     cells.biome = new Uint8Array(n);
     cells.s = new Int16Array(n);
     cells.pop = new Float32Array(n);
@@ -533,9 +530,7 @@ class MapRestorationModule {
       if (isWater(cell, pack)) continue;
 
       if (source === -1) {
-        const gridCell = cells.g[cell];
-        const { prec, temp } = grid.cells;
-        cells.biome[cell] = Biomes.getId(prec[gridCell], temp[gridCell], cells.h[cell], Boolean(cells.r[cell]));
+        cells.biome[cell] = Biomes.getId(cells.g[cell], cells.h[cell]);
         unlinked.push(cell);
         continue;
       }
@@ -640,7 +635,9 @@ class MapRestorationModule {
       return;
     }
 
-    const marine = Object.keys(parent.biomes[0]?.icons ?? {});
+    const marine = options.map.biomes.flatMap(biome =>
+      biome.types?.includes("water") ? Object.keys(biome.icons) : []
+    );
     pack.relief = parent.relief.flatMap(icon => {
       const [centerX, centerY] = [icon.x + icon.s / 2, icon.y + icon.s / 2];
       const [x, y] = projection(centerX, centerY);

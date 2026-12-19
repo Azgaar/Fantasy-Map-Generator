@@ -4,7 +4,10 @@ import Alea from "alea";
 import { extent, min, select } from "d3";
 import { IconPictures } from "@/controllers/icon-picker/pictures";
 import { isDrawable } from "@/controllers/political/emblems/drawability";
+import { type Biome, getDefaultBiomes } from "@/data/biomes";
 import { DEFAULT_DEVELOPMENT } from "@/data/development";
+import { GOODS_DATA } from "@/data/goods";
+import { compressKoppen, KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { NAME_BASES } from "@/data/name-bases";
 import { AddedLabels } from "@/model/annotations/added-labels";
 import { type Label, type LabelNameMode, Labels } from "@/model/annotations/labels-generator";
@@ -20,6 +23,7 @@ import { CustomIcons, Icons, IMAGE_FRAME } from "@/model/icons";
 import { type EntityRef, MapEntities } from "@/model/map-entities";
 import { normalizeLegacyBurgGroupFilters } from "@/model/options/options-legacy";
 import type { MapData } from "@/model/options/options-schema";
+import { OPTIONS_STORAGE_KEY, readStoredOptions } from "@/model/options/options-storage";
 import { Biomes } from "@/model/physical/biomes-generator";
 import { type Feature, Features, LAKE_SUBTYPES, OCEAN_SUBTYPES } from "@/model/physical/features-generator";
 import { Lakes } from "@/model/physical/lakes";
@@ -139,8 +143,29 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
   // v1.160.0 reworked name bases. This must run before older migrations that name things
   if (isOlderThan("1.160.0")) await migrateLegacyNameBases(data);
 
+  // v1.163.0 moved the biomes from their record into the settings
+  if (isOlderThan("1.163.0")) {
+    function readBiomesRecord(record: string | undefined): Biome[] {
+      if (!record?.startsWith("[")) return [];
+      const biomes: (Biome & { cells?: number; area?: number; rural?: number; urban?: number })[] = JSON.parse(record);
+      for (const biome of biomes) {
+        delete biome.cells;
+        delete biome.area;
+        delete biome.rural;
+        delete biome.urban;
+      }
+      return biomes;
+    }
+    // the generated biomes get the rules of their climates and their types; cells keep their biomes until re-defined
+    const defaults = getDefaultBiomes();
+    options.map.biomes = readBiomesRecord(data[3]).map(biome => {
+      const { rules, types } = defaults[biome.i] ?? {};
+      return { ...biome, ...(types && { types }), ...(rules && { rules }) };
+    });
+  }
+
   if (isOlderThan("1.139.0")) {
-    // v1.139.0 moved biomes data from the legacy pipe-delimited format to pack.biomes.
+    // v1.139.0 moved biomes data from the legacy pipe-delimited format to a list.
     // This must run before older migrations that consume biome data.
     const [colorData = "", habitabilityData = "", nameData = ""] = data[3].split("|");
     const colors = colorData.split(",");
@@ -149,7 +174,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     const defaults = Biomes.getDefault();
     const biomesCount = Math.max(defaults.length, colors.length, habitability.length, names.length);
 
-    pack.biomes = Array.from({ length: biomesCount }, (_, i) => {
+    options.map.biomes = Array.from({ length: biomesCount }, (_, i) => {
       const defaultBiome = defaults[i];
       const name = names[i] || defaultBiome?.name || "Custom";
       return {
@@ -161,6 +186,8 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
         iconsDensity: defaultBiome?.iconsDensity ?? 0,
         icons: defaultBiome?.icons ?? [],
         cost: defaultBiome?.cost ?? 50,
+        ...(defaultBiome?.types && { types: defaultBiome.types }),
+        ...(defaultBiome?.rules && { rules: defaultBiome.rules }),
         ...(name === "removed" && { removed: true })
       };
     });
@@ -1972,7 +1999,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     pack.relief.sort(Relief.byBottom);
 
     // v1.154.0 stores a biome's relief pool as weighted entries, not as a list of repeated entries
-    for (const biome of pack.biomes ?? []) {
+    for (const biome of options.map.biomes) {
       const pool: unknown = biome.icons;
       if (!Array.isArray(pool)) continue;
       biome.icons = {};
@@ -2088,7 +2115,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
   if (isOlderThan("1.154.1")) {
     // a biome's relief spacing held within each cell only, so a sparse pool placed one icon per cell, or in
     // density/10 of the cells below 10. Now it holds across cells: raise the density to place as many (fit on generated maps)
-    const biomes = (pack.biomes ?? []).filter(biome => biome.iconsDensity);
+    const biomes = options.map.biomes.filter(biome => biome.iconsDensity);
     const { cells } = pack;
     const land = biomes.length ? Array.from(cells.i).filter(i => cells.h[i] >= 20) : [];
     const cellArea = land.reduce((sum, i) => sum + cells.area[i], 0) / land.length;
@@ -2257,7 +2284,7 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
     function addDevelopment() {
       if (!pack.cells?.h || !pack.cultures || pack.cells.development?.length) return;
       const biomes = Biomes.getDefault();
-      for (const biome of pack.biomes ?? []) if (biome) biome.development ??= biomes[biome.i]?.development ?? 0;
+      for (const biome of options.map.biomes) if (biome) biome.development ??= biomes[biome.i]?.development ?? 0;
       for (const culture of pack.cultures ?? [])
         if (culture?.i && !culture.removed)
           culture.development ??= Cultures.getDefaultDevelopment(culture.name) ?? DEFAULT_DEVELOPMENT;
@@ -2465,6 +2492,19 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       data[48] = JSON.stringify(record);
     }
   }
+
+  if (isOlderThan("1.163.0")) {
+    // v1.163.0 reworks the climate model
+
+    // the bands of the Temperature layer no longer lie over one another: the same look takes twice the opacity
+    const record = data[48] ? safeParseJSON(data[48]) : undefined;
+    const temperature = record?.temperature?.attrs;
+    const opacity = Number(temperature?.["fill-opacity"]);
+    if (opacity > 0) {
+      temperature["fill-opacity"] = Math.min(1, opacity * 2);
+      data[48] = JSON.stringify(record);
+    }
+  }
 }
 
 // rendered for the geometry the steps measure, in a shadow root so its ids never meet the live map's
@@ -2515,27 +2555,148 @@ function splitLegacyBases(record: string): string[][] {
   return bases;
 }
 
+/** Settings an older version kept, in a file or in a browser: every change to their shape is made here */
+export function migrateSettings(settings: LegacySettings, version: string): void {
+  if (!compareVersions(version, "1.163.0").isOlder) return;
+  const { climate, lore, military, burgs, goods } = settings;
+
+  // v1.163.0 reworks the climate: the six 30° wind tiers become prevailing winds, the calendar gets a day
+  if (climate) {
+    const winds = climate.winds;
+    if (Array.isArray(winds) && winds.length === 6 && winds.every(wind => typeof wind === "number"))
+      climate.winds = [75, 45, 15, -15, -45, -75].map((latitude, tier) => ({
+        latitude,
+        direction: ((winds[tier] % 360) + 360) % 360
+      }));
+    climate.monsoons ??= null;
+    climate.gyres ??= null;
+    climate.anomalies ??= [];
+  }
+  if (lore?.calendar) {
+    lore.calendar.month ??= 7; // 15 July: the day the old climate stood for
+    lore.calendar.day ??= 15;
+  }
+
+  // v1.163.0: military units, burg groups and goods name Köppen classes, not biome ids
+  for (const limited of [...toRecords(military?.units), ...toRecords(burgs?.groups)]) {
+    const koppen = toKoppen(limited.biomes);
+    if (koppen.length) limited.koppen = koppen;
+    delete limited.biomes;
+  }
+  for (const good of toRecords(goods) as LegacyGood[]) {
+    const preset = GOODS_DATA.find(({ name }) => name === good.name); // a default good takes its new rules
+    if (good.biomeOutput) good.koppenOutput = preset ? preset.koppenOutput : toKoppenRecord(good.biomeOutput);
+    delete good.biomeOutput;
+    if (good.multipliers?.biome) good.multipliers.koppen = toKoppenRecord(good.multipliers.biome);
+    delete good.multipliers?.biome;
+    if (typeof good.distribution === "string" && /\bbiome\(/.test(good.distribution))
+      good.distribution =
+        preset?.distribution ??
+        good.distribution.replace(/\bbiome\(([^)]*)\)/g, (_, ids: string) => {
+          const classes = compressKoppen(toKoppen(ids));
+          return `koppen(${classes.map(name => `"${name}"`).join(", ")})`;
+        });
+  }
+}
+
+/** the Köppen classes each default biome stood for; the marine and the wetland have none */
+const BIOME_KOPPEN: Record<number, KoppenClass[]> = {
+  1: ["BWh"],
+  2: ["BWk"],
+  3: ["Aw", "BSh"],
+  4: ["BSk"],
+  5: ["Am", "Aw", "Cwa"],
+  6: ["Csa", "Csb", "Cwb", "Cfa", "Cfb", "Dsa", "Dsb", "Dwa", "Dwb", "Dfa", "Dfb"],
+  7: ["Af", "Am"],
+  8: ["Cfb", "Cfc"],
+  9: ["Csc", "Cwc", "Cfc", "Dsc", "Dsd", "Dwc", "Dwd", "Dfc", "Dfd"],
+  10: ["ET"],
+  11: ["EF"]
+};
+
+/** biome ids, a list or the comma string older editors kept, as Köppen classes */
+function toKoppen(biomeIds: unknown): KoppenClass[] {
+  const classes = new Set(
+    String(biomeIds ?? "")
+      .split(",")
+      .flatMap(id => BIOME_KOPPEN[+id] ?? [])
+  );
+  return KOPPEN_CODES.filter(code => classes.has(code));
+}
+
+/** values by biome id as values by Köppen class; a class of two biomes takes the larger */
+function toKoppenRecord(byBiome: Record<string, number>): Record<string, number> {
+  const byClass: Record<string, number> = {};
+  for (const [id, value] of Object.entries(byBiome))
+    for (const code of toKoppen(id)) byClass[code] = Math.max(byClass[code] ?? value, value);
+  return byClass;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const toRecords = (list: unknown) => (Array.isArray(list) ? list.filter(isRecord) : []);
+
+type LegacySettings = {
+  climate?: { winds?: unknown; monsoons?: unknown; gyres?: unknown; anomalies?: unknown; [key: string]: unknown };
+  lore?: { calendar?: { month?: number; day?: number; [key: string]: unknown }; [key: string]: unknown };
+  military?: { units?: unknown };
+  burgs?: { groups?: unknown };
+  goods?: unknown;
+  [key: string]: unknown;
+};
+
+type LegacyGood = {
+  name?: unknown;
+  biomeOutput?: Record<string, number>;
+  koppenOutput?: Record<string, number>;
+  multipliers?: { biome?: Record<string, number>; koppen?: Record<string, number> };
+  distribution?: unknown;
+};
+
+/** The options a browser kept from an older version, upgraded where they are stored, before they are read */
+export function migrateStoredOptions(version: string): void {
+  const stored = readStoredOptions();
+  if (isRecord(stored.map)) {
+    migrateSettings(stored.map, version);
+    localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(stored));
+  }
+
+  // a browser not opened since the options became one object keeps its sets under their own keys
+  const units = safeParseJSON(localStorage.getItem("military") ?? "");
+  const groups = safeParseJSON(localStorage.getItem("burg-groups") ?? "");
+  migrateSettings({ military: { units }, burgs: { groups } }, version);
+  if (units) localStorage.setItem("military", JSON.stringify(units));
+  if (groups) localStorage.setItem("burg-groups", JSON.stringify(groups));
+}
+
+/** The settings of a file, upgraded before they are read */
 export function migrateLegacySettings(mapVersion: string, data: string[]): void {
-  if (compareVersions(mapVersion, "1.154.0").isOlder && data[1]?.trimStart().startsWith("{")) {
+  // older maps keep goods outside the settings
+  const goods = safeParseJSON(data[41] ?? "");
+  if (goods) {
+    migrateSettings({ goods }, mapVersion);
+    data[41] = JSON.stringify(goods);
+  }
+
+  if (data[1]?.trimStart().startsWith("{")) {
     const settings = safeParseJSON(data[1]);
-    if (settings) {
+    if (!settings) return;
+    if (compareVersions(mapVersion, "1.154.0").isOlder) {
       // v1.154.0 sizes the zoomed layers' fonts with the zoom always, so the labels flag is gone
       if (settings.labels) delete settings.labels.resizeOnZoom;
       settings.relief ??= { rules: Relief.getDefaultRules() }; // v1.154.0 made the fixed hills and mountains rules
-      data[1] = JSON.stringify(settings);
     }
-  }
-
-  if (compareVersions(mapVersion, "1.155.0").isOlder && data[1]?.trimStart().startsWith("{")) {
-    const settings = safeParseJSON(data[1]);
-    if (settings?.graph) {
+    if (compareVersions(mapVersion, "1.155.0").isOlder && settings.graph) {
       // v1.155.0 added grid samplings, older maps sit on the jittered square lattice
       settings.graph.sampling ??= "square";
       settings.graph.jitter ??= 0.9;
-      data[1] = JSON.stringify(settings);
     }
+    migrateSettings(settings, mapVersion);
+    data[1] = JSON.stringify(settings);
+    return;
   }
-  if (!compareVersions(mapVersion, "1.152.0").isOlder || data[1]?.trimStart().startsWith("{")) return;
+
+  if (!compareVersions(mapVersion, "1.152.0").isOlder) return;
 
   // v1.152.0 replaced the legacy pipe-delimited settings string with the map's settings object
   const migrated = {
@@ -2692,6 +2853,7 @@ export function migrateLegacySettings(mapVersion: string, data: string[]): void 
     }
   }
 
+  migrateSettings(migrated, mapVersion);
   data[1] = JSON.stringify(migrated);
 
   function getLegacyPoints(serialized: string, width: number, height: number): number {

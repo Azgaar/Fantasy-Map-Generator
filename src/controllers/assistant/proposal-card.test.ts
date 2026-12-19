@@ -56,3 +56,30 @@ it("loads no remote image before the note is applied", () => {
   expect(preview.querySelector("img")).toBeNull();
   expect(preview.textContent).toBe("Map [sketch]");
 });
+
+it("sums up what follows a climate change after its inputs", () => {
+  vi.stubGlobal("options", { map: { units: { temperature: { unit: "°C" } } } });
+  const change = [
+    { key: "river:1", entity: "River", field: "name", before: "Vel", after: "Orn" },
+    { key: "river:1", entity: "River", field: "length", before: 1, after: 2 },
+    { key: "river:2", entity: "River", field: "", before: { i: 2 }, after: undefined },
+    { key: "river:3", entity: "River", field: "", before: undefined, after: { i: 3 } },
+    { key: "cells", entity: "Cells", field: "fl", before: { 1: 1 }, after: { 1: 2 } },
+    { key: "cells", entity: "Cells", field: "biome", before: { 1: 1 }, after: { 1: 2 } },
+    { key: "climate", entity: "Climate", field: "temperature.equator", before: 27, after: 5 },
+    {
+      key: "climate",
+      entity: "Climate",
+      field: "anomalies",
+      after: [{ temperature: 8, precipitation: -300 }],
+      append: true
+    }
+  ];
+  expect(ProposalCard.text(change).split("\n")).toEqual([
+    "Climate · Temperature equator: 27°C → 5°C",
+    "Climate · Anomalies: + 1 item (+8 °C, -300 mm a year)",
+    "Rivers: 1 added, 1 removed, 1 changed",
+    "Cells · Biome: 1 cell"
+  ]);
+  expect(card(change).querySelector(".assistantChangeMore")).toBeNull();
+});

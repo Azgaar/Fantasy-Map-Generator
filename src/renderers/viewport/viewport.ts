@@ -13,7 +13,7 @@ const ZOOM_CURVES: Record<ZoomSize, (scale: number) => number> = {
 
 /** The layers whose font size follows the zoom, each as its `zoomSize` style option says; every other layer keeps its sizes */
 export const ZOOMED_LAYERS = ["labels", "markers", "burgIcons", "military"] as const;
-export type ZoomedLayer = (typeof ZOOMED_LAYERS)[number];
+type ZoomedLayer = (typeof ZOOMED_LAYERS)[number];
 
 /** The font size of a zoomed layer at a scale, in px */
 export const zoomFontSize = (layer: ZoomedLayer, scale: number): number =>

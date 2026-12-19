@@ -7,7 +7,7 @@ import type { Feature } from "@/model/physical/features-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import { log } from "@/utils/logger";
 
-export type BakeParams = {
+type BakeParams = {
   strength: number;
   riverDepth: number;
   octaves: number;

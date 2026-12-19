@@ -24,7 +24,18 @@ vi.mock("@/ui/dialog/dialog-helpers", () => ({ refreshEditors: vi.fn() }));
 vi.mock("@/controllers", () => ({ Controllers: { NotesEditor: { refresh: vi.fn() } } }));
 vi.mock("@/model/options/options-model", () => ({ Options: { save: vi.fn() } }));
 
+vi.mock("@/model/physical/ice-generator", () => ({ Ice: { generate: vi.fn() } }));
+vi.mock("@/model/physical/climate/update-climate", () => ({
+  updateClimate: vi.fn(() => {
+    grid.cells.temp = Int8Array.from(grid.cells.temp, value => value - 10); // a new array, as the climate writes it
+    pack.cells.biome = new Uint8Array(pack.cells.biome.length).fill(11);
+    pack.rivers = [{ i: 2, name: "Frost", cells: [0, 1], parent: 2 }] as typeof pack.rivers;
+  })
+}));
+
 import { Options } from "@/model/options/options-model";
+import { updateClimate } from "@/model/physical/climate/update-climate";
+import { Ice } from "@/model/physical/ice-generator";
 import { Zones } from "@/model/political/zones-generator";
 import { Layers } from "@/renderers/layers";
 import type { Proposal } from "@/services/assistant/chats";
@@ -90,6 +101,57 @@ it("prunes a removed burg's deals on apply, restores them on undo, and renews th
   expect(pack.deals).not.toBe(deals);
   expect(undo(proposal, MAP)).toBe(true);
   expect(pack.deals).toEqual(deals);
+});
+
+describe("climate", () => {
+  const cold = { op: "Climate.setTemperature", args: [5, -40, -40] };
+
+  beforeEach(() => {
+    vi.mocked(updateClimate).mockClear();
+    const climate = {
+      temperature: { equator: 27, northPole: -20, southPole: -25 },
+      precipitation: 100,
+      winds: [],
+      monsoons: null,
+      gyres: null,
+      anomalies: []
+    };
+    const list = Array.from({ length: 12 }, (_, i) => ({ i, name: `Biome ${i}` }));
+    vi.stubGlobal("options", { map: { climate, biomes: list } });
+    vi.stubGlobal("grid", { cells: { temp: Int8Array.from([10, 12]), prec: Uint8Array.from([5, 6]) } });
+    pack.cells = { i: [0, 1], h: [30, 30], biome: Uint8Array.from([1, 1]), r: Uint16Array.from([0, 0]) } as never;
+    pack.rivers = [{ i: 1, name: "Vel", cells: [0, 1], parent: 1 }] as typeof pack.rivers;
+    pack.routes = [];
+    return () => vi.unstubAllGlobals();
+  });
+
+  it("previews what follows a climate edit without touching the map, and undo restores all of it", () => {
+    const state = () => JSON.stringify([options, [...grid.cells.temp], [...pack.cells.biome], pack.rivers]);
+    const before = state();
+    const proposal = proposeOk([cold]);
+    expect(state()).toBe(before);
+    expect(apply(proposal, MAP)).toBe(true);
+    expect(options.map.climate.temperature.equator).toBe(5);
+    expect([...grid.cells.temp]).toEqual([0, 2]);
+    expect([...pack.cells.biome]).toEqual([11, 11]);
+    expect(pack.rivers.map(({ name }) => name)).toEqual(["Frost"]);
+    expect(Ice.generate).toHaveBeenCalled(); // the ice follows the new temperatures
+    expect(undo(proposal, MAP)).toBe(true);
+    expect(state()).toBe(before);
+  });
+
+  it("updates the map once for adjacent climate edits, before the operations after them", () => {
+    const rain = { op: "Climate.setPrecipitation", args: [20] };
+    const proposal = proposeOk([cold, rain, { op: "Biomes.setCells", args: [1, [0]] }]);
+    expect(updateClimate).toHaveBeenCalledTimes(1);
+    expect(apply(proposal, MAP)).toBe(true);
+    expect([...pack.cells.biome]).toEqual([1, 11]);
+  });
+
+  it("refuses a climate edit that sets what is set already", () => {
+    expect(proposeOk([{ op: "Climate.setPrecipitation", args: [100] }])).toBe("These operations change nothing");
+    expect(updateClimate).not.toHaveBeenCalled();
+  });
 });
 
 it("previews a batch with its side effects and leaves the map untouched", () => {

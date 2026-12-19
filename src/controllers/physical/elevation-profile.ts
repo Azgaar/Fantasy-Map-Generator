@@ -282,7 +282,7 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
       const religionName = (pack.religions[pack.cells.religion[cell]] as { name: string }).name;
       const cultureName = (pack.cultures[pack.cells.culture[cell]] as { name: string }).name;
       const dataTip = [
-        pack.biomes[biome].name,
+        options.map.biomes[biome].name,
         provinceName,
         stateName,
         religionName,
@@ -299,8 +299,8 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
         .attr("y", yOffset + chartHeight)
         .attr("width", tileWidth)
         .attr("height", biomesHeight)
-        .attr("fill", pack.biomes[biome].color)
-        .attr("stroke", pack.biomes[biome].color)
+        .attr("fill", options.map.biomes[biome].color)
+        .attr("stroke", options.map.biomes[biome].color)
         .attr("data-tip", dataTip);
     }
 
@@ -465,7 +465,7 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
           [
             `${dist} ${options.map.units.distance.unit} from start`,
             `Elevation: ${chartData.height[idx]} ${options.map.units.height.unit}`,
-            pack.biomes[chartData.biome[idx]].name,
+            options.map.biomes[chartData.biome[idx]].name,
             burgId ? ((pack.burgs[burgId] as Burg).name ?? null) : null
           ]
             .filter(Boolean)
@@ -536,8 +536,8 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
         rn(pop * options.map.units.population.scale),
         burg?.name ?? "",
         burgPop,
-        pack.biomes[pack.cells.biome[cell]].name,
-        pack.biomes[pack.cells.biome[cell]].color,
+        options.map.biomes[pack.cells.biome[cell]].name,
+        options.map.biomes[pack.cells.biome[cell]].color,
         culture.name,
         culture.color,
         religion.name,

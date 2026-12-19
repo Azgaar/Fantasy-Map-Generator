@@ -943,11 +943,11 @@ function colorsGetter(entity: CollectionKey) {
 }
 
 function biomeNameGetter(i: string | number): string {
-  return pack.biomes[+i]?.name || EMPTY_NAME;
+  return options.map.biomes[+i]?.name || EMPTY_NAME;
 }
 
 function biomeColorsGetter(): Record<string, string> {
-  return Object.fromEntries(pack.biomes.map(({ name, color }) => [name, color]));
+  return Object.fromEntries(options.map.biomes.map(({ name, color }) => [name, color]));
 }
 
 // markets have no default name, so fall back to the center burg's name

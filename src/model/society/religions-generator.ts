@@ -1216,7 +1216,7 @@ class ReligionsModule {
     const route = Routes.getRoute(cellId, nextCellId);
     if (isWater(cellId, pack)) return route ? 50 : 500;
 
-    const biomePassageCost = pack.biomes[pack.cells.biome[nextCellId]].cost;
+    const biomePassageCost = options.map.biomes[pack.cells.biome[nextCellId]].cost;
     if (!route) return biomePassageCost;
     return route.group === "roads" ? 1 : biomePassageCost / 3;
   }

@@ -1,6 +1,7 @@
 import { curveCatmullRom, line } from "d3";
 import { clipPolygon } from "lineclip";
 import { Pack } from "@/model/graph/pack-generator";
+import { Biomes } from "@/model/physical/biomes-generator";
 import { Coastline } from "@/model/physical/coastline-generator";
 import { LAKE_SUBTYPES } from "@/model/physical/features-generator";
 import { Rivers } from "@/model/physical/river-generator";
@@ -28,7 +29,7 @@ export interface FieldRiver {
 }
 
 /** Where a road crosses a river */
-export interface FieldBridge {
+interface FieldBridge {
   x: number;
   y: number;
   angle: number; // of the road, radians
@@ -71,7 +72,7 @@ export interface FieldWork {
   harm: number; // 0 to 1: share of a gap engines knocked into a stretch of wagons; at 1 it is open, kept for the drawing
 }
 
-export interface FieldBreach {
+interface FieldBreach {
   x: number;
   y: number;
   burg: number;
@@ -158,11 +159,8 @@ const BROOK = 18;
 const WADEABLE = 26;
 const FORD = 72; // length of a ford along the river
 
-// share of the ground under trees, by biome
-const WOODS: Record<number, number> = { 3: 0.15, 4: 0.2, 5: 0.5, 6: 0.55, 7: 0.7, 8: 0.65, 9: 0.55, 10: 0.05, 12: 0.2 };
-const WETLAND = 12;
+const WOODS = { forest: 0.6, wetland: 0.2 }; // share of the ground under trees, by the biome's type
 export const DRY_LAKE = LAKE_SUBTYPES.indexOf("dry") + 1;
-const HIDING_BIOMES = [5, 6, 7, 8, 9, WETLAND]; // forests and wetland
 
 const VIEW_MARGIN = 0.2; // of the field's width, lines are kept beyond its edge
 
@@ -223,7 +221,7 @@ class BattlefieldModule {
       open,
       site: null,
       ...BattleScale.getFieldSize(DEFAULT_BATTALION),
-      biome: 4,
+      biome: Biomes.getUnclaimed(false),
       biomes: [],
       lake: [],
       elevation: grid(),
@@ -357,13 +355,13 @@ class BattlefieldModule {
           corners.reduce((total, c, k) => total + value(c) * weights[k], 0);
         return {
           h: sum(c => cells.h[c]),
-          trees: sum(c => WOODS[cells.biome[c]] ?? 0),
-          wet: sum(c => +(cells.biome[c] === WETLAND)),
+          trees: sum(c => this.getWoods(cells.biome[c])),
+          wet: sum(c => +Biomes.is(cells.biome[c], "wetland")),
           biome: this.pickBiome(corners, weights, () => borders(...node), field.biome)
         };
       }
       const biome = cells.biome[cell];
-      return { h: cells.h[cell], trees: WOODS[biome] ?? 0, wet: +(biome === WETLAND), biome };
+      return { h: cells.h[cell], trees: this.getWoods(biome), wet: +Biomes.is(biome, "wetland"), biome };
     };
 
     // hills below the map's grain: a tenth of the rise to the neighbours, 4 to 100 m
@@ -389,9 +387,10 @@ class BattlefieldModule {
         wet
       };
     });
-    // a field sited on the sea takes the biome most of its land has; water and land the map left marine take the field's
-    if (!field.biome) field.biome = this.getMostCommon(field.biomes.filter(Boolean)) ?? 0;
-    field.biomes = field.biomes.map((biome, i) => (ground[i] && biome) || field.biome);
+    // a field sited on the sea takes the biome most of its land has; water and land the map left to a water biome take the field's
+    const isLandBiome = (biome: number) => !Biomes.is(biome, "water");
+    if (!isLandBiome(field.biome)) field.biome = this.getMostCommon(field.biomes.filter(isLandBiome)) ?? field.biome;
+    field.biomes = field.biomes.map((biome, i) => (ground[i] && isLandBiome(biome) ? biome : field.biome));
     const land = ground.filter(g => g !== null).map(g => g.height);
     const low = land.length ? Math.min(...land) : 0;
     const high = land.length ? Math.max(...land) : 0;
@@ -1183,7 +1182,12 @@ class BattlefieldModule {
 
   /** Woods and marsh, where troops lie hidden */
   hidesTroops(biome: number): boolean {
-    return HIDING_BIOMES.includes(biome);
+    return Biomes.is(biome, "forest") || Biomes.is(biome, "wetland");
+  }
+
+  private getWoods(biome: number): number {
+    if (Biomes.is(biome, "forest")) return WOODS.forest;
+    return Biomes.is(biome, "wetland") ? WOODS.wetland : 0;
   }
 
   /** A point of a drawing: a thousandth of the battle's width, on its field and on its scene alike */
@@ -1782,11 +1786,12 @@ class BattlefieldModule {
   /** One of the corners' land biomes by its share of the node: the noise roughens the border between them */
   private pickBiome(corners: number[], weights: number[], roll: () => number, fallback: number): number {
     const [a, b, c] = corners.map(corner => pack.cells.biome[corner]);
-    if (a === b && b === c) return a || fallback; // inside a biome: nothing to pick
+    const isLandBiome = (biome: number) => !Biomes.is(biome, "water");
+    if (a === b && b === c) return isLandBiome(a) ? a : fallback; // inside a biome: nothing to pick
     const shares = new Map<number, number>();
     corners.forEach((c, k) => {
       const biome = pack.cells.biome[c];
-      if (biome) shares.set(biome, (shares.get(biome) ?? 0) + weights[k]); // a marine cell lends the shore no biome
+      if (isLandBiome(biome)) shares.set(biome, (shares.get(biome) ?? 0) + weights[k]); // a water cell lends the shore no biome
     });
     const sorted = [...shares].sort((a, b) => a[0] - b[0]);
     const sum = sorted.reduce((total, [, share]) => total + share, 0);

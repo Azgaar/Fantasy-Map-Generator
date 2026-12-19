@@ -146,11 +146,11 @@ it("paints peopled cells, burgs included, to the level given, 0 for none", () =>
 
 it("holds peoples back in harsh biomes", () => {
   stubMap();
-  pack.biomes[0].development = 2; // as temperate deciduous forest
+  options.map.biomes[0].development = 2; // as temperate deciduous forest
   Development.generate();
   const forest = pack.cells.development![0];
   stubMap();
-  pack.biomes[0].development = -6; // as tundra
+  options.map.biomes[0].development = -6; // as tundra
   Development.generate();
   expect(pack.cells.development![0]).toBe(forest - 8);
 });

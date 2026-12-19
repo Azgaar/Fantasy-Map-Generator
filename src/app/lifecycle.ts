@@ -6,10 +6,13 @@ import { setSeed } from "@/app/seed";
 import { initShell, warnIfServerless } from "@/app/shell";
 import { Controllers } from "@/controllers";
 import { getPointsNumber } from "@/data/graph-density";
+import { Routes } from "@/model/economy/routes-generator";
 import { GenerationPipeline } from "@/model/generation-pipeline";
 import { Icons } from "@/model/icons";
 import { mapHistory, registerMap } from "@/model/map-history";
 import { Options } from "@/model/options/options-model";
+import { updateClimate } from "@/model/physical/climate/update-climate";
+import { Ice } from "@/model/physical/ice-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Hatches } from "@/renderers/hatches";
 import { Layers } from "@/renderers/layers";
@@ -22,10 +25,10 @@ import { declareDefaultFonts } from "@/services/fonts";
 import { adoptLegacyIconSlots } from "@/services/io/styles-legacy";
 import { registerServiceWorker } from "@/services/platform";
 import { checkLoadParameters } from "@/services/url-params";
-import { cleanupData, VERSION } from "@/services/versioning";
+import { cleanupData, compareVersions, PREVIOUS_VERSION, VERSION } from "@/services/versioning";
 import type { GridGraph } from "@/types/grid-graph";
 import { Dialog } from "@/ui/dialog/dialog";
-import { showReports } from "@/ui/dialog/dialog-helpers";
+import { refreshEditors, showReports } from "@/ui/dialog/dialog-helpers";
 import { reportUncaughtErrors } from "@/ui/error-dialog";
 import { applyGraphSize, fitMapToScreen } from "@/ui/map/canvas";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
@@ -45,6 +48,8 @@ export async function boot(): Promise<void> {
   initShell();
   declareDefaultFonts();
 
+  if (PREVIOUS_VERSION && compareVersions(PREVIOUS_VERSION, VERSION).isOlder)
+    (await import("@/services/io/auto-update")).migrateStoredOptions(PREVIOUS_VERSION);
   Options.restore();
   await Options.fromIndexedDB(); // icons and name bases, needed before the first map draws
   adoptLegacyIconSlots(options.map.military.units); // the unit types a browser kept from before v1.154.0
@@ -135,7 +140,7 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
   const shouldShowLoading = getPointsNumber(options.generation.graph.density) > 10000;
   shouldShowLoading && showLoading();
 
-  Dialog.closeAll("#worldConfigurator, #options3d", { minimized: true });
+  Dialog.closeAll("#worldEditor, #options3d", { minimized: true });
   options.app.mode = null;
   await NameBases.loadAll(); // loading amid the generation would paint an empty map
   resetZoom(1000);
@@ -147,13 +152,26 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
   if (generated) registerMap();
 
   if (is3dView()) Controllers.View3d.redraw();
-  if (findEl("worldConfigurator")?.offsetParent) Controllers.WorldConfigurator.open();
+  if (findEl("worldEditor")?.offsetParent) Controllers.WorldEditor.open();
 
   fitMapToScreen();
   shouldShowLoading && hideLoading();
   StatusLine.clear();
   if (generated) showReports();
 }, 250);
+
+/** The climate again from the world's place and the climate's inputs, and what follows it: rivers, biomes, features, ice */
+export function updateWorld(): void {
+  updateClimate();
+  Ice.generate();
+  Routes.sync(); // its river edges follow the rivers
+
+  Layers.draw("temperature", "precipitation", "winds", "currents");
+  Layers.draw("biomes", "koppen", "coordinates", "rivers", "ice");
+  refreshEditors(); // a burg's climate, its graph
+  if (Dialog.isOpen("climateEditor")) Controllers.ClimateEditor.refresh(); // the centres and gyres the climate places itself follow it
+  if (findEl("canvas3d")) setTimeout(() => Controllers.View3d.update(), 500);
+}
 
 /** Ask before throwing away a map the user has been working on for a while */
 export function regeneratePrompt(config?: GenerationConfig): void {

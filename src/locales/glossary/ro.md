@@ -113,3 +113,15 @@ Terms every `ro.json` string uses the same way. Rules for all catalogs are in
 Where a label sits in a narrow box (layer list, bottom bar, unit fields), the shorter form is used
 everywhere the key appears: “Harta înălțimi” (heightmap layer and tool), “Rozetă” (wind rose), “Mărime
 hartă”, “Unitate distanță”, “Zoom −” (zoom out button), “Scurtături” (hotkeys).
+
+## Climate
+
+| English          | Translation        |
+| ---------------- | ------------------ |
+| Climate Editor   | Editorul de climă  |
+| World Editor     | Editorul de lume   |
+| prevailing winds | Vânturi dominante  |
+| monsoon          | Muson              |
+| gyre             | Gir oceanic        |
+| anomaly          | Anomalie           |
+| wind force       | Forța vântului     |

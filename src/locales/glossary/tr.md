@@ -131,3 +131,15 @@ Terms every `tr.json` string uses the same way. Rules for all catalogs are in
 | Azgaar Assistant             | Azgaar Asistanı          |
 | chat / provider / API key    | sohbet / sağlayıcı / API anahtarı |
 | view-only                    | salt görüntüleme         |
+
+## Climate
+
+| English          | Translation       |
+| ---------------- | ----------------- |
+| Climate Editor   | İklim düzenleyici |
+| World Editor     | Dünya düzenleyici |
+| prevailing winds | Hâkim rüzgârlar   |
+| monsoon          | Muson             |
+| gyre             | Girdap            |
+| anomaly          | Anomali           |
+| wind force       | Rüzgâr kuvveti    |
