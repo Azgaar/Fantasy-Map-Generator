@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { toDMS } from "./cell-info";
+import { pointText, toDMS } from "./cell-info";
 
 describe("cell info geographic formatting", () => {
   test.each([
@@ -11,5 +11,12 @@ describe("cell info geographic formatting", () => {
     [0, "lon", "0°0′0″E"]
   ] as const)("formats %s %s as degrees, minutes, seconds and a cardinal", (coordinate, type, expected) => {
     expect(toDMS(coordinate, type)).toBe(expected);
+  });
+});
+
+describe("cell info point text", () => {
+  test("copies x,y to the hundredth, as markers store them", () => {
+    expect(pointText([1392.8049, 640.9151])).toBe("1392.8,640.92");
+    expect(pointText([12, 7.006])).toBe("12,7.01");
   });
 });

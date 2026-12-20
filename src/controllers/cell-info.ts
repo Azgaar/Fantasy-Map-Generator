@@ -23,10 +23,13 @@ import { t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 
+let pinned: Point | null = null;
+
 function open(): void {
   cleanup();
   renderDialog();
   select<SVGGElement, unknown>("#viewbox").on("touchmove.cellInfo mousemove.cellInfo", updateCellInfo);
+  ensureEl("viewbox").addEventListener("click", pinOnCtrlClick, true);
 
   Dialog.open("cellInfo", {
     width: "22em",
@@ -38,12 +41,15 @@ function open(): void {
 
 function cleanup(): void {
   select<SVGGElement, unknown>("#viewbox").on(".cellInfo", null);
+  document.getElementById("viewbox")?.removeEventListener("click", pinOnCtrlClick, true);
+  pinned = null;
   Dialog.destroy("cellInfo");
 }
 
 function renderDialog(): void {
   const HTML = /* html */ `<div id="cellInfo" class="dialog stable" style="user-select: text">
     <p><b>${t("Cell")}:</b> <span id="infoCell"></span> <b>X:</b> <span id="infoX"></span> <b>Y:</b> <span id="infoY"></span></p>
+    <p id="infoPin" style="opacity: 0.8">${t("Ctrl+click the map to pin a point and copy its X,Y")}</p>
     <p><b>${t("Latitude")}:</b> <span id="infoLat"></span></p>
     <p><b>${t("Longitude")}:</b> <span id="infoLon"></span></p>
     <p><b>${t("Geozone")}:</b> <span id="infoGeozone"></span></p>
@@ -73,7 +79,7 @@ function renderDialog(): void {
 
 const updateCellInfo = debounce((event: MouseEvent | TouchEvent): void => {
   const node = event.currentTarget as SVGElement | null;
-  if (!node || !pack.cells?.p) return;
+  if (!node || !pack.cells?.p || pinned) return;
 
   const point = getPointer(event, node);
   const packCellId = Pack.findCell(...point);
@@ -85,14 +91,13 @@ const updateCellInfo = debounce((event: MouseEvent | TouchEvent): void => {
 
 function updateFields(point: Point, cellId: number, gridCellId: number): void {
   const { cells } = pack;
-  const x = rn(point[0]);
-  const y = rn(point[1]);
-  set("infoX", x);
-  set("infoY", y);
+  set("infoX", rn(point[0], 2));
+  set("infoY", rn(point[1], 2));
 
-  const latitude = getLatitude(y, options.map.geography.coordinates, options.map.graph.height, 4);
+  // from the exact point, not the rounded X/Y
+  const latitude = getLatitude(point[1], options.map.geography.coordinates, options.map.graph.height, 4);
   set("infoLat", toDMS(latitude, "lat"));
-  set("infoLon", toDMS(getLongitude(x, options.map.geography.coordinates, options.map.graph.width, 4), "lon"));
+  set("infoLon", toDMS(getLongitude(point[0], options.map.geography.coordinates, options.map.graph.width, 4), "lon"));
   set("infoGeozone", getGeozone(latitude));
 
   const featureId = cells.f[cellId];
@@ -122,6 +127,34 @@ function updateFields(point: Point, cellId: number, gridCellId: number): void {
 
   const burgId = cells.burg[cellId];
   set("infoBurgProduction", burgId ? listProduction(Production.getBurgProduction(pack.burgs[burgId])) : "n/a");
+}
+
+/** "x,y" to the precision markers store, for the clipboard */
+export function pointText([x, y]: Point): string {
+  return `${rn(x, 2)},${rn(y, 2)}`;
+}
+
+/** Ctrl+click pins the panel to a point and copies its "x,y"; another Ctrl+click releases it */
+function pinOnCtrlClick(event: MouseEvent): void {
+  if (!(event.ctrlKey || event.metaKey)) return;
+  event.stopPropagation();
+  event.preventDefault();
+  if (pinned) {
+    pinned = null;
+    set("infoPin", t("Released: Ctrl+click the map to pin a point"));
+    return;
+  }
+  const point = getPointer(event, ensureEl("viewbox") as unknown as SVGElement);
+  const cellId = Pack.findCell(...point);
+  if (cellId === undefined) return;
+  pinned = point;
+  updateFields(point, cellId, Grid.findCell(point[0], point[1]));
+  const text = pointText(point);
+  const again = t("Ctrl+click again to release");
+  navigator.clipboard?.writeText(text).then(
+    () => set("infoPin", `${t("Pinned and copied")}: <b>${text}</b> (${again})`),
+    () => set("infoPin", `${t("Pinned")}: <b>${text}</b> (${again})`)
+  );
 }
 
 function set(id: string, value: string | number) {
