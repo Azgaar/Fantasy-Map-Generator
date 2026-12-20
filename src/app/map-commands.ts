@@ -36,6 +36,7 @@ import { Layers } from "@/renderers/layers";
 import { unfog } from "@/renderers/overlays/fogging";
 import { Services } from "@/services";
 import { toggleSaveReminder } from "@/services/autosave";
+import { parentOrigin } from "@/services/io/parent-save";
 import { copyMapURL } from "@/services/url-params";
 import { confirmCleanupData } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -108,9 +109,20 @@ export const MAP_COMMANDS: MapCommand[] = [
     aliases: "browser storage",
     run: () => Services.Save.toStorage()
   },
-  { id: "saveToDropbox", name: t("Save Map to Dropbox"), aliases: "cloud", run: () => Services.Save.toDropbox() },
+  {
+    id: "saveToDropbox",
+    name: parentOrigin() ? t("Back up map to Dropbox") : t("Save Map to Dropbox"),
+    aliases: "cloud",
+    run: () => Services.Save.toDropbox()
+  },
   { id: "loadFromURL", name: t("Load Map from URL"), aliases: "open link", run: () => loadURL() },
-  { id: "saveButton", name: t("Show Save Panel"), link: true, aliases: "store dialog", run: () => showSavePane() },
+  {
+    id: "saveButton",
+    name: parentOrigin() ? t("Show Backup Panel") : t("Show Save Panel"),
+    link: true,
+    aliases: "store dialog",
+    run: () => showSavePane()
+  },
   { id: "loadButton", name: t("Load Map"), aliases: "open dialog", run: () => showLoadPane() },
   {
     id: "exportButton",

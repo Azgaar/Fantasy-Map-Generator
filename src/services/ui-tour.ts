@@ -1,5 +1,6 @@
 // The interactive tour: a message window that walks the interface step by step and outlines the control it talks about
 
+import { parentOrigin } from "@/services/io/parent-save";
 import { Dialog } from "@/ui/dialog/dialog";
 import type { DialogPosition } from "@/ui/dialog/position";
 import { sentences, t } from "@/utils/i18n";
@@ -117,7 +118,7 @@ function getSteps(): TourStep[] {
     {
       title: t("About & Resources"),
       text: t(
-        "Find the Quick Start guide, video tutorials, hotkey reference, Discord community, and changelog here. The project is open source and actively maintained."
+        "Find the Quick Start guide, video tutorials, hotkey reference, and changelog here. This generator is an open source fork of Azgaar's Fantasy Map Generator."
       ),
       element: "#aboutContent",
       side: "right",
@@ -143,10 +144,14 @@ function getSteps(): TourStep[] {
       before: () => openMenu()
     },
     {
-      title: t("Save and Load Maps"),
-      text: t(
-        "Click Save to download a .map file preserving your entire world. Click Load to open a previously saved file and continue where you left off."
-      ),
+      title: parentOrigin() ? t("Backup and Load Maps") : t("Save and Load Maps"),
+      text: parentOrigin()
+        ? t(
+            "Click Backup to download a .map file preserving your entire world. Click Load to open a previously backed-up file and continue where you left off."
+          )
+        : t(
+            "Click Save to download a .map file preserving your entire world. Click Load to open a previously saved file and continue where you left off."
+          ),
       element: "#saveButton",
       side: "top",
       editing: true,

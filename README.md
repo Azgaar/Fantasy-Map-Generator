@@ -2,6 +2,8 @@
 
 Azgaar's _Fantasy Map Generator_ is a free web application that helps fantasy writers, game masters, and cartographers create and edit fantasy maps.
 
+Lore and Roll hosts this fork at [map-generator.loreandroll.com](https://map-generator.loreandroll.com/). The Azgaar base is `1.162.0`. A `master` change or a deploy bumps the version to `1.162.0.X`. See [docs/lore-fork.md](docs/lore-fork.md).
+
 Link: [azgaar.github.io/Fantasy-Map-Generator](https://azgaar.github.io/Fantasy-Map-Generator).
 
 Refer to the [project wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki) for guidance. Development is tracked on the [FMG dev board](https://github.com/users/Azgaar/projects/3). Some details are covered in my old blog [_Fantasy Maps for fun and glory_](https://azgaar.wordpress.com).

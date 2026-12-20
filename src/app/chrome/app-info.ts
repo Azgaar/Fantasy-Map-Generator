@@ -1,22 +1,19 @@
-// The "About" dialog: what the generator is, where to get help and how to support it.
+// The "About" dialog: what the generator is and where to get help.
 // A component, not a controller — it is opened over the map but knows nothing about it
 
 import { Dialog } from "@/ui/dialog/dialog";
 import { link } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
 
-const COMMUNITY = {
-  discord: link("https://discordapp.com/invite/X7E84HU", "Discord"),
-  reddit: link("https://www.reddit.com/r/FantasyMapGenerator", "Reddit"),
-  patreon: link("https://www.patreon.com/azgaar", "Patreon")
-};
+const FORK = "https://github.com/felipeejunges/Fantasy-Map-Generator";
+const ORIGINAL = "https://github.com/Azgaar/Fantasy-Map-Generator";
+const WIKI = `${ORIGINAL}/wiki`;
 
 const PROJECTS = {
   armoria: link("https://armoria.azgaarsfmg.com/", "Armoria"),
   deorum: link("https://deorum.vercel.app", "Deorum")
 };
 
-const WIKI = "https://github.com/Azgaar/Fantasy-Map-Generator/wiki";
 const GUIDES = {
   quickStart: link(`${WIKI}/Quick-Start-Tutorial`, t("Quick start tutorial")),
   qaa: link(`${WIKI}/Q&A`, t("Q&A page")),
@@ -24,23 +21,25 @@ const GUIDES = {
 };
 
 const LINKS = [
-  link("https://github.com/Azgaar/Fantasy-Map-Generator", t("GitHub repository")),
-  link("https://github.com/Azgaar/Fantasy-Map-Generator/blob/master/LICENSE", t("License")),
+  link(FORK, t("GitHub repository")),
+  link(`${FORK}/blob/master/LICENSE`, t("License")),
   link(`${WIKI}/Changelog`, t("Changelog")),
-  link(`${WIKI}/Hotkeys`, t("Hotkeys")),
-  link("https://trello.com/b/7x832DG4/fantasy-map-generator", t("Devboard")),
-  `<a href="mailto:azgaar.fmg@yandex.by" target="_blank">${t("Contact Azgaar")}</a>`
+  link(`${WIKI}/Hotkeys`, t("Hotkeys"))
 ];
 
 function render(): string {
-  return /* html */ `${t("Fantasy Map Generator (FMG) is a free open-source application. It means that you own all created maps and can use them as you wish.")}
+  return /* html */ `${t(
+    "{{- generator}} is a fork of {{- original}}, {{- openSource}}, originally created by Azgaar and Team.",
+    {
+      generator: link(FORK, t("Fantasy Map Generator")),
+      original: link(ORIGINAL, t("Fantasy Map Generator")),
+      openSource: link(`${FORK}/blob/master/LICENSE`, t("open source"))
+    }
+  )}
 
     <p>
-      ${t("The development is community-backed, you can donate on {{- patreon}}. You can also help creating overviews, tutorials and spreding the word about the Generator.", { patreon: COMMUNITY.patreon })}
-    </p>
-
-    <p>
-      ${t("The best way to get help is to contact the community on {{- discord}} and {{- reddit}}. Before asking questions, please check out the {{- quickStart}}, the {{- qaa}}, and {{- video}}.", { ...COMMUNITY, ...GUIDES })}
+      ${t("You may use maps as they are, edit them or even create a new map from scratch.")}
+      ${t("Check out the {{- quickStart}}, the {{- qaa}}, and {{- video}}.", GUIDES)}
     </p>
 
     <ul style="columns:2">${LINKS.map(item => `<li>${item}</li>`).join("")}</ul>

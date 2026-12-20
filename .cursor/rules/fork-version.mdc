@@ -1,0 +1,20 @@
+---
+description: Bump the Lore fork version to 1.162.0.X on master changes and deploys
+alwaysApply: true
+---
+
+# Lore fork version
+
+This repo is the Lore fork of Azgaar's Fantasy Map Generator. Current Azgaar base: **1.162.0**. Current Lore revision: **1.162.0.1**.
+
+On a `master` change (or Lore branches `azgaar` / `lore-n-roll`) and on every deploy, bump `src/services/versioning.ts` `VERSION` by one on the fourth number:
+
+- untouched base: `1.162.0`
+- first Lore change or deploy: `1.162.0.1`
+- later Lore change or deploy: `1.162.0.2`, `1.162.0.3`, …
+
+Keep the first three numbers equal to the Azgaar base. After merging a new Azgaar release, set the three-part base and start the fourth number again on the next Lore change.
+
+Edit `VERSION` by hand, then run `npm run sync-version`. `package.json` stays three-part because npm rejects `1.162.0.1`.
+
+See `docs/lore-fork.md`.

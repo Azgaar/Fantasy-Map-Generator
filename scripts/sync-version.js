@@ -5,7 +5,9 @@
  * Keep package.json and package-lock.json in step with the app version.
  *
  * src/services/versioning.ts owns the version: it is what the app reports and what .map files
- * carry. package.json is what electron-builder stamps on the installers and writes into
+ * carry. A Lore fork revision is four parts (1.162.0.1). npm and electron-updater need the
+ * three-part Azgaar base, so package.json stores 1.162.0 while VERSION may be 1.162.0.1.
+ * package.json is what electron-builder stamps on the installers and writes into
  * latest.yml, which electron-updater compares against the version installed on disk. Let the
  * two drift and the desktop release still builds, but every client compares equal and is
  * never offered the update.
@@ -29,7 +31,16 @@ const packageLockJsonPath = path.join(repoRoot, "package-lock.json");
 function readSourceVersion() {
   const match = fs.readFileSync(versioningPath, "utf8").match(/const VERSION = "([\d.]+)"/);
   if (!match) throw new Error("Could not find the VERSION constant in src/services/versioning.ts");
-  return match[1];
+  return npmVersion(match[1]);
+}
+
+/** npm rejects a fourth version part, so package files keep the Azgaar base only */
+function npmVersion(version) {
+  const parts = version.split(".");
+  if (parts.length < 3 || parts.length > 4 || parts.some(part => part === "" || Number.isNaN(Number(part)))) {
+    throw new Error(`VERSION must be major.minor.patch or major.minor.patch.fork, got ${version}`);
+  }
+  return parts.slice(0, 3).join(".");
 }
 
 /** JSON.stringify drops the trailing newline npm writes, so put it back and leave the diff clean */

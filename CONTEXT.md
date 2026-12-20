@@ -56,6 +56,7 @@
 
 # Workflow Rules
 
+- **Lore fork version**: Azgaar base is `1.162.0`. A `master` change or a deploy bumps `VERSION` to `1.162.0.X`. See `docs/lore-fork.md`.
 - **Run Locally**: `npm run dev`
 - **Build**: `npm run build`
 - **Lint**: `npm run lint`

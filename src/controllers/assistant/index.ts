@@ -49,8 +49,6 @@ const dialogId = "assistant";
 const MAX_QUESTION_LENGTH = 2000;
 const MAX_IMAGES = 4;
 const POLICY = "https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Policy";
-const DISCORD = "https://discordapp.com/invite/X7E84HU";
-const PATREON = "https://www.patreon.com/azgaar";
 
 let chat: Chat | undefined;
 let view: View = "chat";
@@ -375,8 +373,6 @@ function renderDialog(): void {
 
     <div class="assistantFooter">
       <span>
-        <a href="${DISCORD}" target="_blank" rel="noopener noreferrer">Discord</a>
-        <a href="${PATREON}" target="_blank" rel="noopener noreferrer">Patreon</a>
         <a href="${POLICY}" target="_blank" rel="noopener noreferrer">${t("Policy")}</a>
       </span>
       <span id="assistantAccount">

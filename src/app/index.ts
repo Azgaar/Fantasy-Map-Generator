@@ -5,7 +5,6 @@ import "./chrome/tabs";
 import { changeCellsDensity, syncOptionInputs } from "./chrome/tabs/options-tab";
 import { isLinkable, MAP_COMMANDS, openEconomyRegeneration, openMilitaryRegeneration } from "./map-commands";
 
-import "@/data/supporters";
 import "@/data/heightmap-templates";
 import "@/data/precreated-heightmaps";
 import "@/model/options/options-model";

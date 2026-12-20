@@ -124,25 +124,41 @@ const TEMPLATE = /* html */ `
       #saveToStorageButton:disabled { opacity: 0.5; cursor: default; }
     </style>
     <div style="margin-top: 0.3em">
-      <strong>${t("Save map to")}</strong>
+      <strong>${parentOrigin() ? t("Backup map to") : t("Save map to")}</strong>
       <button
         data-action="saveToMachine"
-        data-tip="${t("Save to a new file; Shift-click to overwrite the last saved file")}"
+        data-tip="${parentOrigin() ? t("Back up to a new file; Shift-click to overwrite the last backed-up file") : t("Save to a new file; Shift-click to overwrite the last saved file")}"
         data-shortcut="Ctrl + S"
         style="font-weight: 600"
       >
         ${t("machine")}
       </button>
-      <button id="saveToDropboxButton" data-action="saveToDropbox" data-tip="${t("Save Map to Dropbox")}" data-shortcut="Ctrl + C">
+      <button id="saveToDropboxButton" data-action="saveToDropbox" data-tip="${parentOrigin() ? t("Back up map to Dropbox") : t("Save Map to Dropbox")}" data-shortcut="Ctrl + C">
         dropbox
       </button>
-      <button id="saveToStorageButton" data-action="saveToStorage" data-tip="${t("Save the project to browser storage only")}" data-shortcut="F6">${t("browser")}</button>
+      <button id="saveToStorageButton" data-action="saveToStorage" data-tip="${parentOrigin() ? t("Back up the project to browser storage only") : t("Save the project to browser storage only")}" data-shortcut="F6">${t("browser")}</button>
     </div>
     <p>
-      ${t("Each save creates a new file, so earlier saves stay as backups. Where your browser supports it, Shift-click machine or press Ctrl + Shift + S to overwrite the last saved file.")}
+      ${
+        parentOrigin()
+          ? t(
+              "Each backup creates a new file, so earlier backups stay available. Where your browser supports it, Shift-click machine or press Ctrl + Shift + S to overwrite the last backed-up file."
+            )
+          : t(
+              "Each save creates a new file, so earlier saves stay as backups. Where your browser supports it, Shift-click machine or press Ctrl + Shift + S to overwrite the last saved file."
+            )
+      }
     </p>
     <p>
-      ${t("Maps are saved in .map format, that can be loaded back via the Load in menu. There is no way to restore the progress if file is lost. Please keep old save files on your machine or cloud storage as backups.")}
+      ${
+        parentOrigin()
+          ? t(
+              "Maps are backed up in .map format, that can be loaded back via the Load in menu. There is no way to restore the progress if file is lost. Please keep old backup files on your machine or cloud storage."
+            )
+          : t(
+              "Maps are saved in .map format, that can be loaded back via the Load in menu. There is no way to restore the progress if file is lost. Please keep old save files on your machine or cloud storage as backups."
+            )
+      }
     </p>
     <p>
       ${t("Browser storage is only a backup: the browser can clear it at any time. It keeps one quick save and the latest autosaves, listed in the Load menu.")}
@@ -249,17 +265,11 @@ function syncViewOnlyCopy(): void {
 const closeButton = (id: string) => [{ label: t("Close"), onClick: () => Dialog.close(id) }];
 
 function showSavePane(): void {
-  if (parentOrigin()) {
-    showEmbeddedBackupExportPane();
-    return;
-  }
-
-  restoreStandaloneSavePane();
   ensureEl<HTMLInputElement>("saveViewOnly").checked = false; // a view-only save is chosen each time
   syncViewOnlyCopy();
 
   Dialog.open("saveMapData", {
-    title: t("Save map"),
+    title: parentOrigin() ? t("Backup map") : t("Save map"),
     width: "25em",
     position: { my: "center", at: "center", of: "svg" },
     buttons: closeButton("saveMapData"),
@@ -268,37 +278,7 @@ function showSavePane(): void {
 }
 
 function showExportPane(): void {
-  if (parentOrigin()) {
-    showEmbeddedBackupExportPane();
-    return;
-  }
-
-  restoreStandaloneSavePane();
   openExportPane(t("Export map data"));
-}
-
-function showEmbeddedBackupExportPane(): void {
-  const exportPane = ensureEl("exportMapData");
-  const savePane = ensureEl("saveMapData");
-  if (savePane.parentElement !== exportPane) exportPane.prepend(savePane);
-  savePane.classList.remove("dialog");
-  savePane.style.display = "";
-  savePane.style.width = "100%";
-  savePane.style.maxWidth = "100%";
-  ensureEl<HTMLInputElement>("saveViewOnly").checked = false;
-  syncViewOnlyCopy();
-  openExportPane(t("Backup and export"), "32em");
-}
-
-function restoreStandaloneSavePane(): void {
-  const savePane = ensureEl("saveMapData");
-  if (savePane.parentElement?.id === "exportMapData") {
-    ensureEl("dialogs").append(savePane);
-    savePane.classList.add("dialog");
-    savePane.style.display = "none";
-    savePane.style.width = "";
-    savePane.style.maxWidth = "";
-  }
 }
 
 function openExportPane(title: string, width = "26em"): void {

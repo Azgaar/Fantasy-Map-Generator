@@ -8,7 +8,7 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { Catalog, sentences, t } from "@/utils/i18n";
 import changelog from "../../docs/wiki/Changelog.md?raw";
 
-const PATREON = "https://www.patreon.com/azgaar";
+const FORK = "https://github.com/felipeejunges/Fantasy-Map-Generator";
 const WIKI = "https://github.com/Azgaar/Fantasy-Map-Generator/wiki";
 const RELEASES_SHOWN = 5;
 
@@ -41,10 +41,8 @@ const STYLE = /* html */ `<style>
 const LINKS = /* html */ `<nav class="releaseNotesLinks">
   <a href="${WIKI}/Quick-Start-Tutorial" target="_blank">${t("Tutorial")}</a>
   <a href="${WIKI}/Hotkeys" target="_blank">${t("Hotkeys")}</a>
-  <a href="https://discordapp.com/invite/X7E84HU" target="_blank">Discord</a>
-  <a href="https://www.reddit.com/r/FantasyMapGenerator" target="_blank">Reddit</a>
-  <a href="https://github.com/Azgaar/Fantasy-Map-Generator" target="_blank">GitHub</a>
-  <a href="${PATREON}" target="_blank">Patreon</a>
+  <a href="${FORK}" target="_blank">GitHub</a>
+  <a href="https://github.com/Azgaar/Fantasy-Map-Generator" target="_blank">${t("Original generator")}</a>
 </nav>`;
 
 /**
@@ -115,9 +113,9 @@ function render(afterUpdate: boolean): string {
       <h3>${t("Azgaar's Fantasy Map Generator")} v${minor}</h3>
       <p>${afterUpdate ? sentences(note, t("Press F1 to open this again")) : note}</p>
     </header>
-    <a class="post" href="${PATREON}/posts" target="_blank" style="background-image: url('${latestUpdate.image}')">
+    <a class="post" href="${FORK}" target="_blank" style="background-image: url('${latestUpdate.image}')">
       <span class="caption">
-        <small>${updateDate ? t("Latest post on Patreon, {{date}}", { date: formatDate(updateDate) }) : t("Latest post on Patreon")}</small>
+        <small>${updateDate ? t("Latest update, {{date}}", { date: formatDate(updateDate) }) : t("Latest update")}</small>
         <b>${latestUpdate.title}</b>
       </span>
     </a>

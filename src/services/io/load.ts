@@ -47,7 +47,12 @@ import { safeParseJSON } from "@/utils/string-utils";
 async function quickLoad(): Promise<void> {
   const latest = await BrowserSaves.latest();
   if (latest) return loadFromBrowser(latest.id);
-  toast(t("No map stored. Save map to browser storage first"), "error");
+  toast(
+    parentOrigin()
+      ? t("No map stored. Back up the map to browser storage first")
+      : t("No map stored. Save map to browser storage first"),
+    "error"
+  );
   log.error("No map stored");
 }
 

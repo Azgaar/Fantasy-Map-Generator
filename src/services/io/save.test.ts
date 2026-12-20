@@ -103,7 +103,7 @@ describe("Save.toMachine", () => {
     expect(picker).not.toHaveBeenCalled();
     expect(downloadFile).toHaveBeenCalledOnce();
     expect(post).not.toHaveBeenCalled();
-    expect(lastToast()).toContain("Map is saved");
+    expect(lastToast()).toContain("Map is backed up");
   });
 
   it("cancels without attempting serialization or showing an error dialog", async () => {

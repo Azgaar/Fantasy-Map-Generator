@@ -29,6 +29,7 @@ import {
   resolvePerformancePreset
 } from "@/renderers/performance";
 import { viewport } from "@/renderers/viewport/viewport";
+import { parentOrigin } from "@/services/io/parent-save";
 import { copyMapURL } from "@/services/url-params";
 import { confirmCleanupData } from "@/services/versioning";
 import { toggleAssistant } from "@/ui/assistant-bubble";
@@ -626,8 +627,12 @@ function syncViewOnly(): void {
   if (!saveButton) return;
   saveButton.disabled = viewOnly;
   saveButton.dataset.tip = viewOnly
-    ? t("The map is in view-only mode and cannot be saved")
-    : t("Save fully-functional map file");
+    ? parentOrigin()
+      ? t("The map is in view-only mode and cannot be backed up")
+      : t("The map is in view-only mode and cannot be saved")
+    : parentOrigin()
+      ? t("Download or back up the map file")
+      : t("Save fully-functional map file");
 }
 
 function syncManors(): void {

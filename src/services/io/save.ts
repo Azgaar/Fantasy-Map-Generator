@@ -28,7 +28,10 @@ type Writer = () => Promise<void>;
 const toStorage = (): Promise<void> =>
   save(async () => {
     await writeToStorage(prepareMapData(), "quick");
-    toast(t("Map is saved to the browser storage"), "success");
+    toast(
+      parentOrigin() ? t("Map is backed up to the browser storage") : t("Map is saved to the browser storage"),
+      "success"
+    );
     void navigator.storage?.persist?.(); // ask the browser not to evict the saves; asked on a user gesture only
   });
 const toMachine = (overwrite = false, viewOnly = false): Promise<void> =>
@@ -41,8 +44,19 @@ const mapFileName = (viewOnly: boolean): string => `${getFileName()}${viewOnly ?
 
 async function save(write: Writer): Promise<void> {
   if (options.app.mode)
-    return toast(t("Map cannot be saved in EDIT mode, please complete the edit and retry"), "error");
-  if (options.map.viewOnly) return toast(t("The map is in view-only mode and cannot be saved"), "warn");
+    return toast(
+      parentOrigin()
+        ? t("Map cannot be backed up in EDIT mode, please complete the edit and retry")
+        : t("Map cannot be saved in EDIT mode, please complete the edit and retry"),
+      "error"
+    );
+  if (options.map.viewOnly)
+    return toast(
+      parentOrigin()
+        ? t("The map is in view-only mode and cannot be backed up")
+        : t("The map is in view-only mode and cannot be saved"),
+      "warn"
+    );
   Dialog.closeAll(undefined, { keepMessages: true }); // save may be asked from a message
 
   try {
@@ -52,10 +66,12 @@ async function save(write: Writer): Promise<void> {
     const saveError = error instanceof Error ? error : new Error(String(error));
     Dialog.message({
       message: /* html */ `${t(
-        "An error occurred while saving the map. If the issue persists, please copy the message below and report it on {{- github}}.",
+        parentOrigin()
+          ? "An error occurred while backing up the map. If the issue persists, please copy the message below and report it on {{- github}}."
+          : "An error occurred while saving the map. If the issue persists, please copy the message below and report it on {{- github}}.",
         { github: link("https://github.com/Azgaar/Fantasy-Map-Generator/issues", "GitHub") }
       )} <p id="errorBox">${parseError(saveError)}</p>`,
-      title: t("Saving error"),
+      title: parentOrigin() ? t("Backup error") : t("Saving error"),
       width: "28em",
       buttons: [
         {
@@ -232,18 +248,25 @@ async function writeToMachine(overwrite: boolean, viewOnly: boolean): Promise<vo
 export function notifySaveOutcome(outcome: SaveOutcome): void {
   if (outcome.type === "cancelled") return;
   if (outcome.type === "saved") {
-    toast(t("Map is saved to “{{file}}”", { file: outcome.filename }), "success");
+    toast(
+      parentOrigin()
+        ? t("Map is backed up to “{{file}}”", { file: outcome.filename })
+        : t("Map is saved to “{{file}}”", { file: outcome.filename }),
+      "success"
+    );
     return;
   }
 
-  let message = savedMessage(t("Map"));
+  let message = parentOrigin() ? t("{{file}} is backed up", { file: t("Map") }) : savedMessage(t("Map"));
   if (!isElectron()) {
     const noticeKey = "savePickerFallbackNoticeShown";
     try {
       if (!localStorage.getItem(noticeKey)) {
         message = sentences(
           message,
-          t("A save-location picker is unavailable here; your browser's download settings control the location.")
+          parentOrigin()
+            ? t("A backup-location picker is unavailable here; your browser's download settings control the location.")
+            : t("A save-location picker is unavailable here; your browser's download settings control the location.")
         );
         localStorage.setItem(noticeKey, "true");
       }
@@ -256,7 +279,7 @@ export function notifySaveOutcome(outcome: SaveOutcome): void {
 
 async function writeToDropbox(mapData: string, filename: string): Promise<void> {
   await Services.Cloud.save(filename, mapData);
-  toast(t("Map is saved to your Dropbox"), "success");
+  toast(parentOrigin() ? t("Map is backed up to your Dropbox") : t("Map is saved to your Dropbox"), "success");
 }
 
 export const Save = { toStorage, toMachine, toDropbox, prepareMapData, writeToStorage };

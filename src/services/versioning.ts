@@ -2,16 +2,24 @@ import { log } from "@/utils/logger";
 /**
  * Version Control Guidelines
  * --------------------------
- * We use Semantic Versioning: major.minor.patch. Refer to https://semver.org
+ * Upstream Azgaar uses Semantic Versioning: major.minor.patch. Refer to https://semver.org
  * Our .map file format is considered the public API.
  *
- * Update the version before merging to master:
+ * This Lore fork keeps the Azgaar base and adds a fourth number:
+ *   1.162.0     Azgaar base, no fork revision yet
+ *   1.162.0.1   first Lore change or deploy on that base
+ *   1.162.0.2   next Lore change or deploy
+ * Increment only the fourth number on a master change or a deploy.
+ * After merging a new Azgaar base, reset to that base (for example 1.163.0) and start the fourth number again on the next fork change.
+ * Map load still compares the first three numbers, so a fork revision does not rewrite old maps.
+ *
+ * Update the first three numbers only when taking a new Azgaar release:
  * 1. MAJOR version: Incompatible changes that break existing maps
  * 2. MINOR version: Additions or changes that are backward-compatible but may require old .map files to be updated
  * 3. PATCH version: Backward-compatible bug fixes and small features that don't affect the .map file format
  *
  * Example: 1.102.2 -> Major version 1, Minor version 102, Patch version 2
- * VERSION below is the only source of truth. Edit it by hand: the pre-commit hook copies it where needed.
+ * VERSION below is the only source of truth. Edit it by hand: the pre-commit hook copies the three-part base into package.json.
  *
  * Changes that may be interesting for end users go to docs/wiki/Changelog.md: the update window lists them from there.
  */
@@ -26,7 +34,7 @@ import { isElectron } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
-export const VERSION = "1.162.0";
+export const VERSION = "1.162.0.1";
 
 export function parseMapVersion(version: string): string {
   let [major, minor, patch] = version.split(".");
@@ -46,10 +54,19 @@ export function parseMapVersion(version: string): string {
   return `${majorN}.${minorN}.${patchN}`;
 }
 
+/** Three-part Azgaar base. Fork revisions such as 1.162.0.1 share the 1.162.0 map format. */
+export function mapFormatVersion(version: string): string {
+  return parseMapVersion(version);
+}
+
 export function isValidVersion(versionString: string | null | undefined): boolean {
   if (!versionString) return false;
-  const [major, minor, patch] = versionString.split(".");
-  return !Number.isNaN(Number(major)) && !Number.isNaN(Number(minor)) && !Number.isNaN(Number(patch));
+  const parts = versionString.split(".");
+  const [major, minor, patch, fork] = parts;
+  const baseOk = !Number.isNaN(Number(major)) && !Number.isNaN(Number(minor)) && !Number.isNaN(Number(patch));
+  if (!baseOk) return false;
+  if (parts.length === 3) return true;
+  return parts.length === 4 && fork !== "" && !Number.isNaN(Number(fork));
 }
 
 export type VersionComparison = { isEqual: boolean; isNewer: boolean; isOlder: boolean };
@@ -114,7 +131,9 @@ export async function cleanupData(): Promise<void> {
 }
 
 function announceVersion(): void {
-  if (parseMapVersion(VERSION) !== VERSION) log.error("versioning: Invalid format or parsing function");
+  if (!isValidVersion(VERSION) || parseMapVersion(VERSION) !== mapFormatVersion(VERSION)) {
+    log.error("versioning: Invalid format or parsing function");
+  }
 
   document.title += ` v${VERSION}`;
   const loadingScreenVersion = findEl("versionText");

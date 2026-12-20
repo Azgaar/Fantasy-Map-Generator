@@ -74,3 +74,19 @@ it("drops the list when the dialog closes", async () => {
   Dialog.close("loadMapData");
   expect(document.getElementById("browserSaves")?.childElementCount).toBe(0);
 });
+
+it("keeps embedded backup and export as separate dialogs", async () => {
+  window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+  const { showExportPane, showSavePane } = await import("./io-panes");
+
+  showSavePane();
+  expect(document.querySelector(".dialog-window:has(#saveMapData) .dialog-title")?.textContent).toBe("Backup map");
+  expect(document.getElementById("saveMapData")?.textContent).toContain("Backup map to");
+  expect(document.getElementById("saveMapData")?.parentElement?.id).not.toBe("exportMapData");
+
+  showExportPane();
+  expect(document.querySelector(".dialog-window:has(#exportMapData) .dialog-title")?.textContent).toBe(
+    "Export map data"
+  );
+  expect(document.getElementById("exportMapData")?.contains(document.getElementById("saveMapData"))).toBe(false);
+});
