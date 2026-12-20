@@ -1,8 +1,10 @@
-import { mean, min } from "d3";
+import { mean, min, sum } from "d3";
 import { unique } from "@/utils/array-utils";
 import { isLand } from "@/utils/height-utils";
 import { rn } from "@/utils/number-utils";
 import type { Feature } from "./features-generator";
+
+const RUNOFF_SHAPE = 2.6; // Fu's ω: its global mean
 
 class LakesModule {
   private LAKE_ELEVATION_DELTA = 0.1;
@@ -42,23 +44,33 @@ class LakesModule {
     }
   };
 
+  /** Potential evaporation in prec units (100 mm a year), Linacre's simplification of Penman */
+  getEvaporation(temp: number, height: number) {
+    const meters = Math.max(height - 18, 0) ** options.map.units.height.exponent;
+    return Math.max((35 * (temp + 0.006 * meters) + 187.5) / (80 - temp), 0);
+  }
+
+  /** Rain of a land cell left after evaporation and plants take theirs: Fu's form of the Budyko curve */
+  getRunoff(cell: number) {
+    const { prec, temp } = grid.cells;
+    const g = pack.cells.g[cell];
+    if (!prec[g]) return 0;
+    const aridity = this.getEvaporation(temp[g], pack.cells.h[cell]) / prec[g];
+    return prec[g] * ((1 + aridity ** RUNOFF_SHAPE) ** (1 / RUNOFF_SHAPE) - aridity);
+  }
+
+  /** Each lake's supply (runoff from its shores and rain on it), temperature, evaporation and outlet cell.
+   * Returns the outlet cells by lake and the water each lake gets in river flux units */
   defineClimateData(heights: number[] | Uint8Array) {
     const { cells, features } = pack;
-    const lakeOutCells = new Uint16Array(cells.i.length);
-
-    const getFlux = (lake: Feature) => {
-      return lake.shoreline.reduce((acc, c) => acc + grid.cells.prec[cells.g[c]], 0);
-    };
+    const outCells = new Uint16Array(cells.i.length);
+    const water = new Float64Array(features.length);
+    const rain = new Float64Array(features.length);
+    for (const i of cells.i) if (features[cells.f[i]]?.type === "lake") rain[cells.f[i]] += grid.cells.prec[cells.g[i]];
 
     const getLakeTemp = (lake: Feature) => {
       if (lake.cells < 6) return grid.cells.temp[cells.g[lake.firstCell]];
       return rn(mean(lake.shoreline.map(c => grid.cells.temp[cells.g[c]])) as number, 1);
-    };
-
-    const getLakeEvaporation = (lake: Feature) => {
-      const height = (lake.height - 18) ** options.map.units.height.exponent; // height in meters
-      const evaporation = (35 * (lake.temp + 0.006 * height) + 187.5) / (80 - lake.temp); // based on Penman formula, 100 mm a year
-      return rn(Math.max(evaporation, 0) * lake.cells);
     };
 
     const getLowestShoreCell = (lake: Feature) => {
@@ -67,16 +79,17 @@ class LakesModule {
 
     features.forEach(feature => {
       if (feature.type !== "lake") return;
-      feature.flux = getFlux(feature);
+      feature.flux = rain[feature.i] + sum(feature.shoreline, c => this.getRunoff(c));
+      water[feature.i] = sum(feature.shoreline, c => grid.cells.prec[cells.g[c]]);
       feature.temp = getLakeTemp(feature);
-      feature.evaporation = getLakeEvaporation(feature);
+      feature.evaporation = rn(this.getEvaporation(feature.temp, feature.height) * feature.cells);
       if (feature.closed) return; // no outlet for lakes in depressed areas
 
       feature.outCell = getLowestShoreCell(feature);
-      lakeOutCells[feature.outCell as number] = feature.i;
+      outCells[feature.outCell as number] = feature.i;
     });
 
-    return lakeOutCells;
+    return { outCells, water };
   }
 
   // check if lake can be potentially open (not in deep depression)

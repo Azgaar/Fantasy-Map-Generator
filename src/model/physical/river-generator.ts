@@ -239,24 +239,32 @@ class RiverModule {
       else riversData[riverId].push(cellId);
     };
 
+    // rivers carry all the rain; lakes are fed only by the runoff, carried alongside
+    const runoff = new Float32Array(cells.i.length);
+    let lakeWater = new Float64Array(0); // the flux each lake gets, to pass on what does not evaporate
+
     const drainWater = () => {
       const cellsNumberModifier = (options.map.graph.points / 10000) ** 0.25;
 
       const prec = grid.cells.prec;
       const land = cells.i.filter((i: number) => h[i] >= 20).sort((a: number, b: number) => h[b] - h[a]);
-      const lakeOutCells = Lakes.defineClimateData(h);
+      const { outCells: lakeOutCells, water } = Lakes.defineClimateData(h);
+      lakeWater = water;
 
       for (const i of land) {
         cells.fl[i] += prec[cells.g[i]] / cellsNumberModifier; // add flux from precipitation
+        runoff[i] += Lakes.getRunoff(i) / cellsNumberModifier;
 
-        // create lake outlet if lake is not in deep depression and flux > evaporation
+        // create lake outlet if lake is not in deep depression and its supply exceeds evaporation
         const lakes = lakeOutCells[i]
           ? features.filter(feature => i === feature.outCell && feature.flux > feature.evaporation)
           : [];
         for (const lake of lakes) {
           const lakeCell = cells.c[i].find((c: number) => h[c] < 20 && cells.f[c] === lake.i);
           if (lakeCell === undefined) continue; // a damaged lake: its shore is not on it
-          cells.fl[lakeCell] += Math.max(lake.flux - lake.evaporation, 0); // not evaporated lake water drains to outlet
+          const kept = 1 - lake.evaporation / lake.flux; // the share of the lake water that drains to the outlet
+          cells.fl[lakeCell] += lakeWater[lake.i] * kept;
+          runoff[lakeCell] += lake.flux - lake.evaporation;
 
           // allow chain lakes to retain identity
           if (cells.r[lakeCell] !== lake.river) {
@@ -273,7 +281,7 @@ class RiverModule {
           }
 
           lake.outlet = cells.r[lakeCell];
-          flowDown(i, cells.fl[lakeCell], lake.outlet);
+          flowDown(i, cells.fl[lakeCell], lake.outlet, runoff[lakeCell]);
         }
 
         // assign all tributary rivers to outlet basin
@@ -316,7 +324,10 @@ class RiverModule {
 
         if (cells.fl[i] < MIN_FLUX_TO_FORM_RIVER) {
           // flux is too small to operate as a river
-          if (h[min] >= 20) cells.fl[min] += cells.fl[i];
+          if (h[min] >= 20) {
+            cells.fl[min] += cells.fl[i];
+            runoff[min] += runoff[i];
+          }
           continue;
         }
 
@@ -327,11 +338,13 @@ class RiverModule {
           riverNext++;
         }
 
-        flowDown(min, cells.fl[i], cells.r[i]);
+        flowDown(min, cells.fl[i], cells.r[i], runoff[i]);
       }
+
+      for (const feature of features) if (feature.type === "lake") feature.flux = rn(feature.flux, 1);
     };
 
-    const flowDown = (toCell: number, fromFlux: number, river: number) => {
+    const flowDown = (toCell: number, fromFlux: number, river: number, fromRunoff: number) => {
       const toFlux = cells.fl[toCell] - cells.conf[toCell];
       const toRiver = cells.r[toCell];
 
@@ -355,13 +368,15 @@ class RiverModule {
             waterBody.river = river;
             waterBody.enteringFlux = fromFlux;
           }
-          waterBody.flux = waterBody.flux + fromFlux;
+          waterBody.flux += fromRunoff;
+          lakeWater[waterBody.i] += fromFlux;
           if (!waterBody.inlets) waterBody.inlets = [river];
           else waterBody.inlets.push(river);
         }
       } else {
         // propagate flux and add next river segment
         cells.fl[toCell] += fromFlux;
+        runoff[toCell] += fromRunoff;
       }
 
       addCellToRiver(toCell, river);

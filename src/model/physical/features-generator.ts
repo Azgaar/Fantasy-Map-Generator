@@ -398,12 +398,10 @@ class FeatureModule {
       if (feature.temp < -3) return "frozen";
       if (feature.height > 60 && feature.cells < 10 && feature.firstCell % 10 === 0) return "lava";
 
-      if (!feature.inlets && !feature.outlet) {
-        if (feature.evaporation > feature.flux * 4) return "dry";
-        if (feature.cells < 3 && feature.firstCell % 10 === 0) return "sinkhole";
-      }
-
-      if (!feature.outlet && feature.evaporation > feature.flux) return "salt";
+      // its supply could keep water on less than a quarter of the bed
+      if (!feature.outlet && feature.evaporation > feature.flux * 4) return "dry";
+      if (!feature.inlets && !feature.outlet && feature.cells < 3 && feature.firstCell % 10 === 0) return "sinkhole";
+      if (!feature.outlet && feature.evaporation > feature.flux) return "salt"; // salts stay where water leaves only by evaporation
 
       return "freshwater";
     };

@@ -79,6 +79,7 @@ Features represent separate locked areas like islands, lakes and oceans.
 - - `name`: `string` - generated for every feature. Islands are named in the base of the culture on their first land cell and lakes on a shore cell; see [semantic names](../domain/semantic-names.md). Oceans belong to no culture: their meaning is a describing word or the map side they lie on, said in Human Generic (_Misty_, _West_); the subtype noun is shown separately. Any feature can be renamed in the Features Overview. Empty shows as _Unnamed_
 - - `note`: `string` - optional. The user's note (legend) about the feature, as html. Removed with it
 - - `meaning`: `object` - what an island's or a lake's name says. Optional. See [Name meanings](#name-meanings)
+- - `flux`, `evaporation`: `number` - a lake's water supply and its evaporation, in `prec` units (100 mm a year) summed over cells. The supply is the rain on the lake and the runoff of its shores and inlets: rain less what land evaporates (Fu's form of the Budyko curve), so dry land feeds a lake little while its rivers, which carry all the rain, stay as they are. A lake gets an outlet when its supply exceeds evaporation and it is not in a deep depression; without one it is `salt`, or `dry` when evaporation is over 4 times the supply. Lakes only
 - - `coastline`: `object` - optional. The feature's own coastline settings (same shape as `options.map.coastline`), set in the Coastline Editor; the map-level settings no longer apply to it. Islands and lakes only
 
 ## Specific cells data
