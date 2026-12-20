@@ -5,6 +5,7 @@ import { Options } from "@/model/options/options-model";
 import { Pins } from "@/model/options/pins";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
+import { parentOrigin } from "@/services/io/parent-save";
 import { ARROW_TIP_KEY } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 
@@ -41,7 +42,11 @@ const SHELL_TEXT: [string, string | null, string | null][] = [
   ["#aboutTab", t("About"), t("Click to see Generator info")],
   ["#newMapButton", t("New Map"), t("Generate a new map based on options")],
   ["#exportButton", t("Export"), t("Select format to download image or export map data")],
-  ["#saveButton", t("Save"), t("Save fully-functional map file")],
+  [
+    "#saveButton",
+    parentOrigin() ? t("Backup") : t("Save"),
+    parentOrigin() ? t("Download or back up the map file") : t("Save fully-functional map file")
+  ],
   ["#loadButton", t("Load"), t("Load fully-functional map (.map or .gz formats)")],
   ["#zoomReset", t("Zoom Out", { context: "button" }), t("Reset map zoom")],
   ["#searchButton", t("Search", { context: "button" }), t("Search map and commands")],

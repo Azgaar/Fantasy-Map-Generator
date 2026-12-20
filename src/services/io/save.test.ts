@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/services/fonts", () => ({ getUsedFonts: vi.fn(() => []) }));
 vi.mock("@/services", () => ({ Services: { Cloud: { save: vi.fn() } } }));
+vi.mock("@/utils/file-utils", () => ({ downloadFile: vi.fn() }));
 
 import { DIALOGS_MARKUP, dialogButton } from "@/ui/dialog/dialog-testing";
 import { shownToasts } from "@/ui/toasts";
+import { downloadFile } from "@/utils/file-utils";
 import { notifySaveOutcome, Save } from "./save";
 
 beforeEach(() => {
@@ -89,7 +91,7 @@ describe("Save.toMachine", () => {
     expect(lastToast()).toContain("EDIT mode");
   });
 
-  it("posts the map to the embedding page and skips the file picker", async () => {
+  it("downloads a backup copy in the embedding iframe and skips the file picker", async () => {
     window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
     const post = vi.spyOn(window.parent, "postMessage");
     const picker = vi.fn();
@@ -99,10 +101,8 @@ describe("Save.toMachine", () => {
     await Save.toMachine();
 
     expect(picker).not.toHaveBeenCalled();
-    expect(post).toHaveBeenCalledExactlyOnceWith(
-      { type: "lore-n-roll:azgaar-save", map: "MAP-TEXT" },
-      "https://app.loreandroll.com"
-    );
+    expect(downloadFile).toHaveBeenCalledOnce();
+    expect(post).not.toHaveBeenCalled();
     expect(lastToast()).toContain("Map is saved");
   });
 

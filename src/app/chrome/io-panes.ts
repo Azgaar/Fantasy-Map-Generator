@@ -74,13 +74,6 @@ const BROWSER_SAVES_STYLE = /* css */ `
 
 const TEMPLATE = /* html */ `
   <div id="exportMapData" style="display: none" class="dialog">
-    <div id="loreSaveBlock" style="display: none; margin-bottom: 0.8em">
-      <div style="margin-bottom: 0.3em; font-weight: bold">${t("Save to Lore N' Roll")}</div>
-      <button data-action="saveToLore" data-tip="${t("Store this map on the Lore N' Roll location")}">
-        ${t("Save map")}
-      </button>
-      <p>${t("The Lore page stores this map. Use the options below to download an image or a data file.")}</p>
-    </div>
     <div style="margin-bottom: 0.3em; font-weight: bold">${t("Download image")}</div>
     <div>
       <button data-action="svg" data-tip="${t("Download the map as vector image (open directly in browser or Inkscape)")}">.svg</button>
@@ -233,7 +226,6 @@ const ACTIONS: Record<string, (event: MouseEvent) => void> = {
   jsonMinimal: () => Services.ExportJson.exportToJson("Minimal"),
   jsonPackCells: () => Services.ExportJson.exportToJson("PackCells"),
   jsonGridCells: () => Services.ExportJson.exportToJson("GridCells"),
-  saveToLore: () => Services.Save.toMachine(),
   saveToMachine: event => Services.Save.toMachine(event.shiftKey, isViewOnlyCopy()),
   saveToDropbox: () => Services.Save.toDropbox(isViewOnlyCopy()),
   saveToStorage: () => Services.Save.toStorage(),
@@ -258,10 +250,11 @@ const closeButton = (id: string) => [{ label: t("Close"), onClick: () => Dialog.
 
 function showSavePane(): void {
   if (parentOrigin()) {
-    showEmbeddedSaveExportPane();
+    showEmbeddedBackupExportPane();
     return;
   }
 
+  restoreStandaloneSavePane();
   ensureEl<HTMLInputElement>("saveViewOnly").checked = false; // a view-only save is chosen each time
   syncViewOnlyCopy();
 
@@ -276,25 +269,44 @@ function showSavePane(): void {
 
 function showExportPane(): void {
   if (parentOrigin()) {
-    showEmbeddedSaveExportPane();
+    showEmbeddedBackupExportPane();
     return;
   }
 
+  restoreStandaloneSavePane();
   openExportPane(t("Export map data"));
 }
 
-function showEmbeddedSaveExportPane(): void {
-  ensureEl("loreSaveBlock").style.display = "";
-  openExportPane(t("Save and export map"));
+function showEmbeddedBackupExportPane(): void {
+  const exportPane = ensureEl("exportMapData");
+  const savePane = ensureEl("saveMapData");
+  if (savePane.parentElement !== exportPane) exportPane.prepend(savePane);
+  savePane.classList.remove("dialog");
+  savePane.style.display = "";
+  savePane.style.width = "100%";
+  savePane.style.maxWidth = "100%";
+  ensureEl<HTMLInputElement>("saveViewOnly").checked = false;
+  syncViewOnlyCopy();
+  openExportPane(t("Backup and export"), "32em");
 }
 
-function openExportPane(title: string): void {
-  if (!parentOrigin()) ensureEl("loreSaveBlock").style.display = "none";
+function restoreStandaloneSavePane(): void {
+  const savePane = ensureEl("saveMapData");
+  if (savePane.parentElement?.id === "exportMapData") {
+    ensureEl("dialogs").append(savePane);
+    savePane.classList.add("dialog");
+    savePane.style.display = "none";
+    savePane.style.width = "";
+    savePane.style.maxWidth = "";
+  }
+}
+
+function openExportPane(title: string, width = "26em"): void {
   ensureEl<HTMLInputElement>("showLabels").checked = options.app.labels.showAll;
 
   Dialog.open("exportMapData", {
     title,
-    width: "26em",
+    width,
     position: { my: "center", at: "center", of: "svg" },
     buttons: closeButton("exportMapData"),
     persistent: true
@@ -522,7 +534,12 @@ export function pickMapFile(): void {
 
 function initialize(): void {
   ensureEl("dialogs").insertAdjacentHTML("afterbegin", TEMPLATE);
-  listenForParentSaveRequest(() => Services.Save.prepareMapData());
+  listenForParentSaveRequest(() => {
+    if (!Array.isArray(pack?.states) || !Array.isArray(pack?.burgs)) {
+      throw new Error("map_not_ready");
+    }
+    return Services.Save.prepareMapData();
+  });
   for (const id of ["exportMapData", "saveMapData", "loadMapData"]) {
     ensureEl(id).addEventListener("click", event => {
       const action = (event.target as HTMLElement).closest<HTMLElement>("[data-action]")?.dataset.action;

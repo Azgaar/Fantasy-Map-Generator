@@ -25,6 +25,7 @@ import { Services } from "@/services";
 import { declareFont, fonts } from "@/services/fonts";
 import { BrowserSaves } from "@/services/io/browser-saves";
 import { MapRepair } from "@/services/io/map-repair";
+import { parentOrigin } from "@/services/io/parent-save";
 import { StylePresetsService } from "@/services/style-presets";
 import { focusOn, generateMapOnLoad } from "@/services/url-params";
 import { clearCache, compareVersions, isValidVersion, parseMapVersion, VERSION } from "@/services/versioning";
@@ -125,8 +126,8 @@ async function loadMapFromURL(maplink: string, random?: boolean): Promise<void> 
       (error as Error)?.name === "AbortError"
         ? t("Cannot load map from URL: request timed out")
         : (error as Error).message;
-    showUploadErrorMessage(message, maplink, random);
-    if (random) await generateMapOnLoad();
+    showUploadErrorMessage(message, maplink, random && !parentOrigin());
+    if (random && !parentOrigin()) await generateMapOnLoad();
   } finally {
     clearTimeout(timeoutId);
   }

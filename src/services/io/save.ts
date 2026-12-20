@@ -15,11 +15,12 @@ import { restoreFeatureMaskBounds } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { link, parseError } from "@/utils/common-utils";
 import { isElectron } from "@/utils/environment";
+import { downloadFile } from "@/utils/file-utils";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
-import { parentOrigin, publishEditableMap } from "./parent-save";
+import { parentOrigin } from "./parent-save";
 import { type SaveOutcome, saveToFileSystem } from "./save-to-file";
 
 type Writer = () => Promise<void>;
@@ -213,20 +214,18 @@ async function writeToStorage(mapData: string, kind: "quick" | "auto"): Promise<
   const mapId = mapHistory.at(-1)?.created ?? 0;
   const snapshot = { name: options.map.lore.name, mapId, version: VERSION, data: mapData };
   await (kind === "quick" ? Services.BrowserSaves.writeQuick(snapshot) : Services.BrowserSaves.writeAuto(snapshot));
-  publishEditableMap(mapData);
 }
 
 // a view-only copy never becomes the file an overwrite updates: that is the author's editable map
 async function writeToMachine(overwrite: boolean, viewOnly: boolean): Promise<void> {
-  // A cross-origin iframe cannot open the file picker. The embedding page stores the map.
-  if (!viewOnly && parentOrigin()) {
-    publishEditableMap(Save.prepareMapData());
-    toast(t("Map is saved"), "success");
+  // A cross-origin iframe cannot open the file picker. Download a backup copy instead.
+  if (parentOrigin()) {
+    downloadFile(viewOnly ? prepareMapData(true) : Save.prepareMapData(), mapFileName(viewOnly));
+    notifySaveOutcome({ type: "downloaded-fallback" });
     return;
   }
 
   const outcome = await saveToFileSystem(() => prepareMapData(viewOnly), mapFileName(viewOnly), overwrite, viewOnly);
-  if (outcome.type === "saved" || outcome.type === "downloaded-fallback") publishEditableMap(prepareMapData());
   notifySaveOutcome(outcome);
 }
 
@@ -257,7 +256,6 @@ export function notifySaveOutcome(outcome: SaveOutcome): void {
 
 async function writeToDropbox(mapData: string, filename: string): Promise<void> {
   await Services.Cloud.save(filename, mapData);
-  publishEditableMap(prepareMapData());
   toast(t("Map is saved to your Dropbox"), "success");
 }
 
