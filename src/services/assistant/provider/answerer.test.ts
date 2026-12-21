@@ -496,3 +496,26 @@ it("joins the thoughts of every step into one block above the answer", async () 
   expect(items.at(-2)?.kind).toBe("reasoning");
   expect(items.at(-1)).toEqual({ kind: "answer", text: "Done." });
 });
+
+it("keeps the thoughts of a step stopped before its answer", async () => {
+  const controller = new AbortController();
+  completeMock.mockImplementationOnce(async request => {
+    request.onReasoning?.("Weighing");
+    request.onReasoning?.("Weighing the map");
+    controller.abort();
+    throw controller.signal.reason;
+  });
+  const chat = newChat();
+  const items: TranscriptItem[] = [];
+  const onReasoning = vi.fn();
+  await expect(
+    askProvider(chat, "Question", item => items.push(item), controller.signal, {
+      tools: [],
+      context: async () => "map",
+      onReasoning
+    })
+  ).rejects.toThrow();
+  expect(onReasoning).toHaveBeenLastCalledWith("Weighing the map");
+  expect(items.slice(1)).toEqual([{ kind: "reasoning", text: "Weighing the map" }]);
+  expect(chat.messages).toEqual([]);
+});

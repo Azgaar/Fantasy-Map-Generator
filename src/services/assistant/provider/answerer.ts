@@ -109,7 +109,13 @@ export async function askProvider(
   let nudged = false;
   // The thoughts of every step until an answer make one block, shown above that answer
   let thoughts: string[] = [];
-  const thinking = onReasoning && ((current: string) => onReasoning([...thoughts, current].join("\n\n")));
+  let current = ""; // the running step's thoughts so far, kept if it is stopped
+  const thinking =
+    onReasoning &&
+    ((text: string) => {
+      current = text;
+      onReasoning([...thoughts, current].join("\n\n"));
+    });
   const showThoughts = () => {
     if (thoughts.length) onItem({ kind: "reasoning", text: thoughts.join("\n\n") });
     thoughts = [];
@@ -156,6 +162,7 @@ export async function askProvider(
       chat.usage.output += completion.usage.output;
       chat.usage.cached += completion.usage.cached;
       if (completion.reasoning) thoughts.push(completion.reasoning);
+      current = "";
       if (completion.content.length) chat.messages.push({ role: "assistant", content: completion.content });
       const answer = completion.content
         .filter(block => block.type === "text")
@@ -217,6 +224,7 @@ export async function askProvider(
     showThoughts();
     onItem({ kind: "notice", text: `Stopped after ${MAX_STEPS} steps. Ask again to continue.` });
   } catch (error) {
+    if (current) thoughts.push(current);
     showThoughts();
     chat.messages.splice(rollbackTo);
     throw error;

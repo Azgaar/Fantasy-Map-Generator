@@ -7,6 +7,7 @@ import { savedMessage } from "@/services/platform";
 import { VERSION } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 import { toast } from "@/ui/toasts";
+import { SEA_LEVEL } from "@/utils/height-utils";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
@@ -177,7 +178,7 @@ function getPackCellsData() {
       r: data.r[cellId],
       conf: data.conf[cellId],
       biome: data.biome[cellId],
-      koppen: Koppen.getClass(cellId), // the climate class, which is derived and not stored
+      koppen: data.h[cellId] < SEA_LEVEL ? null : Koppen.getClass(cellId), // land only; derived, never stored
       s: data.s[cellId],
       pop: data.pop[cellId],
       culture: data.culture[cellId],
@@ -244,8 +245,8 @@ function getGridCellsData() {
         temp: dataArrays.temp[cellId],
         prec: dataArrays.prec[cellId],
         // the twelve months the Köppen class is told from, °C and mm: derived, never stored
-        monthTemp: temperature.map(value => rn(value, 3)),
-        monthPrec: precipitation.map(value => rn(value, 3))
+        monthTemp: temperature.map(value => rn(value, 1)),
+        monthPrec: precipitation.map(value => rn(value, 1))
       };
     }),
     vertices: Array.from(grid.vertices.p).map((_: unknown, vertexId: number) => ({

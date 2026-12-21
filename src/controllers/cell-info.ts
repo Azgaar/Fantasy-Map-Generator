@@ -18,8 +18,10 @@ import {
 } from "@/model/units";
 import { ClimateDisplay } from "@/renderers/climate-display";
 import { Dialog } from "@/ui/dialog/dialog";
-import { debounce, getLatitude, getLongitude } from "@/utils/common-utils";
+import { toast } from "@/ui/toasts";
+import { debounce, getLatitude, getLongitude, isCtrlClick } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
+import { log } from "@/utils/logger";
 import { ensureEl, getPointer } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 
@@ -48,8 +50,14 @@ function cleanup(): void {
 
 function renderDialog(): void {
   const HTML = /* html */ `<div id="cellInfo" class="dialog stable" style="user-select: text">
+    <style>
+      #cellInfo .pin { display: flex; align-items: center; gap: 0.7em; min-height: 2.4em; margin: 0 0 0.8em; padding-bottom: 0.5em; border-bottom: 1px solid var(--dark-solid); color: #666; font-size: 0.9em; line-height: 1.2 }
+      #cellInfo .pin .icon-pin { font-size: 1.3em; opacity: 0.5 }
+      #cellInfo.pinned .pin { color: #333; font-weight: bold }
+      #cellInfo.pinned .pin .icon-pin { color: var(--header); opacity: 1 }
+    </style>
+    <p class="pin"><span class="icon-pin"></span><span id="infoPin"></span></p>
     <p><b>${t("Cell")}:</b> <span id="infoCell"></span> <b>X:</b> <span id="infoX"></span> <b>Y:</b> <span id="infoY"></span></p>
-    <p id="infoPin" style="opacity: 0.8">${t("Ctrl+click the map to pin a point and copy its X,Y")}</p>
     <p><b>${t("Latitude")}:</b> <span id="infoLat"></span></p>
     <p><b>${t("Longitude")}:</b> <span id="infoLon"></span></p>
     <p><b>${t("Geozone")}:</b> <span id="infoGeozone"></span></p>
@@ -75,6 +83,18 @@ function renderDialog(): void {
   </div>`;
 
   ensureEl("dialogs").insertAdjacentHTML("beforeend", HTML);
+  renderPin();
+}
+
+/** The line on top: how to pin a point, or that one is pinned */
+function renderPin(): void {
+  ensureEl("cellInfo").classList.toggle("pinned", Boolean(pinned));
+  set(
+    "infoPin",
+    pinned
+      ? t("Pinned. Ctrl/Cmd + click again to release")
+      : t("Ctrl/Cmd + click the map to pin a point and copy its X, Y")
+  );
 }
 
 const updateCellInfo = debounce((event: MouseEvent | TouchEvent): void => {
@@ -136,12 +156,12 @@ export function pointText([x, y]: Point): string {
 
 /** Ctrl+click pins the panel to a point and copies its "x,y"; another Ctrl+click releases it */
 function pinOnCtrlClick(event: MouseEvent): void {
-  if (!(event.ctrlKey || event.metaKey)) return;
+  if (!isCtrlClick(event)) return;
   event.stopPropagation();
   event.preventDefault();
   if (pinned) {
     pinned = null;
-    set("infoPin", t("Released: Ctrl+click the map to pin a point"));
+    renderPin();
     return;
   }
   const point = getPointer(event, ensureEl("viewbox") as unknown as SVGElement);
@@ -149,12 +169,11 @@ function pinOnCtrlClick(event: MouseEvent): void {
   if (cellId === undefined) return;
   pinned = point;
   updateFields(point, cellId, Grid.findCell(point[0], point[1]));
-  const text = pointText(point);
-  const again = t("Ctrl+click again to release");
-  navigator.clipboard?.writeText(text).then(
-    () => set("infoPin", `${t("Pinned and copied")}: <b>${text}</b> (${again})`),
-    () => set("infoPin", `${t("Pinned")}: <b>${text}</b> (${again})`)
-  );
+  renderPin();
+  navigator.clipboard
+    ?.writeText(pointText(point))
+    .then(() => toast(t("Copied to clipboard"), "success"))
+    .catch(error => log.error("The point could not be copied", error));
 }
 
 function set(id: string, value: string | number) {
