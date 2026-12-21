@@ -193,6 +193,47 @@ describe("completeOpenAI", () => {
     fetchStub.mockRestore();
   });
 
+  const streamOf = (events: unknown[]) => {
+    const body = events.map(event => `data: ${JSON.stringify(event)}\n\n`).join("");
+    return vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+  };
+  const localRequest = {
+    provider: "local" as const,
+    localUrl: "http://localhost:11434/v1",
+    key: "",
+    model: "qwen",
+    system,
+    messages: [],
+    tools: [],
+    onReasoning: () => {}
+  };
+
+  it("fails with the server's message when it sends an error during the stream", async () => {
+    const fetchStub = streamOf([
+      { choices: [{ delta: { reasoning: "Hm" } }] },
+      { error: { message: "model ran out of memory" } }
+    ]);
+    await expect(completeOpenAI("http://localhost:11434/v1", localRequest)).rejects.toThrow("model ran out of memory");
+    fetchStub.mockRestore();
+  });
+
+  it("keeps parallel tool calls apart when a server sends them under the same index", async () => {
+    const fetchStub = streamOf([
+      {
+        choices: [{ delta: { tool_calls: [{ index: 0, id: "a", function: { name: "run", arguments: '{"n":1}' } }] } }]
+      },
+      { choices: [{ delta: { tool_calls: [{ index: 0, id: "b", function: { name: "run", arguments: '{"n":2}' } }] } }] }
+    ]);
+    const completion = await completeOpenAI("http://localhost:11434/v1", localRequest);
+    expect(completion.content).toEqual([
+      { type: "tool_use", id: "a", name: "run", input: { n: 1 } },
+      { type: "tool_use", id: "b", name: "run", input: { n: 2 } }
+    ]);
+    fetchStub.mockRestore();
+  });
+
   it("streams thoughts inline in <think> tags too, and asks hosted providers for one response", async () => {
     const events = ["<think>Look", " closer</think>", "Vel"].map(content => ({ choices: [{ delta: { content } }] }));
     const body = events.map(event => `data: ${JSON.stringify(event)}\n\n`).join("");
@@ -253,6 +294,30 @@ describe("fromChatResponse", () => {
     expect(cut.content).toEqual([]);
     expect(cut.reasoning).toBe("Still counting");
     expect(fromChatResponse({ choices: [{ message: { content: "42" } }] })).not.toHaveProperty("reasoning");
+  });
+
+  it("takes <think> only at the start of the reply, so a reply that mentions the tag keeps its text", () => {
+    const text = "Use the <think> tag to do so. Then more text.";
+    const completion = fromChatResponse({ choices: [{ message: { content: text } }] });
+    expect(completion.content).toEqual([{ type: "text", text }]);
+    expect(completion).not.toHaveProperty("reasoning");
+  });
+
+  it("reads replies sent as content parts, with the thoughts in thinking parts", () => {
+    const completion = fromChatResponse({
+      choices: [
+        {
+          message: {
+            content: [
+              { type: "thinking", thinking: [{ type: "text", text: "Weigh the coasts." }] },
+              { type: "text", text: "Saltmere." }
+            ]
+          }
+        }
+      ]
+    });
+    expect(completion.content).toEqual([{ type: "text", text: "Saltmere." }]);
+    expect(completion.reasoning).toBe("Weigh the coasts.");
   });
 
   it("maps tool_calls to tool_use blocks with parsed arguments", () => {

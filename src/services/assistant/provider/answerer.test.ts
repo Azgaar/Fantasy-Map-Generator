@@ -471,3 +471,28 @@ it("shows a reasoning model's thoughts before its answer and does not send them 
   ]);
   expect(chat.messages.at(-1)?.content).toEqual([{ type: "text", text: "Vel." }]);
 });
+
+it("joins the thoughts of every step into one block above the answer", async () => {
+  completeMock
+    .mockResolvedValueOnce({
+      content: [{ type: "tool_use", id: "c1", name: "look", input: {} }],
+      reasoning: "Look first.",
+      usage: { input: 1, output: 1, cached: 0 }
+    })
+    .mockResolvedValueOnce({
+      content: [{ type: "text", text: "Done." }],
+      reasoning: "Now answer.",
+      usage: { input: 1, output: 1, cached: 0 }
+    });
+  const chat = newChat();
+  const items: TranscriptItem[] = [];
+  await askProvider(chat, "Look", item => items.push(item), new AbortController().signal, {
+    tools: [{ ...imageTool, handle: vi.fn(async () => ({ content: "Found it" })) }],
+    context: async () => "map"
+  });
+  expect(items.filter(item => item.kind === "reasoning")).toEqual([
+    { kind: "reasoning", text: "Look first.\n\nNow answer." }
+  ]);
+  expect(items.at(-2)?.kind).toBe("reasoning");
+  expect(items.at(-1)).toEqual({ kind: "answer", text: "Done." });
+});

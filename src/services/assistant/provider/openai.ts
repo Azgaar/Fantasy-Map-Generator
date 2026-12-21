@@ -81,7 +81,7 @@ export function toChatTools(tools: ToolDefinition[]): ChatMessage[] {
 export function fromChatResponse(json: {
   choices?: {
     message?: {
-      content?: string | null;
+      content?: MessageContent;
       reasoning?: string | null; // Ollama, OpenRouter
       reasoning_content?: string | null; // DeepSeek, vLLM, llama.cpp
       tool_calls?: {
@@ -101,7 +101,7 @@ export function fromChatResponse(json: {
 }): Completion {
   const message = json.choices?.[0]?.message ?? {};
   const content: (TextBlock | ToolUseBlock)[] = [];
-  const { text, reasoning } = splitReasoning(message.content ?? "", message.reasoning ?? message.reasoning_content);
+  const { text, reasoning } = splitReasoning(message.content, message.reasoning ?? message.reasoning_content);
 
   if (text) content.push({ type: "text", text });
   for (const call of message.tool_calls ?? []) {
@@ -126,16 +126,36 @@ export function fromChatResponse(json: {
   };
 }
 
-const THINK_BLOCK = /<think>([\s\S]*?)(?:<\/think>|$)/g;
+/** A reply's content: text, or parts as Mistral's reasoning models send, with the thoughts in "thinking" parts */
+type ContentPart = { type?: string; text?: string; thinking?: string | { type?: string; text?: string }[] };
+type MessageContent = string | ContentPart[] | null;
 
-/** Separates a reasoning model's thoughts from its reply: servers send them in a field of their own or inline
- * in <think> tags, which would otherwise end up in the answer and in what the answer is used for */
-export function splitReasoning(content: string, field?: string | null): { text: string; reasoning: string } {
-  const thoughts = field?.trim() ? [field.trim()] : [];
-  const text = content.replace(THINK_BLOCK, (_block, thought: string) => {
-    if (thought.trim()) thoughts.push(thought.trim());
-    return "";
-  });
+// Thoughts inline in the reply come first, in a <think> block that a cut-off reply leaves unclosed
+const THINK_BLOCK = /^\s*<think>([\s\S]*?)(?:<\/think>|$)/;
+
+function partsText(content: MessageContent | undefined): { text: string; thinking: string } {
+  if (!Array.isArray(content)) return { text: content ?? "", thinking: "" };
+  const text = content.map(part => (part.type === "text" && part.text) || "").join("");
+  const thinking = content
+    .filter(part => part.type === "thinking")
+    .map(({ thinking }) =>
+      typeof thinking === "string" ? thinking : (thinking ?? []).map(piece => piece.text ?? "").join("")
+    )
+    .join("");
+  return { text, thinking };
+}
+
+/** Separates a reasoning model's thoughts from its reply: servers send them in a field of their own, as thinking
+ * parts or inline in <think> tags, which would otherwise end up in the answer and in what the answer is used for */
+export function splitReasoning(
+  content: MessageContent | undefined,
+  field?: string | null
+): { text: string; reasoning: string } {
+  const parts = partsText(content);
+  const thoughts = [field, parts.thinking].map(thought => thought?.trim() ?? "").filter(thought => thought);
+  const block = THINK_BLOCK.exec(parts.text);
+  if (block?.[1].trim()) thoughts.push(block[1].trim());
+  const text = block ? parts.text.slice(block[0].length) : parts.text;
   return { text: text.trim(), reasoning: thoughts.join("\n\n") };
 }
 
@@ -194,27 +214,34 @@ export async function readChatStream(
   let finish: string | null = null;
   let usage: ChatResponse["usage"];
   const calls: { id: string; name: string; arguments: string }[] = [];
+  const slots = new Map<number, number>(); // a call's stream index → its place in calls
 
   const read = (data: string) => {
     if (!data || data === "[DONE]") return;
     const chunk = JSON.parse(data);
+    if (chunk.error) throw new Error(chunk.error.message || JSON.stringify(chunk.error));
     if (chunk.usage) usage = chunk.usage;
     const choice = chunk.choices?.[0];
     if (!choice) return;
     const delta = choice.delta ?? {};
-    const thought = delta.reasoning ?? delta.reasoning_content ?? "";
-    content += delta.content ?? "";
+    const parts = partsText(delta.content);
+    const thought = (delta.reasoning ?? delta.reasoning_content ?? "") + parts.thinking;
+    content += parts.text;
     reasoning += thought;
     for (const call of delta.tool_calls ?? []) {
-      const at = call.index ?? calls.length;
-      calls[at] ??= { id: "", name: "", arguments: "" };
+      // a call is continued under its index; a new id at a used index starts another call
+      let at = call.index === undefined ? undefined : slots.get(call.index);
+      if (at === undefined || (call.id && calls[at].id && call.id !== calls[at].id)) {
+        at = calls.push({ id: "", name: "", arguments: "" }) - 1;
+        if (call.index !== undefined) slots.set(call.index, at);
+      }
       const entry = calls[at];
       entry.id ||= call.id ?? "";
       entry.name ||= call.function?.name ?? "";
       entry.arguments += call.function?.arguments ?? "";
     }
     if (choice.finish_reason) finish = choice.finish_reason;
-    if (thought || delta.content?.includes("<think>") || content.startsWith("<think>")) {
+    if (thought || /^\s*<think>/.test(content)) {
       const thoughts = splitReasoning(content, reasoning).reasoning;
       if (thoughts) onReasoning(thoughts);
     }
@@ -231,9 +258,7 @@ export async function readChatStream(
   }
   if (buffer.startsWith("data:")) read(buffer.slice(5).trim());
 
-  const toolCalls = calls
-    .filter(Boolean)
-    .map(({ id, name, arguments: args }) => ({ id, function: { name, arguments: args } }));
+  const toolCalls = calls.map(({ id, name, arguments: args }) => ({ id, function: { name, arguments: args } }));
   return {
     choices: [
       { message: { content, reasoning, ...(toolCalls.length ? { tool_calls: toolCalls } : {}) }, finish_reason: finish }

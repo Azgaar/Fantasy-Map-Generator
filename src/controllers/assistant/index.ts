@@ -181,6 +181,7 @@ const STYLES = /* html */ `
     #assistant .assistantReasoning { margin: 0 0 .5em; padding-left: .6em; border-left: 2px solid rgb(0 0 0 / 15%); font-size: .9em; opacity: .75; }
     #assistant .assistantReasoning summary { cursor: pointer; }
     #assistant .assistantReasoning > div { margin-top: .3em; }
+    #assistant .assistantReasoning[data-reasoning="live"] > div { white-space: pre-wrap; }
     #assistant .assistantProposal { width: 100%; overflow: hidden; border: 1px solid rgb(0 0 0 / 14%); border-radius: .55em; background: rgb(255 255 255 / 60%); }
     #assistant .assistantProposalHeader { display: flex; align-items: center; gap: .55em; padding: .5em .7em; border-bottom: 1px solid rgb(0 0 0 / 8%); background: rgb(0 0 0 / 3%); }
     #assistant .assistantProposalState { flex: none; padding: .1em .55em; border-radius: 1em; background: var(--header); color: #fff; font-size: .72em; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
@@ -552,9 +553,11 @@ function renderTranscript(keepScroll = false): void {
 }
 
 function reasoningHtml(text: string, open: boolean, ref: string): string {
+  // the live thoughts are plain text, so a new piece is appended without redrawing what is being read
+  const body = ref === "live" ? escapeHtml(text) : renderMarkdown(text);
   return /* html */ `<details class="assistantItem assistantReasoning" data-reasoning="${ref}"${open ? " open" : ""}>
     <summary>${t("Thought process")}</summary>
-    <div>${renderMarkdown(text)}</div>
+    <div>${body}</div>
   </details>`;
 }
 
@@ -572,7 +575,8 @@ function rememberReasoning(event: Event): void {
   else openReasoning.delete(item);
 }
 
-/** Redraws the live thoughts once a frame at most, keeping the reader's place when they scrolled up */
+/** Shows the live thoughts once a frame at most. Only their text changes: a redraw would drop a click on the
+ * block's summary or a selection made while the model works */
 function showThinking(text: string): void {
   thinking = text;
   if (thinkingFrame) return;
@@ -580,7 +584,13 @@ function showThinking(text: string): void {
     thinkingFrame = 0;
     if (!busy || view !== "chat") return;
     const log = el("assistantTranscript");
-    renderTranscript(log.scrollHeight - log.scrollTop - log.clientHeight > 40);
+    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+    const body = log.querySelector<HTMLElement>('[data-reasoning="live"] > div');
+    if (!body) return renderTranscript(!atEnd);
+    const shown = body.textContent ?? "";
+    if (thinking.startsWith(shown)) body.append(thinking.slice(shown.length));
+    else body.textContent = thinking;
+    if (atEnd) log.scrollTop = log.scrollHeight;
   });
 }
 
