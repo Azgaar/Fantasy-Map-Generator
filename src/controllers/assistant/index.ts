@@ -64,6 +64,10 @@ let openMap = 0; // the map id last seen: reloading the same map keeps the selec
 let observedTier: Tier | null = null; // null when no answerer is available
 let noteLabel: string | null = null;
 let answerStatus = "Thinking";
+let thinking = ""; // a local model's thoughts while it works, before its reasoning item lands
+let thinkingOpen = true; // the user may fold the live thoughts away
+let thinkingFrame = 0;
+const openReasoning = new WeakSet<TranscriptItem>(); // reasoning items the user unfolded
 let attached: string[] = []; // images pasted for the next question, as data URLs
 
 const tier = (): Tier | null => {
@@ -174,6 +178,10 @@ const STYLES = /* html */ `
     #assistant .assistantStep { width: fit-content; margin: 0 0 .5em; font-size: .9em; opacity: .75; }
     #assistant .assistantStep summary { cursor: pointer; }
     #assistant .assistantStep.failed summary { color: #a3262e; }
+    #assistant .assistantReasoning { margin: 0 0 .5em; padding-left: .6em; border-left: 2px solid rgb(0 0 0 / 15%); font-size: .9em; opacity: .75; }
+    #assistant .assistantReasoning summary { cursor: pointer; }
+    #assistant .assistantReasoning > div { margin-top: .3em; }
+    #assistant .assistantReasoning[data-reasoning="live"] > div { white-space: pre-wrap; }
     #assistant .assistantProposal { width: 100%; overflow: hidden; border: 1px solid rgb(0 0 0 / 14%); border-radius: .55em; background: rgb(255 255 255 / 60%); }
     #assistant .assistantProposalHeader { display: flex; align-items: center; gap: .55em; padding: .5em .7em; border-bottom: 1px solid rgb(0 0 0 / 8%); background: rgb(0 0 0 / 3%); }
     #assistant .assistantProposalState { flex: none; padding: .1em .55em; border-radius: 1em; background: var(--header); color: #fff; font-size: .72em; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
@@ -391,6 +399,7 @@ function renderDialog(): void {
   ensureEl("dialogs").insertAdjacentHTML("beforeend", html);
 
   el(dialogId).addEventListener("click", handleClick);
+  el("assistantTranscript").addEventListener("toggle", rememberReasoning, true);
   el("assistantAsk").addEventListener("click", () => (busy ? stop() : void send()));
   const input = el<HTMLTextAreaElement>("assistantQuestion");
   input.addEventListener("keydown", event => {
@@ -537,9 +546,52 @@ function renderTranscript(keepScroll = false): void {
       <div class="assistantActions"><button type="button" class="assistantButton" data-action="new-chat">${t("New chat")}</button></div>
     </div>`;
   }
+  if (busy && thinking) html += reasoningHtml(thinking, thinkingOpen, "live");
   if (busy) html += `<div class="assistantTyping"><i></i><i></i><i></i>${escapeHtml(answerStatus)}…</div>`;
   log.innerHTML = html;
   log.scrollTop = keepScroll ? top : log.scrollHeight;
+}
+
+function reasoningHtml(text: string, open: boolean, ref: string): string {
+  // the live thoughts are plain text, so a new piece is appended without redrawing what is being read
+  const body = ref === "live" ? escapeHtml(text) : renderMarkdown(text);
+  return /* html */ `<details class="assistantItem assistantReasoning" data-reasoning="${ref}"${open ? " open" : ""}>
+    <summary>${t("Thought process")}</summary>
+    <div>${body}</div>
+  </details>`;
+}
+
+// The transcript is redrawn as the answer goes on, so a block keeps the state the user left it in
+function rememberReasoning(event: Event): void {
+  const details = event.target as HTMLElement;
+  if (!(details instanceof HTMLDetailsElement) || !details.dataset.reasoning) return;
+  if (details.dataset.reasoning === "live") {
+    thinkingOpen = details.open;
+    return;
+  }
+  const item = chat?.items[Number(details.dataset.reasoning)];
+  if (!item) return;
+  if (details.open) openReasoning.add(item);
+  else openReasoning.delete(item);
+}
+
+/** Shows the live thoughts once a frame at most. Only their text changes: a redraw would drop a click on the
+ * block's summary or a selection made while the model works */
+function showThinking(text: string): void {
+  thinking = text;
+  if (thinkingFrame) return;
+  thinkingFrame = requestAnimationFrame(() => {
+    thinkingFrame = 0;
+    if (!busy || view !== "chat") return;
+    const log = el("assistantTranscript");
+    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+    const body = log.querySelector<HTMLElement>('[data-reasoning="live"] > div');
+    if (!body) return renderTranscript(!atEnd);
+    const shown = body.textContent ?? "";
+    if (thinking.startsWith(shown)) body.append(thinking.slice(shown.length));
+    else body.textContent = thinking;
+    if (atEnd) log.scrollTop = log.scrollHeight;
+  });
 }
 
 function welcomeHtml(now: Tier | null): string {
@@ -606,6 +658,7 @@ function itemHtml(item: TranscriptItem, context: WidgetContext): string {
       <pre>${escapeHtml(item.code)}</pre>${output ? `<pre>${escapeHtml(output)}</pre>` : ""}
     </details>`;
   }
+  if (item.kind === "reasoning") return reasoningHtml(item.text, openReasoning.has(item), String(index));
   if (item.kind === "proposal") return ProposalCard.html(item.proposal, index, AssistantMap.id());
   if (item.kind === "divider") return `<div class="assistantDivider">${t("New memory")}</div>`;
   if (item.kind === "widget") return AssistantWidgets.html(item.widget, context);
@@ -833,12 +886,15 @@ async function send(): Promise<void> {
   clearNotice();
   busy = true;
   answerStatus = "Thinking";
+  thinking = "";
+  thinkingOpen = true;
   const request = new AbortController();
   abort = request;
   const active = chat;
   const from = active.items.length;
   const visible = () => chat === active;
   const onItem = (item: TranscriptItem) => {
+    if (item.kind === "reasoning") thinking = ""; // it stays in the transcript, folded
     append(active, item);
     if (!visible()) return;
     if (item.kind === "notice") showNotice({ text: item.text, item });
@@ -859,6 +915,7 @@ async function send(): Promise<void> {
         tools: AssistantMap.tools(active),
         context: () => AssistantMap.context(active),
         onStatus,
+        onReasoning: thoughts => visible() && showThinking(thoughts),
         images
       });
     else await askServer(active, question, onItem, request.signal);
@@ -871,6 +928,7 @@ async function send(): Promise<void> {
   } finally {
     busy = false;
     abort = null;
+    thinking = "";
     touch(active);
     render();
     if (showing) el("assistantQuestion").focus();

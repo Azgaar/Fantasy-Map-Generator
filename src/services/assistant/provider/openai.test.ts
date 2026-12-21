@@ -154,6 +154,107 @@ describe("completeOpenAI", () => {
     expect(mistral).not.toHaveProperty("reasoning_effort");
     fetchStub.mockRestore();
   });
+
+  it("streams a local model's thoughts as they grow and returns the assembled completion", async () => {
+    const events = [
+      { choices: [{ delta: { reasoning: "Count " } }] },
+      { choices: [{ delta: { reasoning: "the states." } }] },
+      {
+        choices: [{ delta: { tool_calls: [{ index: 0, id: "c1", function: { name: "run", arguments: '{"code":' } }] } }]
+      },
+      { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: '"return 2;"}' } }] } }] },
+      { choices: [{ delta: { content: "Two" }, finish_reason: "stop" }] },
+      { choices: [], usage: { prompt_tokens: 7, completion_tokens: 3 } }
+    ];
+    const body = `${events.map(event => `data: ${JSON.stringify(event)}\n\n`).join("")}data: [DONE]\n\n`;
+    const fetchStub = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+    const thoughts: string[] = [];
+    const completion = await completeOpenAI("http://localhost:11434/v1", {
+      provider: "local",
+      localUrl: "http://localhost:11434/v1",
+      key: "",
+      model: "qwen",
+      system,
+      messages: [],
+      tools: [],
+      onReasoning: text => thoughts.push(text)
+    });
+
+    expect(JSON.parse(fetchStub.mock.calls[0][1]?.body as string)).toMatchObject({ stream: true });
+    expect(thoughts).toEqual(["Count", "Count the states."]);
+    expect(completion.reasoning).toBe("Count the states.");
+    expect(completion.content).toEqual([
+      { type: "text", text: "Two" },
+      { type: "tool_use", id: "c1", name: "run", input: { code: "return 2;" } }
+    ]);
+    expect(completion.usage).toEqual({ input: 7, output: 3, cached: 0 });
+    fetchStub.mockRestore();
+  });
+
+  const streamOf = (events: unknown[]) => {
+    const body = events.map(event => `data: ${JSON.stringify(event)}\n\n`).join("");
+    return vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+  };
+  const localRequest = {
+    provider: "local" as const,
+    localUrl: "http://localhost:11434/v1",
+    key: "",
+    model: "qwen",
+    system,
+    messages: [],
+    tools: [],
+    onReasoning: () => {}
+  };
+
+  it("fails with the server's message when it sends an error during the stream", async () => {
+    const fetchStub = streamOf([
+      { choices: [{ delta: { reasoning: "Hm" } }] },
+      { error: { message: "model ran out of memory" } }
+    ]);
+    await expect(completeOpenAI("http://localhost:11434/v1", localRequest)).rejects.toThrow("model ran out of memory");
+    fetchStub.mockRestore();
+  });
+
+  it("keeps parallel tool calls apart when a server sends them under the same index", async () => {
+    const fetchStub = streamOf([
+      {
+        choices: [{ delta: { tool_calls: [{ index: 0, id: "a", function: { name: "run", arguments: '{"n":1}' } }] } }]
+      },
+      { choices: [{ delta: { tool_calls: [{ index: 0, id: "b", function: { name: "run", arguments: '{"n":2}' } }] } }] }
+    ]);
+    const completion = await completeOpenAI("http://localhost:11434/v1", localRequest);
+    expect(completion.content).toEqual([
+      { type: "tool_use", id: "a", name: "run", input: { n: 1 } },
+      { type: "tool_use", id: "b", name: "run", input: { n: 2 } }
+    ]);
+    fetchStub.mockRestore();
+  });
+
+  it("streams thoughts inline in <think> tags too, and asks hosted providers for one response", async () => {
+    const events = ["<think>Look", " closer</think>", "Vel"].map(content => ({ choices: [{ delta: { content } }] }));
+    const body = events.map(event => `data: ${JSON.stringify(event)}\n\n`).join("");
+    const fetchStub = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+    const thoughts: string[] = [];
+    const request = { localUrl: "", key: "", model: "m", system, messages: [], tools: [] };
+    const completion = await completeOpenAI("http://localhost:1234/v1", {
+      ...request,
+      provider: "local",
+      onReasoning: text => thoughts.push(text)
+    });
+    expect(thoughts.at(-1)).toBe("Look closer");
+    expect(completion.content).toEqual([{ type: "text", text: "Vel" }]);
+
+    fetchStub.mockImplementation(async () => new Response(JSON.stringify({ choices: [] })));
+    await completeOpenAI("https://api.mistral.ai/v1", { ...request, provider: "mistral", onReasoning: () => {} });
+    expect(JSON.parse(fetchStub.mock.calls[1][1]?.body as string)).not.toHaveProperty("stream");
+    fetchStub.mockRestore();
+  });
 });
 
 describe("toChatMessages content null", () => {
@@ -174,6 +275,49 @@ describe("fromChatResponse", () => {
     });
     expect(completion.content).toEqual([{ type: "text", text: "42 burgs" }]);
     expect(completion.usage).toEqual({ input: 200, output: 20, cached: 800 });
+  });
+
+  it("keeps a reasoning model's thoughts out of the answer, from their own field or <think> tags", () => {
+    const field = fromChatResponse({ choices: [{ message: { content: "Vel", reasoning: "The capital is Vel." } }] });
+    expect(field.content).toEqual([{ type: "text", text: "Vel" }]);
+    expect(field.reasoning).toBe("The capital is Vel.");
+
+    const tags = fromChatResponse({
+      choices: [{ message: { content: "<think>\nCount them.\n</think>\n\n42 burgs" } }]
+    });
+    expect(tags.content).toEqual([{ type: "text", text: "42 burgs" }]);
+    expect(tags.reasoning).toBe("Count them.");
+
+    const cut = fromChatResponse({
+      choices: [{ message: { content: "<think>Still counting" }, finish_reason: "length" }]
+    });
+    expect(cut.content).toEqual([]);
+    expect(cut.reasoning).toBe("Still counting");
+    expect(fromChatResponse({ choices: [{ message: { content: "42" } }] })).not.toHaveProperty("reasoning");
+  });
+
+  it("takes <think> only at the start of the reply, so a reply that mentions the tag keeps its text", () => {
+    const text = "Use the <think> tag to do so. Then more text.";
+    const completion = fromChatResponse({ choices: [{ message: { content: text } }] });
+    expect(completion.content).toEqual([{ type: "text", text }]);
+    expect(completion).not.toHaveProperty("reasoning");
+  });
+
+  it("reads replies sent as content parts, with the thoughts in thinking parts", () => {
+    const completion = fromChatResponse({
+      choices: [
+        {
+          message: {
+            content: [
+              { type: "thinking", thinking: [{ type: "text", text: "Weigh the coasts." }] },
+              { type: "text", text: "Saltmere." }
+            ]
+          }
+        }
+      ]
+    });
+    expect(completion.content).toEqual([{ type: "text", text: "Saltmere." }]);
+    expect(completion.reasoning).toBe("Weigh the coasts.");
   });
 
   it("maps tool_calls to tool_use blocks with parsed arguments", () => {

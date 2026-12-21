@@ -3672,6 +3672,7 @@
   "This segment has no path yet: set both endpoints first": "Denne etape har ingen sti endnu: sæt først begge endepunkter",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Denne transporttype er land — endepunkter skal ligge på land (kyst er fint).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Denne transporttype er vand — endepunkter skal ligge i vand, på en kyst, der rører vand, eller på en sejlbar flod.",
+  "Thought process": "Tankeproces",
   "Thriving": "Blomstrende",
   "Ticks the generals play planning the battle": "Tik, generalerne spiller igennem, når de planlægger slaget",
   "Tile size": "Flisestørrelse",

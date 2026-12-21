@@ -3674,6 +3674,7 @@
   "This segment has no path yet: set both endpoints first": "Cette étape n’a pas encore de tracé : définissez d’abord les deux extrémités",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Ce mode de transport est terrestre — les extrémités doivent être sur terre (la côte convient).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Ce mode de transport est maritime — les extrémités doivent être dans l’eau, sur une côte au contact de l’eau ou sur une rivière navigable.",
+  "Thought process": "Raisonnement",
   "Thriving": "Florissant",
   "Ticks the generals play planning the battle": "Nombre de ticks que les généraux jouent pour préparer la bataille",
   "Tile size": "Taille du motif",

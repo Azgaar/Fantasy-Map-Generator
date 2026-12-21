@@ -60,6 +60,7 @@ export type TranscriptItem =
   | { kind: "question"; text: string; images?: string[] } // images as data URLs
   | { kind: "answer"; text: string; ratingId?: number | null; rating?: "up" | "down" }
   | { kind: "step"; code: string; result?: RunResult }
+  | { kind: "reasoning"; text: string }
   | { kind: "proposal"; proposal: Proposal }
   | { kind: "notice"; text: string }
   | { kind: "divider" }

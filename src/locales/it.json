@@ -3674,6 +3674,7 @@
   "This segment has no path yet: set both endpoints first": "Questo segmento non ha ancora un percorso: imposta prima entrambi i punti finali",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Questo tipo di trasporto è terrestre: i punti finali devono essere sulla terra (va bene anche sulla costa).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Questo tipo di trasporto è acquatico: i punti finali devono essere in acqua, su una costa che tocca l’acqua o su un fiume navigabile.",
+  "Thought process": "Ragionamento",
   "Thriving": "Prospero",
   "Ticks the generals play planning the battle": "Tick che i generali simulano per pianificare la battaglia",
   "Tile size": "Dimensione della tessera",

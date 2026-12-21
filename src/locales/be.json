@@ -3676,6 +3676,7 @@
   "This segment has no path yet: set both endpoints first": "У гэтага адрэзка пакуль няма шляху: спачатку задайце дзве канцавыя кропкі",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Гэты тып транспарту — сухапутны: канцавыя кропкі павінны быць на сушы (прыбярэжная суша дапушчальная).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Гэты тып транспарту — водны: канцавыя кропкі павінны быць у вадзе, на беразе, які тыкаецца вады, або на суднаходнай рацэ.",
+  "Thought process": "Ход разважанняў",
   "Thriving": "Росквіт",
   "Ticks the generals play planning the battle": "Колькасць цікаў, якія палкаводцы прайграюць, плануючы бітву",
   "Tile size": "Памер пліткі",

@@ -3676,6 +3676,7 @@
   "This segment has no path yet: set both endpoints first": "Ten odcinek nie ma jeszcze trasy: najpierw ustaw oba punkty końcowe",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Ten środek transportu jest lądowy — punkty końcowe muszą być na lądzie (wybrzeże jest w porządku).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Ten środek transportu jest wodny — punkty końcowe muszą być na wodzie, na wybrzeżu stykającym się z wodą lub na żeglownej rzece.",
+  "Thought process": "Tok rozumowania",
   "Thriving": "Rozkwit",
   "Ticks the generals play planning the battle": "Liczba tików, które generałowie rozgrywają, planując bitwę",
   "Tile size": "Rozmiar kafelka",

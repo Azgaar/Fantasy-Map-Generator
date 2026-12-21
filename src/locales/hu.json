@@ -3672,6 +3672,7 @@
   "This segment has no path yet: set both endpoints first": "Ennek a szakasznak még nincs útvonala: először adja meg mindkét végpontot",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Ez a közlekedési mód szárazföldi – a végpontoknak szárazföldön kell lenniük (a tengerpart is megfelel).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Ez a közlekedési mód vízi – a végpontoknak vízben, vízzel érintkező parton vagy hajózható folyón kell lenniük.",
+  "Thought process": "Gondolatmenet",
   "Thriving": "Virágzó",
   "Ticks the generals play planning the battle": "Ennyi ütemet játszanak le előre a hadvezérek a csata tervezésekor",
   "Tile size": "Csempeméret",

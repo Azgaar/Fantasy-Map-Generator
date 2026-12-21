@@ -3676,6 +3676,7 @@
   "This segment has no path yet: set both endpoints first": "У цієї ділянки ще немає шляху: спершу задайте обидві кінцеві точки",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Цей тип транспорту — сухопутний: кінцеві точки мають бути на суші (узбережжя підходить).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Цей тип транспорту — водний: кінцеві точки мають бути у воді, на узбережжі, що торкається води, або на судноплавній річці.",
+  "Thought process": "Хід міркувань",
   "Thriving": "Процвітання",
   "Ticks the generals play planning the battle": "Такти, які полководці розігрують, плануючи бій",
   "Tile size": "Розмір плитки",

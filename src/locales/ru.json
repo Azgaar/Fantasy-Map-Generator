@@ -3676,6 +3676,7 @@
   "This segment has no path yet: set both endpoints first": "У этого отрезка ещё нет пути: сначала задайте обе конечные точки",
   "This transport type is land — endpoints must be on land (coastal is fine).": "Это сухопутный транспорт — конечные точки должны быть на суше (побережье подходит).",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "Это водный транспорт — конечные точки должны быть в воде, на побережье у воды или на судоходной реке.",
+  "Thought process": "Ход рассуждений",
   "Thriving": "Процветание",
   "Ticks the generals play planning the battle": "Такты, которые полководцы проигрывают, планируя битву",
   "Tile size": "Размер плитки",

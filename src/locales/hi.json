@@ -3672,6 +3672,7 @@
   "This segment has no path yet: set both endpoints first": "इस खंड का अभी कोई पथ नहीं है: पहले दोनों अंतिम बिंदु सेट करें",
   "This transport type is land — endpoints must be on land (coastal is fine).": "यह परिवहन प्रकार भूमि है — अंतिम बिंदु भूमि पर होने चाहिए (तटीय ठीक है)।",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "यह परिवहन प्रकार जल है — अंतिम बिंदु पानी में, पानी को छूने वाले तट पर, या नौगम्य नदी पर होने चाहिए।",
+  "Thought process": "विचार प्रक्रिया",
   "Thriving": "फलता-फूलता",
   "Ticks the generals play planning the battle": "युद्ध की योजना बनाते हुए सेनापति कितने टिक खेलकर देखते हैं",
   "Tile size": "टाइल का आकार",

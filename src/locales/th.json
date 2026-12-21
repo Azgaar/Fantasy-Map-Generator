@@ -3670,6 +3670,7 @@
   "This segment has no path yet: set both endpoints first": "ช่วงนี้ยังไม่มีเส้นทาง: ตั้งจุดปลายทั้งสองก่อน",
   "This transport type is land — endpoints must be on land (coastal is fine).": "ประเภทการขนส่งนี้เป็นทางบก — จุดปลายต้องอยู่บนแผ่นดิน (ชายฝั่งก็ได้)",
   "This transport type is water — endpoints must be in water, on a coast touching water, or on a navigable river.": "ประเภทการขนส่งนี้เป็นทางน้ำ — จุดปลายต้องอยู่ในน้ำ บนชายฝั่งที่ติดน้ำ หรือบนแม่น้ำที่เดินเรือได้",
+  "Thought process": "กระบวนการคิด",
   "Thriving": "รุ่งโรจน์",
   "Ticks the generals play planning the battle": "จำนวนติกที่แม่ทัพใช้วางแผนการรบ",
   "Tile size": "ขนาดไทล์",

@@ -81,7 +81,9 @@ export function toChatTools(tools: ToolDefinition[]): ChatMessage[] {
 export function fromChatResponse(json: {
   choices?: {
     message?: {
-      content?: string | null;
+      content?: MessageContent;
+      reasoning?: string | null; // Ollama, OpenRouter
+      reasoning_content?: string | null; // DeepSeek, vLLM, llama.cpp
       tool_calls?: {
         id: string;
         function: { name: string; arguments: string };
@@ -99,8 +101,9 @@ export function fromChatResponse(json: {
 }): Completion {
   const message = json.choices?.[0]?.message ?? {};
   const content: (TextBlock | ToolUseBlock)[] = [];
+  const { text, reasoning } = splitReasoning(message.content, message.reasoning ?? message.reasoning_content);
 
-  if (message.content) content.push({ type: "text", text: message.content });
+  if (text) content.push({ type: "text", text });
   for (const call of message.tool_calls ?? []) {
     content.push({
       type: "tool_use",
@@ -118,8 +121,42 @@ export function fromChatResponse(json: {
   return {
     content,
     truncated: json.choices?.[0]?.finish_reason === "length",
-    usage: { input: (json.usage?.prompt_tokens ?? 0) - cached, output: json.usage?.completion_tokens ?? 0, cached }
+    usage: { input: (json.usage?.prompt_tokens ?? 0) - cached, output: json.usage?.completion_tokens ?? 0, cached },
+    ...(reasoning ? { reasoning } : {})
   };
+}
+
+/** A reply's content: text, or parts as Mistral's reasoning models send, with the thoughts in "thinking" parts */
+type ContentPart = { type?: string; text?: string; thinking?: string | { type?: string; text?: string }[] };
+type MessageContent = string | ContentPart[] | null;
+
+// Thoughts inline in the reply come first, in a <think> block that a cut-off reply leaves unclosed
+const THINK_BLOCK = /^\s*<think>([\s\S]*?)(?:<\/think>|$)/;
+
+function partsText(content: MessageContent | undefined): { text: string; thinking: string } {
+  if (!Array.isArray(content)) return { text: content ?? "", thinking: "" };
+  const text = content.map(part => (part.type === "text" && part.text) || "").join("");
+  const thinking = content
+    .filter(part => part.type === "thinking")
+    .map(({ thinking }) =>
+      typeof thinking === "string" ? thinking : (thinking ?? []).map(piece => piece.text ?? "").join("")
+    )
+    .join("");
+  return { text, thinking };
+}
+
+/** Separates a reasoning model's thoughts from its reply: servers send them in a field of their own, as thinking
+ * parts or inline in <think> tags, which would otherwise end up in the answer and in what the answer is used for */
+export function splitReasoning(
+  content: MessageContent | undefined,
+  field?: string | null
+): { text: string; reasoning: string } {
+  const parts = partsText(content);
+  const thoughts = [field, parts.thinking].map(thought => thought?.trim() ?? "").filter(thought => thought);
+  const block = THINK_BLOCK.exec(parts.text);
+  if (block?.[1].trim()) thoughts.push(block[1].trim());
+  const text = block ? parts.text.slice(block[0].length) : parts.text;
+  return { text: text.trim(), reasoning: thoughts.join("\n\n") };
 }
 
 function parseArguments(raw: string): ToolInput {
@@ -141,9 +178,11 @@ const outputLimit = (baseUrl: string) =>
 
 export async function completeOpenAI(
   baseUrl: string,
-  { provider, key, model, system, messages, tools, signal }: CompletionRequest
+  { provider, key, model, system, messages, tools, signal, onReasoning }: CompletionRequest
 ): Promise<Completion> {
   const openAI = baseUrl === "https://api.openai.com/v1";
+  // A local model can think for minutes: its thoughts are streamed so they show while it works
+  const stream = provider === "local" && Boolean(onReasoning);
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     signal,
@@ -153,10 +192,77 @@ export async function completeOpenAI(
       messages: toChatMessages(system, messages, provider === "gemini"),
       tools: toChatTools(tools),
       ...(openAI ? { max_completion_tokens: 4096 } : { max_tokens: outputLimit(baseUrl) }),
-      ...(openAI && /^gpt-6-(sol|luna)$/.test(model) ? { reasoning_effort: "none" } : {})
+      ...(openAI && /^gpt-6-(sol|luna)$/.test(model) ? { reasoning_effort: "none" } : {}),
+      ...(stream ? { stream: true, stream_options: { include_usage: true } } : {})
     })
   });
 
   if (!response.ok) throw new Error(await readError(response));
-  return fromChatResponse(await response.json());
+  const isStream = stream && response.headers.get("Content-Type")?.includes("text/event-stream");
+  return fromChatResponse(isStream ? await readChatStream(response, onReasoning!) : await response.json());
+}
+
+type ChatResponse = Parameters<typeof fromChatResponse>[0];
+
+/** Assembles a streamed chat completion into the response it streams, reporting the thoughts as they grow */
+export async function readChatStream(
+  response: Response,
+  onReasoning: (thoughts: string) => void
+): Promise<ChatResponse> {
+  let content = "";
+  let reasoning = "";
+  let finish: string | null = null;
+  let usage: ChatResponse["usage"];
+  const calls: { id: string; name: string; arguments: string }[] = [];
+  const slots = new Map<number, number>(); // a call's stream index → its place in calls
+
+  const read = (data: string) => {
+    if (!data || data === "[DONE]") return;
+    const chunk = JSON.parse(data);
+    if (chunk.error) throw new Error(chunk.error.message || JSON.stringify(chunk.error));
+    if (chunk.usage) usage = chunk.usage;
+    const choice = chunk.choices?.[0];
+    if (!choice) return;
+    const delta = choice.delta ?? {};
+    const parts = partsText(delta.content);
+    const thought = (delta.reasoning ?? delta.reasoning_content ?? "") + parts.thinking;
+    content += parts.text;
+    reasoning += thought;
+    for (const call of delta.tool_calls ?? []) {
+      // a call is continued under its index; a new id at a used index starts another call
+      let at = call.index === undefined ? undefined : slots.get(call.index);
+      if (at === undefined || (call.id && calls[at].id && call.id !== calls[at].id)) {
+        at = calls.push({ id: "", name: "", arguments: "" }) - 1;
+        if (call.index !== undefined) slots.set(call.index, at);
+      }
+      const entry = calls[at];
+      entry.id ||= call.id ?? "";
+      entry.name ||= call.function?.name ?? "";
+      entry.arguments += call.function?.arguments ?? "";
+    }
+    if (choice.finish_reason) finish = choice.finish_reason;
+    if (thought || /^\s*<think>/.test(content)) {
+      const thoughts = splitReasoning(content, reasoning).reasoning;
+      if (thoughts) onReasoning(thoughts);
+    }
+  };
+
+  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const lines = (buffer + value).split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) if (line.startsWith("data:")) read(line.slice(5).trim());
+  }
+  if (buffer.startsWith("data:")) read(buffer.slice(5).trim());
+
+  const toolCalls = calls.map(({ id, name, arguments: args }) => ({ id, function: { name, arguments: args } }));
+  return {
+    choices: [
+      { message: { content, reasoning, ...(toolCalls.length ? { tool_calls: toolCalls } : {}) }, finish_reason: finish }
+    ],
+    usage
+  };
 }

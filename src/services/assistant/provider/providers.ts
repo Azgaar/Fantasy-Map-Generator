@@ -59,6 +59,7 @@ export interface CompletionRequest extends Connection {
   messages: Message[];
   tools: ToolDefinition[];
   signal?: AbortSignal;
+  onReasoning?: (thoughts: string) => void; // a local model's thoughts so far, while it works
 }
 
 export interface Usage {
@@ -71,6 +72,7 @@ export interface Completion {
   content: (TextBlock | ToolUseBlock)[];
   usage: Usage;
   truncated?: boolean; // stopped at the output limit; reasoning models can spend all of it before a word
+  reasoning?: string; // a reasoning model's thoughts, shown apart and never sent back
 }
 
 export interface ProviderSpec {
