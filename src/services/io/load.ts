@@ -312,6 +312,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     grid.cells.f = Uint16Array.from(data[9].split(","), Number);
     grid.cells.t = Int8Array.from(data[10].split(","), Number);
     grid.cells.temp = Int8Array.from(data[11].split(","), Number);
+    const coastlineRepairs = MapRepair.repairCoastline();
     Pack.generate();
     Features.markupPack();
     pack.features = JSON.parse(data[12]);
@@ -369,7 +370,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     if (data[50]) Layers.restore(JSON.parse(data[50]));
     if (data[51]) GraphOverride.restore(JSON.parse(data[51]));
 
-    const repairs = MapRepair.repair();
+    const repairs = [...coastlineRepairs, ...MapRepair.repair()];
 
     Goods.sync();
     Markets.sync();

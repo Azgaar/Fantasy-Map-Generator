@@ -275,3 +275,14 @@ it("removes route links to missing cells when the route points are sound", () =>
   expect(pack.cells.routes).toEqual({ 0: { 1: 0 }, 1: { 0: 0 } });
   expect(repairs).toHaveLength(2);
 });
+
+it("puts grid heights back on their side of the coastline", () => {
+  globalThis.grid = {
+    cells: { h: Uint8Array.from([5, 13, 30, 25]), f: [1, 2, 2, 1] },
+    features: [0, { i: 1, land: false }, { i: 2, land: true }]
+  } as unknown as typeof grid;
+
+  expect(MapRepair.repairCoastline()).toHaveLength(1);
+  expect([...grid.cells.h]).toEqual([5, 20, 30, 19]);
+  expect(MapRepair.repairCoastline()).toEqual([]);
+});

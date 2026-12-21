@@ -11,6 +11,7 @@ import type { Regiment } from "@/model/political/military-generator";
 import { Events } from "@/model/story/events";
 import { Transports } from "@/model/story/journeys/transports-generator";
 import { last } from "@/utils/array-utils";
+import { SEA_LEVEL } from "@/utils/height-utils";
 import { log } from "@/utils/logger";
 
 class MapRepairService {
@@ -35,6 +36,19 @@ class MapRepairService {
       ...this.repairEvents(),
       ...this.findMissingTransports()
     ];
+  }
+
+  /** the pack is rebuilt from the grid, so called before the repair */
+  repairCoastline(): string[] {
+    const { cells, features } = grid;
+    let repaired = 0;
+    for (let cell = 0; cell < cells.h.length; cell++) {
+      const feature = features[cells.f[cell]];
+      if (!feature || feature.land === cells.h[cell] >= SEA_LEVEL) continue;
+      cells.h[cell] = feature.land ? SEA_LEVEL : SEA_LEVEL - 1;
+      repaired++;
+    }
+    return repaired ? [`${repaired} grid cells are on the wrong side of the sea level. Restoring the coastline`] : [];
   }
 
   /** logs the repairs and the rules the map still breaks; a sound map logs nothing */
