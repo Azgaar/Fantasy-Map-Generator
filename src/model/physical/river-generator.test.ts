@@ -288,10 +288,32 @@ describe("locked rivers", () => {
       { i: 4, type: "lake", inlets: [7] }
     ] as unknown as typeof pack.features;
 
-    internals.linkLockedLakes([{ river: river(1, [0, 1, 2, 10]), flux: [] }]);
+    pack.rivers = [river(1, [0, 1, 2, 10]), river(7, [8, 9, 10])];
+
+    internals.linkLockedLakes([{ river: pack.rivers[0], flux: [] }]);
 
     expect(pack.features[3].outlet).toBe(1);
     expect(pack.features[4].inlets).toEqual([7, 1]);
+  });
+
+  it("makes the inlets left without a parent tributaries of the lake outlet, with no loop", () => {
+    pack.cells.f = Uint16Array.from([3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]);
+    pack.features = [
+      0,
+      { i: 1, type: "island" },
+      { i: 2, type: "ocean" },
+      { i: 3, type: "lake", inlets: [5, 6, 7] }
+    ] as unknown as typeof pack.features;
+    pack.rivers = [
+      river(1, [0, 1, 2], { parent: 7 }), // the locked outlet, flowing into an inlet
+      river(5, [3, 4, 0], { parent: 9 }), // its parent was dropped for the locked river
+      river(6, [5, 6, 0], { parent: 5 }),
+      river(7, [7, 8, 0])
+    ];
+
+    internals.linkLockedLakes([{ river: pack.rivers[0], flux: [] }]);
+
+    expect(pack.rivers.map(r => r.parent)).toEqual([7, 1, 5, 7]);
   });
 
   it("captures the flux along locked rivers for a regeneration", () => {
