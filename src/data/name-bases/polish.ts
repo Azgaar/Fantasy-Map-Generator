@@ -840,7 +840,7 @@ sh => sz | foreign
 c(?=[eiy]) => k | foreign`
   ],
   // a noun's gender shows in its ending; velar, soft and l stems take theirs from the join rules
-  grammar: String.raw`
+  grammar: `
 f: a$
 pl: (?:[iy]|[iy]ce|lce)$
 n: [oeę]$

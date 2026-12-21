@@ -1,5 +1,6 @@
 import Alea from "alea";
 import { polygonArea } from "d3";
+import { COASTLINE_CURVES } from "@/model/options/options-schema";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
 import type { Meaning, Named } from "@/types/names";
 import { TYPED_ARRAY_MAX } from "@/utils/array-utils";
@@ -372,6 +373,7 @@ class FeatureModule {
       if (typeof value !== expected || (expected === "number" && !Number.isFinite(value)))
         throw new Error(`The coastline setting ${key} must be a ${expected}`);
     }
+    if (settings.curve) requireOneOf(settings.curve, COASTLINE_CURVES, "The coastline curve");
     feature.coastline = { ...base, ...settings };
   }
 

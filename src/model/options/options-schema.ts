@@ -34,6 +34,9 @@ const EDIT_MODES = [
 /** the burg request at its maximum stands for "as many burgs as the land supports" */
 export const AUTO_BURG_LIMIT = 1000;
 
+/** how the points of a coastline are joined */
+export const COASTLINE_CURVES = ["default", "bundle", "catmullRom", "linear"] as const;
+
 const LABEL_TYPES = ["state", "province", "burg", "river", "route", "added"] as const;
 const LABEL_MODES = ["auto", "short", "full"] as const;
 const TRANSPORT_DOMAINS = ["land", "water", "air", "stay"] as const;
@@ -205,7 +208,8 @@ const coastlineSettings = z.strictObject({
   roughnessContrast: nonNegative,
   roughnessScale: nonNegative,
   lakeSmoothThreshMult: nonNegative,
-  variant: count
+  variant: count,
+  curve: z.enum(COASTLINE_CURVES)
 });
 
 /** a relief rule: which land cells it claims, and the relief it places there */

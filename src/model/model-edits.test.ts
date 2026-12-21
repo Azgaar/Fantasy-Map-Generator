@@ -958,7 +958,7 @@ describe("Biomes and Features", () => {
       features: [0, { i: 1, type: "lake", subtype: "freshwater" }, { i: 2, type: "island", subtype: "lake_island" }]
     });
     vi.stubGlobal("styles", { lakes: { groups: { freshwater: {}, salt: {} } } });
-    vi.stubGlobal("options", { map: { coastline: { enabled: true, maxDepth: 4 } } });
+    vi.stubGlobal("options", { map: { coastline: { enabled: true, maxDepth: 4, curve: "default" } } });
     Features.setSubtype(1, "salt");
     expect(pack.features[1].subtype).toBe("salt");
     expect(() => Features.setSubtype(1, "sea")).toThrow("The subtype must be one of");
@@ -967,8 +967,9 @@ describe("Biomes and Features", () => {
     expect(pack.features[1].group).toBe("salt");
     expect(() => Features.setGroup(2, "salt")).toThrow("not a lake");
     Features.setCoastline(1, { maxDepth: 2 });
-    expect(pack.features[1].coastline).toEqual({ enabled: true, maxDepth: 2 });
+    expect(pack.features[1].coastline).toEqual({ enabled: true, maxDepth: 2, curve: "default" });
     expect(() => Features.setCoastline(1, { maxDepth: "2" } as never)).toThrow("must be a number");
+    expect(() => Features.setCoastline(1, { curve: "wavy" } as never)).toThrow("The coastline curve must be one of");
     Features.setCoastline(1, null);
     expect("coastline" in pack.features[1]).toBe(false);
   });

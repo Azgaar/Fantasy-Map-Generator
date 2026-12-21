@@ -114,7 +114,7 @@ To give land to another state, province, culture, religion, biome or zone, open 
 
 ### How do I make the coastlines more rugged or smoother?
 
-Open Tools -> Coastlines and pick a preset (Smooth, Rocky, Fjords, Skerries) or tune roughness and bays, for the whole map or a single island or lake. It changes only how the shore is drawn; to move the coast itself, edit the heightmap. See https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Coastline-Editor
+Open Tools -> Coastlines and pick a preset (Smooth, Rocky, Fjords, Skerries) or tune roughness and bays, for the whole map or a single island or lake. For straight lines set Curve to Linear there. It changes only how the shore is drawn; to move the coast itself, edit the heightmap. See https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Coastline-Editor
 
 ### How do I fine-tune the shape of a coastline, lake shore or border?
 

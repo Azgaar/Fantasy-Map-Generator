@@ -26,7 +26,7 @@ import { isElectron } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
-export const VERSION = "1.163.1";
+export const VERSION = "1.163.2";
 export const PREVIOUS_VERSION = localStorage.getItem("version");
 
 export function parseMapVersion(version: string): string {

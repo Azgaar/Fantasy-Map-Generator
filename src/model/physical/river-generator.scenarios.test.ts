@@ -36,3 +36,21 @@ it("leaves no river its own ancestor when a new climate redraws the rivers", asy
       }
   }
 });
+
+it.each(["outlet", "inlet"])(
+  "keeps the inlets of a lake in the basin of its outlet when an %s is locked",
+  async kind => {
+    await generateMap({ seed: "d4", template: "continents", points: 10000 });
+    const openLakes = () =>
+      pack.features.filter(f => f?.type === "lake" && f.outlet && f.inlets?.some(i => i !== f.outlet));
+    for (const { outlet, inlets } of openLakes())
+      Rivers.setLocked(kind === "outlet" ? outlet! : inlets!.find(i => i !== outlet)!, true);
+
+    Rivers.regenerate();
+
+    const basinOf = (id: number) => pack.rivers.find(({ i }) => i === id)!.basin;
+    expect(openLakes().length).toBeGreaterThan(0);
+    for (const { outlet, inlets } of openLakes())
+      for (const inlet of inlets!) expect(basinOf(inlet)).toBe(basinOf(outlet!));
+  }
+);
