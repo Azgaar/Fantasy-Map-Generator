@@ -226,9 +226,13 @@ t,
 
 [data-layer="rivers"] {
   stroke: none;
-  mask: url(#land);
   cursor: pointer;
   fill-rule: nonzero;
+}
+
+/* not on the layer: a group opacity inside a mask makes Chrome stall on the relief above */
+[data-layer="rivers"] > g {
+  mask: url(#land);
 }
 
 [data-layer="burgIcons"] [data-group="anchors"] {

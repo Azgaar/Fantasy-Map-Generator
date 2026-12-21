@@ -4,32 +4,27 @@
 
 ## Recommended Implementation
 
-What the experiments so far conclude ([Done](#done)). The evidence is below; R1, R2 and R8 still set the numbers.
+What the experiments so far conclude ([Done](#done)), the zoom measurements of
+[2026-12-21](#relief-canvas-in-the-layer-stack) most of all.
 
+- **Relief first, and alone.** It is the only layer whose move to a canvas was measured to change what the user
+  sees. With relief on a canvas, hiding the whole ocean gained nothing on Frostbite.
+- **One element per layer.** The map is a stack of elements, one per layer: an SVG root, or a canvas for a GPU
+  layer. Never a canvas in a `foreignObject` (#1352, #2066).
+- **Judge by what reaches the screen:** frames shown during the gesture and lag after it. Not GPU time, not CPU
+  sums, not frame intervals.
+- **Stop after relief.** Try it by hand; another layer moves only if lag can still be felt.
 - **Cull first, keep SVG where culling works.** Labels, burg icons, markers, routes and rivers stay SVG
-  (barrulus's fork). The ocean `<image>` cache (#1967) stays until a GPU ocean replaces it.
+  (barrulus's fork). The ocean `<image>` cache (#1967) stays.
 - **GPU from map data, never from SVG bitmaps.** Producing bitmaps from SVG stays slow (raster view); a CSS
   camera only wins when the CPU rasters.
-- **Raw WebGL2 in one small module.** Every working prototype is raw WebGL2: khalidibnwalid's whole terrain in
-  about 550 lines, #2066's relief in one instanced draw. WebGPU gains little on fragment-bound passes, and
-  three.js waits until the 3D view shares the renderer ([R3](#r3-gpu-api-and-library)).
-- **Main thread, in the camera frame.** `zoom.ts` writes the SVG transforms and draws the GPU layers in the
-  same callback. No worker-owned canvas, no overscanned pixel cache (#2066).
-- **One element per layer.** A GPU layer is its own canvas in the layer stack, never in a `foreignObject`
-  (#1352, #2066). Adjacent terrain layers share one canvas and one pass, toggled by uniforms (khalidibnwalid).
-- **Render scale is the gesture lever.** While the camera moves, GPU layers draw at 1×; full DPR returns on
-  settle, after about 150 ms.
-- **Cell layers read data textures:** the cell-id raster, attribute textures and a coast distance field from a
-  CPU distance transform. Edits update texels; hover and selection are uniforms.
-- **Layers in order**, each behind a switch and kept only if it beats SVG in GPU time:
-  1. Ocean bands and waves: a shader over the coast distance field.
-  2. Texture, heightmap and biomes, in the same pass over the cell-id raster.
-  3. Relief: #2066's draw (instanced sprites, one call), culled on the CPU first, with a texture array
-     rasterized at runtime from every symbol in use, built-in or custom, and rebuilt when a style changes the
-     art. It must beat the keyed SVG reconcile, not #2066's older baseline.
+- **Raw WebGL2 in one small module.** Every working prototype is raw WebGL2; #2066's relief is one instanced
+  draw ([R3](#r3-gpu-api-and-library)).
+- **Main thread, in the camera frame.** `zoom.ts` writes the SVG transforms and draws the canvas in the same
+  callback. No worker-owned canvas, no overscanned pixel cache (#2066).
 - **Precipitation and population stay SVG:** they are cheap there (#2066).
-- **Clicks from data.** Cells through the pack quadtree; icons through #2066's `<use>` stand-ins and
-  `elementFromPoint`, which keep the editors' drag.
+- **Clicks from data.** Relief icons through #2066's `<use>` stand-ins and `elementFromPoint`, which keep the
+  editors' drag.
 - **Export from the SVG renderers** (R7): the one place a GPU layer has a second renderer.
 - **Not to repeat:** per-style SVG fallbacks for a GPU layer, mode switches and comparison panels in shipped
   code (#2066); unculled CPU work per frame and an order-dependent split of `#map` (barrulus's fork); a mesh
@@ -37,65 +32,50 @@ What the experiments so far conclude ([Done](#done)). The evidence is below; R1,
 
 ## Problem Statement
 
-Big maps with heavy styles are slow to navigate. On an Apple M1 Pro at DPR 2, a 10k-cell map on Frostbite
-pans at 30–48 ms a frame when zoomed out; a 100k-cell map with relief on Cinderwood is far worse. The cost is
-the browser painting SVG on the main thread: full-map masks (ocean bands and waves), filters (halos, shadows),
-large textured fills and dense icons. The map is one SVG root whose camera is a transform on `#viewbox`, so
-every frame of a gesture repaints all of it.
+Big maps with heavy styles are slow to navigate, and zoom with relief on is the worst of it: on an Apple M1 Pro
+at DPR 2, a 10k-cell map on Frostbite zooms in at 7 frames a second and stops 5 seconds after the hand does.
 
-Node count is no longer the main problem: labels, relief, burg icons, markers, routes and rivers are already
-viewport-culled. What is left is the per-pixel cost of the layers that culling cannot reduce.
+The cost is the browser's main thread. The map is one SVG root whose camera is a transform on `#viewbox`, so every
+frame of a gesture lays out and paints every element on screen again. Viewport culling keeps labels, burg icons,
+markers, routes and rivers cheap, but it cannot help relief when zoomed out: 12,000–20,000 icons are all in view.
+Full-map masks, filters and textured fills add a cost on heavy styles, but a smaller one: with relief off the SVG,
+hiding the ocean gained nothing.
 
-What users judge is perceived performance: the map follows the hand during a gesture and never stalls. For now speed comes first and rendering quality second: a gesture frame may be coarser as long as it arrives on time, and full quality returns when the view settles.
+What users judge is perceived performance: the map follows the hand during a gesture and never stalls.
 
 ## Solution
 
 **Canvas Layers.** The map is drawn per layer: a layer is either SVG, as today, or drawn on the GPU straight
-from map data. Layers move to the GPU one at a time, heaviest per-pixel cost first; the rest stay SVG.
-
-The preferred shape, to be confirmed by the [required investigations](#required-investigations):
+from map data. Relief moves first; any other layer has to earn it.
 
 - **One element per layer.** A container holds one child per layer in z-order: an SVG root or a canvas.
   Reordering moves one element, toggling shows or hides one. Alternatives: [R2](#r2-layer-composition).
+- **The container owns the camera and the events.** Zoom, clicks, the context menu and tooltips are bound to the
+  container, not to `#map` and `#viewbox`: an event no longer bubbles from one layer's root to another's.
 - **One camera.** Each camera frame writes the transform to every visible SVG root and redraws every visible
   canvas.
-- **Speed over quality during gestures.** While the camera moves, GPU layers draw at a lower render scale and with less detail; on settle they redraw at full scale. Alternatives: [R8](#r8-gesture-frames).
-- **Data as textures.** A GPU layer reads map data from textures: a cell-id raster and per-cell attributes. Its frame cost depends on pixels, not on cell count; an edit updates a few texels; hover is a uniform.
-- **Raw WebGL2.** One small map renderer module draws every canvas layer, one context per canvas, with no
-  library. It runs on every browser FMG supports, and a pass over data textures gains little from WebGPU.
-  Alternatives: [R3](#r3-gpu-api-and-library).
+- **Raw WebGL2.** One small module, no library. It runs on every browser FMG supports. Alternatives:
+  [R3](#r3-gpu-api-and-library).
 - **Editing.** Editors keep their SVG feedback in `#debug`, the top SVG layer. A canvas layer answers clicks
   from map data, not from the DOM ([R6](#r6-hit-testing-from-data)).
 
 ## Dependencies
 
-### FMG 2.0: map data separated from rendering
+### Saving and export
 
-Canvas Layers lands only once a `.map` no longer depends on its stored SVG. Then the map's DOM is not part of
-the file format and can change shape without migrating a single file.
+Since v1.156.0 loading draws every layer from the map data into the live map, and record 5 (the saved SVG) is read
+only by the migrations of older files. So the map's DOM can change shape without migrating a file. Two places still
+clone `#map` as one root and change together with the stack:
 
-Since v1.156.0 a current file no longer does: loading draws every layer from the map data into the live `#map`, and
-record 5 is read only by the auto-update migration of older files. Saving still writes it as a temporary safety
-measure for the next few versions.
-Splitting `#map` into per-layer roots while that holds would mean migrating every old file's SVG into the new
-structure, and keeping that migration forever.
+- **Saving** writes the clone as record 5, a temporary safety measure no current map reads. It is dropped.
+- **Export** (`getMapURL`) assembles one SVG from the layers, in layer order. The viewport layers, relief
+  included, already redraw themselves from data into the clone.
 
-Done when:
-
-1. Every layer has a stateless renderer that draws it from map data and styles, and loading redraws every
-   layer instead of adopting stored SVG.
-2. Loading ignores record 5; saving stops writing it (or writes it only for older generator versions to read).
-3. `auto-update.ts` migrates data and styles only, never SVG.
-4. SVG and PNG exports are built from the renderers, not by cloning `#map`.
-
-This is the FMG 2.0 goal "make world data independent from SVG / DOM manipulation"
-([architecture](../architecture/architecture.md)). It is worth doing for its own sake: smaller files, no
-SVG-shaped migrations, and alternative renderers become possible.
+The rest of the FMG 2.0 goal "make world data independent from SVG / DOM manipulation"
+([architecture](../architecture/architecture.md)) is worth doing for its own sake, but nothing here waits for it.
 
 ### Other dependencies
 
-- **Viewport culling everywhere it applies.** GPU layers must cull before they draw (barrulus's lesson), using
-  the same bounds as the viewport renderer.
 - **The layers registry** as the single owner of layer identity, order and visibility
   ([layers management](layers-management.md)). It gains the choice of element per layer.
 
@@ -112,6 +92,7 @@ SVG-shaped migrations, and alternative renderers become possible.
 | GPU burg icons, SDF burg labels, `LayerHost`                   | barrulus's fork, June–August 2026                                                              | All removed; see below                                                                                                                   |
 | Relief, precipitation, population on raw WebGL2                | [#2066](https://github.com/Azgaar/Fantasy-Map-Generator/pull/2066), prototype                  | Works on 30k icons with editing and export; no consistent smoothness win measured; see below                                             |
 | One fragment shader over per-cell data textures                | [khalidibnwalid/map-generator](https://github.com/khalidibnwalid/map-generator), measured live | Feels instant. Main thread about 1 ms a frame, GPU 4–5 ms at 1×; forced to DPR 2, 16–19 ms. The speed comes mostly from rendering at 1×  |
+| Relief on a WebGL2 canvas between SVG roots                    | Local prototype, 2026-12-21, not kept                                                          | Zoom on the default style 24 → 104 frames a second, on Frostbite 7 → 35–40; see below                                                    |
 
 #### Raster view, in more detail
 
@@ -231,10 +212,55 @@ frames 1,610 → 194 ms), so they do not compare with today's SVG.
   - `foreignObject` needs DOM surgery to zoom smoothly.
   - Each SVG fallback is a second renderer to keep aligned, as barrulus's fork found.
 
+#### Relief canvas in the layer stack
+
+A throwaway prototype on 1.163.1, 2026-12-21: the live map's layers moved into separate SVG roots, relief drawn on a
+WebGL2 canvas in its slot. Seed 42, 10k cells, 1600×1000 at DPR 2, headless Chrome 159 on an M1 Pro GPU, zooming in
+from 1× by the [gesture below](#testing-decisions). One to three runs per case.
+
+| Style      | Relief icons | Relief in SVG                | Relief on canvas                   |
+| ---------- | ------------ | ---------------------------- | ---------------------------------- |
+| Default    | 12,400       | 24 frames/s, 0.7 s of lag    | 104 frames/s, 0.03 s               |
+| Cinderwood | 6,600        | 17 frames/s, 1.8 s of lag    | 57 frames/s, 0.05 s                |
+| Frostbite  | 20,000       | 7 frames/s, 5 s of lag       | 35–40 frames/s, 0.2 s              |
+
+- Zooming out gains less: nothing on the default style, about 2× on the two heavy ones.
+- **One element per layer costs nothing.** 13 SVG roots with the canvas among them ran as fast as a split in two.
+  Splitting alone, with relief still SVG, gained little beyond removing the [stalls](#stalls-between-layers).
+- **GPU time says the opposite of the screen.** On the default style it rose from 12 to 14 ms a frame while the
+  frames shown went from 24 to 104 a second: the gain is main-thread work that no longer happens.
+- **The ocean is not the next bottleneck.** With relief on the canvas, hiding the ocean layer on Frostbite changed
+  nothing (35 frames/s both ways). What holds that style at 35–40 is not known yet.
+- **A lower render scale while moving gained nothing** for relief.
+- **Canvas 2D is a weaker option:** 59 frames/s on the default style, 16 ms of main thread a frame against 9.
+- All icons went up once and were drawn in one instanced call, with no culling and no work per icon per frame.
+- The SVG column leaves out the [rivers stall](#stalls-between-layers), which is fixed.
+- Not covered: 100k cells, panning, Safari, Firefox, clicks on relief.
+
+#### Stalls between layers
+
+In one SVG root, a layer or group with an opacity, a mask or a filter can make Chrome sort every icon drawn above it one
+by one. Milliseconds a frame at 1×, default style, 12,400 relief icons (2026-12-21):
+
+| Case                                                        | One root | Without the effect | One root per layer |
+| ----------------------------------------------------------- | -------- | ------------------ | ------------------ |
+| Rivers under relief: a group opacity inside the layer mask  | 1,312    | 75                 | 65                 |
+| Emblems (opacity 0.9) with relief dragged above them        | 218–329  | 57–70              | 60                 |
+| Goods (groups at 0.9) with relief dragged above them        | 311      | 62                 | not measured       |
+| Emblems in the default order, relief off                    | 37       | 20                 | not measured       |
+
+- Rivers were the only stall in the default layer order. It is fixed: the land mask sits on the river groups.
+- Emblems and goods wait for phase 1, which removes the cause. Before it, their opacity would have to move from the
+  layer to each icon, with a migration of every saved style.
+- No other layer stalls with relief directly above it, whatever opacity its style sets, and no preset does.
+
 #### Settled
 
 | Question                  | Options                                                                | Choice                                                                                                                                                                |
 | ------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First GPU layer           | Ocean bands and waves; terrain fills; relief                           | Relief: the only one with a gain on screen (2026-12-21)                                                                                                               |
+| Layer composition         | [R2](#r2-layer-composition)'s options                                  | A, one element per layer: no measured cost, and no split that depends on the layer order                                                                              |
+| What decides a move       | GPU time per layer; frames shown and lag in a real gesture             | Frames shown and lag: GPU time rose where the screen got four times faster                                                                                            |
 | Raster or GPU-native      | SVG raster caching; textures of SVG bitmaps; GPU rendering from data   | GPU from data, per layer                                                                                                                                              |
 | WebGPU only               | WebGPU only; WebGPU with a WebGL2 fallback; WebGL2 only                | WebGL2 only: WebGPU is missing on older Safari, parts of Firefox and older tablets, and gains little on these passes. WebGPU returns only with a measured gain        |
 | Speed or quality          | Full quality every frame; speed first, quality on settle               | Speed first. Gesture frames may drop render scale and detail; full quality returns on settle                                                                          |
@@ -243,15 +269,14 @@ frames 1,610 → 194 ms), so they do not compare with today's SVG.
 | Canvas in `foreignObject` | One SVG root with canvases inside; separate elements                   | Separate elements: #1352 dropped it after a day, #2066 needed DOM surgery to zoom smoothly                                                                            |
 | Icon artwork              | Pre-baked PNG atlases; textures built at runtime from the icon symbols | Runtime from symbols: custom icons cannot be pre-baked, and one path serves built-in and custom icons alike. A style change that alters the art rebuilds the textures |
 
-### Required investigations
+### Investigations
+
+R1 is answered for relief and R2 is settled. The others are options for a layer after relief and block nothing.
 
 #### R1. Cost per layer
 
-Frame time on a 100k-cell map with relief, Cinderwood and Frostbite, at 2× and 8× zoom, with each layer
-turned off in turn: headed Chromium on a GPU at DPR 2, one preset per run. Picks the first GPU layers. Each
-candidate's GPU approach then gets a GPU-time budget in nanoseconds per device pixel.
-
-Expected first candidates:
+For each layer after relief: the zoom gesture with that layer hidden, against the same map with it shown. No
+difference on screen, no GPU version. The table holds the expected reasons, not measurements, except for relief.
 
 | Layer                      | Why SVG is slow                                           | GPU approach                                                                 |
 | -------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -261,7 +286,7 @@ Expected first candidates:
 
 Not expected: labels, burg icons, markers, routes and rivers. Culling already keeps them cheap.
 
-**Map data on the GPU.** FMG's `pack` cells are irregular Voronoi polygons, not a grid, so per-cell data needs a
+**Map data on the GPU,** if a cell layer ever moves. FMG's `pack` cells are irregular Voronoi polygons, not a grid, so per-cell data needs a
 lookup per pixel:
 
 - A **cell-id raster**: pack polygons drawn once into an integer texture, rebuilt only when the map is
@@ -280,17 +305,16 @@ How SVG and GPU layers share one z-order that users reorder freely.
 
 | Option                                 | How                                                                           | For                                                                                                                   | Against                                                                                                                    |
 | -------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| A. One element per layer (preferred)   | A container with one SVG root or canvas per layer                             | No grouping logic; reorder moves one element; the browser merges consecutive SVG roots into shared compositing layers | One backing store per visible canvas (about 23 MB at 1600×900, DPR 2); in WebGL2 one context per canvas, at most about 16  |
+| A. One element per layer (chosen)      | A container with one SVG root or canvas per layer                             | No grouping logic; reorder moves one element; the browser merges consecutive SVG roots into shared compositing layers | One backing store per visible canvas (about 23 MB at 1600×900, DPR 2); in WebGL2 one context per canvas, at most about 16  |
 | B. Grouped runs                        | Consecutive layers of one kind share an element; regroup on reorder or toggle | Fewest canvases and contexts                                                                                          | The `LayerHost` problem: a split that depends on order, two code paths, reconciliation on every reorder                    |
 | C. GPU layers in one canvas, SVG above | All GPU layers in one canvas at the bottom, one SVG root on top               | One canvas, one context, simplest compositing                                                                         | Constrains order: no SVG layer may sit between GPU layers, so users cannot reorder freely                                  |
 | D. Everything on the GPU               | One canvas for the whole map; SVG only for editor feedback and export         | Fastest; one renderer, shareable with the 3D view                                                                     | Every layer and style option rewritten; the end state of many iterations, not a start                                      |
 | E. `foreignObject` (ruled out)         | A canvas inside the SVG at the layer's slot                                   | Keeps one SVG root                                                                                                    | Safari bugs with transformed `foreignObject`, pointer quirks, export special cases (#1352); zoom needs DOM surgery (#2066) |
 | F. three.js DOM overlays               | `CSS3DRenderer` or `SVGRenderer` around one canvas                            | Comes with three.js                                                                                                   | Overlays sit wholly above or below the canvas; no interleaving                                                             |
 
-To measure for A, B and C: frame time and GPU memory with 1, 4, 8 and 15 canvases; context behaviour of the
-WebGL2 fallback; reorder and toggle cost; GPU time of adjacent GPU layers as separate full-screen passes against
-one merged pass. A is preferred unless canvas memory, contexts or per-pixel cost rule it out; then B only for
-adjacent GPU layers, inside the renderer, not as a system-wide split.
+A is chosen: with relief on the only canvas it needs one context, and its cost was not measurable. If more GPU layers
+follow, measure canvas memory and contexts again; adjacent ones may then share a canvas inside the renderer (B), never
+as a system-wide split.
 
 Every full-screen pass pays the per-pixel cost again, so adjacent GPU layers drawn as one pass are likely: the
 bottom run (ocean, lakes, landmass, texture, heightmap, biomes) is rarely split by users. khalidibnwalid's
@@ -346,11 +370,12 @@ the export resolution, as khalidibnwalid's poster export does: faster and sharpe
 
 #### R8. Gesture frames
 
-Perceived speed is decided while the camera moves. Options, combinable:
+Not needed for relief: drawing its canvas at 1× while moving gained nothing. Options for a per-pixel-heavy layer,
+combinable:
 
 | Option                       | How                                                                                                                  | For                                                         | Against                                                                                                                                                               |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lower render scale (default) | GPU layers draw at 1× or below while moving, at full scale on settle                                                 | 4× fewer pixels at DPR 2; khalidibnwalid's main lever       | Softer image while moving; a visible refine on settle                                                                                                                 |
+| Lower render scale           | GPU layers draw at 1× or below while moving, at full scale on settle                                                 | 4× fewer pixels at DPR 2; khalidibnwalid's main lever       | Softer image while moving; a visible refine on settle                                                                                                                 |
 | Less detail                  | Shaders skip fine noise and small features while moving                                                              | Free to add                                                 | Small gain in khalidibnwalid's shader                                                                                                                                 |
 | Reproject the last frame     | Keep the settled frame as a texture and transform it while moving; redraw on settle or when the zoom leaves 0.4–2.5× | Constant cost per frame, however heavy the layer            | Empty edges when panning past the frame; stale when zooming. For cheap layers no gain: #2066's 2× overscan cost 61 MB with no consistent smoothness win in timed runs |
 | Adaptive scale               | Pick the gesture scale from the last frames' GPU time to hold the display rate                                       | Holds the frame rate on weak GPUs; full quality where cheap | A feedback loop to tune; scale may flicker                                                                                                                            |
@@ -360,18 +385,46 @@ To measure: GPU time and felt smoothness of each at DPR 2 on the heavy presets; 
 
 ## Implementation Plan
 
-| Phase              | Work                                                                                                                                                                                                                                         | Depends on              |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| 0. Investigate     | R1–R8, as spikes outside the main code                                                                                                                                                                                                       | Nothing; can start now  |
-| 1. Data-only maps  | Every layer redrawn from data on load; record 5 ignored; exports built from renderers (R7)                                                                                                                                                   | FMG 2.0 work            |
-| 2. Layer stage     | The registry creates one element per layer (or R2's choice), all SVG; single-root assumptions migrated (46 files, about 146 `#viewbox` references, 21 to `#map`); the whole-map style filter moves to the container. Same pixels, same speed | Phase 1, R2             |
-| 3. Map renderer    | The GPU renderer singleton (R3's choice), the shared camera, gesture frames (R8), map data as textures, hit testing from data (R6). No layer moved yet                                                                                       | Phase 2, R3, R5, R6, R8 |
-| 4. First GPU layer | R1's top candidate, likely ocean bands and waves, behind a per-layer switch; visual parity with its SVG renderer; measured against it in GPU time                                                                                            | Phase 3, R1             |
-| 5. More layers     | One at a time, each kept only if the measurement shows a clear gain                                                                                                                                                                          | Phase 4                 |
-| Later              | three.js or WebGPU once the 3D view shares the renderer; WebGPU compute for fields the CPU makes slowly                                                                                                                                      | Phase 3                 |
+Each phase ships on its own and leaves the map working. The [100k map](#testing-decisions) is measured before the
+first and after the last.
 
-Each phase ships on its own and leaves the map working. Phase 2 changes no pixels, so a regression there is a
-structure problem, not a rendering one.
+### 1. One element per layer, all SVG
+
+- The layers registry creates one SVG root per layer inside one container, keeps their order and toggles them.
+  `defs` stay in one place: `url(#…)` references work across the roots of a document.
+- The container takes over from `#map` and `#viewbox`:
+  - the d3 zoom, the click, context menu and hover handlers, and the editors' and brushes' own handlers;
+  - the camera: `zoom.ts` writes one transform to every root;
+  - pointer to map coordinates, computed from the camera rather than from an element's matrix;
+  - the whole-map style filter.
+- An empty part of a root lets the pointer through to the layers under it.
+- Saving drops record 5 and export assembles the layers ([Dependencies](#saving-and-export)).
+- About 150 `#viewbox` references in 46 files move over.
+- Done when the map looks, exports and edits as before, zooms no slower, and relief dragged above emblems or goods no
+  longer [stalls](#stalls-between-layers). No pixel changes, so a regression here is
+  a structure problem, not a rendering one.
+
+### 2. Relief on WebGL2
+
+- The relief layer's element becomes a canvas. One instanced draw takes every icon (position, size, texture
+  layer) from a buffer that changes only when relief or its style does; the camera is a uniform.
+- Icon textures are rasterized at runtime from every symbol in use, built-in or custom, and rebuilt when a style
+  changes the art.
+- No culling to begin with: the prototype drew 20,000 icons without it. Cull only if the 100k map needs it.
+- Clicks, tooltips and the Relief Editor's drag and brushes work from `pack.relief`
+  ([R6](#r6-hit-testing-from-data)).
+- The SVG renderer stays for export only.
+- A lost WebGL context is restored and redrawn.
+- Done when relief looks the same at a settled view, edits as before, and the frames shown match the table
+  [above](#relief-canvas-in-the-layer-stack).
+
+### 3. Stop and try it by hand
+
+- Zoom and pan the default style, Cinderwood and Frostbite on a real screen, and measure the 100k map.
+- If it feels right, the work ends here.
+- If lag can still be felt, find the layer by hiding layers one at a time in the same gesture (R1), and move only that
+  one. Cell textures, the coast distance field, a shared terrain pass and gesture frames (R8) are built only for a
+  layer that needs them.
 
 ## User Stories
 
@@ -393,39 +446,39 @@ structure problem, not a rendering one.
 
 - **The layers registry decides the element.** A layer declares whether it is drawn as SVG or on the GPU. The
   registry creates the element, keeps the order and toggles visibility; nothing else touches the stack.
-- **A map renderer singleton** owns the WebGL2 contexts, one per GPU canvas, and the shared camera. A GPU
-  layer gives it a draw function and its data; it does not own a context.
-- **The camera** stays in `zoom.ts`. Per frame it writes the SVG transforms and asks the map renderer to draw.
+- **The camera** stays in `zoom.ts`. Per frame it writes the SVG transforms and asks the GPU layers to draw.
   Input handlers only update the camera; drawing happens once per animation frame.
-- **Speed first.** The map renderer owns the render scale: lower while the camera moves, full on settle
-  ([R8](#r8-gesture-frames)). A GPU layer may also skip detail while moving.
-- **Map data as textures.** The map renderer owns the cell-id raster and the attribute textures, rebuilt on
-  regenerate and updated texel by texel on edits. Hover and selection are uniforms, never uploads.
-- **No migration.** Nothing in a `.map` describes the DOM once the FMG 2.0 dependency is met, so old files open
-  through the same data path as new ones.
+- **No shared GPU renderer yet.** Relief owns its context, program and textures in one module. What a second GPU
+  layer would share is taken out of it when there is one.
+- **No migration.** Nothing in a `.map` describes the DOM, so old files open through the same data path as new ones.
 - **A GPU layer keeps an SVG renderer** for SVG export only. That is the one place two renderers of a layer
   coexist, and export tests keep them visually aligned.
-- **Culling first.** A GPU layer culls on the CPU before it uploads or draws, with the viewport renderer's
-  bounds.
+- **No work per icon per frame.** A gesture frame changes uniforms, never buffers.
 
 ## Testing Decisions
 
-- Every performance claim comes from headed Chromium on a GPU at DPR 2, against the current SVG path, with
-  interleaved rounds and medians. `npm run benchmark` rasters on the CPU and only guards page work.
-- Perceived performance is judged on gesture frames: the 95th-percentile frame during pan and zoom, main-thread
-  time per frame, and GPU time per layer from timer queries (`EXT_disjoint_timer_query_webgl2`). Frame intervals alone can hide GPU cost.
-- The browser stays visible during a run: a hidden or occluded page throttles animation frames.
+- **The gesture.** Real wheel input on a GPU at DPR 2, zooming in from 1×, where all relief is in view: 80 wheel events
+  of 20 px, one every 8 ms, sent on time whether or not the page keeps up. Input that waits for the page hides the lag.
+- **The measure.** Frames that reached the screen a second (`PipelineReporter` in a Chrome trace) and lag: the time from
+  the last event sent to the last one handled. Main-thread and GPU time explain a result, they never decide it.
+- **The maps.** 10k cells on the default style, Cinderwood and Frostbite, relief on, against the SVG path in the same
+  run.
+- **100k cells, twice only:** once before any of this work (`884247687`) and once after all of it, on Cinderwood with
+  relief on. A 100k map is too slow to test in between.
+- **The hand decides.** A number that cannot be felt on a real screen is not a gain.
+- `npm run benchmark` rasters on the CPU and only guards page work.
+- The browser stays visible during a headed run: a hidden or occluded page throttles animation frames.
 - One browser and one preset per run: the measurements are heavy enough to stall the machine.
 - A GPU layer is compared with its SVG renderer at settled views by a perceptual diff with a tolerance.
-  Gesture frames are not compared.
-- Unit tests cover the stack: order, toggling, reordering, the camera reaching every root, export assembling
-  one SVG in layer order.
+- Unit tests cover the stack: order, toggling, reordering, the camera reaching every root, events reaching the
+  container, export assembling one SVG in layer order.
 
 ## Out of Scope
 
 - Raster caching of SVG in any form, and textures made from SVG bitmaps of the map. Icon artwork rasterized
   once into sprite textures is not caching and stays in scope.
-- GPU labels and burg icons, unless R1 shows they dominate after culling.
+- GPU labels and burg icons, unless they are the lag that is left after relief.
+- A GPU ocean, terrain fills and data textures, unless phase 3 finds one of them to be the lag.
 - Rendering the 3D view with the same renderer. Planned later, not in this work.
 
 ## Further Notes

@@ -40,6 +40,17 @@ Each slider has a reset arrow. For the whole map, it brings the value back to th
 * **Variant** — reshuffles where the calm and rough stretches fall, `0`–`99`, keeping the same look. Change it when the shape is right but a bay landed in the wrong place
 * **Calmer lakes** — how much calmer lake shores are than the sea, default `2`. `1` makes lakes as rough as the sea, `0` makes every lake shore rough, high values give glassy lakes. Hidden when an island is selected
 
+## Curve
+
+**Curve** sets how the points of the shore are joined. It works with _Natural shores_ on or off:
+
+* **Default** — soft arcs along calm shores, detailed lines along rough ones
+* **Bundle** — the softest shore: it rounds off the small details
+* **Cubic Catmull-Rom** — a smooth curve through every point
+* **Linear** — straight lines, no smoothing. Turn _Natural shores_ off as well to get plain polygons
+
+Presets keep the curve, except _Default_, which resets it.
+
 ## Previews
 
 The previews are built from the map itself: the selected feature, or every island and lake of the map, each drawn with the settings that apply to it.

@@ -84,6 +84,7 @@ interface ProviderOptions {
   tools: Tool[]; // map tools, beside the knowledge ones
   context: () => Promise<string>;
   onStatus?: (status: string) => void;
+  onReasoning?: (thoughts: string) => void;
   images?: string[]; // data URLs the user attached to the question
 }
 
@@ -92,7 +93,7 @@ export async function askProvider(
   question: string,
   onItem: (item: TranscriptItem) => void,
   signal: AbortSignal,
-  { tools: mapTools, context, onStatus, images = [] }: ProviderOptions
+  { tools: mapTools, context, onStatus, onReasoning, images = [] }: ProviderOptions
 ): Promise<void> {
   const tools = [...KNOWLEDGE, ...mapTools];
   const definitions = tools.map(tool => tool.definition);
@@ -106,6 +107,19 @@ export async function askProvider(
   let said = ""; // answers shown for this question
   let proposed = false;
   let nudged = false;
+  // The thoughts of every step until an answer make one block, shown above that answer
+  let thoughts: string[] = [];
+  let current = ""; // the running step's thoughts so far, kept if it is stopped
+  const thinking =
+    onReasoning &&
+    ((text: string) => {
+      current = text;
+      onReasoning([...thoughts, current].join("\n\n"));
+    });
+  const showThoughts = () => {
+    if (thoughts.length) onItem({ kind: "reasoning", text: thoughts.join("\n\n") });
+    thoughts = [];
+  };
   try {
     // Earlier questions keep only their answers
     for (const result of toolResults(chat.messages.slice(0, start))) result.content = TRIMMED;
@@ -128,7 +142,14 @@ export async function askProvider(
       else if (mapContext !== sentContext) chat.messages.at(-1)!.content.push({ type: "text", text: mapContext });
       sentContext = mapContext;
       trimToBudget(chat.messages.slice(start));
-      const request = { ...get(), system: SYSTEM_PROMPT, messages: chat.messages, tools: definitions, signal };
+      const request = {
+        ...get(),
+        system: SYSTEM_PROMPT,
+        messages: chat.messages,
+        tools: definitions,
+        signal,
+        onReasoning: thinking
+      };
       // A model without vision rejects images: tell it they are unavailable and ask once more
       const completion = await complete(request).catch(error => {
         const dropped = !signal.aborted && IMAGE_REJECTED.test(errorText(error)) && dropImages(chat.messages);
@@ -140,6 +161,8 @@ export async function askProvider(
       chat.usage.input += completion.usage.input;
       chat.usage.output += completion.usage.output;
       chat.usage.cached += completion.usage.cached;
+      if (completion.reasoning) thoughts.push(completion.reasoning);
+      current = "";
       if (completion.content.length) chat.messages.push({ role: "assistant", content: completion.content });
       const answer = completion.content
         .filter(block => block.type === "text")
@@ -153,6 +176,7 @@ export async function askProvider(
       }
       if (!calls.length) {
         said += answer;
+        showThoughts();
         if (answer || preamble) onItem({ kind: "answer", text: answer || preamble });
         if (!nudged && byName.has("propose_change") && !proposed && CLAIM.test(said) && !DECLINED.test(said)) {
           nudged = true;
@@ -187,6 +211,7 @@ export async function askProvider(
         preamble = answer;
       else if (answer) {
         said += answer;
+        showThoughts();
         onItem({ kind: "answer", text: answer });
         preamble = "";
       }
@@ -196,8 +221,11 @@ export async function askProvider(
       rollbackTo = chat.messages.length;
       signal.throwIfAborted();
     }
+    showThoughts();
     onItem({ kind: "notice", text: `Stopped after ${MAX_STEPS} steps. Ask again to continue.` });
   } catch (error) {
+    if (current) thoughts.push(current);
+    showThoughts();
     chat.messages.splice(rollbackTo);
     throw error;
   }

@@ -403,7 +403,7 @@ export const japanese: WrittenNameBase = {
     { match: "(?<!\\+\\+(?:no|ga))\\+\\+t(?=[aeiou])(?!aki)(?![^+]*[gzjdb])", replace: "++d", at: "join", chance: 0.5 },
     { match: "(?<!\\+\\+(?:no|ga))\\+\\+[hf](?=[aeiou])(?![^+]*[gzjdb])", replace: "++b", at: "join", chance: 0.5 },
     // a foreign name is said in syllables: Bristol is Burisutoru, Frank Furanku
-    String.raw`
+    `
 l => r | foreign
 v => b | foreign
 x => kus | foreign

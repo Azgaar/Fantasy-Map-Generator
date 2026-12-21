@@ -19,7 +19,7 @@ interface InputParams {
   min: number;
   max: number;
   step: number;
-  key: keyof Omit<CoastlineSettings, "enabled">;
+  key: keyof Omit<CoastlineSettings, "enabled" | "curve">;
 }
 
 const INPUTS_CONFIG: InputParams[] = [
@@ -112,6 +112,13 @@ const INPUTS_CONFIG: InputParams[] = [
   }
 ];
 
+const CURVE_LABELS: Record<CoastlineSettings["curve"], string> = {
+  default: t("Default"),
+  bundle: t("Bundle"),
+  catmullRom: t("Cubic Catmull-Rom"),
+  linear: t("Linear")
+};
+
 const PRESET_LABELS: Record<string, string> = {
   Default: t("Default"),
   Smooth: t("Smooth", { context: "coastline" }),
@@ -120,7 +127,7 @@ const PRESET_LABELS: Record<string, string> = {
   Skerries: t("Skerries")
 };
 
-const COAST_PRESETS: Record<string, Omit<CoastlineSettings, "enabled" | "variant">> = {
+const COAST_PRESETS: Record<string, Omit<CoastlineSettings, "enabled" | "variant" | "curve">> = {
   Default: Coastline.getDefaultSettings(),
   Smooth: {
     maxDepth: 3,
@@ -214,6 +221,13 @@ function setFeature(feature: Feature | null): void {
     });
   }
 
+  const curve = ensureEl<HTMLSelectElement>("coastCurve");
+  curve.addEventListener("change", () => applyChange({ curve: curve.value as CoastlineSettings["curve"] }));
+  ensureEl("coastCurveReset").addEventListener("click", () => {
+    curve.value = resetTo.curve;
+    applyChange({ curve: resetTo.curve });
+  });
+
   ensureEl<HTMLInputElement>("coastEnabled").addEventListener("change", function () {
     applyChange({ enabled: this.checked });
     syncForm();
@@ -221,11 +235,8 @@ function setFeature(feature: Feature | null): void {
 
   for (const name of Object.keys(COAST_PRESETS)) {
     ensureEl<HTMLButtonElement>(`coastPreset_${name}`).addEventListener("click", () => {
-      const preset = COAST_PRESETS[name];
-      for (const { id, key } of INPUTS_CONFIG) {
-        if (key in preset) ensureEl<HTMLInputElement>(id).value = String(preset[key as keyof typeof preset]);
-      }
-      applyChange(preset);
+      applyChange(COAST_PRESETS[name]);
+      syncForm();
     });
   }
 }
@@ -257,6 +268,7 @@ function dropOwnSettings(): void {
 function syncForm(): void {
   const settings = selectedFeature?.coastline || Coastline.settings;
   for (const { id, key } of INPUTS_CONFIG) ensureEl<HTMLInputElement>(id).value = String(settings[key]);
+  ensureEl<HTMLSelectElement>("coastCurve").value = settings.curve;
 
   const { enabled } = settings;
   ensureEl<HTMLInputElement>("coastEnabled").checked = enabled;
@@ -302,19 +314,34 @@ function buildDialogHTML(): string {
     .map(name => `<button id="coastPreset_${name}" style="padding:0.2em 0.8em">${PRESET_LABELS[name]}</button>`)
     .join("");
 
-  const rows = INPUTS_CONFIG.map(({ id, label, tip, min, max, step, key }) => {
-    const hidden = selectedFeature?.type === "island" && key === "lakeSmoothThreshMult"; // lake shores only
-    return /* html */ `
+  const row = (id: string, label: string, tip: string, control: string, hidden = false) => /* html */ `
       <tr data-tip="${tip}" ${hidden ? "hidden" : ""}>
         <td style="white-space:nowrap">${label}</td>
-        <td>
-          <slider-input id="${id}" min="${min}" max="${max}" step="${step}" value="${settings[key]}"></slider-input>
-        </td>
+        <td>${control}</td>
         <td style="padding:0.2em">
           <button id="${id}Reset" title="${selectedFeature ? t("Reset to the map globals") : t("Reset to default")}" style="font-size:.8em; padding:1px 5px; cursor:pointer">↺</button>
         </td>
       </tr>`;
+  const table = (rows: string) => /* html */ `
+        <table style="border-collapse:collapse; width:100%">
+          <colgroup>
+            <col style="width:30%">
+            <col style="width:65%">
+            <col style="width:5%">
+          </colgroup>
+          <tbody>${rows}</tbody>
+        </table>`;
+
+  const sliderRows = INPUTS_CONFIG.map(({ id, label, tip, min, max, step, key }) => {
+    const hidden = selectedFeature?.type === "island" && key === "lakeSmoothThreshMult"; // lake shores only
+    const slider = `<slider-input id="${id}" min="${min}" max="${max}" step="${step}" value="${settings[key]}"></slider-input>`;
+    return row(id, label, tip, slider, hidden);
   }).join("");
+
+  const curveOptions = Object.entries(CURVE_LABELS)
+    .map(([id, label]) => `<option value="${id}" ${id === settings.curve ? "selected" : ""}>${label}</option>`)
+    .join("");
+  const curveSelect = `<select id="coastCurve" style="width:100%">${curveOptions}</select>`;
 
   return /* html */ `
       <style>
@@ -342,15 +369,9 @@ function buildDialogHTML(): string {
           ${presetButtons}
         </div>
       </div>
-      <div id="coastSliders" style="max-width: 35em">
-        <table style="border-collapse:collapse; width:100%">
-          <colgroup>
-            <col style="width:30%">
-            <col style="width:65%">
-            <col style="width:5%">
-          </colgroup>
-          <tbody>${rows}</tbody>
-        </table>
+      <div id="coastSliders" style="max-width: 35em">${table(sliderRows)}
+      </div>
+      <div style="max-width: 35em">${table(row("coastCurve", t("Curve"), t("Select line interpolation type"), curveSelect))}
       </div>
       <div style="margin-top:0.5em">
         <div style="display:flex; justify-content:space-between; color:#999; font-size:.85em; margin-bottom:0.2em">
@@ -367,6 +388,7 @@ interface PreviewPart {
   shape: FractalizedShape; // the coastline as drawn on the map
   rough: (boolean | null)[]; // per raw edge: subdivided as rough, left a calm arc, or null along the map border
   lake: boolean;
+  curve: CoastlineSettings["curve"];
 }
 
 interface PreviewSubject {
@@ -415,7 +437,7 @@ function previewSubject(): PreviewSubject {
       if (!settings.enabled) return false;
       return Coastline.roughnessAt(seed, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, settings) >= settings.smoothThreshold;
     });
-    parts.push({ shape, rough, lake: feature.type === "lake" });
+    parts.push({ shape, rough, lake: feature.type === "lake", curve: settings.curve });
     points += shape.points.length;
     vertices += outline.length;
 
@@ -533,7 +555,7 @@ function drawShapePreview(
   const center: Point = [(minX + maxX) / 2, (minY + maxY) / 2];
   const lakeAlone = parts.length === 1 && parts[0].lake; // a lake on its own sits in land
 
-  const paths = parts.map(({ shape }) => new Path2D(`${Coastline.buildPath(shape)}Z`)); // map units: every view is a transform
+  const paths = parts.map(({ shape, curve }) => new Path2D(`${Coastline.buildPath(shape, curve)}Z`)); // map units: every view is a transform
   const indices = parts.map((_, i) => i);
   const islands = indices.filter(i => !parts[i].lake);
   const lakes = indices.filter(i => parts[i].lake);

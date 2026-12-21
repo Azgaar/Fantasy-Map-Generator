@@ -486,12 +486,12 @@ class RiverModule {
     drainWater();
     defineRivers();
     if (locked.length) this.mergeLocked(locked);
-    this.unifyGroups(pack.rivers);
-    this.coolLava(pack.rivers);
 
     calculateConfluenceFlux();
     Lakes.cleanupLakeData();
     if (locked.length) this.linkLockedLakes(locked);
+    this.unifyGroups(pack.rivers);
+    this.coolLava(pack.rivers);
 
     if (allowErosion) {
       cells.h = Uint8Array.from(h); // apply gradient
@@ -551,7 +551,7 @@ class RiverModule {
     for (const river of generated) this.updateWidth(river);
   }
 
-  /** a lake a locked river flows out of or into lists it, generated rivers being gone from it */
+  /** a lake a locked river flows out of or into lists it; inlets left without a parent join the lake's outlet */
   private linkLockedLakes(locked: LockedRiver[]) {
     const { cells, features } = pack;
     const lakeAt = (cell: number | undefined) =>
@@ -561,6 +561,16 @@ class RiverModule {
       if (source && !source.outlet) source.outlet = river.i;
       const sink = lakeAt(river.cells.at(-1));
       if (sink && !sink.inlets?.includes(river.i)) sink.inlets = [...(sink.inlets ?? []), river.i];
+    }
+
+    const byId = this.byId();
+    for (const { type, outlet, inlets } of features) {
+      if (type !== "lake" || !outlet || !inlets) continue;
+      for (const id of inlets) {
+        const isOrphan = this.getParent(id, byId) === id;
+        if (id === outlet || !isOrphan || this.chain(outlet, byId).includes(id)) continue; // no loop of parents
+        byId.get(id)!.parent = outlet;
+      }
     }
   }
 

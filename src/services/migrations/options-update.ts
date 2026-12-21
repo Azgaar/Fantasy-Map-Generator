@@ -176,7 +176,7 @@ class OptionsUpdateService {
   /** The settings of a map made by an older version, a file's or this browser's: every change to their shape is made here */
   updateMap(map: OldMapOptions, version: string): void {
     const isOlderThan = (tag: string) => compareVersions(version, tag).isOlder;
-    const { climate, lore, labels, military, burgs, graph, goods } = map;
+    const { climate, lore, labels, military, burgs, graph, goods, coastline } = map;
 
     if (isOlderThan("1.4.0")) {
       // v1.4.0 gave the units icons, and a power of their own
@@ -279,6 +279,9 @@ class OptionsUpdateService {
             });
       }
     }
+
+    // v1.163.2 lets a coastline be drawn with other curves
+    if (isOlderThan("1.163.2") && this.isRecord(coastline)) coastline.curve ??= "default";
   }
 
   /** The options kept under keys of their own, as one options object in the shape of their day; the keys are removed */

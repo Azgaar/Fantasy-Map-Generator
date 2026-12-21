@@ -1333,7 +1333,7 @@
       },
       "frozen": {
         "attrs": {
-          "opacity": 0.95,
+          "opacity": 1,
           "fill": "#000000",
           "fill-opacity": null,
           "stroke": null,

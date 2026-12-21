@@ -1,5 +1,7 @@
 import Alea from "alea";
+import { type CurveFactory, curveBasisClosed, curveCatmullRomClosed, curveLinear, line } from "d3";
 import { Options } from "@/model/options/options-model";
+import type { COASTLINE_CURVES } from "@/model/options/options-schema";
 import type { Point } from "@/types/global";
 import { clipPoly } from "@/utils/common-utils";
 import { log } from "@/utils/logger";
@@ -19,6 +21,7 @@ export interface CoastlineSettings {
   roughnessScale: number; // size of a calm or rough stretch of coast, in map units
   lakeSmoothThreshMult: number; // smooth-threshold multiplier for lake shores (1 = same as ocean, higher = calmer)
   variant: number; // reshuffles the coastlines of the map, changing nothing else about them
+  curve: (typeof COASTLINE_CURVES)[number]; // how the points are joined: default, bundle, catmullRom or linear (straight lines)
 }
 
 export interface FractalizedShape {
@@ -37,7 +40,15 @@ const DEFAULT_COASTLINE: Readonly<CoastlineSettings> = {
   roughnessContrast: 1.5,
   roughnessScale: 60,
   lakeSmoothThreshMult: 2.0,
-  variant: 0
+  variant: 0,
+  curve: "default"
+};
+
+/** The d3 curves that close without a seam and stay within the map where `clipPoly` repeats the border points */
+const CURVES: Record<Exclude<CoastlineSettings["curve"], "default">, CurveFactory> = {
+  bundle: curveBasisClosed, // a bundle at full strength is a basis spline
+  catmullRom: curveCatmullRomClosed,
+  linear: curveLinear
 };
 
 const SIMPLIFICATION_TOLERANCE = 0.3;
@@ -115,7 +126,8 @@ class CoastlineGenerator {
   getFeaturePath(feature: Feature): string {
     const outline = this.getFeatureOutline(feature);
     if (!outline.length) return "";
-    return `${round(this.buildPath(this.getFeatureShape(feature, outline)))}Z`;
+    const { curve } = feature.coastline || this.settings;
+    return `${round(this.buildPath(this.getFeatureShape(feature, outline), curve))}Z`;
   }
 
   /** Roughness of the field along a line of points: which stretches of a coast are jagged and which stay calm */
@@ -220,12 +232,18 @@ class CoastlineGenerator {
     return x === 0 || x === options.map.graph.width || y === 0 || y === options.map.graph.height;
   }
 
+  /** SVG path of a shape, its points joined by the curve; the caller closes it */
+  buildPath(shape: FractalizedShape, curve: CoastlineSettings["curve"]): string {
+    if (curve === "default") return this.buildDefaultPath(shape);
+    return line().curve(CURVES[curve])(shape.points) ?? "";
+  }
+
   /**
    * Build a closed SVG path string applying the correct curve algorithm per span:
    * Smooth span: Q midpoint B-spline — identical to curveBasisClosed. Produces flowing arcs that hide Voronoi angularity.
    * Jagged span: centripetal Catmull-Rom (α=0.5) through every fractal sub-point. Rounds sharp kinks into gentle curves.
    */
-  buildPath({ points, origIndices }: FractalizedShape): string {
+  private buildDefaultPath({ points, origIndices }: FractalizedShape): string {
     const N = points.length;
     const M = origIndices.length;
     if (N < 3 || M < 3) return "";
