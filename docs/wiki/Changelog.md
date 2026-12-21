@@ -18,6 +18,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Assistant: a reasoning model's thoughts show while it works and stay folded above its answer, kept out of the answer itself
 - Cell Details: exact X/Y, Ctrl/Cmd + click to pin a point and copy its coordinates
 - Export to JSON: Köppen climate class of land cells, monthly temperature and precipitation
+- Relief icons: much faster zoom on maps with frozen rivers
 
 **[1.163.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.163.0) - 2026-12-19**:
 

@@ -226,7 +226,7 @@ from 1× by the [gesture below](#testing-decisions). One to three runs per case.
 
 - Zooming out gains less: nothing on the default style, about 2× on the two heavy ones.
 - **One element per layer costs nothing.** 13 SVG roots with the canvas among them ran as fast as a split in two.
-  Splitting alone, with relief still SVG, gained little.
+  Splitting alone, with relief still SVG, gained little beyond removing the [stalls](#stalls-between-layers).
 - **GPU time says the opposite of the screen.** On the default style it rose from 12 to 14 ms a frame while the
   frames shown went from 24 to 104 a second: the gain is main-thread work that no longer happens.
 - **The ocean is not the next bottleneck.** With relief on the canvas, hiding the ocean layer on Frostbite changed
@@ -234,9 +234,25 @@ from 1× by the [gesture below](#testing-decisions). One to three runs per case.
 - **A lower render scale while moving gained nothing** for relief.
 - **Canvas 2D is a weaker option:** 59 frames/s on the default style, 16 ms of main thread a frame against 9.
 - All icons went up once and were drawn in one instanced call, with no culling and no work per icon per frame.
-- The SVG column leaves out a stall in the shipped rivers layer (a group opacity inside a layer mask, under
-  relief: 300–1,300 ms a frame at 1×), found here and fixed separately.
+- The SVG column leaves out the [rivers stall](#stalls-between-layers), which is fixed.
 - Not covered: 100k cells, panning, Safari, Firefox, clicks on relief.
+
+#### Stalls between layers
+
+In one SVG root, a layer or group with an opacity, a mask or a filter can make Chrome sort every icon drawn above it one
+by one. Milliseconds a frame at 1×, default style, 12,400 relief icons (2026-12-21):
+
+| Case                                                        | One root | Without the effect | One root per layer |
+| ----------------------------------------------------------- | -------- | ------------------ | ------------------ |
+| Rivers under relief: a group opacity inside the layer mask  | 1,312    | 75                 | 65                 |
+| Emblems (opacity 0.9) with relief dragged above them        | 218–329  | 57–70              | 60                 |
+| Goods (groups at 0.9) with relief dragged above them        | 311      | 62                 | not measured       |
+| Emblems in the default order, relief off                    | 37       | 20                 | not measured       |
+
+- Rivers were the only stall in the default layer order. It is fixed: the land mask sits on the river groups.
+- Emblems and goods wait for phase 1, which removes the cause. Before it, their opacity would have to move from the
+  layer to each icon, with a migration of every saved style.
+- No other layer stalls with relief directly above it, whatever opacity its style sets, and no preset does.
 
 #### Settled
 
@@ -384,7 +400,8 @@ first and after the last.
 - An empty part of a root lets the pointer through to the layers under it.
 - Saving drops record 5 and export assembles the layers ([Dependencies](#saving-and-export)).
 - About 150 `#viewbox` references in 46 files move over.
-- Done when the map looks, exports and edits as before, and zooms no slower. No pixel changes, so a regression here is
+- Done when the map looks, exports and edits as before, zooms no slower, and relief dragged above emblems or goods no
+  longer [stalls](#stalls-between-layers). No pixel changes, so a regression here is
   a structure problem, not a rendering one.
 
 ### 2. Relief on WebGL2
