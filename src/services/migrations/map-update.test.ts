@@ -121,7 +121,7 @@ describe("v1.144 layer id migration", () => {
     await MapUpdate.resolveVersionConflicts("1.143.0", data);
 
     const { order, active } = JSON.parse(data[50]);
-    expect(order).toEqual(["rivers", "biomes", "rulers"]);
+    expect(order).toEqual(["rivers", "koppen", "biomes", "rulers"]);
     expect(active).toEqual(["rivers"]);
   });
 
@@ -1669,6 +1669,26 @@ describe("v1.163.0 climate", () => {
 
     Options.applyLoaded(JSON.parse(JSON.stringify(options.map)));
     expect(options.map.biomes[4].name).toBe("Steppe");
+  });
+});
+
+describe("v1.163.1 Köppen layer order", () => {
+  const migrate = async (version: string, order: string[]) => {
+    const data: string[] = [];
+    data[50] = JSON.stringify({ order, active: [] });
+    await MapUpdate.resolveVersionConflicts(version, data);
+    return JSON.parse(data[50]).order;
+  };
+
+  it("puts the layer under Biomes when the file lacks it or has it under the land", async () => {
+    const expected = ["ocean", "lakes", "landmass", "relief", "koppen", "biomes"];
+    expect(await migrate("1.162.0", ["ocean", "lakes", "landmass", "relief", "biomes"])).toEqual(expected);
+    expect(await migrate("1.163.0", ["ocean", "lakes", "koppen", "landmass", "relief", "biomes"])).toEqual(expected);
+  });
+
+  it("keeps a visible place the user chose", async () => {
+    const order = ["ocean", "landmass", "lakes", "biomes", "relief", "koppen"];
+    expect(await migrate("1.163.0", order)).toEqual(order);
   });
 });
 

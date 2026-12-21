@@ -208,6 +208,7 @@ class MapUpdateService {
     if (isOlderThan("1.159.0")) this.v1_159_0();
     if (isOlderThan("1.162.1")) this.v1_162_1();
     if (isOlderThan("1.163.0")) this.v1_163_0();
+    if (isOlderThan("1.163.1")) this.v1_163_1();
   }
 
   // v1.163.0 moved the biomes from their record into the settings
@@ -2620,6 +2621,18 @@ class MapUpdateService {
       temperature["fill-opacity"] = Math.min(1, opacity * 2);
       data[48] = JSON.stringify(record);
     }
+  }
+
+  private v1_163_1(): void {
+    const { data } = this;
+    // old maps keep lakes under the landmass: v1.163.0 slotted the new Köppen layer after lakes, hidden by the land
+    const layers: LayersState | undefined = data[50] ? safeParseJSON(data[50]) : undefined;
+    if (!layers?.order.includes("biomes")) return;
+    if (layers.order.indexOf("koppen") > layers.order.indexOf("landmass")) return;
+
+    layers.order = layers.order.filter(id => id !== "koppen");
+    layers.order.splice(layers.order.indexOf("biomes"), 0, "koppen");
+    data[50] = JSON.stringify(layers);
   }
 
   /** v1.152.0 replaced the pipe-delimited settings string, the options in it and the coordinates record with one object */
