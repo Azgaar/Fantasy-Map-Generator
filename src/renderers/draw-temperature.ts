@@ -1,93 +1,128 @@
-import {
-  color,
-  curveBasisClosed,
-  interpolateSpectral,
-  leastIndex,
-  line,
-  max,
-  min,
-  range,
-  scaleSequential,
-  select
-} from "d3";
+// The Temperature layer: bands of colour between isotherms at round numbers of the unit shown, as on a weather map
+import { blur2, type ContourMultiPolygon, color, contours, extent, range, scaleLinear, select } from "d3";
+import { Grid } from "@/model/graph/grid-generator";
 import { convertTemperature } from "@/model/units";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import type { Layer } from "@/renderers/layer";
-import { viewport } from "@/renderers/viewport/viewport";
 import { log } from "@/utils/logger";
-import { connectVertices } from "@/utils/path-utils";
-import { round } from "@/utils/string-utils";
+import { rn } from "@/utils/number-utils";
+
+type Scale = Parameters<typeof convertTemperature>[1];
+
+const STEPS = [1, 2, 5, 10, 20, 50]; // of the unit shown, between two isotherms
+const BANDS = 9; // at most
+const SMOOTH = 1.5; // grid cells the whole degrees of the cells are blurred over
+const LABEL_EVERY = 450; // Map px along an isotherm
+const LABEL_APART = 45; // and between any two labels
+const EDGE = 20; // Map px from the edge of the Map that take no label
+// °C and its colour: the same on every Map
+const COLORS: [number, string][] = [
+  [-40, "#5a2a8c"],
+  [-25, "#2b4bab"],
+  [-10, "#3d8fdc"],
+  [0, "#a6dcec"],
+  [8, "#9ed58f"],
+  [15, "#f3e77f"],
+  [22, "#f6ae52"],
+  [28, "#e8632f"],
+  [35, "#b51d2b"],
+  [45, "#66101c"]
+];
+
+const getColor = scaleLinear<string>(
+  COLORS.map(([celsius]) => celsius),
+  COLORS.map(([, fill]) => fill)
+).clamp(true);
+
+/** the colour of a temperature, °C, as the layer draws it */
+export const getTemperatureColor = (celsius: number): string => getColor(celsius);
 
 const temperatureRenderer = (layer: Layer): void => {
   log.time("drawTemperature");
   const temperature = select(layer.getEl());
-
   temperature.selectAll("*").remove();
-  const lineGen = line<[number, number]>().curve(curveBasisClosed);
-  const scheme = scaleSequential(interpolateSpectral);
 
-  const [tMin, tMax] = [-50, 50]; // supported temperature extremes
-  const delta = tMax - tMin;
+  // contoured on square pixels: the lattice rows and columns are not square on every sampling
+  const { width, height } = options.map.graph;
+  const raster = Grid.getRaster();
+  const [cols, rows] = [raster.width, raster.height];
+  const [kx, ky] = [width / cols, height / rows];
+  const { temp } = ClimateDisplay.getClimate();
+  const degrees = Float32Array.from(raster.cells, cell => temp[cell]);
+  blur2({ data: degrees, width: cols, height: rows }, SMOOTH);
 
-  const { cells, vertices } = grid;
-  const n = cells.i.length;
+  // isotherms at round numbers of the unit shown
+  const scale = options.map.units.temperature.unit as Scale;
+  const inUnit = (celsius: number) => Number.parseFloat(convertTemperature(celsius, scale));
+  const [zero, slope] = [inUnit(0), (inUnit(100) - inUnit(0)) / 100];
+  const [coldest, warmest] = extent(degrees) as [number, number];
+  const [low, high] = [zero + slope * coldest, zero + slope * warmest].sort((a, b) => a - b);
+  const step = STEPS.find(step => (high - low) / step <= BANDS) ?? 100;
+  const levels = range(Math.floor(low / step) * step + step, high, step) // in °C, coldest first
+    .map(level => (level - zero) / slope)
+    .sort((a, b) => a - b);
+  const apart = step / Math.abs(slope);
 
-  const checkedCells = new Uint8Array(n);
-  const addToChecked = (cellId: number) => {
-    checkedCells[cellId] = 1;
-  };
-
-  const minTemp = Number(min(cells.temp)) || 0;
-  const maxTemp = Number(max(cells.temp)) || 0;
-  const step = Math.max(Math.round(Math.abs(minTemp - maxTemp) / 5), 1);
-
-  const isolines = range(minTemp + step, maxTemp, step);
-  const chains: [number, [number, number][]][] = [];
-  const labels: [number, number, number][] = []; // store label coordinates
-
-  for (const cellId of cells.i) {
-    const t = cells.temp[cellId];
-    if (checkedCells[cellId] || !isolines.includes(t)) continue;
-
-    const ofSameType = (cellId: number) => cells.temp[cellId] >= t;
-
-    const startingVertex = findStart(cellId, ofSameType);
-    if (startingVertex === undefined) continue;
-    checkedCells[cellId] = 1;
-    const chain = connectVertices({
-      vertices,
-      startingVertex,
-      ofSameType,
-      addToChecked
-    });
-    const relaxed = chain.filter((v: number, i: number) => i % 4 === 0 || vertices.c[v].some((c: number) => c >= n));
-    if (relaxed.length < 6) continue;
-
-    const points: [number, number][] = relaxed.map((v: number) => vertices.p[v]);
-    chains.push([t, points]);
-    addLabel(points, t);
-  }
-
-  // min temp isoline covers all graph
-  temperature
-    .append("path")
-    .attr("d", `M0,0 h${options.map.graph.width} v${options.map.graph.height} h${-options.map.graph.width} Z`)
-    .attr("fill", scheme(1 - (minTemp - tMin) / delta))
-    .attr("stroke", "none");
-
-  for (const t of isolines) {
-    const path = chains
-      .filter(c => c[0] === t)
-      .map(c => round(lineGen(c[1]) || ""))
+  const toPoint = ([x, y]: number[]): [number, number] => [rn(x * kx, 1), rn(y * ky, 1)];
+  const toPath = ({ coordinates }: ContourMultiPolygon) =>
+    coordinates
+      .flat()
+      .map(ring => `M${ring.map(toPoint).join("L")}Z`)
       .join("");
-    if (!path) continue;
-    const fill = scheme(1 - (t - tMin) / delta);
-    const stroke = color(fill)!.darker(0.2);
-    temperature.append("path").attr("d", path).attr("fill", fill).attr("stroke", stroke.toString());
-  }
 
-  const scale = options.map.units.temperature.unit as Parameters<typeof convertTemperature>[1];
+  // a band is what is at least as warm as its isotherm, less what is as warm as the next: no band lies over another
+  const areas = contours().size([cols, rows]).thresholds(levels)([...degrees]);
+  const whole = `M0,0H${width}V${height}H0Z`;
+  const paths = [whole, ...areas.map(toPath)];
+  const bands = temperature.append("g").attr("fill-rule", "evenodd").attr("stroke", "none");
+  paths.forEach((path, n) => {
+    const middle = n ? levels[n - 1] + apart / 2 : levels.length ? levels[0] - apart / 2 : coldest; // no isotherms: one band
+    bands
+      .append("path")
+      .attr("d", path + (paths[n + 1] ?? ""))
+      .attr("fill", getColor(middle));
+  });
+
+  // the isotherms, not drawn along the edge of the Map, and their labels
+  const isEdge = ([x, y]: number[]) => x <= 0 || y <= 0 || x >= cols || y >= rows;
+  const lines = temperature.append("g").attr("fill", "none").attr("stroke-linejoin", "round");
+  const labels: [number, number, number][] = [];
+  areas.forEach((area, n) => {
+    let path = "";
+    for (const ring of area.coordinates.flat()) {
+      let drawing = false;
+      let length = LABEL_EVERY / 2; // the first label half a gap along
+      for (let p = 1; p < ring.length; p++) {
+        const [from, to] = [ring[p - 1], ring[p]];
+        if (isEdge(from) && isEdge(to)) {
+          drawing = false;
+          continue;
+        }
+        const [x, y] = toPoint(to);
+        path += drawing ? `L${x},${y}` : `M${toPoint(from)}L${x},${y}`;
+        drawing = true;
+
+        length += Math.hypot((to[0] - from[0]) * kx, (to[1] - from[1]) * ky);
+        if (length < LABEL_EVERY || x < EDGE || y < EDGE || x > width - EDGE || y > height - EDGE) continue;
+        if (labels.some(([lx, ly]) => Math.hypot(lx - x, ly - y) < LABEL_APART)) continue;
+        labels.push([x, y, levels[n]]);
+        length = 0;
+      }
+    }
+    const stroke =
+      color(getColor(levels[n] + apart / 2))
+        ?.darker(0.6)
+        .toString() ?? null;
+    if (path) lines.append("path").attr("d", path).attr("stroke", stroke);
+  });
 
   const tempLabels = temperature.append("g").attr("id", "tempLabels").attr("fill-opacity", 1);
+  tempLabels.attr("text-anchor", "middle").attr("dominant-baseline", "central").attr("paint-order", "stroke");
+  tempLabels
+    .attr("stroke", "#fff")
+    .attr("stroke-opacity", 0.75)
+    .attr("stroke-width", 2.5)
+    .attr("stroke-dasharray", "none");
   tempLabels
     .selectAll("text")
     .data(labels)
@@ -96,43 +131,6 @@ const temperatureRenderer = (layer: Layer): void => {
     .attr("x", d => d[0])
     .attr("y", d => d[1])
     .text(d => convertTemperature(d[2], scale));
-
-  // find a vertex of the cell that lies on the isotherm, i.e. one that touches a colder cell
-  function findStart(i: number, ofSameType: (cellId: number) => boolean): number | undefined {
-    if (cells.b[i]) return cells.v[i].find((v: number) => vertices.c[v].some((c: number) => c >= n)); // map border cell
-    return cells.v[i].find((v: number) => vertices.c[v].some((c: number) => !ofSameType(c)));
-  }
-
-  function addLabel(points: [number, number][], t: number): void {
-    const xCenter = viewport.width / 2;
-
-    // add label on isoline top center
-    const tcIndex = leastIndex(
-      points,
-      (a: [number, number], b: [number, number]) =>
-        a[1] - b[1] + (Math.abs(a[0] - xCenter) - Math.abs(b[0] - xCenter)) / 2
-    );
-    const tc = points[tcIndex!];
-    pushLabel(tc[0], tc[1], t);
-
-    // add label on isoline bottom center
-    if (points.length > 20) {
-      const bcIndex = leastIndex(
-        points,
-        (a: [number, number], b: [number, number]) =>
-          b[1] - a[1] + (Math.abs(a[0] - xCenter) - Math.abs(b[0] - xCenter)) / 2
-      );
-      const bc = points[bcIndex!];
-      const dist2 = (tc[1] - bc[1]) ** 2 + (tc[0] - bc[0]) ** 2; // square distance between this and top point
-      if (dist2 > 100) pushLabel(bc[0], bc[1], t);
-    }
-  }
-
-  function pushLabel(x: number, y: number, t: number): void {
-    if (x < 20 || x > viewport.width - 20) return;
-    if (y < 20 || y > viewport.height - 20) return;
-    labels.push([x, y, t]);
-  }
 
   log.timeEnd("drawTemperature");
 };

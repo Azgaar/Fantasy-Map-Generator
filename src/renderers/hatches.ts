@@ -10,7 +10,7 @@ const DEFAULT_ANGLE = 0;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** A hatching fill: base pattern id, HEX ink, HEX background ("" for none), rotation in ° and tile size in % */
-export type Hatching = { hatch: string; color: string; background: string; angle: number; size: number };
+type Hatching = { hatch: string; color: string; background: string; angle: number; size: number };
 type Look = Pick<Hatching, "color"> & Partial<Hatching>;
 
 class HatchPatterns {
@@ -103,7 +103,8 @@ export const Hatches = new HatchPatterns();
 
 // read from data, not the svg: hidden layers draw no paths
 function getMapFills(): string[] {
-  const { biomes, cultures, states, religions, provinces, zones, markets, legends } = pack;
+  const { cultures, states, religions, provinces, zones, markets, legends } = pack;
+  const biomes = options.map.biomes;
   const entities = [biomes, cultures, states, religions, provinces, zones, markets].flat();
   const colors = [
     ...entities.map(entity => entity?.color),

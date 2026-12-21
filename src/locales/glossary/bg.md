@@ -71,3 +71,15 @@ Terms every `bg.json` string uses the same way. Rules for all catalogs are in
 | inequality / tax burden         | неравенство / данъчно бреме    |                                        |
 | sector: rural / manufacturing / trade | село / занаяти / търговия      |                                        |
 | economy type: agrarian / artisan / mercantile | земеделска / занаятчийска / търговска |                                        |
+
+## Climate
+
+| English          | Translation           |
+| ---------------- | --------------------- |
+| Climate Editor   | Редактор на климата   |
+| World Editor     | Редактор на света     |
+| prevailing winds | Преобладаващи ветрове |
+| monsoon          | Мусон                 |
+| gyre             | Кръговрат             |
+| anomaly          | Аномалия              |
+| wind force       | Сила на вятъра        |

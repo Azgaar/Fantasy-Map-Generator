@@ -41,13 +41,6 @@ class NotesStore {
     this.set(ref, html);
   }
 
-  /** Append to an existing note, used by the migration to collide duplicates */
-  append(ref: EntityRef, note: string): boolean {
-    if (!note) return true;
-    const existing = this.get(ref);
-    return this.set(ref, existing ? `${existing}${note}` : note);
-  }
-
   /** Every note on the map, grouped by entity type in ENTITY_TYPES order */
   list(): NoteEntry[] {
     return ENTITY_TYPES.flatMap(type => {

@@ -2,6 +2,7 @@
 // Drawn once with the field and never read by the battle. See docs/domain/battles.md
 
 import { hcl } from "d3";
+import { Biomes, type BiomeType } from "@/model/physical/biomes-generator";
 import { Relief, type ReliefPool } from "@/model/physical/relief-generator";
 import { type Battlefield, Battlefields, DRY_LAKE } from "@/model/political/battle/battlefield";
 import { minmax, normalize, rn } from "@/utils/number-utils";
@@ -84,17 +85,8 @@ const POOL: Record<string, PropKind> = {
   dune: "dune"
 };
 
-const HOT_DESERT = 1;
-const COLD_DESERT = 2;
-const TUNDRA = 10;
-const GLACIER = 11;
-const WETLAND = 12;
-const BARE: Partial<Record<number, [PropKind, number]>> = {
-  [COLD_DESERT]: ["rock", 0.06],
-  [TUNDRA]: ["rock", 0.05],
-  [GLACIER]: ["crevasse", 0.12]
-}; // what lies about on ground the relief icons leave bare
-const REEDLESS = new Set([HOT_DESERT, COLD_DESERT, GLACIER]);
+// what lies about on ground the relief icons leave bare, by the biome's type
+const BARE: Partial<Record<BiomeType, [PropKind, number]>> = { desert: ["rock", 0.06], ice: ["crevasse", 0.12] };
 
 /** A number in [0, 1) fixed by the spot and the layer it is rolled for */
 type Roll = (layer: number) => number;
@@ -108,7 +100,7 @@ interface BiomeProps {
 class BattleGroundRenderer {
   /** A biome's ground: its map colour made pale, so the plan stays light and every biome reads alike */
   getTint(biome: number): string {
-    const color = hcl(pack.biomes?.[biome]?.color ?? "");
+    const color = hcl(options.map.biomes[biome]?.color ?? "");
     if (Number.isNaN(color.l)) return PAPER;
     const chroma = Number.isNaN(color.c) ? 0 : Math.min(color.c * TINT_CHROMA[0], TINT_CHROMA[1]);
     return hcl(color.h, chroma, TINT_LIGHTNESS).formatHex();
@@ -211,7 +203,9 @@ class BattleGroundRenderer {
         const [rx, ry] = [x - uy * off, y + ux * off];
         if (rx < 0 || ry < 0 || rx > field.width || ry > field.height) return;
         const node = Battlefields.nodeAt(field, rx, ry);
-        if (isClear(node) && !field.water[node] && !REEDLESS.has(this.biomeAt(field, node))) put("reeds", rx, ry, roll);
+        const bank = this.biomeAt(field, node);
+        const isReedless = Biomes.is(bank, "desert") || Biomes.is(bank, "ice");
+        if (isClear(node) && !field.water[node] && !isReedless) put("reeds", rx, ry, roll);
       });
     });
 
@@ -227,9 +221,9 @@ class BattleGroundRenderer {
   }
 
   private getBiomeProps(biome: number): BiomeProps {
-    const pool = pack.biomes?.[biome]?.icons ?? {};
+    const pool = options.map.biomes[biome]?.icons ?? {};
     const trees = Object.fromEntries(Object.entries(pool).filter(([entry]) => TREES.has(POOL[entry])));
-    return { pool, trees, density: Math.sqrt((pack.biomes?.[biome]?.iconsDensity ?? 0) / 250) * OPEN_SHARE };
+    return { pool, trees, density: Math.sqrt((options.map.biomes[biome]?.iconsDensity ?? 0) / 250) * OPEN_SHARE };
   }
 
   /** What stands on a spot, if anything: the ground it lies on picks it */
@@ -251,8 +245,8 @@ class BattleGroundRenderer {
     }
 
     if (cover.sea > SHORE[0]) {
-      if (biome === GLACIER || chance >= SHORE[2]) return null;
-      return { kind: biome === WETLAND ? "reeds" : "shingle" };
+      if (Biomes.is(biome, "ice") || chance >= SHORE[2]) return null;
+      return { kind: Biomes.is(biome, "wetland") ? "reeds" : "shingle" };
     }
 
     // trees in a wood and reeds in a bog, thinning out to its edge as it fades
@@ -269,7 +263,7 @@ class BattleGroundRenderer {
     const rocky = minmax((this.getSlope(field, node) - ROCKY_SLOPE[0]) / ROCKY_SLOPE[1], 0, 1) * ROCKY_SLOPE[2];
     if (chance < rocky) return { kind: "rock" };
 
-    const bare = BARE[biome];
+    const bare = Biomes.is(biome, "ice") ? BARE.ice : Biomes.is(biome, "desert") ? BARE.desert : undefined;
     if (bare && chance < bare[1]) return { kind: bare[0] };
 
     if (roll(6) >= density) return null;

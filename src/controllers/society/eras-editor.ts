@@ -16,7 +16,8 @@ const position = { my: "center", at: "center", of: "svg" };
 
 const columns: EditorColumn<Era>[] = [
   { key: "name", label: t("Era"), width: "14em", permanent: true },
-  { key: "levels", label: t("Levels"), width: "5em" }
+  { key: "levels", label: t("Levels"), width: "5em" },
+  { key: "actions", width: "1.4em", permanent: true }
 ];
 
 function open(): void {

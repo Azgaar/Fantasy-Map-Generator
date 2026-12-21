@@ -1,4 +1,5 @@
 import { mean } from "d3";
+import { SUBARCTIC_CODES } from "@/data/koppen";
 import {
   BRIDGE_ADJECTIVES,
   BRIGAND_ANIMALS,
@@ -9,6 +10,7 @@ import {
   DANCE_GUESTS,
   DANCE_TYPES,
   ENCOUNTER_KINDS,
+  getMigratingAnimals,
   HILL_MONSTER_ADJECTIVES,
   HILL_MONSTER_HABITS,
   HILL_MONSTER_SPECIES,
@@ -26,7 +28,6 @@ import {
   JOUST_VIRTUES,
   LIBRARY_TYPES,
   MARKER_PINS,
-  MIGRATING_ANIMALS,
   MIRAGE_ADJECTIVES,
   NECROPOLIS_LEGENDS,
   NECROPOLIS_TYPES,
@@ -37,7 +38,8 @@ import {
   STATUE_SCRIPTS,
   STATUE_VARIANTS,
   WATER_SOURCE_TYPES,
-  WATERFALL_DESCRIPTIONS
+  WATERFALL_DESCRIPTIONS,
+  WETLAND_ANIMALS
 } from "@/data/markers";
 import { DEAL_KINDS, Deals } from "@/model/economy/deals";
 import { Goods } from "@/model/economy/goods-generator";
@@ -45,6 +47,8 @@ import { Markets } from "@/model/economy/markets-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
+import { Biomes } from "@/model/physical/biomes-generator";
+import { Koppen } from "@/model/physical/climate/koppen";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Names } from "@/model/society/names/names-generator";
 import { Dates } from "@/model/story/dates";
@@ -1215,7 +1219,13 @@ class MarkersModule {
   // Sacred forests spawn on temperate forests
   private listSacredForests({ cells }: PackedGraph) {
     return cells.i.filter(
-      i => !this.occupied[i] && cells.culture[i] && cells.religion[i] && [6, 8].includes(cells.biome[i])
+      i =>
+        !this.occupied[i] &&
+        cells.culture[i] &&
+        cells.religion[i] &&
+        Biomes.is(cells.biome[i], "forest") &&
+        Koppen.is(i, "C", "D") &&
+        !Koppen.is(i, ...SUBARCTIC_CODES)
     );
   }
 
@@ -1232,7 +1242,14 @@ class MarkersModule {
 
   // Sacred pineries spawn on boreal forests
   private listSacredPineries({ cells }: PackedGraph) {
-    return cells.i.filter(i => !this.occupied[i] && cells.culture[i] && cells.religion[i] && cells.biome[i] === 9);
+    return cells.i.filter(
+      i =>
+        !this.occupied[i] &&
+        cells.culture[i] &&
+        cells.religion[i] &&
+        Biomes.is(cells.biome[i], "forest") &&
+        Koppen.is(i, ...SUBARCTIC_CODES)
+    );
   }
 
   private addSacredPinery(marker: Marker, cell: number) {
@@ -1253,8 +1270,8 @@ class MarkersModule {
         !this.occupied[i] &&
         cells.culture[i] &&
         cells.religion[i] &&
-        cells.biome[i] === 1 &&
         cells.pop[i] > 1 &&
+        Koppen.is(i, "BWh") &&
         Routes.isConnected(i)
     );
   }
@@ -1288,10 +1305,10 @@ class MarkersModule {
 
     const locality = ((height: number, biome: number) => {
       if (height >= 70) return "highlander";
-      if ([1, 2].includes(biome)) return "desert";
-      if ([3, 4].includes(biome)) return "mounted";
-      if ([5, 6, 7, 8, 9].includes(biome)) return "forest";
-      if (biome === 12) return "swamp";
+      if (Biomes.is(biome, "desert")) return "desert";
+      if (Biomes.is(biome, "nomadic")) return "mounted";
+      if (Biomes.is(biome, "forest")) return "forest";
+      if (Biomes.is(biome, "wetland")) return "swamp";
       return "angry";
     })(height, biome);
 
@@ -1533,14 +1550,18 @@ class MarkersModule {
     marker.note = legend;
   }
 
+  /** the animals of the cell's climate, or of its wetland */
+  private getMigrants(cell: number): string[] | undefined {
+    if (Biomes.is(pack.cells.biome[cell], "wetland")) return WETLAND_ANIMALS;
+    return getMigratingAnimals(Koppen.getClass(cell));
+  }
+
   private listMigrations({ cells }: PackedGraph) {
-    return cells.i.filter(
-      i => !this.occupied[i] && cells.h[i] >= 20 && cells.pop[i] <= 2 && MIGRATING_ANIMALS[cells.biome[i]]
-    );
+    return cells.i.filter(i => !this.occupied[i] && cells.h[i] >= 20 && cells.pop[i] <= 2 && this.getMigrants(i));
   }
 
   private addMigration(marker: Marker, cell: number) {
-    const animalChoice = ra(MIGRATING_ANIMALS[pack.cells.biome[cell]] ?? ["Birds"]);
+    const animalChoice = ra(this.getMigrants(cell) ?? ["Birds"]);
 
     const name = `${animalChoice} migration`;
     const legend = `A huge group of ${animalChoice.toLowerCase()} are migrating, whether part of their annual routine, or something more extraordinary.`;
@@ -1566,7 +1587,7 @@ class MarkersModule {
   }
 
   private listMirage({ cells }: PackedGraph) {
-    return cells.i.filter(i => !this.occupied[i] && cells.biome[i] === 1);
+    return cells.i.filter(i => !this.occupied[i] && cells.h[i] >= 20 && Koppen.is(i, "BWh"));
   }
 
   private addMirage(marker: Marker, _cell: number) {
@@ -1586,7 +1607,7 @@ class MarkersModule {
 
     let formation = rw(CAVE_FORMATIONS);
     const toponym = Names.getCulture(cells.culture[cell]);
-    if (cells.biome[cell] === 11) {
+    if (Koppen.is(cell, "EF")) {
       formation = `Glacial ${formation}`;
     }
     const name = `${toponym} ${formation}`;
@@ -1615,7 +1636,9 @@ class MarkersModule {
   }
 
   private listRifts({ cells }: PackedGraph) {
-    return cells.i.filter(i => !this.occupied[i] && cells.pop[i] <= 3 && pack.biomes[cells.biome[i]].habitability);
+    return cells.i.filter(
+      i => !this.occupied[i] && cells.pop[i] <= 3 && options.map.biomes[cells.biome[i]].habitability
+    );
   }
 
   private addRift(marker: Marker, _cell: number) {
@@ -1670,7 +1693,7 @@ class MarkersModule {
 
     const { cells } = pack;
     const cultureName = Names.getCulture(cells.culture[cell]);
-    const biomeName = (pack.biomes[cells.biome[cell]]?.name || "wilderness").toLowerCase();
+    const biomeName = (options.map.biomes[cells.biome[cell]]?.name || "wilderness").toLowerCase();
 
     const { subject, verb } = ra(ENCOUNTER_KINDS);
 

@@ -1,4 +1,5 @@
 import { Controllers } from "@/controllers";
+import type { KoppenClass } from "@/data/koppen";
 import { Labels } from "@/model/annotations/labels-generator";
 import { Options } from "@/model/options/options-model";
 import { Burgs } from "@/model/political/burgs-generator";
@@ -7,6 +8,7 @@ import { StylePresetsService } from "@/services/style-presets";
 import type { BurgGroup } from "@/types/burg-groups";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { pickKoppen } from "@/ui/dialog/koppen-picker";
 import { type LimitationItem, pickLimitation } from "@/ui/dialog/limitation-picker";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
@@ -69,7 +71,7 @@ function renderDialog(): void {
             <th data-tip="${t("Group name")}">${t("Name")}</th>
             <th data-tip="${t("Burg preview generator")}">${t("Preview generator")}</th>
             <th data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}" colspan="3">${t("Population")}</th>
-            <th data-tip="${t("Select allowed biomes")}">${t("Biomes")}</th>
+            <th data-tip="${t("Select allowed Köppen classes")}">${t("Köppen")}</th>
             <th data-tip="${t("Select allowed states")}">${t("States")}</th>
             <th data-tip="${t("Select allowed cultures")}">${t("Cultures")}</th>
             <th data-tip="${t("Select allowed religions")}">${t("Religions")}</th>
@@ -108,10 +110,7 @@ function renderDialog(): void {
     const row = el.closest("tr");
     if (!row) return;
 
-    if (el.getAttribute("name") === "biomes") {
-      const biomes = pack.biomes.filter(biome => !biome.removed).map(({ i, name, color }) => ({ i, name, color }));
-      return selectLimitation(el, biomes);
-    }
+    if (el.getAttribute("name") === "koppen") return selectKoppen(el);
     if (el.getAttribute("name") === "states") return selectLimitation(el, pack.states);
     if (el.getAttribute("name") === "cultures") return selectLimitation(el, pack.cultures);
     if (el.getAttribute("name") === "religions") return selectLimitation(el, pack.religions);
@@ -158,9 +157,9 @@ function createRow(group: BurgGroup): string {
       <td data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}"><input type="number" name="min" min="0" step="any" value="${group.min || ""}" /></td>
       <td data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}"><input type="number" name="max" min="0" step="any" value="${group.max || ""}" /></td>
       <td data-tip="${t("Set population percentile: 0-100, where 90 means the burg must have a population higher than 90% of all burgs")}"><input type="number" name="percentile" min="0" max="100" step="any" value="${group.percentile || ""}" /></td>
-      <td data-tip="${t("Select allowed biomes")}">
-        <input type="hidden" name="biomes" value="${group.biomes || ""}">
-        <button type="button" style="width: 100%" name="biomes">${group.biomes ? t("Some") : t("All")}</button>
+      <td data-tip="${t("Select allowed Köppen classes")}">
+        <input type="hidden" name="koppen" value="${group.koppen || ""}">
+        <button type="button" style="width: 100%" name="koppen">${group.koppen ? t("Some") : t("All")}</button>
       </td>
       <td data-tip="${t("Select allowed states")}">
         <input type="hidden" name="states" value="${group.states || ""}">
@@ -197,6 +196,19 @@ function selectLimitation(el: HTMLElement, items: LimitationItem[]): void {
     onApply: allowed => {
       input.value = allowed.join(",");
       el.innerHTML = allowed.length ? t("Some") : t("All");
+    }
+  });
+}
+
+function selectKoppen(el: HTMLElement): void {
+  const input = el.previousElementSibling as HTMLInputElement;
+  pickKoppen({
+    title: t("Limit group"),
+    heading: t("Limit group by {{feature}}", { feature: "Köppen" }),
+    allowed: input.value ? (input.value.split(",") as KoppenClass[]) : [],
+    onApply: codes => {
+      input.value = codes.join(",");
+      el.innerHTML = codes.length ? t("Some") : t("All");
     }
   });
 }
@@ -370,7 +382,9 @@ function rowToGroup(row: Element): BurgGroup {
     max: getConstraint("max"),
     percentile: getConstraint("percentile"),
     features: getFeatures(input("features").value),
-    biomes: getLimitation("biomes"),
+    koppen: (input("koppen").value.split(",").filter(Boolean) as KoppenClass[]).length
+      ? (input("koppen").value.split(",") as KoppenClass[])
+      : undefined,
     states: getLimitation("states"),
     cultures: getLimitation("cultures"),
     religions: getLimitation("religions")

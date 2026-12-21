@@ -48,7 +48,6 @@ Toggle map layers:
 - <kbd>Q</kbd> - toggle Lakes layer
 - <kbd>;</kbd> - toggle Grid layer
 - <kbd>O</kbd> - toggle Coordinates layer (opens the 3D scene options instead while the 3D scene is open)
-- <kbd>W</kbd> - toggle Compass (Wind) Rose layer
 - <kbd>V</kbd> - toggle Rivers layer
 - <kbd>F</kbd> - toggle Relief icons layer
 - <kbd>C</kbd> - toggle Cultures layer
@@ -64,6 +63,7 @@ Toggle map layers:
 - <kbd>G</kbd> - toggle Goods layer
 - <kbd>`</kbd> - toggle Trade layer
 - <kbd>A</kbd> - toggle Precipitation layer
+- <kbd>W</kbd> - toggle Winds layer
 - <kbd>Y</kbd> - toggle Emblems layer
 - <kbd>L</kbd> - toggle Labels layer
 - <kbd>I</kbd> - toggle Icons layer

@@ -27,7 +27,8 @@ const COAST_SCORES: Record<string, number> = {
 class PopulationModule {
   /** assess cells suitability to calculate population and rank cells for culture center and burgs placement */
   rankCells(): void {
-    const { cells, features, biomes } = pack;
+    const { cells, features } = pack;
+    const biomes = options.map.biomes;
     cells.s = new Int16Array(cells.i.length); // cell suitability array
     cells.pop = new Float32Array(cells.i.length); // cell population array
 

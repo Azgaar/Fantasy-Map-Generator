@@ -10,7 +10,7 @@ export interface View {
   height: number;
 }
 
-export interface CameraField {
+interface CameraField {
   width: number;
   height: number;
   front: number; // a full battalion's

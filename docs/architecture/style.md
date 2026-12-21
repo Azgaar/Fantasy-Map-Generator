@@ -191,8 +191,8 @@ and the style saved in a `.map` all use the schema; there is no second format.
 
 - **In the `.map`** the record is `JSON.stringify(styles)` at `data[48]`; `options.map.style.preset`
   keeps the preset _name_ the record was derived from. The name is config (it survives regeneration,
-  see [configuration.md](./configuration.md)); the record is map state. Load runs the auto-update
-  migrations over `data[48]`, `Styles.parse`s and `set`s it, draws the layers, `StyleWriter.write`s every
+  see [configuration.md](./configuration.md)); the record is map state. Load runs the map update
+  over `data[48]`, `Styles.parse`s and `set`s it, draws the layers, `StyleWriter.write`s every
   element and runs the defs appliers.
 - **System presets** are the fifteen names in `SYSTEM_PRESETS`: `default` ships in the bundle, the
   rest are fetched from `public/styles/<name>.json`. `public/images/style-presets/<name>.avif` is each
@@ -208,7 +208,7 @@ rest. It reads no map state and shows no UI.
 
 `Controllers.StylePresetsEditor` (`src/controllers/style/style-preset.ts`) applies a preset to the map:
 
-1. `parsePreset` — a legacy selector-keyed file is converted, a store-shaped one is `Styles.parse`d;
+1. `StylesUpdate.readPreset` — a legacy selector-keyed file is converted, a store-shaped one is `Styles.parse`d;
    anything else is refused with a tip.
 2. `Styles.set`, then fill what the preset cannot know: label groups it lacks take the style of
    their type's fallback group, and `Burgs` / `Routes` / `Lakes` ensure every group of the map has a
@@ -223,8 +223,9 @@ downloads / uploads it as JSON; `−` removes a custom one. System names are pro
 
 ### Legacy
 
-`src/services/io/styles-legacy.ts` is the only code that understands the old shapes, and it is
-reached only from the load migrations (`auto-update.ts`) and `parsePreset`:
+`src/services/migrations/styles-update.ts` is the only code that understands the old shapes. The
+map update reaches it for a file's styles, the preset service for a preset (`StylesUpdate.readPreset`, which
+tells a preset of any version and returns it as current styles):
 
 - selector-keyed presets (`"#stateBorders": { … }`, `"#labels > #states"`) → `presetFromLegacy`
 - maps saved before the store was the source of truth → `stylesFromMap` harvests the SVG attributes,

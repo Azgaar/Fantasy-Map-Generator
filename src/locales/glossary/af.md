@@ -136,3 +136,15 @@ Terms every `af.json` string uses the same way. Rules for all catalogs are in
 | guest / member / API key       | gas / lid / API-sleutel           |
 | provider                       | verskaffer                        |
 | view-only                      | slegs-kyk                         |
+
+## Climate
+
+| English          | Translation        |
+| ---------------- | ------------------ |
+| Climate Editor   | Klimaatredigeerder |
+| World Editor     | Wêreldredigeerder  |
+| prevailing winds | Heersende winde    |
+| monsoon          | Moeson             |
+| gyre             | Oseaankolk         |
+| anomaly          | Anomalie           |
+| wind force       | Windkrag           |

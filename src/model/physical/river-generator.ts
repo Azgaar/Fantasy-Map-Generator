@@ -211,7 +211,9 @@ class RiverModule {
       rivers.push(Object.assign(river, Toponyms.river(river)));
     }
     const tributaries = rivers.filter(candidate => candidate.parent === riverId && candidate.i !== riverId);
-    this.unifyGroups([...tributaries, rivers.find(candidate => candidate.i === riverId)!]);
+    const flowing = rivers.find(candidate => candidate.i === riverId)!;
+    this.unifyGroups([...tributaries, flowing]);
+    this.coolLava([flowing]);
 
     return {};
   }
@@ -237,24 +239,32 @@ class RiverModule {
       else riversData[riverId].push(cellId);
     };
 
+    // rivers carry all the rain; lakes are fed only by the runoff, carried alongside
+    const runoff = new Float32Array(cells.i.length);
+    let lakeWater = new Float64Array(0); // the flux each lake gets, to pass on what does not evaporate
+
     const drainWater = () => {
       const cellsNumberModifier = (options.map.graph.points / 10000) ** 0.25;
 
       const prec = grid.cells.prec;
       const land = cells.i.filter((i: number) => h[i] >= 20).sort((a: number, b: number) => h[b] - h[a]);
-      const lakeOutCells = Lakes.defineClimateData(h);
+      const { outCells: lakeOutCells, water } = Lakes.defineClimateData(h);
+      lakeWater = water;
 
       for (const i of land) {
         cells.fl[i] += prec[cells.g[i]] / cellsNumberModifier; // add flux from precipitation
+        runoff[i] += Lakes.getRunoff(i) / cellsNumberModifier;
 
-        // create lake outlet if lake is not in deep depression and flux > evaporation
+        // create lake outlet if lake is not in deep depression and its supply exceeds evaporation
         const lakes = lakeOutCells[i]
           ? features.filter(feature => i === feature.outCell && feature.flux > feature.evaporation)
           : [];
         for (const lake of lakes) {
           const lakeCell = cells.c[i].find((c: number) => h[c] < 20 && cells.f[c] === lake.i);
           if (lakeCell === undefined) continue; // a damaged lake: its shore is not on it
-          cells.fl[lakeCell] += Math.max(lake.flux - lake.evaporation, 0); // not evaporated lake water drains to outlet
+          const kept = 1 - lake.evaporation / lake.flux; // the share of the lake water that drains to the outlet
+          cells.fl[lakeCell] += lakeWater[lake.i] * kept;
+          runoff[lakeCell] += lake.flux - lake.evaporation;
 
           // allow chain lakes to retain identity
           if (cells.r[lakeCell] !== lake.river) {
@@ -271,7 +281,7 @@ class RiverModule {
           }
 
           lake.outlet = cells.r[lakeCell];
-          flowDown(i, cells.fl[lakeCell], lake.outlet);
+          flowDown(i, cells.fl[lakeCell], lake.outlet, runoff[lakeCell]);
         }
 
         // assign all tributary rivers to outlet basin
@@ -314,7 +324,10 @@ class RiverModule {
 
         if (cells.fl[i] < MIN_FLUX_TO_FORM_RIVER) {
           // flux is too small to operate as a river
-          if (h[min] >= 20) cells.fl[min] += cells.fl[i];
+          if (h[min] >= 20) {
+            cells.fl[min] += cells.fl[i];
+            runoff[min] += runoff[i];
+          }
           continue;
         }
 
@@ -325,11 +338,13 @@ class RiverModule {
           riverNext++;
         }
 
-        flowDown(min, cells.fl[i], cells.r[i]);
+        flowDown(min, cells.fl[i], cells.r[i], runoff[i]);
       }
+
+      for (const feature of features) if (feature.type === "lake") feature.flux = rn(feature.flux, 1);
     };
 
-    const flowDown = (toCell: number, fromFlux: number, river: number) => {
+    const flowDown = (toCell: number, fromFlux: number, river: number, fromRunoff: number) => {
       const toFlux = cells.fl[toCell] - cells.conf[toCell];
       const toRiver = cells.r[toCell];
 
@@ -353,13 +368,15 @@ class RiverModule {
             waterBody.river = river;
             waterBody.enteringFlux = fromFlux;
           }
-          waterBody.flux = waterBody.flux + fromFlux;
+          waterBody.flux += fromRunoff;
+          lakeWater[waterBody.i] += fromFlux;
           if (!waterBody.inlets) waterBody.inlets = [river];
           else waterBody.inlets.push(river);
         }
       } else {
         // propagate flux and add next river segment
         cells.fl[toCell] += fromFlux;
+        runoff[toCell] += fromRunoff;
       }
 
       addCellToRiver(toCell, river);
@@ -456,6 +473,11 @@ class RiverModule {
     cells.fl = new Uint16Array(cells.i.length); // water flux array
     cells.r = new Uint16Array(cells.i.length); // rivers array
     cells.conf = new Uint16Array(cells.i.length); // confluences array: holds flux until calculateConfluenceFlux
+    for (const feature of features) {
+      if (feature.type !== "lake") continue;
+      delete feature.inlets; // the rivers of the last generation: their ids go to other rivers now
+      delete feature.outlet;
+    }
     let riverNext = Math.max(0, ...locked.map(({ river }) => river.i)) + 1; // generated ids follow the locked ones
 
     const h = this.alterHeights();
@@ -465,6 +487,7 @@ class RiverModule {
     defineRivers();
     if (locked.length) this.mergeLocked(locked);
     this.unifyGroups(pack.rivers);
+    this.coolLava(pack.rivers);
 
     calculateConfluenceFlux();
     Lakes.cleanupLakeData();
@@ -822,7 +845,9 @@ class RiverModule {
 
     const temperatures = land.map(cell => temp[g[cell]]);
     if (Math.max(...temperatures) <= 0) return "frozen";
-    if (h[riverCells[0]] >= 60 && Math.min(...land.map(cell => h[cell])) >= 45) return "lava";
+    // the cheap checks first: few rivers rise this high
+    const canBeLava = h[riverCells[0]] >= 60 && !this.endsInWater(riverCells);
+    if (canBeLava && Math.min(...land.map(cell => h[cell])) >= 45) return "lava";
     const isArid = Math.max(...land.map(cell => prec[g[cell]])) <= 4;
     if (isArid && Math.min(...temperatures) >= 20) return "dry";
     return DEFAULT_RIVER_GROUP;
@@ -839,6 +864,31 @@ class RiverModule {
       parent.group = DEFAULT_RIVER_GROUP;
       queue.push(parent);
     }
+  }
+
+  /** Lava cools where it meets a river of another group: the river turns regular, and so do its lava tributaries */
+  private coolLava(rivers: River[]): void {
+    const isLava = (river: River) => river.group === "lava" && !river.lock;
+    const queue = rivers.filter(isLava);
+    if (!queue.length) return; // most maps have no lava
+
+    const byId = new Map(pack.rivers.map(river => [river.i, river]));
+    const lava = pack.rivers.filter(isLava);
+    for (let river = queue.pop(); river; river = queue.pop()) {
+      const parent = byId.get(river.parent);
+      if (!isLava(river) || !parent || parent === river || parent.group === "lava") continue;
+      river.group = DEFAULT_RIVER_GROUP;
+      const cooled = river.i;
+      queue.push(...lava.filter(tributary => tributary.parent === cooled && isLava(tributary)));
+    }
+  }
+
+  /** A course that leaves the map or ends in a lake, unless a lava one */
+  private endsInWater(riverCells: number[]): boolean {
+    const mouth = riverCells[riverCells.length - 1];
+    if (mouth < 0) return true;
+    const feature = pack.cells.h[mouth] < 20 && pack.features[pack.cells.f[mouth]];
+    return !!feature && feature.type === "lake" && feature.subtype !== "lava";
   }
 
   getApproximateLength(points: Point[] = []) {
@@ -955,6 +1005,7 @@ class RiverModule {
     this.updateWidth(river);
     rivers.push(Object.assign(river, Toponyms.river(river)));
     this.unifyGroups([river]);
+    this.coolLava([river]);
     return riverId;
   }
 

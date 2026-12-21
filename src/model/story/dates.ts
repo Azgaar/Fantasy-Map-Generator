@@ -15,7 +15,8 @@ type DateStyle = "short" | "long" | "brief";
 const PATTERN = /^(-?\d+)(?:-(\d{2})(?:-(\d{2})(?:T(\d{2}):(\d{2}))?)?)?$/;
 const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; // the common calendar, no leap day
 const DAYS_BEFORE = MONTH_DAYS.map((_, month) => MONTH_DAYS.slice(0, month).reduce((a, b) => a + b, 0));
-const YEAR_DAYS = 365;
+export const YEAR_DAYS = 365;
+export const MIDSUMMER = 195; // 15 July, counted from 0: the warmest day of the north
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -129,6 +130,11 @@ class DatesModule {
   dayOfYear(date: string): number {
     const { month = 1, day = 1 } = this.require(date);
     return DAYS_BEFORE[month - 1] + day - 1;
+  }
+
+  /** The day of the year in the middle of a month, counted from 0 */
+  midMonth(month: number): number {
+    return DAYS_BEFORE[month - 1] + Math.floor(MONTH_DAYS[month - 1] / 2);
   }
 
   /** Whether the date gives a day */

@@ -8,7 +8,7 @@ const ROW = 2.7; // a row of shooters, reserves or engines is at least so long
 const STAGGER = 0.5; // line troops stand so far behind the shooters ahead of them: a battalion's depth
 
 /** How a general draws his troops up; every number is read by the one builder below */
-export interface Tactic {
+interface Tactic {
   lines: number; // lines of line troops, at least
   reserve: number; // share of the line troops held behind them
   span: number; // share of the room the first line may take

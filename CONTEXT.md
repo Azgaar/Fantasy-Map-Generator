@@ -16,7 +16,8 @@
 - `src/renderers/`: Code responsible for transforming world data into SVG layers; the layers registry.
 - `src/ui/`: Shared UI — dialog toolkit, tooltips, custom elements, map canvas interaction.
 - `src/app/`: Composition root — boot, lifecycle, shell, hotkeys; always-on chrome in `src/app/chrome/`.
-- `src/services/io/`: Serialization and persistence — save, load, export, and `auto-update.ts`.
+- `src/services/io/`: Serialization and persistence — save, load, export.
+- `src/services/migrations/`: Everything that knows a shape an older version stored — `map-update.ts`, `options-update.ts`, `styles-update.ts`.
 - `src/services/`: App-shell & platform lifecycle, unrelated to map state.
 - `src/data/`: Static content / reference data.
 - `src/locales/`: Interface strings per language.
@@ -35,7 +36,9 @@
 - **Idempotency**: Renderers SHOULD be stateless and idempotent.
 - **Separation of Concerns**: UI logic and simulation logic MUST remain separate.
 - **Serialization**: The entire world state must remain serializable into a single JSON object for `.map` saving and loading.
-- **Map Migrations**: Upgrading older `.map` files lives only in `src/services/io/auto-update.ts`, run once on load. Never back-fill or guard for old data in `load.ts`, generators, renderers or editors: they assume the current shape.
+- **Migrations**: Code that knows an older shape lives only in `src/services/migrations/`. The rest of the app calls it at three places: the boot (`OptionsUpdate.updateStored`), the map load (`MapUpdate.updateRecords`, `MapUpdate.resolveVersionConflicts`) and the style preset reader (`StylesUpdate.readPreset`).
+- **Map Migrations**: Upgrading older `.map` files lives only in `src/services/migrations/map-update.ts`, run once on load. Never back-fill or guard for old data in `load.ts`, generators, renderers or editors: they assume the current shape.
+- **Options Migrations**: Changes to the options' shape live only in `src/services/migrations/options-update.ts`. It runs at boot on the options a browser kept and as a step of the map file update. The options schema and `Options` know the current shape only.
 
 # Coding Conventions
 
@@ -91,6 +94,6 @@
 
 - **Ambient state**: `pack`, `grid`, `options` and `styles` are still globals, read bare across the app; everything else is imported. Be cautious when turning them into explicit parameters.
 - **Edit mode**: `options.app.mode` names the edit mode the user is in (`"heightmap"`, `"paint"`, `"addState"`…) or is `null`. While it is set, other editors, saving, loading and regeneration stay off. It is never stored, so a reload starts outside any mode.
-- **Editor tables**: `initColumnVisibility` puts the column controls into the last visible header cell. End a table's `columns` with an empty `{ key: "actions", width: "1.4em", permanent: true }`, with no cell in the rows, so they sit there and the last data column keeps its header untrimmed.
+- **Editor tables**: `initColumnVisibility` puts the column controls into the last visible header cell, so every table's `columns` MUST end with a permanent `1.4em` column that holds no data: a row action (`remove`, `locate`, `note`…) or, when the rows have none, an empty `{ key: "actions", width: "1.4em", permanent: true }` with no cell in the rows. Never leave a data column last: the controls would trim its header. See [ui-style-guide](docs/architecture/ui-style-guide.md#actions-column).
 - **`index.html`**: The shared app-shell and map SVG template. It can easily break if structural tags are accidentally nested incorrectly.
 - **Playwright**: Never automatically run Playwright tests when developing, they are too slow and cause PC freezes.

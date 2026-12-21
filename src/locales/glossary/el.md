@@ -69,3 +69,15 @@ Terms every `el.json` string uses the same way. Rules for all catalogs are in
 | inequality / tax burden         | ανισότητα / φορολογικό βάρος  |                                        |
 | sector: rural / manufacturing / trade | ύπαιθρος / χειροτεχνίες / εμπόριο |                                        |
 | economy type: agrarian / artisan / mercantile | αγροτική / βιοτεχνική / εμπορική |                                        |
+
+## Climate
+
+| English          | Translation           |
+| ---------------- | --------------------- |
+| Climate Editor   | Επεξεργαστής κλίματος |
+| World Editor     | Επεξεργαστής κόσμου   |
+| prevailing winds | Επικρατούντες άνεμοι  |
+| monsoon          | Μουσώνας              |
+| gyre             | Ωκεάνιος στρόβιλος    |
+| anomaly          | Ανωμαλία              |
+| wind force       | Ένταση ανέμου         |

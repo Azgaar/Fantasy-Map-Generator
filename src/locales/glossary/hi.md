@@ -104,3 +104,15 @@ Terms every `hi.json` string uses the same way. Rules for all catalogs are in
 | Temperature (weather)  | तापमान                 |                                         |
 | Autosave               | स्वतः सहेजना           |                                         |
 | view-only              | केवल देखने के लिए          |                                         |
+
+## Climate
+
+| English          | Translation   |
+| ---------------- | ------------- |
+| Climate Editor   | जलवायु संपादक |
+| World Editor     | विश्व संपादक  |
+| prevailing winds | प्रचलित हवाएँ |
+| monsoon          | मानसून        |
+| gyre             | धारा-वलय      |
+| anomaly          | विसंगति       |
+| wind force       | हवा का बल     |

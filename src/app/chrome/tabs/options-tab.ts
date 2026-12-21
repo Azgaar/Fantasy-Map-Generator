@@ -505,9 +505,9 @@ const TEMPLATE = /* html */ `
   <div class="optionsActions">
     <button
       id="configureWorld"
-      data-tip="${t("Open the World Configurator to set the map position on the globe and the world climate")}"
+      data-tip="${t("World Editor")}"
     >
-      ${t("Climate")}
+      ${t("World")}
     </button>
     <button
       id="setupLore"
@@ -548,7 +548,7 @@ function addListeners(): void {
   const onClick = (event: Event) => {
     const target = event.target as HTMLElement;
     if (target.id === "restoreDefaultMapSize") restoreDefaultMapSize();
-    else if (target.id === "configureWorld") Controllers.WorldConfigurator.open();
+    else if (target.id === "configureWorld") Controllers.WorldEditor.open();
     else if (target.id === "setupLore") Controllers.LoreEditor.open();
     else if (target.id === "optionsMapHistory") showSeedHistoryDialog();
     else if (target.id === "optionsCopySeed") copyMapURL();

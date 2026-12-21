@@ -58,9 +58,6 @@ it("never carries a loaded file's view-only flag into the next session", () => {
   expect(JSON.parse(localStorage.getItem("fmg-options")!).map).not.toHaveProperty("viewOnly");
   expect(options.map.viewOnly).toBe(true); // the open map stays view-only
 
-  const stored = Options.getDefaultOptions();
-  stored.map.viewOnly = true; // as an earlier version kept it
-  localStorage.setItem("fmg-options", JSON.stringify(stored));
   Options.restore();
   expect(options.map.viewOnly).toBeUndefined();
 });
@@ -195,6 +192,18 @@ describe("a file describes its map", () => {
 
       load(savedFile(map => (map.goods = [{ i: 1, name: "Theirs" } as never])));
       expect(options.map.goods.map(good => good.name)).toEqual(["Theirs"]);
+    });
+
+    it("carries the biomes and their rules to a new map, and a loaded map brings its own", () => {
+      options.map.biomes[4].name = "Steppe";
+      options.map.biomes[4].rules = [{ koppen: ["BSk"], prec: [null, 500] }];
+      Options.randomize();
+      expect(options.map.biomes[4].name).toBe("Steppe");
+      expect(options.map.biomes[4].rules).toEqual([{ koppen: ["BSk"], prec: [null, 500] }]);
+
+      load(savedFile(map => (map.biomes[4].name = "Theirs")));
+      expect(options.map.biomes[4].name).toBe("Theirs");
+      expect(options.map.biomes[4].rules).toEqual(defaults().biomes[4].rules);
     });
 
     it("carries the custom icons to a new map, and a loaded map brings its own", () => {
@@ -356,48 +365,16 @@ describe("a file describes its map", () => {
 
     it("keeps nothing else of the map it replaces", () => {
       options.map.lore.description = "the previous author's note";
-      options.map.climate.winds = [0, 0, 0, 0, 0, 0];
+      options.map.climate.anomalies = [{ x: 1, y: 1, reach: 10, temperature: 5, precipitation: 0 }];
 
       Options.randomize();
 
       expect(options.map.lore.description).toBe("");
-      expect(options.map.climate.winds).toEqual(defaults().climate.winds);
+      expect(options.map.climate.anomalies).toEqual([]);
     });
   });
 
   describe("one object, one key", () => {
-    const LEGACY = {
-      uiSize: "1.4",
-      tooltipSize: "20",
-      themeColor: "#123456",
-      transparency: "30",
-      shapeRendering: "geometricPrecision",
-      onloadBehavior: "lastSaved",
-      emblemShape: "heater",
-      autosaveInterval: "5",
-      tileCols: "4",
-      noReminder: "true",
-      statesNumber: "99" // a pin from the same scheme, which the object answers for now
-    };
-
-    it("adopts the preferences that used to keep a key of their own, then drops the namespace", () => {
-      for (const [key, value] of Object.entries(LEGACY)) localStorage.setItem(key, value);
-
-      Options.restore();
-
-      expect(options.app.ui.size).toBe(1.4);
-      expect(options.app.ui.tooltipSize).toBe(20);
-      expect(options.app.ui.themeColor).toBe("#123456");
-      expect(options.app.ui.transparency).toBe(30);
-      expect(options.app.performance.shapeRendering).toBe("geometricPrecision");
-      expect(options.app.onLoad).toBe("lastSaved");
-      expect(options.app.emblems.shape).toBe("heater");
-      expect(options.app.autosave).toEqual({ interval: 5, remind: false });
-      expect(options.app.export.tiles.cols).toBe(4);
-
-      for (const key of Object.keys(LEGACY)) expect(localStorage.getItem(key)).toBeNull();
-    });
-
     it("keeps every preference in the one stored object", () => {
       Options.set(o => (o.app.ui.tooltipSize = 22));
       Options.persist();
@@ -459,7 +436,7 @@ describe("a file describes its map", () => {
       const file = savedFile(map => {
         map.lore.name = "Narnia";
         map.lore.description = "A world of talking beasts, under a long winter.";
-        map.lore.calendar = { year: 1300, era: "Winter Era", eraShort: "WE" };
+        map.lore.calendar = { year: 1300, month: 1, day: 6, era: "Winter Era", eraShort: "WE" };
       });
 
       load(file);

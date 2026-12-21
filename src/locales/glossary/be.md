@@ -161,3 +161,14 @@ Column headers and layer names sit in fixed-width cells, so these short forms ar
 | map size (emblem)          | Памер      | emblem editor                  |
 | viewport size              | Памер акна | options                        |
 
+## Climate
+
+| English          | Translation      |
+| ---------------- | ---------------- |
+| Climate Editor   | Рэдактар клімату |
+| World Editor     | Рэдактар свету   |
+| prevailing winds | Пераважныя вятры |
+| monsoon          | Мусон            |
+| gyre             | Кругаварот       |
+| anomaly          | Анамалія         |
+| wind force       | Сіла ветру       |

@@ -56,7 +56,7 @@ const STYLE = /* css */ `
   #${DIALOG} .any { flex: 1; }
 `;
 
-export type ReliefPoolEditorOptions = ({ biome: number } | { rule: ReliefRule }) & {
+type ReliefPoolEditorOptions = ({ biome: number } | { rule: ReliefRule }) & {
   onApply?: () => void; // after the pool and density are written
 };
 
@@ -85,7 +85,7 @@ const clonePool = (pool: ReliefPool): ReliefPool => structuredClone(pool);
 function targetOf(request: ReliefPoolEditorOptions): PoolTarget {
   if ("rule" in request) {
     const { rule } = request;
-    const only = rule.biomes?.length === 1 ? pack.biomes[rule.biomes[0]] : undefined;
+    const only = rule.biomes?.length === 1 ? options.map.biomes[rule.biomes[0]] : undefined;
     const preset = Relief.getDefaultRules().find(({ name }) => name === rule.name);
     return {
       title: t("Relief rule: {{- rule}}", { rule: rule.name }),
@@ -102,7 +102,7 @@ function targetOf(request: ReliefPoolEditorOptions): PoolTarget {
       exists: () => options.map.relief.rules.includes(rule)
     };
   }
-  const biome = pack.biomes[request.biome];
+  const biome = options.map.biomes[request.biome];
   return {
     title: t("Relief pool: {{- biome}}", { biome: biome.name }),
     place: t("{{- biome}} lowland", { biome: biome.name }),
@@ -114,7 +114,7 @@ function targetOf(request: ReliefPoolEditorOptions): PoolTarget {
       return { icons: preset?.icons ?? {}, density: preset?.iconsDensity ?? 0 };
     },
     covers: cell => Relief.isPoolCell(cell, request.biome),
-    exists: () => pack.biomes[request.biome] === biome && !biome.removed
+    exists: () => options.map.biomes[request.biome] === biome && !biome.removed
   };
 }
 

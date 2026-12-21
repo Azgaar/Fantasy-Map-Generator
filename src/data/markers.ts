@@ -1,5 +1,7 @@
 // Word lists and weights for generated marker names and legends
 
+import { type KoppenClass, SUBARCTIC_CODES } from "./koppen";
+
 export const MARKER_PINS = [
   "bubble",
   "pin",
@@ -16,20 +18,26 @@ export const MARKER_PINS = [
   "no"
 ] as const;
 
-/** Animals that migrate across each biome, by biome id; others see no migrations */
-export const MIGRATING_ANIMALS: Record<number, string[]> = {
-  1: ["Camels", "Antelopes", "Jackals", "Hyenas", "Scorpions", "Locusts"],
-  2: ["Camels", "Goats", "Wolves", "Foxes", "Eagles", "Falcons"],
-  3: ["Antelopes", "Buffalo", "Elephants", "Lions", "Hyenas", "Cranes", "Zebras"],
-  4: ["Bisons", "Horses", "Deer", "Hares", "Geese", "Larks", "Wolves"],
-  5: ["Apes", "Elephants", "Leopards", "Tigers", "Parrots", "Mantises"],
-  6: ["Deer", "Boars", "Badgers", "Foxes", "Crows", "Rooks", "Bears", "Wolves"],
-  7: ["Apes", "Jaguars", "Panthers", "Snakes", "Spiders", "Parrots"],
-  8: ["Elk", "Deer", "Bears", "Beavers", "Owls", "Ravens"],
-  9: ["Elk", "Moose", "Wolves", "Wolverines", "Martens", "Bears", "Ravens"],
-  10: ["Reindeer", "Musk oxen", "Wolves", "Foxes", "Geese", "Hares", "Owls"],
-  12: ["Herons", "Cranes", "Ibises", "Geese", "Crocodiles", "Frogs"]
+/** Animals that migrate across each climate, by Köppen class or group; ice caps see no migrations */
+const MIGRATING_ANIMALS: Record<string, string[]> = {
+  Af: ["Apes", "Jaguars", "Panthers", "Snakes", "Spiders", "Parrots"],
+  Am: ["Apes", "Elephants", "Leopards", "Tigers", "Parrots", "Mantises"],
+  Aw: ["Antelopes", "Buffalo", "Elephants", "Lions", "Hyenas", "Cranes", "Zebras"],
+  BWh: ["Camels", "Antelopes", "Jackals", "Hyenas", "Scorpions", "Locusts"],
+  BWk: ["Camels", "Goats", "Wolves", "Foxes", "Eagles", "Falcons"],
+  BSh: ["Antelopes", "Buffalo", "Elephants", "Lions", "Hyenas", "Cranes", "Zebras"],
+  BSk: ["Bisons", "Horses", "Deer", "Hares", "Geese", "Larks", "Wolves"],
+  C: ["Deer", "Boars", "Badgers", "Foxes", "Crows", "Rooks", "Bears", "Wolves"],
+  D: ["Elk", "Deer", "Bears", "Beavers", "Owls", "Ravens"],
+  subarctic: ["Elk", "Moose", "Wolves", "Wolverines", "Martens", "Bears", "Ravens"],
+  ET: ["Reindeer", "Musk oxen", "Wolves", "Foxes", "Geese", "Hares", "Owls"]
 };
+export const WETLAND_ANIMALS = ["Herons", "Cranes", "Ibises", "Geese", "Crocodiles", "Frogs"];
+
+export function getMigratingAnimals(koppen: KoppenClass): string[] | undefined {
+  if (SUBARCTIC_CODES.includes(koppen)) return MIGRATING_ANIMALS.subarctic;
+  return MIGRATING_ANIMALS[koppen] ?? MIGRATING_ANIMALS[koppen[0]];
+}
 
 export const WATER_SOURCE_TYPES = {
   "Healing Spring": 5,

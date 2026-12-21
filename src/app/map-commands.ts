@@ -198,6 +198,13 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.FeaturesOverview.open()
   },
   {
+    id: "overviewKoppenButton",
+    name: t("Köppen Classes Overview"),
+    link: true,
+    aliases: "climate classification zones",
+    run: () => Controllers.KoppenOverview.open()
+  },
+  {
     id: "overviewRiversButton",
     name: t("Rivers Overview"),
     link: true,
@@ -387,11 +394,18 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.RiverGroupsEditor.open()
   },
   {
-    id: "world",
-    name: t("World Configurator"),
+    id: "editClimateButton",
+    name: t("Climate Editor"),
     link: true,
-    aliases: "climate size latitude temperature",
-    run: () => Controllers.WorldConfigurator.open()
+    aliases: "temperature precipitation winds currents monsoons gyres anomalies",
+    run: () => Controllers.ClimateEditor.open()
+  },
+  {
+    id: "editWorldButton",
+    name: t("World Editor"),
+    link: true,
+    aliases: "world configurator map size position globe latitude longitude meridian",
+    run: () => Controllers.WorldEditor.open()
   },
   {
     id: "overviewCellsButton",

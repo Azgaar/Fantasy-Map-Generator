@@ -14,6 +14,7 @@ import { Journeys } from "@/model/story/journeys/journeys-generator";
 import { Styles } from "@/model/styles/styles";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
 import { zonesFilter } from "@/renderers/draw-zones";
+import { FlowAnimation } from "@/renderers/flow/flow-animation";
 import { Hatches } from "@/renderers/hatches";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
@@ -272,11 +273,11 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
 
   try {
     const isOutdated = compareVersions(mapVersion, VERSION).isOlder;
-    const autoUpdate = isOutdated ? await import("./auto-update") : null; // every migration is gated on an older version
+    const mapUpdate = isOutdated ? (await import("@/services/migrations/map-update")).MapUpdate : null;
 
     Dialog.closeAll(undefined, { minimized: true });
 
-    autoUpdate?.migrateLegacySettings(mapVersion!, data);
+    mapUpdate?.updateRecords(mapVersion!, data);
     const settings = data[1] ? safeParseJSON(data[1]) : null;
     if (!settings) throw new Error("Map settings are missing or malformed");
     Options.applyLoaded(settings);
@@ -313,34 +314,16 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     grid.cells.temp = Int8Array.from(data[11].split(","), Number);
     Pack.generate();
     Features.markupPack();
-    if (data[3]?.startsWith("[")) {
-      type LoadedBiome = (typeof pack.biomes)[number] & {
-        cells?: number;
-        area?: number;
-        rural?: number;
-        urban?: number;
-      };
-      const loadedBiomes: LoadedBiome[] = JSON.parse(data[3]);
-      for (const biome of loadedBiomes) {
-        delete biome.cells;
-        delete biome.area;
-        delete biome.rural;
-        delete biome.urban;
-      }
-      pack.biomes = loadedBiomes;
-    } else {
-      pack.biomes = [];
-    }
     pack.features = JSON.parse(data[12]);
     pack.cultures = JSON.parse(data[13]);
     pack.states = JSON.parse(data[14]);
     pack.burgs = JSON.parse(data[15]);
-    pack.religions = data[29] ? JSON.parse(data[29]) : ([{ i: 0, name: "No religion" }] as typeof pack.religions);
-    pack.provinces = data[30] ? JSON.parse(data[30]) : ([0] as unknown as typeof pack.provinces);
-    pack.rivers = data[32] ? JSON.parse(data[32]) : [];
-    pack.markers = data[35] ? JSON.parse(data[35]) : [];
-    pack.routes = data[37] ? JSON.parse(data[37]) : [];
-    pack.zones = data[38] ? JSON.parse(data[38]) : [];
+    pack.religions = JSON.parse(data[29]);
+    pack.provinces = JSON.parse(data[30]);
+    pack.rivers = JSON.parse(data[32]);
+    pack.markers = JSON.parse(data[35]);
+    pack.routes = JSON.parse(data[37]);
+    pack.zones = JSON.parse(data[38]);
     pack.cells.biome = Uint8Array.from(data[16].split(","), Number);
     pack.cells.burg = Uint16Array.from(data[17].split(","), Number);
     pack.cells.conf = Uint16Array.from(data[18].split(","), Number);
@@ -351,37 +334,33 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     // data[23] had deprecated cells.road
     pack.cells.s = Int16Array.from(data[24].split(","), Number); // old files hold wrapped negatives, which wrap back
     pack.cells.state = Uint16Array.from(data[25].split(","), Number);
-    pack.cells.religion = data[26]
-      ? Uint16Array.from(data[26].split(","), Number)
-      : new Uint16Array(pack.cells.i.length);
-    pack.cells.province = data[27]
-      ? Uint16Array.from(data[27].split(","), Number)
-      : new Uint16Array(pack.cells.i.length);
+    pack.cells.religion = Uint16Array.from(data[26].split(","), Number);
+    pack.cells.province = Uint16Array.from(data[27].split(","), Number);
     // data[28] had deprecated cells.crossroad
     // data[33] had deprecated rulers, now replaced by pack.measurers
-    pack.cells.routes = data[36] ? JSON.parse(data[36]) : {};
-    pack.ice = data[39] ? JSON.parse(data[39]) : [];
-    pack.cells.good = data[40] ? Uint16Array.from(data[40].split(","), Number) : new Uint16Array(pack.cells.i.length);
-    if (data[41]) options.map.goods = JSON.parse(data[41]); // older maps keep goods outside the settings
-    pack.markets = data[42] ? JSON.parse(data[42]) : [];
-    pack.deals = data[43] ? JSON.parse(data[43]) : [];
-    pack.cells.market = data[44] ? Uint16Array.from(data[44].split(","), Number) : new Uint16Array(pack.cells.i.length);
-    if (data[54]) pack.cells.prosperity = Uint8Array.from(data[54].split(","), Number); // auto-update adds it to older maps
-    if (data[55]) pack.cells.development = Uint8Array.from(data[55].split(","), Number); // auto-update adds it to older maps
-    pack.measurers = data[46] ? JSON.parse(data[46]) : [];
-    pack.addedLabels = data[47] ? JSON.parse(data[47]) : [];
-    pack.relief = data[49] ? JSON.parse(data[49]) : [];
-    pack.journeys = data[52] ? JSON.parse(data[52]) : [];
-    pack.legends = data[53] ? JSON.parse(data[53]) : [];
-    pack.events = data[56] ? JSON.parse(data[56]) : [];
+    pack.cells.routes = JSON.parse(data[36]);
+    pack.ice = JSON.parse(data[39]);
+    pack.cells.good = Uint16Array.from(data[40].split(","), Number);
+    // data[41] had deprecated goods, now options.map.goods
+    pack.markets = JSON.parse(data[42]);
+    pack.deals = JSON.parse(data[43]);
+    pack.cells.market = Uint16Array.from(data[44].split(","), Number);
+    if (data[54]) pack.cells.prosperity = Uint8Array.from(data[54].split(","), Number); // the map update adds it to older maps
+    if (data[55]) pack.cells.development = Uint8Array.from(data[55].split(","), Number); // the map update adds it to older maps
+    pack.measurers = JSON.parse(data[46]);
+    pack.addedLabels = JSON.parse(data[47]);
+    pack.relief = JSON.parse(data[49]);
+    pack.journeys = JSON.parse(data[52]);
+    pack.legends = JSON.parse(data[53]);
+    pack.events = JSON.parse(data[56]);
 
     await NameBases.loadUsed();
 
-    await autoUpdate?.resolveVersionConflicts(mapVersion!, data);
+    await mapUpdate?.resolveVersionConflicts(mapVersion!, data);
 
     Hatches.sync();
 
-    const styleRecord = data[48] ? safeParseJSON(data[48]) : undefined; // data[48] should be already migrated by auto-update
+    const styleRecord = data[48] ? safeParseJSON(data[48]) : undefined;
     Styles.set(Styles.parse(styleRecord));
     StylePresetsService.ensureGroupStyles();
 
@@ -396,6 +375,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     Markets.sync();
     Routes.sync();
     TradeAnimation.sync();
+    FlowAnimation.keepOnly(Layers.state.active);
     Journeys.sync();
 
     // add custom heightmap color scheme if any

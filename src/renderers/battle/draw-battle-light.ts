@@ -34,7 +34,7 @@ export const LAMP = {
 };
 const QUALITY = 0.85; // of the JPEG the shade is kept in
 
-export interface Lighting {
+interface Lighting {
   time: number; // of day, hours
   sky: string; // all else the shade depends on: the same for the same sky
   tint: Color; // the whole ground is multiplied by

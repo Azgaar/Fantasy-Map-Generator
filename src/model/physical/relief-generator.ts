@@ -216,7 +216,7 @@ class ReliefModel {
   }
 
   private placePool(i: number, relief: ReliefIcon[], placed: PoolPoints): void {
-    const biome = pack.biomes[pack.cells.biome[i]];
+    const biome = options.map.biomes[pack.cells.biome[i]];
     if (!biome.iconsDensity || !this.pickEntry(biome.icons, 0)) return; // no icons for this biome
 
     const cold = grid.cells.temp[pack.cells.g[i]] < 0;

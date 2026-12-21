@@ -48,7 +48,7 @@ const SLOTS = {
   biome: {
     label: t("biome relief pools"),
     owners: () =>
-      (pack.biomes ?? []).flatMap(biome => (biome.removed ? [] : Object.keys(biome.icons).map(icon => ({ icon }))))
+      options.map.biomes.flatMap(biome => (biome.removed ? [] : Object.keys(biome.icons).map(icon => ({ icon }))))
   },
   reliefRule: {
     label: t("relief rules"),

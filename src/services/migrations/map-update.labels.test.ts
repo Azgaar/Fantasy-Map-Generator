@@ -6,7 +6,7 @@ import "@/model/physical/features-generator";
 import { Labels } from "@/model/annotations/labels-generator";
 import "@/model/styles/styles";
 import * as versioning from "@/services/versioning";
-import { resolveVersionConflicts } from "./auto-update";
+import { MapUpdate } from "./map-update";
 
 // a pre-1.140 map: label styling lives on the svg groups, state labels are saved text
 const fixture = (states: string, labelsAttrs = "") => /* html */ `<svg id="map"><g id="viewbox">
@@ -52,7 +52,7 @@ describe("v1.140 label group migration", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("does not invent a stroke for a label group that never had one", async () => {
-    await resolveVersionConflicts("1.139.9", savedSvg(fixture("")));
+    await MapUpdate.resolveVersionConflicts("1.139.9", savedSvg(fixture("")));
 
     // #towns carried a stroke-width with no stroke, so nothing was ever stroked
     expect(styles.labels.groups.towns.attrs["stroke-width"]).toBe(0);
@@ -61,14 +61,14 @@ describe("v1.140 label group migration", () => {
   });
 
   it("keeps the stroke width when the stroke is inherited from an ancestor", async () => {
-    await resolveVersionConflicts("1.139.9", savedSvg(fixture("", 'stroke="#123456"')));
+    await MapUpdate.resolveVersionConflicts("1.139.9", savedSvg(fixture("", 'stroke="#123456"')));
 
     expect(styles.labels.groups.towns.attrs.stroke).toBe("#123456");
     expect(styles.labels.groups.towns.attrs["stroke-width"]).toBe(3.02);
   });
 
   it("pins a state label whose saved text the renderer would not reproduce", async () => {
-    await resolveVersionConflicts(
+    await MapUpdate.resolveVersionConflicts(
       "1.139.9",
       savedSvg(fixture(label(1, "Liga Schwarzwaldzka") + label(2, "Duchy of Kept")))
     );
@@ -80,7 +80,7 @@ describe("v1.140 label group migration", () => {
 
   it("does not pin a short-name label when the map's state label mode is short", async () => {
     options.map.labels.groups = [{ ...Labels.getFallbackGroup("state"), mode: "short" }];
-    await resolveVersionConflicts("1.139.9", savedSvg(fixture(label(1, "Liga Schwarzwaldzka"))));
+    await MapUpdate.resolveVersionConflicts("1.139.9", savedSvg(fixture(label(1, "Liga Schwarzwaldzka"))));
 
     expect(pack.states[1].label?.text).toBeUndefined();
   });

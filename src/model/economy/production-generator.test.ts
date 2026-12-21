@@ -578,7 +578,7 @@ describe("a chain's steps", () => {
 
   it("take the workers that make the input the chain lacks, not one per unit of it", () => {
     catalogue[0].recipes = [{ 3: 1 }]; // oil from steel
-    catalogue[0].multipliers = { biome: { 0: 2 } }; // a worker makes 2 oil, what an engine takes
+    catalogue[0].multipliers = { state: { 0: 2 } }; // a worker makes 2 oil, what an engine takes
     Object.assign(pack.cells, { biome: [0], burg: [1], culture: [0], state: [0], religion: [0] });
     market.goods[1].stock = 0;
     burg.population = 2;

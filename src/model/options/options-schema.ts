@@ -2,12 +2,13 @@
 
 import { z } from "zod";
 import { BATTLE_SPEEDS, MAX_FORTUNE, PAUSE_EVENTS, type PauseEvent } from "@/data/battle-options";
+import { BIOME_TYPES, type Biome } from "@/data/biomes";
 import { CULTURE_SETS } from "@/data/culture-sets";
 import { MAX_DENSITY, MIN_DENSITY } from "@/data/graph-density";
+import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { LANGUAGE_CODES } from "@/data/languages";
 import { MAX_JITTER, SAMPLINGS } from "@/model/graph/lattice";
 import { Icons } from "@/model/icons";
-import { upgradeLegacyMilitaryUnit } from "@/model/political/military-units";
 import type { LayerId } from "@/renderers/layers";
 import type { Good } from "@/types/economy";
 import type { HeraldicEmblem } from "@/types/emblems";
@@ -53,6 +54,8 @@ const labelGroup = z.strictObject({
   isDefault: z.boolean().optional()
 });
 
+const koppenCodes = z.array(z.enum(KOPPEN_CODES)).optional();
+
 const burgGroup = z.strictObject({
   name: z.string(),
   order: z.number(),
@@ -63,36 +66,32 @@ const burgGroup = z.strictObject({
   max: nonNegative.optional(),
   percentile: percent.optional(),
   features: z.record(z.string(), z.boolean()).optional(),
-  biomes: ids,
+  koppen: koppenCodes,
   states: ids,
   cultures: ids,
   religions: ids,
   preview: z.string().optional()
 });
 
-/** a unit saved before v1.159.0 has a single power */
-const militaryUnit = z.preprocess(
-  upgradeLegacyMilitaryUnit,
-  z.strictObject({
-    icon: z.string(),
-    name: z.string(),
-    rural: nonNegative,
-    urban: nonNegative,
-    crew: positive,
-    attack: nonNegative,
-    defense: nonNegative,
-    speed: nonNegative,
-    range: nonNegative,
-    morale: nonNegative,
-    type: z.string(),
-    separate: z.number().int(),
-    biomes: ids,
-    states: ids,
-    cultures: ids,
-    religions: ids,
-    goods: ids
-  })
-);
+const militaryUnit = z.strictObject({
+  icon: z.string(),
+  name: z.string(),
+  rural: nonNegative,
+  urban: nonNegative,
+  crew: positive,
+  attack: nonNegative,
+  defense: nonNegative,
+  speed: nonNegative,
+  range: nonNegative,
+  morale: nonNegative,
+  type: z.string(),
+  separate: z.number().int(),
+  koppen: koppenCodes,
+  states: ids,
+  cultures: ids,
+  religions: ids,
+  goods: ids
+});
 
 const transport = z.strictObject({
   i: z.number().int(),
@@ -125,6 +124,49 @@ const good = z.custom<Good>(value => z.looseObject({ i: z.number().int(), name: 
 const goods = z.preprocess(
   value => (Array.isArray(value) ? value.filter(item => good.safeParse(item).success) : []),
   z.array(good)
+);
+
+const biome = z.custom<Biome>(
+  value => z.looseObject({ i: z.number().int(), name: z.string(), color: z.string() }).safeParse(value).success
+);
+const range = z.tuple([z.number().nullable(), z.number().nullable()]); // null: an open bound
+
+/** the land a biome is given at generation: one rule or another */
+const biomeRules = z
+  .array(
+    z.strictObject({
+      koppen: z
+        .array(z.enum(KOPPEN_CODES as [KoppenClass, ...KoppenClass[]]))
+        .min(1)
+        .optional(),
+      height: range.optional(),
+      temp: range.optional(), // °C of the year
+      prec: range.optional() // mm a year
+    })
+  )
+  .min(1);
+
+const REMOVED_BIOME = { color: "#999999", habitability: 0, development: 0, iconsDensity: 0, icons: {}, cost: 50 };
+const biomeTypes = z.array(z.enum(BIOME_TYPES)).min(1);
+
+/** a biome's id is its place: a broken one is marked removed, never dropped; broken rules and types are dropped and their biome kept.
+ * The land and the water each need a biome. Absent in older maps, which keep biomes in a record */
+const biomes = z.preprocess(
+  value =>
+    (Array.isArray(value) ? value : []).map((item, i): Biome => {
+      if (!biome.safeParse(item).success) return { ...REMOVED_BIOME, i, name: "Removed", removed: true };
+      const { rules, types, ...rest } = item as Biome;
+      return {
+        ...rest,
+        ...(biomeTypes.safeParse(types).success && { types }),
+        ...(biomeRules.safeParse(rules).success && { rules })
+      };
+    }),
+  z.array(biome).refine(set => {
+    const living = set.filter(item => !item.removed);
+    const water = living.filter(item => item.types?.includes("water")).length;
+    return !set.length || (water > 0 && water < living.length);
+  })
 );
 
 /** only what naming cannot do without: a base is the user's work, not to be lost for a detail */
@@ -193,17 +235,45 @@ const geography = z.strictObject({
 });
 
 /** produced the per-cell temperature and precipitation, and re-derives them on change */
+const prevailingWind = z.strictObject({ latitude: z.number().min(-90).max(90), direction: degrees });
+const placedInput = z.strictObject({
+  x: z.number(),
+  y: z.number(),
+  reach: positive,
+  span: positive.optional(), // its reach east and west, where that is not the same
+  strength: z.number().min(-100).max(100),
+  off: z.boolean().optional(), // kept in its place, and left out of the climate
+  replaces: z.tuple([z.number(), z.number()]).optional() // where the model placed the one it stands for
+});
+const anomaly = z.strictObject({
+  x: z.number(),
+  y: z.number(),
+  reach: positive,
+  temperature: z.number(), // °C
+  precipitation: z.number(), // mm a year
+  off: z.boolean().optional()
+});
 const climate = z.strictObject({
   temperature: z.strictObject({ equator: z.number(), northPole: z.number(), southPole: z.number() }),
   precipitation: nonNegative,
-  winds: z.array(degrees).length(6)
+  winds: z.array(prevailingWind).min(1), // north to south
+  // the user's monsoons and loops of current, changed or added: null while all are the model's own
+  monsoons: z.array(placedInput.extend({ strength: percent })).nullable(),
+  gyres: z.array(placedInput).nullable(),
+  anomalies: z.array(anomaly)
 });
 
 /** names files, state history and battle reports; the description is the author's own note */
 const lore = z.strictObject({
   name: z.string(),
   description: z.string(),
-  calendar: z.strictObject({ year: z.number().int(), era: z.string(), eraShort: z.string() })
+  calendar: z.strictObject({
+    year: z.number().int(),
+    month: z.number().int().min(1).max(12),
+    day: z.number().int().min(1).max(31),
+    era: z.string(),
+    eraShort: z.string()
+  })
 });
 
 /** the map's scale, and the author's presentation of it. Units may be named by the user */
@@ -298,6 +368,7 @@ export const mapSchema = z.strictObject({
   eras,
   customIcons,
   goods,
+  biomes,
   nameBases,
   coastline: coastlineSettings,
   relief: z.strictObject({ rules: z.array(reliefRule) }),
@@ -344,6 +415,7 @@ export const optionsSchema = z.strictObject({
     notesPinned: z.boolean(),
     emblems: z.strictObject({ showAll: z.boolean(), shape: z.string().min(1) }),
     labels: z.strictObject({ showAll: z.boolean() }),
+    climate: z.strictObject({ mode: z.union([z.enum(["annual", "date"]), z.number().int().min(1).max(12)]) }), // the year, the current date or a month
     heightmapEditor: z.strictObject({ renderOcean: z.boolean(), showDrainage: z.boolean(), allowErosion: z.boolean() }),
     performance: z.strictObject({
       shapeRendering: z.enum(["geometricPrecision", "auto", "optimizeSpeed", "crispEdges"]),
@@ -437,6 +509,7 @@ export const pinSchemas: Record<string, z.ZodType> = {
   mapSize: geography.shape.mapSize,
   latitude: geography.shape.latitude,
   longitude: geography.shape.longitude,
+  winds: climate.shape.winds,
   temperatureEquator: climate.shape.temperature.shape.equator,
   temperatureNorthPole: climate.shape.temperature.shape.northPole,
   temperatureSouthPole: climate.shape.temperature.shape.southPole,

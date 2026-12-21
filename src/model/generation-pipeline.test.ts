@@ -2,10 +2,9 @@ import { afterEach, expect, test, vi } from "vitest";
 import "./graph/pack-generator";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
+import { Climate } from "@/model/physical/climate/climate";
 import { Features } from "@/model/physical/features-generator";
 import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
-import { Precipitation } from "@/model/physical/precipitation-generator";
-import { Temperature } from "@/model/physical/temperature-generator";
 import { GenerationPipeline } from "./generation-pipeline";
 import { Coordinates } from "./physical/coordinates";
 
@@ -19,8 +18,7 @@ test("a new world clears the previous map's collections before rebuilding its gr
   Object.assign(Grid, { prepare: noop, addDeepDepressionLakes: noop, openNearSeaLakes: noop });
   Object.assign(HeightmapGenerator, { generate: noop });
   Object.assign(Features, { markupGrid: noop });
-  Object.assign(Temperature, { generate: noop });
-  Object.assign(Precipitation, { generate: noop });
+  Object.assign(Climate, { generate: noop, rollWinds: noop });
   vi.spyOn(Coordinates, "generate").mockImplementation(noop);
   const previous = {
     relief: [{ type: "mount", x: 10, y: 10, s: 5 }],

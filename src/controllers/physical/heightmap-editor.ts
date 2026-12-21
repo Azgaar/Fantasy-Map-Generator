@@ -485,7 +485,7 @@ function enterHeightmapEditMode(mode: string, tool?: string): void {
     filterState.cellType = "land";
   } else if (mode === "risk") {
     riskBaseHeights = grid.cells.h.slice();
-    select<SVGElement, unknown>("#deftemp").selectAll("#land, #water").selectAll("path").remove();
+    select<SVGElement, unknown>("#deftemp").selectAll("#land, #water, #sea").selectAll("path").remove();
     select<SVGElement, unknown>("#deftemp").select("#featurePaths").selectAll("path").remove();
     for (const [layer, selector, child] of [
       ["coastline", "use"],

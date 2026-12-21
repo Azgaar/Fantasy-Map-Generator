@@ -2,8 +2,11 @@ import { max, quadtree, range } from "d3";
 import { CULTURE_SETS } from "@/data/culture-sets";
 import { CULTURE_TYPES, type CultureType, DEFAULT_CULTURE_TYPE } from "@/data/culture-types";
 import { DEFAULT_DEVELOPMENT } from "@/data/development";
+import { KOPPEN_CODES, SUBARCTIC_CODES } from "@/data/koppen";
 import { Goods } from "@/model/economy/goods-generator";
 import { Pack } from "@/model/graph/pack-generator";
+import { Biomes, type BiomeType } from "@/model/physical/biomes-generator";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { Emblems } from "@/model/political/emblems-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import type { Emblem } from "@/types/emblems";
@@ -48,6 +51,20 @@ export interface Culture {
   tags?: string[];
 }
 
+// the climates a culture is at home in, as Köppen classes and groups
+const CLIMATES = {
+  hotDesert: ["BWh"],
+  coldDesert: ["BWk"],
+  savanna: ["BSh", "Aw"],
+  steppe: ["BSk"],
+  monsoon: ["Am", "Aw", "Cwa"],
+  rainforest: ["Af", "Am"],
+  temperate: KOPPEN_CODES.filter(code => /^[CD]/.test(code) && !SUBARCTIC_CODES.includes(code)),
+  taiga: SUBARCTIC_CODES,
+  tundra: ["ET"],
+  ice: ["EF"]
+};
+
 /** A random culture's level by name, 15–42: drawing a number would shift the random sequence */
 function getNameDevelopment(name: string): number {
   let hash = 2166136261;
@@ -57,24 +74,10 @@ function getNameDevelopment(name: string): number {
 
 class CulturesGenerator {
   cells!: PackedGraph["cells"];
-  private developmentByName: Map<string, number> | null = null;
 
   getRandomShield() {
     const type = rw(Emblems.shields.types);
     return rw(Emblems.shields[type]);
-  }
-
-  /** A predefined culture's development by name, for older maps; sets naming at random are skipped */
-  getDefaultDevelopment(name: string): number | undefined {
-    if (!this.developmentByName) {
-      this.developmentByName = new Map();
-      for (const set of Object.keys(CULTURE_SETS)) {
-        if (set === "english" || set === "random") continue;
-        for (const culture of this.getDefault(0, set))
-          if (culture.development !== undefined) this.developmentByName.set(culture.name, culture.development);
-      }
-    }
-    return this.developmentByName.get(name);
   }
 
   getDefault(count: number = 0, set = options.map.cultures.set): Omit<Culture, "i" | "type">[] {
@@ -92,7 +95,10 @@ class CulturesGenerator {
       const d = Math.abs(grid.cells.temp[cells.g[cell]] - goal);
       return d ? d + 1 : 1;
     }; // temperature difference fee
-    const bd = (cell: number, biomes: number[], fee = 4) => (biomes.includes(cells.biome[cell]) ? 1 : fee); // biome difference fee
+    const bd = (cell: number, types: BiomeType[], fee = 4) =>
+      types.some(type => Biomes.is(cells.biome[cell], type)) ? 1 : fee; // fee for a biome of another type
+    const kd = (cell: number, climates: (keyof typeof CLIMATES)[], fee = 4) =>
+      climates.some(climate => Koppen.is(cell, ...CLIMATES[climate])) ? 1 : fee; // fee for another climate
     const sf = (cell: number, fee = 4) =>
       cells.haven[cell] && pack.features[cells.f[cells.haven[cell]]].type !== "lake" ? 1 : fee; // not on sea coast fee
 
@@ -103,7 +109,7 @@ class CulturesGenerator {
           development: 36,
           base: "german",
           odd: 1,
-          sort: (i: number) => n(i) / td(i, 10) / bd(i, [6, 8]),
+          sort: (i: number) => n(i) / td(i, 10) / kd(i, ["temperate"]),
           shield: "swiss"
         },
         {
@@ -119,7 +125,7 @@ class CulturesGenerator {
           development: 40,
           base: "french",
           odd: 1,
-          sort: (i: number) => n(i) / td(i, 12) / bd(i, [6, 8]),
+          sort: (i: number) => n(i) / td(i, 12) / kd(i, ["temperate"]),
           shield: "french"
         },
         {
@@ -175,7 +181,7 @@ class CulturesGenerator {
           development: 28,
           base: "finnic",
           odd: 1,
-          sort: (i: number) => (n(i) / td(i, 5) / bd(i, [9])) * t[i],
+          sort: (i: number) => (n(i) / td(i, 5) / kd(i, ["taiga"])) * t[i],
           shield: "pavise"
         },
         {
@@ -191,7 +197,7 @@ class CulturesGenerator {
           development: 33,
           base: "hungarian",
           odd: 1,
-          sort: (i: number) => (n(i) / td(i, 11) / bd(i, [4])) * t[i],
+          sort: (i: number) => (n(i) / td(i, 11) / kd(i, ["steppe"])) * t[i],
           shield: "horsehead2"
         },
         {
@@ -215,7 +221,7 @@ class CulturesGenerator {
           development: 30,
           base: "welsh",
           odd: 0.05,
-          sort: (i: number) => (n(i) / td(i, 11) / bd(i, [6, 8])) * t[i],
+          sort: (i: number) => (n(i) / td(i, 11) / kd(i, ["temperate"])) * t[i],
           shield: "oval"
         },
         {
@@ -223,7 +229,7 @@ class CulturesGenerator {
           development: 32,
           base: "polish",
           odd: 1,
-          sort: (i: number) => n(i) / td(i, 8) / bd(i, [6]),
+          sort: (i: number) => n(i) / td(i, 8) / kd(i, ["temperate"]),
           shield: "polish"
         },
         {
@@ -231,7 +237,7 @@ class CulturesGenerator {
           development: 26,
           base: "gaelic",
           odd: 0.3,
-          sort: (i: number) => n(i) / td(i, 9) / bd(i, [6, 8]) / sf(i),
+          sort: (i: number) => n(i) / td(i, 9) / kd(i, ["temperate"]) / sf(i),
           shield: "oval"
         },
         {
@@ -239,7 +245,7 @@ class CulturesGenerator {
           development: 30,
           base: "lithuanian",
           odd: 0.5,
-          sort: (i: number) => (n(i) / td(i, 7) / bd(i, [6, 9])) * t[i],
+          sort: (i: number) => (n(i) / td(i, 7) / kd(i, ["temperate", "taiga"])) * t[i],
           shield: "pavise"
         },
         {
@@ -255,7 +261,7 @@ class CulturesGenerator {
           development: 30,
           base: "romanian",
           odd: 0.5,
-          sort: (i: number) => (n(i) / td(i, 10) / bd(i, [4, 6])) * h[i],
+          sort: (i: number) => (n(i) / td(i, 10) / kd(i, ["steppe", "temperate"])) * h[i],
           shield: "wedged"
         },
         {
@@ -308,7 +314,7 @@ class CulturesGenerator {
           development: 28,
           base: "amazigh",
           odd: 0.2,
-          sort: (i: number) => (n(i) / td(i, 19) / bd(i, [1, 2, 3], 7)) * t[i],
+          sort: (i: number) => (n(i) / td(i, 19) / kd(i, ["hotDesert", "coldDesert", "savanna"], 7)) * t[i],
           shield: "oval"
         },
         {
@@ -316,7 +322,7 @@ class CulturesGenerator {
           development: 40,
           base: "arabic",
           odd: 1,
-          sort: (i: number) => (n(i) / td(i, 26) / bd(i, [1, 2], 7)) * t[i],
+          sort: (i: number) => (n(i) / td(i, 26) / kd(i, ["hotDesert", "coldDesert"], 7)) * t[i],
           shield: "oval"
         },
         {
@@ -356,7 +362,7 @@ class CulturesGenerator {
           development: 32,
           base: "vietnamese",
           odd: 0.8,
-          sort: (i: number) => n(i) / td(i, 25) / bd(i, [7], 7) / t[i],
+          sort: (i: number) => n(i) / td(i, 25) / kd(i, ["rainforest"], 7) / t[i],
           shield: "banner"
         },
         {
@@ -372,7 +378,7 @@ class CulturesGenerator {
           development: 26,
           base: "mongolian",
           odd: 1,
-          sort: (i: number) => (n(i) / td(i, 5) / bd(i, [2, 4, 10], 7)) * t[i],
+          sort: (i: number) => (n(i) / td(i, 5) / kd(i, ["coldDesert", "steppe", "tundra"], 7)) * t[i],
           shield: "banner"
         },
         {
@@ -380,7 +386,7 @@ class CulturesGenerator {
           development: 36,
           base: "hindustani",
           odd: 0.8,
-          sort: (i: number) => n(i) / td(i, 24) / bd(i, [3, 4, 5]),
+          sort: (i: number) => n(i) / td(i, 24) / kd(i, ["savanna", "steppe", "monsoon"]),
           shield: "round"
         },
         {
@@ -388,7 +394,7 @@ class CulturesGenerator {
           development: 32,
           base: "thai",
           odd: 0.5,
-          sort: (i: number) => n(i) / td(i, 26) / bd(i, [5, 7]),
+          sort: (i: number) => n(i) / td(i, 26) / kd(i, ["monsoon", "rainforest"]),
           shield: "vesicaPiscis"
         },
         {
@@ -396,7 +402,7 @@ class CulturesGenerator {
           development: 33,
           base: "malay",
           odd: 0.5,
-          sort: (i: number) => n(i) / td(i, 26) / bd(i, [5, 7]) / sf(i),
+          sort: (i: number) => n(i) / td(i, 26) / kd(i, ["monsoon", "rainforest"]) / sf(i),
           shield: "oval"
         },
         {
@@ -404,7 +410,7 @@ class CulturesGenerator {
           development: 28,
           base: "tibetan",
           odd: 0.3,
-          sort: (i: number) => h[i] / td(i, 2) / bd(i, [2, 4, 10]),
+          sort: (i: number) => h[i] / td(i, 2) / kd(i, ["coldDesert", "steppe", "tundra"]),
           shield: "banner"
         },
         {
@@ -412,7 +418,7 @@ class CulturesGenerator {
           development: 30,
           base: "khmer",
           odd: 0.4,
-          sort: (i: number) => n(i) / td(i, 27) / bd(i, [5, 7, 12]),
+          sort: (i: number) => n(i) / td(i, 27) / bd(i, ["forest", "wetland"]),
           shield: "vesicaPiscis"
         },
         {
@@ -420,7 +426,7 @@ class CulturesGenerator {
           development: 26,
           base: "tagalog",
           odd: 0.4,
-          sort: (i: number) => n(i) / td(i, 27) / bd(i, [5, 7]) / sf(i),
+          sort: (i: number) => n(i) / td(i, 27) / kd(i, ["monsoon", "rainforest"]) / sf(i),
           shield: "oval"
         },
         {
@@ -428,7 +434,7 @@ class CulturesGenerator {
           development: 24,
           base: "turkic",
           odd: 0.6,
-          sort: (i: number) => n(i) / td(i, 9) / bd(i, [2, 4]),
+          sort: (i: number) => n(i) / td(i, 9) / kd(i, ["coldDesert", "steppe"]),
           shield: "banner"
         },
         {
@@ -521,7 +527,7 @@ class CulturesGenerator {
           development: 18,
           base: "gaulish",
           odd: 1,
-          sort: (i: number) => n(i) / td(i, 11) ** 0.5 / bd(i, [6, 8]),
+          sort: (i: number) => n(i) / td(i, 11) ** 0.5 / kd(i, ["temperate"]),
           shield: "round"
         },
         {
@@ -529,7 +535,7 @@ class CulturesGenerator {
           development: 16,
           base: "gothic",
           odd: 1,
-          sort: (i: number) => n(i) / td(i, 10) ** 0.5 / bd(i, [6, 8]),
+          sort: (i: number) => n(i) / td(i, 10) ** 0.5 / kd(i, ["temperate"]),
           shield: "round"
         },
         {
@@ -545,7 +551,7 @@ class CulturesGenerator {
           development: 15,
           base: "iranian",
           odd: 0.5,
-          sort: (i: number) => n(i) / td(i, 11) ** 0.5 / bd(i, [4]),
+          sort: (i: number) => n(i) / td(i, 11) ** 0.5 / kd(i, ["steppe"]),
           shield: "round"
         }, // Iranian
         {
@@ -585,7 +591,7 @@ class CulturesGenerator {
           development: 19,
           base: "mesopotamian",
           odd: 0.2,
-          sort: (i: number) => n(i) / td(i, 22) / bd(i, [1, 2, 3]),
+          sort: (i: number) => n(i) / td(i, 22) / kd(i, ["hotDesert", "coldDesert", "savanna"]),
           shield: "oval"
         }, // Mesopotamian
         {
@@ -593,7 +599,7 @@ class CulturesGenerator {
           development: 23,
           base: "egyptian",
           odd: 0.5,
-          sort: (i: number) => n(i) / td(i, 24) / bd(i, [1, 2, 3]),
+          sort: (i: number) => n(i) / td(i, 24) / kd(i, ["hotDesert", "coldDesert", "savanna"]),
           shield: "oval"
         },
         {
@@ -609,7 +615,7 @@ class CulturesGenerator {
           development: 24,
           base: "sanskrit",
           odd: 0.3,
-          sort: (i: number) => n(i) / td(i, 26) / bd(i, [3, 5]),
+          sort: (i: number) => n(i) / td(i, 26) / kd(i, ["savanna", "monsoon"]),
           shield: "vesicaPiscis"
         }
       ];
@@ -623,7 +629,7 @@ class CulturesGenerator {
           ancestry: "Elfish",
           base: "quenya",
           odd: 1,
-          sort: (i: number) => (n(i) / bd(i, [6, 7, 8, 9], 10)) * t[i],
+          sort: (i: number) => (n(i) / kd(i, ["temperate", "rainforest", "taiga"], 10)) * t[i],
           shield: "gondor"
         },
         {
@@ -632,7 +638,7 @@ class CulturesGenerator {
           ancestry: "Elfish",
           base: "sindarin",
           odd: 1,
-          sort: (i: number) => (n(i) / bd(i, [6, 7, 8, 9], 10)) * t[i],
+          sort: (i: number) => (n(i) / kd(i, ["temperate", "rainforest", "taiga"], 10)) * t[i],
           shield: "noldor"
         },
         {
@@ -641,7 +647,7 @@ class CulturesGenerator {
           ancestry: "Dark Elfish",
           base: "dark-elven",
           odd: 0.9,
-          sort: (i: number) => (n(i) / bd(i, [7, 8, 9, 12], 10)) * t[i],
+          sort: (i: number) => (n(i) / bd(i, ["forest", "wetland"], 10)) * t[i],
           shield: "hessen"
         },
         {
@@ -650,7 +656,7 @@ class CulturesGenerator {
           ancestry: "Dark Elfish",
           base: "dark-elven",
           odd: 0.3,
-          sort: (i: number) => (n(i) / bd(i, [7, 8, 9, 12], 10)) * t[i],
+          sort: (i: number) => (n(i) / bd(i, ["forest", "wetland"], 10)) * t[i],
           shield: "wedged"
         },
         {
@@ -695,7 +701,7 @@ class CulturesGenerator {
           ancestry: "Orkish",
           base: "orc",
           odd: 0.5,
-          sort: (i: number) => (h[i] * t[i]) / bd(i, [1, 2, 10, 11]),
+          sort: (i: number) => (h[i] * t[i]) / kd(i, ["hotDesert", "coldDesert", "tundra", "ice"]),
           shield: "moriaOrc"
         },
         {
@@ -731,7 +737,7 @@ class CulturesGenerator {
           ancestry: "Serpents",
           base: "serpents",
           odd: 0.7,
-          sort: (i: number) => n(i) / bd(i, [12], 10),
+          sort: (i: number) => n(i) / bd(i, ["wetland"], 10),
           shield: "fantasy1"
         },
         {
@@ -749,7 +755,7 @@ class CulturesGenerator {
           ancestry: "Halfling",
           base: "halfling",
           odd: 0.9,
-          sort: (i: number) => n(i) / td(i, 13) / bd(i, [4, 6], 10),
+          sort: (i: number) => n(i) / td(i, 13) / kd(i, ["steppe", "temperate"], 10),
           shield: "oldFrench"
         },
         {
@@ -758,7 +764,7 @@ class CulturesGenerator {
           ancestry: "Gnomish",
           base: "gnome",
           odd: 0.7,
-          sort: (i: number) => (n(i) * h[i]) / td(i, 11) / bd(i, [6, 8, 9], 5),
+          sort: (i: number) => (n(i) * h[i]) / td(i, 11) / kd(i, ["temperate", "taiga"], 5),
           shield: "renaissance"
         },
         {
@@ -794,7 +800,7 @@ class CulturesGenerator {
           ancestry: "Human",
           base: "dothraki",
           odd: 1,
-          sort: (i: number) => (n(i) / td(i, 5) / bd(i, [2, 4, 10], 7)) * t[i],
+          sort: (i: number) => (n(i) / td(i, 5) / kd(i, ["coldDesert", "steppe", "tundra"], 7)) * t[i],
           shield: "easterling"
         },
         {
@@ -872,7 +878,7 @@ class CulturesGenerator {
           development: 36,
           base: "german",
           odd: 0.3,
-          sort: (i: number) => n(i) / td(i, 10) / bd(i, [6, 8]),
+          sort: (i: number) => n(i) / td(i, 10) / kd(i, ["temperate"]),
           shield: "gonfalon"
         },
         {
@@ -880,7 +886,7 @@ class CulturesGenerator {
           development: 40,
           base: "french",
           odd: 0.3,
-          sort: (i: number) => n(i) / td(i, 12) / bd(i, [6, 8]),
+          sort: (i: number) => n(i) / td(i, 12) / kd(i, ["temperate"]),
           shield: "oldFrench"
         },
         {
@@ -905,7 +911,7 @@ class CulturesGenerator {
           development: 28,
           base: "swahili",
           odd: 0.05,
-          sort: (i: number) => n(i) / td(i, 29) / bd(i, [1, 3, 5, 7]),
+          sort: (i: number) => n(i) / td(i, 29) / kd(i, ["hotDesert", "savanna", "monsoon", "rainforest"]),
           shield: "vesicaPiscis"
         },
         {
@@ -913,7 +919,7 @@ class CulturesGenerator {
           development: 27,
           base: "nigerian",
           odd: 0.05,
-          sort: (i: number) => n(i) / td(i, 15) / bd(i, [5, 7]),
+          sort: (i: number) => n(i) / td(i, 15) / kd(i, ["monsoon", "rainforest"]),
           shield: "vesicaPiscis"
         },
         {
@@ -954,7 +960,7 @@ class CulturesGenerator {
           ancestry: "Human",
           base: "dothraki",
           odd: 0.3,
-          sort: (i: number) => (n(i) / td(i, 5) / bd(i, [2, 4, 10], 7)) * t[i],
+          sort: (i: number) => (n(i) / td(i, 5) / kd(i, ["coldDesert", "steppe", "tundra"], 7)) * t[i],
           shield: "banner"
         },
         {
@@ -970,7 +976,7 @@ class CulturesGenerator {
           development: 28,
           base: "amazigh",
           odd: 0.05,
-          sort: (i: number) => (n(i) / td(i, 19) / bd(i, [1, 2, 3], 7)) * t[i],
+          sort: (i: number) => (n(i) / td(i, 19) / kd(i, ["hotDesert", "coldDesert", "savanna"], 7)) * t[i],
           shield: "round"
         },
         {
@@ -978,7 +984,7 @@ class CulturesGenerator {
           development: 40,
           base: "arabic",
           odd: 0.05,
-          sort: (i: number) => (n(i) / td(i, 26) / bd(i, [1, 2], 7)) * t[i],
+          sort: (i: number) => (n(i) / td(i, 26) / kd(i, ["hotDesert", "coldDesert"], 7)) * t[i],
           shield: "round"
         },
         {
@@ -994,7 +1000,7 @@ class CulturesGenerator {
           development: 30,
           base: "welsh",
           odd: 0.1,
-          sort: (i: number) => n(i) / td(i, 11) ** 0.5 / bd(i, [6, 8]),
+          sort: (i: number) => n(i) / td(i, 11) ** 0.5 / kd(i, ["temperate"]),
           shield: "vesicaPiscis"
         },
         {
@@ -1029,7 +1035,7 @@ class CulturesGenerator {
           ancestry: "Elfish",
           base: "sindarin",
           odd: 0.5,
-          sort: (i: number) => (n(i) / bd(i, [6, 7, 8, 9], 10)) * t[i],
+          sort: (i: number) => (n(i) / kd(i, ["temperate", "rainforest", "taiga"], 10)) * t[i],
           shield: "fantasy5"
         }, // Elves
         {
@@ -1038,7 +1044,7 @@ class CulturesGenerator {
           ancestry: "Dark Elfish",
           base: "dark-elven",
           odd: 0.8,
-          sort: (i: number) => (n(i) / bd(i, [7, 8, 9, 12], 10)) * t[i],
+          sort: (i: number) => (n(i) / bd(i, ["forest", "wetland"], 10)) * t[i],
           shield: "hessen"
         }, // Dark Elves
         {
@@ -1065,7 +1071,7 @@ class CulturesGenerator {
           ancestry: "Orkish",
           base: "orc",
           odd: 0.8,
-          sort: (i: number) => (h[i] * t[i]) / bd(i, [1, 2, 10, 11]),
+          sort: (i: number) => (h[i] * t[i]) / kd(i, ["hotDesert", "coldDesert", "tundra", "ice"]),
           shield: "urukHai"
         }, // Orc
         {
@@ -1101,7 +1107,7 @@ class CulturesGenerator {
           ancestry: "Serpents",
           base: "serpents",
           odd: 0.9,
-          sort: (i: number) => n(i) / bd(i, [12], 10),
+          sort: (i: number) => n(i) / bd(i, ["wetland"], 10),
           shield: "fantasy1"
         }, // Serpents
         {
@@ -1142,7 +1148,7 @@ class CulturesGenerator {
         development: 36,
         base: "german",
         odd: 0.7,
-        sort: (i: number) => n(i) / td(i, 10) / bd(i, [6, 8]),
+        sort: (i: number) => n(i) / td(i, 10) / kd(i, ["temperate"]),
         shield: "hessen"
       },
       {
@@ -1158,7 +1164,7 @@ class CulturesGenerator {
         development: 40,
         base: "french",
         odd: 0.6,
-        sort: (i: number) => n(i) / td(i, 12) / bd(i, [6, 8]),
+        sort: (i: number) => n(i) / td(i, 12) / kd(i, ["temperate"]),
         shield: "oldFrench"
       },
       {
@@ -1214,7 +1220,7 @@ class CulturesGenerator {
         development: 28,
         base: "finnic",
         odd: 0.3,
-        sort: (i: number) => (n(i) / td(i, 5) / bd(i, [9])) * t[i],
+        sort: (i: number) => (n(i) / td(i, 5) / kd(i, ["taiga"])) * t[i],
         shield: "pavise"
       },
       {
@@ -1254,7 +1260,7 @@ class CulturesGenerator {
         development: 18,
         base: "nahuatl",
         odd: 0.1,
-        sort: (i: number) => h[i] / td(i, 18) / bd(i, [7]),
+        sort: (i: number) => h[i] / td(i, 18) / kd(i, ["rainforest"]),
         shield: "square"
       },
       {
@@ -1262,7 +1268,7 @@ class CulturesGenerator {
         development: 33,
         base: "hungarian",
         odd: 0.2,
-        sort: (i: number) => (n(i) / td(i, 11) / bd(i, [4])) * t[i],
+        sort: (i: number) => (n(i) / td(i, 11) / kd(i, ["steppe"])) * t[i],
         shield: "wedged"
       },
       {
@@ -1278,7 +1284,7 @@ class CulturesGenerator {
         development: 28,
         base: "amazigh",
         odd: 0.1,
-        sort: (i: number) => (n(i) / td(i, 19) / bd(i, [1, 2, 3], 7)) * t[i],
+        sort: (i: number) => (n(i) / td(i, 19) / kd(i, ["hotDesert", "coldDesert", "savanna"], 7)) * t[i],
         shield: "round"
       },
       {
@@ -1286,7 +1292,7 @@ class CulturesGenerator {
         development: 40,
         base: "arabic",
         odd: 0.2,
-        sort: (i: number) => (n(i) / td(i, 26) / bd(i, [1, 2], 7)) * t[i],
+        sort: (i: number) => (n(i) / td(i, 26) / kd(i, ["hotDesert", "coldDesert"], 7)) * t[i],
         shield: "round"
       },
       {
@@ -1294,7 +1300,7 @@ class CulturesGenerator {
         development: 6,
         base: "inuit",
         odd: 0.05,
-        sort: (i: number) => td(i, -1) / bd(i, [10, 11]) / sf(i),
+        sort: (i: number) => td(i, -1) / kd(i, ["tundra", "ice"]) / sf(i),
         shield: "square"
       },
       {
@@ -1310,7 +1316,7 @@ class CulturesGenerator {
         development: 27,
         base: "nigerian",
         odd: 0.05,
-        sort: (i: number) => n(i) / td(i, 15) / bd(i, [5, 7]),
+        sort: (i: number) => n(i) / td(i, 15) / kd(i, ["monsoon", "rainforest"]),
         shield: "vesicaPiscis"
       },
       {
@@ -1318,7 +1324,7 @@ class CulturesGenerator {
         development: 30,
         base: "welsh",
         odd: 0.05,
-        sort: (i: number) => (n(i) / td(i, 11) / bd(i, [6, 8])) * t[i],
+        sort: (i: number) => (n(i) / td(i, 11) / kd(i, ["temperate"])) * t[i],
         shield: "vesicaPiscis"
       },
       {
@@ -1366,7 +1372,7 @@ class CulturesGenerator {
         development: 28,
         base: "swahili",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 29) / bd(i, [1, 3, 5, 7]),
+        sort: (i: number) => n(i) / td(i, 29) / kd(i, ["hotDesert", "savanna", "monsoon", "rainforest"]),
         shield: "vesicaPiscis"
       },
       {
@@ -1374,7 +1380,7 @@ class CulturesGenerator {
         development: 32,
         base: "vietnamese",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 25) / bd(i, [7], 7) / t[i],
+        sort: (i: number) => n(i) / td(i, 25) / kd(i, ["rainforest"], 7) / t[i],
         shield: "banner"
       },
       {
@@ -1390,7 +1396,7 @@ class CulturesGenerator {
         development: 26,
         base: "mongolian",
         odd: 0.1,
-        sort: (i: number) => (n(i) / td(i, 5) / bd(i, [2, 4, 10], 7)) * t[i],
+        sort: (i: number) => (n(i) / td(i, 5) / kd(i, ["coldDesert", "steppe", "tundra"], 7)) * t[i],
         shield: "banner"
       },
       {
@@ -1406,7 +1412,7 @@ class CulturesGenerator {
         development: 32,
         base: "polish",
         odd: 0.4,
-        sort: (i: number) => n(i) / td(i, 8) / bd(i, [6]),
+        sort: (i: number) => n(i) / td(i, 8) / kd(i, ["temperate"]),
         shield: "polish"
       },
       {
@@ -1414,7 +1420,7 @@ class CulturesGenerator {
         development: 26,
         base: "gaelic",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 9) / bd(i, [6, 8]) / sf(i),
+        sort: (i: number) => n(i) / td(i, 9) / kd(i, ["temperate"]) / sf(i),
         shield: "oval"
       },
       {
@@ -1422,7 +1428,7 @@ class CulturesGenerator {
         development: 36,
         base: "hindustani",
         odd: 0.2,
-        sort: (i: number) => n(i) / td(i, 24) / bd(i, [3, 4, 5]),
+        sort: (i: number) => n(i) / td(i, 24) / kd(i, ["savanna", "steppe", "monsoon"]),
         shield: "round"
       },
       {
@@ -1430,7 +1436,7 @@ class CulturesGenerator {
         development: 32,
         base: "thai",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 26) / bd(i, [5, 7]),
+        sort: (i: number) => n(i) / td(i, 26) / kd(i, ["monsoon", "rainforest"]),
         shield: "vesicaPiscis"
       },
       {
@@ -1446,7 +1452,7 @@ class CulturesGenerator {
         development: 35,
         base: "egyptian",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 24) / bd(i, [1, 2, 3]),
+        sort: (i: number) => n(i) / td(i, 24) / kd(i, ["hotDesert", "coldDesert", "savanna"]),
         shield: "oval"
       },
       {
@@ -1454,7 +1460,7 @@ class CulturesGenerator {
         development: 33,
         base: "malay",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 26) / bd(i, [5, 7]) / sf(i),
+        sort: (i: number) => n(i) / td(i, 26) / kd(i, ["monsoon", "rainforest"]) / sf(i),
         shield: "oval"
       },
       {
@@ -1470,7 +1476,7 @@ class CulturesGenerator {
         development: 30,
         base: "lithuanian",
         odd: 0.2,
-        sort: (i: number) => (n(i) / td(i, 7) / bd(i, [6, 9])) * t[i],
+        sort: (i: number) => (n(i) / td(i, 7) / kd(i, ["temperate", "taiga"])) * t[i],
         shield: "pavise"
       },
       {
@@ -1478,7 +1484,7 @@ class CulturesGenerator {
         development: 20,
         base: "maya",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 24) / bd(i, [5, 7]),
+        sort: (i: number) => n(i) / td(i, 24) / kd(i, ["monsoon", "rainforest"]),
         shield: "square"
       },
       {
@@ -1486,7 +1492,7 @@ class CulturesGenerator {
         development: 28,
         base: "tibetan",
         odd: 0.1,
-        sort: (i: number) => h[i] / td(i, 2) / bd(i, [2, 4, 10]),
+        sort: (i: number) => h[i] / td(i, 2) / kd(i, ["coldDesert", "steppe", "tundra"]),
         shield: "banner"
       },
       {
@@ -1494,7 +1500,7 @@ class CulturesGenerator {
         development: 12,
         base: "ojibwe",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 6) / bd(i, [6, 9]),
+        sort: (i: number) => n(i) / td(i, 6) / kd(i, ["temperate", "taiga"]),
         shield: "round"
       },
       {
@@ -1510,7 +1516,7 @@ class CulturesGenerator {
         development: 30,
         base: "romanian",
         odd: 0.2,
-        sort: (i: number) => (n(i) / td(i, 10) / bd(i, [4, 6])) * h[i],
+        sort: (i: number) => (n(i) / td(i, 10) / kd(i, ["steppe", "temperate"])) * h[i],
         shield: "wedged"
       },
       {
@@ -1526,7 +1532,7 @@ class CulturesGenerator {
         development: 20,
         base: "zulu",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 20) / bd(i, [3, 4]),
+        sort: (i: number) => n(i) / td(i, 20) / kd(i, ["savanna", "steppe"]),
         shield: "oval"
       },
       {
@@ -1534,7 +1540,7 @@ class CulturesGenerator {
         development: 26,
         base: "songhai",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 28) / bd(i, [1, 3]),
+        sort: (i: number) => n(i) / td(i, 28) / kd(i, ["hotDesert", "savanna"]),
         shield: "round"
       },
       {
@@ -1542,7 +1548,7 @@ class CulturesGenerator {
         development: 14,
         base: "iroquoian",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 8) / bd(i, [6, 8]),
+        sort: (i: number) => n(i) / td(i, 8) / kd(i, ["temperate"]),
         shield: "round"
       },
       {
@@ -1550,7 +1556,7 @@ class CulturesGenerator {
         development: 12,
         base: "siouan",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 10) / bd(i, [4]),
+        sort: (i: number) => n(i) / td(i, 10) / kd(i, ["steppe"]),
         shield: "round"
       },
       {
@@ -1558,7 +1564,7 @@ class CulturesGenerator {
         development: 12,
         base: "navajo",
         odd: 0.1,
-        sort: (i: number) => (n(i) / td(i, 14) / bd(i, [1, 2])) * h[i],
+        sort: (i: number) => (n(i) / td(i, 14) / kd(i, ["hotDesert", "coldDesert"])) * h[i],
         shield: "round"
       },
       {
@@ -1566,7 +1572,7 @@ class CulturesGenerator {
         development: 16,
         base: "maori",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 13) / bd(i, [6, 8]) / sf(i),
+        sort: (i: number) => n(i) / td(i, 13) / kd(i, ["temperate"]) / sf(i),
         shield: "oval"
       },
       {
@@ -1574,7 +1580,7 @@ class CulturesGenerator {
         development: 26,
         base: "tagalog",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 27) / bd(i, [5, 7]) / sf(i),
+        sort: (i: number) => n(i) / td(i, 27) / kd(i, ["monsoon", "rainforest"]) / sf(i),
         shield: "oval"
       },
       {
@@ -1582,7 +1588,7 @@ class CulturesGenerator {
         development: 30,
         base: "khmer",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 27) / bd(i, [5, 7, 12]),
+        sort: (i: number) => n(i) / td(i, 27) / bd(i, ["forest", "wetland"]),
         shield: "vesicaPiscis"
       },
       {
@@ -1590,7 +1596,7 @@ class CulturesGenerator {
         development: 32,
         base: "sanskrit",
         odd: 0.1,
-        sort: (i: number) => n(i) / td(i, 26) / bd(i, [3, 5]),
+        sort: (i: number) => n(i) / td(i, 26) / kd(i, ["savanna", "monsoon"]),
         shield: "vesicaPiscis"
       },
       {
@@ -1598,7 +1604,7 @@ class CulturesGenerator {
         development: 24,
         base: "turkic",
         odd: 0.2,
-        sort: (i: number) => n(i) / td(i, 9) / bd(i, [2, 4]),
+        sort: (i: number) => n(i) / td(i, 9) / kd(i, ["coldDesert", "steppe"]),
         shield: "banner"
       },
       {
@@ -1643,7 +1649,7 @@ class CulturesGenerator {
             `<b>${t("Extreme climate warning")}</b>`,
             t("The climate is harsh and people cannot live in this world."),
             t("No cultures, states and burgs will be created."),
-            t("Please consider changing climate settings in the World Configurator")
+            t("Please consider changing climate settings in the Climate Editor")
           ].join("<br>")
         );
         return;
@@ -1659,7 +1665,7 @@ class CulturesGenerator {
               cultures: count,
               limit: options.generation.cultures.limit
             }),
-            t("Please consider changing climate settings in the World Configurator")
+            t("Please consider changing climate settings in the Climate Editor")
           ].join("<br>")
         );
       }
@@ -1722,7 +1728,7 @@ class CulturesGenerator {
 
     // set culture type based on culture center position
     const defineCultureType = (i: number) => {
-      if (this.cells.h[i] < 70 && [1, 2, 4].includes(this.cells.biome[i])) return "Nomadic"; // high penalty in forest biomes and near coastline
+      if (this.cells.h[i] < 70 && Biomes.is(this.cells.biome[i], "nomadic")) return "Nomadic"; // high penalty in forest biomes and near coastline
       if (this.cells.h[i] > 50) return "Highland"; // no penalty for hills and mountains, high for other elevations
       const f = this.cells.t[i] === 1 ? pack.features[this.cells.f[this.cells.haven[i]]] : null; // opposite feature, coastal cells only
       if (f?.type === "lake" && f.cells > 5) return "Lake"; // low water cross penalty and high for growth not along coastline
@@ -1733,7 +1739,7 @@ class CulturesGenerator {
       )
         return "Naval"; // low water cross penalty and high for non-along-coastline growth
       if (this.cells.r[i] && this.cells.fl[i] > 100) return "River"; // no River cross penalty, penalty for non-River growth
-      if (this.cells.t[i] > 2 && [3, 7, 8, 9, 10, 12].includes(this.cells.biome[i])) return "Hunting"; // high penalty in non-native biomes
+      if (this.cells.t[i] > 2 && Biomes.is(this.cells.biome[i], "forest")) return "Hunting"; // high penalty in non-native biomes
       return DEFAULT_CULTURE_TYPE;
     };
 
@@ -1894,10 +1900,10 @@ class CulturesGenerator {
     }
 
     const getBiomeCost = (c: number, biome: number, type: string) => {
-      if (cells.biome[cultures[c].center as number] === biome) return 10; // tiny penalty for native biome
-      if (type === "Hunting") return pack.biomes[biome].cost * 5; // non-native biome penalty for hunters
-      if (type === "Nomadic" && biome > 4 && biome < 10) return pack.biomes[biome].cost * 10; // forest biome penalty for nomads
-      return pack.biomes[biome].cost * 2; // general non-native biome penalty
+      if (Biomes.isAlike(cells.biome[cultures[c].center as number], biome)) return 10; // tiny penalty for native ground
+      if (type === "Hunting") return options.map.biomes[biome].cost * 5; // non-native biome penalty for hunters
+      if (type === "Nomadic" && Biomes.is(biome, "forest")) return options.map.biomes[biome].cost * 10; // forest biome penalty for nomads
+      return options.map.biomes[biome].cost * 2; // general non-native biome penalty
     };
 
     const getHeightCost = (i: number, h: number, type: string) => {

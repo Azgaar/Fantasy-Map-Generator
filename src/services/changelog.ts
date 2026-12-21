@@ -2,7 +2,7 @@
 
 import { renderMarkdown } from "@/utils/markdown";
 
-export type Release = { version: string; date?: string; changes: string[] };
+type Release = { version: string; date?: string; changes: string[] };
 
 const HEADER = /^\*\*\[(\d+\.\d+(?:\.\d+)?)\]\([^)]*\)(?:\s*-\s*(\d{4}-\d{2}-\d{2}))?\*\*/;
 

@@ -2,17 +2,21 @@
 // it. Every control edits `options.map.lore` through the Lore model - the dialog is built and filled from
 // the object on open, and nothing outside reads its inputs. See docs/architecture/configuration.md
 
+import { Controllers } from "@/controllers";
 import { Options } from "@/model/options/options-model";
 import { Pins } from "@/model/options/pins";
 import { Names } from "@/model/society/names/names-generator";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
+import { Dates } from "@/model/story/dates";
 import { Lore } from "@/model/story/lore";
+import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 
 import { bindPinIcons } from "@/ui/pin-icons";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
+import { minmax } from "@/utils/number-utils";
 
 const DIALOG_ID = "loreEditor";
 
@@ -23,6 +27,7 @@ const TEMPLATE = /* html */ `
     #${DIALOG_ID} .le-era { display: flex; align-items: center; gap: .4em; min-width: 0; }
     #${DIALOG_ID} .le-era > input:first-child { flex: 1; min-width: 0; }
     #${DIALOG_ID} .le-era > input:last-child { flex: 0 0 3.4em; }
+    #${DIALOG_ID} .le-era > select { flex: 1; min-width: 0; font: inherit; }
     #${DIALOG_ID} input, #${DIALOG_ID} textarea { width: 100%; box-sizing: border-box; font: inherit; }
     #${DIALOG_ID} textarea { resize: vertical; }
     #${DIALOG_ID} .le > i { cursor: pointer; justify-self: center; }
@@ -45,10 +50,18 @@ const TEMPLATE = /* html */ `
     <label for="loreYear">${t("Year")}:</label>
     <input
       id="loreYear"
-      data-tip="${t("Current year. Dates state history and battle reports")}"
+      data-tip="${t("Current year of the map")}"
       type="number"
       step="1"
     />
+    <span></span>
+
+    <span></span>
+    <label for="loreMonth">${t("Day")}:</label>
+    <span class="le-era" data-tip="${t("Current month and day of the map")}">
+      <select id="loreMonth"></select>
+      <input id="loreDay" type="number" min="1" max="31" step="1" />
+    </span>
     <span></span>
 
     <i data-locked="0" id="lock_era" data-ids="era,eraShort" class="icon-lock-open"></i>
@@ -110,6 +123,14 @@ function fillInputs(): void {
   const { name, description, calendar } = options.map.lore;
   ensureEl<HTMLInputElement>("loreMapName").value = name;
   ensureEl<HTMLInputElement>("loreYear").value = String(calendar.year);
+  const months = ensureEl<HTMLSelectElement>("loreMonth");
+  if (!months.options.length) {
+    months.append(
+      ...Array.from({ length: 12 }, (_, month) => new Option(Dates.monthName(month + 1), String(month + 1)))
+    );
+  }
+  months.value = String(calendar.month);
+  ensureEl<HTMLInputElement>("loreDay").value = String(calendar.day);
   ensureEl<HTMLInputElement>("loreEra").value = calendar.era;
   ensureEl<HTMLInputElement>("loreEraShort").value = calendar.eraShort;
   ensureEl<HTMLTextAreaElement>("loreDescription").value = description;
@@ -140,6 +161,16 @@ function onLoreChange(event: Event): void {
       Pins.set("year", lore.calendar.year);
       break;
 
+    case "loreMonth":
+    case "loreDay": {
+      const month = +ensureEl<HTMLSelectElement>("loreMonth").value;
+      const day = minmax(Math.round(+ensureEl<HTMLInputElement>("loreDay").value) || 1, 1, Dates.monthDays(month));
+      Lore.setDay(month, day);
+      fillInputs();
+      redrawDate();
+      break;
+    }
+
     case "loreEra":
       // renaming the era suggests an abbreviation, which the user can override in the field beside it
       if (!value.trim()) return;
@@ -165,7 +196,15 @@ function onLoreChange(event: Event): void {
   }
 
   Options.save();
-  if (input.id !== "loreDescription" && input.id !== "loreMapName") refreshEditors(); // dates are worded by the year and the era
+  const worded = ["loreYear", "loreEra", "loreEraShort"].includes(input.id); // dates are worded by the year and the era
+  if (worded) refreshEditors();
+}
+
+/** the displays of the current date follow it */
+function redrawDate(): void {
+  if (options.app.climate.mode === "date") Layers.draw("temperature", "precipitation", "winds", "currents");
+  refreshEditors(); // a burg's temperature is told for the date
+  if (Dialog.isOpen("climateEditor")) void Controllers.ClimateEditor.refresh();
 }
 
 function regenerateMapName(): void {

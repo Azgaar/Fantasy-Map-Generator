@@ -69,7 +69,9 @@ const GOTCHAS = `# Gotchas
   size class is \`burg.group\`.
 - Land is \`pack.cells.h[i] >= 20\` (heights 0–100). Water body: \`pack.features[pack.cells.f[i]]\`, type ocean/lake/island.
   Shore: \`cells.t[i]\` is 1 on coastal land, -1 on coastal water; \`cells.haven[i]\` is a coastal cell's water neighbor.
-  Climate is on the grid: \`grid.cells.temp[pack.cells.g[i]]\` (°C), \`grid.cells.prec[…]\`.
+  Climate is on the grid: \`grid.cells.temp[pack.cells.g[i]]\` (°C, the year's mean), \`grid.cells.prec[…]\` (100 mm a year).
+  \`Climate.getMonths(gridCell)\` gives its twelve monthly \`temperature\` (°C) and \`precipitation\` (mm), \`Climate.getWind(x, y, dayOfYear)\`
+  the wind's \`direction\` (degrees it blows towards, 0 north) and Beaufort \`force\`, over the year when the day is null.
 - Population fields are points, not people: \`burg.population\`, \`cells.pop\`, \`rural\`/\`urban\`. Never show, compare or
   chart points: convert with \`units.getPeople(rural, urban)\`, e.g. \`units.getPeople(0, burg.population)\`, then \`si\`.
   Only states keep \`rural\`/\`urban\`/\`area\` current. For provinces, cultures and religions sum their cells'
@@ -127,6 +129,11 @@ The map's look is \`styles\`, a record by layer (\`attrs\` SVG attributes, \`opt
 nodes): \`Styles.setValue("ocean.groups.base.attrs.fill", "#0d2240")\`, one op per value; a whole new look starts with
 \`StylePresets.apply(name)\` of the closest preset. Read \`read_docs(["Styles"])\` for presets and choices, then
 \`["Styles: ocean, labels"]\` for paths and values; never fetch source files. Heightmap, relief icons and ice have no operations: link their editor and stop.
+
+The climate's inputs are \`options.map.climate\`: \`Climate.setTemperature\` and \`setPrecipitation\` for the whole world,
+\`setWinds\` for which coasts are wet, \`setAnomalies\` to make one region warmer, colder, wetter or drier. Applying one redoes temperature and rain, then generates every unlocked river
+anew, with its name, and replaces painted biomes; population, states and ice stay: say so. Put lasting biome or river edits after it in the batch.
+Monsoons and gyres have no operations: link the Climate Editor.
 
 A rename makes the name a proper name with no meaning; when the user wants one, add \`Toponyms.setMeaning\` after it, as \`read_docs(["Meanings"])\` tells.
 

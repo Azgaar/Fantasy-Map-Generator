@@ -684,8 +684,8 @@ class JourneysModule {
   }
 
   private getTerrainCost(cellId: number): number {
-    const { cells, biomes } = pack;
-    const biomeCost = biomes?.[cells.biome?.[cellId] ?? 0]?.cost ?? BASELINE_BIOME_COST;
+    const { cells } = pack;
+    const biomeCost = options.map.biomes[cells.biome?.[cellId] ?? 0]?.cost ?? BASELINE_BIOME_COST;
     const biomeModifier = Math.max(biomeCost / BASELINE_BIOME_COST, 1); // [1, 100] by default
     const heightModifier = 1 + Math.max(cells.h[cellId] - HEIGHT_COST_THRESHOLD, 0) / HEIGHT_COST_THRESHOLD; // [1, 4]
     return biomeModifier * heightModifier;

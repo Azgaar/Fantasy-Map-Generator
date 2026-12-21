@@ -12,6 +12,7 @@ import type { Good } from "@/types/economy";
 import type { MilitaryUnit } from "@/types/military";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
+import { pickKoppen } from "@/ui/dialog/koppen-picker";
 import { type LimitationItem, limitationTip, pickLimitation } from "@/ui/dialog/limitation-picker";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
 import {
@@ -34,7 +35,7 @@ const position = { my: "center", at: "center", of: "svg" };
 const TYPES = ["levies", "melee", "ranged", "mounted", "machinery", "naval", "armored", "aviation", "magical"];
 const TRAITS = ["attack", "defense", "speed", "range", "morale"] as const; // what a unit is in battle
 const NUMBERS = ["rural", "urban", "crew", ...TRAITS] as const;
-const LIMITS = ["biomes", "states", "cultures", "religions"] as const;
+const LIMITS = ["states", "cultures", "religions"] as const;
 type NumberField = (typeof NUMBERS)[number];
 type Limit = (typeof LIMITS)[number];
 
@@ -138,7 +139,14 @@ function getColumns(): EditorColumn<UnitRow>[] {
       tip: sortable(tips.goods),
       sortBy: row => row.unit.goods?.length ?? 0
     },
-    limit("biomes", t("Biomes")),
+    {
+      key: "koppen",
+      label: t("Köppen"),
+      width: "5.5em",
+      tip: sortable(tips.koppen),
+      mobileHidden: true,
+      sortBy: row => row.unit.koppen?.length ?? 0
+    },
     limit("states", t("States")),
     limit("cultures", t("Cultures")),
     limit("religions", t("Religions")),
@@ -203,6 +211,7 @@ function getUnitLine({ id, unit }: UnitRow, tips: ReturnType<typeof getTips>): s
       <div data-col="icon" data-tip="${t("Click to select unit icon")}" class="pointer" translate="no">${Icons.html(unit.icon || "")}</div>
       <div data-col="name"><input data-field="name" data-tip="${t("Name")}" value="${escapeHtml(unit.name)}" /></div>
       <div data-col="goods" data-tip="${tips.goods}" title="${escapeHtml(getGoodsTitle(unit.goods))}" class="pointer">${getGoodsBadges(unit.goods)}</div>
+      <div data-col="koppen" data-tip="${tips.koppen}" title="${unit.koppen?.join(", ") ?? ""}" class="pointer">${unit.koppen?.length || `<span class="unset" style="color: #999999">${t("all")}</span>`}</div>
       ${LIMITS.map(limit).join("")}
       ${number("rural", `min="0" max="100" step=".01"`)}
       ${number("urban", `min="0" max="100" step=".01"`)}
@@ -267,16 +276,19 @@ function onCellClick(event: Event): void {
       badge: item => getGoodBadge(item as Good),
       onApply: goods => updateUnit(row, { goods })
     });
+  } else if (column === "koppen") {
+    pickKoppen({
+      title: t("Limit unit"),
+      heading: t("Limit unit by {{type}}", { type: "Köppen" }),
+      allowed: row.unit.koppen,
+      onApply: koppen => updateUnit(row, { koppen })
+    });
   } else if (LIMITS.includes(column as Limit)) {
     const type = column as Limit;
-    const items =
-      type === "biomes"
-        ? pack.biomes.filter(biome => !biome.removed).map(({ i, name, color }) => ({ i, name, color }))
-        : (pack[type] as LimitationItem[]);
     pickLimitation({
       title: t("Limit unit"),
       heading: t("Limit unit by {{type}}", { type }),
-      items,
+      items: pack[type] as LimitationItem[],
       allowed: row.unit[type] ?? [],
       badge:
         type === "states"
@@ -337,7 +349,7 @@ function applyUnits(): void {
 
   const units = rows.map(({ unit }, i) => {
     const saved: MilitaryUnit = { ...structuredClone(unit), name: names[i] };
-    for (const key of [...LIMITS, "goods"] as const) if (!saved[key]?.length) delete saved[key];
+    for (const key of [...LIMITS, "goods", "koppen"] as const) if (!saved[key]?.length) delete saved[key];
     return saved;
   });
   const stale = Military.setRoster(
@@ -407,7 +419,7 @@ const getTips = () => ({
   goods: t(
     "Goods that equip the unit; any of them, adding up. Units share the state's stock. Counts what the state consumes, not what it produces: 1 unit a day equips 365 troops × military coverage. Conscripts left without equipment are raised as levies"
   ),
-  biomes: t("Select allowed biomes"),
+  koppen: t("Select allowed Köppen classes"),
   states: t("Select allowed states"),
   cultures: t("Select allowed cultures"),
   religions: t("Select allowed religions"),

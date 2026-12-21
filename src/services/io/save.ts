@@ -123,7 +123,6 @@ function prepareMapData(viewOnly = false): string {
   const { spacing, cellsX, cellsY, boundary, points, features } = grid;
   const gridGeneral = JSON.stringify({ spacing, cellsX, cellsY, boundary, points, features });
   const packFeatures = JSON.stringify(pack.features);
-  const biomes = JSON.stringify(pack.biomes);
   const cultures = JSON.stringify(pack.cultures);
   const states = JSON.stringify(pack.states);
   const burgs = JSON.stringify(pack.burgs);
@@ -149,7 +148,7 @@ function prepareMapData(viewOnly = false): string {
     params,
     settings,
     "", // deprecated separate mapCoordinates, now options.map.geography.coordinates
-    biomes,
+    "", // deprecated biomes, now options.map.biomes
     "", // deprecated notes array, now a note field on the entity it describes
     serializedSVG, // temporary, see above
     gridGeneral,

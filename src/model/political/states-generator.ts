@@ -6,6 +6,7 @@ import { EXPENSES, type Expense, noExpenses } from "@/data/expenses";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Goods } from "@/model/economy/goods-generator";
 import { Pack } from "@/model/graph/pack-generator";
+import { Biomes } from "@/model/physical/biomes-generator";
 import type { Feature } from "@/model/physical/features-generator";
 import { Emblems } from "@/model/political/emblems-generator";
 import { getRiverCost, getTypeCost } from "@/model/society/cultures-generator";
@@ -337,7 +338,7 @@ class StatesModule {
       Burgs.changeGroup(capital, null);
 
       const culture = capital.culture ?? 0;
-      const nomadic = [1, 2, 3, 4].includes(pack.cells.biome[capital.cell]);
+      const nomadic = Biomes.is(pack.cells.biome[capital.cell], "nomadic");
       const type = nomadic
         ? "Nomadic"
         : pack.cultures[culture].type === "Nomadic"
@@ -422,10 +423,10 @@ class StatesModule {
   }
 
   private getBiomeCost(b: number, biome: number, type: string) {
-    if (b === biome) return 10; // tiny penalty for native biome
-    if (type === "Hunting") return pack.biomes[biome].cost * 2; // non-native biome penalty for hunters
-    if (type === "Nomadic" && biome > 4 && biome < 10) return pack.biomes[biome].cost * 3; // forest biome penalty for nomads
-    return pack.biomes[biome].cost; // general non-native biome penalty
+    if (Biomes.isAlike(b, biome)) return 10; // tiny penalty for native ground
+    if (type === "Hunting") return options.map.biomes[biome].cost * 2; // non-native biome penalty for hunters
+    if (type === "Nomadic" && Biomes.is(biome, "forest")) return options.map.biomes[biome].cost * 3; // forest biome penalty for nomads
+    return options.map.biomes[biome].cost; // general non-native biome penalty
   }
 
   private getHeightCost(f: Feature | undefined, h: number, type: string) {
