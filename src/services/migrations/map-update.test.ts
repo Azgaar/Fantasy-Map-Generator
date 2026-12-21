@@ -1044,7 +1044,8 @@ describe("v1.154 relief descriptors", () => {
 describe("v1.154.1 relief pool density", () => {
   const load = async (version: string) => {
     globalThis.pack = {
-      cells: { i: [0, 1, 2, 3], h: [30, 30, 30, 10], area: [124, 124, 124, 124] }
+      cells: { i: [0, 1, 2, 3], h: [30, 30, 30, 10], area: [124, 124, 124, 124] },
+      features: []
     } as unknown as typeof globalThis.pack;
     const data: string[] = [];
     data[3] = JSON.stringify([0, 3, 20, 120].map(iconsDensity => ({ iconsDensity }))); // the biomes record of a file that old
@@ -1630,7 +1631,7 @@ describe("v1.163.0 climate", () => {
   });
 
   it("moves the biomes of the file into the settings under the same ids, with the default rules", async () => {
-    globalThis.pack = { cells: { i: [0], h: [30], area: [124] } } as unknown as typeof globalThis.pack;
+    globalThis.pack = { cells: { i: [0], h: [30], area: [124] }, features: [] } as unknown as typeof globalThis.pack;
     const biomes = getDefaultBiomes().map(({ rules, ...biome }) => ({ ...biome, cells: 5, area: 9 })); // old files kept statistics, and had no rules
     biomes[4].name = "Steppe";
     biomes.push({ ...biomes[4], i: 13, name: "Fungal forest" });
@@ -1690,6 +1691,18 @@ describe("v1.163.1 Köppen layer order", () => {
     const order = ["ocean", "landmass", "lakes", "biomes", "relief", "koppen"];
     expect(await migrate("1.163.0", order)).toEqual(order);
   });
+});
+
+it("v1.163.2 gives the map's coastline settings and a feature's own ones the default curve", async () => {
+  const { curve, ...old } = Options.getDefaultOptions().map.coastline;
+  const data = ["", JSON.stringify({ coastline: old })];
+  MapUpdate.updateSettings("1.163.1", data);
+  expect(JSON.parse(data[1]).coastline.curve).toBe("default");
+
+  globalThis.pack = { features: [0, { i: 1 }, { i: 2, coastline: old }] } as unknown as typeof pack;
+  await MapUpdate.resolveVersionConflicts("1.163.1", data);
+  expect(pack.features[1].coastline).toBeUndefined();
+  expect(pack.features[2].coastline).toEqual({ ...old, curve: "default" });
 });
 
 describe("v1.163.0 biome references", () => {
