@@ -218,7 +218,7 @@ Open the generator, click on Load and select the file. Or just drag and drop the
 
 ### Can I manually edit save file?
 
-`.map` files are plain text, so it's technically possible, but it's better not to do it as broken formatting makes the file unloadable. The common error is that most text editors automatically split the embedded svg into separate lines. `.gz` files are gzip-compressed and have to be decompressed first
+`.map` files are plain text, so it's technically possible, but it's better not to do it as broken formatting makes the file unloadable. Line endings changed by the editor are fine since v1.164.0. `.gz` files are gzip-compressed and have to be decompressed first
 
 ### Can I use the Generator offline?
 

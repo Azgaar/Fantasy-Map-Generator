@@ -204,6 +204,13 @@ async function uncompress(compressedData: ArrayBuffer): Promise<Uint8Array | nul
   }
 }
 
+/** Records are joined by CRLF, which a text editor or git may change. Only record 5, the svg of an old file, has lines of its own: they end where the grid record starts */
+export function splitRecords(content: string): string[] {
+  const lines = content.split(content.includes("\r\n") ? "\r\n" : "\n");
+  const grid = lines.findIndex(line => line.startsWith('{"spacing"'));
+  return grid < 6 ? lines : [...lines.slice(0, 5), lines.slice(5, grid).join("\n"), ...lines.slice(grid)];
+}
+
 async function parseLoadedResult(
   result: ArrayBuffer | Uint8Array
 ): Promise<{ mapData: string[] | null; mapVersion: string | null }> {
@@ -212,13 +219,7 @@ async function parseLoadedResult(
 
     // data can be in FMG internal format or base64 encoded
     const isDelimited = resultAsString.substring(0, 10).includes("|");
-    let content = isDelimited ? resultAsString : decodeURIComponent(atob(resultAsString));
-
-    // CRLF line endings inside the svg record would break the split by records
-    const svgContent = content.match(/<svg[^>]*id="map"[\s\S]*?<\/svg>/)?.[0];
-    if (svgContent?.includes("\r\n")) content = content.replace(svgContent, svgContent.replace(/\r\n/g, "\n"));
-
-    const mapData = content.split("\r\n"); // split by CRLF
+    const mapData = splitRecords(isDelimited ? resultAsString : decodeURIComponent(atob(resultAsString)));
     const mapVersion = parseMapVersion(mapData[0].split("|")[0] || mapData[0] || "");
 
     return { mapData, mapVersion };
