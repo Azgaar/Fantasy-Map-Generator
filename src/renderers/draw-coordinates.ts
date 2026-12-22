@@ -1,7 +1,6 @@
 import { geoEquirectangular, geoGraticule, geoPath, select } from "d3";
 import type { Layer } from "@/renderers/layer";
-import { viewport } from "@/renderers/viewport/viewport";
-import { ensureEl } from "@/utils/node-utils";
+import { toMapPoint, viewport } from "@/renderers/viewport/viewport";
 import { rn } from "@/utils/number-utils";
 import { round } from "@/utils/string-utils";
 
@@ -38,14 +37,13 @@ export function drawCoordinates(layer: Layer): void {
   const projection = geoEquirectangular().fitSize([options.map.graph.width, options.map.graph.height], graticule());
 
   // labels are placed at the top left corner of the screen, in map coordinates
-  const point = new DOMPoint(viewport.scale + desiredSize + 2, viewport.scale + desiredSize / 2);
-  const corner = point.matrixTransform(ensureEl<SVGGElement>("viewbox").getScreenCTM()!.inverse());
+  const [cornerX, cornerY] = toMapPoint(viewport.scale + desiredSize + 2, viewport.scale + desiredSize / 2);
 
   const labels = graticule.lines().map(line => {
     const isLatitude = line.coordinates[0][1] === line.coordinates[1][1];
     const [lon, lat] = line.coordinates[0];
     const position = projection([lon, lat])!;
-    const [x, y] = isLatitude ? [rn(corner.x, 2), rn(position[1], 2)] : [rn(position[0], 2), rn(corner.y, 2)];
+    const [x, y] = isLatitude ? [rn(cornerX, 2), rn(position[1], 2)] : [rn(position[0], 2), rn(cornerY, 2)];
 
     const value = isLatitude ? lat : lon;
     let text = "";

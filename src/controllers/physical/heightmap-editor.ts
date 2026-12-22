@@ -35,6 +35,7 @@ import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors, showReports } from "@/ui/dialog/dialog-helpers";
 import { dialogState } from "@/ui/dialog/state";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { redrawTracedImage, resetZoom } from "@/ui/map/zoom";
 import { sortableList } from "@/ui/sortable-list";
@@ -47,7 +48,7 @@ import { link, openURL, wiki } from "@/utils/common-utils";
 import { createFileInput, downloadFile, uploadFile } from "@/utils/file-utils";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
-import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { createEl, ensureEl, findEl } from "@/utils/node-utils";
 import { lim, minmax, rn } from "@/utils/number-utils";
 import { generateSeed } from "@/utils/probability-utils";
 
@@ -71,10 +72,8 @@ function open(options?: { mode?: string; tool?: string }): void {
   const { mode, tool } = options || {};
   HeightmapGenerator.clearData(); // release the grid pinned by a previous editing session
   restartHistory();
-  select<SVGElement, unknown>("#viewbox").selectAll("#heights").remove();
-  select<SVGElement, unknown>("#viewbox")
-    .insert("g", () => Layers.get("heightmap").getEl())
-    .attr("id", "heights");
+  findEl("heights")?.remove();
+  Layers.get("landmass").getEl().after(createEl("g", "heights")); // the heightmap layer itself is off while its cells are edited
 
   if (!mode) showModeDialog(tool);
   else enterHeightmapEditMode(mode, tool);
@@ -536,7 +535,7 @@ function enterHeightmapEditMode(mode: string, tool?: string): void {
   redrawDrainage();
 
   select<SVGElement, unknown>("#viewbox").on("touchmove mousemove", moveCursor);
-  select<SVGSVGElement, unknown>("#map").on("dblclick.zoom", null);
+  select("#map").on("dblclick.zoom", null);
 
   if (tool === "templateEditor") openTemplateEditor();
   else if (tool === "imageConverter") openImageConverter();
@@ -544,7 +543,7 @@ function enterHeightmapEditMode(mode: string, tool?: string): void {
 }
 
 function moveCursor(this: SVGElement, event: Event): void {
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   const cell = Grid.findCell(x, y);
   ensureEl("heightmapInfoX").innerHTML = String(rn(x));
   ensureEl("heightmapInfoY").innerHTML = String(rn(y));
@@ -575,7 +574,7 @@ function getFriendlyHeight(h: number): string {
 
 // Exit customization mode
 async function finalizeHeightmap(): Promise<void> {
-  if (select<SVGElement, unknown>("#viewbox").select("#heights").selectAll("*").size() < 200) {
+  if (select("#heights").selectAll("*").size() < 200) {
     toast(t("Insufficient land area. There should be at least 200 land cells!"), "error");
     return;
   }
@@ -619,7 +618,7 @@ async function finalizeHeightmap(): Promise<void> {
   }
   riskBaseHeights = null;
 
-  select<SVGElement, unknown>("#viewbox").selectAll("#heights").remove();
+  findEl("heights")?.remove();
   removeDrainage();
   Layers.draw("ocean", "landmass", "lakes", "coastline");
   Layers.set(storedLayers);
@@ -693,8 +692,7 @@ function mockHeightmap(): void {
   const cellIds = Array.from(grid.cells.i);
   const data = options.app.heightmapEditor.renderOcean ? cellIds : cellIds.filter(i => grid.cells.h[i] >= 20);
 
-  select<SVGElement, unknown>("#viewbox")
-    .select("#heights")
+  select("#heights")
     .selectAll<SVGPolygonElement, number>("polygon")
     .data<number>(data)
     .join("polygon")
@@ -708,15 +706,14 @@ function mockHeightmapSelection(selection: number[]): void {
   const renderOcean = options.app.heightmapEditor.renderOcean;
 
   selection.forEach(i => {
-    let cell = select<SVGElement, unknown>("#viewbox").select("#heights").select<SVGPolygonElement>(`#cell${i}`);
+    let cell = select("#heights").select<SVGPolygonElement>(`#cell${i}`);
     if (!renderOcean && grid.cells.h[i] < 20) {
       cell.remove();
       return;
     }
 
     if (!cell.size()) {
-      cell = select<SVGElement, unknown>("#viewbox")
-        .select("#heights")
+      cell = select("#heights")
         .append("polygon")
         .attr("points", String(Grid.getPolygon(i)))
         .attr("id", `cell${i}`);
@@ -1004,7 +1001,7 @@ function exitBrushMode(): void {
   if (pressed) pressed.classList.remove("pressed");
 
   applyDefaultViewboxEvents();
-  select<SVGSVGElement, unknown>("#map").on("dblclick.zoom", null);
+  select("#map").on("dblclick.zoom", null);
   select<SVGElement, unknown>("#viewbox").on("touchmove mousemove", moveCursor);
   select(Layers.get("debug").find()).selectAll("#brushCircle, .lineCircle").remove();
   removeCircle();
@@ -1052,7 +1049,7 @@ function toggleBrushMode(event: Event): void {
 }
 
 function placeLinearFeature(this: SVGElement, event: MouseEvent): void {
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   const toCell = Grid.findCell(x, y);
 
   const lineCircle = select(Layers.get("debug").find()).selectAll(".lineCircle");
@@ -1114,7 +1111,7 @@ function placeLinearFeature(this: SVGElement, event: MouseEvent): void {
 }
 
 function applyFillBrush(this: SVGElement, event: MouseEvent): void {
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   const start = Grid.findCell(x, y);
   const startHeight = grid.cells.h[start];
   const isWaterFill = startHeight < 20;
@@ -1226,7 +1223,7 @@ function applyConeToSelection(selection: number[], isWaterFill: boolean, targetH
 
 function dragBrush(this: SVGElement, event: D3DragEvent<SVGElement, unknown, unknown>): void {
   const r = ensureEl<HTMLInputElement>("heightmapBrushRadius").valueAsNumber;
-  const [startX, startY] = getPointer(event, this);
+  const [startX, startY] = getMapPoint(event);
   const start = Grid.findCell(startX, startY); // fixed once per drag: Align replicates this cell's height
 
   const applyAt = (x: number, y: number) => {
@@ -1245,7 +1242,7 @@ function dragBrush(this: SVGElement, event: D3DragEvent<SVGElement, unknown, unk
   stroke.moveTo(startX, startY); // so a plain click changes height
 
   event.on("drag", (dragEvent: D3DragEvent<SVGElement, unknown, unknown>) => {
-    const [x, y] = getPointer(dragEvent, this);
+    const [x, y] = getMapPoint(dragEvent);
     moveCircle(x, y, r);
     stroke.moveTo(x, y);
   });
@@ -1389,7 +1386,7 @@ function startFromScratch(): void {
   }
 
   grid.cells.h = new Uint8Array(grid.cells.i.length);
-  select<SVGElement, unknown>("#viewbox").select("#heights").selectAll("*").remove();
+  select("#heights").selectAll("*").remove();
   updateHistory();
 }
 
@@ -1761,7 +1758,7 @@ function openImageConverter(): void {
 
   // remove all heights
   grid.cells.h = new Uint8Array(grid.cells.i.length);
-  select<SVGElement, unknown>("#viewbox").select("#heights").selectAll("*").remove();
+  select("#heights").selectAll("*").remove();
   updateHistory();
 }
 
@@ -1827,15 +1824,14 @@ function heightsFromImage(count: number): void {
   const data = q.reduce(sampleCanvas);
   const pallete = q.palette(true);
 
-  select<SVGElement, unknown>("#viewbox").select("#heights").selectAll("*").remove();
+  select("#heights").selectAll("*").remove();
   select("#imageConverter").selectAll("div.color-div").remove();
   ensureEl("colorsSelect").style.display = "block";
   ensureEl("colorsUnassigned").style.display = "block";
   ensureEl("colorsAssigned").style.display = "none";
   sampleCanvas.remove(); // no need to keep
 
-  select<SVGElement, unknown>("#viewbox")
-    .select("#heights")
+  select("#heights")
     .selectAll<SVGPolygonElement, number>("polygon")
     .data<number>(Array.from(grid.cells.i))
     .join("polygon")
@@ -1865,7 +1861,7 @@ function mapClicked(this: SVGElement): void {
 }
 
 function colorClicked(this: HTMLElement): void {
-  select<SVGElement, unknown>("#viewbox").select("#heights").selectAll(".selectedCell").attr("class", null);
+  select("#heights").selectAll(".selectedCell").attr("class", null);
   const unselect = this.classList.contains("selectedColor");
 
   const selectedColor = ensureEl("imageConverter").querySelector("div.selectedColor");
@@ -1885,14 +1881,8 @@ function colorClicked(this: HTMLElement): void {
   }
 
   const clr = this.getAttribute("data-color");
-  select<SVGElement, unknown>("#viewbox")
-    .select("#heights")
-    .selectAll("polygon.selectedCell")
-    .classed("selectedCell", false);
-  select<SVGElement, unknown>("#viewbox")
-    .select("#heights")
-    .selectAll(`polygon[fill='${clr}']`)
-    .classed("selectedCell", true);
+  select("#heights").selectAll("polygon.selectedCell").classed("selectedCell", false);
+  select("#heights").selectAll(`polygon[fill='${clr}']`).classed("selectedCell", true);
 }
 
 function assignHeight(this: HTMLElement): void {
@@ -1903,8 +1893,7 @@ function assignHeight(this: HTMLElement): void {
   selectedColor.setAttribute("data-color", rgb);
   selectedColor.setAttribute("data-height", String(height));
 
-  select<SVGElement, unknown>("#viewbox")
-    .select("#heights")
+  select("#heights")
     .selectAll<SVGElement, unknown>(".selectedCell")
     .each(function () {
       this.setAttribute("fill", rgb);
@@ -1962,11 +1951,7 @@ function autoAssing(type: string): void {
     const clr = el.dataset.color!;
     const height = type === "hue" ? getHeightByHue(clr) : type === "lum" ? getHeightByLum(clr) : getHeightByScheme(clr);
     const colorTo = heightColor(1 - (height < 20 ? (height - 5) / 100 : height / 100));
-    select<SVGElement, unknown>("#viewbox")
-      .select("#heights")
-      .selectAll(`polygon[fill='${clr}']`)
-      .attr("fill", colorTo)
-      .attr("data-height", height);
+    select("#heights").selectAll(`polygon[fill='${clr}']`).attr("fill", colorTo).attr("data-height", height);
 
     if (assinged[height]) {
       el.remove();
@@ -2019,8 +2004,7 @@ function applyConversion(): void {
     return;
   }
 
-  select<SVGElement, unknown>("#viewbox")
-    .select("#heights")
+  select("#heights")
     .selectAll<SVGElement, unknown>("polygon")
     .each(function () {
       const height = +(this.dataset.height ?? "0") || 0;
@@ -2028,14 +2012,14 @@ function applyConversion(): void {
       grid.cells.h[i] = height;
     });
 
-  select<SVGElement, unknown>("#viewbox").select("#heights").selectAll("polygon").remove();
+  select("#heights").selectAll("polygon").remove();
   updateHeightmap();
   restoreImageConverterState();
 }
 
 function cancelConversion(): void {
   restoreImageConverterState();
-  select<SVGElement, unknown>("#viewbox").select("#heights").selectAll("polygon").remove();
+  select("#heights").selectAll("polygon").remove();
   restoreHistory(edits.n - 1);
 }
 
@@ -2073,7 +2057,7 @@ function closeImageConverter(): boolean {
         label: t("Close"),
         onClick: () => {
           restoreImageConverterState();
-          select<SVGElement, unknown>("#viewbox").select("#heights").selectAll("polygon").remove();
+          select("#heights").selectAll("polygon").remove();
           restoreHistory(edits.n - 1);
         }
       }

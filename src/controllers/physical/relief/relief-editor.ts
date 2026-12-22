@@ -15,12 +15,13 @@ import { getReliefIcon, redrawRelief } from "@/renderers/draw-relief-icons";
 import { Layers } from "@/renderers/layers";
 import { moveCircle, removeCircle } from "@/renderers/overlays/brush-circle";
 import { Dialog } from "@/ui/dialog/dialog";
+import { getMapPoint, getMapTarget } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { createBrushStroke } from "@/utils/brush-utils";
 import { t } from "@/utils/i18n";
-import { ensureEl, getPointer } from "@/utils/node-utils";
+import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { findAllInQuadtree } from "@/utils/quadtree";
 import { fitReliefArt, reliefArtHtml } from "./relief-previews";
@@ -66,12 +67,10 @@ function open(element: SVGElement): void {
   Layers.show("relief");
 
   selectedIcon = getIconData(element);
-  select(Layers.get("relief").getEl())
-    .call(drag<SVGGElement, unknown>().on("start", dragReliefIcon))
-    .classed("draggable", true);
+  Layers.get("relief").getEl().classList.add("draggable");
 
   renderDialog();
-  restoreEditMode();
+  enterIndividualMode();
   ensureEl<HTMLSelectElement>("reliefEditorSet").value =
     (selectedIcon && "set" in selectedIcon && selectedIcon.set) || "";
   void loadPreviews();
@@ -196,24 +195,20 @@ function renderDialog(): void {
   ensureEl("reliefRemove").addEventListener("click", removeIcon);
 }
 
-function dragReliefIcon(event: D3DragEvent<SVGGElement, unknown, unknown>): void {
-  const icon = getIconData(event.sourceEvent?.target);
+function dragReliefIcon(event: BrushDrag): void {
+  const icon = getIconData(getMapTarget(event.sourceEvent));
   if (!icon) return;
 
-  const dx = icon.x - event.x;
-  const dy = icon.y - event.y;
+  const [startX, startY] = getMapPoint(event);
+  const dx = icon.x - startX;
+  const dy = icon.y - startY;
 
-  event.on("drag", (dragEvent: D3DragEvent<SVGGElement, unknown, unknown>) => {
-    icon.x = rn(dx + dragEvent.x, 2);
-    icon.y = rn(dy + dragEvent.y, 2);
+  event.on("drag", (dragEvent: BrushDrag) => {
+    const [x, y] = getMapPoint(dragEvent);
+    icon.x = rn(dx + x, 2);
+    icon.y = rn(dy + y, 2);
     redrawRelief();
   });
-}
-
-function restoreEditMode(): void {
-  if (!ensureEl("reliefTools").querySelector("button.pressed")) enterIndividualMode();
-  else if (ensureEl("reliefBulkAdd").classList.contains("pressed")) enterBulkAddMode();
-  else if (ensureEl("reliefBulkRemove").classList.contains("pressed")) enterBulkRemoveMode();
 }
 
 function updateReliefIconSelected(set: ReliefSet): void {
@@ -252,6 +247,11 @@ function enterIndividualMode(): void {
   removeCircle();
   updateReliefSizeInput();
   applyDefaultViewboxEvents();
+  select<SVGElement, unknown>("#viewbox").call(
+    drag<SVGElement, unknown>()
+      .filter(event => !event.ctrlKey && !event.button && getIconData(getMapTarget(event)) !== null) // or it pans the map
+      .on("start", dragReliefIcon)
+  );
   StatusLine.unpin("reliefBrush");
 }
 
@@ -283,7 +283,7 @@ function enterBulkAddMode(): void {
 type BrushDrag = D3DragEvent<SVGElement, unknown, unknown>;
 
 function moveBrush(this: SVGElement, event: Event): void {
-  const point = getPointer(event, this);
+  const point = getMapPoint(event);
   const radius = +ensureEl<HTMLInputElement>("reliefRadiusNumber").value;
   moveCircle(point[0], point[1], radius);
 }
@@ -317,11 +317,11 @@ function dragToAdd(this: SVGElement, event: BrushDrag): void {
       Relief.insert({ ...icon, x: rn(cx - h, 2), y: rn(cy - h, 2), s: rn(h * 2, 2) });
     });
   });
-  const [startX, startY] = getPointer(event, this);
+  const [startX, startY] = getMapPoint(event);
   let started = false;
 
   event.on("drag", function (this: SVGElement, dragEvent: BrushDrag) {
-    const [x, y] = getPointer(dragEvent, this);
+    const [x, y] = getMapPoint(dragEvent);
     moveCircle(x, y, r);
 
     if (!started) {
@@ -375,11 +375,11 @@ function dragToRemove(this: SVGElement, event: BrushDrag): void {
     if (selectedIcon && removed.has(selectedIcon)) selectedIcon = null;
     redrawRelief();
   });
-  const [startX, startY] = getPointer(event, this);
+  const [startX, startY] = getMapPoint(event);
   let started = false;
 
   event.on("drag", function (this: SVGElement, dragEvent: BrushDrag) {
-    const [x, y] = getPointer(dragEvent, this);
+    const [x, y] = getMapPoint(dragEvent);
     moveCircle(x, y, r);
 
     if (!started) {
@@ -522,19 +522,17 @@ function removeIcon(): void {
   });
 }
 
-function getIconData(element?: Element): ReliefIcon | null {
-  if (element?.tagName !== "use") return null;
-  const id = (element as SVGUseElement).dataset.id;
+function getIconData(element: Element | null): ReliefIcon | null {
+  const id = element?.closest<SVGUseElement>("[data-layer=relief] > use")?.dataset.id;
   return (id && getReliefIcon(id)) || null;
 }
 
 function closeReliefEditor(): void {
   previewRequest++;
-  const wasUsingBrush = !ensureEl("reliefIndividual").classList.contains("pressed");
-  select(Layers.get("relief").find()).on(".drag", null).classed("draggable", false);
+  Layers.get("relief").find()?.classList.remove("draggable");
   selectedIcon = null;
   removeCircle();
-  if (wasUsingBrush) applyDefaultViewboxEvents();
+  applyDefaultViewboxEvents();
   StatusLine.unpin("reliefBrush");
   Dialog.destroy("reliefEditor");
 }

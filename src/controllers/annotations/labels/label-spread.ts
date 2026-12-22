@@ -5,8 +5,9 @@ import { createLabelElements } from "@/renderers/labels/label-markup";
 import type { LabelData } from "@/renderers/labels/labels";
 import { getVisibleLabels } from "@/renderers/labels/labels-renderer";
 import { Layers } from "@/renderers/layers";
-import { viewport } from "@/renderers/viewport/viewport";
+import { toMapPoint, viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
+import { findEl } from "@/utils/node-utils";
 
 type PathLabelType = Extract<LabelType, "river" | "route">;
 type PointLabelType = Exclude<LabelType, PathLabelType>;
@@ -353,12 +354,9 @@ function getPatches(labels: LabelData[], selected: Map<string, LabelPlacementCan
 }
 
 function getDisplayedBurgIconBounds(): Map<number, LabelBounds> {
-  const mapRect = document.querySelector<SVGSVGElement>("#map")?.getBoundingClientRect();
-  const viewbox = document.querySelector<SVGGraphicsElement>("#viewbox");
-  const screenMatrix = viewbox?.getScreenCTM();
-  if (!mapRect || !screenMatrix) return new Map();
+  const mapRect = findEl("map")?.getBoundingClientRect();
+  if (!mapRect) return new Map();
 
-  const inverse = screenMatrix.inverse();
   const boundsByBurg = new Map<number, LabelBounds>();
   const icons = Layers.get("burgIcons").find()?.querySelectorAll<SVGGraphicsElement>("use[data-id]") ?? [];
   for (const icon of icons) {
@@ -368,7 +366,7 @@ function getDisplayedBurgIconBounds(): Map<number, LabelBounds> {
 
     const burg = pack.burgs[id];
     if (burg?.i !== id || burg.removed) continue;
-    const bounds = screenRectToMapBounds(rect, inverse);
+    const bounds = screenRectToMapBounds(rect, mapRect);
     if (!isDrawnOn(bounds, burg.x, burg.y)) continue;
 
     const existing = boundsByBurg.get(id);
@@ -409,10 +407,10 @@ function intersectsScreenRect(rect: DOMRect, mapRect: DOMRect): boolean {
   );
 }
 
-function screenRectToMapBounds(rect: DOMRect, inverse: DOMMatrix): LabelBounds {
-  const topLeft = new DOMPoint(rect.left, rect.top).matrixTransform(inverse);
-  const bottomRight = new DOMPoint(rect.right, rect.bottom).matrixTransform(inverse);
-  return { x1: topLeft.x, y1: topLeft.y, x2: bottomRight.x, y2: bottomRight.y };
+function screenRectToMapBounds(rect: DOMRect, mapRect: DOMRect): LabelBounds {
+  const [x1, y1] = toMapPoint(rect.left - mapRect.left, rect.top - mapRect.top);
+  const [x2, y2] = toMapPoint(rect.right - mapRect.left, rect.bottom - mapRect.top);
+  return { x1, y1, x2, y2 };
 }
 
 function unionBounds(first: LabelBounds, second: LabelBounds): LabelBounds {

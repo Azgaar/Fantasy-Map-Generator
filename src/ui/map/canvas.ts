@@ -42,7 +42,7 @@ export function applyZoomExtent(): void {
 /** Set the map window on screen and re-fit everything drawn in screen space */
 export function setViewport(width: number, height: number): void {
   setViewportSize(width, height);
-  select("#map").attr("width", viewport.width).attr("height", viewport.height);
+  select("#map").style("width", `${width}px`).style("height", `${height}px`);
 
   setTranslateExtent(0, 0, options.map.graph.width, options.map.graph.height);
   applyZoomExtent();
@@ -55,6 +55,7 @@ export function setViewport(width: number, height: number): void {
   showViewport("viewportWidth", viewport.width);
   showViewport("viewportHeight", viewport.height);
 
+  Layers.setCamera(viewport); // a canvas takes the size of the window
   Layers.draw("scaleBar");
   fitLegendBox();
 }

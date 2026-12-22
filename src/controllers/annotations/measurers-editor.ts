@@ -4,7 +4,7 @@ import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
 import { Layers } from "@/renderers/layers";
-import { viewport } from "@/renderers/viewport/viewport";
+import { toMapPoint, viewport } from "@/renderers/viewport/viewport";
 import { Dialog } from "@/ui/dialog/dialog";
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
@@ -132,17 +132,13 @@ function removeAllMeasurers(): void {
 function addRuler(): void {
   const width = Math.min(options.map.graph.width, viewport.width);
   const height = Math.min(options.map.graph.height, viewport.height);
-  const svgEl = ensureEl<HTMLElement>("map") as unknown as SVGSVGElement;
-  const pt = svgEl.createSVGPoint();
-  pt.x = width / 2;
-  pt.y = height / 4;
-  const p = pt.matrixTransform((select("#viewbox").node() as SVGGraphicsElement).getScreenCTM()!.inverse());
+  const [x, y] = toMapPoint(width / 2, height / 4);
 
   const dx = width / 4 / viewport.scale;
   const dy = (pack.measurers.length * 40) % (height / 2);
   Measurers.create("Ruler", [
-    [(p.x - dx) | 0, (p.y + dy) | 0],
-    [(p.x + dx) | 0, (p.y + dy) | 0]
+    [(x - dx) | 0, (y + dy) | 0],
+    [(x + dx) | 0, (y + dy) | 0]
   ]);
   redraw();
 }

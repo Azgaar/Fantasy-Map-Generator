@@ -21,13 +21,14 @@ import { renderDevelopment } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, nameEditButton, noteButton, offerRename, RENAME_OFFER } from "@/ui/dialog/dialog-helpers";
 import { EconomyTerms, prosperityTip, renderProsperity } from "@/ui/economy-view";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { openURL } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
-import { ensureEl, getPointer } from "@/utils/node-utils";
+import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { MAX_ZOOM, PAN_ZOOM_IDENTITY, type PanZoom, panBy, zoomAt } from "@/utils/pan-zoom-utils";
 import { errorText } from "@/utils/string-utils";
@@ -739,7 +740,7 @@ function toggleRelocateBurg(): void {
 }
 
 function relocateBurgOnClick(this: SVGGElement, event: MouseEvent): void {
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   if (!tryEdit(() => Burgs.move(getSelectedId(), x, y))) return;
   Layers.draw("burgIcons", "labels", "routes", "goods", "markets", "trade");
   if (event.shiftKey === false) toggleRelocateBurg();

@@ -46,10 +46,10 @@ describe("effectAt", () => {
 });
 
 describe("runEffect", () => {
-  test("relief stroke edits only write the group attribute", () => {
+  test("a relief attr is written and drawn: the icons are on a canvas", () => {
     run("relief.attrs.stroke");
     expect(StyleWriter.writeAttr).toHaveBeenCalledWith(["relief", "attrs", "stroke"]);
-    expect(Layers.draw).not.toHaveBeenCalled();
+    expect(Layers.draw).toHaveBeenCalledWith("relief");
     expect(relief.generate).not.toHaveBeenCalled();
   });
 

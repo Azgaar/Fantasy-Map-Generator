@@ -7,7 +7,7 @@ import { LayersRegistry, type LayersState, Layers as MapLayers } from "./layers"
 let Layers: LayersRegistry;
 
 beforeEach(() => {
-  document.body.innerHTML = /* html */ `<svg id="map"><g id="viewbox"></g></svg>`;
+  document.body.innerHTML = /* html */ `<div id="map"><svg id="mapDefs"><defs></defs></svg><div id="viewbox"></div></div>`;
 });
 
 /** the registry takes its layers up front, so each test builds the one it needs */
@@ -16,8 +16,12 @@ const registry = (...layers: Layer[]) => {
   Layers.init();
 };
 
-const groupIds = (parent = "viewbox") => Array.from(document.getElementById(parent)!.children, node => node.id);
-const displayOf = (id: string) => document.getElementById(id)!.style.display;
+/** the layers stacked in a container, bottom first: each is the group in its own svg root */
+const groupIds = (parent = "viewbox") =>
+  Array.from(document.getElementById(parent)!.children)
+    .filter(root => root.tagName === "svg" && root.id !== "mapDefs")
+    .map(root => root.querySelector("[data-layer]")!.id);
+const displayOf = (id: string) => document.getElementById(`${id}Layer`)!.style.display;
 
 describe("init", () => {
   it("creates missing groups in registration order", () => {
@@ -26,12 +30,13 @@ describe("init", () => {
     expect(groupIds()).toEqual(["a", "b"]);
   });
 
-  it("adopts an existing group and reorders it to match registration order", () => {
-    document.getElementById("viewbox")!.innerHTML = /* html */ `<g id="b"><circle id="kept" /></g>`;
+  it("keeps the element and the content of a layer that is already in the stack", () => {
     registry(new Layer({ id: "a", parent: "viewbox" }), new Layer({ id: "b", parent: "viewbox" }));
+    document.getElementById("b")!.innerHTML = /* html */ `<circle id="kept" />`;
+    Layers.init();
 
     expect(groupIds()).toEqual(["a", "b"]);
-    expect(document.getElementById("kept")).not.toBeNull(); // adopted, not recreated
+    expect(document.getElementById("kept")).not.toBeNull();
   });
 
   it("creates declared children and applies attrs, appending to the declared parent", () => {
@@ -45,7 +50,7 @@ describe("init", () => {
     );
 
     const group = document.getElementById("a")!;
-    expect(group.parentElement!.id).toBe("map");
+    expect(groupIds("map")).toEqual(["a"]);
     expect(group.getAttribute("mask")).toBe("url(#m)");
     expect(Array.from(group.children, node => node.id)).toEqual(["one", "two"]);
   });
@@ -68,19 +73,51 @@ describe("init", () => {
     expect(rose.getAttribute("href")).toBe("#defs-rose");
   });
 
-  it("adopts a child that is already in the svg instead of duplicating it", () => {
-    document.getElementById("viewbox")!.innerHTML = /* html */ `<g id="a"><use id="rose" href="#kept" /></g>`;
-    registry(new Layer({ id: "a", parent: "viewbox", children: [{ id: "rose", tag: "use", attrs: {} }] }));
-
-    expect(document.querySelectorAll("#a use").length).toBe(1);
-    expect(document.getElementById("rose")!.getAttribute("href")).toBe("#kept"); // the saved map owns it
-  });
-
-  it("hides layers that are off and leaves permanent layers visible without a style attribute", () => {
+  it("hides layers that are off and leaves permanent layers visible", () => {
     registry(new Layer({ id: "a", parent: "viewbox" }), new Layer({ id: "b", parent: "viewbox", permanent: true }));
 
     expect(displayOf("a")).toBe("none");
-    expect(document.getElementById("b")!.hasAttribute("style")).toBe(false);
+    expect(displayOf("b")).toBe("");
+  });
+});
+
+describe("setCamera", () => {
+  it("moves every layer that follows the camera, hidden ones too, and none that stays on screen", () => {
+    registry(
+      new Layer({ id: "a", parent: "viewbox" }),
+      new Layer({ id: "b", parent: "viewbox", attrs: { transform: "rotate(5)" } }),
+      new Layer({ id: "bar", parent: "map" })
+    );
+    Layers.setCamera({ x: 10, y: 20, scale: 2 });
+
+    const transformOf = (id: string) => document.getElementById(id)!.parentElement!.getAttribute("transform");
+    expect([transformOf("a"), transformOf("b")]).toEqual(Array(2).fill("translate(10 20) scale(2)"));
+    expect(document.getElementById("b")!.getAttribute("transform")).toBe("rotate(5)"); // the layer's own is style
+    expect(transformOf("bar")).toBeNull();
+  });
+});
+
+describe("toSvg", () => {
+  it("assembles the layers that are on into one svg, in layer order", () => {
+    vi.stubGlobal("styles", { map: { attrs: { filter: "url(#sepia)" } } });
+    document.querySelector("defs")!.innerHTML = /* html */ `<mask id="land"></mask>`;
+    registry(
+      new Layer({ id: "a", parent: "viewbox" }),
+      new Layer({ id: "off", parent: "viewbox" }),
+      new Layer({ id: "b", parent: "viewbox" }),
+      new Layer({ id: "bar", parent: "map" })
+    );
+    Layers.show("a", "b", "bar");
+    Layers.move("b", "a");
+    document.getElementById("a")!.insertAdjacentHTML("beforebegin", /* html */ `<g id="besideA"></g>`);
+
+    const svg = Layers.toSvg({ x: 1, y: 2, scale: 3, width: 40, height: 50 });
+    const viewbox = svg.querySelector("#viewbox")!;
+    expect(Array.from(svg.children, node => node.id || node.tagName)).toEqual(["defs", "viewbox", "bar"]);
+    expect(Array.from(viewbox.children, node => node.id)).toEqual(["b", "besideA", "a"]);
+    expect(viewbox.getAttribute("transform")).toBe("translate(1 2) scale(3)");
+    expect(["width", "height", "filter"].map(name => svg.getAttribute(name))).toEqual(["40", "50", "url(#sepia)"]);
+    expect(svg.querySelector("#land")).not.toBeNull();
   });
 });
 
@@ -325,7 +362,7 @@ describe("move", () => {
     registry(...["a", "b", "c"].map(id => new Layer({ id, parent: "viewbox" })));
   };
 
-  it("reorders the registry and the svg together", () => {
+  it("reorders the registry and the stack together", () => {
     register();
     Layers.move("c", "a"); // c before a
 
@@ -350,7 +387,7 @@ describe("move", () => {
   });
 
   // the layer used to be spliced out before the successor was resolved, so a throw left it
-  // deregistered: its group stayed in the svg, rendered but no longer under the registry
+  // deregistered: its element stayed in the stack, rendered but no longer under the registry
   it("leaves the registry untouched when the successor is not registered", () => {
     register();
     expect(() => Layers.move("b", "nope" as never)).toThrow();
@@ -373,7 +410,7 @@ describe("move", () => {
 
     expect(Layers.all.map(layer => layer.id)).toEqual(["b", "a", "bar", "top"]);
     expect(groupIds()).toEqual(["b", "a"]);
-    expect(groupIds("map")).toEqual(["viewbox", "bar", "top"]);
+    expect(groupIds("map")).toEqual(["bar", "top"]);
   });
 });
 

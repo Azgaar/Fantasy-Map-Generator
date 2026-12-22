@@ -1,3 +1,4 @@
+import { type LayerId, Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { Dialog } from "@/ui/dialog/dialog";
 
@@ -6,13 +7,22 @@ import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
 
+const PICTURE_WIDTH = 640; // px, twice the minimap: sharp on a dense screen
 let stopFollowing: (() => void) | undefined;
 
 function open(): void {
   Dialog.closeAll("#minimap, .stable");
   renderDialog();
+  drawLayers();
   updateMinimap();
-  stopFollowing ??= onViewportChange(updateMinimap);
+  stopFollowing?.();
+  const unsubscribes = [onViewportChange(updateMinimap), Layers.subscribe(drawLayers)];
+  const canvases = Layers.all.filter(layer => layer.canvas).map(layer => layer.getCanvas());
+  for (const canvas of canvases) canvas.addEventListener("drawn", drawPictures);
+  stopFollowing = () => {
+    for (const unsubscribe of unsubscribes) unsubscribe();
+    for (const canvas of canvases) canvas.removeEventListener("drawn", drawPictures);
+  };
 
   Dialog.open("minimap", {
     title: t("Minimap"),
@@ -27,7 +37,7 @@ function renderDialog(): void {
   const html = /* html */ `<div id="minimap" class="dialog stable">
       <div id="minimapViewportWrap">
         <svg id="minimapSurface" preserveAspectRatio="xMidYMid meet" aria-label="${t("Map minimap")}">
-          <use id="minimapMapUse" href="#viewbox"></use>
+          <g id="minimapLayers"></g>
           <rect id="minimapViewport"></rect>
         </svg>
       </div>
@@ -58,7 +68,7 @@ function renderDialog(): void {
       cursor: crosshair;
     }
 
-    #minimapMapUse {
+    #minimapLayers {
       pointer-events: none;
     }
 
@@ -98,20 +108,35 @@ function minimapClickToPan(event: MouseEvent): void {
   zoomTo(x, y, viewport.scale, 450);
 }
 
+/** The layers that are on, each mirrored live: the camera is above their groups, so they show the whole map */
+function drawLayers(): void {
+  const shown = Layers.all.filter(layer => layer.parent === "viewbox" && Layers.isOn(layer.id));
+  const { width, height } = options.map.graph;
+  ensureEl("minimapLayers").innerHTML = shown
+    .map(({ id, canvas }) =>
+      canvas ? `<image data-canvas="${id}" width="${width}" height="${height}"/>` : `<use href="#${id}"/>`
+    )
+    .join("");
+  drawPictures();
+}
+
+/** A canvas has nothing to mirror: its layer is a picture, made again whenever the layer is */
+function drawPictures(): void {
+  const { width, height } = options.map.graph;
+  for (const image of ensureEl("minimapLayers").querySelectorAll<SVGImageElement>("[data-canvas]")) {
+    const layer = Layers.get(image.dataset.canvas as LayerId);
+    image.setAttribute("href", layer.canvas!.getPicture(PICTURE_WIDTH, Math.round((PICTURE_WIDTH * height) / width)));
+    image.setAttribute("style", layer.getCanvas().getAttribute("style") ?? ""); // its opacity and filter
+  }
+}
+
 function updateMinimap(): void {
   const minimap = findEl<SVGSVGElement>("minimapSurface");
   const viewportRect = findEl<SVGRectElement>("minimapViewport");
-  const mapUse = findEl<SVGUseElement>("minimapMapUse");
-  if (!minimap || !viewportRect || !mapUse) return;
+  if (!minimap || !viewportRect) return;
 
   minimap.setAttribute("viewBox", `0 0 ${options.map.graph.width} ${options.map.graph.height}`);
-
-  // #viewbox already has the current transform; invert it in minimap to show the whole world map.
   const inverseScale = viewport.scale ? 1 / viewport.scale : 1;
-  mapUse.setAttribute(
-    "transform",
-    `translate(${rn(-viewport.x * inverseScale, 3)} ${rn(-viewport.y * inverseScale, 3)}) scale(${rn(inverseScale, 6)})`
-  );
 
   const left = Math.max(0, -viewport.x * inverseScale);
   const top = Math.max(0, -viewport.y * inverseScale);

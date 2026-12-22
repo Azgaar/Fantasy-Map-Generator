@@ -3,6 +3,7 @@
 import { Options } from "@/model/options/options-model";
 import type { OptionsData } from "@/model/options/options-schema";
 import { Layers } from "@/renderers/layers";
+import { invalidateOceanCache } from "@/renderers/ocean-cache";
 import { findEl } from "@/utils/node-utils";
 
 export type PerformanceSettings = OptionsData["app"]["performance"];
@@ -52,7 +53,11 @@ function change(write: (o: OptionsData) => void): void {
 /** Put the settings onto the map on screen. `viewportRedraw` needs nothing: the zoom reads it live */
 export function applyPerformanceSettings(): void {
   const { shapeRendering, stateHalos } = options.app.performance;
-  findEl("viewbox")?.setAttribute("shape-rendering", shapeRendering);
+  const viewbox = findEl("viewbox");
+  if (viewbox && viewbox.style.shapeRendering !== shapeRendering) {
+    viewbox.style.shapeRendering = shapeRendering;
+    invalidateOceanCache();
+  }
 
   const halo = Layers.get("states").find(document, "statesHalo");
   if (!halo) return;

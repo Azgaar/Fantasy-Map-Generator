@@ -902,12 +902,15 @@ export const stylesSchema = z.strictObject({
   }),
   provinces: z.strictObject({ attrs: z.strictObject({ opacity, filter }) }),
   relief: z.strictObject({
-    attrs: z.strictObject({
-      opacity,
-      stroke: variant(color, { label: t("Color"), tip: t("Set stroke color") }).default("#23343f"),
-      filter,
-      mask: clip
-    }),
+    attrs: meta(
+      z.strictObject({
+        opacity,
+        stroke: variant(color, { label: t("Color"), tip: t("Set stroke color") }).default("#23343f"),
+        filter,
+        mask: clip
+      }),
+      { effect: "draw" } // on a canvas: an attribute alone changes nothing
+    ),
     options: z.strictObject({
       set: meta(z.enum(RELIEF_SETS), {
         choices: RELIEF_SET_LABELS,

@@ -45,12 +45,10 @@ export function cacheOceanLayer(group: SVGGElement, definitions: string[]): void
     ViewportLayers.register({ id: "ocean-cache", render });
     registered = true;
   }
-  observer ??= new MutationObserver(invalidate);
+  observer ??= new MutationObserver(invalidateOceanCache);
   observer.disconnect();
   const features = findEl("featurePaths");
   if (features) observer.observe(features, { subtree: true, childList: true, attributes: true });
-  const viewbox = findEl("viewbox");
-  if (viewbox) observer.observe(viewbox, { attributes: true, attributeFilter: ["shape-rendering"] });
   render(ViewportLayers.getContext());
 }
 
@@ -72,7 +70,8 @@ export function restoreOceanVectors(root: ParentNode): void {
   }
 }
 
-function invalidate(): void {
+/** What the bitmaps were drawn from has changed: show the vectors until they are drawn again */
+export function invalidateOceanCache(): void {
   for (const cache of caches.values()) {
     cache.revision++;
     cache.region = undefined;

@@ -10,9 +10,8 @@ export function drawScaleBar(
   width = viewport.width,
   height = viewport.height
 ): void {
-  // getBBox() below throws on a subtree that is not rendered, so never draw into a hidden scale bar
   const scaleBarEl = Layers.get("scaleBar").find(parent ?? document);
-  if (!scaleBarEl || getComputedStyle(scaleBarEl).display === "none") return;
+  if (!scaleBarEl) return;
   const scaleBar = select(scaleBarEl);
 
   const renderedContent = scaleBar.select("#scaleBarContent");
@@ -26,7 +25,7 @@ export function drawScaleBar(
   const content = scaleBar.append("g").attr("id", "scaleBarContent");
 
   const length = getLength();
-  const lines = content.append("g");
+  const lines = content.append("g").attr("class", "scaleBarLines");
   lines
     .append("line")
     .attr("x1", 0.5)
@@ -53,7 +52,11 @@ export function drawScaleBar(
     .attr("stroke-dasharray", `${size} ${rn(length / 5 - size, 2)}`)
     .attr("stroke", "#3d3d3d");
 
-  const texts = content.append("g").attr("text-anchor", "middle").attr("font-family", "var(--serif)");
+  const texts = content
+    .append("g")
+    .attr("class", "scaleBarLabels")
+    .attr("text-anchor", "middle")
+    .attr("font-family", "var(--serif)");
   texts
     .selectAll("text")
     .data(range(0, 6))

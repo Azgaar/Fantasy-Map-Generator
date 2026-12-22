@@ -10,6 +10,7 @@ import { StatusLine } from "@/ui/status-line";
 import { debounce } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
+import { getMapTarget } from "./map-pointer";
 import { handleMouseMove } from "./map-tooltip";
 import { applyZoomBehavior } from "./zoom";
 
@@ -119,7 +120,8 @@ export function openEditor(element: Element): boolean {
 }
 
 function onClick(event: MouseEvent): void {
-  if (event?.target && !options.map.viewOnly) openEditor(event.target as Element);
+  const target = getMapTarget(event);
+  if (target && !options.map.viewOnly) openEditor(target);
 }
 
 /** Right-click on the map belongs to the context menu; Shift+right-click keeps the browser's own */

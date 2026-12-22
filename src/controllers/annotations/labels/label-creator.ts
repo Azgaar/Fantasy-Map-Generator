@@ -1,4 +1,3 @@
-import { pointer } from "d3";
 import { Controllers } from "@/controllers";
 import { AddedLabels } from "@/model/annotations/added-labels";
 import { Labels } from "@/model/annotations/labels-generator";
@@ -8,6 +7,7 @@ import { createLabelArc } from "@/renderers/labels/label-arc";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
@@ -27,7 +27,7 @@ function toggle(): void {
 }
 
 async function addOnClick(event: MouseEvent): Promise<void> {
-  const point = pointer(event, event.currentTarget as SVGGElement);
+  const point = getMapPoint(event);
   const cell = Pack.findCell(point[0], point[1]);
   if (cell === undefined) return;
 

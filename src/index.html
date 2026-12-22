@@ -50,6 +50,8 @@
       }
       #map {
         position: absolute;
+        width: 100%;
+        height: 100%;
       }
       #loading > * {
         pointer-events: none;
@@ -136,17 +138,9 @@
     <link rel="stylesheet" href="./assets/icons.css" />
   </head>
   <body>
-    <svg
-      id="map" data-layer="map"
-      width="100%"
-      height="100%"
-      version="1.1"
-      xmlns="http://www.w3.org/2000/svg"
-      xmlns:xlink="http://www.w3.org/1999/xlink"
-      xmlns:dc="http://purl.org/dc/elements/1.1/"
-      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-      xmlns:svg="http://www.w3.org/2000/svg"
-    >
+    <!-- the map: a stack of layers, one element each; see docs/architecture/architecture.md#map-layers -->
+    <div id="map" data-layer="map">
+      <svg id="mapDefs">
       <defs>
         <g id="filters">
           <filter id="blurFilter" name="Blur 0.2" x="-1" y="-1" width="100" height="100">
@@ -305,11 +299,9 @@
           <rect id="vignette-rect" fill="black"></rect>
         </mask>
       </defs>
-      <g id="viewbox"></g>
-      <g id="scaleBar">
-        <rect id="scaleBarBack" data-group="back"></rect>
-      </g>
-    </svg>
+      </svg>
+      <div id="viewbox"></div>
+    </div>
     <div id="loading">
       <svg width="100%" height="100%">
         <pattern id="loading-pattern" width="100" height="100" patternUnits="userSpaceOnUse">

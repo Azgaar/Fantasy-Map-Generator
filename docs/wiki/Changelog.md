@@ -12,6 +12,12 @@ Check out [Dev board](https://github.com/users/Azgaar/projects/3/views/1?sumFiel
 
 Current version of the Fantasy Map Generator is the latest `master` branch. You can download it here: https://github.com/Azgaar/Fantasy-Map-Generator/archive/refs/heads/master.zip. Also see [the wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Q&A#can-i-use-the-generator-offline).
 
+**[1.164.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.164.0) - 2026-12-22**:
+
+- Relief icons are drawn on the GPU: zooming is as fast with Relief on as with it off
+- Relief dragged above Emblems or Goods no longer freezes the map
+- Smaller `.map` files: they hold the map data only, no longer a copy of the drawn map
+
 **[1.163.2](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.163.2) - 2026-12-21**:
 
 - Coastline Editor: choose the curve, including straight lines

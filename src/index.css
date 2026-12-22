@@ -74,6 +74,31 @@ iframe {
   user-select: none;
 }
 
+#mapDefs,
+#map > #viewbox, /* not an export's */
+.layer,
+.layer > canvas,
+.layer > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* an empty part of a layer lets the pointer through to the ones under it */
+.layer {
+  pointer-events: none;
+}
+
+:where(.layer, .layer > svg) > g {
+  pointer-events: auto;
+}
+
+/* the stand-ins of a canvas layer: the pointer hits them, the canvas under them shows */
+.layer > svg {
+  opacity: 0;
+}
+
 #canvas {
   position: absolute;
   pointer-events: none;
@@ -447,8 +472,8 @@ div.textual span,
 }
 
 @media print {
-  div,
-  canvas {
+  div:not(#map, #map *),
+  canvas:not(#map *) {
     display: none;
   }
 }

@@ -361,6 +361,28 @@ function captureIconDefinitions(clone: SVGSVGElement, source: SVGSVGElement): ()
   };
 }
 
+type View = typeof viewport;
+
+/** The view that fits a part of the map into a picture of the given size */
+function fitRegion({ x0, y0, x1, y1, width, height }: Region): View {
+  const scale = Math.min(width / (x1 - x0), height / (y1 - y0));
+  const x = (width - (x1 - x0) * scale) / 2 - x0 * scale;
+  const y = (height - (y1 - y0) * scale) / 2 - y0 * scale;
+  return { width, height, scale, x, y };
+}
+
+/** Sizes that follow the zoom, as they are at another scale than the one on screen */
+function setZoomSizes(root: ParentNode, scale: number): void {
+  for (const layer of ZOOMED_LAYERS) {
+    Layers.get(layer)
+      .find(root)
+      ?.setAttribute("font-size", `${zoomFontSize(layer, scale)}px`);
+  }
+  Layers.get("rulers")
+    .find(root)
+    ?.style.setProperty("--px", `${1 / scale}px`);
+}
+
 // parse map svg to object url
 async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<string> {
   const {
@@ -373,47 +395,23 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     fullMap = false,
     region
   } = config;
-  const cloneEl = ensureEl("map").cloneNode(true) as SVGSVGElement;
+  const { width, height } = options.map.graph;
+  // the whole map, a part of it or what is on screen
+  const view = fullMap ? { x: 0, y: 0, scale: 1, width, height } : region ? fitRegion(region) : viewport;
+  const cloneEl = Layers.toSvg(view);
   restoreOceanVectors(cloneEl);
   restoreFeatureMaskBounds(cloneEl);
-  cloneEl.id = "fantasyMap";
   document.body.appendChild(cloneEl);
   const clone: MapSelection = select(cloneEl);
   try {
     if (!debug) clone.selectAll('[data-layer="debug"], #rotationControl').remove();
+    if (fullMap || region) setZoomSizes(cloneEl, view.scale);
+    if (fullMap && !noScaleBar) drawScaleBar(cloneEl, 1, width, height);
 
     const cloneDefs = cloneEl.getElementsByTagName("defs")[0];
     const svgDefs = ensureEl<SVGSVGElement>("defElements");
 
-    if (fullMap) {
-      // reset transform to show the whole map
-      clone.attr("width", options.map.graph.width).attr("height", options.map.graph.height);
-      clone.select("#viewbox").attr("transform", null);
-      // the zoomed layers at their scale 1 font size
-      for (const layer of ZOOMED_LAYERS) {
-        select(Layers.get(layer).find(cloneEl)).attr("font-size", `${zoomFontSize(layer, 1)}px`);
-      }
-      select(Layers.get("rulers").find(cloneEl)).style("--px", "1px");
-
-      if (!noScaleBar) drawScaleBar(cloneEl, 1, options.map.graph.width, options.map.graph.height);
-    }
-
-    let bounds = fullMap ? undefined : ViewportLayers.getVisibleBounds();
-    if (region) {
-      const { x0, y0, x1, y1, width, height } = region;
-      const scale = Math.min(width / (x1 - x0), height / (y1 - y0));
-      const x = (width - (x1 - x0) * scale) / 2 - x0 * scale;
-      const y = (height - (y1 - y0) * scale) / 2 - y0 * scale;
-      clone.attr("width", width).attr("height", height);
-      clone.select("#viewbox").attr("transform", `translate(${x} ${y}) scale(${scale})`);
-      for (const layer of ZOOMED_LAYERS) {
-        select(Layers.get(layer).find(cloneEl)).attr("font-size", `${zoomFontSize(layer, scale)}px`);
-      }
-      select(Layers.get("rulers").find(cloneEl)).style("--px", `${1 / scale}px`);
-      bounds = { scale, x0: -x / scale, y0: -y / scale, x1: (width - x) / scale, y1: (height - y) / scale };
-    }
-
-    ViewportLayers.renderTo(cloneEl, bounds);
+    ViewportLayers.renderTo(cloneEl, fullMap ? undefined : ViewportLayers.getVisibleBounds(view));
     drawFlowLines(cloneEl, [Layers.get("winds"), Layers.get("currents")]); // the live trails are not in the svg
 
     const isFirefox = navigator.userAgent.toLowerCase().indexOf("firefox") > -1;

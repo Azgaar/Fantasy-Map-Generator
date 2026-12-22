@@ -6,7 +6,8 @@ import { Lattice, type LatticeShift } from "@/model/graph/lattice";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { drawFloat, drawMarquee, drawSelection, moveFloat, removeSelection } from "@/renderers/overlays/cell-selection";
 import type { Point } from "@/types/global";
-import { findEl, getPointer } from "@/utils/node-utils";
+import { getMapPoint } from "@/ui/map/map-pointer";
+import { findEl } from "@/utils/node-utils";
 import { moveHeights } from "./move-heights";
 
 type DragEvent = D3DragEvent<SVGElement, unknown, unknown>;
@@ -62,21 +63,21 @@ function clear(): void {
 
 function updateCursor(event: MouseEvent): void {
   if (dragging || !selected.size) return;
-  const viewbox = event.currentTarget as SVGElement;
-  const [x, y] = getPointer(event, viewbox);
+  const viewbox = event.currentTarget as HTMLElement;
+  const [x, y] = getMapPoint(event);
   viewbox.style.cursor = selected.has(Grid.findCell(x, y)) ? "move" : "crosshair";
 }
 
-function dragStart(this: SVGElement, event: DragEvent): void {
-  const [x, y] = getPointer(event, this);
+function dragStart(event: DragEvent): void {
+  const [x, y] = getMapPoint(event);
   const { shiftKey, altKey } = event.sourceEvent as MouseEvent;
   dragging = true;
   cancelled = false;
-  if (selected.has(Grid.findCell(x, y))) startMove(this, event, [x, y], altKey);
-  else startSelection(this, event, [x, y], shiftKey);
+  if (selected.has(Grid.findCell(x, y))) startMove(event, [x, y], altKey);
+  else startSelection(event, [x, y], shiftKey);
 }
 
-function startSelection(node: SVGElement, event: DragEvent, from: Point, lasso: boolean): void {
+function startSelection(event: DragEvent, from: Point, lasso: boolean): void {
   const polygon: Point[] = [from];
   const step = (grid.spacing / 2) ** 2; // lasso points closer than half a cell add nothing but work
   const getRectangle = ([x0, y0]: Point, [x1, y1]: Point): Point[] => [
@@ -88,7 +89,7 @@ function startSelection(node: SVGElement, event: DragEvent, from: Point, lasso: 
 
   event.on("drag", (dragEvent: DragEvent) => {
     if (cancelled) return;
-    const point = getPointer(dragEvent, node);
+    const point = getMapPoint(dragEvent);
     if (!lasso) polygon[1] = point;
     else {
       const [lastX, lastY] = polygon[polygon.length - 1];
@@ -133,7 +134,7 @@ function findCellsInside(polygon: Point[], isRectangle: boolean): number[] {
   return cells;
 }
 
-function startMove(node: SVGElement, event: DragEvent, [x0, y0]: Point, copy: boolean): void {
+function startMove(event: DragEvent, [x0, y0]: Point, copy: boolean): void {
   if (!float) return;
   // another edit since the last commit (undo, a brush) leaves the float stale: lift what is there now
   if (copy || !isSame(grid.cells.h, float.written)) lift(copy);
@@ -146,7 +147,7 @@ function startMove(node: SVGElement, event: DragEvent, [x0, y0]: Point, copy: bo
 
   event.on("drag", (dragEvent: DragEvent) => {
     if (cancelled) return;
-    const [x, y] = getPointer(dragEvent, node);
+    const [x, y] = getMapPoint(dragEvent);
     shift = Lattice.snapShift(from.x + x - x0, from.y + y - y0, grid);
     moveFloat(shift.x - from.x, shift.y - from.y);
   });

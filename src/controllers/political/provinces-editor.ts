@@ -51,6 +51,7 @@ import { checkbox } from "@/ui/elements/checkbox";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { createAnnexMode } from "@/ui/map/annex-mode";
 import { highlightElement, highlightOutline } from "@/ui/map/highlight";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
@@ -59,7 +60,7 @@ import { groupByValue, unique } from "@/utils/array-utils";
 import { getRandomColor } from "@/utils/color-utils";
 import { isLand } from "@/utils/height-utils";
 import { sentences, t } from "@/utils/i18n";
-import { applyOption, ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { applyOption, ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { errorText } from "@/utils/string-utils";
 
@@ -1192,7 +1193,7 @@ function enterAddProvinceMode(this: HTMLElement): void {
 }
 
 function addProvince(this: SVGElement, event: MouseEvent): void {
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   let province: number;
   try {
     province = Provinces.add(x, y);

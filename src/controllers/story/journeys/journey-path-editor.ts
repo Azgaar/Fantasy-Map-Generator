@@ -8,11 +8,12 @@ import { Transports } from "@/model/story/journeys/transports-generator";
 import { Layers } from "@/renderers/layers";
 import type { Journey, JourneyPoint, JourneySegment } from "@/types/journey";
 import { Dialog } from "@/ui/dialog/dialog";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
-import { createEl, ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { createEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 
 const OVERLAY_ID = "journeyOverlay";
@@ -185,7 +186,7 @@ export class JourneyPathEditor {
 
   /** Cell clicks belong to whichever mode is armed for them */
   private readonly onViewboxClick = (event: MouseEvent): void => {
-    const clicked = getClickedCell(event, event.currentTarget as Element);
+    const clicked = getClickedCell(event);
     if (!clicked) return;
     if (this.mode?.kind === "pick") this.pickCell(clicked);
     else if (this.mode?.kind === "draw") this.drawCell(clicked);
@@ -286,7 +287,7 @@ export class JourneyPathEditor {
     if (!seg) return;
     event.stopPropagation();
 
-    const clicked = getClickedCell(event, event.currentTarget as Element);
+    const clicked = getClickedCell(event);
     if (!clicked) return;
     const [x, y, cellId] = clicked;
 
@@ -453,8 +454,8 @@ function terrainRejection(cellId: number, domain: TransportDomain, transport: st
 }
 
 /** Cell under the cursor, rounded to the map coordinates the path points store */
-function getClickedCell(event: MouseEvent, node: Element): ClickedCell | null {
-  const [pointerX, pointerY] = getPointer(event, node);
+function getClickedCell(event: MouseEvent): ClickedCell | null {
+  const [pointerX, pointerY] = getMapPoint(event);
   const x = rn(pointerX, 2);
   const y = rn(pointerY, 2);
   const cellId = Pack.findCell(x, y);
@@ -488,6 +489,6 @@ function getOverlay(): SVGGElement {
   if (existing) return existing;
 
   const overlay = createEl<SVGGElement>("g", OVERLAY_ID);
-  ensureEl("viewbox").append(overlay);
+  Layers.get("debug").getEl().after(overlay);
   return overlay;
 }

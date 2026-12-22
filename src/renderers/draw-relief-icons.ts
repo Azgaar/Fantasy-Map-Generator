@@ -1,32 +1,32 @@
 import type { IconSetId } from "@/model/icon-sets";
-import { Icons } from "@/model/icons";
+import { CustomIcons, Icons } from "@/model/icons";
 import type { ReliefIcon } from "@/model/physical/relief-generator";
 import { Relief } from "@/model/physical/relief-generator";
 import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
+import { ReliefPainter, type ReliefQuad } from "@/renderers/relief-painter";
 import {
   type Box,
   boundsIntersect,
-  Scene,
   ViewportLayers,
   type ViewportRenderContext
 } from "@/renderers/viewport/viewport-renderer";
+import type { Point } from "@/types/global";
 import { log } from "@/utils/logger";
 import { escapeHtml } from "@/utils/string-utils";
 
 /** an icon as drawn: `id` is its index in `pack.relief`, the box is the drawn one */
-interface ReliefShape extends Box {
-  id: string;
-  href: string;
-  x: number;
-  y: number;
-  size: number;
+interface ReliefShape extends ReliefQuad, Box {
+  id: number;
 }
 
-const scene = new Scene<ReliefShape>(); // an erased layer has no scene, an empty one still draws
-const layer = ViewportLayers.register({ id: "relief", render: reconcileRelief });
-const rendered = new WeakMap<Element, ReliefShape>();
+ViewportLayers.register({ id: "relief", render: renderVectors });
+let shapes: ReliefShape[] = []; // as of the last draw
+const standIns = new Map<number, Element>(); // by icon id; kept when the pointer leaves, as a menu may still hold one
 let frameId: number | null = null;
+CustomIcons.subscribe(id => {
+  if (shapes.some(({ symbol }) => symbol === id)) redrawRelief();
+});
 
 /** the icon sets the layer draws with */
 export const getReliefIconSets = (): IconSetId[] =>
@@ -34,12 +34,21 @@ export const getReliefIconSets = (): IconSetId[] =>
 
 export async function drawRelief(): Promise<void> {
   if (!pack.relief?.length) Relief.generate();
-  scene.replace(buildShapes()); // drawn from now: an export meanwhile takes the relief and loads its icons
   const sets = getReliefIconSets();
   if (!Icons.areSettled(sets)) await Icons.loadAll(sets); // settled icons draw at once, within the caller's log group
+  if (!Layers.isOn("relief")) return; // turned off meanwhile
 
   log.time("drawRelief");
-  layer.render();
+  const layer = Layers.get("relief");
+  const { opacity, filter, mask } = styles.relief.attrs;
+  const canvas = layer.getCanvas();
+  canvas.style.opacity = String(opacity ?? 1);
+  canvas.style.filter = filter ?? "";
+  shapes = buildShapes();
+  const { stroke, color, fontFamily } = getComputedStyle(layer.getEl());
+  const clip = mask === "url(#land)" ? "land" : mask === "url(#water)" ? "water" : null;
+  void ReliefPainter.show(canvas, shapes, { ink: `stroke:${stroke};color:${color};font-family:${fontFamily}`, clip });
+  updateStandIns();
   log.timeEnd("drawRelief");
 }
 
@@ -55,96 +64,74 @@ export const redrawRelief = (): void => {
 export const getReliefIcon = (dataId: string): ReliefIcon | undefined => pack.relief?.[Number(dataId)];
 
 export function removeRelief(layer: Layer): void {
-  scene.invalidate();
+  shapes = [];
+  standIns.clear();
+  ReliefPainter.clear();
   layer.getEl().replaceChildren();
 }
 
 function buildShapes(): ReliefShape[] {
   const { set, size } = styles.relief.options; // size is a render multiplier: the stored size stays as it is
-  const hrefs = new Map<string, string>(); // a map draws a handful of symbols thousands of times
+  const known = new Set<string>(); // a map draws a handful of symbols thousands of times
 
-  return (pack.relief ?? []).map((icon, index) => {
+  return (pack.relief ?? []).map((icon, id) => {
     const drawn = icon.s * size;
     const shift = (drawn - icon.s) / 2; // scale around the icon's centre, so it stays on its cell point
     const x = icon.x - shift;
     const y = icon.y - shift;
     const symbol = Relief.symbolId(icon, set);
-    let href = hrefs.get(symbol);
-    if (href === undefined) {
-      href = Icons.href(symbol);
-      hrefs.set(symbol, href);
+    if (!known.has(symbol)) {
+      Icons.href(symbol); // makes a glyph's symbol
+      known.add(symbol);
     }
-    return { id: String(index), href, x, y, size: drawn, x0: x, y0: y, x1: x + drawn, y1: y + drawn };
+    return { id, symbol, x, y, size: drawn, x0: x, y0: y, x1: x + drawn, y1: y + drawn };
   });
 }
 
-/** Keep the icons still in view, add the ones coming into it; the paint order stays the data order */
-function reconcileRelief({ root, bounds }: ViewportRenderContext): void {
+/** The relief as vectors, for an export; the live map's is on the canvas */
+function renderVectors({ root, bounds }: ViewportRenderContext): void {
+  if (root === document) return;
   const terrain = Layers.get("relief").find(root);
-  if (!terrain) return;
-  if (!scene.valid || !Layers.isOn("relief")) return void terrain.replaceChildren();
+  if (terrain) terrain.innerHTML = getMarkup(buildShapes().filter(shape => boundsIntersect(shape, bounds)));
+}
 
-  const shapes = root === document ? scene.values() : buildShapes(); // an export takes the data and style as they are now
-  const visible: ReliefShape[] = [];
-  for (const shape of shapes) {
-    if (boundsIntersect(shape, bounds)) visible.push(shape);
-  }
-  const visibleIds = new Set(visible.map(shape => shape.id));
+/** Put the icons at a map point into the layer's group, unseen: a hit on one follows its art, as if the map were svg */
+export function standInRelief([x, y]: Point): boolean {
+  const under = shapes.filter(shape => x >= shape.x0 && x <= shape.x1 && y >= shape.y0 && y <= shape.y1);
+  const group = Layers.get("relief").getEl();
+  const uses = under.map(shape => standIns.get(shape.id) ?? createStandIn(shape));
+  for (const element of Array.from(group.children)) if (!uses.includes(element)) element.remove();
+  uses.forEach((use, i) => {
+    if (group.children[i] !== use) group.insertBefore(use, group.children[i] ?? null);
+  });
+  return under.length > 0;
+}
 
-  const elements = new Map<string, Element>();
-  for (const child of Array.from(terrain.children)) {
-    const id = child.getAttribute("data-id");
-    if (id !== null && visibleIds.has(id)) elements.set(id, child);
-    else child.remove();
-  }
+function createStandIn(shape: ReliefShape): Element {
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  placeStandIn(use, shape);
+  standIns.set(shape.id, use);
+  return use;
+}
 
-  if (!elements.size) {
-    terrain.innerHTML = getMarkup(visible); // nothing kept: one parse
-    remember(terrain.children, visible);
-    return;
-  }
+function placeStandIn(use: Element, { id, symbol, x, y, size }: ReliefShape): void {
+  const attributes = { href: `#${symbol}`, "data-id": id, x, y, width: size, height: size };
+  for (const [name, value] of Object.entries(attributes)) use.setAttribute(name, String(value));
+}
 
-  // the new icons are parsed in one go; each goes before the next kept one
-  const added = visible.filter(shape => !elements.has(shape.id));
-  const parsed = terrain.ownerDocument.createElementNS(terrain.namespaceURI, "g");
-  parsed.innerHTML = getMarkup(added);
-  const nodes = Array.from(parsed.children);
-  remember(nodes, added);
-
-  let next: ChildNode | null = terrain.firstChild;
-  let n = 0;
-  for (const shape of visible) {
-    const element = elements.get(shape.id);
-    if (!element) {
-      terrain.insertBefore(nodes[n++], next);
-      continue;
-    }
-    if (rendered.get(element) !== shape) update(element, shape); // the data or style changed since it was drawn
-    next = element.nextSibling;
+/** After a redraw the ones in place follow their icons as the same elements: a touch ends when its target is removed */
+function updateStandIns(): void {
+  for (const [id, use] of standIns) {
+    if (!use.isConnected) standIns.delete(id);
+    else if (shapes[id]) placeStandIn(use, shapes[id]);
   }
 }
 
-function getMarkup(shapes: ReliefShape[]): string {
-  return shapes
+function getMarkup(icons: ReliefShape[]): string {
+  return icons
     .map(
-      ({ id, href, x, y, size }) =>
-        `<use href="${escapeHtml(href)}" data-id="${id}" x="${x}" y="${y}" width="${size}" height="${size}"/>`
+      ({ id, symbol, x, y, size }) =>
+        `<use href="#${escapeHtml(symbol)}" data-id="${id}" x="${x}" y="${y}" width="${size}" height="${size}"/>`
     )
     .join("");
-}
-
-function remember(elements: ArrayLike<Element>, shapes: ReliefShape[]): void {
-  for (let i = 0; i < shapes.length; i++) rendered.set(elements[i], shapes[i]);
-}
-
-function update(element: Element, shape: ReliefShape): void {
-  const previous = rendered.get(element);
-  rendered.set(element, shape);
-  const { href, x, y, size } = shape;
-  if (previous?.href === href && previous.x === x && previous.y === y && previous.size === size) return;
-  element.setAttribute("href", href);
-  element.setAttribute("x", String(x));
-  element.setAttribute("y", String(y));
-  element.setAttribute("width", String(size));
-  element.setAttribute("height", String(size));
 }

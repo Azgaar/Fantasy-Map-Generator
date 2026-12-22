@@ -35,7 +35,7 @@ const ENTITY_LAYERS: Record<string, Record<string, readonly LayerId[]>> = {
     cells: ["rivers", "labels"]
   },
   route: { "*": ["routes", "labels", "trade"] },
-  feature: { group: ["lakes"], coastline: ["landmass", "coastline", "lakes"] },
+  feature: { group: ["lakes"], coastline: ["landmass", "coastline", "lakes", "relief"] },
   zone: { "*": ["zones"] },
   marker: { "*": ["markers"] },
   addedLabel: { "*": ["labels"] },

@@ -24,11 +24,12 @@ import {
 } from "@/ui/dialog/table";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
-import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
@@ -324,7 +325,7 @@ function exitAddMarketMode(): void {
 }
 
 function addMarketOnClick(this: SVGElement, ev: MouseEvent): void {
-  const [x, y] = getPointer(ev, this);
+  const [x, y] = getMapPoint(ev);
   const cellId = Pack.findCell(x, y);
   if (cellId === undefined) return;
 

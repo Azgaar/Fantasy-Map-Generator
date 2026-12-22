@@ -2,15 +2,15 @@ import { type D3ZoomEvent, interpolateZoom, select, type ZoomView, zoom, zoomIde
 import { Layers } from "@/renderers/layers";
 import { setViewportTransform, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
-import { ensureEl, findEl } from "@/utils/node-utils";
+import { findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 
 const IS_FIREFOX = navigator.userAgent.includes("Firefox");
 const DEFAULT_SCALE_EXTENT: [number, number] = [1, 20];
-const zoomBehavior = zoom<SVGSVGElement, unknown>().scaleExtent(DEFAULT_SCALE_EXTENT).interpolate(constrainedFlight);
+const zoomBehavior = zoom<HTMLElement, unknown>().scaleExtent(DEFAULT_SCALE_EXTENT).interpolate(constrainedFlight);
 
 export function applyZoomBehavior(): void {
-  select<SVGSVGElement, unknown>("#map").call(zoomBehavior.on("zoom", onZoom).on("end", handleZoomEnd));
+  select<HTMLElement, unknown>("#map").call(zoomBehavior.on("zoom", onZoom).on("end", handleZoomEnd));
   applyControlsScale();
 }
 
@@ -26,7 +26,7 @@ export function onViewportChange(listener: () => void): () => void {
   return () => viewportListeners.delete(listener);
 }
 
-function onZoom(event: D3ZoomEvent<SVGSVGElement, unknown>): void {
+function onZoom(event: D3ZoomEvent<HTMLElement, unknown>): void {
   const { k, x, y } = event.transform;
 
   const isScaleChanged = viewport.scale !== k;
@@ -54,10 +54,7 @@ function handleZoomPerFrame(): void {
   pendingPositionChange = false;
   if (!didScaleChange && !didPositionChange) return;
 
-  ensureEl<SVGGElement>("viewbox").setAttribute(
-    "transform",
-    `translate(${viewport.x} ${viewport.y}) scale(${viewport.scale})`
-  );
+  Layers.setCamera(viewport);
   updateFeatureMaskBounds();
 
   if (didScaleChange) {
@@ -169,7 +166,7 @@ export function zoomTo(x: number, y: number, z = 8, duration = 2000): void {
   const transform = constrainTransform(
     zoomIdentity.translate(x * -k + viewport.width / 2, y * -k + viewport.height / 2).scale(k)
   );
-  const selection = select<SVGSVGElement, unknown>("#map");
+  const selection = select<HTMLElement, unknown>("#map");
 
   if (duration) selection.transition().duration(duration).call(zoomBehavior.transform, transform);
   else zoomBehavior.transform(selection, transform);
@@ -209,22 +206,22 @@ function constrainView([cx, cy, span]: ZoomView): ZoomView {
 export function resetZoom(duration = 1000): void {
   const [min] = zoomBehavior.scaleExtent();
   const transform = zoomIdentity.scale(min);
-  const selection = select<SVGSVGElement, unknown>("#map");
+  const selection = select<HTMLElement, unknown>("#map");
 
   if (duration) selection.transition().duration(duration).call(zoomBehavior.transform, transform);
   else zoomBehavior.transform(selection, transform); // no transition: the caller redraws right after
 }
 
 export function panMap(x: number, y: number): void {
-  zoomBehavior.translateBy(select<SVGSVGElement, unknown>("#map"), x, y);
+  zoomBehavior.translateBy(select<HTMLElement, unknown>("#map"), x, y);
 }
 
 export function setMapZoom(value: number): void {
-  zoomBehavior.scaleTo(select<SVGSVGElement, unknown>("#map"), value);
+  zoomBehavior.scaleTo(select<HTMLElement, unknown>("#map"), value);
 }
 
 export function changeMapZoom(factor: number): void {
-  zoomBehavior.scaleBy(select<SVGSVGElement, unknown>("#map"), factor);
+  zoomBehavior.scaleBy(select<HTMLElement, unknown>("#map"), factor);
 }
 
 export function setZoomExtent(min: number, max: number): void {
@@ -236,9 +233,9 @@ export function setZoomExtent(min: number, max: number): void {
  * translate that a new viewport or a new map has put out of bounds stays there until asked
  */
 export function constrainZoom(): void {
-  const node = findEl<SVGSVGElement>("map");
+  const node = findEl("map");
   if (!node || !("__zoom" in node)) return; // no zoom behavior on the element yet
-  zoomBehavior.scaleTo(select<SVGSVGElement, unknown>(node), zoomTransform(node).k);
+  zoomBehavior.scaleTo(select<HTMLElement, unknown>(node), zoomTransform(node).k);
 }
 
 export function setTranslateExtent(x0: number, y0: number, x1: number, y1: number): void {

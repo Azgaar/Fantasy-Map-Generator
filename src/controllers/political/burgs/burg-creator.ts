@@ -1,10 +1,10 @@
-import { pointer } from "d3";
 import { Burgs } from "@/model/political/burgs-generator";
 import { redrawEmblem } from "@/renderers/draw-emblems";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
@@ -30,7 +30,7 @@ function toggle(): void {
 }
 
 function addOnClick(event: MouseEvent): void {
-  const point = pointer(event, event.currentTarget as SVGGElement);
+  const point = getMapPoint(event);
   let burgId: number;
   try {
     burgId = Burgs.add(...point);

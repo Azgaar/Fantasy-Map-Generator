@@ -519,7 +519,7 @@ A renderer is a pure projection of state into visuals.
 
 ### Sizes under zoom
 
-The map zooms as one transform on `#viewbox`, so a size in map units grows with the zoom. That is
+The camera scales every map layer, so a size in map units grows with the zoom. That is
 the default, and right for most content. Two kinds of drawing should not grow fully, and each has one
 mechanism, both driven from `ui/map/zoom.ts`:
 
@@ -670,15 +670,54 @@ by name, so `pack.burgs` works there as `FMG.pack.burgs` does in the console.
 
 # Map Layers
 
-A map layer is one slot in the map's z-order: an SVG group, the code that draws it, and whether it
+A map layer is one slot in the map's z-order: its element, the code that draws it, and whether it
 is currently on. Layers are the unit the user toggles, reorders and saves, so they are **application
 state**, not style and not world data. They live in one registry — `src/renderers/layers.ts` —
 which is the single source of truth for layer identity, order and visibility.
 
 Each layer is declared exactly once, as a value in one ordered list. **Registration order is the
 z-order, the init order and the draw order**, so the SVG, the Layers tab and the draw sequence
-cannot drift apart. A declaration names the layer's id, the SVG group and its parent root, any
-permanent child elements and static attributes, and the `draw` / `erase` functions.
+cannot drift apart. A declaration names the layer's id, whether it moves with the map (`viewbox`) or
+stays on the screen (`map`), any permanent child elements and static attributes, and the `draw` /
+`erase` functions.
+
+**One element per layer.** The map is a stack in two containers, and reordering or toggling a layer
+touches its element alone. The element is named after the layer, `<id>Layer`:
+
+```
+div#map                              zoom, the whole-map filter
+├─ svg#mapDefs                       every def: url(#…) works across the svg roots of a page
+├─ div#viewbox                       clicks, hover, the context menu, brushes
+│  ├─ svg#oceanLayer.layer           an svg layer
+│  │  └─ g.camera[transform]         written by Layers.setCamera
+│  │     └─ g#ocean                  the layer group, which a renderer draws into
+│  ├─ div#reliefLayer.layer          a canvas layer
+│  │  ├─ canvas#reliefCanvas
+│  │  └─ svg#reliefStandIns
+│  │     └─ g.camera > g#relief
+│  └─ …
+└─ svg#scaleBarLayer.layer           a layer that stays on the screen has no camera
+   └─ g#scaleBar
+```
+
+- An event does not travel from one layer's root to another's: listen on the containers. An empty part
+  of a layer lets the pointer through.
+- No element carries the map's coordinates: `getMapPoint(event)` (`ui/map/map-pointer.ts`) takes them
+  from the camera.
+- An opacity, a mask or a filter on one layer cannot slow the ones above it down, as it does within a
+  single svg root ([measurements](../prd/canvas-layers.md#stalls-between-layers)).
+
+**Canvas layers.** Relief is drawn on the GPU (`renderers/relief-painter.ts`): thousands of icons are in
+view when zoomed out, and svg pays for each of them in every frame. Its buffers change only in `draw`; a
+camera frame is one draw call. A layer declares `canvas` for that, with what the rest of the app needs
+from it:
+
+- `paint` draws a frame; `Layers.setCamera` calls it.
+- `standIn` puts svg copies of what is drawn at a point into the layer's group, unseen, so a click, a
+  tooltip or a drag finds an element as on any layer. `getMapTarget(event)` asks for them.
+- `getPicture` gives the minimap an image.
+
+Its svg renderer stays for exports, which assemble one svg from all the layers (`Layers.toSvg`).
 
 The active set and the layer order are serialized with the map (`data[50]`) and re-applied with
 `Layers.restore` on load; the load then draws every layer from the map data, as generation does.

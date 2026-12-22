@@ -2,7 +2,8 @@
 import { expect, it, vi } from "vitest";
 
 vi.mock("@/model/icons", () => ({
-  Icons: { paint: () => ({ fill: "#000000", stroke: "#000000" }), html: () => "" }
+  Icons: { paint: () => ({ fill: "#000000", stroke: "#000000" }), html: () => "" },
+  CustomIcons: { subscribe: vi.fn() }
 }));
 vi.mock("@/renderers/draw-markers", () => ({ drawMarkers: vi.fn(), setEditedMarker: vi.fn() }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));

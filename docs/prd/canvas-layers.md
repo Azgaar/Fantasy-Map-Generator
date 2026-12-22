@@ -1,6 +1,7 @@
 # PRD — Canvas Layers
 
-**Status: draft.**
+**Status: done (v1.164.0, 2026-12-22).** Relief is the only canvas layer; tried by hand, it feels right, so no other layer
+moves. What it brought: [Results](#results).
 
 ## Recommended Implementation
 
@@ -64,10 +65,10 @@ from map data. Relief moves first; any other layer has to earn it.
 ### Saving and export
 
 Since v1.156.0 loading draws every layer from the map data into the live map, and record 5 (the saved SVG) is read
-only by the migrations of older files. So the map's DOM can change shape without migrating a file. Two places still
-clone `#map` as one root and change together with the stack:
+only by the migrations of older files. So the map's DOM can change shape without migrating a file. Two places cloned
+`#map` as one root and changed together with the stack:
 
-- **Saving** writes the clone as record 5, a temporary safety measure no current map reads. It is dropped.
+- **Saving** wrote the clone as record 5, a temporary safety measure no current map reads. It is empty now.
 - **Export** (`getMapURL`) assembles one SVG from the layers, in layer order. The viewport layers, relief
   included, already redraw themselves from data into the clone.
 
@@ -93,6 +94,7 @@ The rest of the FMG 2.0 goal "make world data independent from SVG / DOM manipul
 | Relief, precipitation, population on raw WebGL2                | [#2066](https://github.com/Azgaar/Fantasy-Map-Generator/pull/2066), prototype                  | Works on 30k icons with editing and export; no consistent smoothness win measured; see below                                             |
 | One fragment shader over per-cell data textures                | [khalidibnwalid/map-generator](https://github.com/khalidibnwalid/map-generator), measured live | Feels instant. Main thread about 1 ms a frame, GPU 4–5 ms at 1×; forced to DPR 2, 16–19 ms. The speed comes mostly from rendering at 1×  |
 | Relief on a WebGL2 canvas between SVG roots                    | Local prototype, 2026-12-21, not kept                                                          | Zoom on the default style 24 → 104 frames a second, on Frostbite 7 → 35–40; see below                                                    |
+| One element per layer, relief on WebGL2                        | v1.164.0, kept                                                                                 | [Results](#results)                                                                                                                      |
 
 #### Raster view, in more detail
 
@@ -250,8 +252,7 @@ by one. Milliseconds a frame at 1×, default style, 12,400 relief icons (2026-12
 | Emblems in the default order, relief off                    | 37       | 20                 | not measured       |
 
 - Rivers were the only stall in the default layer order. It is fixed: the land mask sits on the river groups.
-- Emblems and goods wait for phase 1, which removes the cause. Before it, their opacity would have to move from the
-  layer to each icon, with a migration of every saved style.
+- Emblems and goods are fixed by phase 1, which removes the cause.
 - No other layer stalls with relief directly above it, whatever opacity its style sets, and no preset does.
 
 #### Settled
@@ -383,12 +384,42 @@ combinable:
 To measure: GPU time and felt smoothness of each at DPR 2 on the heavy presets; the settle delay
 (khalidibnwalid uses 150 ms); whether the settled frame needs full DPR or a cap.
 
+## Results
+
+Measured 2026-12-22 by [the gesture](#testing-decisions): seed 42, 1600×1000 at DPR 2, headless Chrome 159 on an M1 Pro
+GPU, relief on, one run each. Before is v1.163.2, except for the 100k map.
+
+| Map                               | Zoom in before      | Zoom in after       | Zoom out before     | Zoom out after      |
+| --------------------------------- | ------------------- | ------------------- | ------------------- | ------------------- |
+| Default, 10k cells, 12,400 icons  | 24 frames/s, 0.9 s  | 79 frames/s, 0.03 s | 67 frames/s, 0.11 s | 77 frames/s, 0.10 s |
+| Cinderwood, 10k, 6,700 icons      | 20 frames/s, 1.3 s  | 54 frames/s, 0.05 s | 45 frames/s, 0.65 s | 56 frames/s, 0.14 s |
+| Frostbite, 10k, 19,900 icons      | 9 frames/s, 3.3 s   | 34 frames/s, 0.5 s  | 30 frames/s, 0.74 s | 49 frames/s, 0.09 s |
+| Cinderwood, 100k, 15,000 icons    | 3 frames/s, 13.7 s  | 27 frames/s, 0.7 s  | 16 frames/s, 1.7 s  | 43 frames/s, 0.3 s  |
+
+Seconds are the lag after the last wheel event. The 100k map before is `884247687`, so its gain includes the rivers fix
+of v1.163.2. Its longest freeze went from 2.1 to 0.26 s.
+
+- **Relief costs nothing to zoom any more.** With the layer off, the default style and Frostbite run as fast as with it on
+  (72–83 and 33 frames/s). The prototype's 104 on the default style was not reached with relief off either.
+- **The stall is gone.** Relief dragged above emblems and goods zoomed in at 2.3 frames/s; one root per layer made it 18.6
+  with relief still in SVG.
+- **Phase 1 alone changed nothing else:** 23.8 against 23.7 frames/s on the default style.
+- **Looks the same,** with softer edges on icons of a few pixels: SVG drew them without antialiasing by default. Art is
+  512 px; 256 px was visibly soft at 20×.
+- **Memory:** about 1.4 MB of GPU memory for each symbol in use, some 60 MB for a full set.
+- Relief does not need culling at 100k cells.
+
+What differs on purpose: without WebGL2 relief is not drawn, and a blur or shadow filter on relief keeps its size on the
+screen instead of growing with the zoom.
+
+Not covered: Safari, Firefox and panning on a GPU.
+
 ## Implementation Plan
 
 Each phase ships on its own and leaves the map working. The [100k map](#testing-decisions) is measured before the
 first and after the last.
 
-### 1. One element per layer, all SVG
+### 1. One element per layer, all SVG (done)
 
 - The layers registry creates one SVG root per layer inside one container, keeps their order and toggles them.
   `defs` stay in one place: `url(#…)` references work across the roots of a document.
@@ -404,7 +435,7 @@ first and after the last.
   longer [stalls](#stalls-between-layers). No pixel changes, so a regression here is
   a structure problem, not a rendering one.
 
-### 2. Relief on WebGL2
+### 2. Relief on WebGL2 (done)
 
 - The relief layer's element becomes a canvas. One instanced draw takes every icon (position, size, texture
   layer) from a buffer that changes only when relief or its style does; the camera is a uniform.
@@ -418,7 +449,7 @@ first and after the last.
 - Done when relief looks the same at a settled view, edits as before, and the frames shown match the table
   [above](#relief-canvas-in-the-layer-stack).
 
-### 3. Stop and try it by hand
+### 3. Stop and try it by hand (done: the work ends here)
 
 - Zoom and pan the default style, Cinderwood and Frostbite on a real screen, and measure the 100k map.
 - If it feels right, the work ends here.

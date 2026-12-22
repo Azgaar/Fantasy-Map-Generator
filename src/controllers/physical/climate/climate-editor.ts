@@ -9,7 +9,6 @@ import {
   geoGraticule,
   geoOrthographic,
   geoPath,
-  pointer,
   select
 } from "d3";
 import { Controllers } from "@/controllers";
@@ -29,6 +28,7 @@ import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { bindPinIcons } from "@/ui/pin-icons";
 import { wiki } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
@@ -770,7 +770,7 @@ class ClimateEditorController {
   }
 
   private readonly addOnClick = (event: MouseEvent): void => {
-    const [x, y] = pointer(event, event.currentTarget as SVGGElement);
+    const [x, y] = getMapPoint(event);
     const kind = this.adding;
     if (!kind) return;
     // the same on the globe whatever the Map shows of it, as far as it fits

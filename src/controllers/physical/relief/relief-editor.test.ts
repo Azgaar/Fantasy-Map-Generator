@@ -30,18 +30,23 @@ vi.mock("@/renderers/layers", async () => ({
 vi.mock("@/renderers/draw-relief-icons", () => ({ redrawRelief: vi.fn(), getReliefIcon: vi.fn() }));
 
 /** One fast swipe along y=50: mousedown at x0, a single mousemove to x1, mouseup */
-async function swipe(x0: number, x1: number): Promise<void> {
-  const viewbox = document.getElementById("viewbox")!;
+async function swipe(x0: number, x1: number, target = document.getElementById("viewbox")!): Promise<void> {
   const eventView = document.defaultView!;
   const mouseEvent = (type: string, init: MouseEventInit) => {
     const event = new eventView.MouseEvent(type, init);
     Object.defineProperty(event, "view", { value: eventView });
     return event;
   };
-  viewbox.dispatchEvent(mouseEvent("mousedown", { bubbles: true, button: 0, clientX: x0, clientY: 50 }));
+  target.dispatchEvent(mouseEvent("mousedown", { bubbles: true, button: 0, clientX: x0, clientY: 50 }));
   eventView.dispatchEvent(mouseEvent("mousemove", { bubbles: true, buttons: 1, clientX: x1, clientY: 50 }));
   eventView.dispatchEvent(mouseEvent("mouseup", { bubbles: true, button: 0, clientX: x1, clientY: 50 }));
   await new Promise(resolve => setTimeout(resolve, 0));
+}
+
+/** What the pointer hits where the canvas shows the icon */
+function standIn(): SVGUseElement {
+  document.getElementById("relief")!.innerHTML = '<use data-id="0"/>';
+  return document.querySelector<SVGUseElement>("#relief use")!;
 }
 
 async function openBulkMode(button: "reliefBulkAdd" | "reliefBulkRemove"): Promise<ReliefIconType> {
@@ -66,6 +71,21 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe("ReliefEditor drag", () => {
+  it("moves the icon under the pointer from the moment the editor is open, and nothing else", async () => {
+    const icon: ReliefIcon = { type: "mount", x: 1, y: 48, s: 3 };
+    pack.relief = [icon];
+    vi.mocked(getReliefIcon).mockReturnValue(icon);
+    const use = standIn();
+    ReliefEditor.open(use);
+
+    await swipe(0, 40, use as unknown as HTMLElement);
+    expect(icon).toMatchObject({ x: 41, y: 48 });
+    await swipe(0, 40);
+    expect(icon.x).toBe(41);
+  });
 });
 
 describe("ReliefEditor bulk brushes", () => {
@@ -152,9 +172,7 @@ describe("ReliefEditor any icon", () => {
         })
       }
     });
-    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    use.dataset.id = "0";
-    ReliefEditor.open(use);
+    ReliefEditor.open(standIn());
     document.getElementById("reliefPickIcon")!.click();
 
     pick("custom-a");
@@ -171,9 +189,7 @@ describe("ReliefEditor any icon", () => {
     Object.assign(Controllers, {
       IconPicker: { open: vi.fn(({ onPick }) => onPick("custom-a")) }
     });
-    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    use.dataset.id = "0";
-    ReliefEditor.open(use);
+    ReliefEditor.open(standIn());
 
     document.getElementById("reliefPickIcon")!.click();
 

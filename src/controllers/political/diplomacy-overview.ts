@@ -20,11 +20,12 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
-import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { ensureEl, findEl } from "@/utils/node-utils";
 
 const dialogId = "diplomacyOverview" as const;
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
@@ -247,7 +248,7 @@ function stateHighlightOff(): void {
 }
 
 function selectStateOnMapClick(this: SVGElement, event: MouseEvent): void {
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   const cell = Pack.findCell(x, y);
   const stateId = cell === undefined ? 0 : pack.cells.state[cell];
   if (pack.states[stateId] && !pack.states[stateId].removed) selectState(stateId);

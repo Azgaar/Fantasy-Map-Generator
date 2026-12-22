@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/renderers/layers", async () => ({
-  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn(), setCamera: vi.fn() }
 }));
 vi.mock("@/renderers/viewport/viewport-renderer", () => ({
   ViewportLayers: { schedule: vi.fn(), renderNow: vi.fn() }
@@ -15,20 +15,19 @@ import { applyZoomBehavior, setMapZoom, setTranslateExtent, setZoomExtent, zoomT
 
 beforeEach(() => {
   document.body.innerHTML = /* html */ `
-    <svg id="map">
-      <g id="viewbox"></g>
-      <g id="burgIcons"></g>
-      <g id="markers"></g>
-      <g id="labels"></g>
-      <g id="emblems" style="display: none"></g>
-      <g id="statesHalo"></g>
-    </svg>
+    <div id="map">
+      <svg id="viewbox">
+        <g id="burgIcons"></g>
+        <g id="markers"></g>
+        <g id="labels"></g>
+      </svg>
+    </div>
   `;
 
   const map = document.getElementById("map")!;
   Object.defineProperties(map, {
-    width: { value: { baseVal: { value: 1000 } } },
-    height: { value: { baseVal: { value: 600 } } }
+    clientWidth: { value: 1000 },
+    clientHeight: { value: 600 }
   });
 
   Object.assign(globalThis, {

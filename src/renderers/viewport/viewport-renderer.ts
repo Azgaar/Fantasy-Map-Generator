@@ -120,12 +120,12 @@ export class ViewportRenderer {
     return this.getLiveContext();
   }
 
-  getVisibleBounds(): ViewportBounds {
-    return this.getBounds(0);
+  getVisibleBounds(view = this.options.getViewport()): ViewportBounds {
+    return this.getBounds(0, view);
   }
 
-  private getBounds(paddingPixels: number): ViewportBounds {
-    const { scale, x, y, width, height } = this.options.getViewport();
+  private getBounds(paddingPixels: number, view = this.options.getViewport()): ViewportBounds {
+    const { scale, x, y, width, height } = view;
     const padding = paddingPixels / scale;
     return {
       scale,
