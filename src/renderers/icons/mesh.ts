@@ -1,4 +1,22 @@
 // One WebGL draw call: a program and the buffer it reads
+import type { View } from "@/renderers/viewport/viewport";
+
+/** What a vertex shader starts with: `project` puts a map point where the camera sees it */
+export const CAMERA = /* glsl */ `#version 300 es
+  uniform vec3 camera; // scale, x, y
+  uniform vec2 view; // the map window, px
+  vec4 project(vec2 point) {
+    vec2 place = (point * camera.x + camera.yz) / view * 2.0 - 1.0;
+    return vec4(place.x, -place.y, 0, 1);
+  }`;
+
+type Uniforms = Record<string, readonly number[]>;
+export type CameraUniforms = ReturnType<typeof getCameraUniforms>;
+
+export const getCameraUniforms = ({ scale, x, y, width, height }: View) => ({
+  camera: [scale, x, y],
+  view: [width, height]
+});
 
 interface MeshLayout {
   attributes: Record<string, number>; // the numbers each takes of an item, in buffer order
@@ -51,7 +69,7 @@ export class Mesh {
     this.count = data.length / this.itemSize;
   }
 
-  draw(uniforms: Record<string, readonly number[]>): void {
+  draw(uniforms: Uniforms): void {
     const { gl } = this;
     gl.useProgram(this.program);
     gl.bindVertexArray(this.array);

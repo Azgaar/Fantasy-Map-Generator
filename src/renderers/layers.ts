@@ -34,6 +34,7 @@ import { drawZones } from "@/renderers/draw-zones";
 import { drawFrame, removeFrame } from "@/renderers/frame/draw-frame";
 import { drawHeightmap } from "@/renderers/heightmap/draw-heightmap";
 import { BurgIcons } from "@/renderers/icons/burg-icons";
+import type { IconLayer } from "@/renderers/icons/icon-layer";
 import { MarkerIcons } from "@/renderers/icons/marker-icons";
 import { ReliefIcons } from "@/renderers/icons/relief-icons";
 import { INDEXES_ATTRS } from "@/renderers/indexes";
@@ -290,7 +291,7 @@ export class LayersRegistry<Id extends string = string> {
   }
 }
 
-const iconLayer = (icons: typeof ReliefIcons | typeof BurgIcons | typeof MarkerIcons) =>
+const iconLayer = (icons: IconLayer) =>
   new Layer({
     id: icons.id,
     parent: "viewbox",

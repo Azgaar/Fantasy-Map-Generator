@@ -1,5 +1,4 @@
 import type { IconSetId } from "@/model/icon-sets";
-import { Icons } from "@/model/icons";
 import { Relief, type ReliefIcon } from "@/model/physical/relief-generator";
 import type { Layer } from "@/renderers/layer";
 import { escapeHtml } from "@/utils/string-utils";
@@ -43,7 +42,6 @@ class ReliefLayer extends IconLayer<ReliefSprite> {
       const symbol = Relief.symbolId(icon, set);
       let art = arts.get(symbol);
       if (!art) {
-        Icons.href(symbol); // makes a glyph's symbol
         art = IconArt.ofSymbol(symbol, [0, 0, ART_SIZE, ART_SIZE]);
         arts.set(symbol, art);
       }

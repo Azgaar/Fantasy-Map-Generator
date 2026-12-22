@@ -25,7 +25,6 @@ vi.mock("./icon-painter", () => ({
   IconPainter: class {
     show = show;
     clear = vi.fn();
-    constructor(readonly canvas: HTMLCanvasElement) {}
   }
 }));
 

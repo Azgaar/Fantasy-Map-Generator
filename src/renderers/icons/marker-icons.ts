@@ -4,7 +4,7 @@ import type { Marker } from "@/model/story/markers-generator";
 import { zoomFontSize } from "@/renderers/viewport/viewport";
 import { rn } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
-import type { Art } from "./icon-art";
+import { type Art, BLEED } from "./icon-art";
 import { IconLayer } from "./icon-layer";
 import type { Sprite } from "./icon-painter";
 
@@ -14,7 +14,6 @@ interface MarkerSprite extends Sprite {
 }
 
 const BOX = 30; // the side of a pin, in units of its own; the tip is in the middle of the bottom
-const GLYPH_BLEED = 0.25; // a glyph is as wide as its text
 
 const PINS: Record<string, (fill: string, stroke: string) => string> = {
   bubble: (fill: string, stroke: string) =>
@@ -107,7 +106,7 @@ class MarkerIconsLayer extends IconLayer<MarkerSprite> {
 
     const middle = BOX / 2;
     const shift = Math.max(Math.abs(x - middle), Math.abs(y - middle));
-    const reach = Math.max(middle, shift + px * (0.5 + GLYPH_BLEED));
+    const reach = Math.max(middle, shift + px * (0.5 + BLEED));
     return { symbol: icon, markup, left: -reach, top: -middle - reach, side: reach * 2 };
   }
 }

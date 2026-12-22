@@ -11,7 +11,7 @@ import {
 } from "@/renderers/viewport/viewport-renderer";
 import type { Point } from "@/types/global";
 import { log } from "@/utils/logger";
-import { IconPainter, type Sprite } from "./icon-painter";
+import { type IconLook, IconPainter, type Sprite } from "./icon-painter";
 import { StandIns } from "./stand-ins";
 
 interface LayerStyle {
@@ -20,12 +20,12 @@ interface LayerStyle {
   mask?: string | null;
 }
 
-// A filter that looks beyond a pixel needs the whole layer; any other goes into the pictures, as a screen of it is slow to filter
+// These filters look beyond a pixel, so they need the whole layer; any other goes into the pictures, as a screen is slow to filter
 const NEIGHBOURLY = /url|blur|shadow/;
 
 export abstract class IconLayer<Icon extends Sprite = Sprite> implements CanvasDrawing {
   private layer: Layer | null = null; // null while it is off
-  protected icons: Icon[] = []; // as of the last draw
+  private icons: Icon[] = []; // as of the last draw
   private painter: IconPainter | null = null;
   private standIns: StandIns | null = null;
   private standing: readonly Icon["id"][] = [];
@@ -70,18 +70,11 @@ export abstract class IconLayer<Icon extends Sprite = Sprite> implements CanvasD
     if (turn !== this.turn) return;
 
     log.time(`draw ${this.id}`);
-    this.open(layer);
     this.icons = this.collect();
-    const { opacity, filter, mask } = this.getStyle();
-    const canvas = layer.getCanvas();
-    canvas.style.opacity = String(opacity ?? 1);
-    const isPaint = filter && !NEIGHBOURLY.test(filter);
-    canvas.style.filter = isPaint ? "" : (filter ?? "");
-    const { stroke, color, fontFamily } = getComputedStyle(layer.getEl());
-    const ink = `stroke:${stroke};color:${color};font-family:${fontFamily}${isPaint ? `;filter:${filter}` : ""}`;
-    const clip = mask === "url(#land)" ? "land" : mask === "url(#water)" ? "water" : null;
-    void this.painter!.show(this.icons, { ink, clip });
-    this.standIns!.prune();
+    this.painter ??= this.createPainter(layer.getCanvas());
+    void this.painter.show(this.icons, this.applyStyle(layer));
+    this.standIns ??= new StandIns(layer.getEl());
+    this.standIns.prune();
     this.stand(this.icons.filter(({ id }) => this.standing.includes(id))); // they follow their icons
     log.timeEnd(`draw ${this.id}`);
   }
@@ -131,10 +124,23 @@ export abstract class IconLayer<Icon extends Sprite = Sprite> implements CanvasD
     return { x0, y0, x1: x0 + art.side * size, y1: y0 + art.side * size };
   }
 
-  private open(layer: Layer): void {
+  private createPainter(canvas: HTMLCanvasElement): IconPainter {
+    canvas.addEventListener("webglcontextrestored", () => this.redraw());
+    return new IconPainter(canvas, zoom => this.getSize(zoom));
+  }
+
+  /** The canvas takes the style of the layer as a whole, the painter what goes into the pictures */
+  private applyStyle(layer: Layer): IconLook {
+    const { opacity, filter, mask } = this.getStyle();
+    const { stroke, color, fontFamily } = getComputedStyle(layer.getEl());
+    const isPaint = filter && !NEIGHBOURLY.test(filter);
     const canvas = layer.getCanvas();
-    if (this.painter?.canvas !== canvas) this.painter = new IconPainter(canvas, zoom => this.getSize(zoom));
-    this.standIns ??= new StandIns(layer.getEl());
+    canvas.style.opacity = String(opacity ?? 1);
+    canvas.style.filter = isPaint ? "" : (filter ?? "");
+    return {
+      ink: `stroke:${stroke};color:${color};font-family:${fontFamily}${isPaint ? `;filter:${filter}` : ""}`,
+      clip: mask === "url(#land)" ? "land" : mask === "url(#water)" ? "water" : null
+    };
   }
 
   private stand(icons: Icon[]): void {

@@ -1,6 +1,6 @@
+import { group as groupBy } from "d3";
 import { type IconSetId, IconSets } from "@/model/icon-sets";
 import { Icons } from "@/model/icons";
-import type { Burg } from "@/model/political/burgs-generator";
 import { viewport, zoomFontSize } from "@/renderers/viewport/viewport";
 import type { Box } from "@/renderers/viewport/viewport-renderer";
 import type { StylesData } from "@/types/styles";
@@ -64,14 +64,10 @@ class BurgIconsLayer extends IconLayer<BurgSprite> {
   }
 
   protected collect(): BurgSprite[] {
-    const burgs = new Map<string, Burg[]>();
-    for (const burg of pack.burgs) {
-      if (!burg.i || burg.removed || !burg.group) continue;
-      const group = burgs.get(burg.group);
-      if (group) group.push(burg);
-      else burgs.set(burg.group, [burg]);
-    }
-
+    const burgs = groupBy(
+      pack.burgs.filter(({ i, removed }) => i && !removed),
+      ({ group }) => group
+    );
     return this.getRows().flatMap(({ group, part, icon, size, box: emBox, art }) => {
       const box = scaleBox(emBox, size);
       const shown = icon ? (burgs.get(group) ?? []).filter(burg => part === "icons" || burg.port) : [];
@@ -89,13 +85,7 @@ class BurgIconsLayer extends IconLayer<BurgSprite> {
   }
 
   protected toSvg(icons: BurgSprite[]): string {
-    const uses = new Map<string, BurgSprite[]>();
-    for (const icon of icons) {
-      const row = uses.get(icon.row);
-      if (row) row.push(icon);
-      else uses.set(icon.row, [icon]);
-    }
-
+    const uses = groupBy(icons, ({ row }) => row);
     const parts = this.getRows().map(({ group, part, attributes, icon, size, box }) => {
       // in icon em, so the box stays true to the icon as the zoom resizes it; the font is in % of the layer's
       const [x, y, width, height] = box.map(value => rn(value, 4));

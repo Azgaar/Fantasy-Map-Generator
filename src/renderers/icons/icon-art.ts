@@ -1,4 +1,5 @@
 // The picture of an icon: its svg with everything that refers to, drawn by the browser once
+import { Icons } from "@/model/icons";
 import { loadSvgPicture } from "@/renderers/svg-picture";
 import { log } from "@/utils/logger";
 import { createEl, findEl } from "@/utils/node-utils";
@@ -15,13 +16,14 @@ export interface Art {
   side: number;
 }
 
-const BLEED = 0.25; // of the longer side, on each side
+/** Room for what falls outside an icon, of its longer side, on each side: a glyph is as wide as its text */
+export const BLEED = 0.25;
 
 class IconArtist {
   /** The art of a symbol in a box; `attributes` are its paint, as they stand on an svg element */
   ofSymbol(symbol: string, [x, y, width, height]: Box, attributes = ""): Art {
-    const markup = `<g${attributes}><use href="#${escapeHtml(symbol)}" x="${x}" y="${y}" width="${width}" height="${height}"/></g>`;
-    // a glyph is as wide as its text and a shadow falls outside
+    const href = escapeHtml(Icons.href(symbol)); // makes a glyph's symbol
+    const markup = `<g${attributes}><use href="${href}" x="${x}" y="${y}" width="${width}" height="${height}"/></g>`;
     const isLoose = findEl(symbol)?.getAttribute("overflow") === "visible" || attributes.includes(" filter=");
     const side = Math.max(width, height) * (isLoose ? 1 + BLEED * 2 : 1);
     return { symbol, markup, left: x + (width - side) / 2, top: y + (height - side) / 2, side };
