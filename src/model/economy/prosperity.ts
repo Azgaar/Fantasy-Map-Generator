@@ -156,7 +156,8 @@ class ProsperityModule {
           comfortTop: RURAL_COMFORT_TOP,
           varietyTop: RURAL_VARIETY_TOP
         });
-        this.rural.set(cellId, { people, earned: market.rural.earned * share, bought, goods, living });
+        const local = (market.rural.localIncome ?? 0) * people / totalPeople;
+        this.rural.set(cellId, { people, earned: market.rural.earned * share + local, bought, goods, living });
       }
     }
   }

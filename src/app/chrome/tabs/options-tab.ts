@@ -2,19 +2,12 @@ import { hsl } from "d3";
 import {
   ADVANCED_OPTIONS_ID,
   AdvancedOptions,
-  GRAPH_PRESETS,
   getAdvancedOptionsHTML,
-  getGraphPreset
 } from "@/app/chrome/advanced-options";
 import { PerformanceSettings } from "@/app/chrome/performance-settings";
-import { generateMapWithSeed, showSeedHistoryDialog } from "@/app/seed";
 import { Controllers } from "@/controllers";
 import { CULTURE_SETS } from "@/data/culture-sets";
-import { cellsDensityColor, getPointsNumber } from "@/data/graph-density";
-import { heightmapTemplates } from "@/data/heightmap-templates";
 import { isLanguage, LANGUAGES } from "@/data/languages";
-import { precreatedHeightmaps } from "@/data/precreated-heightmaps";
-import type { Sampling } from "@/model/graph/lattice";
 import { DEFAULT_THEME_COLOR, Options } from "@/model/options/options-model";
 import type { OptionsData } from "@/model/options/options-schema";
 import { Pins } from "@/model/options/pins";
@@ -29,17 +22,14 @@ import {
   resolvePerformancePreset
 } from "@/renderers/performance";
 import { viewport } from "@/renderers/viewport/viewport";
-import { copyMapURL } from "@/services/url-params";
 import { confirmCleanupData } from "@/services/versioning";
-import { toggleAssistant } from "@/ui/assistant-bubble";
 import { Dialog } from "@/ui/dialog/dialog";
 import { applyZoomExtent, fitMapToScreen, setViewport } from "@/ui/map/canvas";
 import { constrainZoom, setMapZoom, setTranslateExtent, setZoomExtent } from "@/ui/map/zoom";
 import { bindPinIcons } from "@/ui/pin-icons";
-import { tip } from "@/ui/tooltips";
 import { Catalog, sentences, t } from "@/utils/i18n";
 import { DEBUG_MODES, log } from "@/utils/logger";
-import { applyOption, ensureEl, findEl } from "@/utils/node-utils";
+import { ensureEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
 
 interface OptionBinding {
@@ -59,35 +49,6 @@ interface OptionDefinition<T extends string | number> {
 }
 
 const OPTION_BINDINGS: Record<string, OptionBinding> = {
-  mapWidth: { read: o => o.generation.graph.width, update: onMapSizeChange, pin: "mapWidth", event: "change" },
-  mapHeight: { read: o => o.generation.graph.height, update: onMapSizeChange, pin: "mapHeight", event: "change" },
-  seed: { read: o => o.map.seed, update: generateMapWithSeed, event: "change" },
-  graphPreset: { read: o => getGraphPreset(o.generation.graph), update: applyGraphPreset },
-  sampling: option({
-    read: o => o.generation.graph.sampling,
-    write: (o, value) => (o.generation.graph.sampling = value),
-    parse: value => value as Sampling,
-    effect: () => syncOption("graphPreset")
-  }),
-  jitter: option({
-    read: o => o.generation.graph.jitter,
-    write: (o, value) => (o.generation.graph.jitter = value),
-    parse: Number,
-    effect: () => syncOption("graphPreset")
-  }),
-  points: option({
-    read: o => o.generation.graph.density,
-    write: (o, value) => (o.generation.graph.density = value),
-    parse: Number,
-    pin: "points",
-    effect: syncCellsDensity
-  }),
-  template: option({
-    read: o => o.generation.template,
-    write: (o, value) => (o.generation.template = value),
-    parse: String,
-    pin: "template"
-  }),
   resolveDepressionsSteps: option({
     read: o => o.generation.resolveDepressionsSteps,
     write: (o, value) => (o.generation.resolveDepressionsSteps = value),
@@ -173,12 +134,6 @@ const OPTION_BINDINGS: Record<string, OptionBinding> = {
     parse: Number,
     effect: changeTooltipSize
   }),
-  azgaarAssistant: option({
-    read: o => o.app.ui.assistant,
-    write: (o, value) => (o.app.ui.assistant = value),
-    parse: value => (value === "hide" ? "hide" : "show"),
-    effect: value => toggleAssistant(value === "show")
-  }),
   speakerVoice: option({
     read: o => o.app.ui.speakerVoice || null, // unset keeps the default voice loadVoices picked
     write: (o, value) => (o.app.ui.speakerVoice = value),
@@ -232,64 +187,8 @@ const LANGUAGE_OPTIONS = Object.entries(LANGUAGES).sort(([a, x], [b, y]) =>
 );
 
 const TEMPLATE = /* html */ `
-  <p data-tip="${t("Settings for the next map. Generate a new map to apply them")}">
-    ${t("Map settings (apply to new maps)")}:
-  </p>
+  <p>${t("Regeneration settings")}</p>
   <table>
-    <tr
-      data-tip="${t("Map seed number. Press 'Enter' to apply. A seed reproduces the same map only if the map size and the settings are the same")}"
-    >
-      <td>
-        <i
-          data-tip="${t("Show seed history to apply a previous seed")}"
-          id="optionsMapHistory"
-          class="icon-hourglass-1"
-        ></i>
-      </td>
-      <td>${t("Map seed")}</td>
-      <td>
-        <input id="seedInput" data-option="seed" class="long" type="number" min="1" max="999999999" step="1" />
-      </td>
-      <td>
-        <i
-          data-tip="${t("Copy map seed as URL. It will produce the same map only if options are default or the same")}"
-          id="optionsCopySeed"
-          class="icon-docs"
-        ></i>
-      </td>
-    </tr>
-    <tr
-      data-tip="${t("Set number of points to be used for graph generation. Highly affects performance. 10K is the only recommended value")}"
-    >
-      <td>
-        <i data-locked="0" id="lock_points" class="icon-lock-open"></i>
-      </td>
-      <td>${t("Points number")}</td>
-      <td>
-        <input
-          id="pointsInput"
-          data-option="points"
-          type="range"
-          min="1"
-          max="13"
-          value="4"
-          data-cells="10000"
-        />
-      </td>
-      <td>
-        <output id="pointsOutputFormatted" data-option-output="points" style="color: #053305">10K</output>
-      </td>
-    </tr>
-    <tr data-tip="${t("Select template or precreated heightmap to be used on generation")}">
-      <td>
-        <i data-locked="0" id="lock_template" class="icon-lock-open"></i>
-      </td>
-      <td>${t("Heightmap")}</td>
-      <td id="templateInputContainer" class="pointer">
-        <select id="templateInput" data-option="template" style="pointer-events: none"></select>
-      </td>
-      <td></td>
-    </tr>
     <tr data-tip="${t("Define how many Cultures should be generated")}">
       <td>
         <i data-locked="0" id="lock_cultures" class="icon-lock-open"></i>
@@ -438,16 +337,6 @@ const TEMPLATE = /* html */ `
         <i data-tip="${t("Open the performance settings")}" id="openPerformanceSettings" class="icon-cog"></i>
       </td>
     </tr>
-    <tr data-tip="${t("Toggle Azgaar Assistant (help bubble on the bottom right corner)")}">
-      <td></td>
-      <td>${t("Azgaar Assistant")}</td>
-      <td>
-        <select id="azgaarAssistant" data-option="azgaarAssistant">
-          <option value="show" selected>${t("Show")}</option>
-          <option value="hide">${t("Hide")}</option>
-        </select>
-      </td>
-    </tr>
     <tr
       data-tip="${t("Size of the map window on screen. Independent of the map size: it is how much of the map you see at once. Set by hand it is remembered, until you fit it back to the window")}"
     >
@@ -547,12 +436,8 @@ function addListeners(): void {
 
   const onClick = (event: Event) => {
     const target = event.target as HTMLElement;
-    if (target.id === "restoreDefaultMapSize") restoreDefaultMapSize();
-    else if (target.id === "configureWorld") Controllers.WorldConfigurator.open();
+    if (target.id === "configureWorld") Controllers.WorldConfigurator.open();
     else if (target.id === "setupLore") Controllers.LoreEditor.open();
-    else if (target.id === "optionsMapHistory") showSeedHistoryDialog();
-    else if (target.id === "optionsCopySeed") copyMapURL();
-    else if (target.id === "templateInputContainer") Controllers.HeightmapSelection.open();
     else if (target.id === "viewportFit") fitViewportToWindow();
     else if (target.id === "zoomExtentDefault") restoreDefaultZoomExtent();
     else if (target.id === "translateExtent") toggleTranslateExtent(target);
@@ -604,13 +489,9 @@ function syncOption(key: string, source?: HTMLElement): void {
 }
 
 export function syncOptionInputs(): void {
-  const template = optionInputs<HTMLSelectElement>("template")[0];
-  const id = options.generation.template;
-  if (template && id) applyOption(template, id, heightmapTemplates[id]?.name || precreatedHeightmaps[id]?.name || id);
 
   for (const key of Object.keys(OPTION_BINDINGS)) syncOption(key);
   syncManors();
-  syncCellsDensity();
   syncCultures();
   syncPngResolution();
   syncViewOnly();
@@ -635,21 +516,6 @@ function syncManors(): void {
   if (output) output.value = isAutoBurgLimit() ? t("Auto") : String(options.generation.burgs.limit);
 }
 
-function syncCellsDensity(): void {
-  const { density } = options.generation.graph;
-  const cellsDesired = getPointsNumber(density);
-
-  const input = optionInputs("points")[0];
-  if (input) {
-    input.value = String(density);
-    input.dataset.cells = String(cellsDesired);
-  }
-
-  const readout = ensureEl("options").querySelector<HTMLOutputElement>('[data-option-output="points"]');
-  if (!readout) return;
-  readout.value = `${cellsDesired / 1000}K`;
-  readout.style.color = cellsDensityColor(cellsDesired);
-}
 
 /** Cap the cultures slider at what the selected set can give, and show the number that survived it */
 function syncCultures(): void {
@@ -693,56 +559,9 @@ function onOptionInput(event: Event): void {
   }
 }
 
-/** The extent the next map is generated on: not the window it will be looked at through */
-function onMapSizeChange(): void {
-  // a pin outlives the control, so it cannot hold what the input's own `min` would have rejected
-  const asked = (key: string) => {
-    const input = optionInput(key);
-    const value = Math.max(+input.value || 0, +input.min || 1);
-    input.value = String(value);
-    return value;
-  };
-  const width = asked("mapWidth");
-  const height = asked("mapHeight");
-
-  Options.set(o => {
-    o.generation.graph.width = width;
-    o.generation.graph.height = height;
-  });
-  // the map on screen keeps the extent its graph was built on - this asks for the next one
-  Pins.set("mapWidth", width);
-  Pins.set("mapHeight", height);
-
-  if (options.generation.graph.width > window.innerWidth || options.generation.graph.height > window.innerHeight) {
-    const size = `${window.innerWidth} x ${window.innerHeight}`;
-    tip(t("Map size is larger than the window ({{size}}). It can affect performance", { size }), false, "warn", 4000);
-  }
-}
-
-/** Back to the window size, which is what most maps want */
-function restoreDefaultMapSize(): void {
-  Options.set(o => {
-    o.generation.graph.width = window.innerWidth;
-    o.generation.graph.height = window.innerHeight;
-  });
-  Pins.clear("mapWidth");
-  Pins.clear("mapHeight");
-  syncOptionInputs();
-}
-
-/** A preset is only a sampling and jitter pair: it writes both, the preset select follows them */
-function applyGraphPreset(id: string): void {
-  const preset = GRAPH_PRESETS[id];
-  if (!preset) return;
-  Options.set(o => Object.assign(o.generation.graph, { sampling: preset.sampling, jitter: preset.jitter }));
-  syncOption("sampling");
-  syncOption("jitter");
-}
-
 /** The Points slider picks a density step; the readout shows the cell count it resolves to */
 export function changeCellsDensity(density: number): void {
   Options.set(o => (o.generation.graph.density = density));
-  syncCellsDensity();
 }
 
 /** Re-shield every emblem that has not been customised, and re-render the ones on screen */
@@ -962,11 +781,6 @@ function changeLanguage(select: HTMLSelectElement): void {
 const defaultUiSize = (): number => minmax(rn(window.innerWidth / 1280, 1), 1, maxUiSize());
 
 export function restoreUi(): void {
-  const template = options.generation.template;
-  if (template) {
-    const name = heightmapTemplates[template]?.name || precreatedHeightmaps[template]?.name || template;
-    applyOption(optionInput("template"), template, name);
-  }
 
   bindPinIcons(ensureEl("options"), currentValue);
   bindPinIcons(ensureEl(ADVANCED_OPTIONS_ID), currentValue);

@@ -40,7 +40,7 @@ export class TradeTrafficModule {
     const goodsByMarket = new Map<number, Map<number, Map<number, number>>>(); // market id → burg cell → good id → units
     for (const [burgId, marketId, goodId, kind, units] of pack.deals) {
       const cell = pack.burgs[burgId]?.cell;
-      if (kind === DEAL_KINDS.kept || !units || cell === undefined) continue;
+      if (kind === DEAL_KINDS.kept || kind === DEAL_KINDS.surplus || !units || cell === undefined) continue;
       const cells = goodsByMarket.get(marketId) ?? new Map<number, Map<number, number>>();
       const goods = cells.get(cell) ?? new Map<number, number>();
       goods.set(goodId, (goods.get(goodId) ?? 0) + Math.abs(units));

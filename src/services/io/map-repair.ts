@@ -8,7 +8,6 @@ import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import type { Regiment } from "@/model/political/military-generator";
 import { Events } from "@/model/story/events";
-import { Transports } from "@/model/story/journeys/transports-generator";
 import { last } from "@/utils/array-utils";
 import { log } from "@/utils/logger";
 
@@ -32,7 +31,6 @@ class MapRepairService {
       ...this.repairMarkers(),
       ...this.repairRegiments(),
       ...this.repairEvents(),
-      ...this.findMissingTransports()
     ];
   }
 
@@ -302,17 +300,6 @@ class MapRepairService {
     return !center || Math.hypot(center[0] - x, center[1] - y) > 2 * grid.spacing;
   }
 
-  // segment transports with no transport type behind them fall back to air rules
-  private findMissingTransports(): string[] {
-    const transportNames = new Set(Transports.all.map(transport => transport.name));
-    const missing = new Set<string>();
-    for (const journey of pack.journeys) {
-      for (const segment of journey.segments) {
-        if (!transportNames.has(segment.transport)) missing.add(segment.transport);
-      }
-    }
-    return missing.size ? [`Journey transports missing, not fixed: ${[...missing].join(", ")}`] : [];
-  }
 }
 
 export const MapRepair = new MapRepairService();

@@ -4,10 +4,6 @@ import type { Expense } from "@/data/expenses";
 import type { LabelType } from "@/model/annotations/labels-generator";
 import type { ProsperityLevel } from "@/model/economy/prosperity";
 import type { Sampling } from "@/model/graph/lattice";
-import type { BattleType, Command } from "@/model/political/battle/battle-rules";
-import type { Period } from "@/model/political/battle/time";
-import type { Condition, Weather } from "@/model/political/battle/weather";
-import type { TransportDomain } from "@/model/story/journeys/transports-generator";
 import type { DemandCategory } from "@/types/economy";
 import type { Pattern } from "@/types/names";
 import { t } from "@/utils/i18n";
@@ -63,12 +59,6 @@ export const CULTURE_TYPE_LABELS: Record<string, string> = {
   Nomadic: t("Nomadic")
 };
 
-export const TRANSPORT_DOMAIN_LABELS: Record<TransportDomain, string> = {
-  land: t("land"),
-  water: t("water"),
-  air: t("air"),
-  stay: t("stay")
-};
 
 export const SHIELD_LABELS: Record<string, string> = {
   heater: t("Heater"),
@@ -284,50 +274,10 @@ export const PATTERN_LABELS: [group: string, patterns: [Pattern, string][]][] = 
   ]
 ];
 
-export const BATTLE_TYPE_LABELS: Record<BattleType, string> = {
-  field: t("Field battle"),
-  naval: t("Naval battle"),
-  siege: t("Siege"),
-  ambush: t("Ambush"),
-  landing: t("Landing"),
-  bombardment: t("Bombardment"),
-  air: t("Air battle")
-};
 
-export const WEATHER_LABELS: Record<Weather, string> = {
-  clear: t("Clear"),
-  rain: t("Rain"),
-  downpour: t("Heavy rain"),
-  snow: t("Snow"),
-  fog: t("Fog")
-};
 
-export const PERIOD_LABELS: Record<Period, string> = {
-  night: t("Night"),
-  dawn: t("Dawn"),
-  morning: t("Morning"),
-  midday: t("Midday"),
-  afternoon: t("Afternoon"),
-  evening: t("Evening"),
-  dusk: t("Dusk")
-};
 
-export const CONDITION_LABELS: Record<Condition, string> = {
-  mud: t("Mud"),
-  ice: t("Ice"),
-  heat: t("Heat")
-};
 
-export const BATTLE_ORDER_LABELS: Record<Command, string> = {
-  hold: t("Hold"),
-  fortify: t("Fortify"),
-  skirmish: t("Skirmish"),
-  attack: t("Attack"),
-  defend: t("Defend"),
-  pursue: t("Pursue"),
-  retreat: t("Retreat"),
-  surrender: t("Surrender")
-};
 
 export const BATTLE_TACTIC_LABELS: Record<string, string> = {
   assault: t("Frontal assault"),

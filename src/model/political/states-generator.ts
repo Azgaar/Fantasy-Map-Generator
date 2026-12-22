@@ -37,6 +37,9 @@ export type TariffRule = {
 };
 
 export interface State {
+  tradePartners?: number[];
+  reviewedPartners?: number[];
+  decentralized?: boolean;
   i: number;
   name: string;
   meaning?: Meaning; // what the name says, kept apart from the name itself
@@ -1370,6 +1373,10 @@ class StatesModule {
     ruling.provinces ??= [];
     const moves: [RegimentRef, RegimentRef][] = [];
     for (const state of merged) {
+      ruling.economy.collected += state.economy.collected;
+      ruling.economy.treasury += state.economy.treasury;
+      ruling.economy.pocketed += state.economy.pocketed;
+      for (const expense of EXPENSES) ruling.economy.spent[expense] += state.economy.spent[expense];
       state.removed = true;
       delete state.label;
       if (state.tags?.length) {
@@ -1580,6 +1587,8 @@ class StatesModule {
 
     for (const state of pack.states ?? []) {
       if (!state?.i || state.removed) continue;
+      if (stateSet && state.reviewedPartners) state.reviewedPartners = state.reviewedPartners.filter(id => !stateSet.has(id));
+      if (stateSet && state.tradePartners) state.tradePartners = state.tradePartners.filter(id => !stateSet.has(id));
       state.economy.tariffs = state.economy.tariffs.filter(rule => {
         if (Array.isArray(rule.states)) {
           rule.states = rule.states.filter(id => id !== state.i && !stateSet?.has(id));

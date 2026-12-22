@@ -10,6 +10,7 @@ import { requireColor } from "@/utils/color-utils";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
 import { requireName } from "@/utils/validation-utils";
+import { canProduce, configureAurora, isAurora } from "./aurora";
 import { DEMAND_PRIORITY } from "./demand";
 
 type ProductionRules = Partial<{
@@ -34,9 +35,29 @@ export class GoodsModule {
     Math.random = Alea(config.randomSeed ?? options.map.seed);
     if (!options.map.goods.length) this.restoreDefaults();
 
+    const previous = pack.cells.good;
     pack.cells.good = new Uint16Array(pack.cells.i.length);
+    // Keep resources already worked by a town in this scenario, counting them against the new draw.
+    const reserved = new Map<number, number>();
+    if (isAurora() && previous?.length === pack.cells.i.length) {
+      this.sync();
+      for (const burg of pack.burgs) {
+        if (!burg.i || burg.removed || !burg.workshops?.length) continue;
+        const good = this.get(previous[burg.cell]);
+        if (!good || !burg.workshops.some(([id]) => id === good.i)) continue;
+        const state = pack.cells.state[burg.cell];
+        if (
+          !canProduce(good.name, state) ||
+          !canProduce(good.name, burg.state || 0) ||
+          good.multipliers?.state?.[state] === 0
+        )
+          continue;
+        pack.cells.good[burg.cell] = good.i;
+        reserved.set(good.i, (reserved.get(good.i) || 0) + 1);
+      }
+    }
     for (const good of shuffler(() => Math.random())([...options.map.goods])) {
-      this.placeDeposits(good, this.getDepositCount(good));
+      this.placeDeposits(good, Math.max(0, this.getDepositCount(good) - (reserved.get(good.i) || 0)));
     }
     this.sync();
   }
@@ -77,12 +98,13 @@ export class GoodsModule {
     const { cells } = pack;
     const methods = `{${Object.keys(this.getMethods()).join(", ")}}`;
     const spread = new Function(methods, `return ${good.distribution}`);
+    const chaos = isAurora() ? pack.biomes.find(b => b.name === "Land of Chaos")?.i : undefined;
     const free = (cellId: number) =>
-      !cells.good[cellId] && !(cells.biome[cellId] === 11 && pack.biomes[11].habitability === 0); // glaciers
+      !cells.good[cellId] && cells.biome[cellId] !== chaos && !(cells.biome[cellId] === 11 && pack.biomes[11].habitability === 0); // glaciers
     let current = 0;
     const cellMethods = this.getMethods(() => current); // one set for all cells: they read `current`
     const fits = (cellId: number) => {
-      if (!free(cellId)) return false;
+      if (!free(cellId) || (isAurora() && !canProduce(good.name, cells.state[cellId]))) return false;
       current = cellId;
       return spread(cellMethods);
     };
@@ -133,7 +155,9 @@ export class GoodsModule {
   }
 
   restoreDefaults() {
-    options.map.goods = structuredClone(this.defaultGoods);
+    // Scenario workshop ids also refer to the author's custom goods. Keep the catalogue on a profile reset.
+    if (!isAurora() || !options.map.goods.length) options.map.goods = structuredClone(this.defaultGoods);
+    if (isAurora()) configureAurora(options.map.goods);
     this.sync();
   }
 
@@ -351,7 +375,10 @@ export class GoodsModule {
     }
     pack.deals = pack.deals.filter(([, , dealGood]) => dealGood !== goodId);
     const others = ([id]: [number, number]) => id !== goodId;
-    for (const burg of pack.burgs) burg.production &&= burg.production.filter(others);
+    for (const burg of pack.burgs) {
+      burg.production &&= burg.production.filter(others);
+      burg.workshops &&= burg.workshops.filter(others);
+    }
     for (const market of pack.markets) {
       delete market.goods[goodId];
       if (!market.rural) continue;

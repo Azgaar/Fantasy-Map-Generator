@@ -20,7 +20,6 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";
-import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -42,7 +41,6 @@ const TYPE_LABELS: Record<EventType, string> = {
   vassalage: t("Vassalage")
 };
 
-const NO_REPLAY = () => t("The battle was not played in the Battle Simulator: it has no replay");
 
 const getStateNames = (event: MapEvent): string => Events.stateNames(Events.statesOf(event));
 
@@ -65,7 +63,6 @@ const columns: EditorColumn<MapEvent>[] = [
     sortType: "alpha"
   },
   { key: "states", label: t("States"), width: "14em", hidden: true, sortBy: getStateNames, sortType: "alpha" },
-  { key: "replay", width: "1.4em", permanent: true },
   { key: "note", width: "1.4em", permanent: true },
   { key: "edit", width: "1.4em", permanent: true },
   { key: "remove", width: "1.4em", permanent: true }
@@ -207,12 +204,6 @@ function renderRow(event: MapEvent, depth: number, hasParts: boolean, opened: bo
       : length && !oneDay
         ? `<div data-col="end" data-tip="${escapeHtml(Dates.format(end, "long") + length)}">${escapeHtml(to)}</div>`
         : `<div data-col="end"></div>`;
-  const replay =
-    event.type !== "battle"
-      ? `<span data-col="replay"></span>`
-      : event.replay
-        ? `<span data-col="replay" data-tip="${t("Watch the battle again in the Battle Simulator")}" class="icon-play pointer"></span>`
-        : `<span data-col="replay" data-tip="${NO_REPLAY()}" class="icon-play inactive"></span>`;
   const tags = escapeHtml(Tags.format(event.tags));
   const states = escapeHtml(getStateNames(event));
   return /* html */ `<div class="states ${edited ? "selected" : ""} ${muted ? "muted" : ""}" data-id="${event.i}">
@@ -222,7 +213,6 @@ function renderRow(event: MapEvent, depth: number, hasParts: boolean, opened: bo
       <div data-col="type">${TYPE_LABELS[event.type]}</div>
       <div data-col="tags" data-tip="${tags}">${tags}</div>
       <div data-col="states" data-tip="${states}">${states}</div>
-      ${replay}
       ${noteIcon(t("Edit free text notes (legend)"))}
       <span data-col="edit" data-tip="${t("Edit")}" class="icon-pencil"></span>
       <span data-col="remove" data-tip="${t("Remove")}" class="icon-trash-empty"></span>
@@ -238,10 +228,7 @@ function onListClick(event: MouseEvent): void {
   else if (target.classList.contains("icon-pencil")) void Controllers.ChronicleRecordEditor.open(id);
   else if (target.classList.contains("icon-book")) void Controllers.NotesEditor.open({ type: "event", id });
   else if (target.classList.contains("icon-trash-empty")) remove(id);
-  else if (target.classList.contains("icon-play")) {
-    if (target.classList.contains("inactive")) tip(NO_REPLAY(), false, "warn", 4000);
-    else void Controllers.BattleScreen.watch(id);
-  }
+
 }
 
 function onFilterChange(): void {

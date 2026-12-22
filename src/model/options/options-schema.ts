@@ -35,7 +35,6 @@ export const AUTO_BURG_LIMIT = 1000;
 
 const LABEL_TYPES = ["state", "province", "burg", "river", "route", "added"] as const;
 const LABEL_MODES = ["auto", "short", "full"] as const;
-const TRANSPORT_DOMAINS = ["land", "water", "air", "stay"] as const;
 const cultureSetId = z.enum(Object.keys(CULTURE_SETS) as [string, ...string[]]);
 const sampling = z.enum(SAMPLINGS); // the lattice the grid points sit on
 const jitter = ratio.max(MAX_JITTER); // how far a grid point may move off its lattice slot
@@ -94,14 +93,6 @@ const militaryUnit = z.preprocess(
   })
 );
 
-const transport = z.strictObject({
-  i: z.number().int(),
-  name: z.string(),
-  speed: nonNegative,
-  domain: z.enum(TRANSPORT_DOMAINS),
-  hoursPerDay: positive.max(24).optional(),
-  icon: z.string().optional()
-});
 
 export const customIcon = z.strictObject({
   id: z.string().regex(/^custom-[\w-]+$/),
@@ -294,10 +285,21 @@ export const mapSchema = z.strictObject({
   burgs: z.strictObject({ groups: z.array(burgGroup) }),
   labels: z.strictObject({ groups: z.array(labelGroup) }),
   military: z.strictObject({ units: z.array(militaryUnit) }),
-  transports: z.array(transport),
   eras,
   customIcons,
   goods,
+  controlledTerritories: z.array(z.object({
+    id: z.number().int().positive(),
+    name: z.string(),
+    parent: z.number().int().nonnegative(),
+    province: z.number().int().positive(),
+    cells: z.array(z.number().int().nonnegative())
+  })).optional(),
+  hideControlledTerritories: z.boolean().optional(),
+  economyMonth:z.number().int().positive().optional(),
+  contracts:z.custom<import("../economy/period").OrderBook>().optional(),
+  priceAnchors:z.record(z.string(),z.number()).optional(),
+  economyProfile: z.literal("aurora").optional(),
   nameBases,
   coastline: coastlineSettings,
   relief: z.strictObject({ rules: z.array(reliefRule) }),
@@ -416,10 +418,6 @@ export type ReliefRule = z.infer<typeof reliefRule>;
 // Stable lock ids use the same validators as the options they pin.
 const generation = optionsSchema.shape.generation.shape;
 export const pinSchemas: Record<string, z.ZodType> = {
-  mapWidth: generation.graph.shape.width,
-  mapHeight: generation.graph.shape.height,
-  points: generation.graph.shape.density,
-  template: generation.template,
   resolveDepressionsSteps: generation.resolveDepressionsSteps,
   lakeElevationLimit: generation.lakeElevationLimit,
   statesNumber: generation.states.shape.limit,

@@ -94,7 +94,6 @@ const PRESET_ROUTES: Record<string, PresetRoute> = {
   "#roads": { path: ["routes", "groups", "roads"] },
   "#trails": { path: ["routes", "groups", "trails"] },
   "#searoutes": { path: ["routes", "groups", "searoutes"] },
-  "#journeys": { path: ["journeys"] },
   "#temperature": { path: ["temperature"], rename: { opacity: "stroke-opacity" } },
   "#ice": { path: ["ice"] },
   "#prec": { path: ["precipitation"] },

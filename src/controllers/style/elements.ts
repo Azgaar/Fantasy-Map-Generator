@@ -8,6 +8,7 @@ import { t } from "@/utils/i18n";
 
 export function listElements(): { id: StyleElement; label: string }[] {
   return (Object.keys(stylesSchema.shape) as StyleElement[])
+    .filter(id => id !== "compass" && id !== "vignette" && id !== "texture")
     .map(id => ({ id, label: layerLabel(id) }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }

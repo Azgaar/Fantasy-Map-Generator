@@ -55,7 +55,6 @@ const GRAND_EDITORS: Record<string, Opener> = {
   emblems: target => Controllers.EmblemsEditor.open(undefined, undefined, undefined, target),
   routes: target => Controllers.RouteEditor.open(target.id),
   rivers: target => Controllers.RiverEditor.open(target.id),
-  journeys: (_target, parent) => Controllers.JourneyEditor.open(Number(parent.id.replace("journey", ""))),
   markers: target => Controllers.MarkersEditor.open(undefined, target),
   rulers: () => Controllers.MeasurersEditor.open(),
   goodsIcons: () => Controllers.GoodsEditor.open(),
@@ -101,12 +100,6 @@ export function openEditor(element: Element): boolean {
       if (isBurgEditorOpen) Controllers.LabelsEditor.open(type, id);
       else Controllers.BurgEditor.open(id);
     } else Controllers.LabelsEditor.open(type, id);
-    return true;
-  }
-
-  const regiment = target.closest("[data-layer=military] > g > g");
-  if (regiment) {
-    Controllers.RegimentEditor.open(`#${regiment.id}`);
     return true;
   }
 

@@ -86,7 +86,7 @@ export class TradeAnimationModule {
     const burg = pack.burgs[burgId];
     const center = centerId ? pack.burgs[centerId] : undefined;
     if (!burg?.i || burg.removed || !center?.i || center.removed || burg.cell === center.cell) return null;
-    if (kind === DEAL_KINDS.kept) return null; // nothing moves
+    if (kind === DEAL_KINDS.kept || kind === DEAL_KINDS.surplus) return null; // nothing moves
     return kind === DEAL_KINDS.sale
       ? { startBurgId: burgId, endBurgId: center.i }
       : { startBurgId: center.i, endBurgId: burgId };

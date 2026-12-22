@@ -1,3 +1,5 @@
+import {editTown} from "../economy/period";
+import {isAurora} from "../economy/aurora";
 import { bisectLeft, quadtree } from "d3";
 import { CULTURE_TYPES, type CultureType, DEFAULT_CULTURE_TYPE } from "@/data/culture-types";
 import type { Label } from "@/model/annotations/labels-generator";
@@ -59,6 +61,11 @@ export interface Burg {
   group?: string;
   link?: string;
   MFCG?: string;
+  informalPartner?: number; // local surplus shared by a decentralized settlement
+  informalBalance?: number;
+  initialDevelopment?:number;
+  integrated?: boolean; // local production plan, including a deliberate empty plan
+  workshops?: BurgProduction; // local industry weights for a scenario, separate from the last run
   production?: BurgProduction; // units of each good made in the last production run
   productionGoods?: number[]; // allowed goods; absent means automatic production
   product?: number; // gross product from the last production run
@@ -824,6 +831,10 @@ class BurgModule {
       tags: []
     };
     this.definePopulation(burg);
+    if(isAurora()){
+      burg.initialDevelopment=cells.development[cellId];
+      burg.population=rn(Math.max(0.01,cells.s[cellId]/5),3);
+    }
     this.defineEmblem(burg);
     this.defineFeatures(burg);
 
@@ -993,7 +1004,10 @@ class BurgModule {
     const burg = this.living(burgId);
     const { scale, urbanization } = options.map.units.population;
     if (!Number.isFinite(people) || people < 0) throw new Error("The population must be a non-negative number");
-    burg.population = rn(people / scale / urbanization.rate, 4);
+    const next=rn(people / scale / urbanization.rate, 4);
+    if(next===burg.population)return;
+    editTown(burgId,next);
+    burg.population=next;
     Pack.markChanged();
   }
 
@@ -1165,9 +1179,12 @@ class BurgModule {
     if (pack.markets?.some(market => market.centerBurgId === burgId))
       throw new Error(`Burg ${burgId} is a market center; remove the market first`);
 
+    editTown(burgId);
     pack.cells.burg[burg.cell] = 0;
     Development.vacate(burg.cell);
+    if(burg.initialDevelopment!==undefined)pack.cells.development[burg.cell]=burg.initialDevelopment;
     burg.removed = true;
+    burg.pollTaxPaid=0;
     delete burg.note;
     delete burg.coa;
     for (const province of pack.provinces ?? []) if (province.burg === burgId) province.burg = 0;

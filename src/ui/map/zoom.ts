@@ -1,4 +1,5 @@
 import { type D3ZoomEvent, interpolateZoom, select, type ZoomView, zoom, zoomIdentity, zoomTransform } from "d3";
+import { resolvePerformancePreset } from "@/renderers/performance";
 import { Layers } from "@/renderers/layers";
 import { setViewportTransform, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
@@ -34,6 +35,9 @@ function onZoom(event: D3ZoomEvent<SVGSVGElement, unknown>): void {
   if (!isScaleChanged && !isPositionChanged) return;
   isViewChanged = true;
 
+  if (isScaleChanged && resolvePerformancePreset(options.app.performance) === "speed") {
+    document.body.classList.add("map-speed-zoom");
+  }
   setViewportTransform(k, x, y);
 
   pendingScaleChange = pendingScaleChange || isScaleChanged;
@@ -84,7 +88,12 @@ function handleZoomEnd(): void {
     handleZoomPerFrame();
   }
 
-  invokeActiveZooming();
+  // Reveal the final label set in the same frame, after viewport reconciliation.
+  try {
+    invokeActiveZooming();
+  } finally {
+    document.body.classList.remove("map-speed-zoom");
+  }
 }
 
 /** Mirror the map transform onto the heightmap tracing canvas */
@@ -136,8 +145,7 @@ export function restoreFeatureMaskBounds(root: ParentNode): void {
   }
 }
 
-const CONTROL_CONTAINERS =
-  '[data-layer="rulers"], [data-layer="debug"], #regimentBase, #rotationControl, #journeyOverlay';
+const CONTROL_CONTAINERS = '[data-layer="rulers"], [data-layer="debug"], #regimentBase, #rotationControl';
 let controlsRule: CSSStyleRule | null = null;
 
 /** Handles keep screen size: `--px` is a screen pixel in map units; a rule restyles only them */

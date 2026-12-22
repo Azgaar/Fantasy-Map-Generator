@@ -24,23 +24,42 @@ export function showRelations(stateId: number): void {
   markState(stateId);
 }
 
-// the outline only changes with the marked state
+// Keep the animation running when a diplomatic colour changes.
 function markState(stateId: number): void {
-  if (stateId === markedState && findEl(MARK_ID)) return;
+  const partners = new Set((pack.states[stateId]?.tradePartners ?? []).filter(id =>
+    id && id !== stateId && pack.states[id] && !pack.states[id].removed
+  ));
+  const signature = [...partners].join(",");
+  if (stateId === markedState && findEl(MARK_ID)?.getAttribute("data-partners") === signature) return;
   removeRelationsMark();
   markedState = stateId;
 
-  const { cells } = pack;
-  const stateCells: number[] = [];
-  for (const cellId of cells.i) if (cells.state[cellId] === stateId) stateCells.push(cellId);
-  const d = getVertexPath(stateCells, pack);
+  const outlines = new Map<number, number[]>([[stateId, []]]);
+  for (const id of partners) outlines.set(id, []);
+  for (const cell of pack.cells.i) outlines.get(pack.cells.state[cell])?.push(cell);
+  const d = getVertexPath(outlines.get(stateId)!, pack);
   if (!d) return;
+
+  const partnerPaths = [...partners].map(id => {
+    const cells = outlines.get(id)!;
+    if (!cells.length) return "";
+    const path = getVertexPath(cells, pack);
+    if (!path) return "";
+    return /* html */ `<g data-trade-partner="${id}" stroke-linejoin="round">
+      <path d="${path}" stroke="#073b46" stroke-width="2.6" stroke-opacity=".8" />
+      <path d="${path}" stroke="#75fff0" stroke-width="1.8" stroke-dasharray="4 4">
+        <animate attributeName="stroke-dashoffset" from="0" to="8" dur="1.4s" repeatCount="indefinite" />
+        <animate attributeName="stroke-opacity" values=".5;1;.5" dur="1.8s" repeatCount="indefinite" />
+      </path>
+    </g>`;
+  }).join("");
 
   Layers.get("debug")
     .find()
     ?.insertAdjacentHTML(
       "beforeend",
-      /* html */ `<g id="${MARK_ID}" pointer-events="none" fill="none">
+      /* html */ `<g id="${MARK_ID}" data-partners="${signature}" pointer-events="none" fill="none">
+      ${partnerPaths}
       <path d="${d}" stroke="#fff" stroke-width="3" stroke-opacity=".8" />
       <path d="${d}" stroke="#000" stroke-width="2" stroke-dasharray="8 6">
         <animate attributeName="stroke-dashoffset" from="0" to="-14" dur="0.7s" repeatCount="indefinite" />

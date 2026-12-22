@@ -807,7 +807,7 @@ class MarkersModule {
     const tariffs = new Map<number, number>();
     for (const deal of pack.deals ?? []) {
       const [burgId, marketId, goodId, kind, units, price, , tariff] = deal;
-      if (kind === DEAL_KINDS.kept) continue;
+      if (kind === DEAL_KINDS.kept || kind === DEAL_KINDS.surplus) continue;
       volume[marketId] = (volume[marketId] || 0) + units * price;
       burgTrade[burgId] = (burgTrade[burgId] || 0) + units * price;
       margin[marketId] = (margin[marketId] || 0) + Deals.getMargin(deal);

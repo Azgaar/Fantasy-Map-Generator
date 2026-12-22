@@ -93,7 +93,7 @@ class AccountsModule {
 
     for (const deal of pack.deals) {
       const [burgId, marketId, goodId, kind, units] = deal;
-      if (kind === DEAL_KINDS.kept) continue;
+      if (kind === DEAL_KINDS.kept || kind === DEAL_KINDS.surplus) continue;
       const burgState = pack.burgs[burgId]?.state || 0;
       const market = Markets.getState(Markets.get(marketId));
       if (burgState === market || (burgState !== stateId && market !== stateId)) continue;
@@ -309,23 +309,7 @@ class AccountsModule {
     });
 
     // rural people share what their market paid of their state's poll tax in the run, by head
-    const heads = new Map<number, number[]>(); // by market: people by state
-    for (const cellId of cells.i) {
-      const marketId = cells.market[cellId];
-      if (!marketId || !cells.pop[cellId]) continue;
-      const byState = heads.get(marketId) ?? [];
-      byState[cells.state[cellId]] = (byState[cells.state[cellId]] || 0) + cells.pop[cellId];
-      heads.set(marketId, byState);
-    }
-    const paidPerHead = new Map<number, Map<number, number>>(); // by market: state -> paid a head
-    for (const market of pack.markets) {
-      const byState = heads.get(market.i) ?? [];
-      const paid = (market.rural?.pollTax ?? []).map(([stateId, , pays]): [number, number] => [
-        stateId,
-        pays / (byState[stateId] || 1)
-      ]);
-      paidPerHead.set(market.i, new Map(paid));
-    }
+    const paidPerHead = ruralTaxRates();
     for (const cellId of cells.i) {
       const people = cells.pop[cellId] || 0;
       const accounts = people ? of(cellId) : undefined;
@@ -464,4 +448,26 @@ class LivingSums {
       ? lived.reduce((total, group) => total + group.prosperity * group.people, 0) / people
       : null;
   }
+}
+
+export function ruralTaxRates() {
+  const {cells} = pack;
+  const heads = new Map<number, number[]>(); // by market: people by state
+  for (const cellId of cells.i) {
+    const marketId = cells.market[cellId];
+    if (!marketId || !cells.pop[cellId]) continue;
+    const byState = heads.get(marketId) ?? [];
+    byState[cells.state[cellId]] = (byState[cells.state[cellId]] || 0) + cells.pop[cellId];
+    heads.set(marketId, byState);
+  }
+  const paidPerHead = new Map<number, Map<number, number>>(); // by market: state -> paid a head
+  for (const market of pack.markets) {
+    const byState = heads.get(market.i) ?? [];
+    const paid = (market.rural?.pollTax ?? []).map(([stateId, , pays]): [number, number] => [
+      stateId,
+      pays / (byState[stateId] || 1)
+    ]);
+    paidPerHead.set(market.i, new Map(paid));
+  }
+  return paidPerHead;
 }

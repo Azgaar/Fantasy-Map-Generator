@@ -650,17 +650,6 @@ export const stylesSchema = z.strictObject({
   }),
   heightmap: z.strictObject({ groups: z.strictObject({ landHeights, oceanHeights }) }),
   ice: z.strictObject({ attrs: z.strictObject({ opacity, fill, ...strokeGroup, filter }) }),
-  journeys: z.strictObject({
-    attrs: z.strictObject({ opacity, ...dashGroup, filter, mask: clip }),
-    options: z
-      .strictObject({
-        arrows: flag({
-          label: t("Show arrows"),
-          tip: t("Draw directional arrow markers on journey paths")
-        }).default(false)
-      })
-      .default({ arrows: false })
-  }),
   labels: z.strictObject({
     options: zoomOptions("arithmetic"),
     groups: z.record(

@@ -1,3 +1,5 @@
+import { appendTerritories, paintTerritory } from "./controlled-editor";
+import { territories, provinceLevel } from "@/model/political/controlled";
 import {
   color as d3Color,
   easeSinIn,
@@ -250,6 +252,12 @@ function renderDialog(): void {
       <div id="provincesBodySection" class="table" data-type="absolute">
         ${renderEditorHeader({ dialogId, columns })}
       </div>
+      <div style="display:flex;align-items:center;gap:.45em;padding:.35em">
+        <label><input id="showControlled" type="checkbox" class="native" ${options.map.hideControlledTerritories ? "" : "checked"}> Подконтрольные территории</label>
+        <select id="controlledProvince" aria-label="Родительская провинция" style="max-width:14em"></select>
+        <button id="addControlled">+ Баронство</button>
+        <button id="foldTerritories" hidden></button>
+      </div>
       <div id="provincesFilters" data-tip="${t("Apply a filter")}" class="editorFilters">
         <label for="provincesSearch" data-tip="${t("Filter by name, form, capital, state, or tag")}">
           ${t("Search")}: <input id="provincesSearch" type="search" />
@@ -345,6 +353,14 @@ function renderDialog(): void {
   ensureEl("provincesExport").addEventListener("click", downloadProvincesData);
   ensureEl("provincesImport").addEventListener("click", () => Csv.pick(uploadProvincesCsv));
   ensureEl("provincesRemoveAll").addEventListener("click", removeAllProvinces);
+  ensureEl("showControlled").onchange = () => {
+    options.map.hideControlledTerritories = !ensureEl<HTMLInputElement>("showControlled").checked;
+    Layers.draw("provinces");
+  };
+  ensureEl("addControlled").onclick = () => {
+    const id = +ensureEl<HTMLSelectElement>("controlledProvince").value;
+    if (id && !options.app.mode) paintTerritory(id);
+  };
   ensureEl("provincesManually").addEventListener("click", openPaintEditor);
   ensureEl("provincesRelease").addEventListener("click", triggerProvincesRelease);
   ensureEl("provincesAdd").addEventListener("click", enterAddProvinceMode);
@@ -450,10 +466,11 @@ function getProvincesData(): Province[] {
     filterState.stateId === -1 ? provinces : provinces.filter(province => province.state === filterState.stateId);
   const searchText = filterState?.search?.toLowerCase().trim();
   if (searchText) {
+    const nested = territories();
     filtered = filtered.filter(p => {
       const capital = p.burg ? pack.burgs[p.burg]?.name : "";
       const state = pack.states[p.state]?.name;
-      return Tags.matches(searchText, p.name, p.tags, [p.formName, capital, state]);
+      return nested.some(area => area.province === p.i && area.name.toLowerCase().includes(searchText)) || Tags.matches(searchText, p.name, p.tags, [p.formName, capital, state]);
     });
   }
   return sortDataByColumns(dialogId, filtered, columns);
@@ -533,10 +550,23 @@ function renderProvincesPage(view: TableView<Province>): void {
     </div>`;
     })
     .join("");
-  body.querySelectorAll(":scope > .states").forEach(line => {
+  body.querySelectorAll(":scope > .states, :scope > [data-territory]").forEach(line => {
     line.remove();
   });
   body.insertAdjacentHTML("beforeend", lines);
+  const parent = ensureEl<HTMLSelectElement>("controlledProvince");
+  const previous = parent.value;
+  parent.replaceChildren(...view.all.map(p => new Option(p.name+" · "+pack.states[p.state].name,String(p.i))));
+  if (view.all.some(p=>String(p.i)===previous)) parent.value = previous;
+  const updateRank = () => {
+    const level = provinceLevel(+parent.value);
+    const add = ensureEl<HTMLButtonElement>("addControlled");
+    add.disabled = !parent.value || level === 2;
+    add.textContent = ["+ Баронство", "+ Лордство", "Лордство — последний уровень"][level];
+  };
+  parent.onchange = updateRank;
+  updateRank();
+  appendTerritories(refreshProvincesEditor);
 
   ensureEl("provincesFooterNumber").innerHTML = String(view.all.length);
   ensureEl("provincesFooterBurgs").innerHTML = String(totals.burgs);

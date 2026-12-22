@@ -1,22 +1,15 @@
 // Everything the app reads from, or writes to, its own URL: what to load on start-up, where to focus,
 // and the shareable link. Deep links come from the wiki, from shared maps and from MFCG
 import { leastIndex, select } from "d3";
-import type { GenerationConfig } from "@/app/lifecycle";
-import { registerMap } from "@/model/map-history";
+import { Dialog } from "@/ui/dialog/dialog";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
-import { getRequestedMapSize } from "@/services/map-size";
-import { StylePresetsService } from "@/services/style-presets";
 import { App } from "@/ui/app-commands";
-import { toggleAssistant } from "@/ui/assistant-bubble";
-import { showReports } from "@/ui/dialog/dialog-helpers";
-import { fitMapToScreen } from "@/ui/map/canvas";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
-import { ensureEl } from "@/utils/node-utils";
 
 const MAP_LINK_PATTERN = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-/]))?/;
 
@@ -26,27 +19,18 @@ const searchParams = () => new URL(window.location.href).searchParams;
 export async function checkLoadParameters(): Promise<void> {
   const params = searchParams();
 
-  // a linked map is generated at the size the link asks for, whatever the window measures
-  const size = getRequestedMapSize(params);
-
   const maplink = params.get("maplink");
   if (maplink) {
     log.warn("Load map from URL");
     if (MAP_LINK_PATTERN.test(maplink)) {
-      await Services.Load.loadMapFromURL(maplink, true);
+      await Services.Load.loadMapFromURL(maplink);
       return;
     }
     Services.Load.showUploadErrorMessage(t("Map link is not a valid URL"), maplink);
-  }
-
-  // a seed provided by the user or by MFCG: generate the map it describes
-  if (params.get("seed")) {
-    log.warn("Generate map for seed", params.get("seed"));
-    await generateMapOnLoad(size);
     return;
   }
 
-  if (options.app.onLoad === "lastSaved") {
+  {
     try {
       const latest = await Services.BrowserSaves.latest();
       const blob = latest && (await Services.BrowserSaves.read(latest.id));
@@ -60,22 +44,7 @@ export async function checkLoadParameters(): Promise<void> {
     }
   }
 
-  log.warn("Generate random map");
-  await generateMapOnLoad(size);
-}
-
-/** The start-up path: style, world, layers, then wherever the URL says to look */
-export async function generateMapOnLoad(config?: GenerationConfig): Promise<void> {
-  await StylePresetsService.applyOnLoad(); // the previously selected default or custom style
-  const generated = await App.generate(config);
-  App.applyLayersPreset();
-  await Layers.loadIcons();
-  Layers.drawAll();
-  if (generated) registerMap();
-  fitMapToScreen();
-  focusOn();
-  toggleAssistant();
-  if (generated) showReports();
+  Dialog.message({title:t("Load Map from File"),message:t("Select a saved .map file to open the editor."),buttons:[{label:t("Select file"),onClick:()=>App.pickMapFile()}]});
 }
 
 /** Apply the layer and viewport parameters once the map exists */
@@ -180,14 +149,3 @@ function findBurgForMFCG(params: URLSearchParams): void {
   tip(t("Here stands the glorious city of {{burg}}", { burg: burg.name }), true, "success", 15000);
 }
 
-/** Copy a link that reproduces the current map: the seed, the canvas size and whether options are pinned */
-export function copyMapURL(): void {
-  const isRandomized = !document.querySelectorAll("i.icon-lock").length;
-  const seedValue = ensureEl<HTMLInputElement>("seedInput").value;
-  const search = `?seed=${seedValue}&width=${options.map.graph.width}&height=${options.map.graph.height}${isRandomized ? "&options=default" : ""}`;
-
-  navigator.clipboard
-    .writeText(location.host + location.pathname + search)
-    .then(() => tip(t("Map URL is copied to clipboard"), false, "success", 3000))
-    .catch(error => tip(t("Could not copy URL: {{error}}", { error: String(error) }), false, "error", 5000));
-}

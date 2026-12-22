@@ -129,7 +129,7 @@ function open(deal: Deal): void {
     ([b, m, , k]) =>
       b === burgId &&
       m === marketId &&
-      k !== DEAL_KINDS.kept &&
+      k !== DEAL_KINDS.kept && k !== DEAL_KINDS.surplus &&
       (k === DEAL_KINDS.sale) === isSale &&
       (k === DEAL_KINDS.order) === isOrder
   );

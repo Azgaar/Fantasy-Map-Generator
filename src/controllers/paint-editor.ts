@@ -28,6 +28,9 @@ interface CommonPaintEditorOptions {
   parentDialogId: string;
   onClose: () => void;
   items: readonly PaintEditorItem[];
+  controls?: HTMLElement;
+  preview?: (changes: ReadonlyMap<number, readonly number[]>) => void;
+  canApply?: () => boolean;
   dontOverrideControl?: boolean;
   landOnlyControl?: boolean;
   keepOrder?: boolean; // list the items as given, not by name
@@ -98,12 +101,13 @@ function open(config: OpenPaintEditorOptions): void {
   try {
     renderDialog(config, items);
     renderItems(items);
+    if (config.controls) ensureEl("paintEditorControls").append(config.controls);
     openPaintOverlay();
     addListeners();
 
     Dialog.open(dialogId, {
       title: config.title,
-      position: { my: "right top", at: "right-10 top+10", of: "svg" },
+      position: config.controls ? {my:"left top", at:"left+10 top+10", of:"svg"} : { my: "right top", at: "right-10 top+10", of: "svg" },
       onClose: cancel
     });
 
@@ -170,6 +174,7 @@ function updatePreview(cells: readonly number[]): void {
 
   updatePaintOverlay(pack, updates);
   removePaintOverlayCells(revertedCells);
+  getState().options.preview?.(changes);
 }
 
 function addListeners(): void {
@@ -312,6 +317,7 @@ function undo(): void {
 }
 
 function apply(): void {
+  if (state?.options.canApply && !state.options.canApply()) return;
   finish(true);
 }
 

@@ -535,13 +535,6 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
       if (rose) cloneDefs.appendChild(rose.cloneNode(true));
     }
 
-    // add journey markers
-    if (Layers.get("journeys").find(cloneEl)?.hasChildNodes()) {
-      for (const id of ["journey-start", "journey-arrow"]) {
-        const marker = svgDefs.getElementById(id);
-        if (marker) cloneDefs.appendChild(marker.cloneNode(true));
-      }
-    }
 
     // add grid pattern
     if (Layers.get("grid").find(cloneEl)?.hasChildNodes()) {
@@ -557,13 +550,6 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     if (!Layers.get("states").find(cloneEl)) cloneEl.getElementById("statePaths")?.remove(); // removed unused statePaths
     if (!Layers.get("labels").find(cloneEl)) cloneEl.getElementById("textPaths")?.remove(); // removed unused textPaths
 
-    // add military style
-    if (Layers.get("military").find(cloneEl)) {
-      cloneEl.insertAdjacentHTML(
-        "afterbegin",
-        '<style>[data-layer="military"] text {stroke: none; fill: #fff; text-shadow: 0 0 4px #000; dominant-baseline: central; text-anchor: middle; font-family: Helvetica; fill-opacity: 1;}[data-layer="military"] use.regimentIcon {fill: #fff; text-shadow: 0 0 4px #000;}</style>'
-      );
-    }
 
     if (type === "svg") flattenSymbolReferences(cloneEl);
 

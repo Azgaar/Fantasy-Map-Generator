@@ -9,7 +9,6 @@ import { t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 import { minmax } from "@/utils/number-utils";
 import { getLayerByShortcut } from "./chrome/tabs/layers-tab";
-import { regeneratePrompt } from "./lifecycle";
 
 // Hotkeys, see github.com/Azgaar/Fantasy-Map-Generator/wiki/Hotkeys
 document.addEventListener("keydown", handleKeydown);
@@ -46,8 +45,6 @@ function handleKeyup(event: KeyboardEvent): void {
 
   if (isBattleSpace(event)) findEl("battleRun")?.click();
   else if (code === "Space") openOmnibar(event);
-  else if (code === "F1") Services.ReleaseNotes.open();
-  else if (code === "F2") regeneratePrompt();
   else if (code === "F6") Services.Save.toStorage();
   else if (code === "F9") Services.Load.quickLoad();
   else if (code === "Tab") toggleOptions(event);
@@ -78,11 +75,9 @@ function handleKeyup(event: KeyboardEvent): void {
   else if ((shift || altShift) && code === "KeyU") Controllers.RoutesOverview.open();
   else if ((shift || altShift) && code === "KeyF") Controllers.FeaturesOverview.open();
   else if ((shift || altShift) && code === "KeyV") Controllers.RiversOverview.open();
-  else if ((shift || altShift) && code === "KeyM") Controllers.MilitaryOverview.open();
   else if ((shift || altShift) && code === "KeyK") Controllers.MarkersOverview.open();
   else if ((shift || altShift) && code === "KeyE") Controllers.CellInfo.open();
   else if ((shift || altShift) && code === "KeyG") Controllers.GoodsEditor.open();
-  else if ((shift || altShift) && code === "KeyJ") Controllers.JourneysOverview.open();
   else if ((shift || altShift) && code === "KeyW") Controllers.WrapTool.open();
   else if ((shift || altShift) && code === "KeyX") Controllers.DevelopmentEditor.open();
   else if ((shift || altShift) && code === "Equal" && !brush) Controllers.MeasurersEditor.open();

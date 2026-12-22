@@ -3,11 +3,8 @@ import { hideOptions, toggleOptions } from "@/app/chrome/options-panel";
 import { changeCellsDensity } from "@/app/chrome/tabs/options-tab";
 import { drawCellsValue, drawPath, drawPoint, drawPolygons, drawRouteConnections } from "@/app/debug-drawing";
 import { applyLayersPreset, applyURLLayers } from "@/app/layers-presets";
-import { regenerateMap, regeneratePrompt } from "@/app/lifecycle";
-import { generateMapWithSeed, restoreSeed, showSeedHistoryDialog } from "@/app/seed";
 import { Controllers } from "@/controllers";
 import { heightmapTemplates } from "@/data/heightmap-templates";
-import { precreatedHeightmaps } from "@/data/precreated-heightmaps";
 import { AddedLabels } from "@/model/annotations/added-labels";
 import { Labels } from "@/model/annotations/labels-generator";
 import { Legends } from "@/model/annotations/legends";
@@ -27,7 +24,7 @@ import { Taxes } from "@/model/economy/taxes";
 import { Trade } from "@/model/economy/trade";
 import { TradeRoutes } from "@/model/economy/trade-routes";
 import { TradeTraffic } from "@/model/economy/trade-traffic";
-import { ErasePipeline, GenerationPipeline } from "@/model/generation-pipeline";
+import { ErasePipeline } from "@/model/generation-pipeline";
 import { GraphOverride } from "@/model/graph/graph-override";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
@@ -53,7 +50,6 @@ import { Rivers } from "@/model/physical/river-generator";
 import { Temperature } from "@/model/physical/temperature-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Emblems } from "@/model/political/emblems-generator";
-import { Military } from "@/model/political/military-generator";
 import { Provinces } from "@/model/political/provinces-generator";
 import { Stability } from "@/model/political/stability";
 import { States } from "@/model/political/states-generator";
@@ -67,8 +63,6 @@ import { Population } from "@/model/society/population-generator";
 import { Religions } from "@/model/society/religions-generator";
 import { Dates } from "@/model/story/dates";
 import { Events } from "@/model/story/events";
-import { Journeys } from "@/model/story/journeys/journeys-generator";
-import { Transports } from "@/model/story/journeys/transports-generator";
 import { Lore } from "@/model/story/lore";
 import { Markers } from "@/model/story/markers-generator";
 import { Notes } from "@/model/story/notes";
@@ -87,7 +81,6 @@ import { initiateAutosave, toggleSaveReminder } from "@/services/autosave";
 import { fonts } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
 import { speak } from "@/services/speech";
-import { copyMapURL } from "@/services/url-params";
 import { cleanupData, VERSION } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 
@@ -144,7 +137,6 @@ const FMG = {
   log,
   fonts,
   heightmapTemplates,
-  precreatedHeightmaps,
 
   Accounts,
   AddedLabels,
@@ -160,7 +152,6 @@ const FMG = {
   Emblems,
   ErasePipeline,
   Features,
-  GenerationPipeline,
   Goods,
   Corruption,
   GraphOverride,
@@ -169,7 +160,6 @@ const FMG = {
   Ice,
   IconSets,
   Icons,
-  Journeys,
   Labels,
   Lakes,
   Legends,
@@ -182,7 +172,6 @@ const FMG = {
   Markers,
   Markets,
   Measurers,
-  Military,
   NameBases,
   Names,
   Notes,
@@ -211,7 +200,6 @@ const FMG = {
   Trade,
   TradeRoutes,
   TradeTraffic,
-  Transports,
   Zones,
 
   Layers,
@@ -235,11 +223,6 @@ const FMG = {
   setTranslateExtent,
   invokeActiveZooming,
 
-  regenerateMap,
-  regeneratePrompt,
-  generateMapWithSeed,
-  restoreSeed,
-  showSeedHistoryDialog,
   applyLayersPreset,
   applyURLLayers,
   toggleOptions,
@@ -247,7 +230,6 @@ const FMG = {
   changeCellsDensity,
   initiateAutosave,
   toggleSaveReminder,
-  copyMapURL,
   cleanupData,
 
   // debugging aids for the devtools prompt, drawn into the #debug layer

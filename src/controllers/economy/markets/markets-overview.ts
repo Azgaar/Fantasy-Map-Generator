@@ -396,8 +396,9 @@ function getMarketFinancials(market: Market): {
   buys: number;
   value: number;
 } {
-  let sales = 0;
-  let buys = 0;
+  // Rural trades live outside pack.deals. Deduct the center's share once.
+  let sales = market.rural?.spent ?? 0;
+  let buys = (market.rural?.earned ?? 0) + (market.rural?.margin ?? 0);
   for (const deal of pack.deals || []) {
     const [, marketId] = deal;
     if (marketId !== market.i) continue;

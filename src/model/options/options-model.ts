@@ -4,7 +4,6 @@ import { DEFAULT_BATTLE_OPTIONS } from "@/data/battle-options";
 import { CULTURE_SETS } from "@/data/culture-sets";
 import { clearEntityMultipliers } from "@/data/goods";
 import { DEFAULT_DENSITY, getPointsNumber } from "@/data/graph-density";
-import { heightmapTemplates } from "@/data/heightmap-templates";
 import { DEFAULT_TRADE_ANIMATION } from "@/data/trade-animation-options";
 import { DEFAULT_THREE_D } from "@/data/view-3d-options";
 import { Labels } from "@/model/annotations/labels-generator";
@@ -24,7 +23,6 @@ import { Relief } from "@/model/physical/relief-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { getDefaultMilitaryUnits } from "@/model/political/military-units";
 import { Development } from "@/model/society/development-generator";
-import { Transports } from "@/model/story/journeys/transports-generator";
 import { LocalDB } from "@/services/local-db";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
@@ -91,7 +89,6 @@ class OptionsModel {
         burgs: { groups: Burgs.getDefaultGroups() },
         labels: { groups: Labels.getDefaultGroups() },
         military: { units: getDefaultMilitaryUnits() },
-        transports: Transports.getDefaults(),
         eras: Development.getDefaultEras(),
         customIcons: [],
         goods: [],
@@ -242,7 +239,7 @@ class OptionsModel {
     options = parseSections<OptionsData>(optionsSchema, this.getDefaultOptions(), source, "Options.restore");
     delete options.map.viewOnly; // kept by earlier versions
     this.repairSets();
-    this.setGraphSize(Pins.valueOr("mapWidth", window.innerWidth), Pins.valueOr("mapHeight", window.innerHeight));
+    this.setGraphSize(window.innerWidth, window.innerHeight);
     log.setDebug(options.app.debug);
     this.persist();
   }
@@ -251,8 +248,8 @@ class OptionsModel {
   setGraphSize(width?: number, height?: number): void {
     const { graph } = options.generation;
 
-    graph.width = width ?? Pins.valueOr("mapWidth", graph.width);
-    graph.height = height ?? Pins.valueOr("mapHeight", graph.height);
+    graph.width = width ?? graph.width;
+    graph.height = height ?? graph.height;
 
     // a hidden or headless tab reports no size, which would make a degenerate grid
     if (!(graph.width > 0)) graph.width = 1280;
@@ -264,8 +261,6 @@ class OptionsModel {
     const { generation } = options;
     const { graph, cultures, states, provinces, religions, burgs } = generation;
 
-    // the slider holds a density step; the cell count it stands for is derived where it is used
-    graph.density = Pins.rolls("points") ? DEFAULT_DENSITY : Pins.valueOr("points", graph.density);
     generation.resolveDepressionsSteps = Pins.valueOr("resolveDepressionsSteps", generation.resolveDepressionsSteps);
     generation.lakeElevationLimit = Pins.valueOr("lakeElevationLimit", generation.lakeElevationLimit);
     generation.geography = {
@@ -274,9 +269,6 @@ class OptionsModel {
       longitude: Pins.valueOr<number | null>("longitude", null)
     };
 
-    generation.template = Pins.rolls("template")
-      ? this.randomTemplate()
-      : Pins.valueOr("template", generation.template);
     states.limit = Pins.rolls("statesNumber") ? gauss(18, 5, 2, 30) : Pins.valueOr("statesNumber", states.limit);
     provinces.ratio = Pins.rolls("provincesRatio")
       ? gauss(20, 10, 20, 100)
@@ -304,12 +296,11 @@ class OptionsModel {
     map.burgs.groups = previous.burgs.groups;
     map.labels.groups = previous.labels.groups;
     map.military.units = previous.military.units;
-    map.transports = previous.transports;
     map.eras = previous.eras;
     map.customIcons = previous.customIcons;
     map.coastline = previous.coastline;
     map.relief = previous.relief;
-    map.goods = previous.goods;
+    map.goods = previous.economyProfile ? [] : previous.goods;
     map.nameBases = previous.nameBases;
     map.names = previous.names;
     clearEntityMultipliers(map.goods);
@@ -362,11 +353,6 @@ class OptionsModel {
   }
 
   /** weighted by how good each template looks, so the common ones come up more often */
-  private randomTemplate(): string {
-    const probabilities: Record<string, number> = {};
-    for (const [id, template] of Object.entries(heightmapTemplates)) probabilities[id] = template.probability || 0;
-    return rw(probabilities);
-  }
 
   private randomCultureSet(): string {
     return rw(Object.fromEntries(Object.entries(CULTURE_SETS).map(([id, set]) => [id, set.probability])));
@@ -379,8 +365,8 @@ class OptionsModel {
     if (!mapSchema.shape.geography.shape.coordinates.safeParse(coordinates).success) Coordinates.calculate();
     this.repairSets();
 
-    if (Pins.rolls("mapWidth")) options.generation.graph.width = options.map.graph.width;
-    if (Pins.rolls("mapHeight")) options.generation.graph.height = options.map.graph.height;
+    options.generation.graph.width = options.map.graph.width;
+    options.generation.graph.height = options.map.graph.height;
   }
 
   /** A set the map's entities name by must never be empty: the module that owns it answers for it */
@@ -390,7 +376,6 @@ class OptionsModel {
     if (!map.burgs.groups.length) map.burgs.groups = defaults.burgs.groups;
     if (!map.labels.groups.length) map.labels.groups = defaults.labels.groups;
     if (!map.military.units.length) map.military.units = defaults.military.units;
-    if (!map.transports.length) map.transports = defaults.transports;
     if (!map.eras.length) map.eras = defaults.eras;
 
     Burgs.ensureDefaultGroup(map.burgs.groups);

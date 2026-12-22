@@ -1,4 +1,7 @@
 {
+  "New month": "Новый месяц",
+  "Undo month": "Откатить месяц",
+  "More": "Ещё",
   "1 map pixel": "1 пиксель",
   "1 population point": "1 единица населения",
   "3D Preview": "3D-предпросмотр",
@@ -4274,6 +4277,13 @@
   "Income Calculator": "Калькулятор доходов",
   "Calculate territory income": "Рассчитать доходы территории",
   "Role": "Роль",
+  "Direct holding": "Личное владение",
+  "No direct holding": "Без личного владения",
+  "No settlements in this selection.": "В выбранной территории нет городов.",
+  "No territories in this state.": "У государства нет провинций.",
+  "No mapped holding for this role.": "На карте нет владения этого ранга. Для расчёта укажите форму или тег провинции.",
+  "Regeneration settings": "Настройки регенерации",
+  "Select a saved .map file to open the editor.": "Выберите сохранённую карту в формате .map.",
   "Calculation target": "Объект расчёта",
   "Entire region": "Весь регион",
   "Individual settlement": "Отдельный населённый пункт",
@@ -4294,6 +4304,7 @@
   "Product income from all rows": "Доход от продукта по всем строкам",
   "Tax income from all rows": "Доход от налогов по всем строкам",
   "Income per day": "Доход в день",
+  "Player payout multiplier": "Множитель выплат игрокам",
   "Income per game month": "Доход за игровой месяц",
   "The report explains settlement, region and state rows, area shares, rates and tax attribution.": "Отчёт раскрывает расчёт поселений, регионов и государства, доли площади, ставки и распределение налогов.",
   "Choose a settlement to calculate income.": "Выберите поселение для расчёта дохода.",
@@ -4356,6 +4367,7 @@
   "Production goods": "Производимые товары",
   "Choose goods this burg may produce. With no choices, production stays automatic.": "Выберите товары, которые может производить бург. Если список пуст, производство выбирается автоматически.",
   "Automatic production": "Автоматический выбор товаров",
+  "Changes apply on the next production run.": "Изменения вступят в силу при следующем расчёте производства.",
   "Automatic": "Автоматически",
   "Recalculate economy": "Пересчитать экономику"
 }

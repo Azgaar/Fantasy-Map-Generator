@@ -1,36 +1,11 @@
 // Settings for experienced users: the Options tab binds these controls like its own, this dialog only shows them
 
-import { regeneratePrompt } from "@/app/lifecycle";
-import { SAMPLING_LABELS } from "@/data/id-labels";
-import { DEFAULT_JITTER, MAX_JITTER, SAMPLINGS, type Sampling } from "@/model/graph/lattice";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
 import { t } from "@/utils/i18n";
 import { DEBUG_MODES, type DebugMode } from "@/utils/logger";
 
 export const ADVANCED_OPTIONS_ID = "advancedOptions";
-
-interface GraphPreset {
-  label: string;
-  sampling: Sampling;
-  jitter: number;
-}
-
-// a regular board needs jitter 0, which a sampling alone does not make obvious
-export const GRAPH_PRESETS: Record<string, GraphPreset> = {
-  default: { label: t("Default"), sampling: "square", jitter: DEFAULT_JITTER },
-  organicHexes: { label: t("Organic hexes"), sampling: "hexPointy", jitter: 0.5 },
-  pointyHexBoard: { label: t("Hex board (pointy)"), sampling: "hexPointy", jitter: 0 },
-  flatHexBoard: { label: t("Hex board (flat)"), sampling: "hexFlat", jitter: 0 },
-  squareBoard: { label: t("Square board"), sampling: "square", jitter: 0 },
-  isometricBoard: { label: t("Isometric board"), sampling: "diamond", jitter: 0 }
-};
-
-/** the preset the requested sampling and jitter amount to */
-export function getGraphPreset({ sampling, jitter }: { sampling: Sampling; jitter: number }): string {
-  const matches = ([, preset]: [string, GraphPreset]) => preset.sampling === sampling && preset.jitter === jitter;
-  return Object.entries(GRAPH_PRESETS).find(matches)?.[0] ?? "custom";
-}
 
 interface Row {
   label: string;
@@ -56,42 +31,8 @@ const slider = (key: string, attributes: string) =>
 const option = (value: string, label: string, disabled = false) =>
   `<option value="${value}" ${disabled ? "disabled" : ""}>${label}</option>`;
 
-const graphPresetOptions = () =>
-  Object.entries(GRAPH_PRESETS)
-    .map(([id, { label }]) => option(id, label))
-    .join("") + option("custom", t("Custom"), true);
-
 const mapRows = () =>
   [
-    row({
-      label: t("Map size"),
-      tip: t(
-        "Coordinate extent of the next map, fixed for its life. The Viewport size in Options is only how much of it you see. For full-globe maps use aspect ratio 2:1"
-      ),
-      icon: `<i data-tip="${t("Reset to default")}" id="restoreDefaultMapSize" class="icon-ccw"></i>`,
-      control: inline(
-        `<input id="mapWidthInput" data-option="mapWidth" type="number" min="240" />`,
-        "<span>x</span>",
-        `<input id="mapHeightInput" data-option="mapHeight" type="number" min="135" />`
-      )
-    }),
-    row({
-      label: t("Lattice"),
-      tip: t("Ready-made sampling and jitter pairs. Regular boards need jitter 0"),
-      control: `<select id="graphPreset" data-option="graphPreset">${graphPresetOptions()}</select>`
-    }),
-    row({
-      label: t("Sampling"),
-      tip: t("The lattice the map cells are built on. Square with high jitter is the classic natural look"),
-      control: `<select id="sampling" data-option="sampling">${SAMPLINGS.map(id => option(id, SAMPLING_LABELS[id])).join("")}</select>`
-    }),
-    row({
-      label: t("Jitter"),
-      tip: t(
-        "How far cell centers move off the lattice. 0 keeps perfectly regular cells, higher values look more natural"
-      ),
-      control: slider("jitter", `min="0" max="${MAX_JITTER}" step="0.05"`)
-    }),
     row({
       label: t("Provinces ratio"),
       tip: t(
@@ -120,15 +61,6 @@ const interfaceRows = () =>
       label: t("Autosave interval"),
       tip: t("Set autosave interval in minutes. Set 0 to disable autosave. Map is saved to browser memory"),
       control: slider("autosaveInterval", `min="0" max="60" step="1"`)
-    }),
-    row({
-      label: t("On load"),
-      tip: t("Set what Generator should do on load"),
-      control: /* html */ `
-        <select id="onloadBehavior" data-option="onloadBehavior">
-          ${option("random", t("Generate random map"))}
-          ${option("lastSaved", t("Open last saved map"))}
-        </select>`
     }),
     row({
       label: t("Speaker voice"),
@@ -301,7 +233,6 @@ function open(): void {
     title: t("Advanced Options"),
     width: "auto",
     position: { my: "right top", at: "right-10 top+10", of: "svg" },
-    buttons: [{ label: t("New Map"), onClick: () => regeneratePrompt() }],
     persistent: true
   });
 }

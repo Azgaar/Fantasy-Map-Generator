@@ -1,5 +1,4 @@
 import type Quill from "quill";
-import { Controllers } from "@/controllers";
 import { ENTITY_TYPES, type EntityRef, MapEntities } from "@/model/map-entities";
 import { Options } from "@/model/options/options-model";
 import { type NoteEntry, Notes } from "@/model/story/notes";
@@ -129,7 +128,6 @@ function renderDialog(): void {
       <textarea id="notesSource" hidden spellcheck="false"></textarea>
       <div id="notesFooter">
         <button id="notesFocus" data-tip="${t("Focus on selected object")}" class="icon-target"></button>
-        <button id="notesGenerateWithAi" data-tip="${t("Azgaar Assistant")}" class="icon-robot"></button>
         <button id="notesPin" data-tip="${t("Toggle notes box display: hide or do not hide the box on mouse move")}" class="icon-pin"></button>
         <button id="notesSourceToggle" data-tip="${t("Edit the note as HTML")}" class="icon-edit"></button>
         <button id="notesFullscreen" data-tip="${t("Toggle fullscreen")}" class="icon-resize-full"></button>
@@ -150,7 +148,6 @@ function renderDialog(): void {
   ensureEl("notesFullscreen").addEventListener("click", toggleFullscreen);
   ensureEl("notesPin").addEventListener("click", toggleNotesPin);
   ensureEl("notesFocus").addEventListener("click", validateHighlightElement);
-  ensureEl("notesGenerateWithAi").addEventListener("click", openAiGenerator);
   ensureEl("notesDownload").addEventListener("click", downloadLegends);
   ensureEl("notesUpload").addEventListener("click", () => Csv.pick(uploadLegends, ".csv,.txt"));
   ensureEl("notesRemove").addEventListener("click", triggerNotesRemove);
@@ -284,9 +281,7 @@ function removeSelectedNote(): void {
   open(first.ref);
 }
 
-function openAiGenerator(): void {
-  Controllers.Assistant.open();
-}
+
 
 /** Notes are exchanged as csv addressed by entity, so an uploaded note always has an owner */
 function downloadLegends(): void {

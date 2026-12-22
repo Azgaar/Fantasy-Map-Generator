@@ -20,7 +20,6 @@ export const ENTITY_TYPES = [
   "route",
   "feature",
   "zone",
-  "journey",
   "event",
   "market",
   "regiment",
@@ -31,14 +30,14 @@ export const ENTITY_TYPES = [
   "good"
 ] as const;
 
-export const RECORD_TYPES = ["cell", "ice", "relief", "measurer", "deal", "transport", "nameBase"] as const;
+export const RECORD_TYPES = ["cell", "ice", "relief", "measurer", "deal", "nameBase"] as const;
 
 export type EntityType = (typeof ENTITY_TYPES)[number] | (typeof RECORD_TYPES)[number];
 
 export const isEntityType = (value: string): value is EntityType =>
   (ENTITY_TYPES as readonly string[]).includes(value) || (RECORD_TYPES as readonly string[]).includes(value);
 
-type EntityEditor = "GoodsEditor" | "MeasurersEditor" | "TransportEditor" | "NamesbaseEditor" | "Chronicle";
+type EntityEditor = "GoodsEditor" | "MeasurersEditor" | "NamesbaseEditor" | "Chronicle";
 
 export interface EntityRef {
   type: EntityType;
@@ -107,14 +106,12 @@ const ELEMENT_PATTERNS: [RegExp, EntityType][] = [
   [/^addedLabel(\d+)$/, "addedLabel"],
   [/^(?:feature|lake)_(\d+)$/, "feature"],
   [/^zone(\d+)$/, "zone"],
-  [/^journey(\d+)$/, "journey"],
   [/^market(\d+)$/, "market"],
   [/^culture(\d+)$/, "culture"],
   [/^religion(\d+)$/, "religion"],
   [/^biome(\d+)$/, "biome"]
 ];
 const REGIMENT_PATTERN = /^regiment(\d+)-(\d+)$/;
-const SEGMENT_PATTERN = /^segment(\d+)_\d+$/; // a journey segment carries its journey's note
 
 class EntityLookup {
   private readonly types: Record<EntityType, EntityDefinition> = {
@@ -287,52 +284,6 @@ class EntityLookup {
       position: id => this.chainPoint(this.byId(pack.zones, id)?.cells),
       points: ref => (this.byId(pack.zones, ref.id)?.cells || []).map(i => pack.cells.p[i]),
       context: ref => this.byId(pack.zones, ref.id)?.type || ""
-    },
-    journey: {
-      label: t("Journeys"),
-      kind: t("Journey"),
-      icon: "icon-compass",
-      scale: 4,
-      layers: ["journeys"],
-      collection: { field: "journeys", indexed: false },
-      entity: (id, sub) => this.journey(id, sub),
-      name: (id, sub) => {
-        const journey = this.byId(pack.journeys, id);
-        if (sub === undefined) return journey?.name || "";
-        const segment = journey?.segments?.find(s => s.i === sub);
-        if (!segment) return journey?.name || "";
-        return journey?.name ? `${journey.name} — ${segment.name || `${t("Segment")} ${sub + 1}`}` : segment.name || "";
-      },
-      refs: () => this.refsOf("journey", pack.journeys), // the first journey is 0
-      element: (id, sub) => (sub !== undefined ? `segment${id}_${sub}` : `journey${id}`),
-      isAt: (ref, cell) => {
-        const journey = this.byId(pack.journeys, ref.id);
-        if (!journey) return false;
-        const segments = ref.sub !== undefined ? journey.segments.filter(s => s.i === ref.sub) : journey.segments || [];
-        return segments.some(segment => segment.points.some(p => p[2] === cell));
-      },
-      position: (id, sub) => {
-        const journey = this.byId(pack.journeys, id);
-        const segments = sub !== undefined ? journey?.segments?.filter(s => s.i === sub) : journey?.segments || [];
-        const points = segments?.flatMap(segment => segment.points) || [];
-        const point = points[Math.floor(points.length / 2)];
-        return point && [point[0], point[1]];
-      },
-      points: ref => {
-        const journey = this.byId(pack.journeys, ref.id);
-        if (!journey) return [];
-        const segments = ref.sub !== undefined ? journey.segments.filter(s => s.i === ref.sub) : journey.segments || [];
-        return segments.flatMap(s => s.points.map(p => [p[0], p[1]] as Point));
-      },
-      context: ref => {
-        if (ref.sub !== undefined) {
-          const journey = this.byId(pack.journeys, ref.id);
-          const segment = journey?.segments?.find(s => s.i === ref.sub);
-          return segment?.name || "";
-        }
-        const count = this.byId(pack.journeys, ref.id)?.segments.length;
-        return count ? `${count} ${count === 1 ? "segment" : "segments"}` : "";
-      }
     },
     event: {
       label: t("Events"),
@@ -567,18 +518,6 @@ class EntityLookup {
           .map(party => this.getName(party))
           .join(" → ")
     },
-    transport: {
-      label: t("Transports"),
-      kind: t("Transport"),
-      icon: "icon-ship",
-      scale: 1,
-      layers: [],
-      entity: id => this.byId(options.map.transports, id),
-      name: id => this.byId(options.map.transports, id)?.name || "",
-      refs: () => this.refsOf("transport", options.map.transports),
-      context: ref => this.byId(options.map.transports, ref.id)?.domain || "",
-      editor: "TransportEditor"
-    },
     nameBase: {
       label: t("Name bases"),
       kind: t("Name base"),
@@ -698,8 +637,6 @@ class EntityLookup {
     if (!elementId) return undefined;
     const regiment = REGIMENT_PATTERN.exec(elementId);
     if (regiment) return { type: "regiment", id: +regiment[1], sub: +regiment[2] };
-    const segment = SEGMENT_PATTERN.exec(elementId);
-    if (segment) return { type: "journey", id: +segment[1] };
 
     for (const [pattern, type] of ELEMENT_PATTERNS) {
       const match = pattern.exec(elementId);
@@ -718,7 +655,7 @@ class EntityLookup {
     const type: EntityType = match[1];
     const hasSub = match[3] !== undefined;
     if (type === "regiment" && !hasSub) return undefined;
-    if (type !== "regiment" && type !== "journey" && hasSub) return undefined;
+    if (type !== "regiment" && hasSub) return undefined;
     const id = Number(match[2]);
     const sub = match[3] === undefined ? undefined : Number(match[3]);
     if (!Number.isSafeInteger(id) || (sub !== undefined && !Number.isSafeInteger(sub))) return undefined;
@@ -786,12 +723,6 @@ class EntityLookup {
     return this.byId(this.byId(pack.states, stateId)?.military, regimentId ?? -1);
   }
 
-  private journey(journeyId: number, segmentId?: number): MapEntity | undefined {
-    const journey = this.byId(pack.journeys, journeyId);
-    if (!journey) return undefined;
-    if (segmentId === undefined) return journey;
-    return journey.segments?.find(s => s.i === segmentId);
-  }
 
   private cellPoints(assignments: ArrayLike<number>, id: number): Point[] {
     return Array.from(pack.cells.i)

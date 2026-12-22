@@ -1,7 +1,10 @@
-import { Accounts } from "@/model/economy/accounts";
+import { Pack } from "@/model/graph/pack-generator";
+import { territories, rank, isLordship, provinceLevel, type Territory } from "@/model/political/controlled";
+import { Accounts, ruralTaxRates } from "@/model/economy/accounts";
 import { Deals } from "@/model/economy/deals";
 import { Goods } from "@/model/economy/goods-generator";
 import {
+  PAYOUT_MULTIPLIER,
   calculateIncomeTree,
   formatRpCoins,
   getTaxSettlementRecipient,
@@ -17,7 +20,6 @@ import { rn } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
 type Scope = "state" | "province" | "burg";
-type TargetMode = "region" | "settlement" | "country";
 type Profile = {
   id: string;
   name: string;
@@ -72,10 +74,9 @@ function open(): void {
         #${dialogId} .total { font-weight: bold; font-size: 1.15em; }
         #${dialogId} .muted { opacity: .75; font-size: .9em; }
       </style>
-      <div class="field"><label for="incomeProfile">${t("Role")}</label><select id="incomeProfile"></select></div>
       <div class="field" id="incomeStateRow"><label for="incomeState">${t("State")}</label><select id="incomeState"></select></div>
+      <div class="field"><label for="incomeProfile">${t("Role")}</label><select id="incomeProfile"></select></div>
       <div class="field" id="incomeProvinceRow"><label for="incomeProvince">${t("Territory")}</label><select id="incomeProvince"></select></div>
-      <div class="field" id="incomeLevelRow"><label for="incomeLevel">${t("Calculation target")}</label><select id="incomeLevel"><option value="region">${t("Entire region")}</option><option value="settlement">${t("Individual settlement")}</option><option id="incomeCountryOption" value="country">${t("Entire state")}</option></select></div>
       <div class="field" id="incomeBurgRow"><label for="incomeBurg">${t("Settlement")}</label><select id="incomeBurg"></select></div>
       <button id="incomeCalculate" type="button" class="icon-bank">${t("Calculate")}</button>
       <button id="incomeReport" type="button" disabled>${t("Download detailed report")}</button>
@@ -83,21 +84,71 @@ function open(): void {
     </div>`
   );
 
-  populateProfiles();
   populateStates();
+  populateProfiles();
   refreshTargets();
-  ensureEl("incomeProfile").addEventListener("change", refreshTargets);
-  ensureEl("incomeState").addEventListener("change", refreshTargets);
-  ensureEl("incomeProvince").addEventListener("change", refreshTargets);
-  ensureEl("incomeLevel").addEventListener("change", refreshTargets);
   let reportContent = "";
-  ensureEl("incomeCalculate").addEventListener("click", () => {
+  for (const id of ["incomeProfile", "incomeState", "incomeProvince", "incomeBurg"]) {
+    ensureEl(id).addEventListener("change", () => {
+      reportContent = "";
+      if (id === "incomeState") populateProfiles();
+      refreshTargets();
+    });
+  }
+  const panel = ensureEl(dialogId);
+  const report = ensureEl<HTMLButtonElement>("incomeReport");
+  const button = ensureEl<HTMLButtonElement>("incomeCalculate");
+  const burg = ensureEl<HTMLSelectElement>("incomeBurg");
+  let revision = Pack.revision;
+  let deals = pack.deals;
+
+  function recalculate(): void {
     reportContent = "";
+    report.disabled = true;
+    if (button.disabled) return;
     const calculation = calculate();
-    ensureEl<HTMLButtonElement>("incomeReport").disabled = !calculation;
-    if (calculation) reportContent = createReport(calculation);
+    if (!calculation) return;
+    reportContent = createReport(calculation);
+    report.disabled = false;
+  }
+
+  function synchronize(): void {
+    if (revision === Pack.revision && deals === pack.deals) return;
+    revision = Pack.revision;
+    deals = pack.deals;
+    const previous = burg.value;
+    const formerTarget = ensureEl<HTMLSelectElement>("incomeProvince").value;
+    populateProfiles();
+    const hadResult = Boolean(reportContent);
+    reportContent = "";
+    refreshTargets();
+    if (formerTarget.startsWith("controlled-") && formerTarget !== ensureEl<HTMLSelectElement>("incomeProvince").value) {
+      ensureEl<HTMLSelectElement>("incomeProvince").selectedIndex = -1;
+      button.disabled = true;
+      showResultMessage(ensureEl("incomeResult"), t("Choose a territory to calculate income."));
+    } else if (previous && previous !== burg.value) {
+      // Never substitute another owner's income for a deleted settlement.
+      burg.selectedIndex = -1;
+      button.disabled = true;
+      showResultMessage(ensureEl("incomeResult"), t("Choose a settlement to calculate income."));
+    } else if (hadResult) recalculate();
+  }
+
+  // Check only while this dialog exists, after all mutations in the current turn.
+  function watch(): void {
+    if (!panel.isConnected) return;
+    synchronize();
+    requestAnimationFrame(watch);
+  }
+  requestAnimationFrame(watch);
+  button.addEventListener("click", () => {
+    synchronize();
+    recalculate();
   });
-  ensureEl("incomeReport").addEventListener("click", () => downloadReport(reportContent));
+  report.addEventListener("click", () => {
+    synchronize();
+    if (reportContent) downloadReport(reportContent);
+  });
   Dialog.open(dialogId, {
     title: t("Income Calculator"),
     position: { my: "left bottom", at: "left+12 bottom-55", of: window },
@@ -109,9 +160,114 @@ function open(): void {
 }
 
 function populateProfiles(): void {
-  ensureEl<HTMLSelectElement>("incomeProfile").replaceChildren(
-    ...PROFILES.map(profile => new Option(profileName(profile), profile.id))
-  );
+  const select = ensureEl<HTMLSelectElement>("incomeProfile");
+  const previous = select.value;
+  const profiles = availableProfiles();
+  select.replaceChildren(...profiles.map(p => new Option(profileName(p), p.id)));
+  if (profiles.some(p => p.id === previous)) select.value = previous;
+}
+
+// Campaign classifications from the income workbook. Separate from territorial eligibility.
+const feudal = new Set(
+  "Азур|Айдо|Арагорн|Валлирия|Маркманштат|Ароса|Торак|Лао|Лирон|Малая Халдия|Мидория|Нордхельм|Октавия|Северная Халдия|Южная Халдия|Хильдхельм|Этельхельд|Королевство Горов".split(
+    "|"
+  )
+);
+const centralized = new Set("Восточная Халдия|Визнения|Гудрика|Йотунхельм|Каора|Кидо|Элей".split("|"));
+const regional = (id: string, name: string, territoryProduct: number, taxShare: number): Profile => ({
+  id,
+  name,
+  scope: "province",
+  territoryProduct,
+  taxShare
+});
+function stateProfiles(): Profile[] {
+  const stateId = +ensureEl<HTMLSelectElement>("incomeState").value;
+  const name = pack.states[stateId]?.name || "";
+  const city = PROFILES.filter(p => p.scope === "burg");
+  if (feudal.has(name)) return [...PROFILES.filter(p => p.id.startsWith("feudal")), ...city];
+  if (centralized.has(name))
+    return [...PROFILES.filter(p => p.id === "nonfeudalRuler" || p.id.startsWith("governor")), ...city];
+  const count = pack.provinces.filter(p => p?.i && !p.removed && p.state === stateId).length;
+  switch (name) {
+    case "Алтай":
+      const tark = regional("tark", "Глава клана", 0.15, 0.01 / Math.max(1, count));
+      return [tark, { ...tark, id: "tarkEstate", name: "Знать клана — отдельное поселение", scope: "burg" }];
+    case "Великая Орда":
+      return [
+        regional("clan", "Глава клана", 0.15, 1),
+        regional("headman", "Староста Драконьих хребтов", 1, 0.25),
+        { ...regional("clanEstate", "Знать клана — отдельное поселение", 0.15, 1), scope: "burg" }
+      ];
+    case "Визалия":
+      return [
+        regional("kgosi", "Кгоси", 0.2, 0.2),
+        regional("chief", "Вождь", 0.3, 0.3),
+        regional("rehir", "Рехир", 0.5, 0.5)
+      ];
+    case "Кёрсед":
+      return [{ id: "kersed", name: "Властитель — доход выбранного города", scope: "burg", taxShare: 0 }];
+    case "Элдия":
+      return [{ id: "elder", name: "Старейшина города", scope: "burg" }];
+    case "Миротворцы":
+      return [regional("peace", "Глава Миротворцев", 1, 1), regional("order", "Глава Ордена", 1, 1)];
+    default:
+      return city;
+  }
+}
+type Holding = (typeof pack.provinces)[number];
+const ranks: Record<string, string[]> = {
+  kgosi: ["кгоси"],
+  chief: ["вождь"],
+  rehir: ["рехир"]
+};
+function eligibleHolding(p: Holding, profile: Profile): boolean {
+  if (profile.id === "clanEstate") return p.formName === "Clan";
+  if (profile.scope === "burg") return true;
+  if (pack.states[p.state]?.name === "Йотунхельм" && p.name === "Галич") return false;
+  if (profile.id === "clan") return p.formName === "Clan";
+  if (profile.id === "headman") return p.name === "Драконьи хребты";
+  if (["feudalBaron","feudalLord","governorBaron","governorLord"].includes(profile.id)) {
+    const level = profile.id.endsWith("Lord") ? 2 : 1;
+    return provinceLevel(p.i) === level && territorialRole(p, level) === profile.id;
+  }
+  const forms = ranks[profile.id];
+  if (forms) {
+    if (pack.states[p.state]?.name === "Визалия" && p.formName === "Tribe" && !p.tags?.length) return true;
+    return forms.some(form => p.formName === form || p.tags?.includes(form));
+  }
+  if (profile.id === "order") return p.name === "Орден";
+  if (profile.id === "peace") return p.name === "Миротворцы";
+  if (profile.id === "governorCounty" || profile.id === "feudalCounty")
+    return !provinceLevel(p.i) && (!p.liege || ["County", "Earldom"].includes(p.formName));
+  return profile.scope !== "state" || !p.liege;
+}
+
+function territorialRole(province: Holding, level: number) {
+  const name = pack.states[province.state].name;
+  if (name === "Визалия") return level === 1 ? "chief" : "rehir";
+  const title = level === 1 ? "Baron" : "Lord";
+  if (feudal.has(name)) return "feudal" + title;
+  return centralized.has(name) ? "governor" + title : "";
+}
+
+function controlledFor(profile: Profile, state: number) {
+  return territories().filter(area => {
+    const province = pack.provinces[area.province];
+    return province.state === state && territorialRole(province, isLordship(area) ? 2 : 1) === profile.id;
+  });
+}
+
+function availableProfiles(): Profile[] {
+  const state = +ensureEl<HTMLSelectElement>("incomeState").value;
+  const holdings = pack.provinces.filter(p => p?.i && !p.removed && p.state === state);
+  return stateProfiles().flatMap<Profile>(profile => {
+    if (!["feudalLord", "feudalBaron", "governorLord", "governorBaron"].includes(profile.id)) return [profile];
+    const estate: Profile = {
+      ...profile, id: profile.id + "Estate", scope: "burg", name: profileName(profile) + " — отдельное поселение"
+    };
+    return holdings.some(p => eligibleHolding(p, profile)) || controlledFor(profile,state).length ? [profile, estate] : [estate];
+  });
 }
 
 function populateStates(): void {
@@ -127,38 +283,49 @@ function populateStates(): void {
 
 function refreshTargets(): void {
   const profile = getProfile();
-  const levelSelect = ensureEl<HTMLSelectElement>("incomeLevel");
-  const level = levelSelect.value as TargetMode;
-  ensureEl<HTMLOptionElement>("incomeCountryOption").hidden = profile.scope !== "state";
-  if (profile.scope !== "state" && level === "country") levelSelect.value = "region";
-  ensureEl("incomeStateRow").hidden = profile.scope === "burg";
-  ensureEl("incomeProvinceRow").hidden =
-    profile.scope === "burg" || (level === "country" && profile.scope === "province");
-  ensureEl("incomeLevelRow").hidden = profile.scope === "burg";
-  ensureEl("incomeBurgRow").hidden = profile.scope !== "burg" && level !== "settlement";
+  const ruler = profile.scope === "state";
+  const owner = profile.scope === "burg";
+  const clanEstate = profile.id === "clanEstate";
+  ensureEl("incomeBurgRow").hidden = !owner;
+  ensureEl("incomeProvinceRow").querySelector("label")!.textContent = ruler ? t("Direct holding") : t("Territory");
 
   const stateId = +ensureEl<HTMLSelectElement>("incomeState").value;
   const provinceSelect = ensureEl<HTMLSelectElement>("incomeProvince");
   const currentProvince = provinceSelect.value;
   const provinces = pack.provinces.filter(province => province?.i && !province.removed && province.state === stateId);
+  const eligible = provinces.filter(province => eligibleHolding(province, profile));
   provinceSelect.replaceChildren(
-    ...(profile.scope === "state" ? [new Option(t("Entire state"), "")] : []),
-    ...provinces.map(province => new Option(province.fullName || province.name, String(province.i)))
+    ...(ruler ? [new Option(t("No direct holding"), "")] : owner && !clanEstate ? [new Option("Все территории (фильтр)", "")] : []),
+    ...eligible.map(province => new Option(province.fullName || province.name, String(province.i)))
   );
-  if (Array.from(provinceSelect.options).some(option => option.value === currentProvince))
+  for (const area of controlledFor(profile,stateId)) {
+    const parent = options.map.controlledTerritories?.find(t => t.id === area.parent);
+    const path = [pack.provinces[area.province].name, parent?.name, area.name].filter(Boolean).join(" → ");
+    provinceSelect.add(new Option(rank(area)+" · "+path, "controlled-"+area.id));
+  }
+  if (provinceSelect.dataset.scope === profile.scope && Array.from(provinceSelect.options).some(o=>o.value===currentProvince))
     provinceSelect.value = currentProvince;
+  provinceSelect.dataset.scope = profile.scope;
 
   const burgSelect = ensureEl<HTMLSelectElement>("incomeBurg");
   const currentBurg = burgSelect.value;
-  const burgs = pack.burgs.filter(burg => burg?.i && !burg.removed && burg.state === stateId);
-  let visibleBurgs = burgs;
-  if (profile.scope !== "burg" && level === "settlement" && provinceSelect.value) {
-    const territoryIds = getTerritoryIds(+provinceSelect.value, stateId);
-    visibleBurgs = burgs.filter(burg => territoryIds.has(pack.cells.province[burg.cell]));
+  burgSelect.replaceChildren();
+  if (owner && (!clanEstate || provinceSelect.value)) {
+    const ids = provinceSelect.value ? getTerritoryIds(+provinceSelect.value, stateId) : null;
+    const burgs = pack.burgs.filter(
+      burg => burg?.i && !burg.removed && burg.state === stateId && (!ids || ids.has(pack.cells.province[burg.cell]))
+    );
+    burgSelect.replaceChildren(...burgs.map(burg => new Option(burg.name || `Burg ${burg.i}`, String(burg.i))));
+    if (burgs.some(b => String(b.i) === currentBurg)) burgSelect.value = currentBurg;
   }
-  burgSelect.replaceChildren(...visibleBurgs.map(burg => new Option(burg.name || `Burg ${burg.i}`, String(burg.i))));
-  if (Array.from(burgSelect.options).some(option => option.value === currentBurg)) burgSelect.value = currentBurg;
+  const empty = owner ? !burgSelect.value : !ruler && !provinceSelect.value;
+  ensureEl<HTMLButtonElement>("incomeCalculate").disabled = empty || !stateId;
   ensureEl("incomeResult").replaceChildren();
+  if (empty)
+    showResultMessage(
+      ensureEl("incomeResult"),
+      owner ? t("No settlements in this selection.") : t("No mapped holding for this role.")
+    );
   ensureEl<HTMLButtonElement>("incomeReport").disabled = true;
 }
 
@@ -181,8 +348,8 @@ function getTerritoryIds(rootId: number, stateId: number): Set<number> {
 function calculate(): IncomeTreeResult | null {
   const profile = getProfile();
   const result = ensureEl("incomeResult");
-  const level = ensureEl<HTMLSelectElement>("incomeLevel").value as TargetMode;
-  if (profile.scope === "burg" || level === "settlement") return calculateBurg(result, profile);
+  if (profile.id !== ensureEl<HTMLSelectElement>("incomeProfile").value) return null;
+  if (profile.scope === "burg") return calculateBurg(result, profile);
 
   const stateId = +ensureEl<HTMLSelectElement>("incomeState").value;
   const state = pack.states[stateId];
@@ -191,15 +358,31 @@ function calculate(): IncomeTreeResult | null {
     showResultMessage(result, t("Run the economy regeneration before calculating income."));
     return null;
   }
-  const provinceId = +ensureEl<HTMLSelectElement>("incomeProvince").value || 0;
-  if (profile.scope === "province" && !provinceId) {
+  const target = ensureEl<HTMLSelectElement>("incomeProvince").value;
+  if (target.startsWith("controlled-")) {
+    const area = controlledFor(profile,stateId).find(t => "controlled-"+t.id === target);
+    if (!area) {
+      showResultMessage(result, t("Choose a territory to calculate income."));
+      return null;
+    }
+    const calculation = calculateIncomeTree(buildControlledTree(area,profile));
+    renderSummary(result,calculation);
+    return calculation;
+  }
+  const provinceId = +target || 0;
+  const province = pack.provinces[provinceId];
+  if (
+    provinceId
+      ? !province || province.removed || province.state !== stateId || !eligibleHolding(province, profile)
+      : profile.scope === "province"
+  ) {
     showResultMessage(result, t("Choose a territory to calculate income."));
     return null;
   }
   const ledger = buildSettlementLedger();
   const areas = buildTerritoryAreaIndex(stateId);
   const root =
-    level === "country" || (profile.scope === "state" && !provinceId)
+    profile.scope === "state"
       ? buildStateTree(stateId, profile, provinceId, ledger, areas)
       : buildProvinceTree(provinceId, stateId, profile, provinceId, ledger, areas);
   if (!root) {
@@ -214,7 +397,16 @@ function calculate(): IncomeTreeResult | null {
 function calculateBurg(result: HTMLElement, profile: Profile): IncomeTreeResult | null {
   const burgId = +ensureEl<HTMLSelectElement>("incomeBurg").value;
   const burg = pack.burgs[burgId];
-  if (!burg || burg.removed) {
+  const stateId = +ensureEl<HTMLSelectElement>("incomeState").value;
+  const filterId = +ensureEl<HTMLSelectElement>("incomeProvince").value;
+  if (
+    !burgId ||
+    !burg ||
+    burg.removed ||
+    burg.state !== stateId ||
+    (profile.id === "clanEstate" && pack.provinces[filterId]?.formName !== "Clan") ||
+    (filterId && !isInTerritory(pack.cells.province[burg.cell], filterId, stateId))
+  ) {
     showResultMessage(result, t("Choose a settlement to calculate income."));
     return null;
   }
@@ -222,16 +414,28 @@ function calculateBurg(result: HTMLElement, profile: Profile): IncomeTreeResult 
     showResultMessage(result, t("Run the economy regeneration before calculating income."));
     return null;
   }
-  const provinceId = pack.cells.province[burg.cell];
-  const territoryId = +ensureEl<HTMLSelectElement>("incomeProvince").value || 0;
   const node = buildSettlementNode(
     burgId,
     profile,
-    isDirectTerritory(provinceId, territoryId, burg.state || 0),
+    false,
     "",
     buildSettlementLedger(),
     buildTerritoryAreaIndex(burg.state || 0)
   );
+  if (profile.id === "elder") {
+    const capitalElder = burg.name?.toLowerCase() === "аланлагос";
+    node.taxRate = capitalElder ? 0.64 : 0.01;
+    if (capitalElder) {
+      const territory = Accounts.ofProvince(pack.cells.province[burg.cell]);
+      if (territory) {
+        node.taxesBase = sumTaxParts([territory.taxes]);
+        node.taxSource = taxBreakdown(territory.taxes);
+      }
+    } else {
+      node.taxesBase = sumTaxParts([Accounts.getBudget(stateId)]);
+      node.taxSource = t("State taxes");
+    }
+  }
   const calculation = calculateIncomeTree(node);
   renderSummary(result, calculation);
   return calculation;
@@ -245,16 +449,21 @@ function buildStateTree(
   areas: Map<number, number>
 ): IncomeTreeNode {
   const state = pack.states[stateId];
-  const stateAccounts = Accounts.ofState(stateId)!;
+
   const provinces = pack.provinces.filter(province => province?.i && !province.removed && province.state === stateId);
-  const roots = provinces.filter(province => !provinces.some(other => other.i === province.liege));
+  const roots = provinces.filter(
+    province => !provinces.some(other => other.i === province.liege) && eligibleHolding(province, profile)
+  );
   const children = roots
     .map(province => buildProvinceTree(province.i, stateId, profile, directProvinceId, ledger, areas))
     .filter((node): node is IncomeTreeNode => Boolean(node));
   const provinceAccounts = provinces
     .map(province => Accounts.ofProvince(province.i))
     .filter((account): account is NonNullable<typeof account> => Boolean(account));
-  const assignedProduct = provinceAccounts.reduce((total, account) => total + account.product, 0);
+  const assigned = new Set(provinces.map(p => p.i));
+  const unassignedProduct = pack.burgs
+    .filter(b => b?.i && !b.removed && b.state === stateId && !assigned.has(pack.cells.province[b.cell]))
+    .reduce((total, b) => total + (ledger.get(b.i)?.product ?? 0), 0);
   const provinceTaxes = sumTaxBreakdown(provinceAccounts.map(account => account.taxes));
   const budget = Accounts.getBudget(stateId);
   const remainder = {
@@ -269,8 +478,8 @@ function buildStateTree(
     name: state.fullName || state.name,
     kind: t("Country"),
     parent: "",
-    productBase: stateAccounts.product - assignedProduct,
-    productSource: t("State accounts less recursively calculated regions"),
+    productBase: unassignedProduct,
+    productSource: t("Settlements outside provinces"),
     productRate: profile.totalProduct || 0,
     taxesBase: sumTaxParts([remainder]),
     taxSource: taxBreakdown(remainder),
@@ -297,6 +506,7 @@ function buildProvinceTree(
   const province = pack.provinces[provinceId];
   const accounts = Accounts.ofProvince(provinceId);
   if (!province || province.removed || !accounts) return null;
+  if (profile.scope === "state" && pack.states[stateId].name === "Йотунхельм" && province.name === "Галич") return null;
   const subProvinces = pack.provinces.filter(
     child => child?.i && !child.removed && child.state === stateId && child.liege === provinceId
   );
@@ -316,7 +526,7 @@ function buildProvinceTree(
       .map(child => buildProvinceTree(child.i, stateId, profile, directProvinceId, ledger, areas))
       .filter((node): node is IncomeTreeNode => Boolean(node))
   ];
-  const burgProduct = burgs.reduce((total, burg) => total + (ledger.get(burg.i)?.product || 0), 0);
+
   const burgTaxes = sumTaxBreakdown(burgs.map(burg => ledger.get(burg.i)));
   const localTaxes = {
     salesTax: accounts.taxes.salesTax - burgTaxes.salesTax,
@@ -334,8 +544,8 @@ function buildProvinceTree(
     parent: province.liege
       ? pack.provinces[province.liege]?.fullName || pack.provinces[province.liege]?.name || ""
       : "",
-    productBase: accounts.product - burgProduct,
-    productSource: t("Province accounts less settlement product; residual includes rural production."),
+    productBase: 0,
+    productSource: t("Settlement product is included in settlement rows."),
     productRate: rates.product,
     taxesBase: sumTaxParts([localTaxes]),
     taxSource: taxBreakdown(localTaxes),
@@ -350,6 +560,30 @@ function buildProvinceTree(
       t("Settlement rows use their own product and credited taxes; no equal-per-settlement division is used.")
     ],
     children
+  };
+}
+
+// A barony already includes all cells of its lordships. Never add them twice.
+function buildControlledTree(area: Territory, profile: Profile): IncomeTreeNode {
+  const province = pack.provinces[area.province];
+  const parent = options.map.controlledTerritories?.find(t => t.id === area.parent);
+  const ledger = buildSettlementLedger();
+  const rates = ratesFor(profile,true);
+  const paid = ruralTaxRates();
+  const cells = new Set(area.cells);
+  const size = area.cells.reduce((sum,c)=>sum+pack.cells.area[c],0);
+  const areas = new Map([[area.province,size]]);
+  const pollTax = area.cells.reduce((sum,c) => sum + (pack.cells.pop[c] || 0) *
+    (paid.get(pack.cells.market[c])?.get(province.state) || 0), 0);
+  return {
+    name: area.name, kind: rank(area), parent: parent?.name ?? province.name,
+    productBase: 0, productRate: rates.product,
+    productSource: t("Settlement product is included in settlement rows."),
+    taxesBase: pollTax, taxRate: rates.tax,
+    taxSource: t("Poll tax"),
+    explanation: "Сельская подать распределена по населению внутри рынка. Города учтены по одному разу.",
+    children: pack.burgs.filter(b=>b?.i && !b.removed && b.state===province.state && cells.has(b.cell))
+      .map(b=>buildSettlementNode(b.i,profile,true,area.name,ledger,areas))
   };
 }
 
@@ -541,11 +775,11 @@ function reportNumber(value: number): string {
 function ratesFor(profile: Profile, direct: boolean): { product: number; tax: number } {
   const product =
     profile.scope === "burg"
-      ? 1
+      ? profile.territoryProduct ?? 1
       : profile.scope === "state"
         ? (profile.totalProduct || 0) + (direct ? profile.directProduct || 0 : 0)
         : profile.territoryProduct || 0;
-  return { product, tax: profile.scope === "burg" ? 1 : profile.taxShare || 0 };
+  return { product, tax: profile.taxShare ?? (profile.scope === "burg" ? 1 : 0) };
 }
 
 function isInTerritory(provinceId: number, territoryId: number, stateId: number): boolean {
@@ -569,9 +803,9 @@ function renderSummary(result: HTMLElement, calculation: IncomeTreeResult): void
   result.innerHTML = [
     row(t("Product base from recursive sum"), total.productBase),
     row(t("Tax base from recursive sum"), total.taxesBase),
+    note(`Доход от продукта ×${PAYOUT_MULTIPLIER} · налоги по ставке роли`),
     row(t("Product income from all rows"), total.productIncome),
     row(t("Tax income from all rows"), total.taxIncome),
-    totalRow(t("Income per day"), total.daily),
     totalRow(t("Income per game month"), total.monthly),
     note(t("The report explains settlement, region and state rows, area shares, rates and tax attribution."))
   ].join("");
@@ -593,7 +827,6 @@ function createReport(calculation: IncomeTreeResult): string {
       node.taxSource,
       `${rn(node.taxRate * 100, 2)}%`,
       reportNumber(own.taxIncome),
-      reportNumber(own.daily),
       reportNumber(own.monthly),
       node.explanation
     ]);
@@ -601,7 +834,6 @@ function createReport(calculation: IncomeTreeResult): string {
       rows.push([
         t("Calculation source"),
         `${"  ".repeat(depth + 1)}${detail}`,
-        "",
         "",
         "",
         "",
@@ -628,14 +860,12 @@ function createReport(calculation: IncomeTreeResult): string {
         "",
         "",
         reportNumber(total.taxIncome),
-        reportNumber(total.daily),
         reportNumber(total.monthly),
         t("Subtotal adds the local row and all recursively calculated children.")
       ]);
   };
   addNode(calculation);
   const profile = getProfile();
-  const level = ensureEl<HTMLSelectElement>("incomeLevel").value as TargetMode;
   const stateName = ensureEl<HTMLSelectElement>("incomeState").selectedOptions[0]?.textContent || "";
   const territoryName = ensureEl<HTMLSelectElement>("incomeProvince").selectedOptions[0]?.textContent || "";
   const burgName = ensureEl<HTMLSelectElement>("incomeBurg").selectedOptions[0]?.textContent || "";
@@ -651,21 +881,21 @@ function createReport(calculation: IncomeTreeResult): string {
     t("Tax source and attribution"),
     t("Tax rate"),
     t("Tax income"),
-    t("Total per day"),
     t("Total per game month"),
     t("Why this value is included")
   ];
   return [
     [t("Income report"), ""],
+    ["Множитель дохода от продукта", `×${PAYOUT_MULTIPLIER}`],
     [t("Role"), profileName(profile)],
     [t("State"), stateName],
-    [t("Territory"), territoryName],
-    [t("Settlement"), level === "settlement" || profile.scope === "burg" ? burgName : ""],
+    [profile.scope === "state" ? t("Direct holding") : t("Territory"), territoryName],
+    [t("Settlement"), profile.scope === "burg" ? burgName : ""],
     [
       t("Calculation target"),
-      profile.scope === "burg" || level === "settlement"
+      profile.scope === "burg"
         ? t("Individual settlement")
-        : level === "country" || (profile.scope === "state" && !territoryName)
+        : profile.scope === "state"
           ? t("Entire state")
           : t("Entire region")
     ],
@@ -696,7 +926,8 @@ function downloadReport(report: string): void {
 }
 
 function getProfile(): Profile {
-  return PROFILES.find(profile => profile.id === ensureEl<HTMLSelectElement>("incomeProfile").value) || PROFILES[0];
+  const profiles = availableProfiles();
+  return profiles.find(profile => profile.id === ensureEl<HTMLSelectElement>("incomeProfile").value) || profiles[0];
 }
 
 function profileName(profile: Profile): string {
@@ -711,7 +942,7 @@ function profileName(profile: Profile): string {
     governorLord: "Governor (lordship)",
     burgOwner: "Burg owner"
   };
-  return t(labels[profile.id]);
+  return labels[profile.id] ? t(labels[profile.id]) : profile.name;
 }
 
 function row(label: string, value: number): string {

@@ -5,6 +5,7 @@ import type { CultureType } from "@/data/culture-types";
 export type DemandCategory = "food" | "utilities" | "construction" | "military" | "luxury";
 
 export interface Good {
+  integration?: { states?: number[]; local?: boolean; automatic?: boolean };
   i: number;
 
   // generation
@@ -57,6 +58,7 @@ export type Market = {
 
 /** A market's rural day: earnings, purchases, unsold produce, poll tax owed and paid by state */
 export type RuralDay = {
+  localIncome?: number; // service income outside the commodity market
   earned: number;
   spent: number;
   bought: [goodId: number, units: number][];
@@ -65,8 +67,8 @@ export type RuralDay = {
   pollTax?: [stateId: number, owed: number, paid: number][];
 };
 
-/** sale, input, demand, kept, order: named by DEAL_KINDS */
-export type DealKind = 0 | 1 | 2 | 3 | 4;
+/** sale, input, demand, kept, order, surplus, investment: named by DEAL_KINDS */
+export type DealKind = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 /** A burg's trade with a market in one good and kind, summed over the run; id: pack.deals index */
 export type Deal = [
@@ -78,7 +80,8 @@ export type Deal = [
   price: number, // average per unit
   tax: number, // sales tax: the burg's on a sale, the selling market's on a purchase
   tariff: number, // the importer's, on an import
-  carriage: number // average per unit, between the market's center and the burg, in the price
+  carriage: number, // average per unit, in the price
+  marginRate?: number // negotiated rate at settlement
 ];
 
 /** One trade's amounts: price and carriage per unit, tax and tariff in total */

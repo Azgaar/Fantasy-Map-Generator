@@ -7,26 +7,8 @@ import { ensureEl } from "@/utils/node-utils";
 const TEMPLATE = /* html */ `
   <div class="separator">${t("Edit")}</div>
   <div class="grid">
-    <button id="editBiomesButton" data-tip="${t("Biomes Editor")}" data-shortcut="Shift + B">
-      ${t("Biomes")}
-    </button>
     <button id="overviewBurgsButton" data-tip="${t("Burgs Overview")}" data-shortcut="Shift + T">
       ${t("Burgs")}
-    </button>
-    <button
-      id="editCoastlineSettings"
-      data-tip="${t("Coastline Settings")}"
-    >
-      ${t("Coastlines")}
-    </button>
-    <button id="openChronicleButton" data-tip="${t("Chronicle: events history")}">
-      ${t("Chronicle")}
-    </button>
-    <button id="editCulturesButton" data-tip="${t("Cultures Editor")}" data-shortcut="Shift + C">
-      ${t("Cultures")}
-    </button>
-    <button id="editDevelopmentButton" data-tip="${t("Development Editor")}" data-shortcut="Shift + X">
-      ${t("Development")}
     </button>
     <button
       id="editDiplomacyButton"
@@ -35,57 +17,15 @@ const TEMPLATE = /* html */ `
     >
       ${t("Diplomacy")}
     </button>
-    <button id="editEmblemButton" data-tip="${t("Edit Emblem")}" data-shortcut="Shift + Y">
-      ${t("Emblems")}
-    </button>
-    <button id="overviewFeaturesButton" data-tip="${t("Geographical Features Overview")}" data-shortcut="Shift + F">
-      ${t("Features")}
-    </button>
     <button id="editGoods" data-tip="${t("Goods Editor")}" data-shortcut="Shift + G">${t("Goods")}</button>
-    <button
-      id="editHeightmapButton"
-      data-tip="${t("Click to open Heightmap customization menu")}"
-      data-shortcut="Shift + H"
-    >
-      ${t("Heightmap")}
-    </button>
     <button id="overviewMarkersButton" data-tip="${t("Markers Overview")}" data-shortcut="Shift + K">
       ${t("Markers")}
-    </button>
-    <button id="overviewMarketsButton" data-tip="${t("Markets Overview")}">
-      ${t("Markets")}
     </button>
     <button id="editMeasurersButton" data-tip="${t("Measurers Editor")}" data-shortcut="Shift + =">
       ${t("Measurers")}
     </button>
-    <button id="overviewLabelsButton" data-tip="${t("Labels Overview")}" data-shortcut="Shift + L">
-      ${t("Labels")}
-    </button>
-    <button
-      id="overviewMilitaryButton"
-      data-tip="${t("Military Overview")}"
-      data-shortcut="Shift + M"
-    >
-      ${t("Military")}
-    </button>
-    <button id="editNamesBaseButton" data-tip="${t("Namesbases Overview")}" data-shortcut="Shift + N">
-      ${t("Namesbase")}
-    </button>
-    <button id="editNotesButton" data-tip="${t("Notes Editor")}" data-shortcut="Shift + O">${t("Notes")}</button>
     <button id="editProvincesButton" data-tip="${t("Provinces Editor")}" data-shortcut="Shift + P">
       ${t("Provinces")}
-    </button>
-    <button id="editReligions" data-tip="${t("Religions Editor")}" data-shortcut="Shift + R">
-      ${t("Religions")}
-    </button>
-    <button id="overviewRiversButton" data-tip="${t("Rivers Overview")}" data-shortcut="Shift + V">
-      ${t("Rivers")}
-    </button>
-    <button id="overviewRoutesButton" data-tip="${t("Routes Overview")}" data-shortcut="Shift + U">
-      ${t("Routes")}
-    </button>
-    <button id="overviewJourneysButton" data-tip="${t("Journeys Overview")}" data-shortcut="Shift + J">
-      ${t("Journeys")}
     </button>
     <button id="editStatesButton" data-tip="${t("States Editor")}" data-shortcut="Shift + S">
       ${t("States")}
@@ -93,74 +33,132 @@ const TEMPLATE = /* html */ `
     <button id="editTradeAnimationButton" data-tip="${t("Trade Animation Editor")}">
       ${t("Trade")}
     </button>
-    <button id="editUnitsButton" data-tip="${t("Units Editor")}" data-shortcut="Shift + Q">${t("Units")}</button>
-    <button id="editZonesButton" data-tip="${t("Zones Editor")}" data-shortcut="Shift + Z">${t("Zones")}</button>
   </div>
+  <details>
+    <summary>${t("More")}</summary>
+    <div class="grid">
+      <button id="editBiomesButton" data-tip="${t("Biomes Editor")}" data-shortcut="Shift + B">
+        ${t("Biomes")}
+      </button>
+      <button
+        id="editCoastlineSettings"
+        data-tip="${t("Coastline Settings")}"
+      >
+        ${t("Coastlines")}
+      </button>
+      <button id="openChronicleButton" data-tip="${t("Chronicle: events history")}">
+        ${t("Chronicle")}
+      </button>
+      <button id="editCulturesButton" data-tip="${t("Cultures Editor")}" data-shortcut="Shift + C">
+        ${t("Cultures")}
+      </button>
+      <button id="editDevelopmentButton" data-tip="${t("Development Editor")}" data-shortcut="Shift + X">
+        ${t("Development")}
+      </button>
+      <button id="editEmblemButton" data-tip="${t("Edit Emblem")}" data-shortcut="Shift + Y">
+        ${t("Emblems")}
+      </button>
+      <button id="overviewFeaturesButton" data-tip="${t("Geographical Features Overview")}" data-shortcut="Shift + F">
+        ${t("Features")}
+      </button>
+      <button
+        id="editHeightmapButton"
+        data-tip="${t("Click to open Heightmap customization menu")}"
+        data-shortcut="Shift + H"
+      >
+        ${t("Heightmap")}
+      </button>
+      <button id="overviewMarketsButton" data-tip="${t("Markets Overview")}">
+        ${t("Markets")}
+      </button>
+      <button id="overviewLabelsButton" data-tip="${t("Labels Overview")}" data-shortcut="Shift + L">
+        ${t("Labels")}
+      </button>
+      
+      <button id="editNamesBaseButton" data-tip="${t("Namesbases Overview")}" data-shortcut="Shift + N">
+        ${t("Namesbase")}
+      </button>
+      <button id="editNotesButton" data-tip="${t("Notes Editor")}" data-shortcut="Shift + O">${t("Notes")}</button>
+      <button id="editReligions" data-tip="${t("Religions Editor")}" data-shortcut="Shift + R">
+        ${t("Religions")}
+      </button>
+      <button id="overviewRiversButton" data-tip="${t("Rivers Overview")}" data-shortcut="Shift + V">
+        ${t("Rivers")}
+      </button>
+      <button id="overviewRoutesButton" data-tip="${t("Routes Overview")}" data-shortcut="Shift + U">
+        ${t("Routes")}
+      </button>
+      <button id="editUnitsButton" data-tip="${t("Units Editor")}" data-shortcut="Shift + Q">${t("Units")}</button>
+      <button id="editZonesButton" data-tip="${t("Zones Editor")}" data-shortcut="Shift + Z">${t("Zones")}</button>
+    </div>
+  </details>
   <div class="separator">${t("Regenerate")}</div>
-  <div id="regenerateFeature" class="grid">
-    <button
-      id="regenerateBurgs"
-      data-tip="${sentences(t("Click to regenerate all unlocked burgs and routes, then markets and production"), t("States will remain as they are"), t("Note: burgs are only generated in populated areas with culture assigned"))}"
-    >
-      ${t("Burgs")}
-    </button>
-    <button id="regenerateCultures" data-tip="${t("Click to regenerate non-locked cultures")}">${t("Cultures")}</button>
-    <button
-      id="regenerateEconomy"
-      data-tip="${t("Open regeneration dialog")}"
-    >
-      ${t("Economy")}
-    </button>
-    <button id="regenerateEmblems" data-tip="${t("Click to regenerate all emblems")}">${t("Emblems")}</button>
-    <button id="regenerateIce" data-tip="${t("Click to regenerate icebergs and glaciers")}">${t("Ice")}</button>
-    <button
-      id="regenerateStateLabels"
-      data-tip="${t("Click to update state labels placement based on current borders")}"
-    >
-      ${t("State Labels")}
-    </button>
-    <button id="regenerateMarkers" data-tip="${t("Click to configure markers generation and regenerate unlocked markers")}">
-      ${t("Markers")}
-    </button>
-    <button
-      id="regenerateMilitary"
-      data-tip="${t("Recalculate military forces based on current options")}"
-    >
-      ${t("Military")}
-    </button>
-    <button id="regeneratePopulation" data-tip="${t("Click to recalculate rural and urban population")}">
-      ${t("Population")}
-    </button>
-    <button
-      id="regenerateProvinces"
-      data-tip="${sentences(t("Click to select states and regenerate their non-locked provinces"), t("States will remain as they are"))}"
-    >
-      ${t("Provinces")}
-    </button>
-    <button
-      id="regenerateReliefIcons"
-      data-tip="${t("Click to regenerate all relief icons based on current cell biome and elevation")}"
-    >
-      ${t("Relief")}
-    </button>
-    <button id="regenerateReligions" data-tip="${t("Click to regenerate non-locked religions")}">${t("Religions")}</button>
-    <button id="regenerateRivers" data-tip="${t("Click to regenerate all rivers (restore default state)")}">
-      ${t("Rivers")}
-    </button>
-    <button id="regenerateRoutes" data-tip="${t("Click to regenerate all unlocked routes")}">${t("Routes")}</button>
-    <button
-      id="regenerateStates"
-      data-tip="${t("Click to regenerate non-locked states. Emblems, military forces and production will be regenerated as well, burgs will remain as they are, but capitals will be different")}"
-    >
-      ${t("States")}
-    </button>
-    <button
-      id="regenerateZones"
-      data-tip="${t("Click to regenerate zones. Hold Ctrl and click to set zones number multiplier")}"
-    >
-      ${t("Zones")}
-    </button>
+  <div class="grid monthActions">
+    <button id="advanceAuroraMonth" data-tip="${t("New month")}">${t("New month")}</button>
+    <button id="undoAuroraMonth" data-tip="${t("Undo month")}">${t("Undo month")}</button>
   </div>
+  <details>
+    <summary>${t("More")}</summary>
+    <div id="regenerateFeature" class="grid">
+      <button
+        id="regenerateBurgs"
+        data-tip="${sentences(t("Click to regenerate all unlocked burgs and routes, then markets and production"), t("States will remain as they are"), t("Note: burgs are only generated in populated areas with culture assigned"))}"
+      >
+        ${t("Burgs")}
+      </button>
+      <button id="regenerateCultures" data-tip="${t("Click to regenerate non-locked cultures")}">${t("Cultures")}</button>
+      <button
+        id="regenerateEconomy"
+        data-tip="${t("Open regeneration dialog")}"
+      >
+        ${t("Economy")}
+      </button>
+      <button id="regenerateEmblems" data-tip="${t("Click to regenerate all emblems")}">${t("Emblems")}</button>
+      <button id="regenerateIce" data-tip="${t("Click to regenerate icebergs and glaciers")}">${t("Ice")}</button>
+      <button
+        id="regenerateStateLabels"
+        data-tip="${t("Click to update state labels placement based on current borders")}"
+      >
+        ${t("State Labels")}
+      </button>
+      <button id="regenerateMarkers" data-tip="${t("Click to configure markers generation and regenerate unlocked markers")}">
+        ${t("Markers")}
+      </button>
+      
+      <button id="regeneratePopulation" data-tip="${t("Click to recalculate rural and urban population")}">
+        ${t("Population")}
+      </button>
+      <button
+        id="regenerateProvinces"
+        data-tip="${sentences(t("Click to select states and regenerate their non-locked provinces"), t("States will remain as they are"))}"
+      >
+        ${t("Provinces")}
+      </button>
+      <button
+        id="regenerateReliefIcons"
+        data-tip="${t("Click to regenerate all relief icons based on current cell biome and elevation")}"
+      >
+        ${t("Relief")}
+      </button>
+      <button id="regenerateReligions" data-tip="${t("Click to regenerate non-locked religions")}">${t("Religions")}</button>
+      <button id="regenerateRivers" data-tip="${t("Click to regenerate all rivers (restore default state)")}">
+        ${t("Rivers")}
+      </button>
+      <button id="regenerateRoutes" data-tip="${t("Click to regenerate all unlocked routes")}">${t("Routes")}</button>
+      <button
+        id="regenerateStates"
+        data-tip="${t("Click to regenerate non-locked states. Emblems, military forces and production will be regenerated as well, burgs will remain as they are, but capitals will be different")}"
+      >
+        ${t("States")}
+      </button>
+      <button
+        id="regenerateZones"
+        data-tip="${t("Click to regenerate zones. Hold Ctrl and click to set zones number multiplier")}"
+      >
+        ${t("Zones")}
+      </button>
+    </div>
+  </details>
   <div class="separator">${t("Add")}</div>
   <div id="addFeature" class="grid">
     <button
@@ -212,7 +210,7 @@ const TEMPLATE = /* html */ `
   </div>
   <div class="separator">${t("Create")}</div>
   <div class="grid">
-    <button id="openSubmapTool" data-tip="${t("Click to generate a submap from the current viewport")}">${t("Submap")}</button>
+    
     <button id="openTransformTool" data-tip="${t("Click to transform the map")}">${t("Transform")}</button>
     <button id="openWrapTool" data-tip="${t("Adjust cell shapes with a brush")}">${t("Wrap")}</button>
   </div>

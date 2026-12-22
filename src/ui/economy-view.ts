@@ -600,7 +600,7 @@ export function getDemand(burg: Burg): { covered: number[]; targets: number[] } 
   return { covered, targets };
 }
 
-type Flows = { sales: number; ingredients: number; consumption: number };
+type Flows = { sales: number; ingredients: number; investment: number; consumption: number };
 
 /** The deals' money flows by burg id, and the margins by market id, in one pass */
 export function getFlows(): { burgs: Map<number, Flows>; margins: Map<number, number> } {
@@ -609,10 +609,11 @@ export function getFlows(): { burgs: Map<number, Flows>; margins: Map<number, nu
   for (const deal of pack.deals) {
     const [burgId, marketId, , kind, units, price, tax, tariff] = deal;
     margins.set(marketId, (margins.get(marketId) || 0) + Deals.getMargin(deal));
-    const flows = burgs.get(burgId) ?? { sales: 0, ingredients: 0, consumption: 0 };
+    const flows = burgs.get(burgId) ?? { sales: 0, ingredients: 0, investment: 0, consumption: 0 };
     burgs.set(burgId, flows);
-    if (kind === DEAL_KINDS.sale) flows.sales += units * price - tax - tariff;
+    if (kind === DEAL_KINDS.sale || kind === DEAL_KINDS.surplus) flows.sales += units * price - tax - tariff;
     else if (kind === DEAL_KINDS.input) flows.ingredients -= units * price;
+    else if (kind === DEAL_KINDS.investment) flows.investment -= units * price;
     else if (kind === DEAL_KINDS.demand) flows.consumption -= units * price; // a state order is the state's money
   }
   return { burgs, margins };
@@ -623,7 +624,7 @@ export function getBalance(burg: Burg, { burgs, margins }: ReturnType<typeof get
   const market = Markets.ofBurg(burg);
   const isCenter = market?.centerBurgId === burg.i;
   return {
-    ...(burgs.get(burg.i!) ?? { sales: 0, ingredients: 0, consumption: 0 }),
+    ...(burgs.get(burg.i!) ?? { sales: 0, ingredients: 0, investment: 0, consumption: 0 }),
     pollTax: -(burg.pollTaxPaid || 0),
     license: isCenter ? -(market.feePaid || 0) : 0,
     margin: isCenter ? (market.rural?.margin || 0) + (margins.get(market.i) || 0) : 0
@@ -640,6 +641,7 @@ export const BURG_FIGURES = [
   ...DEMAND_PRIORITY.map(category => `${category[0].toUpperCase()}${category.slice(1)} Covered %`),
   "Sales",
   "Ingredients",
+  "Investment",
   "Consumption",
   "Poll Tax Paid",
   "Market License",
@@ -670,6 +672,7 @@ export function getBurgFigures(burg: Burg, flows = getFlows()): (string | number
     ...targets.map((target, index) => (target ? rn(Math.min(1, covered[index] / target) * 100) : "")),
     amount(balance.sales),
     amount(balance.ingredients),
+    amount(balance.investment),
     amount(balance.consumption),
     amount(balance.pollTax),
     amount(balance.license),

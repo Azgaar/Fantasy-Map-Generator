@@ -1,4 +1,4 @@
-import { World } from "@/controllers/assistant/world";
+import { World } from "@/model/csv-world";
 import { NAMED_MODELS } from "@/controllers/society/named-places";
 import { Meanings } from "@/model/society/names/meanings";
 import { Toponyms } from "@/model/society/names/toponyms-generator";

@@ -588,7 +588,7 @@ async function finalizeHeightmap(): Promise<void> {
 
   options.app.mode = null;
   ensureEl("heightmapMenu").style.display = "none";
-  if (ensureEl("options").querySelector<HTMLElement>(".tab > button.active")!.id === "toolsTab") {
+  if (ensureEl("options").querySelector<HTMLElement>("button.options.active")!.id === "toolsTab") {
     ensureEl("toolsContent").style.display = "block";
   }
   ensureEl<HTMLSelectElement>("layersPreset").disabled = false;
