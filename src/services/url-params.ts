@@ -9,13 +9,14 @@ import { App } from "@/ui/app-commands";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
+import { isElectron } from "@/utils/environment";
 import { log } from "@/utils/logger";
 
 const MAP_LINK_PATTERN = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-/]))?/;
 
 const searchParams = () => new URL(window.location.href).searchParams;
 
-/** Decide what to put on screen on start-up: a linked map, a stored map, or a fresh one */
+/** При открытии сайта загружаем опубликованную Аврору, если не задана другая карта. */
 export async function checkLoadParameters(): Promise<void> {
   const params = searchParams();
 
@@ -27,6 +28,14 @@ export async function checkLoadParameters(): Promise<void> {
       return;
     }
     Services.Load.showUploadErrorMessage(t("Map link is not a valid URL"), maplink);
+    return;
+  }
+
+  // На сайте всегда открываем актуальную опубликованную карту.
+  // Пользовательские сохранения остаются доступны через обычное меню загрузки.
+  if (!isElectron()) {
+    const auroraUrl = new URL(`${import.meta.env.BASE_URL}MAP_AURORA/Aurora.map`, window.location.href);
+    await Services.Load.loadMapFromURL(auroraUrl.href);
     return;
   }
 
