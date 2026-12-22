@@ -59,13 +59,8 @@ export function territoryError(area: Territory, others: Territory[]): string {
 		)
 			return "Сохраните все клетки лордств";
 	}
-	const pending = [area.cells[0]];
-	cells.delete(pending[0]);
-	for (const cell of pending) {
-		for (const neighbor of pack.cells.c[cell])
-			if (cells.delete(neighbor)) pending.push(neighbor);
-	}
-	return cells.size ? "Соедините выделенные участки или сотрите лишние" : "";
+	// Разрозненные участки допустимы, если все они лежат внутри родителя.
+	return "";
 }
 
 // Revalidate after an ordinary boundary change, including loaded maps.

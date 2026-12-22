@@ -10,8 +10,10 @@ import {
 } from "@/model/political/controlled";
 import { getArea, getAreaUnit } from "@/model/units";
 import { Layers } from "@/renderers/layers";
+import { viewport } from "@/renderers/viewport/viewport";
 import { ensureEl } from "@/utils/node-utils";
 import { highlightElement } from "@/ui/map/highlight";
+import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
 
 function caption(cells: number[]) {
@@ -65,6 +67,7 @@ export function paintTerritory(
 	controls.style.cssText =
 		"display:grid;gap:.45em;width:23em;white-space:normal";
 	controls.innerHTML = `<strong></strong><label>Название <input id="territoryName" maxlength="64" style="width:15em"></label>
+    <small>Можно выделить несколько отдельных участков внутри родителя.</small>
     <output id="territoryStats"></output><span role="alert" style="color:#a12727"></span>`;
 	controls.querySelector("strong")!.textContent =
 		(superior?.name ?? pack.provinces[province].name) + " → " + rank(draft);
@@ -221,7 +224,17 @@ export function appendTerritories(refresh: () => void) {
 			button("Показать", () => {
 				const visible = ensureEl<HTMLInputElement>("showControlled");
 				if (!visible.checked) visible.click();
-				highlightElement(document.getElementById("controlled" + area.id), 6);
+				const path = document.querySelector<SVGPathElement>("#controlled" + area.id);
+				if (!path) return;
+				// В кадр должны попасть все участки, даже если между ними большой разрыв.
+				const box = path.getBBox();
+				const scale = Math.min(
+					Math.max(viewport.scale, 6),
+					(viewport.width * 0.8) / Math.max(box.width, 1),
+					(viewport.height * 0.8) / Math.max(box.height, 1),
+				);
+				highlightElement(path);
+				zoomTo(box.x + box.width / 2, box.y + box.height / 2, scale, 1600);
 			});
 			if (!isLordship(area))
 				button("+ Лордство", () => paintTerritory(province, area.id));
