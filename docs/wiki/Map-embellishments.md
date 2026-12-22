@@ -43,6 +43,20 @@ The setting applies to every lake in the group. To style one lake separately, cr
 
 These symbol choices style existing settlements and ports. They do not turn a burg into a port or alter its population. The picker is the same one every icon uses, so a burg group can also take an emoji or your own uploaded art; see [Icons](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Icons).
 
+## Map frame
+
+Turn on the **Frame** layer in the Layers tab to put a border around the map. It stays at the edge of the window as you zoom and move the map, and it is included in image exports. Maps get a frame that suits their style preset.
+
+Open **Style → Frame** to change it. Pick a ready-made look in the preset select at the top, then adjust the parts, listed from the outside in:
+
+- **Outer line** and **Inner line** are the plain lines on both sides of the frame: single, double, triple or a mix of thick and thin.
+- **Band** is the wide pattern in the middle, such as Scale bars, Greek key, Braid, Laurel or Runes. Runes spell the name of the map. Length stretches or spaces out the pattern.
+- **Trim** is a narrow pattern beside the band, on the outside, the inside or both sides.
+- **Corners** puts an ornament in each corner. The shape of the corners themselves is in the **Frame** card.
+- **Title** shows the name of the map. Type your own **Text** to replace it; clear the field to return to the map name. Choose where it stands, its background shape, line and font.
+
+Set a part to **None** to remove it. **Scale** in the Frame card changes the size of the whole frame, and **Margin** its distance from the window edge.
+
 ## Label appearance
 
 Open **Style → Labels** and select a label group:

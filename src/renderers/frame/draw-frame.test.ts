@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import "@/model/options/options-model";
+import { FRAME_PRESETS } from "@/data/frame-presets";
+import { Styles } from "@/model/styles/styles";
+import { stylesSchema } from "@/model/styles/styles-schema";
+import { Layers } from "@/renderers/layers";
+import { viewport } from "@/renderers/viewport/viewport";
+import { deepMerge } from "@/utils/object-utils";
+import { getFrameInset } from "./draw-frame";
+
+const applyPreset = (name: string) => {
+  Styles.set(structuredClone(Styles.defaults));
+  deepMerge(styles.frame, FRAME_PRESETS[name]);
+};
+
+beforeEach(() => {
+  // jsdom has no layout engine and no font loading
+  (SVGElement.prototype as any).getComputedTextLength = () => 120;
+  vi.stubGlobal("document", Object.assign(document, { fonts: { check: () => true } }));
+  Layers.hide("frame");
+  document.body.replaceChildren(Layers.get("frame").mount());
+  viewport.resize(1000, 600);
+  applyPreset("bars");
+  options.map.lore.name = "Eldmark";
+});
+
+const getTitle = () => Layers.get("frame").getChild("title").querySelector("text");
+
+describe("map frame", () => {
+  test.each(Object.keys(FRAME_PRESETS))("the %s preset is a valid style and is drawn", name => {
+    applyPreset(name);
+    expect(stylesSchema.shape.frame.safeParse(styles.frame).error?.issues ?? []).toEqual([]);
+    Layers.show("frame");
+    expect(Layers.get("frame").getEl().innerHTML).not.toMatch(/NaN|undefined|Infinity/);
+  });
+
+  test("the title is the map's name until the user gives one, shown as typed", () => {
+    Layers.show("frame");
+    expect(getTitle()?.textContent).toBe("Eldmark");
+    styles.frame.groups.title.options.text = "<b>East</b> & West";
+    Layers.draw("frame");
+    expect(getTitle()?.textContent).toBe("<b>East</b> & West");
+  });
+
+  test("a part turned off is gone from the next drawing, and all of it with the layer", () => {
+    Layers.show("frame");
+    styles.frame.groups.outer.options.type = "none";
+    styles.frame.groups.band.options.motif = "none";
+    styles.frame.groups.title.options.show = false;
+    Layers.draw("frame");
+    for (const part of ["outer", "band", "title"]) expect(Layers.get("frame").getChild(part).innerHTML).toBe("");
+    Layers.hide("frame");
+    expect(document.querySelectorAll("#frame path")).toHaveLength(0);
+  });
+
+  test("it takes room from what else stays on screen only while it is on", () => {
+    expect(getFrameInset()).toEqual({ side: 0, corner: 0 });
+    Layers.show("frame");
+    expect(getFrameInset().side).toBeGreaterThan(10);
+  });
+});

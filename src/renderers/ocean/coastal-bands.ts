@@ -1,8 +1,6 @@
 import type { StylesData } from "@/types/styles";
 import { createEl, ensureEl, findEl } from "@/utils/node-utils";
 
-import { cacheOceanLayer, clearOceanCache } from "./ocean-cache";
-
 type CoastalBands = StylesData["ocean"]["options"]["bands"];
 
 export function getCoastalBandReach(bands: CoastalBands): number {
@@ -14,7 +12,6 @@ function bandRadius(bands: CoastalBands, index: number): number {
 }
 
 export function removeCoastalBands(group: SVGGElement): void {
-  clearOceanCache("oceanBands");
   group.replaceChildren();
   for (const id of ["coastal-bands-mask", "coastal-bands-lines", "coastal-bands-shade"]) {
     findEl(id)?.remove();
@@ -74,5 +71,4 @@ export function drawCoastalBands(group: SVGGElement): void {
   group.innerHTML = `<rect width="${width}" height="${height}" data-band="shade" fill="${bands.shore}"
     fill-opacity="${bands.shade}" mask="url(#coastal-bands-shade)" />
     <rect width="${width}" height="${height}" fill="${bands.color}" mask="url(#coastal-bands-lines)" />`;
-  cacheOceanLayer(group, ["coastal-bands-mask", "coastal-bands-lines", "coastal-bands-shade"]);
 }

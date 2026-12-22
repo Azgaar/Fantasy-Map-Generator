@@ -72,6 +72,7 @@ Terms every `zh.json` string uses the same way. Rules for all catalogs are in
 | deity / believers             | 神明 / 信徒             |                                                   |
 | folk / organized religion     | 民间信仰 / 有组织宗教   |                                                   |
 | cult / heresy                 | 教派 / 异端             |                                                   |
+| frame / band / trim (map border) | 边框 / 带饰 / 镶边 | |
 
 ## Politics, military, economy
 

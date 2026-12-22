@@ -4,11 +4,11 @@ import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
 import { Layers } from "@/renderers/layers";
-import { toMapPoint, viewport } from "@/renderers/viewport/viewport";
+import { viewport } from "@/renderers/viewport/viewport";
 import { Dialog } from "@/ui/dialog/dialog";
+import { Camera } from "@/ui/map/camera";
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { zoomTo } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { last } from "@/utils/array-utils";
@@ -109,7 +109,7 @@ function onListClick(event: Event): void {
     redraw();
   } else if (target.matches("[data-zoom]")) {
     const [x, y] = measurer.points[Math.floor(measurer.points.length / 2)];
-    zoomTo(x, y, viewport.scale, 800);
+    Camera.zoomTo(x, y, viewport.scale, 800);
     highlightElement(rulerLayer().children[index], 2);
   }
 }
@@ -132,7 +132,7 @@ function removeAllMeasurers(): void {
 function addRuler(): void {
   const width = Math.min(options.map.graph.width, viewport.width);
   const height = Math.min(options.map.graph.height, viewport.height);
-  const [x, y] = toMapPoint(width / 2, height / 4);
+  const [x, y] = viewport.toMapPoint(width / 2, height / 4);
 
   const dx = width / 4 / viewport.scale;
   const dy = (pack.measurers.length * 40) % (height / 2);

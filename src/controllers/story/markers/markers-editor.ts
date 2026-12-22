@@ -4,31 +4,33 @@ import { Icons } from "@/model/icons";
 import type { Marker, MarkerAppearance } from "@/model/story/markers-generator";
 import { Markers } from "@/model/story/markers-generator";
 import { Tags } from "@/model/tags";
-import { drawMarkers, setEditedMarker } from "@/renderers/draw-markers";
+import { MarkerIcons } from "@/renderers/icons/marker-icons";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteButton, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { stopMapPlacement } from "@/ui/map/map-placement";
+import { getMapPoint, getMapTarget } from "@/ui/map/map-pointer";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
-import { minmax, rn } from "@/utils/number-utils";
+import { minmax } from "@/utils/number-utils";
 import { errorText } from "@/utils/string-utils";
 
-let selectedElement: SVGSVGElement;
 let selectedMarker: Marker;
 
 function open(markerI?: number, target?: Element): void {
   if (options.app.mode) return;
   Dialog.closeAll(".stable");
 
-  const found = getElement(markerI, target);
-  if (!found) return;
-  [selectedElement, selectedMarker] = found;
+  const marker = getMarker(markerI ?? getMarkerId(target));
+  if (!marker) return;
+  selectedMarker = marker;
+  MarkerIcons.setEdited(marker);
 
-  select<SVGElement, unknown>(selectedElement)
-    .raise()
-    .call(drag<SVGElement, unknown>().on("start", dragMarker))
-    .classed("draggable", true);
+  select<SVGElement, unknown>("#viewbox").call(
+    drag<SVGElement, unknown>()
+      .filter(event => !event.ctrlKey && !event.button && getMarkerId(getMapTarget(event)) === selectedMarker.i) // or it pans the map
+      .on("start", dragMarker)
+  );
 
   if (findEl("notesEditor")) {
     void Controllers.NotesEditor.open({ type: "marker", id: selectedMarker.i });
@@ -152,14 +154,11 @@ function renderDialog(): void {
   ensureEl("markerRemove").addEventListener("click", confirmMarkerDeletion);
 }
 
-function getElement(markerI?: number, target?: Element): [SVGSVGElement, Marker] | null {
-  const id = target ? Number(target.closest("svg")?.id.slice(6)) : markerI;
-  const marker = pack.markers.find(({ i }) => i === id);
-  if (!marker) return null;
-  setEditedMarker(marker);
-  const element = findEl<SVGSVGElement>(`marker${id}`);
-  if (!element) setEditedMarker(null);
-  return element ? [element, marker] : null;
+const getMarker = (id?: number): Marker | undefined => pack.markers.find(({ i }) => i === id);
+
+function getMarkerId(target?: Element | null): number | undefined {
+  const element = target?.closest("[data-layer=markers] > svg");
+  return element ? Number(element.id.slice(6)) : undefined;
 }
 
 function getSameTypeMarkers(): Marker[] {
@@ -168,24 +167,15 @@ function getSameTypeMarkers(): Marker[] {
   return pack.markers.filter(({ type }) => type === currentType);
 }
 
-function dragMarker(this: SVGElement, event: D3DragEvent<SVGElement, unknown, unknown>): void {
-  const dx = +this.getAttribute("x")! - event.x;
-  const dy = +this.getAttribute("y")! - event.y;
+function dragMarker(event: D3DragEvent<SVGElement, unknown, unknown>): void {
+  const { i, x: markerX, y: markerY } = selectedMarker;
+  const [startX, startY] = getMapPoint(event);
+  const { width, height } = options.map.graph;
 
-  event.on("drag", function (this: SVGElement, dragEvent: D3DragEvent<SVGElement, unknown, unknown>) {
-    this.setAttribute("x", String(dx + dragEvent.x));
-    this.setAttribute("y", String(dy + dragEvent.y));
-  });
-
-  event.on("end", function (this: SVGElement, dragEvent: D3DragEvent<SVGElement, unknown, unknown>) {
-    const { width, height } = options.map.graph;
-    const x = minmax(dragEvent.x + dx, 0, width); // the box sits at the marker point
-    const y = minmax(dragEvent.y + dy, 0, height);
-    this.setAttribute("x", String(rn(x, 2)));
-    this.setAttribute("y", String(rn(y, 2)));
-
-    Markers.move(selectedMarker.i, x, y);
-    drawMarkers();
+  event.on("drag", (dragEvent: D3DragEvent<SVGElement, unknown, unknown>) => {
+    const [x, y] = getMapPoint(dragEvent);
+    Markers.move(i, minmax(markerX + x - startX, 0, width), minmax(markerY + y - startY, 0, height));
+    MarkerIcons.redraw();
   });
 }
 
@@ -239,7 +229,7 @@ function changeMarkerIcon(): void {
     onPick: icon => {
       for (const marker of getSameTypeMarkers()) marker.icon = icon;
       updateIconPaint();
-      drawMarkers();
+      MarkerIcons.redraw();
     }
   });
 }
@@ -294,7 +284,7 @@ function setSameTypeAppearance(appearance: MarkerAppearance): void {
   } catch (error) {
     toast(errorText(error), "error");
   }
-  drawMarkers();
+  MarkerIcons.redraw();
 }
 
 function editMarkerLegend(): void {
@@ -327,17 +317,16 @@ function confirmMarkerDeletion(): void {
 
 function deleteMarker(): void {
   Markers.remove(selectedMarker.i);
-  drawMarkers();
+  MarkerIcons.redraw();
   Dialog.close("markerEditor");
   refreshEditors();
 }
 
 function closeMarkerEditor(): void {
-  select(selectedElement).on(".drag", null).classed("draggable", false);
-  setEditedMarker(null);
+  select("#viewbox").on(".drag", null);
+  MarkerIcons.setEdited(null);
   if (ensureEl("addMarker").classList.contains("pressed")) stopMapPlacement();
   Dialog.destroy("markerEditor");
-  selectedElement = null!;
   selectedMarker = null!;
 }
 

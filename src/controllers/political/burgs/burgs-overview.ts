@@ -35,7 +35,7 @@ import {
   renderProsperityPercent
 } from "@/ui/economy-view";
 import { Tooltip } from "@/ui/hover-tooltip";
-import { zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -578,7 +578,7 @@ function burgHighlightOff(): void {
 function zoomIntoBurg(this: HTMLElement): void {
   const burg = +(this.closest(".states") as HTMLElement).dataset.id!;
   const { x, y } = pack.burgs[burg];
-  zoomTo(x, y, 8, 2000);
+  Camera.zoomTo(x, y, 8, 2000);
 }
 
 function toggleBurgLockStatus(this: HTMLElement): void {
@@ -736,7 +736,7 @@ function showBurgsChart(): void {
     .attr("cy", d => d.y)
     .on("mouseenter", (event: MouseEvent, d) => showInfo(event, d))
     .on("mouseleave", (event: MouseEvent) => hideInfo(event))
-    .on("click", (_event, d) => zoomTo(d.data.x!, d.data.y!, 8, 2000));
+    .on("click", (_event, d) => Camera.zoomTo(d.data.x!, d.data.y!, 8, 2000));
 
   function showInfo(ev: MouseEvent, d: Bubble): void {
     select(ev.target as SVGCircleElement)

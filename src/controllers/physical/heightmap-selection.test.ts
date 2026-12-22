@@ -19,7 +19,7 @@ vi.mock("@/ui/dialog/dialog", async importOriginal => {
 });
 vi.mock("@/app/chrome/tabs/options-tab", () => ({ syncOptionInputs: vi.fn() }));
 vi.mock("@/app/shell", () => ({ initShell: vi.fn(), warnIfServerless: vi.fn() }));
-vi.mock("@/ui/map/zoom", () => ({ invokeActiveZooming: vi.fn(), resetZoom: vi.fn() }));
+vi.mock("@/ui/map/camera", () => ({ Camera: { settle: vi.fn(), reset: vi.fn() } }));
 vi.mock("@/services/url-params", () => ({ checkLoadParameters: vi.fn() }));
 vi.mock("@/services", () => ({ Services: {} }));
 vi.mock("@/data/heightmap-templates", () => ({

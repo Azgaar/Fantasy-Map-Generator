@@ -2,11 +2,11 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { Icons } from "@/model/icons";
 import { Styles } from "@/model/styles/styles";
-import { setViewportSize } from "@/renderers/viewport/viewport";
+import { viewport } from "@/renderers/viewport/viewport";
 import "@/model/political/burgs-generator"; // the models own the set definitions the export resolves ids against
 import "@/model/economy/goods-generator";
 import "@/model/physical/relief-generator";
-import "@/renderers/draw-relief-icons"; // registers the relief an export draws
+import "@/renderers/icons/relief-icons"; // registers the relief an export draws
 import { ExportMap } from "./export";
 
 vi.mock("@/renderers/layers", async () => ({
@@ -34,7 +34,7 @@ beforeEach(() => {
     ]
   } as typeof pack;
   options.app.mode = null;
-  setViewportSize(1000, 1000);
+  viewport.resize(1000, 1000);
   window.URL.createObjectURL = vi.fn(() => "blob:export");
   window.URL.revokeObjectURL = vi.fn();
 });

@@ -6,17 +6,13 @@ import { Pins } from "@/model/options/pins";
 import { Emblems } from "@/model/political/emblems-generator";
 import { toggleAssistant } from "@/ui/assistant-bubble";
 import { Dialog } from "@/ui/dialog/dialog";
-import { setMapZoom, setZoomExtent } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
 }));
-vi.mock("@/ui/map/zoom", () => ({
-  applyZoomFontSize: vi.fn(),
-  constrainZoom: vi.fn(),
-  setMapZoom: vi.fn(),
-  setTranslateExtent: vi.fn(),
-  setZoomExtent: vi.fn()
+vi.mock("@/ui/map/camera", () => ({
+  Camera: { constrain: vi.fn(), setScale: vi.fn(), setTranslateExtent: vi.fn(), setScaleExtent: vi.fn() }
 }));
 vi.mock("@/ui/map/canvas", () => ({
   applyZoomExtent: vi.fn(),
@@ -226,8 +222,8 @@ describe("options tab bindings", () => {
     expect(options.app.zoomExtent).toEqual({ min: 10, max: 15 });
     expect(control("zoomExtentMin").value).toBe("10");
     expect(control("zoomExtentMax").value).toBe("15");
-    expect(setZoomExtent).toHaveBeenCalledExactlyOnceWith(10, 15);
-    expect(setMapZoom).toHaveBeenCalledExactlyOnceWith(15);
+    expect(Camera.setScaleExtent).toHaveBeenCalledExactlyOnceWith(10, 15);
+    expect(Camera.setScale).toHaveBeenCalledExactlyOnceWith(15);
   });
 
   it("keeps theme controls and the displayed palette consistent", () => {

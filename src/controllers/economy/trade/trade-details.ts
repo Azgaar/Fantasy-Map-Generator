@@ -31,7 +31,7 @@ import {
   tradeCellTips,
   tradeColumnTips
 } from "@/ui/economy-view";
-import { zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -187,7 +187,7 @@ function renderDialog(): void {
     if (!activeFlow || !zoomEl) return;
     const { burgId, marketId } = activeFlow;
     const burg = pack.burgs[zoomEl.dataset.zoom === "burg" ? burgId : (Markets.get(marketId)?.centerBurgId ?? 0)];
-    if (burg?.i) zoomTo(burg.x, burg.y, 8, 1500);
+    if (burg?.i) Camera.zoomTo(burg.x, burg.y, 8, 1500);
   });
 }
 

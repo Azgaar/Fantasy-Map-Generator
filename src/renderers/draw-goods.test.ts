@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from "vitest";
-import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
+import { viewport } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 
 const mocks = vi.hoisted(() => ({ layerOn: true }));
@@ -71,8 +71,8 @@ beforeEach(() => {
   styles.goods.groups.goodsCells.options = { render: true };
   styles.goods.groups.goodsIcons.options = { render: true, size: 4, circle: true };
   styles.goods.groups.goodsBurgs.options = { render: true, size: 3 };
-  setViewportSize(100, 100);
-  setViewportTransform(1, 0, 0);
+  viewport.resize(100, 100);
+  viewport.moveTo(1, 0, 0);
 });
 
 test("panning culls each sublayer without recomputing production", async () => {
@@ -87,7 +87,7 @@ test("panning culls each sublayer without recomputing production", async () => {
   ViewportLayers.renderNow();
   expect(document.getElementById("goods")!.innerHTML).toBe(markup);
 
-  setViewportTransform(1, -500, 0);
+  viewport.moveTo(1, -500, 0);
   ViewportLayers.renderNow();
   expect(document.querySelector("#goodsIcons > g")?.getAttribute("data-i")).toBe("2");
   expect(document.querySelector("#goodsBurgs > g")?.getAttribute("data-id")).toBe("2");
@@ -102,7 +102,7 @@ test("cell opacity is normalized against the map-wide maximum, not the visible o
   expect(first?.getAttribute("fill-opacity")).toBe("0.55"); // 4 of a 8 maximum that is off-screen
   expect(first?.getAttribute("points")).toBe("40,40 60,40 50,60");
 
-  setViewportTransform(1, -500, 0);
+  viewport.moveTo(1, -500, 0);
   ViewportLayers.renderNow();
   expect(document.querySelector("#goodsCells polygon")?.getAttribute("fill-opacity")).toBe("1");
 });
@@ -134,7 +134,7 @@ test("hidden goods drop out of every sublayer, burg pies included", async () => 
 
 test("an icon sits at its cell's center, or on a burg's cell at the burg, in the middle of its pie", async () => {
   pack.cells.burg = [1, 0] as never;
-  setViewportTransform(0.1, 0, 0);
+  viewport.moveTo(0.1, 0, 0);
   await drawGoods();
   const [onBurg, plain] = document.querySelectorAll<SVGGElement>("#goodsIcons > g");
   expect(onBurg.querySelector("circle")?.getAttribute("cy")).toBe("60"); // burg 1 stands at 50,60
@@ -156,7 +156,7 @@ test("with no good selected, cells show their output value in their most valuabl
   for (const good of options.map.goods) good.visible = false;
   options.map.goods[1].value = 10; // one iron is worth ten grain
   cellOutput.mockImplementation(cellId => (cellId === 0 ? { 1: 4 } : { 1: 20, 2: 8 }) as GoodUnits);
-  setViewportTransform(0.1, 0, 0);
+  viewport.moveTo(0.1, 0, 0);
   await drawGoods();
 
   const cells = [...document.querySelectorAll("#goodsCells polygon")].map(polygon => [

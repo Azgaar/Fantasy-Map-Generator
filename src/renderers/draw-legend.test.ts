@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import "@/model/styles/styles";
 import { Legends } from "@/model/annotations/legends";
-import { setViewportSize } from "@/renderers/viewport/viewport";
+import { viewport } from "@/renderers/viewport/viewport";
 import type { LegendItem } from "@/types/legend";
 import { dragLegendBox, redrawLegend } from "./draw-legend";
 import { legendPositions } from "./legend-positions";
@@ -24,7 +24,7 @@ beforeEach(() => {
     height: 40
   });
   (SVGElement.prototype as unknown as { getComputedTextLength: () => number }).getComputedTextLength = () => 30;
-  setViewportSize(800, 600);
+  viewport.resize(800, 600);
   legendPositions.clear();
 });
 

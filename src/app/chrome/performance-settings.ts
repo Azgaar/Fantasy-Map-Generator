@@ -1,10 +1,4 @@
-import {
-  onPerformanceChange,
-  PERFORMANCE_PRESETS,
-  resolvePerformancePreset,
-  type PerformanceSettings as Settings,
-  setPerformanceSetting
-} from "@/renderers/performance";
+import { MapPerformance, PERFORMANCE_PRESETS, type PerformanceSettings as Settings } from "@/renderers/performance";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { t } from "@/utils/i18n";
@@ -72,7 +66,7 @@ const PRESET_LABELS: Record<string, string> = {
 function open(): void {
   Dialog.closeAll(`#${DIALOG_ID}, .stable`);
   render();
-  const unsubscribe = onPerformanceChange(sync); // a preset picked on the Options tab shows here too
+  const unsubscribe = MapPerformance.onChange(sync); // a preset picked on the Options tab shows here too
 
   Dialog.open(DIALOG_ID, {
     title: t("Performance Settings"),
@@ -97,8 +91,8 @@ function render(): void {
 
 /** A select carries strings; the field decides what the string means */
 function update(key: keyof Settings, raw: string): void {
-  if (key === "stateHalos") setPerformanceSetting(key, raw === "true");
-  else setPerformanceSetting(key, raw as Settings[typeof key]);
+  if (key === "stateHalos") MapPerformance.set(key, raw === "true");
+  else MapPerformance.set(key, raw as Settings[typeof key]);
 }
 
 /** The dialog is a view of options.app.performance, whoever wrote it */
@@ -108,7 +102,7 @@ function sync(): void {
   ensureEl(`${DIALOG_ID}Preset`).textContent = presetLabel();
 }
 
-const presetLabel = (): string => PRESET_LABELS[resolvePerformancePreset(options.app.performance)];
+const presetLabel = (): string => PRESET_LABELS[MapPerformance.preset];
 
 function buildDialogHTML(): string {
   const current = options.app.performance;

@@ -12,6 +12,14 @@ import {
   FLOW_DISPLAYS,
   FONT_STYLES,
   FONT_WEIGHTS,
+  FRAME_CORNERS,
+  FRAME_LINES,
+  FRAME_MOTIF_LABELS,
+  FRAME_ORNAMENTS,
+  FRAME_PLATES,
+  FRAME_TITLE_POSITIONS,
+  FRAME_TITLE_SHAPES,
+  FRAME_TRIM_SIDES,
   HACHURE_MODES,
   HEIGHTMAP_CURVES,
   LAKE_EMBELLISHMENTS,
@@ -48,8 +56,8 @@ const count = (min: number, max: number, fieldMeta: StyleMeta = {}) =>
 const number = (fieldMeta: StyleMeta = {}) => meta(z.number(), fieldMeta); // a slider when `range` is given
 const flag = (fieldMeta: StyleMeta) => meta(z.boolean(), fieldMeta);
 const text = (fieldMeta: StyleMeta) => meta(z.string(), fieldMeta);
-const choice = (choices: Record<string, string>, fieldMeta: StyleMeta = {}) =>
-  meta(z.enum(Object.keys(choices)), { choices, ...fieldMeta });
+const choice = <Id extends string>(choices: Record<Id, string>, fieldMeta: StyleMeta = {}) =>
+  meta(z.enum(Object.keys(choices) as Id[]), { choices, ...fieldMeta });
 const solidColor = (fieldMeta: StyleMeta = {}) => meta(hexColor.clone(), { control: "color", ...fieldMeta });
 
 // --- shared attrs -----------------------------------------------------------------------------------
@@ -152,6 +160,38 @@ const shift = (axis: "x" | "y", reach: number, step: number, tip: string) =>
   number({ label: axis === "x" ? t("Shift x") : t("Shift y"), range: [-reach, reach], step, tip });
 
 // --- feature parts ----------------------------------------------------------------------------------
+// the opacity beside a color of the frame; 0 leaves the map to show
+const framePaint = (group: string) =>
+  range(0, 1, {
+    group,
+    label: t("Opacity"),
+    step: 0.05,
+    tip: sentences(t("Set fill opacity"), `0: ${t("transparent")}, 1: ${t("solid")}`)
+  });
+
+const frameLine = z.strictObject({
+  options: z.strictObject({
+    type: choice(FRAME_LINES),
+    width: range(0.5, 40, { label: t("Width"), step: 0.5 })
+  }),
+  attrs: z.strictObject({ stroke, "stroke-dasharray": strokeDasharray })
+});
+
+const framePattern = {
+  attrs: z.strictObject({
+    fill: fillGroup.fill,
+    stroke: strokeGroup.stroke,
+    "stroke-width": variant(strokeWidth, { group: t("Stroke"), range: [0, 5] })
+  }),
+  options: {
+    motif: choice(FRAME_MOTIF_LABELS),
+    width: range(2, 80, { label: t("Width"), step: 0.5 }),
+    length: range(0.25, 10, { label: t("Length"), step: 0.05 }),
+    ground: solidColor({ group: t("Background"), label: t("Color") }),
+    groundOpacity: framePaint(t("Background"))
+  }
+};
+
 // numbers over cells or grid tiles: size is a share of the cell, shifts are in font sizes
 const indexes = (tip?: string) =>
   meta(
@@ -409,7 +449,7 @@ const oceanWaves = meta(
   { gate: "options.render", label: t("Ocean embellishment") }
 ).default(() => ({
   attrs: { opacity: 0.5, stroke: "#1f3846", "stroke-width": 0.5, "stroke-dasharray": null, filter: null },
-  options: { render: false, type: "waves", density: 1, length: 1, reach: 4, halo: 0.25 }
+  options: { render: false, type: "waves" as const, density: 1, length: 1, reach: 4, halo: 0.25 }
 }));
 
 // how a layer's size follows the zoom (renderers/viewport/viewport.ts)
@@ -424,12 +464,7 @@ const zoomOptions = (zoomSize: ZoomSize) =>
   z.strictObject({ zoomSize: zoomSizeOption(zoomSize) }).default({ zoomSize });
 
 const burgGroup = z.strictObject({
-  attrs: z.strictObject({
-    opacity,
-    ...fillGroup,
-    ...strokeGroup,
-    filter
-  }),
+  attrs: meta(z.strictObject({ opacity, ...fillGroup, ...strokeGroup, filter }), { effect: "draw" }), // on a canvas
   options: z.strictObject({
     size: number({ label: t("Icon size"), range: [0.01, 100], step: 0.01 }),
     icon: text({ control: "icon", label: t("Icon"), tip: t("Select icon") })
@@ -573,6 +608,79 @@ export const stylesSchema = z.strictObject({
     })
   }),
   fogging: z.strictObject({ attrs: z.strictObject({ opacity, fill, mask, filter }) }),
+  // a stack of parts from the window's edge in: outer line, trim, band, trim, inner line; the renderer bakes them all
+  frame: meta(
+    z.strictObject({
+      attrs: z.strictObject({ opacity, filter }),
+      options: z.strictObject({
+        scale: range(0.25, 4, { label: t("Scale"), step: 0.05 }),
+        margin: range(0, 100, { label: t("Margin"), step: 1 }),
+        spacing: range(0, 20, { label: t("Spacing"), step: 0.5 }),
+        corners: choice(FRAME_CORNERS, { group: t("Corners"), label: t("Shape") }),
+        cornerSize: range(0, 200, { group: t("Corners"), label: t("Size"), step: 1 }),
+        paper: solidColor({ group: t("Background"), label: t("Color") }),
+        paperOpacity: framePaint(t("Background")),
+        mat: solidColor({ group: t("Outside"), label: t("Color") }),
+        matOpacity: framePaint(t("Outside"))
+      }),
+      groups: z.strictObject({
+        outer: variant(frameLine, { label: t("Outer line"), gate: "options.type" }),
+        trim: meta(
+          z.strictObject({
+            options: z.strictObject({
+              sides: choice(FRAME_TRIM_SIDES, { label: t("Position") }),
+              ...framePattern.options
+            }),
+            attrs: framePattern.attrs
+          }),
+          { label: t("Trim"), gate: "options.motif" }
+        ),
+        band: meta(z.strictObject({ options: z.strictObject(framePattern.options), attrs: framePattern.attrs }), {
+          label: t("Band"),
+          gate: "options.motif"
+        }),
+        inner: variant(frameLine, { label: t("Inner line"), gate: "options.type" }),
+        corners: meta(
+          z.strictObject({
+            options: z.strictObject({
+              ornament: choice(FRAME_ORNAMENTS),
+              size: range(0.5, 10, { label: t("Size"), step: 0.1 }),
+              plate: choice(FRAME_PLATES, { group: t("Background"), label: t("Shape") }),
+              ground: solidColor({ group: t("Background"), label: t("Color") }),
+              groundOpacity: framePaint(t("Background"))
+            }),
+            attrs: framePattern.attrs
+          }),
+          { label: t("Corners"), gate: "options.ornament" }
+        ),
+        title: meta(
+          z.strictObject({
+            options: z.strictObject({
+              show: flag({ label: t("Title") }),
+              text: text({ label: t("Text") }),
+              position: choice(FRAME_TITLE_POSITIONS, { label: t("Position") }),
+              shift: range(-100, 300, { label: t("Shift"), step: 1 }),
+              shape: choice(FRAME_TITLE_SHAPES, { group: t("Background"), label: t("Shape") }),
+              padding: range(0, 50, { group: t("Background"), label: t("Padding"), step: 0.5 }),
+              background: solidColor({ group: t("Background"), label: t("Color") }),
+              backgroundOpacity: framePaint(t("Background")),
+              line: choice(FRAME_LINES, { group: t("Stroke"), label: t("Type") }),
+              lineWidth: range(0, 20, { group: t("Stroke"), label: t("Width"), step: 0.5 }),
+              lineColor: solidColor({ group: t("Stroke"), label: t("Color") })
+            }),
+            attrs: z.strictObject({
+              "font-family": variant(fontFamily, { group: t("Label") }),
+              "font-size": variant(fontSizePx, { group: t("Label"), range: [8, 100] }),
+              fill: variant(solidColor(), { group: t("Label"), label: t("Color") }),
+              "letter-spacing": range(0, 30, { group: t("Label"), label: t("Spacing"), step: 0.5 }).nullable()
+            })
+          }),
+          { label: t("Title"), gate: "options.show" }
+        )
+      })
+    }),
+    { effect: "draw" }
+  ),
   goods: z.strictObject({
     groups: z.strictObject({
       goodsCells: meta(
@@ -787,7 +895,10 @@ export const stylesSchema = z.strictObject({
       }).nullable()
     })
   }),
-  markers: z.strictObject({ attrs: z.strictObject({ opacity, filter }), options: zoomOptions("geometric") }),
+  markers: z.strictObject({
+    attrs: meta(z.strictObject({ opacity, filter }), { effect: "draw" }), // on a canvas
+    options: zoomOptions("geometric")
+  }),
   markets: z.strictObject({
     attrs: z.strictObject({
       "fill-opacity": fillGroup["fill-opacity"],
@@ -909,7 +1020,7 @@ export const stylesSchema = z.strictObject({
         filter,
         mask: clip
       }),
-      { effect: "draw" } // on a canvas: an attribute alone changes nothing
+      { effect: "draw" } // on a canvas
     ),
     options: z.strictObject({
       set: meta(z.enum(RELIEF_SETS), {

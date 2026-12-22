@@ -173,11 +173,11 @@ StyleWriter.writeAttr(path); // set or remove the one attribute at [element, …
   stands in as the template.
 - **`write` skips `options`** — they are renderer inputs. Renderers read `styles.<element>.options`
   directly when they draw (`draw-grid` reads `styles.grid.options`, `draw-legend` the columns).
-- **`writeAttr` is the edit path.** The zoom (`invokeActiveZooming`) rewrites a few attrs on every
+- **`writeAttr` is the edit path.** The zoom (`Camera.settle`) rewrites a few attrs on every
   zoom step — the states halo `stroke-width` — so rewriting a whole layer after
   one edit would snap those back to the stored value. An edit writes exactly one attribute;
   `StyleWriter.write` of whole elements is the preset-apply and load path, and both are followed by
-  `invokeActiveZooming`.
+  `Camera.settle`.
 - **Defs resources are renderer-owned.** The vignette mask rect and the heightmap colour schemes
   are shaped from the store by their renderer's applier (`applyVignetteOptions`,
   `HeightmapColorSchemes.ensure`), called after a wholesale `set`. The ocean pattern is not one: its
@@ -365,8 +365,8 @@ they share with the editor. A dialog a control opens registers itself, and `clos
 ### The rows that are not fields
 
 A handful of extras the editor appends by hand: the grid "Cell size" readout under `options.scale`,
-the vignette preset select (assigns a ready-made look into `styles.vignette` and re-renders), and
-`options.app.emblems.showAll` under emblems — an app preference, not style, but users look for it
+the vignette and frame preset selects (each assigns a ready-made look into its element's styles and
+re-renders), and `options.app.emblems.showAll` under emblems — an app preference, not style, but users look for it
 there.
 
 ### Invariants and lifecycle

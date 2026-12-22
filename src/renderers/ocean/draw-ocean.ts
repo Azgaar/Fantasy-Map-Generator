@@ -6,9 +6,9 @@ import { log } from "@/utils/logger";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { round } from "@/utils/string-utils";
+import { drawCoastalBands, getCoastalBandReach, removeCoastalBands } from "./coastal-bands";
 import { getCoastalDistances, getCoastalWaves } from "./coastal-waves";
-import { drawCoastalBands, getCoastalBandReach, removeCoastalBands } from "./draw-coastal-bands";
-import { cacheOceanLayer, clearOceanCache } from "./ocean-cache";
+import { OceanCanvas } from "./ocean-canvas";
 
 /**
  * The two full-graph rects the rings are drawn over: the textured pattern fill and the flat base
@@ -72,6 +72,7 @@ export function drawOcean(layer: Layer): void {
   drawOceanBase(layer);
   drawCoastalWaves(layer.getChild("oceanWaves"));
   drawCoastalBands(layer.getChild("oceanBands"));
+  OceanCanvas.draw(layer);
   const oceanLayers = layer.getChild("oceanLayers");
 
   const limits = Ocean.getLimits(styles.ocean.groups.oceanLayers.options.outline);
@@ -99,7 +100,6 @@ export function removeOcean(layer: Layer): void {
 }
 
 function removeCoastalWaves(group: SVGGElement): void {
-  clearOceanCache("oceanWaves");
   group.replaceChildren();
   findEl("waves-mask")?.remove();
 }
@@ -150,6 +150,5 @@ function drawCoastalWaves(group: SVGGElement): void {
         attrs["stroke-dasharray"] ? ` stroke-dasharray="${attrs["stroke-dasharray"]}"` : ""
       } opacity="${attrs.opacity ?? 1}" stroke-linecap="round" mask="url(#waves-mask)"></path>`
     : "";
-  cacheOceanLayer(group, ["waves-mask"]);
   log.timeEnd("drawCoastalWaves");
 }

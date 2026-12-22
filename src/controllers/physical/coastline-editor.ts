@@ -4,7 +4,7 @@ import { Coastline, type CoastlineSettings, type FractalizedShape } from "@/mode
 import type { Feature } from "@/model/physical/features-generator";
 import { Features } from "@/model/physical/features-generator";
 import { drawFeaturePath } from "@/renderers/draw-landmass";
-import { redrawRelief } from "@/renderers/draw-relief-icons";
+import { ReliefIcons } from "@/renderers/icons/relief-icons";
 import { Layers } from "@/renderers/layers";
 import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -252,7 +252,7 @@ function applyChange(change: Partial<CoastlineSettings>): void {
     Coastline.update(change);
     Layers.draw("landmass", "coastline", "lakes");
   }
-  redrawRelief(); // it may be clipped by the coast
+  ReliefIcons.redraw(); // it may be clipped by the coast
   updatePreviews();
 }
 
@@ -261,7 +261,7 @@ function dropOwnSettings(): void {
   if (!selectedFeature) return;
   Features.setCoastline(selectedFeature.i, null);
   drawFeaturePath(selectedFeature);
-  redrawRelief();
+  ReliefIcons.redraw();
   syncScope();
   syncForm();
   updatePreviews();

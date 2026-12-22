@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn(), has: () => true }
 }));
-vi.mock("@/ui/map/zoom", () => ({ invokeActiveZooming: vi.fn() }));
+vi.mock("@/ui/map/camera", () => ({ Camera: { settle: vi.fn() } }));
 vi.mock("@/controllers/style/style-preset", () => ({ ensureGroupStyles: vi.fn() }));
 vi.mock("@/services/style-presets", () => ({
   StylePresetsService: {

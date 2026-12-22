@@ -11,7 +11,7 @@ import type {
   ReliefType
 } from "@/model/physical/relief-generator";
 import { Relief } from "@/model/physical/relief-generator";
-import { getReliefIcon, redrawRelief } from "@/renderers/draw-relief-icons";
+import { ReliefIcons } from "@/renderers/icons/relief-icons";
 import { Layers } from "@/renderers/layers";
 import { moveCircle, removeCircle } from "@/renderers/overlays/brush-circle";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -207,7 +207,7 @@ function dragReliefIcon(event: BrushDrag): void {
     const [x, y] = getMapPoint(dragEvent);
     icon.x = rn(dx + x, 2);
     icon.y = rn(dy + y, 2);
-    redrawRelief();
+    ReliefIcons.redraw();
   });
 }
 
@@ -329,7 +329,7 @@ function dragToAdd(this: SVGElement, event: BrushDrag): void {
       stroke.moveTo(startX, startY); // no stamps on a plain click
     }
     stroke.moveTo(x, y);
-    redrawRelief();
+    ReliefIcons.redraw();
   });
 }
 
@@ -373,7 +373,7 @@ function dragToRemove(this: SVGElement, event: BrushDrag): void {
     for (const entry of found) tree.remove(entry);
     pack.relief = pack.relief.filter(reliefIcon => !removed.has(reliefIcon));
     if (selectedIcon && removed.has(selectedIcon)) selectedIcon = null;
-    redrawRelief();
+    ReliefIcons.redraw();
   });
   const [startX, startY] = getMapPoint(event);
   let started = false;
@@ -398,7 +398,7 @@ function changeIconSize(): void {
   selectedIcon.s = size;
   selectedIcon.x = rn(selectedIcon.x - shift, 2);
   selectedIcon.y = rn(selectedIcon.y - shift, 2);
-  redrawRelief();
+  ReliefIcons.redraw();
 }
 
 function changeIconsSet(): void {
@@ -407,7 +407,7 @@ function changeIconsSet(): void {
     const set = ensureEl<HTMLSelectElement>("reliefEditorSet").value as ReliefSet | "";
     if (set) selectedIcon.set = set;
     else delete selectedIcon.set;
-    redrawRelief();
+    ReliefIcons.redraw();
   }
   void loadPreviews();
 }
@@ -464,7 +464,7 @@ function replaceSelected(replacement: ReliefIcon): void {
   const index = pack.relief.indexOf(selectedIcon!);
   if (index >= 0) pack.relief[index] = replacement;
   selectedIcon = replacement;
-  redrawRelief();
+  ReliefIcons.redraw();
 }
 
 function copyIcon(): void {
@@ -479,7 +479,7 @@ function copyIcon(): void {
   const copy = { ...selectedIcon, x, y };
   pack.relief.push(copy); // the copy is placed on top of the other icons
   selectedIcon = copy;
-  redrawRelief();
+  ReliefIcons.redraw();
 }
 
 // move the icon to the top (front) or to the bottom (back) of the drawing order
@@ -492,7 +492,7 @@ function moveIcon(direction: "front" | "back"): void {
   pack.relief.splice(index, 1);
   if (direction === "front") pack.relief.push(selectedIcon);
   else pack.relief.unshift(selectedIcon);
-  redrawRelief();
+  ReliefIcons.redraw();
 }
 
 function removeIcon(): void {
@@ -516,7 +516,7 @@ function removeIcon(): void {
     onConfirm: () => {
       pack.relief = pack.relief.filter(reliefIcon => !doomed.has(reliefIcon));
       selectedIcon = null;
-      redrawRelief();
+      ReliefIcons.redraw();
       Dialog.close("reliefEditor");
     }
   });
@@ -524,7 +524,7 @@ function removeIcon(): void {
 
 function getIconData(element: Element | null): ReliefIcon | null {
   const id = element?.closest<SVGUseElement>("[data-layer=relief] > use")?.dataset.id;
-  return (id && getReliefIcon(id)) || null;
+  return (id && ReliefIcons.getIcon(id)) || null;
 }
 
 function closeReliefEditor(): void {

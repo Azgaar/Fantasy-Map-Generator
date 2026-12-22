@@ -18,7 +18,7 @@ import { FlowAnimation } from "@/renderers/flow/flow-animation";
 import { Hatches } from "@/renderers/hatches";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
-import { applyPerformanceSettings } from "@/renderers/performance";
+import { MapPerformance } from "@/renderers/performance";
 import { StyleWriter } from "@/renderers/style-writer";
 import { TradeAnimation } from "@/renderers/trade-animation";
 import { undraw } from "@/renderers/undraw";
@@ -31,9 +31,9 @@ import { focusOn, generateMapOnLoad } from "@/services/url-params";
 import { clearCache, compareVersions, isValidVersion, parseMapVersion, VERSION } from "@/services/versioning";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
+import { Camera } from "@/ui/map/camera";
 import { applyGraphSize, fitMapToScreen } from "@/ui/map/canvas";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { invokeActiveZooming, resetZoom } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { link, parseError } from "@/utils/common-utils";
@@ -392,12 +392,12 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     Layers.drawAll();
     StyleWriter.writeAll();
     applyVignetteOptions(); // the vignette mask is renderer-owned; its applier shapes it from the store
-    applyPerformanceSettings();
+    MapPerformance.apply();
     applyDefaultViewboxEvents();
     fitMapToScreen();
-    resetZoom(0); // an opened map is shown fitted, whatever window size it was made on
+    Camera.reset(0); // an opened map is shown fitted, whatever window size it was made on
     focusOn();
-    invokeActiveZooming();
+    Camera.settle();
 
     log.warn(`TOTAL: ${rn((performance.now() - uploadTimeStart) / 1000, 2)}s`);
 

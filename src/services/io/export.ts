@@ -8,16 +8,16 @@ import { getCellPopulation, getFriendlyHeight } from "@/model/units";
 import { renderEmblemDefinitions } from "@/renderers/draw-emblems";
 import { drawFlowLines } from "@/renderers/draw-flows";
 import { drawScaleBar } from "@/renderers/draw-scalebar";
+import { FeatureMasks } from "@/renderers/feature-masks";
+import { drawFrame } from "@/renderers/frame/draw-frame";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
-import { restoreOceanVectors } from "@/renderers/ocean-cache";
-import { viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
+import { type View, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
 import { showError } from "@/ui/error-dialog";
-import { restoreFeatureMaskBounds } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { unique } from "@/utils/array-utils";
 import { getCoordinates } from "@/utils/common-utils";
@@ -361,8 +361,6 @@ function captureIconDefinitions(clone: SVGSVGElement, source: SVGSVGElement): ()
   };
 }
 
-type View = typeof viewport;
-
 /** The view that fits a part of the map into a picture of the given size */
 function fitRegion({ x0, y0, x1, y1, width, height }: Region): View {
   const scale = Math.min(width / (x1 - x0), height / (y1 - y0));
@@ -399,14 +397,16 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
   // the whole map, a part of it or what is on screen
   const view = fullMap ? { x: 0, y: 0, scale: 1, width, height } : region ? fitRegion(region) : viewport;
   const cloneEl = Layers.toSvg(view);
-  restoreOceanVectors(cloneEl);
-  restoreFeatureMaskBounds(cloneEl);
+  FeatureMasks.restore(cloneEl);
   document.body.appendChild(cloneEl);
   const clone: MapSelection = select(cloneEl);
   try {
     if (!debug) clone.selectAll('[data-layer="debug"], #rotationControl').remove();
     if (fullMap || region) setZoomSizes(cloneEl, view.scale);
     if (fullMap && !noScaleBar) drawScaleBar(cloneEl, 1, width, height);
+    const frame = Layers.get("frame");
+    if (noVignette) frame.find(cloneEl)?.remove();
+    else if (fullMap) drawFrame(frame, cloneEl, width, height);
 
     const cloneDefs = cloneEl.getElementsByTagName("defs")[0];
     const svgDefs = ensureEl<SVGSVGElement>("defElements");

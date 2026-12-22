@@ -24,7 +24,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
-import { zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -506,7 +506,7 @@ function onToggleAvoidRoads(this: HTMLElement): void {
 function onLocateEndpoint(this: HTMLElement): void {
   const segment = getLineSegment(this);
   const point = getCellPoint(segment?.[this.dataset.endpoint as "from" | "to"]);
-  if (point) zoomTo(point[0], point[1], 8, 2000);
+  if (point) Camera.zoomTo(point[0], point[1], 8, 2000);
 }
 
 function onPickFrom(this: HTMLElement): void {

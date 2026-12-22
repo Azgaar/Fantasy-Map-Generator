@@ -4,7 +4,7 @@ vi.mock("@/renderers/style-writer", () => ({ StyleWriter: { writeAttr: vi.fn(), 
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
 }));
-vi.mock("@/ui/map/zoom", () => ({ invokeActiveZooming: vi.fn() }));
+vi.mock("@/ui/map/camera", () => ({ Camera: { settle: vi.fn() } }));
 
 import { Relief } from "@/model/physical/relief-generator";
 import { Layers } from "@/renderers/layers";

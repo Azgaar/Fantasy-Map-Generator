@@ -24,7 +24,7 @@ vi.mock("@/app/chrome/tabs/layers-tab", () => ({
   LAYER_TOGGLES: new Map(),
   LAYER_PRESETS: { political: "Political map" }
 }));
-vi.mock("@/ui/map/zoom", () => ({ changeMapZoom: vi.fn(), resetZoom: vi.fn() }));
+vi.mock("@/ui/map/camera", () => ({ Camera: { scaleBy: vi.fn(), reset: vi.fn() } }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));
 vi.mock("@/app/chrome/app-info", () => ({ showInfo: vi.fn() }));
 vi.mock("@/app/layers-presets", () => ({ applyPreset: mocks.applyPreset, savePreset: vi.fn() }));

@@ -3,11 +3,14 @@ import "@/ui/elements/slider-input";
 import { range } from "d3";
 import type { z } from "zod";
 import { Controllers } from "@/controllers";
+import { FRAME_PRESETS } from "@/data/frame-presets";
 import { VIGNETTE_PRESET_LABELS } from "@/data/id-labels";
 import { layerLabel } from "@/data/layer-labels";
+import { FRAME_MOTIF_LABELS, FRAME_ORNAMENTS } from "@/data/style-choices";
 import { VIGNETTE_PRESETS } from "@/data/vignette-presets";
 import { Options } from "@/model/options/options-model";
 import { Dates } from "@/model/story/dates";
+import { Styles } from "@/model/styles/styles";
 import { styleMeta, stylesSchema } from "@/model/styles/styles-schema";
 import { ClimateDisplay } from "@/renderers/climate-display";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
@@ -17,10 +20,10 @@ import { StylePresetsService } from "@/services/style-presets";
 import type { StyleElement, StyleSelection } from "@/types/styles";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
-import { invokeActiveZooming } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
-import { getPath } from "@/utils/object-utils";
+import { deepMerge, getPath } from "@/utils/object-utils";
 import { Baseline } from "./baseline";
 import { CUSTOM_CONTROLS, fontSample, updateGridSizeReadout } from "./controls";
 import { destroyControlDialogs, ElementsDialog, PresetSelector } from "./dialogs";
@@ -273,23 +276,24 @@ class StyleEditorController {
 
     // not a field: assigns a ready-made look into the vignette and asks the editor to re-render
     if (sel.element === "vignette") {
-      const select = document.createElement("select");
-      select.append(
-        new Option(t("Select a preset…"), ""),
-        ...Object.keys(VIGNETTE_PRESETS).map(name => new Option(VIGNETTE_PRESET_LABELS[name] ?? name, name))
-      );
-      select.addEventListener("change", () => {
-        const preset = VIGNETTE_PRESETS[select.value];
-        if (!preset) return;
+      const tip = t("Select a precreated vignette");
+      this.addPresetRow(form, sel, VIGNETTE_PRESETS, VIGNETTE_PRESET_LABELS, tip, preset => {
         Object.assign(styles.vignette.attrs, preset.attrs);
         Object.assign(styles.vignette.options, preset.options);
-        StyleWriter.write("vignette");
         applyVignetteOptions();
-        this.renderForm(sel);
       });
-      const extra = this.extraRow(t("Preset"), t("Select a precreated vignette"), select);
-      extra.dataset.field = "preset";
-      this.rootBody(form).prepend(extra);
+    }
+
+    if (sel.element === "frame") {
+      const labels = { ...FRAME_ORNAMENTS, ...FRAME_MOTIF_LABELS };
+      this.addPresetRow(form, sel, FRAME_PRESETS, labels, t("Select a preset…"), preset => {
+        const { text } = styles.frame.groups.title.options; // the map's own words, not a part of the look
+        deepMerge(styles.frame, structuredClone(Styles.defaults.frame));
+        deepMerge(styles.frame, preset);
+        styles.frame.groups.title.options.text = text;
+      });
+      const title = form.querySelector<HTMLInputElement>('[data-field="groups.title.options.text"] input');
+      if (title) title.placeholder = options.map.lore.name;
     }
 
     if (sel.element === "emblems") {
@@ -305,7 +309,7 @@ class StyleEditorController {
         Options.set(options => {
           options.app.emblems.showAll = Boolean(checked);
         });
-        invokeActiveZooming();
+        Camera.settle();
       });
       const extra = this.extraRow(
         t("Show all"),
@@ -342,6 +346,33 @@ class StyleEditorController {
       extra.dataset.field = "month";
       this.rootBody(form).prepend(extra);
     }
+  }
+
+  /** A picker of ready-made looks: puts one into the element's style, draws it and renders the form anew */
+  private addPresetRow<Preset>(
+    form: HTMLElement,
+    sel: Resolved,
+    presets: Record<string, Preset>,
+    labels: Record<string, string>,
+    tip: string,
+    apply: (preset: Preset) => void
+  ): void {
+    const select = document.createElement("select");
+    select.append(
+      new Option(t("Select a preset…"), ""),
+      ...Object.keys(presets).map(name => new Option(labels[name] ?? name, name))
+    );
+    select.addEventListener("change", () => {
+      const preset = presets[select.value];
+      if (!preset) return;
+      apply(preset);
+      StyleWriter.write(sel.element);
+      if (sel.layer) Layers.draw(sel.layer);
+      this.renderForm(sel);
+    });
+    const extra = this.extraRow(t("Preset"), tip, select);
+    extra.dataset.field = "preset";
+    this.rootBody(form).prepend(extra);
   }
 
   private glow(withGroup: boolean): void {

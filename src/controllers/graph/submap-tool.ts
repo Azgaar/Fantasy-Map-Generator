@@ -10,8 +10,8 @@ import { viewport } from "@/renderers/viewport/viewport";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
+import { Camera } from "@/ui/map/camera";
 import { applyGraphSize, fitMapToScreen, redrawMap } from "@/ui/map/canvas";
-import { resetZoom } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -104,7 +104,7 @@ function generateSubmap(): void {
 
       applyGraphSize();
       fitMapToScreen();
-      resetZoom(0);
+      Camera.reset(0);
       undraw();
       Resample.process({ projection, inverse, scale });
     });
@@ -161,10 +161,9 @@ function recalculateMapSize(x0: number, y0: number, scale: number): void {
 
 function rescaleBurgStyles(scale: number): void {
   Burgs.ensureBurgGroupStyles(); // a group without a store entry would silently skip the rescale
-  for (const group of Layers.get("burgIcons").find()?.querySelectorAll<SVGGElement>(":scope > g") ?? []) {
-    const iconStyle = styles.burgIcons.groups[group.dataset.group ?? ""]?.groups.icons;
+  for (const { name } of options.map.burgs.groups) {
+    const iconStyle = styles.burgIcons.groups[name]?.groups.icons;
     if (iconStyle) iconStyle.options.size = rn(minmax(iconStyle.options.size * scale, 0.2, 10), 2);
-    group.remove();
   }
 
   const burgLabelGroups = new Set(

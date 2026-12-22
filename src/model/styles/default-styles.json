@@ -535,6 +535,109 @@
       "filter": null
     }
   },
+  "frame": {
+    "attrs": {
+      "opacity": null,
+      "filter": null
+    },
+    "options": {
+      "scale": 1,
+      "margin": 0,
+      "spacing": 3,
+      "corners": "square",
+      "cornerSize": 40,
+      "paper": "#ffffff",
+      "paperOpacity": 1,
+      "mat": "#ffffff",
+      "matOpacity": 1
+    },
+    "groups": {
+      "outer": {
+        "attrs": {
+          "stroke": "#1a1a1a",
+          "stroke-dasharray": null
+        },
+        "options": {
+          "type": "single",
+          "width": 2
+        }
+      },
+      "trim": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "motif": "none",
+          "width": 8,
+          "length": 1,
+          "ground": "#ffffff",
+          "groundOpacity": 1,
+          "sides": "both"
+        }
+      },
+      "band": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "motif": "bars",
+          "width": 10,
+          "length": 2.5,
+          "ground": "#ffffff",
+          "groundOpacity": 1
+        }
+      },
+      "inner": {
+        "attrs": {
+          "stroke": "#1a1a1a",
+          "stroke-dasharray": null
+        },
+        "options": {
+          "type": "single",
+          "width": 1
+        }
+      },
+      "corners": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "ornament": "none",
+          "size": 1.2,
+          "plate": "square",
+          "ground": "#ffffff",
+          "groundOpacity": 1
+        }
+      },
+      "title": {
+        "options": {
+          "show": true,
+          "text": "",
+          "position": "top-center",
+          "shift": 0,
+          "shape": "square",
+          "padding": 6,
+          "background": "#ffffff",
+          "backgroundOpacity": 1,
+          "line": "double",
+          "lineWidth": 5,
+          "lineColor": "#1a1a1a"
+        },
+        "attrs": {
+          "font-family": "Almendra SC",
+          "font-size": "26px",
+          "fill": "#1a1a1a",
+          "letter-spacing": null
+        }
+      }
+    }
+  },
   "goods": {
     "groups": {
       "goodsCells": {

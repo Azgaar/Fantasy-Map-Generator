@@ -1140,6 +1140,10 @@ Yes. In the Style editor, next to a font select there is a plus button that open
 
 In the States, Cultures, Religions, Biomes, Zones or Goods editor press 'Toggle Legend box'. Drag the box to place it, click it to hide it, and style it in Style -> Legend. You can show several at once
 
+### How do I add a frame, border or title to the map?
+
+Turn on the Frame layer in the Layers tab, then pick a look in the preset select in Style -> Frame. The title shows the map name; type your own in the Title card or turn it off there. See https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Map-embellishments
+
 ### Is there a height (altitude) legend?
 
 Yes, press the Legend box button in the Units editor to show the heightmap colors with their elevations

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from "vitest";
 import { Styles } from "@/model/styles/styles";
-import { setViewportSize } from "@/renderers/viewport/viewport";
+import { viewport } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import "./draw-cells";
 
@@ -24,7 +24,7 @@ beforeEach(() => {
       ]
     }
   } as unknown as typeof pack;
-  setViewportSize(1000, 1000);
+  viewport.resize(1000, 1000);
 });
 
 const indexes = () => document.querySelector("#cellIndexes")!;

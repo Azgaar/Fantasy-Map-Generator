@@ -5,7 +5,7 @@ import { Pack } from "@/model/graph/pack-generator";
 import type { ReliefIcon, ReliefIconType } from "@/model/physical/relief-generator";
 import { Relief } from "@/model/physical/relief-generator";
 import { Styles } from "@/model/styles/styles";
-import { getReliefIcon } from "@/renderers/draw-relief-icons";
+import { ReliefIcons } from "@/renderers/icons/relief-icons";
 import { dialogButton } from "@/ui/dialog/dialog-testing";
 import { ReliefEditor } from "./relief-editor";
 
@@ -27,7 +27,7 @@ vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, show: vi.fn(), draw: vi.fn() }
 }));
-vi.mock("@/renderers/draw-relief-icons", () => ({ redrawRelief: vi.fn(), getReliefIcon: vi.fn() }));
+vi.mock("@/renderers/icons/relief-icons", () => ({ ReliefIcons: { redraw: vi.fn(), getIcon: vi.fn() } }));
 
 /** One fast swipe along y=50: mousedown at x0, a single mousemove to x1, mouseup */
 async function swipe(x0: number, x1: number, target = document.getElementById("viewbox")!): Promise<void> {
@@ -66,6 +66,7 @@ beforeEach(() => {
   options.app.mode = null;
   globalThis.styles = Styles.parse(undefined);
   vi.spyOn(Pack, "findCell").mockReturnValue(0);
+  document.elementFromPoint = () => document.getElementById("viewbox"); // jsdom has no layout to look in
   globalThis.pack = { cells: { h: new Uint8Array([30]) }, relief: [] } as unknown as typeof pack;
 });
 
@@ -77,7 +78,7 @@ describe("ReliefEditor drag", () => {
   it("moves the icon under the pointer from the moment the editor is open, and nothing else", async () => {
     const icon: ReliefIcon = { type: "mount", x: 1, y: 48, s: 3 };
     pack.relief = [icon];
-    vi.mocked(getReliefIcon).mockReturnValue(icon);
+    vi.mocked(ReliefIcons.getIcon).mockReturnValue(icon);
     const use = standIn();
     ReliefEditor.open(use);
 
@@ -163,7 +164,7 @@ describe("ReliefEditor any icon", () => {
   it("restores the full type descriptor when the picker cancels its preview", () => {
     const original: ReliefIcon = { type: "mount", variant: 3, set: "gray", x: 1, y: 2, s: 3 };
     pack.relief = [original];
-    vi.mocked(getReliefIcon).mockReturnValue(original);
+    vi.mocked(ReliefIcons.getIcon).mockReturnValue(original);
     let pick: (id: string) => void = () => {};
     Object.assign(Controllers, {
       IconPicker: {
@@ -185,7 +186,7 @@ describe("ReliefEditor any icon", () => {
   it("draws the selected icon with an icon picked from the library, in its place", async () => {
     const icon: ReliefIcon = { type: "mount", x: 1, y: 2, s: 3 };
     pack.relief = [icon];
-    vi.mocked(getReliefIcon).mockReturnValue(icon);
+    vi.mocked(ReliefIcons.getIcon).mockReturnValue(icon);
     Object.assign(Controllers, {
       IconPicker: { open: vi.fn(({ onPick }) => onPick("custom-a")) }
     });

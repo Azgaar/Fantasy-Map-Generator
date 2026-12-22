@@ -41,7 +41,7 @@ import { confirmCleanupData } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { checkbox } from "@/ui/elements/checkbox";
-import { changeMapZoom, resetZoom } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { toast } from "@/ui/toasts";
 import { isCtrlClick } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
@@ -622,9 +622,9 @@ export const MAP_COMMANDS: MapCommand[] = [
     aliases: "generate glaciers icebergs",
     run: () => confirmRegeneration("regenerateIce", regenerateIce)
   },
-  { id: "zoomReset", name: t("Reset Zoom"), aliases: "fit view whole map", run: () => resetZoom(1000) },
-  { id: "zoomIn", name: t("Zoom In"), aliases: "view closer", run: () => changeMapZoom(1.2) },
-  { id: "zoomOut", name: t("Zoom Out"), aliases: "view farther", run: () => changeMapZoom(0.8) },
+  { id: "zoomReset", name: t("Reset Zoom"), aliases: "fit view whole map", run: () => Camera.reset(1000) },
+  { id: "zoomIn", name: t("Zoom In"), aliases: "view closer", run: () => Camera.scaleBy(1.2) },
+  { id: "zoomOut", name: t("Zoom Out"), aliases: "view farther", run: () => Camera.scaleBy(0.8) },
   { id: "toggleOptions", name: t("Toggle Menu"), aliases: "options panel show hide", run: () => toggleOptions() },
   { id: "layersTab", name: t("Layers Tab"), link: true, aliases: "menu panel", run: () => openTab("layersTab") },
   {

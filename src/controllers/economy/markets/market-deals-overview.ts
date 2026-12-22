@@ -27,7 +27,7 @@ import {
   tradeCellTips,
   tradeColumnTips
 } from "@/ui/economy-view";
-import { zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -179,7 +179,7 @@ function renderDialog(): void {
       .closest<HTMLElement>(".marketDealBurg")
       ?.closest<HTMLElement>(".marketDeal");
     const burg = pack.burgs[Number(line?.dataset.burgId) || 0];
-    if (burg?.i) zoomTo(burg.x, burg.y, 8, 2000);
+    if (burg?.i) Camera.zoomTo(burg.x, burg.y, 8, 2000);
   });
 }
 

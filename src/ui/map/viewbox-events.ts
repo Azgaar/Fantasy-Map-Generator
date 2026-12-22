@@ -10,14 +10,14 @@ import { StatusLine } from "@/ui/status-line";
 import { debounce } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
+import { Camera } from "./camera";
 import { getMapTarget } from "./map-pointer";
 import { handleMouseMove } from "./map-tooltip";
-import { applyZoomBehavior } from "./zoom";
 
 const onMouseMove = debounce(handleMouseMove, 100);
 
 export function applyDefaultViewboxEvents(): void {
-  applyZoomBehavior();
+  Camera.attach();
 
   select<SVGGElement, unknown>("#viewbox")
     .style("cursor", "default")
@@ -38,6 +38,11 @@ export function applyDefaultViewboxEvents(): void {
     .on("pointerover", () => StatusLine.readout(t("Units Editor")))
     .on("pointerout", () => StatusLine.readout(""))
     .on("click", () => Controllers.UnitsEditor.open());
+
+  select(Layers.get("frame").getChild("title"))
+    .on("pointerover", () => StatusLine.readout(t("Frame")))
+    .on("pointerout", () => StatusLine.readout(""))
+    .on("click", () => Controllers.StyleEditor.open("frame"));
 }
 
 /** A click on a legend box hides that box alone */

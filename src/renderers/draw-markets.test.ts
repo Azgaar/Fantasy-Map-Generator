@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from "vitest";
-import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
+import { viewport } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { getIsolines } from "@/utils/path-utils";
 
@@ -44,8 +44,8 @@ beforeEach(() => {
     burgs: [{}, { i: 1, x: 50, y: 50 }, { i: 2, x: 550, y: 50 }]
   } as never;
   styles.markets.options = { size: 3, iconSize: 5, icon: "glyph-1f6d2" };
-  setViewportSize(100, 100);
-  setViewportTransform(1, 0, 0);
+  viewport.resize(100, 100);
+  viewport.moveTo(1, 0, 0);
   vi.mocked(getIsolines)
     .mockReset()
     .mockReturnValue({ 1: territory(0), 2: territory(500) });
@@ -59,7 +59,7 @@ test("panning culls territories and centers without rebuilding their paths", () 
   const markup = document.getElementById("markets")!.innerHTML;
   ViewportLayers.renderNow();
   expect(document.getElementById("markets")!.innerHTML).toBe(markup);
-  setViewportTransform(1, -500, 0);
+  viewport.moveTo(1, -500, 0);
   ViewportLayers.renderNow();
   expect(document.getElementById("market1")).toBeNull();
   expect(document.querySelector("#market2 .pin")).not.toBeNull();

@@ -24,7 +24,7 @@ import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
 import { Tooltip } from "@/ui/hover-tooltip";
 
-import { zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { downloadFile } from "@/utils/file-utils";
@@ -388,7 +388,7 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
         .attr("text-anchor", "middle")
         .attr("data-tip", `Focus on ${burg.name}`)
         .style("cursor", "pointer")
-        .on("click", () => zoomTo(burg.x, burg.y, 8, 2000))
+        .on("click", () => Camera.zoomTo(burg.x, burg.y, 8, 2000))
         .text(burg.name ?? "");
 
       if (ly + 4 < ptY - 4) {

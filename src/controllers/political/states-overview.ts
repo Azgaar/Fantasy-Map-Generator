@@ -45,10 +45,10 @@ import {
 import { checkbox } from "@/ui/elements/checkbox";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { createAnnexMode } from "@/ui/map/annex-mode";
+import { Camera } from "@/ui/map/camera";
 import { highlightElement, highlightOutline } from "@/ui/map/highlight";
 import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { zoomTo } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { groupByValue } from "@/utils/array-utils";
@@ -754,7 +754,7 @@ function editNeutralsName(): void {
 function stateCapitalZoomIn(state: number): void {
   const capital = pack.states[state].capital;
   const { x, y } = pack.burgs[capital];
-  zoomTo(x, y, 8, 2000);
+  Camera.zoomTo(x, y, 8, 2000);
 }
 
 function stateChangeType(state: number, line: HTMLElement, value: string): void {

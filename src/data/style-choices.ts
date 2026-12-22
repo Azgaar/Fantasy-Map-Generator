@@ -48,3 +48,68 @@ export const MAP_FILTERS = {
   "url(#filter-dingy)": t("Dingy"),
   "url(#filter-tint)": t("Tint")
 };
+
+export const FRAME_CORNERS = {
+  square: t("Square"),
+  round: t("Round"),
+  chamfered: t("Chamfered"),
+  notched: t("Notched"),
+  scalloped: t("Scalloped")
+};
+/** Drawn from the outside in */
+export const FRAME_LINES = {
+  none: t("None"),
+  single: "│",
+  double: "││",
+  triple: "│││",
+  thickThin: "┃│",
+  thinThick: "│┃",
+  thinThickThin: "│┃│"
+};
+export const FRAME_MOTIF_LABELS = {
+  none: t("None"),
+  plain: t("Plain"),
+  bars: t("Scale bars"),
+  checks: t("Checkerboard"),
+  ticks: t("Ruler ticks"),
+  dots: t("Dots"),
+  circles: t("Circles"),
+  beads: t("Beads"),
+  diamonds: t("Diamond"),
+  triangles: t("Triangles"),
+  chevrons: t("Chevrons"),
+  crosses: t("Cross"),
+  stars: t("Star"),
+  flowers: t("Flower"),
+  scallops: t("Scalloped"),
+  waves: t("Waves"),
+  scroll: t("Wave scroll"),
+  key: t("Greek key"),
+  rope: t("Rope"),
+  braid: t("Braid"),
+  laurel: t("Laurel"),
+  runes: t("Runes")
+};
+export const FRAME_TRIM_SIDES = { both: t("Both sides"), outer: t("Outside"), inner: t("Inside") };
+export const FRAME_ORNAMENTS = {
+  none: t("None"),
+  plain: t("Plain"),
+  diamond: t("Diamond"),
+  star: t("Star"),
+  sun: t("Sun"),
+  flower: t("Flower"),
+  cross: t("Cross"),
+  knot: t("Knot"),
+  boss: t("Circles"),
+  flourish: t("Flourish")
+};
+export const FRAME_PLATES = { none: t("None"), square: t("Square"), disc: t("Round") };
+export const FRAME_TITLE_SHAPES = { none: t("None"), ...FRAME_CORNERS, ribbon: t("Ribbon") };
+export const FRAME_TITLE_POSITIONS = {
+  "top-left": "↖",
+  "top-center": "↑",
+  "top-right": "↗",
+  "bottom-left": "↙",
+  "bottom-center": "↓",
+  "bottom-right": "↘"
+};

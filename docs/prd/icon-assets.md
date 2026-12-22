@@ -322,8 +322,8 @@ Loaded definitions stay cached even when their original consumer is gone.
 
 ### Renderers and export
 
-- `draw-relief-icons.ts` writes the symbol id from the descriptor through `Relief.symbolId`, and draws
-  it at `s * styles.relief.options.size` about its anchor; `draw-burg-icons.ts` awaits both of
+- `icons/relief-icons.ts` writes the symbol id from the descriptor through `Relief.symbolId`, and draws
+  it at `s * styles.relief.options.size` about its anchor; `icons/burg-icons.ts` awaits both of
   `Burgs.iconSets` and `draw-goods.ts` its set, then draw.
 - `services/io/export.ts` uses the map as it is when export starts. Before the first asynchronous wait,
   create the export clone and synchronously reconcile its icons from current state for the requested
@@ -439,7 +439,7 @@ ids of the field-45 elements already inserted into the defs. `default-styles.jso
   illustrated 34). A generated icon is `{ type }` or `{ type, variant }` with no `set` and a size
   independent of `styles.relief.options.size`; `Relief.ref` omits both defaults, and the `index.html`
   scan goes.
-- `draw-relief-icons.test.ts` (jsdom): the style size scales the `<use>` geometry about the icon's anchor
+- `icons/relief-icons.test.ts` (jsdom): the style size scales the `<use>` geometry about the icon's anchor
   and leaves `pack.relief` untouched; a big icon above a smaller one stays behind it at every size.
 - `styles.test.ts`: preset port icons have a file in their set directory.
 - `icon-sets.test.ts` (node): every set's files produce a symbol under the path-derived id, `setForId`

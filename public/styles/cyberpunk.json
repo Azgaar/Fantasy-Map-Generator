@@ -512,6 +512,109 @@
       "filter": null
     }
   },
+  "frame": {
+    "attrs": {
+      "opacity": null,
+      "filter": null
+    },
+    "options": {
+      "scale": 1,
+      "margin": 12,
+      "spacing": 5,
+      "corners": "chamfered",
+      "cornerSize": 46,
+      "paper": "#ffffff",
+      "paperOpacity": 0,
+      "mat": "#05070f",
+      "matOpacity": 1
+    },
+    "groups": {
+      "outer": {
+        "attrs": {
+          "stroke": "#19e3ff",
+          "stroke-dasharray": null
+        },
+        "options": {
+          "type": "single",
+          "width": 1.5
+        }
+      },
+      "trim": {
+        "attrs": {
+          "fill": "#ff2bd6",
+          "stroke": "#ff2bd6",
+          "stroke-width": 1
+        },
+        "options": {
+          "motif": "ticks",
+          "width": 6,
+          "length": 3,
+          "ground": "#ffffff",
+          "groundOpacity": 0,
+          "sides": "inner"
+        }
+      },
+      "band": {
+        "attrs": {
+          "fill": "#19e3ff",
+          "stroke": null,
+          "stroke-width": 0
+        },
+        "options": {
+          "motif": "chevrons",
+          "width": 8,
+          "length": 1.4,
+          "ground": "#05070f",
+          "groundOpacity": 0.8
+        }
+      },
+      "inner": {
+        "attrs": {
+          "stroke": "#1a1a1a",
+          "stroke-dasharray": null
+        },
+        "options": {
+          "type": "none",
+          "width": 1
+        }
+      },
+      "corners": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "ornament": "none",
+          "size": 1.2,
+          "plate": "square",
+          "ground": "#ffffff",
+          "groundOpacity": 1
+        }
+      },
+      "title": {
+        "options": {
+          "show": true,
+          "text": "",
+          "position": "top-center",
+          "shift": 0,
+          "shape": "chamfered",
+          "padding": 6,
+          "background": "#05070f",
+          "backgroundOpacity": 1,
+          "line": "single",
+          "lineWidth": 1.5,
+          "lineColor": "#19e3ff"
+        },
+        "attrs": {
+          "font-family": "Orbitron",
+          "font-size": "20px",
+          "fill": "#19e3ff",
+          "letter-spacing": 4
+        }
+      }
+    }
+  },
   "goods": {
     "groups": {
       "goodsCells": {

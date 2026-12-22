@@ -35,9 +35,9 @@ import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors, showReports } from "@/ui/dialog/dialog-helpers";
 import { dialogState } from "@/ui/dialog/state";
+import { Camera } from "@/ui/map/camera";
 import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { redrawTracedImage, resetZoom } from "@/ui/map/zoom";
 import { sortableList } from "@/ui/sortable-list";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
@@ -64,6 +64,7 @@ let edits: Uint8Array[] & { n: number } = Object.assign([], { n: 0 });
 let templateInput: HTMLInputElement | null = null;
 let riskBaseHeights: Uint8Array | null = null; // the heights of the map when Risk editing began
 let converterInput: HTMLInputElement | null = null;
+let stopTracing: (() => void) | undefined;
 
 function open(options?: { mode?: string; tool?: string }): void {
   filterState = dialogState.get(dialogId, "filters", (): FilterState => ({ cellType: "all" }));
@@ -594,7 +595,7 @@ async function finalizeHeightmap(): Promise<void> {
   Dialog.closeAll();
   applyDefaultViewboxEvents();
   StatusLine.unpin("heightmap");
-  resetZoom();
+  Camera.reset();
 
   findEl("preview")?.remove();
   if (findEl("canvas3d")) {
@@ -1750,6 +1751,7 @@ function openImageConverter(): void {
   canvas.width = options.map.graph.width;
   canvas.height = options.map.graph.height;
   document.body.insertBefore(canvas, ensureEl("optionsContainer"));
+  stopTracing = Camera.onMove(drawTracedImage);
 
   setOverlayOpacity(0);
   lockEditTools(true);
@@ -1800,9 +1802,9 @@ function loadImage(this: HTMLInputElement): void {
     placed.style.display = "none";
     if (current) current.replaceWith(placed);
     else document.body.appendChild(placed);
-    redrawTracedImage();
+    drawTracedImage();
     heightsFromImage(+ensureEl<HTMLInputElement>("convertColors").value);
-    resetZoom();
+    Camera.reset();
   };
 
   reader.onloadend = () => {
@@ -1995,7 +1997,19 @@ function setOverlayOpacity(v: number): void {
   ensureEl<HTMLInputElement>("convertOverlay").value = ensureEl<HTMLInputElement>("convertOverlayNumber").value =
     String(v);
   ensureEl("canvas").style.opacity = String(v);
-  redrawTracedImage();
+  drawTracedImage();
+}
+
+/** Show the image where the map is */
+function drawTracedImage(): void {
+  const canvas = ensureEl<HTMLCanvasElement>("canvas");
+  const image = findEl<HTMLCanvasElement>("imageToConvert");
+  const context = canvas.getContext("2d");
+  if (!image || !context || canvas.style.opacity === "0") return;
+
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.setTransform(viewport.scale, 0, 0, viewport.scale, viewport.x, viewport.y);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
 }
 
 function applyConversion(): void {
@@ -2024,6 +2038,7 @@ function cancelConversion(): void {
 }
 
 function restoreImageConverterState(): void {
+  stopTracing?.();
   findEl("canvas")?.remove();
   findEl("imageToConvert")?.remove();
   lockEditTools(false);

@@ -4,7 +4,7 @@ import { regeneratePrompt } from "@/app/lifecycle";
 import { Controllers } from "@/controllers";
 import { ARROW_TIP_KEY } from "@/services/versioning";
 import { makeDraggable } from "@/ui/draggable";
-import { resetZoom } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { StatusLine } from "@/ui/status-line";
 import { changeViewMode } from "@/ui/view-mode-switch";
 import { addStyle, ensureEl, findEl } from "@/utils/node-utils";
@@ -570,7 +570,7 @@ function initialize(): void {
     else if (id === "saveButton") showSavePane();
     else if (id === "exportButton") showExportPane();
     else if (id === "loadButton") void showLoadPane();
-    else if (id === "zoomReset") resetZoom(1000);
+    else if (id === "zoomReset") Camera.reset(1000);
     else if (id === "searchButton") Controllers.Omnibar.open();
   });
 

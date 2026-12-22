@@ -58,6 +58,7 @@ Terms every `fr.json` string uses the same way. Rules for all catalogs are in
 | note / legend                   | note / légende                        |                                        |
 | submap                          | sous-carte                            |                                        |
 | neutrals / wildlands            | not translated                        | map content                            |
+| frame / band / trim (map border) | Cadre / Bande / Liseré | |
 
 ## Politics, military, economy
 

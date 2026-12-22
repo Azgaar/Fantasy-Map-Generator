@@ -11,8 +11,8 @@ import { StylePresetsService } from "@/services/style-presets";
 import { App } from "@/ui/app-commands";
 import { toggleAssistant } from "@/ui/assistant-bubble";
 import { showReports } from "@/ui/dialog/dialog-helpers";
+import { Camera } from "@/ui/map/camera";
 import { applyGraphSize, fitMapToScreen } from "@/ui/map/canvas";
-import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
@@ -103,17 +103,17 @@ export function focusOn(): void {
 
   if (cellParam) {
     const [x, y] = pack.cells.p[+cellParam];
-    zoomTo(x, y, zoom, 1600);
+    Camera.zoomTo(x, y, zoom, 1600);
     return;
   }
 
   if (burgParam) {
     const burg = Number.isNaN(+burgParam) ? pack.burgs.find(b => b.name === burgParam) : pack.burgs[+burgParam];
-    if (burg) zoomTo(burg.x, burg.y, zoom, 1600);
+    if (burg) Camera.zoomTo(burg.x, burg.y, zoom, 1600);
     return;
   }
 
-  zoomTo(
+  Camera.zoomTo(
     +(params.get("x") ?? 0) || options.map.graph.width / 2,
     +(params.get("y") ?? 0) || options.map.graph.height / 2,
     zoom,
@@ -177,7 +177,7 @@ function findBurgForMFCG(params: URLSearchParams): void {
       });
   }
 
-  zoomTo(burg.x, burg.y, 8, 1600);
+  Camera.zoomTo(burg.x, burg.y, 8, 1600);
   toast(t("Here stands the glorious city of {{burg}}", { burg: burg.name }), "success");
 }
 

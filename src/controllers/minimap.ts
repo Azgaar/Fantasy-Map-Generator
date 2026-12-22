@@ -2,7 +2,7 @@ import { type LayerId, Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { Dialog } from "@/ui/dialog/dialog";
 
-import { onViewportChange, zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
@@ -16,7 +16,7 @@ function open(): void {
   drawLayers();
   updateMinimap();
   stopFollowing?.();
-  const unsubscribes = [onViewportChange(updateMinimap), Layers.subscribe(drawLayers)];
+  const unsubscribes = [Camera.onMove(updateMinimap), Layers.subscribe(drawLayers)];
   const canvases = Layers.all.filter(layer => layer.canvas).map(layer => layer.getCanvas());
   for (const canvas of canvases) canvas.addEventListener("drawn", drawPictures);
   stopFollowing = () => {
@@ -105,7 +105,7 @@ function minimapClickToPan(event: MouseEvent): void {
   const svgPoint = point.matrixTransform(ctm.inverse());
   const x = minmax(svgPoint.x, 0, options.map.graph.width);
   const y = minmax(svgPoint.y, 0, options.map.graph.height);
-  zoomTo(x, y, viewport.scale, 450);
+  Camera.zoomTo(x, y, viewport.scale, 450);
 }
 
 /** The layers that are on, each mirrored live: the camera is above their groups, so they show the whole map */
@@ -114,7 +114,7 @@ function drawLayers(): void {
   const { width, height } = options.map.graph;
   ensureEl("minimapLayers").innerHTML = shown
     .map(({ id, canvas }) =>
-      canvas ? `<image data-canvas="${id}" width="${width}" height="${height}"/>` : `<use href="#${id}"/>`
+      canvas?.getPicture ? `<image data-canvas="${id}" width="${width}" height="${height}"/>` : `<use href="#${id}"/>`
     )
     .join("");
   drawPictures();
@@ -125,7 +125,7 @@ function drawPictures(): void {
   const { width, height } = options.map.graph;
   for (const image of ensureEl("minimapLayers").querySelectorAll<SVGImageElement>("[data-canvas]")) {
     const layer = Layers.get(image.dataset.canvas as LayerId);
-    image.setAttribute("href", layer.canvas!.getPicture(PICTURE_WIDTH, Math.round((PICTURE_WIDTH * height) / width)));
+    image.setAttribute("href", layer.canvas!.getPicture!(PICTURE_WIDTH, Math.round((PICTURE_WIDTH * height) / width)));
     image.setAttribute("style", layer.getCanvas().getAttribute("style") ?? ""); // its opacity and filter
   }
 }

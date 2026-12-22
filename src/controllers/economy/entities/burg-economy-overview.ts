@@ -39,7 +39,7 @@ import {
   tradeColumnTips,
   unitFor
 } from "@/ui/economy-view";
-import { zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -169,7 +169,7 @@ function onBodyClick(event: MouseEvent): void {
   const zoom = target.closest<HTMLElement>("[data-zoom-market]");
   if (zoom) {
     const center = pack.burgs[Markets.get(Number(zoom.dataset.zoomMarket))?.centerBurgId ?? 0];
-    if (center?.i) zoomTo(center.x, center.y, 8, 2000);
+    if (center?.i) Camera.zoomTo(center.x, center.y, 8, 2000);
     return;
   }
 

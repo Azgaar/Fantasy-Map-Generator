@@ -120,7 +120,9 @@ function apply(presetJson: unknown): void {
     return;
   }
 
+  const { text } = styles.frame.groups.title.options; // the map's own words, not a part of the look
   Styles.set(parsed);
+  styles.frame.groups.title.options.text = text;
   ensureGroupStyles();
   applied = JSON.stringify(styles);
 

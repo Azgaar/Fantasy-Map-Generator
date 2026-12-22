@@ -1,9 +1,10 @@
 import { select } from "d3";
 import { Options } from "@/model/options/options-model";
 import { fitLegendBox } from "@/renderers/draw-legend";
+import { FeatureMasks } from "@/renderers/feature-masks";
 import { Layers } from "@/renderers/layers";
-import { setViewportSize, viewport } from "@/renderers/viewport/viewport";
-import { constrainZoom, resetZoom, setTranslateExtent, setZoomExtent, updateFeatureMaskBounds } from "@/ui/map/zoom";
+import { viewport } from "@/renderers/viewport/viewport";
+import { Camera } from "@/ui/map/camera";
 import { findEl } from "@/utils/node-utils";
 
 /** Resize everything that covers the whole map to the graph extent */
@@ -35,18 +36,18 @@ export function applyZoomExtent(): void {
   const input = findEl<HTMLInputElement>("zoomExtentMin");
   if (input) input.value = String(cover);
 
-  setZoomExtent(cover, options.app.zoomExtent.max);
-  constrainZoom(); // d3 applies a new extent to gestures only; the current view has to be pulled in
+  Camera.setScaleExtent(cover, options.app.zoomExtent.max);
+  Camera.constrain(); // d3 applies a new extent to gestures only; the current view has to be pulled in
 }
 
 /** Set the map window on screen and re-fit everything drawn in screen space */
 export function setViewport(width: number, height: number): void {
-  setViewportSize(width, height);
+  viewport.resize(width, height);
   select("#map").style("width", `${width}px`).style("height", `${height}px`);
 
-  setTranslateExtent(0, 0, options.map.graph.width, options.map.graph.height);
+  Camera.setTranslateExtent(0, 0, options.map.graph.width, options.map.graph.height);
   applyZoomExtent();
-  updateFeatureMaskBounds();
+  FeatureMasks.fit();
 
   const showViewport = (id: string, value: number) => {
     const input = findEl<HTMLInputElement>(id);
@@ -56,7 +57,7 @@ export function setViewport(width: number, height: number): void {
   showViewport("viewportHeight", viewport.height);
 
   Layers.setCamera(viewport); // a canvas takes the size of the window
-  Layers.draw("scaleBar");
+  Layers.draw("scaleBar", "frame");
   fitLegendBox();
 }
 
@@ -80,6 +81,6 @@ export function redrawMap(): void {
   Options.save(); // the rolled-back options replace the ones the operation stored
   applyGraphSize();
   fitMapToScreen();
-  resetZoom(0);
+  Camera.reset(0);
   Layers.drawAll();
 }

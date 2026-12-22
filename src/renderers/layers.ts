@@ -2,7 +2,6 @@
 import { Icons } from "@/model/icons";
 import { drawBiomes } from "@/renderers/draw-biomes";
 import { drawBorders } from "@/renderers/draw-borders";
-import { drawBurgIcons, getBurgIconSets } from "@/renderers/draw-burg-icons";
 import { drawCells } from "@/renderers/draw-cells";
 import { drawCoastline } from "@/renderers/draw-coastline";
 import { drawCoordinates } from "@/renderers/draw-coordinates";
@@ -16,16 +15,13 @@ import { drawJourneys } from "@/renderers/draw-journeys";
 import { drawKoppen, removeKoppen } from "@/renderers/draw-koppen";
 import { drawLakes } from "@/renderers/draw-lakes";
 import { drawLandmass } from "@/renderers/draw-landmass";
-import { redrawLegend } from "@/renderers/draw-legend";
-import { drawMarkers } from "@/renderers/draw-markers";
+import { fitLegendBox, redrawLegend } from "@/renderers/draw-legend";
 import { drawMarkets, removeMarkets } from "@/renderers/draw-markets";
 import { drawMeasurers } from "@/renderers/draw-measurers";
 import { drawMilitary } from "@/renderers/draw-military";
-import { drawOcean, removeOcean } from "@/renderers/draw-ocean";
 import { drawPopulation } from "@/renderers/draw-population";
 import { drawPrecipitation } from "@/renderers/draw-precipitation";
 import { drawProvinces } from "@/renderers/draw-provinces";
-import { drawRelief, getReliefIconSets, removeRelief, standInRelief } from "@/renderers/draw-relief-icons";
 import { drawReligions } from "@/renderers/draw-religions";
 import { drawRivers, removeRivers } from "@/renderers/draw-rivers";
 import { drawRoutes, removeRoutes } from "@/renderers/draw-routes";
@@ -35,15 +31,20 @@ import { drawTemperature } from "@/renderers/draw-temperature";
 import { drawTexture } from "@/renderers/draw-texture";
 import { drawVignette } from "@/renderers/draw-vignette";
 import { drawZones } from "@/renderers/draw-zones";
+import { drawFrame, removeFrame } from "@/renderers/frame/draw-frame";
 import { drawHeightmap } from "@/renderers/heightmap/draw-heightmap";
+import { BurgIcons } from "@/renderers/icons/burg-icons";
+import { MarkerIcons } from "@/renderers/icons/marker-icons";
+import { ReliefIcons } from "@/renderers/icons/relief-icons";
 import { INDEXES_ATTRS } from "@/renderers/indexes";
 import { drawLabels, removeLabels } from "@/renderers/labels/labels-renderer";
+import { drawOcean, removeOcean } from "@/renderers/ocean/draw-ocean";
+import { OceanCanvas } from "@/renderers/ocean/ocean-canvas";
 import { drawFogging } from "@/renderers/overlays/fogging";
-import { ReliefPainter } from "@/renderers/relief-painter";
 import { TradeAnimation } from "@/renderers/trade-animation";
 import type { Point } from "@/types/global";
 import { log } from "@/utils/logger";
-import { createEl, ensureEl } from "@/utils/node-utils";
+import { createEl, ensureEl, findEl } from "@/utils/node-utils";
 import { Layer } from "./layer";
 import { LegendBoxes } from "./legend-boxes";
 
@@ -80,10 +81,16 @@ export class LayersRegistry<Id extends string = string> {
     }
   }
 
-  /** let the browser hit what the canvas layers show at a map point; false when they show nothing there */
-  standIn(point: Point): boolean {
+  /** let the browser hit what the canvas layers show at a map point; false when it can already */
+  standIn(place: Point | string): boolean {
     const canvases = this.layers.filter(layer => this.active.has(layer.id)).flatMap(({ canvas }) => canvas ?? []);
-    return canvases.map(canvas => canvas.standIn(point)).some(Boolean);
+    return canvases.map(canvas => canvas.standIn(place)).some(Boolean);
+  }
+
+  /** the element of a map object; one that is drawn on a canvas gets a stand-in */
+  findElement(id: string): Element | null {
+    if (!findEl(id)) this.standIn(id);
+    return findEl(id);
   }
 
   /** a copy of the map as one svg: the shared defs, the layers that are on and one camera over the ones that follow it */
@@ -284,6 +291,16 @@ export class LayersRegistry<Id extends string = string> {
   }
 }
 
+const iconLayer = (icons: typeof ReliefIcons | typeof BurgIcons | typeof MarkerIcons) =>
+  new Layer({
+    id: icons.id,
+    parent: "viewbox",
+    icons: () => icons.getIconSets(),
+    canvas: icons,
+    draw: layer => void icons.draw(layer),
+    erase: () => icons.clear()
+  });
+
 const FLOW_ATTRS = { fill: "none", "pointer-events": "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
 
 // this order is the z-order, the init order and the draw order
@@ -293,6 +310,7 @@ const mapLayers = [
     parent: "viewbox",
     children: ["oceanLayers", "oceanPattern", "oceanWaves", "oceanBands"].map(id => ({ id, tag: "g" })),
     permanent: true,
+    canvas: OceanCanvas,
     draw: drawOcean,
     erase: removeOcean
   }),
@@ -342,18 +360,7 @@ const mapLayers = [
     children: [{ id: "compassRose", tag: "use", attrs: { href: "#defs-compass-rose" } }]
   }),
   new Layer({ id: "rivers", parent: "viewbox", draw: drawRivers, erase: removeRivers }),
-  new Layer({
-    id: "relief",
-    parent: "viewbox",
-    icons: getReliefIconSets,
-    canvas: {
-      paint: () => ReliefPainter.paint(),
-      standIn: standInRelief,
-      getPicture: (width, height) => ReliefPainter.getPicture(width, height)
-    },
-    draw: drawRelief,
-    erase: removeRelief
-  }),
+  iconLayer(ReliefIcons),
   new Layer({ id: "religions", parent: "viewbox", draw: drawReligions }),
   new Layer({ id: "cultures", parent: "viewbox", draw: drawCultures }),
   new Layer({
@@ -423,7 +430,7 @@ const mapLayers = [
     draw: drawEmblems,
     erase: removeEmblems
   }),
-  new Layer({ id: "burgIcons", parent: "viewbox", icons: getBurgIconSets, draw: drawBurgIcons }),
+  iconLayer(BurgIcons),
   new Layer({
     id: "labels",
     parent: "viewbox",
@@ -432,7 +439,7 @@ const mapLayers = [
   }),
   new Layer({ id: "military", parent: "viewbox", draw: drawMilitary }),
   new Layer({ id: "fogging", parent: "viewbox", attrs: { mask: "url(#fog)" }, permanent: true, draw: drawFogging }),
-  new Layer({ id: "markers", parent: "viewbox", draw: drawMarkers }),
+  iconLayer(MarkerIcons),
   new Layer({ id: "journeys", parent: "viewbox", draw: drawJourneys }),
   new Layer({ id: "rulers", parent: "viewbox", draw: drawMeasurers }),
   new Layer({ id: "debug", parent: "viewbox", permanent: true, keepContent: true }),
@@ -450,8 +457,31 @@ const mapLayers = [
     keepContent: true,
     draw: drawVignette
   }),
+  new Layer({
+    id: "frame",
+    parent: "map",
+    children: ["paper", "trim", "band", "outer", "inner", "corners", "title"].map(group => ({
+      id: `frame${group[0].toUpperCase()}${group.slice(1)}`,
+      tag: "g",
+      attrs: { "data-group": group, ...(group === "title" && { "pointer-events": "all", cursor: "pointer" }) }
+    })),
+    draw: layer => {
+      drawFrame(layer);
+      fitInFrame();
+    },
+    erase: layer => {
+      removeFrame(layer);
+      fitInFrame();
+    }
+  }),
   new Layer({ id: "legend", parent: "map", permanent: true, keepContent: true, draw: redrawLegend })
 ];
+
+/** Put what stays on screen clear of the frame */
+function fitInFrame(): void {
+  Layers.draw("coordinates", "scaleBar");
+  fitLegendBox();
+}
 
 export type LayerId = (typeof mapLayers)[number]["id"];
 

@@ -68,6 +68,7 @@ Terms every `af.json` string uses the same way. Rules for all catalogs are in
 | folk / organized religion     | volksgodsdiens / georganiseerde godsdiens |                                |
 | cult / heresy                 | kultus / kettery                   |                                       |
 | neutrals / wildlands          | not translated                     | map content                           |
+| frame / band / trim (map border) | Raam / Band / Sierrand | |
 
 ## Politics, military, economy
 

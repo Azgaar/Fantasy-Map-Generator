@@ -429,7 +429,7 @@ So `states-overview` imports `toast` from `ui/toasts`, but a **model or a render
 to show a message may not** — that import would point up the stack. Move the message to the
 controller that owns the interaction, or let the caller pass the behavior down: `createRegistry` in
 `utils/registry.ts` takes its loading feedback from the registry that builds it, and the minimap
-follows the camera through `onViewportChange` in `ui/map/zoom.ts` rather than being called by it.
+follows the camera through `Camera.onMove` in `ui/map/camera.ts` rather than being called by it.
 
 Three seams carry what still has to travel up:
 
@@ -521,12 +521,13 @@ A renderer is a pure projection of state into visuals.
 
 The camera scales every map layer, so a size in map units grows with the zoom. That is
 the default, and right for most content. Two kinds of drawing should not grow fully, and each has one
-mechanism, both driven from `ui/map/zoom.ts`:
+mechanism, both driven from `Camera` (`ui/map/camera.ts`):
 
 - **Content that grows slower than the map**: labels, markers and burg icons. The zoom writes each
   layer's `font-size` along its curve in `ZOOM_CURVES` (`renderers/viewport/viewport.ts`), and the
-  content sizes in `%` or `em` under it. It follows the zoom per frame or once the gesture settles, as
-  `viewportRedraw` says, because these layers are big. See [the style record](style.md#the-record).
+  content sizes in `%` or `em` under it; an icon on a canvas takes the size from the curve. It follows
+  the zoom per frame or once the gesture settles, as `viewportRedraw` says, because these layers are
+  big: within a gesture a change under 1% waits. See [the style record](style.md#the-record).
 - **UI that keeps its screen size**: editing handles, the regiment base and rotation control, and
   measurer lines and labels. The zoom sets `--px`, one screen pixel in map units (`1 / scale`), on the
   control containers (`CONTROL_CONTAINERS`), and CSS or the renderer sizes them as
@@ -702,22 +703,38 @@ div#map                              zoom, the whole-map filter
 
 - An event does not travel from one layer's root to another's: listen on the containers. An empty part
   of a layer lets the pointer through.
+- What stays on the screen (the scale bar, legend boxes, coordinate labels) keeps inside the frame:
+  `getFrameInset()` (`renderers/frame/draw-frame.ts`), zero when that layer is off.
 - No element carries the map's coordinates: `getMapPoint(event)` (`ui/map/map-pointer.ts`) takes them
   from the camera.
 - An opacity, a mask or a filter on one layer cannot slow the ones above it down, as it does within a
   single svg root ([measurements](../prd/canvas-layers.md#stalls-between-layers)).
 
-**Canvas layers.** Relief is drawn on the GPU (`renderers/relief-painter.ts`): thousands of icons are in
-view when zoomed out, and svg pays for each of them in every frame. Its buffers change only in `draw`; a
-camera frame is one draw call. A layer declares `canvas` for that, with what the rest of the app needs
-from it:
+**Canvas layers.** Svg pays for every element in view in every frame, so a layer that repeats a few
+drawings many times, or paints the same large picture again, is drawn on a canvas:
+
+- **Relief, burg icons and markers** (`renderers/icons/`), with WebGL2. `IconLayer` is what they share; a
+  layer says which icons it has, how large they are and what they look like as svg. Buffers change only
+  in `draw`; a camera frame is one draw call. A layer filter that only changes colours goes into the
+  pictures of the icons: over the canvas it is a pass over the whole screen in every frame.
+- **The ocean** (`renderers/ocean/ocean-canvas.ts`), as pictures of its own svg: the whole map, and a
+  sharp one of the view once a zoom rests.
+
+A layer declares `canvas` for that, with what the rest of the app needs from it:
 
 - `paint` draws a frame; `Layers.setCamera` calls it.
-- `standIn` puts svg copies of what is drawn at a point into the layer's group, unseen, so a click, a
-  tooltip or a drag finds an element as on any layer. `getMapTarget(event)` asks for them.
-- `getPicture` gives the minimap an image.
+- `standIn` puts svg copies of what is drawn at a point, or under an id, into the layer's group, unseen,
+  so a click, a tooltip or a drag finds an element as on any layer. `getMapTarget(event)` and
+  `Layers.findElement(id)` ask for them.
+- `getPicture` gives the minimap an image, where the group does not hold the drawing.
 
-Its svg renderer stays for exports, which assemble one svg from all the layers (`Layers.toSvg`).
+The svg renderer of an icon layer stays for exports, which assemble one svg from all the layers
+(`Layers.toSvg`).
+
+**The shield.** With every wheel tick the browser looks for the element under the pointer, through all the
+layers, which took half of the main thread's time in a zoom frame. `Camera` covers the layers with
+`#mapShield` while the map moves. A click then hides it and looks again (`getMapTarget`). It is hidden,
+never removed: a click whose first element has left the page is lost.
 
 The active set and the layer order are serialized with the map (`data[50]`) and re-applied with
 `Layers.restore` on load; the load then draws every layer from the map data, as generation does.

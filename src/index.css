@@ -76,6 +76,7 @@ iframe {
 
 #mapDefs,
 #map > #viewbox, /* not an export's */
+#mapShield,
 .layer,
 .layer > canvas,
 .layer > svg {
@@ -83,6 +84,10 @@ iframe {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+#mapShield {
+  z-index: 1;
 }
 
 /* an empty part of a layer lets the pointer through to the ones under it */
@@ -97,6 +102,25 @@ iframe {
 /* the stand-ins of a canvas layer: the pointer hits them, the canvas under them shows */
 .layer > svg {
   opacity: 0;
+}
+
+/* the canvas draws the waves and the bands over the rest; their vectors are inherited unseen, so a copy elsewhere shows them */
+#oceanLayer {
+  isolation: isolate;
+}
+
+#oceanLayer > canvas {
+  z-index: 1;
+}
+
+#oceanLayer > svg {
+  opacity: 1;
+  visibility: hidden;
+}
+
+#oceanLayer [data-group="oceanLayers"],
+#oceanLayer [data-group="oceanPattern"] {
+  visibility: visible;
 }
 
 #canvas {
@@ -191,6 +215,7 @@ t,
 [data-layer="texture"],
 [data-layer="landmass"],
 [data-layer="vignette"],
+[data-layer="frame"],
 [data-layer="grid"],
 [data-layer="fogging"] {
   pointer-events: none;

@@ -11,15 +11,18 @@ interface LayerParams<Id extends string = string> {
   permanent?: boolean; // structural layer: on from the start, never turned off and never saved as state
   keepContent?: boolean; // keep the content in the DOM when the layer is turned off
   icons?: () => IconSetId[]; // icon sets the renderer draws with
-  canvas?: CanvasParams; // drawn on a canvas; the svg group is left for what stands in for it under the pointer
+  canvas?: CanvasDrawing; // what a canvas draws of the layer
   draw?: (layer: Layer) => void; // renderer function
   erase?: (layer: Layer) => void; // custom teardown, defaults to erasing the content down to the declared children
 }
 
-interface CanvasParams {
-  paint: () => void; // draw one frame at the current camera
-  standIn: (point: Point) => boolean; // put svg copies of what is drawn at a map point into the group; false when nothing is
-  getPicture: (width: number, height: number) => string; // the whole map's drawing as an image url
+export interface CanvasDrawing {
+  /** draw one frame at the current camera */
+  paint(): void;
+  /** put svg copies of what is drawn at a map point, or under an element id, into the group; false when they are there already */
+  standIn(place: Point | string): boolean;
+  /** the whole map's drawing as an image url, where the group does not hold it as vectors */
+  getPicture?(width: number, height: number): string;
 }
 
 type ChildParams = { id: string; tag: string; attrs?: Record<string, string> };
@@ -28,7 +31,7 @@ export class Layer<Id extends string = string> {
   readonly id: Id;
   readonly parent: "viewbox" | "map";
   readonly children: ChildParams[] = [];
-  readonly canvas?: CanvasParams;
+  readonly canvas?: CanvasDrawing;
 
   /** the registry reads `params`; consumers use the fields above and the lookups */
   constructor(readonly params: LayerParams<Id>) {

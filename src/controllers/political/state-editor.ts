@@ -27,8 +27,8 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, noteButton, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { EconomyTerms, prosperityLevel, renderProsperityPercent, tone } from "@/ui/economy-view";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
+import { Camera } from "@/ui/map/camera";
 import { highlightElement } from "@/ui/map/highlight";
-import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { getAdjective } from "@/utils/language-utils";
@@ -619,7 +619,7 @@ function changeColor(this: FillBoxElement): void {
 
 function zoomToCapital(): void {
   const { x, y } = pack.burgs[getState().capital];
-  zoomTo(x, y, 8, 2000);
+  Camera.zoomTo(x, y, 8, 2000);
 }
 
 function changeCulture(culture: number): void {

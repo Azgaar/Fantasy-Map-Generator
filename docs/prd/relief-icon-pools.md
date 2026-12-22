@@ -200,7 +200,7 @@ Implemented on `icon-library` in three steps:
 - **Re-place:** only the chosen biome's lowland icons change; hand-placed icons in other biomes and all
   elevation relief keep identity and order; the array stays sorted by anchor.
 - **Rendering:** a library icon draws its own reference; a type draws its pinned or the style's set.
-  Prior art: `draw-relief-icons.test.ts`.
+  Prior art: `icons/relief-icons.test.ts`.
 - **Relief Editor:** the any-icon button replaces the selected icon in place with the picked reference.
   Prior art: `relief-editor.test.ts`.
 - **Pool dialog (DOM):** renders entries with their weights; adding a type adds a type key, adding a

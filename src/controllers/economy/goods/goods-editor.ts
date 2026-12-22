@@ -31,9 +31,9 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { BADGE_COLORS, bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
+import { Camera } from "@/ui/map/camera";
 import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { zoomTo } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -460,7 +460,7 @@ function openProducersDialog(goodId: number) {
     buttons: [{ label: t("Close") }]
   });
   for (const row of text.querySelectorAll<HTMLElement>(".states")) {
-    row.addEventListener("click", () => zoomTo(Number(row.dataset.x), Number(row.dataset.y), 8, 2000));
+    row.addEventListener("click", () => Camera.zoomTo(Number(row.dataset.x), Number(row.dataset.y), 8, 2000));
   }
 }
 
@@ -521,7 +521,7 @@ function openStockDialog(goodId: number) {
     buttons: [{ label: t("Close") }]
   });
   for (const row of text.querySelectorAll<HTMLElement>(".states")) {
-    row.addEventListener("click", () => zoomTo(Number(row.dataset.x), Number(row.dataset.y), 8, 2000));
+    row.addEventListener("click", () => Camera.zoomTo(Number(row.dataset.x), Number(row.dataset.y), 8, 2000));
   }
 }
 

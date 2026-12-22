@@ -1,4 +1,5 @@
 import { range, select } from "d3";
+import { getFrameInset } from "@/renderers/frame/draw-frame";
 import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { log } from "@/utils/logger";
@@ -91,16 +92,12 @@ export function drawScaleBar(
       bottom: paddingBottom
     } = styles.scaleBar.groups.back.options;
 
-    scaleBar
-      .select("#scaleBarBack")
-      .attr("x", -paddingLeft)
-      .attr("y", -paddingTop)
-      .attr("width", bbox.width + paddingRight)
-      .attr("height", bbox.height + paddingBottom);
+    const [backWidth, backHeight] = [bbox.width + paddingRight, bbox.height + paddingBottom];
+    scaleBarBack.attr("x", -paddingLeft).attr("y", -paddingTop).attr("width", backWidth).attr("height", backHeight);
 
-    const backBbox = (scaleBarBack.node() as SVGGElement).getBBox();
-    const x = rn((width * posX) / 100 - backBbox.width + 10);
-    const y = rn((height * posY) / 100 - backBbox.height + 20);
+    const { side, corner } = getFrameInset();
+    const x = rn(corner + ((width - corner * 2) * posX) / 100 - backWidth + 10);
+    const y = rn(side + ((height - side * 2) * posY) / 100 - backHeight + 20);
     scaleBar.attr("transform", `translate(${x},${y})`);
   }
 

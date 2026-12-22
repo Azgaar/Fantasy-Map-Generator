@@ -1,7 +1,49 @@
 import type { ZoomSize } from "@/data/style-choices";
 import type { Point } from "@/types/global";
 
-export const viewport = { width: 0, height: 0, scale: 1, x: 0, y: 0 };
+/** A window of the given size, and the map as it is moved and scaled in it */
+export type View = Readonly<Record<"width" | "height" | "scale" | "x" | "y", number>>;
+
+/** The view on screen */
+class MapViewport implements View {
+  private size = { width: 0, height: 0 };
+  private transform = { scale: 1, x: 0, y: 0 };
+
+  get width() {
+    return this.size.width;
+  }
+
+  get height() {
+    return this.size.height;
+  }
+
+  get scale() {
+    return this.transform.scale;
+  }
+
+  get x() {
+    return this.transform.x;
+  }
+
+  get y() {
+    return this.transform.y;
+  }
+
+  resize(width: number, height: number): void {
+    this.size = { width, height };
+  }
+
+  moveTo(scale: number, x: number, y: number): void {
+    this.transform = { scale, x, y };
+  }
+
+  /** The map point under a point of the map window */
+  toMapPoint(x: number, y: number): Point {
+    return [(x - this.x) / this.scale, (y - this.y) / this.scale];
+  }
+}
+
+export const viewport = new MapViewport();
 
 /** The font size at a zoom scale, in % of the size at scale 1: from growing with the map to keeping its pixels */
 const ZOOM_CURVES: Record<ZoomSize, (scale: number) => number> = {
@@ -19,22 +61,3 @@ type ZoomedLayer = (typeof ZOOMED_LAYERS)[number];
 /** The font size of a zoomed layer at a scale, in px */
 export const zoomFontSize = (layer: ZoomedLayer, scale: number): number =>
   Math.max(Math.round(ZOOM_CURVES[styles[layer].options.zoomSize as ZoomSize](scale) * 100) / 100, 1);
-
-/** Set the map window size */
-export function setViewportSize(width: number, height: number): void {
-  viewport.width = width;
-  viewport.height = height;
-}
-
-/** Set the map transform */
-export function setViewportTransform(scale: number, x: number, y: number): void {
-  viewport.scale = scale;
-  viewport.x = x;
-  viewport.y = y;
-}
-
-/** The map point under a point of the map window */
-export const toMapPoint = (x: number, y: number): Point => [
-  (x - viewport.x) / viewport.scale,
-  (y - viewport.y) / viewport.scale
-];

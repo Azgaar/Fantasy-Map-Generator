@@ -413,6 +413,10 @@ export const parsePathPoints = (path: string): Point[] => {
   return points;
 };
 
+/** Move every point of a path of absolute M, L and C commands whose points are written "x y" */
+export const mapPathPoints = (path: string, move: (point: Point) => Point): string =>
+  path.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => move([+x, +y]).join(" "));
+
 type MeanderOptions = {
   anchors?: Point[];
   meandering?: number;
