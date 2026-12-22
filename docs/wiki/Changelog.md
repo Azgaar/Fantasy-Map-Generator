@@ -14,11 +14,9 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 
 **[1.164.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.164.0) - 2026-12-22**:
 
-- Frame layer: a decorative border around the map with an optional title, a gallery of about 60 presets and a random frame button in Style → Frame
-- Much faster zoom: relief, burg icons and markers are drawn on the GPU, and the ocean is kept as a picture
-- Relief icons can be dragged by touch
-- Relief dragged above Emblems or Goods no longer freezes the map
-- Smaller `.map` files: they hold the map data only, no longer a copy of the drawn map
+- Frame layer: a decorative border around the map
+- Faster zoom: relief, ocean, icons and markers are drawn on the GPU
+- Smaller files: .map doesn't contain rendered map anymore
 
 **[1.163.2](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.163.2) - 2026-12-21**:
 
