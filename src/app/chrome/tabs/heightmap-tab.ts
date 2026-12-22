@@ -22,6 +22,7 @@ const TEMPLATE = /* html */ `
     <div data-tip="${t("Show where water flows: arrows point downhill, hatching marks depressions that get filled, blue hatching marks the ones deep enough to become lakes")}">
       ${checkbox("showDrainage", t("Show drainage"))}
     </div>
+    <div id="geographyOnlyBox">${checkbox("geographyOnly", t("Geography only (no civilizations)"))}</div>
     <div
       id="allowErosionBox"
       data-tip="${t("Regenerate rivers and allow water flow to change heights and form new lakes. Recommended")}"

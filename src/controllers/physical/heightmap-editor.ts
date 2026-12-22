@@ -18,7 +18,7 @@ import { Controllers } from "@/controllers";
 import { HeightmapMoveTool } from "@/controllers/physical/heightmap/heightmap-move-tool";
 import { placeImage } from "@/controllers/physical/image-placement";
 import { heightmapTemplates } from "@/data/heightmap-templates";
-import { ErasePipeline } from "@/model/generation-pipeline";
+import { ErasePipeline, GeographyErasePipeline } from "@/model/generation-pipeline";
 import { Grid } from "@/model/graph/grid-generator";
 import { MapRestoration } from "@/model/map-restoration";
 import { Options } from "@/model/options/options-model";
@@ -69,6 +69,7 @@ function open(options?: { mode?: string; tool?: string }): void {
   if (!(["all", "land", "water"] as string[]).includes(filterState.cellType)) filterState.cellType = "all";
   dialogState.set(dialogId, "filters", filterState);
   const { mode, tool } = options || {};
+  if (tool === "emptyOcean") grid.cells.h.fill(0);
   HeightmapGenerator.clearData(); // release the grid pinned by a previous editing session
   restartHistory();
   select<SVGElement, unknown>("#viewbox").selectAll("#heights").remove();
@@ -477,6 +478,13 @@ function enterHeightmapEditMode(mode: string, tool?: string): void {
   ensureEl("heightmapEditMode").innerHTML = mode;
   for (const key of EDITOR_OPTIONS) ensureEl<HTMLInputElement>(key).checked = options.app.heightmapEditor[key];
 
+  ensureEl("geographyOnlyBox").style.display = mode === "erase" ? "inline-block" : "none";
+  ensureEl<HTMLInputElement>("geographyOnly").checked =
+    tool === "emptyOcean" ||
+    (pack.cultures.length === 1 &&
+      pack.burgs.length === 1 &&
+      pack.states.length === 1 &&
+      !pack.cells.pop.some(Boolean));
   if (mode === "erase") {
     undraw();
     filterState.cellType = "all";
@@ -575,7 +583,7 @@ function getFriendlyHeight(h: number): string {
 
 // Exit customization mode
 async function finalizeHeightmap(): Promise<void> {
-  if (select<SVGElement, unknown>("#viewbox").select("#heights").selectAll("*").size() < 200) {
+  if (grid.cells.h.filter(height => height >= 20).length < 200) {
     toast(t("Insufficient land area. There should be at least 200 land cells!"), "error");
     return;
   }
@@ -636,7 +644,8 @@ async function regenerateErasedData(): Promise<void> {
   pack.zones = [];
 
   const erosionAllowed = options.app.heightmapEditor.allowErosion;
-  await ErasePipeline.run({ erosion: erosionAllowed });
+  const pipeline = ensureEl<HTMLInputElement>("geographyOnly").checked ? GeographyErasePipeline : ErasePipeline;
+  await pipeline.run({ erosion: erosionAllowed });
 }
 
 function restoreKeptData(): void {
