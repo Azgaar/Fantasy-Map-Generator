@@ -330,7 +330,8 @@ export class FrameSelector {
       title: t("Frame presets"),
       width: 640,
       maxHeight: Math.round(window.innerHeight * 0.75),
-      position: { my: "left top", at: "right+10 top", of: "#options" }
+      position: { my: "left top", at: "right+10 top", of: "#options" },
+      onClose: () => this.close()
     });
   }
 
@@ -342,6 +343,7 @@ export class FrameSelector {
   }
 
   close(): void {
+    this.looks.clear();
     Dialog.destroy(FRAMES_ID);
   }
 

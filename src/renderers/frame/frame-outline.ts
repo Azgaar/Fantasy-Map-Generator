@@ -13,7 +13,7 @@ export interface Run {
 }
 
 /** What two runs leave between them where they meet at an angle: a unit square, [1, 0] at its outer corner */
-export interface Joint {
+interface Joint {
   at: (u: number, v: number) => Point;
   isSquare: boolean; // or a wedge no figure fits in
 }

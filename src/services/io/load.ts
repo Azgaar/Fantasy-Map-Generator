@@ -390,8 +390,8 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
 
     applyGraphSize();
     await Layers.loadIcons();
+    StyleWriter.writeAll(); // before the draw: the icons take their ink from it
     Layers.drawAll();
-    StyleWriter.writeAll();
     applyVignetteOptions(); // the vignette mask is renderer-owned; its applier shapes it from the store
     MapPerformance.apply();
     applyDefaultViewboxEvents();

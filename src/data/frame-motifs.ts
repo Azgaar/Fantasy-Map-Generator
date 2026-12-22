@@ -23,7 +23,7 @@ export interface Motif {
 }
 
 /** An ornament of a corner; one `isInside` grows from the frame's inner corner into the map */
-export type Ornament = Cell & { isInside?: boolean };
+type Ornament = Cell & { isInside?: boolean };
 
 type XY = [number, number];
 type MotifId = Exclude<keyof typeof FRAME_MOTIF_LABELS, "none" | "runes">; // runes spell the title, see frame-runes.ts

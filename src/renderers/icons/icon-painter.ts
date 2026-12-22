@@ -91,9 +91,13 @@ export class IconPainter {
     this.refresh();
   }
 
+  /** Show nothing and let go of the art */
   clear(): void {
     this.turn++;
     this.stage?.icons.fill(new Float32Array());
+    this.album?.delete();
+    if (this.shown !== this.album) this.shown?.delete();
+    this.album = this.shown = null;
     this.refresh();
   }
 
