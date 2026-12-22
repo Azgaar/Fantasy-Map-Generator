@@ -1,13 +1,14 @@
-// The markup of a frame's lines and patterns. A pattern comes as one path of its fills and one of its lines,
+// The markup of a frame's lines and patterns. A pattern comes as a path of its fills, one per color, and one of its lines,
 // however many cells it repeats: no <pattern> or <use> an export would have to carry
+import Alea from "alea";
 import { BOXED_DIAMOND, type Cell, FULL_CELL, type Motif } from "@/data/frame-motifs";
-import type { FRAME_LINES } from "@/data/style-choices";
+import type { FRAME_TITLE_LINES } from "@/data/style-choices";
 import type { Point } from "@/types/global";
-import { rn } from "@/utils/number-utils";
+import { minmax, rn } from "@/utils/number-utils";
 import { mapPathPoints } from "@/utils/path-utils";
-import type { FrameOutline, Run } from "./frame-outline";
+import type { FrameOutline, Outline, Run } from "./frame-outline";
 
-type LineStyle = { type: keyof typeof FRAME_LINES; width: number };
+type LineStyle = { type: keyof typeof FRAME_TITLE_LINES; width: number };
 
 /** The strokes of a line type, [start, width] in shares of its whole width */
 const STROKES: Record<LineStyle["type"], [number, number][]> = {
@@ -37,7 +38,7 @@ const STROKES: Record<LineStyle["type"], [number, number][]> = {
   ]
 };
 
-export function getLines(outline: FrameOutline, inset: number, { type, width }: LineStyle): string {
+export function getLines(outline: Outline, inset: number, { type, width }: LineStyle): string {
   return STROKES[type]
     .map(([start, share]) => {
       const path = outline.path(inset + (start + share / 2) * width);
@@ -54,51 +55,59 @@ export function getGround(path: string, color: string, opacity: number): string 
 
 /** Collects cells put in their places */
 export class CellPaths {
-  private fills = "";
-  private lines = "";
+  fills = "";
+  accents = "";
+  lines = "";
 
-  add({ shape = "", fill = "", line = "" }: Cell, at: (u: number, v: number) => Point): void {
+  add({ shape = "", fill = "", accent = "", line = "" }: Cell, at: (u: number, v: number) => Point): void {
     const place = (path: string) =>
       mapPathPoints(path, ([u, v]) => {
         const [x, y] = at(u, v);
         return [rn(x, 2), rn(y, 2)];
       });
     this.fills += place(shape + fill);
-    this.lines += place(shape + line);
+    this.accents += place(accent);
+    this.lines += place(shape + accent + line);
   }
 
-  addLine(path: string): void {
-    this.lines += path;
-  }
-
-  toString(): string {
-    const fills = this.fills && `<path d="${this.fills}" fill-rule="nonzero" stroke="none"/>`;
-    const lines = this.lines && `<path d="${this.lines}" fill="none"/>`;
-    return fills + lines;
+  getMarkup(accent = "none"): string {
+    const { fills, accents, lines } = this;
+    return [
+      fills && `<path d="${fills}" fill-rule="nonzero" stroke="none"/>`,
+      accents && `<path d="${accents}" fill="${accent}" fill-rule="nonzero" stroke="none"/>`,
+      lines && `<path d="${lines}" fill="none"/>`
+    ].join("");
   }
 }
 
 /** Where a pattern goes: a strip of the ring; a flipped one has the outer edge of its cells on the inside */
-type Strip = { inset: number; width: number; length: number; isFlipped: boolean };
+type Strip = { inset: number; width: number; length: number; gap: number; isFlipped?: boolean };
 
-export function getPattern(outline: FrameOutline, motif: Motif, { inset, width, length, isFlipped }: Strip): string {
+export function getPattern(outline: FrameOutline, motif: Motif, strip: Strip): CellPaths {
+  const { inset, width, length, gap, isFlipped } = strip;
   const paths = new CellPaths();
-  const { runs, joints } = outline.ring(inset, inset + width);
+  const ring = outline.ring(inset, inset + width);
+  const runs = gap ? ring.runs.filter(({ isCorner }) => !isCorner).map(run => shorten(run, gap)) : ring.runs;
+  const joints = gap ? [] : ring.joints;
   const across = (v: number) => (isFlipped ? 1 - v : v);
 
-  const isFlowing = !joints.length; // the runs go smoothly round the corners, so their patterns have to meet
+  const isFlowing = !joints.length && !gap; // the runs go smoothly round the corners, so their patterns have to meet
+  const lengths = motif.cells.map(cell => cell.length ?? motif.length);
   for (const run of runs) {
-    const cellLength = motif.length * width * length;
-    const count = fitCount(run.length / cellLength, motif, isFlowing);
-    const step = run.length / count;
-    const share = motif.isRigid ? (motif.length * width) / step : 1; // of the step, taken by the figure
+    const { count, stretch } = fitCells(run.length / (width * length), lengths, motif, isFlowing);
+    const share = motif.isRigid ? 1 / (length * stretch) : 1; // of its room, taken by the figure
 
+    let start = 0;
     for (let i = 0; i < count; i++) {
+      const size = lengths[i % lengths.length];
+      const room = size * width * length * stretch;
       const isTurned = motif.isDirected && isMirrored(i, count, run, isFlowing);
-      paths.add(motif.cells[i % motif.cells.length], (u, v) => {
-        const along = 0.5 + (u / motif.length - 0.5) * share;
-        return run.at((i + (isTurned ? 1 - along : along)) * step, across(v));
+      const from = start;
+      paths.add(motif.cells[i % lengths.length], (u, v) => {
+        const along = 0.5 + (u / size - 0.5) * share;
+        return run.at(from + (isTurned ? 1 - along : along) * room, across(v));
       });
+      start += room;
     }
   }
 
@@ -108,17 +117,28 @@ export function getPattern(outline: FrameOutline, motif: Motif, { inset, width, 
     paths.add(joint.isSquare ? corner : wedge, (u, v) => (isFlipped ? joint.at(v, u) : joint.at(u, v)));
   }
 
-  for (const edge of motif.edges ?? []) paths.addLine(outline.path(inset + across(edge === "outer" ? 0 : 1) * width));
-  return String(paths);
+  const edges = (motif.edges ?? []).map(edge => across(edge === "outer" ? 0 : 1));
+  if (!gap) paths.lines += edges.map(v => outline.path(inset + v * width)).join("");
+  else if (edges.length)
+    for (const run of runs) paths.add({ line: FULL_CELL.fill }, (u, v) => run.at(u * run.length, v));
+  return paths;
 }
 
-/** The whole number of cells nearest to the wanted one that starts and ends a run as the motif needs */
-function fitCount(wanted: number, { cells, isDirected, isRigid }: Motif, isFlowing: boolean): number {
+const shorten = ({ length, isCorner, at }: Run, gap: number): Run => ({
+  length: Math.max(length - gap * 2, 0),
+  isCorner,
+  at: (along, across) => at(along + gap, across)
+});
+
+/** The number of cells nearest to the wanted length that starts and ends a run as the motif needs, and their stretch */
+function fitCells(wanted: number, lengths: number[], { isDirected, isRigid }: Motif, isFlowing: boolean) {
   const slack = isRigid ? 0.2 : 0.5; // a figure is spaced out rather than squeezed
-  if (wanted < 1 - slack) return 0;
-  const every = isDirected ? 2 : cells.length; // the halves of a directed run mirror each other
+  if (wanted / lengths[0] < 1 - slack) return { count: 0, stretch: 1 };
+  const turns = isDirected ? 2 : 1; // the halves of a directed run mirror each other
+  const round = lengths.reduce((sum, length) => sum + length, 0) * turns;
   const last = isDirected || (isFlowing && !isRigid) ? 0 : 1; // the first cell once more, to end as it starts
-  return Math.max(Math.floor((wanted - last) / every + slack), last ? 0 : 1) * every + last;
+  const rounds = Math.max(Math.floor((wanted - lengths[0] * last) / round + slack), last ? 0 : 1);
+  return { count: rounds * lengths.length * turns + last, stretch: wanted / (rounds * round + lengths[0] * last) };
 }
 
 /** A directed pattern runs from the middle of each side to its ends; through a smooth corner it goes on to the middle */
@@ -126,3 +146,43 @@ function isMirrored(i: number, count: number, { isCorner }: Run, isFlowing: bool
   const isFirstHalf = i < count / 2;
   return isCorner && isFlowing ? !isFirstHalf : isFirstHalf;
 }
+
+const SHADES = 12;
+
+/** Light along the middle of a strip and shadow at its edges, as on a round bar; kept to a shape if there is one */
+export function getShading(outline: FrameOutline, { inset, width }: Strip, power: number, shape: string, id: string) {
+  if (!power) return "";
+  const rings = Array.from({ length: SHADES }, (_, i) => {
+    const light = Math.cos(((i + 0.5) / SHADES - 0.42) * Math.PI * 1.7);
+    const path = outline.path(inset + (i / SHADES) * width) + outline.path(inset + ((i + 1) / SHADES) * width);
+    return getGround(path, light > 0 ? "#ffffff" : "#000000", rn(Math.abs(light) * power * 0.8, 3));
+  }).join("");
+  if (!shape) return rings;
+  return `<clipPath id="${id}"><path d="${shape}" clip-rule="nonzero"/></clipPath><g clip-path="url(#${id})">${rings}</g>`;
+}
+
+/** The torn edge of a sheet of paper within a strip: its outline, the same for the same size, and the cracks from it */
+export function getTornEdge(outline: FrameOutline, inset: number, width: number): { edge: string; cracks: string } {
+  const random = Alea("torn paper");
+  const { runs } = outline.ring(inset, inset + width);
+  const cracks: string[] = [];
+  let drift = 0.3;
+  const points = runs.flatMap(run => {
+    const steps = Math.max(Math.round(run.length / 4), 2);
+    return Array.from({ length: steps }, (_, i) => {
+      const along = ((i + random() * 0.8) / steps) * run.length;
+      drift = minmax(drift + (random() - 0.5) * 0.24, 0.05, 0.6);
+      const isRip = random() < 0.02;
+      const depth = isRip ? 0.8 + random() * 0.2 : drift + (random() - 0.5) * 0.16;
+      if (isRip || random() < 0.02) {
+        const lean = (random() - 0.5) * width;
+        const crack = [0, 0.4, 1].map(share => run.at(along + lean * share * random(), depth + share * 0.6));
+        cracks.push(toLine(crack));
+      }
+      return run.at(along, depth);
+    });
+  });
+  return { edge: `${toLine(points)}Z`, cracks: cracks.join("") };
+}
+
+const toLine = (points: Point[]) => `M${points.map(([x, y]) => `${rn(x, 2)} ${rn(y, 2)}`).join("L")}`;

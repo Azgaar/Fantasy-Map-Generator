@@ -535,6 +535,7 @@
           "stroke-dasharray": null
         },
         "options": {
+          "show": true,
           "type": "single",
           "width": 1.5
         }
@@ -546,9 +547,13 @@
           "stroke-width": 1
         },
         "options": {
+          "show": true,
           "motif": "ticks",
           "width": 6,
           "length": 3,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
           "ground": "#ffffff",
           "groundOpacity": 0,
           "sides": "inner"
@@ -561,9 +566,13 @@
           "stroke-width": 0
         },
         "options": {
+          "show": true,
           "motif": "chevrons",
           "width": 8,
           "length": 1.4,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
           "ground": "#05070f",
           "groundOpacity": 0.8
         }
@@ -574,8 +583,27 @@
           "stroke-dasharray": null
         },
         "options": {
-          "type": "none",
+          "show": false,
+          "type": "single",
           "width": 1
+        }
+      },
+      "scale": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "show": false,
+          "motif": "bars",
+          "width": 4,
+          "length": 2.5,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
+          "groundOpacity": 1
         }
       },
       "corners": {
@@ -585,7 +613,8 @@
           "stroke-width": 1
         },
         "options": {
-          "ornament": "none",
+          "show": false,
+          "ornament": "flower",
           "size": 1.2,
           "plate": "square",
           "ground": "#ffffff",
@@ -598,7 +627,7 @@
           "text": "",
           "position": "top-center",
           "shift": 0,
-          "shape": "chamfered",
+          "shape": "hexagon",
           "padding": 6,
           "background": "#05070f",
           "backgroundOpacity": 1,

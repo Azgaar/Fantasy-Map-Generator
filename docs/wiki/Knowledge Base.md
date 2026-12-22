@@ -1142,7 +1142,7 @@ In the States, Cultures, Religions, Biomes, Zones or Goods editor press 'Toggle 
 
 ### How do I add a frame, border or title to the map?
 
-Turn on the Frame layer in the Layers tab, then pick a look in the preset select in Style -> Frame. The title shows the map name; type your own in the Title card or turn it off there. See https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Map-embellishments
+Turn on the Frame layer in the Layers tab, then click the preset button in Style -> Frame to pick a look from the gallery, or the shuffle button next to it for a random one. Each part of the frame has a card with a checkbox to turn it on or off. The title shows the map name; type your own in the Title card. See https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Map-embellishments
 
 ### Is there a height (altitude) legend?
 

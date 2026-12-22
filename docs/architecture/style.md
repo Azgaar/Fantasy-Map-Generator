@@ -133,8 +133,8 @@ const strokeWidth = meta(z.number().min(0), {
 label and tip, a slider `range` and `step` for an unbounded number, `nullAs` (what an unset attr
 shows as), `hidden` for a stored value that is never edited (`transform`, defs `mask` references),
 `gate` on a nested object (the key that switches
-the rest of the section on) and `group` (a caption over a run of fields: **Stroke** › Color, Width,
-Dash array).
+the rest of the section on), `folded` on one whose card starts closed, and `group` (a caption over a
+run of fields: **Stroke** › Color, Width, Dash array).
 
 `StyleMeta` adds `effect`: the name of what the editor runs after the value changes, set on a field
 or on a whole node (the nearest wins). The schema is the one place that says which field does what;
@@ -344,8 +344,8 @@ runs), gives each card header a preview of its own rows by `style-editor/preview
 which cards the user folded for the session. The preview slot has a fixed height, so a header does not
 move with what it shows: one chip carries the card's fill and stroke together, a card that sets a font
 shows the map's own words in it, a colour scheme its ramp, a texture its image, an icon slot
-its icon, a grid its own pattern tile, and a card that sets no colour of its own is sampled in the
-theme's darkest tone at the card's opacity and width. A filter the card sets is applied to whatever the
+its icon, a grid its own pattern tile, a part of the frame its pattern or ornament, and a card that
+sets no colour of its own is sampled in the theme's darkest tone at the card's opacity and width. A filter the card sets is applied to whatever the
 preview draws and named in its tip, and a card whose gate is off is dimmed. A value written by a
 control's own dialog (a font, an icon) refreshes the previews too. Edits update the marks in place;
 nothing re-renders. There is no whole-element reset — selecting the preset again is that.
@@ -365,9 +365,9 @@ they share with the editor. A dialog a control opens registers itself, and `clos
 ### The rows that are not fields
 
 A handful of extras the editor appends by hand: the grid "Cell size" readout under `options.scale`,
-the vignette and frame preset selects (each assigns a ready-made look into its element's styles and
-re-renders), and `options.app.emblems.showAll` under emblems — an app preference, not style, but users look for it
-there.
+the vignette preset select, the frame preset gallery and the random frame button (each assigns a whole look into its
+element's styles and re-renders; `controllers/style/frames.ts` makes the random one), and
+`options.app.emblems.showAll` under emblems — an app preference, not style, but users look for it there.
 
 ### Invariants and lifecycle
 

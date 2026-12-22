@@ -533,80 +533,109 @@
   "frame": {
     "attrs": {
       "opacity": null,
-      "filter": "url(#dropShadow05)"
+      "filter": null
     },
     "options": {
       "scale": 1,
-      "margin": 0,
-      "spacing": 0,
+      "margin": 6,
+      "spacing": 3,
       "corners": "square",
       "cornerSize": 40,
-      "paper": "#5c1a1b",
+      "paper": "#d9b98c",
       "paperOpacity": 1,
-      "mat": "#5c1a1b",
+      "mat": "#d9b98c",
       "matOpacity": 1
     },
     "groups": {
       "outer": {
         "attrs": {
-          "stroke": "#d4af37",
+          "stroke": "#2b1d12",
           "stroke-dasharray": null
         },
         "options": {
-          "type": "thickThin",
-          "width": 10
+          "show": true,
+          "type": "single",
+          "width": 1.5
         }
       },
       "trim": {
         "attrs": {
-          "fill": "#d4af37",
-          "stroke": "#6b4e0e",
-          "stroke-width": 0.8
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
         },
         "options": {
-          "motif": "beads",
+          "show": false,
+          "motif": "ticks",
           "width": 8,
           "length": 1,
-          "ground": "#3a0f10",
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
           "groundOpacity": 1,
           "sides": "both"
         }
       },
       "band": {
         "attrs": {
-          "fill": "#d4af37",
-          "stroke": "#6b4e0e",
+          "fill": "#d9b98c",
+          "stroke": "#2b1d12",
           "stroke-width": 1
         },
         "options": {
-          "motif": "diamonds",
-          "width": 22,
-          "length": 1.2,
-          "ground": "#5c1a1b",
+          "show": true,
+          "motif": "curls",
+          "width": 18,
+          "length": 1,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#3f7a63",
+          "ground": "#8a6344",
           "groundOpacity": 1
         }
       },
       "inner": {
         "attrs": {
-          "stroke": "#d4af37",
+          "stroke": "#2b1d12",
           "stroke-dasharray": null
         },
         "options": {
+          "show": true,
           "type": "single",
-          "width": 3
+          "width": 1.5
+        }
+      },
+      "scale": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "show": false,
+          "motif": "bars",
+          "width": 4,
+          "length": 2.5,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
+          "groundOpacity": 1
         }
       },
       "corners": {
         "attrs": {
-          "fill": "#d4af37",
-          "stroke": "#6b4e0e",
-          "stroke-width": 1.2
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
         },
         "options": {
-          "ornament": "cross",
-          "size": 1.25,
+          "show": false,
+          "ornament": "flower",
+          "size": 1.2,
           "plate": "square",
-          "ground": "#5c1a1b",
+          "ground": "#ffffff",
           "groundOpacity": 1
         }
       },
@@ -616,18 +645,18 @@
           "text": "",
           "position": "top-center",
           "shift": 0,
-          "shape": "scalloped",
+          "shape": "bracket",
           "padding": 6,
-          "background": "#5c1a1b",
+          "background": "#d9b98c",
           "backgroundOpacity": 1,
-          "line": "thickThin",
-          "lineWidth": 6,
-          "lineColor": "#d4af37"
+          "line": "single",
+          "lineWidth": 1.5,
+          "lineColor": "#2b1d12"
         },
         "attrs": {
           "font-family": "Almendra SC",
-          "font-size": "28px",
-          "fill": "#f2dc94",
+          "font-size": "24px",
+          "fill": "#2b1d12",
           "letter-spacing": null
         }
       }

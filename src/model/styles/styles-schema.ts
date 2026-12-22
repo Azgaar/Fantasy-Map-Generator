@@ -12,11 +12,13 @@ import {
   FLOW_DISPLAYS,
   FONT_STYLES,
   FONT_WEIGHTS,
-  FRAME_CORNERS,
+  FRAME_CORNER_STYLES,
+  FRAME_EDGES,
   FRAME_LINES,
   FRAME_MOTIF_LABELS,
   FRAME_ORNAMENTS,
   FRAME_PLATES,
+  FRAME_TITLE_LINES,
   FRAME_TITLE_POSITIONS,
   FRAME_TITLE_SHAPES,
   FRAME_TRIM_SIDES,
@@ -169,28 +171,48 @@ const framePaint = (group: string) =>
     tip: sentences(t("Set fill opacity"), `0: ${t("transparent")}, 1: ${t("solid")}`)
   });
 
-const frameLine = z.strictObject({
-  options: z.strictObject({
-    type: choice(FRAME_LINES),
-    width: range(0.5, 40, { label: t("Width"), step: 0.5 })
-  }),
-  attrs: z.strictObject({ stroke, "stroke-dasharray": strokeDasharray })
-});
+/** A part of the frame: a card folded until it is looked into, with a checkbox that turns the part on */
+const framePart = <Options extends z.ZodRawShape, Attrs extends z.ZodRawShape>(
+  label: string,
+  options: Options,
+  attrs: Attrs
+) =>
+  meta(
+    z.strictObject({ options: z.strictObject({ show: flag({ label }), ...options }), attrs: z.strictObject(attrs) }),
+    { label, gate: "options.show", folded: true }
+  );
 
-const framePattern = {
-  attrs: z.strictObject({
-    fill: fillGroup.fill,
-    stroke: strokeGroup.stroke,
-    "stroke-width": variant(strokeWidth, { group: t("Stroke"), range: [0, 5] })
-  }),
-  options: {
-    motif: choice(FRAME_MOTIF_LABELS),
-    width: range(2, 80, { label: t("Width"), step: 0.5 }),
-    length: range(0.25, 10, { label: t("Length"), step: 0.05 }),
-    ground: solidColor({ group: t("Background"), label: t("Color") }),
-    groundOpacity: framePaint(t("Background"))
-  }
+const frameLine = <Id extends string>(label: string, types: Record<Id, string>) =>
+  framePart(
+    label,
+    { type: choice(types, { label: t("Type") }), width: range(0.5, 40, { label: t("Width"), step: 0.5 }) },
+    { stroke, "stroke-dasharray": strokeDasharray }
+  );
+
+const frameGround = {
+  ground: solidColor({ group: t("Color"), label: t("Background") }),
+  groundOpacity: framePaint(t("Color"))
 };
+const framePaints = {
+  fill: variant(fill, { group: t("Color"), label: t("Fill") }),
+  stroke: variant(stroke, { group: t("Color"), label: t("Stroke") }),
+  "stroke-width": variant(strokeWidth, { group: t("Color"), label: t("Stroke width"), range: [0, 5] })
+};
+const framePattern = <Extra extends z.ZodRawShape>(label: string, extra: Extra) =>
+  framePart(
+    label,
+    {
+      motif: choice(FRAME_MOTIF_LABELS, { label: t("Pattern") }),
+      ...extra,
+      width: range(2, 80, { label: t("Width"), step: 0.5 }),
+      length: range(0.25, 10, { label: t("Length"), step: 0.05 }),
+      gap: range(0, 200, { label: t("Corner gap"), step: 1 }),
+      shading: range(0, 1, { label: t("Shading"), step: 0.05 }),
+      ...frameGround,
+      accent: solidColor({ group: t("Color"), label: t("Second color") })
+    },
+    framePaints
+  );
 
 // numbers over cells or grid tiles: size is a share of the cell, shifts are in font sizes
 const indexes = (tip?: string) =>
@@ -612,7 +634,7 @@ export const stylesSchema = z.strictObject({
         scale: range(0.25, 4, { label: t("Scale"), step: 0.05 }),
         margin: range(0, 100, { label: t("Margin"), step: 1 }),
         spacing: range(0, 20, { label: t("Spacing"), step: 0.5 }),
-        corners: choice(FRAME_CORNERS, { group: t("Corners"), label: t("Shape") }),
+        corners: choice(FRAME_CORNER_STYLES, { group: t("Corners"), label: t("Shape") }),
         cornerSize: range(0, 200, { group: t("Corners"), label: t("Size"), step: 1 }),
         paper: solidColor({ group: t("Background"), label: t("Color") }),
         paperOpacity: framePaint(t("Background")),
@@ -620,58 +642,41 @@ export const stylesSchema = z.strictObject({
         matOpacity: framePaint(t("Outside"))
       }),
       groups: z.strictObject({
-        outer: variant(frameLine, { label: t("Outer line"), gate: "options.type" }),
-        trim: meta(
-          z.strictObject({
-            options: z.strictObject({
-              sides: choice(FRAME_TRIM_SIDES, { label: t("Position") }),
-              ...framePattern.options
-            }),
-            attrs: framePattern.attrs
-          }),
-          { label: t("Trim"), gate: "options.motif" }
+        outer: frameLine(t("Outer line"), FRAME_EDGES),
+        trim: framePattern(t("Trim"), { sides: choice(FRAME_TRIM_SIDES, { label: t("Position") }) }),
+        band: framePattern(t("Band"), {}),
+        inner: frameLine(t("Inner line"), FRAME_LINES),
+        scale: framePattern(t("Scale bars"), {}),
+        corners: framePart(
+          t("Corners"),
+          {
+            ornament: choice(FRAME_ORNAMENTS, { label: t("Type") }),
+            size: range(0.5, 10, { label: t("Size"), step: 0.1 }),
+            plate: choice(FRAME_PLATES, { label: t("Background") }),
+            ...frameGround
+          },
+          framePaints
         ),
-        band: meta(z.strictObject({ options: z.strictObject(framePattern.options), attrs: framePattern.attrs }), {
-          label: t("Band"),
-          gate: "options.motif"
-        }),
-        inner: variant(frameLine, { label: t("Inner line"), gate: "options.type" }),
-        corners: meta(
-          z.strictObject({
-            options: z.strictObject({
-              ornament: choice(FRAME_ORNAMENTS),
-              size: range(0.5, 10, { label: t("Size"), step: 0.1 }),
-              plate: choice(FRAME_PLATES, { group: t("Background"), label: t("Shape") }),
-              ground: solidColor({ group: t("Background"), label: t("Color") }),
-              groundOpacity: framePaint(t("Background"))
-            }),
-            attrs: framePattern.attrs
-          }),
-          { label: t("Corners"), gate: "options.ornament" }
-        ),
-        title: meta(
-          z.strictObject({
-            options: z.strictObject({
-              show: flag({ label: t("Title") }),
-              text: text({ label: t("Text") }),
-              position: choice(FRAME_TITLE_POSITIONS, { label: t("Position") }),
-              shift: range(-100, 300, { label: t("Shift"), step: 1 }),
-              shape: choice(FRAME_TITLE_SHAPES, { group: t("Background"), label: t("Shape") }),
-              padding: range(0, 50, { group: t("Background"), label: t("Padding"), step: 0.5 }),
-              background: solidColor({ group: t("Background"), label: t("Color") }),
-              backgroundOpacity: framePaint(t("Background")),
-              line: choice(FRAME_LINES, { group: t("Stroke"), label: t("Type") }),
-              lineWidth: range(0, 20, { group: t("Stroke"), label: t("Width"), step: 0.5 }),
-              lineColor: solidColor({ group: t("Stroke"), label: t("Color") })
-            }),
-            attrs: z.strictObject({
-              "font-family": variant(fontFamily, { group: t("Label") }),
-              "font-size": variant(fontSizePx, { group: t("Label"), range: [8, 100] }),
-              fill: variant(solidColor(), { group: t("Label"), label: t("Color") }),
-              "letter-spacing": range(0, 30, { group: t("Label"), label: t("Spacing"), step: 0.5 }).nullable()
-            })
-          }),
-          { label: t("Title"), gate: "options.show" }
+        title: framePart(
+          t("Title"),
+          {
+            text: text({ label: t("Text") }),
+            position: choice(FRAME_TITLE_POSITIONS, { label: t("Position") }),
+            shift: range(-100, 300, { label: t("Shift"), step: 1 }),
+            shape: choice(FRAME_TITLE_SHAPES, { group: t("Background"), label: t("Shape") }),
+            padding: range(0, 50, { group: t("Background"), label: t("Padding"), step: 0.5 }),
+            background: solidColor({ group: t("Background"), label: t("Color") }),
+            backgroundOpacity: framePaint(t("Background")),
+            line: choice(FRAME_TITLE_LINES, { group: t("Stroke"), label: t("Type") }),
+            lineWidth: range(0, 20, { group: t("Stroke"), label: t("Width"), step: 0.5 }),
+            lineColor: solidColor({ group: t("Stroke"), label: t("Color") })
+          },
+          {
+            "font-family": variant(fontFamily, { group: t("Label") }),
+            "font-size": variant(fontSizePx, { group: t("Label"), range: [8, 100] }),
+            fill: variant(solidColor(), { group: t("Label"), label: t("Color") }),
+            "letter-spacing": range(0, 30, { group: t("Label"), label: t("Spacing"), step: 0.5 }).nullable()
+          }
         )
       })
     }),

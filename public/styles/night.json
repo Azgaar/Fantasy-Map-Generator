@@ -519,76 +519,105 @@
     },
     "options": {
       "scale": 1,
-      "margin": 10,
+      "margin": 6,
       "spacing": 2,
-      "corners": "round",
-      "cornerSize": 90,
-      "paper": "#141a3a",
+      "corners": "square",
+      "cornerSize": 40,
+      "paper": "#111a38",
       "paperOpacity": 1,
-      "mat": "#0b0f26",
+      "mat": "#111a38",
       "matOpacity": 1
     },
     "groups": {
       "outer": {
         "attrs": {
-          "stroke": "#c9b36a",
+          "stroke": "#d8c98a",
           "stroke-dasharray": null
         },
         "options": {
-          "type": "double",
-          "width": 5
+          "show": true,
+          "type": "single",
+          "width": 1
         }
       },
       "trim": {
+        "attrs": {
+          "fill": "#d8c98a",
+          "stroke": null,
+          "stroke-width": 0
+        },
+        "options": {
+          "show": true,
+          "motif": "crosses",
+          "width": 4,
+          "length": 1.4,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
+          "groundOpacity": 0,
+          "sides": "both"
+        }
+      },
+      "band": {
+        "attrs": {
+          "fill": "#d8c98a",
+          "stroke": "#f3eccf",
+          "stroke-width": 0.6
+        },
+        "options": {
+          "show": true,
+          "motif": "phases",
+          "width": 13,
+          "length": 1.2,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#f3eccf",
+          "ground": "#ffffff",
+          "groundOpacity": 0
+        }
+      },
+      "inner": {
+        "attrs": {
+          "stroke": "#d8c98a",
+          "stroke-dasharray": null
+        },
+        "options": {
+          "show": true,
+          "type": "single",
+          "width": 1
+        }
+      },
+      "scale": {
         "attrs": {
           "fill": "#1a1a1a",
           "stroke": "#1a1a1a",
           "stroke-width": 1
         },
         "options": {
-          "motif": "none",
-          "width": 8,
-          "length": 1,
+          "show": false,
+          "motif": "bars",
+          "width": 4,
+          "length": 2.5,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
           "ground": "#ffffff",
-          "groundOpacity": 1,
-          "sides": "both"
-        }
-      },
-      "band": {
-        "attrs": {
-          "fill": "#e8d48b",
-          "stroke": null,
-          "stroke-width": 0
-        },
-        "options": {
-          "motif": "stars",
-          "width": 16,
-          "length": 2,
-          "ground": "#141a3a",
           "groundOpacity": 1
-        }
-      },
-      "inner": {
-        "attrs": {
-          "stroke": "#c9b36a",
-          "stroke-dasharray": null
-        },
-        "options": {
-          "type": "single",
-          "width": 1.5
         }
       },
       "corners": {
         "attrs": {
-          "fill": "#e8d48b",
-          "stroke": "#141a3a",
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
           "stroke-width": 1
         },
         "options": {
-          "ornament": "sun",
-          "size": 1.5,
-          "plate": "disc",
-          "ground": "#141a3a",
+          "show": false,
+          "ornament": "flower",
+          "size": 1.2,
+          "plate": "square",
+          "ground": "#ffffff",
           "groundOpacity": 1
         }
       },
@@ -598,18 +627,18 @@
           "text": "",
           "position": "top-center",
           "shift": 0,
-          "shape": "round",
+          "shape": "oval",
           "padding": 6,
-          "background": "#141a3a",
+          "background": "#111a38",
           "backgroundOpacity": 1,
           "line": "double",
-          "lineWidth": 5,
-          "lineColor": "#c9b36a"
+          "lineWidth": 4,
+          "lineColor": "#d8c98a"
         },
         "attrs": {
           "font-family": "Metamorphous",
-          "font-size": "22px",
-          "fill": "#e8d48b",
+          "font-size": "18px",
+          "fill": "#f3eccf",
           "letter-spacing": null
         }
       }

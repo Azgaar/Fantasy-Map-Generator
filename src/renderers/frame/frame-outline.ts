@@ -18,10 +18,13 @@ export interface Joint {
   isSquare: boolean; // or a wedge no figure fits in
 }
 
+/** Whatever has a closed path at any inset can have a line of any type along it */
+export type Outline = { path(inset: number): string };
+
 type Arc = { center: Point; turn: 1 | -1 }; // 1: clockwise, bulging out
 type Edge = { from: Point; to: Point; isCorner?: boolean; arc?: Arc };
 
-export class FrameOutline {
+export class FrameOutline implements Outline {
   constructor(
     readonly x: number,
     readonly y: number,
@@ -120,6 +123,22 @@ export class FrameOutline {
     const point = this.place(corner, [inset, inset]);
     return [{ from: point, to: point }];
   }
+}
+
+/** The outline of a polygon given clockwise */
+export function getPolygon(points: Point[]): Outline {
+  const normals = points.map(([x, y], i): Point => {
+    const [nextX, nextY] = points[(i + 1) % points.length];
+    const length = Math.hypot(nextX - x, nextY - y);
+    return [(y - nextY) / length, (nextX - x) / length];
+  });
+  const place = (inset: number) =>
+    points.map(([x, y], i) => {
+      const [[ax, ay], [bx, by]] = [normals.at(i - 1)!, normals[i]];
+      const reach = inset / (1 + ax * bx + ay * by);
+      return `${rn(x + (ax + bx) * reach, 2)} ${rn(y + (ay + by) * reach, 2)}`;
+    });
+  return { path: inset => `M${place(inset).join("L")}Z` };
 }
 
 function lineRun(outer: Edge, inner: Edge, depth: number): Run {

@@ -47,15 +47,20 @@ These symbol choices style existing settlements and ports. They do not turn a bu
 
 Turn on the **Frame** layer in the Layers tab to put a border around the map. It stays at the edge of the window as you zoom and move the map, and it is included in image exports. Maps get a frame that suits their style preset.
 
-Open **Style → Frame** to change it. Pick a ready-made look in the preset select at the top, then adjust the parts, listed from the outside in:
+Open **Style → Frame** to change it. Click the preset button at the top for a gallery of about 60 ready-made frames, from a single line to rich bands: click one to try it, and the gallery stays open. The shuffle button next to it makes up a random frame; press it until you like one.
 
-- **Outer line** and **Inner line** are the plain lines on both sides of the frame: single, double, triple or a mix of thick and thin.
+Then adjust the parts. Each has a card of its own: its checkbox turns the part on or off, and a click on its name opens the settings. From the outside in:
+
+- **Outer line** and **Inner line** are the plain lines on both sides of the frame: single, double, triple or a mix of thick and thin. **Dash array** makes them dashed. The outer line can also be **Torn paper**: the ragged edge of a sheet, the wider the rougher.
 - **Band** is the wide pattern in the middle, such as Scale bars, Greek key, Braid, Laurel or Runes. Runes spell the name of the map. Length stretches or spaces out the pattern.
-- **Trim** is a narrow pattern beside the band, on the outside, the inside or both sides.
-- **Corners** puts an ornament in each corner. The shape of the corners themselves is in the **Frame** card.
-- **Title** shows the name of the map. Type your own **Text** to replace it; clear the field to return to the map name. Choose where it stands, its background shape, line and font.
+- **Trim** is a narrow pattern beside the band, such as Lace, on the outside, the inside or both sides.
+- **Scale bars** is one more narrow pattern, next to the map inside the inner line.
+- **Corners** puts an ornament in each corner. It can stand on a square or round plate. The shape of the corners themselves is in the **Frame** card; in a **Crossed** one the inner line goes on to a square corner and crosses the rest of the frame.
+- **Title** shows the name of the map. Type your own **Text** to replace it; clear the field to return to the map name. Choose where it stands, its font, and the line and shape of its box: a plain square, an oval, a nameplate, a ribbon, a scroll and more. **Shift** moves it further into the map or out to the edge of the window.
 
-Set a part to **None** to remove it. **Scale** in the Frame card changes the size of the whole frame, and **Margin** its distance from the window edge.
+Every pattern has a few settings of its own: **Second color** paints some of its figures, **Shading** makes it look round, as a rod or a row of pearls, and **Corner gap** ends it before the corners.
+
+**Scale** in the Frame card changes the size of the whole frame, and **Margin** its distance from the window edge.
 
 ## Label appearance
 

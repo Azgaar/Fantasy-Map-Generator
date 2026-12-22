@@ -535,6 +535,7 @@
           "stroke-dasharray": null
         },
         "options": {
+          "show": true,
           "type": "single",
           "width": 2
         }
@@ -546,9 +547,13 @@
           "stroke-width": 1
         },
         "options": {
-          "motif": "none",
+          "show": false,
+          "motif": "ticks",
           "width": 8,
           "length": 1,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
           "ground": "#ffffff",
           "groundOpacity": 1,
           "sides": "both"
@@ -561,9 +566,13 @@
           "stroke-width": 1
         },
         "options": {
+          "show": true,
           "motif": "bars",
           "width": 10,
           "length": 2.5,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
           "ground": "#ffffff",
           "groundOpacity": 1
         }
@@ -574,8 +583,27 @@
           "stroke-dasharray": null
         },
         "options": {
+          "show": true,
           "type": "single",
           "width": 1
+        }
+      },
+      "scale": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "show": false,
+          "motif": "bars",
+          "width": 4,
+          "length": 2.5,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
+          "groundOpacity": 1
         }
       },
       "corners": {
@@ -585,7 +613,8 @@
           "stroke-width": 1
         },
         "options": {
-          "ornament": "none",
+          "show": false,
+          "ornament": "flower",
           "size": 1.2,
           "plate": "square",
           "ground": "#ffffff",

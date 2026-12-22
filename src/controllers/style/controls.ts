@@ -244,7 +244,7 @@ const texture: ControlFactory = (_spec, value, set) => {
 };
 
 // a button that opens a picker dialog: the current value drawn, and a caret
-const pickButton = (): HTMLButtonElement => htmlEl("button", { type: "button", className: "pick" });
+export const pickButton = (): HTMLButtonElement => htmlEl("button", { type: "button", className: "pick" });
 
 // an icon slot of a style
 const icon: ControlFactory = (_spec, value, set) => {

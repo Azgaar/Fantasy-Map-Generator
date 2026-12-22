@@ -43,13 +43,22 @@ describe("map frame", () => {
     expect(getTitle()?.textContent).toBe("<b>East</b> & West");
   });
 
+  test("the title's box covers the inner half of the frame, at any width of it", () => {
+    for (const width of [4, 20, 60]) {
+      styles.frame.groups.band.options.width = width;
+      Layers.show("frame");
+      Layers.draw("frame");
+      const place = Layers.get("frame").getChild("title").querySelector("[transform]")!.getAttribute("transform")!;
+      expect(Number(place.match(/translate\([-\d.]+[ ,]+([-\d.]+)\)/)![1])).toBeCloseTo(getFrameInset().side / 2, 0);
+    }
+  });
+
   test("a part turned off is gone from the next drawing, and all of it with the layer", () => {
     Layers.show("frame");
-    styles.frame.groups.outer.options.type = "none";
-    styles.frame.groups.band.options.motif = "none";
-    styles.frame.groups.title.options.show = false;
+    const parts = ["outer", "band", "title"] as const;
+    for (const part of parts) styles.frame.groups[part].options.show = false;
     Layers.draw("frame");
-    for (const part of ["outer", "band", "title"]) expect(Layers.get("frame").getChild(part).innerHTML).toBe("");
+    for (const part of parts) expect(Layers.get("frame").getChild(part).innerHTML).toBe("");
     Layers.hide("frame");
     expect(document.querySelectorAll("#frame path")).toHaveLength(0);
   });

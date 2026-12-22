@@ -519,24 +519,25 @@
     },
     "options": {
       "scale": 1,
-      "margin": 18,
-      "spacing": 0,
+      "margin": 16,
+      "spacing": 3,
       "corners": "square",
       "cornerSize": 40,
       "paper": "#ffffff",
-      "paperOpacity": 0,
+      "paperOpacity": 1,
       "mat": "#ffffff",
-      "matOpacity": 0.7
+      "matOpacity": 1
     },
     "groups": {
       "outer": {
         "attrs": {
-          "stroke": "#2b2b2b",
+          "stroke": "#1a1a1a",
           "stroke-dasharray": null
         },
         "options": {
-          "type": "thickThin",
-          "width": 9
+          "show": true,
+          "type": "single",
+          "width": 1.5
         }
       },
       "trim": {
@@ -546,9 +547,13 @@
           "stroke-width": 1
         },
         "options": {
-          "motif": "none",
+          "show": false,
+          "motif": "ticks",
           "width": 8,
           "length": 1,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
           "ground": "#ffffff",
           "groundOpacity": 1,
           "sides": "both"
@@ -561,9 +566,13 @@
           "stroke-width": 1
         },
         "options": {
-          "motif": "none",
+          "show": false,
+          "motif": "bars",
           "width": 10,
           "length": 2.5,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
           "ground": "#ffffff",
           "groundOpacity": 1
         }
@@ -574,8 +583,27 @@
           "stroke-dasharray": null
         },
         "options": {
-          "type": "none",
+          "show": false,
+          "type": "single",
           "width": 1
+        }
+      },
+      "scale": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "show": false,
+          "motif": "bars",
+          "width": 4,
+          "length": 2.5,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
+          "groundOpacity": 1
         }
       },
       "corners": {
@@ -585,7 +613,8 @@
           "stroke-width": 1
         },
         "options": {
-          "ornament": "none",
+          "show": false,
+          "ornament": "flower",
           "size": 1.2,
           "plate": "square",
           "ground": "#ffffff",
@@ -594,7 +623,7 @@
       },
       "title": {
         "options": {
-          "show": true,
+          "show": false,
           "text": "",
           "position": "top-center",
           "shift": 0,
@@ -602,15 +631,15 @@
           "padding": 4,
           "background": "#ffffff",
           "backgroundOpacity": 1,
-          "line": "none",
-          "lineWidth": 5,
+          "line": "single",
+          "lineWidth": 1.5,
           "lineColor": "#1a1a1a"
         },
         "attrs": {
-          "font-family": "Almendra SC",
-          "font-size": "28px",
+          "font-family": "IM Fell English",
+          "font-size": "22px",
           "fill": "#1a1a1a",
-          "letter-spacing": 6
+          "letter-spacing": null
         }
       }
     }

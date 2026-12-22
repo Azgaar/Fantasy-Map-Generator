@@ -56,9 +56,10 @@ export const FRAME_CORNERS = {
   notched: t("Notched"),
   scalloped: t("Scalloped")
 };
+/** In a crossed one the frame is notched and its inner line goes on to a square corner */
+export const FRAME_CORNER_STYLES = { ...FRAME_CORNERS, crossed: t("Crossed") };
 /** Drawn from the outside in */
 export const FRAME_LINES = {
-  none: t("None"),
   single: "│",
   double: "││",
   triple: "│││",
@@ -66,45 +67,94 @@ export const FRAME_LINES = {
   thinThick: "│┃",
   thinThickThin: "│┃│"
 };
+export const FRAME_EDGES = { ...FRAME_LINES, torn: t("Torn paper") };
+
+const mix = (...names: string[]) => names.join(" + ");
 export const FRAME_MOTIF_LABELS = {
-  none: t("None"),
   plain: t("Plain"),
   bars: t("Scale bars"),
+  coloredBars: `${t("Scale bars")} 2`,
   checks: t("Checkerboard"),
   ticks: t("Ruler ticks"),
   dots: t("Dots"),
+  dotsSquares: mix(t("Dots"), t("Square")),
   circles: t("Circles"),
+  targets: mix(t("Circles"), t("Diamond")),
+  arrowheads: mix(t("Circles"), t("Arrows")),
   beads: t("Beads"),
+  squares: t("Square"),
+  squaresBars: `${t("Square")} 2`,
+  squaresDiamonds: mix(t("Square"), t("Diamond")),
+  framedDiamonds: `${mix(t("Square"), t("Diamond"))} 2`,
+  squaresPearls: mix(t("Square"), t("Beads")),
+  squaresOvals: mix(t("Square"), t("Circles")),
+  squaresFlowers: mix(t("Square"), t("Flower")),
   diamonds: t("Diamond"),
+  spindles: mix(t("Diamond"), t("Cross")),
+  curls: mix(t("Diamond"), t("Flourish")),
   triangles: t("Triangles"),
+  trianglesCircles: mix(t("Triangles"), t("Circles")),
   chevrons: t("Chevrons"),
   crosses: t("Cross"),
   stars: t("Star"),
+  starsCircles: mix(t("Star"), t("Circles")),
+  suns: t("Sun"),
+  moons: mix(t("Moon"), t("Star")),
+  phases: t("Moon phases"),
+  snowflakes: t("Snowflake"),
   flowers: t("Flower"),
+  flowersStars: mix(t("Flower"), t("Star")),
+  laurel: t("Laurel"),
   scallops: t("Scalloped"),
+  lace: t("Lace"),
   waves: t("Waves"),
+  swags: `${t("Waves")} 2`,
   scroll: t("Wave scroll"),
   key: t("Greek key"),
+  hatching: t("Hachures"),
+  crosshatch: `${t("Hachures")} 2`,
+  patches: `${t("Hachures")} 3`,
   rope: t("Rope"),
   braid: t("Braid"),
-  laurel: t("Laurel"),
+  weave: `${t("Braid")} 2`,
+  knots: t("Knot"),
+  knotPanels: mix(t("Knot"), t("Diamond")),
   runes: t("Runes")
 };
 export const FRAME_TRIM_SIDES = { both: t("Both sides"), outer: t("Outside"), inner: t("Inside") };
 export const FRAME_ORNAMENTS = {
-  none: t("None"),
   plain: t("Plain"),
   diamond: t("Diamond"),
   star: t("Star"),
   sun: t("Sun"),
   flower: t("Flower"),
-  cross: t("Cross"),
-  knot: t("Knot"),
+  weave: t("Knot"),
   boss: t("Circles"),
   flourish: t("Flourish")
 };
-export const FRAME_PLATES = { none: t("None"), square: t("Square"), disc: t("Round") };
-export const FRAME_TITLE_SHAPES = { none: t("None"), ...FRAME_CORNERS, ribbon: t("Ribbon") };
+export const FRAME_PLATES = {
+  none: t("None"),
+  square: t("Square"),
+  disc: t("Round")
+};
+export const FRAME_TITLE_LINES = { none: t("None"), ...FRAME_LINES };
+export const FRAME_TITLE_SHAPES = {
+  none: t("None"),
+  lines: t("Lines only"),
+  square: t("Square"),
+  round: t("Round"),
+  oval: t("Oval"),
+  chamfered: t("Chamfered"),
+  hexagon: t("Hexagon"),
+  trapezoid: t("Trapezoid"),
+  notched: t("Notched"),
+  plaque: t("Nameplate"),
+  scalloped: t("Scalloped"),
+  bracket: `${t("Scalloped")} 2`,
+  ribbon: t("Ribbon"),
+  banner: t("Banner"),
+  scroll: t("Scroll")
+};
 export const FRAME_TITLE_POSITIONS = {
   "top-left": "↖",
   "top-center": "↑",

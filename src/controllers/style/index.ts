@@ -3,14 +3,12 @@ import "@/ui/elements/slider-input";
 import { range } from "d3";
 import type { z } from "zod";
 import { Controllers } from "@/controllers";
-import { FRAME_PRESETS } from "@/data/frame-presets";
+import type { FramePreset } from "@/data/frame-builder";
 import { VIGNETTE_PRESET_LABELS } from "@/data/id-labels";
 import { layerLabel } from "@/data/layer-labels";
-import { FRAME_MOTIF_LABELS, FRAME_ORNAMENTS } from "@/data/style-choices";
 import { VIGNETTE_PRESETS } from "@/data/vignette-presets";
 import { Options } from "@/model/options/options-model";
 import { Dates } from "@/model/story/dates";
-import { Styles } from "@/model/styles/styles";
 import { styleMeta, stylesSchema } from "@/model/styles/styles-schema";
 import { ClimateDisplay } from "@/renderers/climate-display";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
@@ -22,13 +20,14 @@ import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
 import { Camera } from "@/ui/map/camera";
 import { t } from "@/utils/i18n";
-import { ensureEl, findEl } from "@/utils/node-utils";
+import { ensureEl, findEl, htmlEl } from "@/utils/node-utils";
 import { deepMerge, getPath } from "@/utils/object-utils";
 import { Baseline } from "./baseline";
-import { CUSTOM_CONTROLS, fontSample, updateGridSizeReadout } from "./controls";
-import { destroyControlDialogs, ElementsDialog, PresetSelector } from "./dialogs";
+import { CUSTOM_CONTROLS, fontSample, pickButton, updateGridSizeReadout } from "./controls";
+import { destroyControlDialogs, ElementsDialog, FrameSelector, PresetSelector } from "./dialogs";
 import { runEffect } from "./effects";
 import { type GroupEntry, groupEntriesFor, hasGroups, listElements } from "./elements";
+import { getFrameStyle, getRandomFrame } from "./frames";
 import { cardPreview, NEUTRAL, type PreviewValues, sampleColor } from "./preview";
 import { type FieldSpec, row, SchemaForm, STANDARD_CONTROLS } from "./schema-form";
 
@@ -51,6 +50,7 @@ class StyleEditorController {
   });
   private readonly elementsDialog: ElementsDialog;
   private readonly presetsDialog = new PresetSelector();
+  private readonly framesDialog = new FrameSelector(preset => this.setFrame(preset));
 
   constructor() {
     this.elementsDialog = new ElementsDialog(
@@ -96,6 +96,7 @@ class StyleEditorController {
     destroyControlDialogs();
     this.elementsDialog.close();
     this.presetsDialog.close();
+    this.framesDialog.close();
   }
 
   private wire(): void {
@@ -134,6 +135,7 @@ class StyleEditorController {
     this.renderForm(this.selection());
     this.elementsDialog.refresh();
     this.presetsDialog.refresh();
+    this.framesDialog.refresh();
   }
 
   // the group list comes first: it settles which store node the form reads
@@ -183,6 +185,7 @@ class StyleEditorController {
     this.detach(); // the rows below are about to be replaced
     form.replaceChildren();
     destroyControlDialogs();
+    if (sel.element !== "frame") this.framesDialog.close();
     if (!sel.value) return;
 
     if (sel.layer && !Layers.isOn(sel.layer)) form.append(this.banner(sel.layer));
@@ -276,22 +279,30 @@ class StyleEditorController {
 
     // not a field: assigns a ready-made look into the vignette and asks the editor to re-render
     if (sel.element === "vignette") {
-      const tip = t("Select a precreated vignette");
-      this.addPresetRow(form, sel, VIGNETTE_PRESETS, VIGNETTE_PRESET_LABELS, tip, preset => {
+      const select = document.createElement("select");
+      select.append(
+        new Option(t("Select a preset…"), ""),
+        ...Object.keys(VIGNETTE_PRESETS).map(name => new Option(VIGNETTE_PRESET_LABELS[name] ?? name, name))
+      );
+      select.addEventListener("change", () => {
+        const preset = VIGNETTE_PRESETS[select.value];
+        if (!preset) return;
         Object.assign(styles.vignette.attrs, preset.attrs);
         Object.assign(styles.vignette.options, preset.options);
         applyVignetteOptions();
+        this.redraw(sel);
       });
+      this.addPresetRow(form, t("Select a precreated vignette"), select);
     }
 
     if (sel.element === "frame") {
-      const labels = { ...FRAME_ORNAMENTS, ...FRAME_MOTIF_LABELS };
-      this.addPresetRow(form, sel, FRAME_PRESETS, labels, t("Select a preset…"), preset => {
-        const { text } = styles.frame.groups.title.options; // the map's own words, not a part of the look
-        deepMerge(styles.frame, structuredClone(Styles.defaults.frame));
-        deepMerge(styles.frame, preset);
-        styles.frame.groups.title.options.text = text;
-      });
+      const gallery = pickButton();
+      gallery.textContent = t("Select a preset…");
+      gallery.addEventListener("click", () => this.framesDialog.open());
+      const shuffle = htmlEl("button", { type: "button", className: "icon-shuffle sideButton" });
+      shuffle.dataset.tip = t("Generate a random frame");
+      shuffle.addEventListener("click", () => this.setFrame(getRandomFrame()));
+      this.addPresetRow(form, t("Select a preset…"), gallery, shuffle);
       const title = form.querySelector<HTMLInputElement>('[data-field="groups.title.options.text"] input');
       if (title) title.placeholder = options.map.lore.name;
     }
@@ -348,31 +359,23 @@ class StyleEditorController {
     }
   }
 
-  /** A picker of ready-made looks: puts one into the element's style, draws it and renders the form anew */
-  private addPresetRow<Preset>(
-    form: HTMLElement,
-    sel: Resolved,
-    presets: Record<string, Preset>,
-    labels: Record<string, string>,
-    tip: string,
-    apply: (preset: Preset) => void
-  ): void {
-    const select = document.createElement("select");
-    select.append(
-      new Option(t("Select a preset…"), ""),
-      ...Object.keys(presets).map(name => new Option(labels[name] ?? name, name))
-    );
-    select.addEventListener("change", () => {
-      const preset = presets[select.value];
-      if (!preset) return;
-      apply(preset);
-      StyleWriter.write(sel.element);
-      if (sel.layer) Layers.draw(sel.layer);
-      this.renderForm(sel);
-    });
-    const extra = this.extraRow(t("Preset"), tip, select);
+  /** The row of the ready-made looks, on top of the element's own */
+  private addPresetRow(form: HTMLElement, tip: string, ...controls: HTMLElement[]): void {
+    const extra = this.extraRow(t("Preset"), tip, ...controls);
     extra.dataset.field = "preset";
     this.rootBody(form).prepend(extra);
+  }
+
+  private setFrame(preset: FramePreset): void {
+    deepMerge(styles.frame, getFrameStyle(preset));
+    this.redraw({ element: "frame", layer: "frame" });
+  }
+
+  /** Show an element whose style was replaced as a whole */
+  private redraw({ element, layer }: Pick<Resolved, "element" | "layer">): void {
+    StyleWriter.write(element);
+    if (layer) Layers.draw(layer);
+    this.render();
   }
 
   private glow(withGroup: boolean): void {

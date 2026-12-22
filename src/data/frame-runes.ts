@@ -32,14 +32,17 @@ const WORD_BREAK = "M.3 .28L.3 .32M.3 .68L.3 .72"; // two dots
 
 /** The motif whose cells spell the text, with a break before every word */
 export function getRuneMotif(text: string): Motif {
+  const signs = getWords(text).flatMap(word => [WORD_BREAK, ...Array.from(word, letter => RUNES[letter])]);
+  return { length: 0.85, cells: signs.map(toCell), isRigid: true };
+}
+
+function getWords(text: string): string[] {
   const letters = text
     .normalize("NFD")
     .toLowerCase()
     .replace(/[a-z]/g, letter => RUNES_FOR[letter] ?? letter)
     .replace(/[^a-z\s]/g, "");
-  const words = (letters.trim() || "futhark").split(/\s+/); // a name in another script has no runes
-  const signs = words.flatMap(word => [WORD_BREAK, ...Array.from(word, letter => RUNES[letter])]);
-  return { length: 0.85, cells: signs.map(toCell), isRigid: true };
+  return (letters.trim() || "futhark").split(/\s+/); // a name in another script has no runes
 }
 
 function toCell(sign: string): Cell {
