@@ -210,9 +210,15 @@ export function showElementTip(element: Element | null): void {
 /** Full text of an element that cuts it to fit, or "" if it fits or stands inside `data-no-clipped-tip` */
 function getClippedText(element: HTMLElement): string {
   if (element.closest("[data-no-clipped-tip]")) return "";
-  if (element.scrollWidth <= element.clientWidth || getComputedStyle(element).overflowX === "visible") return "";
-  const text = element instanceof HTMLInputElement ? element.value : element.textContent;
-  return text?.trim() ?? "";
+  if (!element.clientWidth || element.scrollWidth <= element.clientWidth) return "";
+  if (element instanceof HTMLInputElement) {
+    return ["text", "search", "url", "tel", "email", "number"].includes(element.type) ? element.value.trim() : "";
+  }
+
+  // Scrollable panels can overflow because of a child. Only expand truncated labels.
+  const style = getComputedStyle(element);
+  if (style.textOverflow !== "ellipsis" || style.overflowX === "visible") return "";
+  return element.innerText?.trim() ?? "";
 }
 
 function showLockTip(target: HTMLElement): void {

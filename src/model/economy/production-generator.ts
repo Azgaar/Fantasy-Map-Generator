@@ -4,6 +4,7 @@ import type { Burg } from "@/model/political/burgs-generator";
 import type { DealKind, Good, Market, Transaction } from "@/types/economy";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
+import { canProduce, decentralized, dedicatedWorkshop, foodTreaty, isAurora } from "./aurora";
 import { DEAL_KINDS } from "./deals";
 import {
   DEMAND_PRIORITY,
@@ -42,6 +43,8 @@ export const MARKET_SPECIALIZATION = 0.6;
 type BurgDay = {
   burg: Burg;
   market: Market;
+  workshops?: Map<number, number>; // shares of the original local industries
+  treatyUnits?: number;
   workers: number; // its workforce
   inventory: number[];
   produced: number[]; // by good, what its deposit yielded included
@@ -153,6 +156,8 @@ export type ProductionLogEntry = ManufacturingEntry | TradeEntry | DemandEntry;
 
 export class ProductionModule {
   regenerate(): void {
+    delete options.map.contracts;
+    delete options.map.priceAnchors;
     pack.deals = [];
     for (const market of pack.markets) market.goods = {};
     this.produce();
@@ -161,6 +166,8 @@ export class ProductionModule {
 
   /** Forgets the run when what it names is gone; adjustments stay */
   clear(): void {
+    delete options.map.contracts;
+    delete options.map.priceAnchors;
     pack.deals = [];
     EconomyDebug.clear();
     for (const market of pack.markets) {
@@ -200,6 +207,7 @@ export class ProductionModule {
 
     const days: BurgDay[] = [];
     for (const burg of sortedBurgs) {
+      delete burg.informalBalance;
       const market = Markets.ofBurg(burg);
       burg.pollTaxPaid = market ? rn(Taxes.getPollTaxDue(burg.state || 0, burg.population || 0), 2) : 0;
       burg.treasury = sum(burg.adjustments ?? [], line => line.value) - burg.pollTaxPaid;
@@ -240,6 +248,13 @@ export class ProductionModule {
       if (!worked) break;
     }
     Trade.settleLicenses();
+    for (const { burg, revenue, spent } of days) {
+      if (!burg.integrated || !decentralized(burg.state || 0)) continue;
+      delete burg.informalPartner;
+      if (revenue || spent || (burg.treasury || 0) > 0) continue;
+      burg.informalPartner = this.localPartner(burg)?.i;
+      this.shareSurplus(burg, index.needsCost);
+    }
     // money after a burg's last turn, as a center's margin, is spent too
     for (const day of days) {
       if ((day.burg.treasury || 0) <= day.settled + 0.01) continue;
@@ -259,6 +274,49 @@ export class ProductionModule {
       burg.production = produced.flatMap((units, goodId) => (units ? [[goodId, rn(units, 2)]] : []));
       if (log) EconomyDebug.set(burg.i!, log);
     }
+  }
+
+  localPartner(burg: Burg): Burg | undefined {
+    const market = Markets.ofBurg(burg);
+    const cost = (p: Burg) => Math.hypot(burg.x - p.x, burg.y - p.y) / Math.sqrt(p.treasury || 1);
+    return pack.burgs.filter(p => p.i && p.i !== burg.i && !p.removed && p.state === burg.state &&
+      !p.informalPartner && (p.treasury || 0) > 0.02 && Markets.ofBurg(p) === market)
+      .sort((a,b) => cost(a)-cost(b))[0];
+  }
+
+  private shareSurplus(burg: Burg, needsCost: number) {
+    if (!burg.informalPartner || !decentralized(burg.state || 0)) return;
+    const partner = pack.burgs[burg.informalPartner];
+    if (!partner?.i || partner.removed || partner.state !== burg.state || partner === burg ||
+      Markets.ofBurg(partner) !== Markets.ofBurg(burg)) return;
+    const available = Math.max(0, partner.treasury || 0);
+    const people = burg.population || 0;
+    const dependents = pack.burgs.reduce((sum, p) =>
+      p.i && !p.removed && p.i !== burg.i && p.i !== partner.i && p.state === burg.state &&
+      Markets.ofBurg(p) === Markets.ofBurg(burg) && (p.informalPartner === partner.i || !(p.treasury || 0))
+        ? sum + (p.population || 0) : sum, 0);
+    const share = rn(Math.min(people * needsCost, available * people / (people + dependents + (partner.population || 1))), 2);
+    if (!share) return;
+    partner.treasury = rn(available - share, 2);
+    partner.informalBalance = rn((partner.informalBalance || 0) - share, 2);
+    burg.informalBalance = share;
+    burg.treasury = (burg.treasury || 0) + share;
+  }
+
+  integrate(burg: Burg, market: Market): void {
+    const index = this.buildProductionIndex(options.map.goods);
+    burg.pollTaxPaid = rn(Taxes.getPollTaxDue(burg.state || 0, burg.population || 0), 2);
+    burg.treasury = sum(burg.adjustments ?? [], line => line.value) - burg.pollTaxPaid;
+    const day = this.createBurgDay(index, burg, market);
+    this.shareSurplus(burg, index.needsCost);
+    this.runWorkerLoop(index, day);
+    for (let pass = 0; pass < MAX_CLEARING_PASSES && this.sellInventoryToMarket(index, day); pass++);
+    this.fillDemand(index, day);
+    this.spendOnWants(index, day);
+    burg.treasury = rn(burg.treasury || 0, 2);
+    burg.product = rn(day.revenue - day.ingredientCosts, 2);
+    burg.production = day.produced.flatMap((units, id) => units >= 0.005 ? [[id, rn(units, 2)]] : []);
+    burg.workshops = burg.production.slice();
   }
 
   getTurnOrder(burgs: Burg[]): Burg[] {
@@ -290,22 +348,38 @@ export class ProductionModule {
   }
 
   getWorkers(burg: Burg): number {
-    return Math.min(rn((burg.population || 0) * WORKFORCE_SHARE, 2), MAX_WORKERS);
+    // Calibrated against the saved pre-1.157 output, which used a different labor model.
+    const share = isAurora() ? 0.65 : WORKFORCE_SHARE;
+    return Math.min(rn((burg.population || 0) * share, 2), MAX_WORKERS);
   }
 
   private createBurgDay(index: ProductionIndex, burg: Burg, market: Market, recording = false): BurgDay {
     const workers = this.getWorkers(burg);
     if (workers === MAX_WORKERS) log.warn(`Burg ${burg.name} (${burg.i}) workforce is capped at ${MAX_WORKERS}`);
-    const deposit = Goods.get(pack.cells.good[burg.cell]);
+    const resource = Goods.get(pack.cells.good[burg.cell]);
+    const deposit = isAurora() && resource?.name === "Books" ? undefined : resource;
     const productiveGoods = burg.productionGoods
       ? index.productiveGoods.filter(good => burg.productionGoods!.includes(good.i))
       : index.productiveGoods;
-    const goals = deposit && !productiveGoods.includes(deposit) ? [...productiveGoods, deposit] : productiveGoods;
+    let goals = deposit && !productiveGoods.includes(deposit) ? [...productiveGoods, deposit] : productiveGoods;
+    if (burg.integrated && burg.productionGoods) goals = goals.filter(g => burg.productionGoods?.includes(g.i));
+    let workshops: Map<number, number> | undefined;
+    if (isAurora()) {
+      const plan = burg.workshops ?? burg.production ?? [];
+      const total = sum(plan, entry => entry[1]);
+      workshops = new Map(plan.map(([id, units]) => [id, total ? units / total : 0]));
+      goals = goals.filter(
+        good =>
+          canProduce(good.name, burg.state || 0) &&
+          (!dedicatedWorkshop(good.name) || workshops?.has(good.i) || burg.productionGoods?.includes(good.i))
+      );
+    }
 
     return {
       burg,
       market,
       workers,
+      workshops,
       inventory: [],
       produced: [],
       log: recording ? [] : undefined,
@@ -340,7 +414,9 @@ export class ProductionModule {
       const workerFraction = Math.min(1, workersLeft, workers - used);
       if (workerFraction <= 0.001) return false;
 
-      let decision = this.continueGoal(index, day, workersLeft, workerFraction, runnerUp);
+      let decision =
+        this.workshopPlan(index, day, workersLeft, workerFraction) ??
+        this.continueGoal(index, day, workersLeft, workerFraction, runnerUp);
       if (!decision) {
         decision = this.makeProductionDecision(index, day, day.activeGoalGoodId, workersLeft, workerFraction);
         if (!decision) return false;
@@ -357,6 +433,42 @@ export class ProductionModule {
     }
 
     return true;
+  }
+
+  // Reserve part of the day for existing industries, within the available labor and supply.
+  // Unprofitable or blocked jobs release their share to the normal planner immediately.
+  private workshopPlan(
+    index: ProductionIndex,
+    day: BurgDay,
+    left: number,
+    fraction: number
+  ): ProductionDecision | null {
+    if (!day.workshops?.size || day.workersUsed >= day.workers * 0.75) return null;
+    const pending = day.goals
+      .flatMap(good => {
+        const share = day.workshops?.get(good.i);
+        if (!share) return [];
+        const used = day.workersByGood[good.i] || 0;
+        const due = day.workers * 0.75 * share - used;
+        return due >= 0.01 ? [{ good, due, priority: used / share - (good.name === "Ships" ? 1 : 0) }] : [];
+      })
+      .sort((a, b) => a.priority - b.priority || b.due - a.due);
+    for (const { good, due } of pending) {
+      const step = Math.min(fraction, due, good.name === "Ships" ? 0.25 : 1);
+      let plan = this.planGoodAction(index, day, good, step, step, left);
+      // A shipyard can make its own intermediates if delivered parts cost more than the ship.
+      if (good.name === "Ships" && (!plan || plan.normalizedGain <= 0)) {
+        const market: number[] = [];
+        for (const id of this.getChainInputs(index, good.i)) if (index.recipesByOutput[id]?.length) market[id] = 0;
+        plan = this.planGoodAction(index, day, good, step, step, left, [], {
+          inventory: day.inventory.slice(),
+          market
+        });
+      }
+      if (!plan || plan.normalizedGain <= 0) continue;
+      return { action: plan.action, candidates: [plan.candidate], goalGoodId: good.i, runnerUp: Infinity };
+    }
+    return null;
   }
 
   /** Makes the decided good; returns the workers it took */
@@ -639,6 +751,38 @@ export class ProductionModule {
     if (poor && (burg.treasury || 0) <= 0.01) return; // nothing to buy with, nor a want to signal
     day.sources.turn++; // other burgs traded since its last turn
 
+    if (day.workshops && (burg.treasury || 0) > 0) {
+      const quota = demandTargets[0] * 0.2 - (day.treatyUnits || 0);
+      const units = Math.min(quota, demandTargets[0] - covered[0]);
+      const good = units >= 0.01 && options.map.goods.find(g => g.name === "Grain");
+      const source =
+        good &&
+        pack.markets.find(
+          m =>
+            foodTreaty(Markets.getState(m), burg.state || 0) &&
+            m.goods[good.i]?.stock >= 0.01 &&
+            Number.isFinite(Trade.getTransport(m, burg, good))
+        );
+      if (source && good) {
+        const trade = Trade.buy({
+          burg,
+          source,
+          good,
+          units,
+          kind: DEAL_KINDS.demand,
+          terms: index.tradeTerms,
+          budget: burg.treasury,
+          treaty: true
+        });
+        if (trade) {
+          this.consume(index, day, good.i, trade);
+          day.treatyUnits = (day.treatyUnits || 0) + trade.units;
+          day.sources.quotes[good.i] = undefined;
+          day.outlets.quotes[good.i] = undefined;
+        }
+      }
+    }
+
     for (let categoryIndex = 0; categoryIndex < DEMAND_PRIORITY.length; categoryIndex++) {
       let shortage = Math.max(0, demandTargets[categoryIndex] - covered[categoryIndex]);
       if (shortage <= 0.001) continue;
@@ -850,7 +994,12 @@ export class ProductionModule {
 
   /** The good's modifiers at the burg, fixed for the run; a deposit gives more while it lasts */
   private getBurgModifiers(day: BurgDay, good: Good): number {
-    day.modifiers[good.i] ??= Output.getModifiers(good, day.burg.cell);
+    if (day.modifiers[good.i] === undefined) {
+      // A river or lake port with a registered shipyard also gets the naval shipbuilding bonus.
+      const port = day.workshops?.has(good.i) && good.name === "Ships" && day.burg.port && day.burg.type !== "Naval";
+      day.modifiers[good.i] =
+        Output.getModifiers(good, day.burg.cell) * (port ? (good.multipliers?.cultureType?.Naval ?? 1) : 1);
+    }
     return day.modifiers[good.i] * (this.isWorkingDeposit(day, good) ? DEPOSIT_OUTPUT : 1);
   }
 
@@ -1016,6 +1165,9 @@ export class ProductionModule {
   ): GoalActionPlan | null {
     if (workersLeft <= 0 || targetUnits <= 0 || targetUnits > workersLeft + 0.001) return null;
     if (path[good.i]) return null;
+    if (day.burg.integrated && day.burg.productionGoods && !day.burg.productionGoods.includes(good.i)) return null;
+    if (day.workshops && (!canProduce(good.name, day.burg.state || 0) || !this.getWorkerOutput(index, day, good)))
+      return null;
 
     const recipeList = this.getRecipes(index, day, good);
     if (!recipeList?.length) return null;
@@ -1186,7 +1338,7 @@ export class ProductionModule {
     runnerUp: number
   ): ProductionDecision | null {
     const good = day.activeGoalGoodId === null ? undefined : Goods.get(day.activeGoalGoodId);
-    if (!good || runnerUp === Infinity) return null;
+    if (!good || runnerUp === Infinity || (day.workshops && dedicatedWorkshop(good.name))) return null;
     const modifier = this.getWorkerOutput(index, day, good);
     const step = this.getStep(index, day, good, modifier, fraction);
     const saleValue = this.getSaleValue(index, day, good, modifier, step);
@@ -1205,6 +1357,12 @@ export class ProductionModule {
   ): RankedGoal[] {
     const goals: RankedGoal[] = [];
     for (const good of day.goals) {
+      if (
+        day.workshops &&
+        dedicatedWorkshop(good.name) &&
+        (day.workersByGood[good.i] || 0) >= day.workers * Math.min(0.15, day.workshops.get(good.i) || 0.05)
+      )
+        continue;
       const modifier = this.getWorkerOutput(index, day, good);
       const step = this.getStep(index, day, good, modifier, fraction);
       const saleValue = this.getSaleValue(index, day, good, modifier, step);

@@ -57,8 +57,8 @@ export function getVarietyShares(costs: number[], variety = VARIETY): number[] {
 }
 
 /** A person's daily needs at base prices, each covered the cheapest way */
-export function getNeedsCost(goods: Good[]): number {
-  return DEMAND_PRIORITY.reduce((sum, category) => {
+export function getNeedsCost(goods: Good[], categories: readonly DemandCategory[] = DEMAND_PRIORITY): number {
+  return categories.reduce((sum, category) => {
     const costs = goods.flatMap(good =>
       good.demandCoverage?.[category] ? [good.value / good.demandCoverage[category]!] : []
     );

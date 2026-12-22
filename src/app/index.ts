@@ -3,14 +3,11 @@ import "@/model/globals";
 import "@/model/options/options-defaults";
 import "./chrome/tabs";
 import { changeCellsDensity, syncOptionInputs } from "./chrome/tabs/options-tab";
-import { isLinkable, MAP_COMMANDS, openEconomyRegeneration, openMilitaryRegeneration } from "./map-commands";
+import { isLinkable, MAP_COMMANDS, openEconomyRegeneration } from "./map-commands";
 
-import "@/data/supporters";
 import "@/data/heightmap-templates";
-import "@/data/precreated-heightmaps";
 import "@/model/options/options-model";
 import { bindApp } from "@/ui/app-commands";
-import "./chrome/app-info";
 import "@/ui/tooltips";
 import "@/ui/map/map-tooltip";
 import "@/ui/map/zoom";
@@ -22,8 +19,6 @@ import "@/ui/map/canvas";
 import { pickMapFile, showExportPane } from "./chrome/io-panes";
 import "@/renderers/view-mode";
 import { openTab } from "./chrome/options-panel";
-import "./seed";
-import { generate, regenerateMap, regeneratePrompt } from "./lifecycle";
 import "@/ui/dialog/dialog"; // tracks Shift for confirmations from boot
 import "@/ui/dialog/sorting";
 import "@/ui/elements/checkbox";
@@ -39,9 +34,6 @@ import "@/services/io/styles-legacy";
 import "./fmg";
 
 bindApp({
-  generate,
-  regenerateMap,
-  regeneratePrompt,
   syncOptionInputs,
   changeCellsDensity,
   openTab,
@@ -51,7 +43,6 @@ bindApp({
   applyURLLayers,
   mapCommands: MAP_COMMANDS,
   openEconomyRegeneration,
-  openMilitaryRegeneration,
   isLinkable
 });
 

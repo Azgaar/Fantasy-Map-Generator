@@ -19,10 +19,7 @@ import { Burgs } from "@/model/political/burgs-generator";
 import { Provinces } from "@/model/political/provinces-generator";
 import { States } from "@/model/political/states-generator";
 import { Events } from "@/model/story/events";
-import { Journeys } from "@/model/story/journeys/journeys-generator";
-import { Transports } from "@/model/story/journeys/transports-generator";
 import type { Point } from "@/types/global";
-import type { JourneyPoint, JourneySegment } from "@/types/journey";
 import type { PackedGraph, TypedArray } from "@/types/packed-graph";
 import { isWater } from "@/utils/height-utils";
 import { log } from "@/utils/logger";
@@ -168,7 +165,6 @@ class MapRestorationModule {
     this.restoreMarkers(parent, projection);
     this.restoreEvents(parent, projection);
     this.restoreZones(parent, links);
-    this.restoreJourneys(parent, projection);
     this.restoreAddedLabels(parent, projection);
     pack.legends = parent.legends; // the boxes are static color keys, not bound to the graph
     if (rivers === "generate") {
@@ -952,41 +948,6 @@ class MapRestorationModule {
     pack.zones = parent.zones.map((zone, index) => ({ ...zone, cells: zoneCells[index] }));
   }
 
-  private restoreJourneys(parent: PackedGraph, projection: Projection) {
-    let dropped = 0;
-    const [minX, minY, maxX, maxY] = this.routeBox();
-    const restoreSegment = (segment: JourneySegment): JourneySegment | null => {
-      let points: JourneyPoint[] = [];
-      for (const [parentX, parentY, cell] of segment.points) {
-        const [x, y] = projection(parentX, parentY).map(value => rn(value, 2));
-        // a clipped path can't stay valid cell-by-cell, so a segment leaving the routes' box goes whole
-        if (x < minX || x > maxX || y < minY || y > maxY) return null;
-        points.push([x, y, this.findPathCell(parent, projection, cell, x, y)]);
-      }
-      if (!points.length) return null;
-      const direct = !segment.custom && ["air", "stay"].includes(Transports.getDomain(segment.transport));
-      if (!direct) points = this.fillPathGaps(points); // a flight or a stay goes in a direct line
-      const from = segment.from === undefined ? undefined : points[0][2];
-      const to = segment.to === undefined ? undefined : points.at(-1)![2];
-      return { ...segment, points, from, to, distance: Journeys.getPathLength(points) };
-    };
-
-    const journeys = (parent.journeys ?? []).map(journey => {
-      // each segment starts where the previous one ends: of the runs left on the map the longest stays
-      const runs: JourneySegment[][] = [[]];
-      for (const segment of journey.segments) {
-        const restored = restoreSegment(segment);
-        if (restored) runs.at(-1)!.push(restored);
-        else if (runs.at(-1)!.length) runs.push([]);
-      }
-      const segments = runs.reduce((longest, run) => (run.length > longest.length ? run : longest));
-      dropped += journey.segments.length - segments.length;
-      return segments.length ? { ...journey, segments } : null;
-    });
-    pack.journeys = journeys.filter(journey => journey !== null);
-
-    if (dropped) log.warn(`Map restoration: dropped ${dropped} journey segment(s) off or cut off by the map edge`);
-  }
 
   /** a label stays while its point or path is on the map */
   private restoreAddedLabels(parent: PackedGraph, projection: Projection) {

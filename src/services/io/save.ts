@@ -85,7 +85,6 @@ function prepareMapData(viewOnly = false): string {
 
   const settings = JSON.stringify(viewOnly ? { ...options.map, viewOnly } : options.map); // the requests and preferences stay out
   const measurers = JSON.stringify(pack.measurers ?? []);
-  const journeys = JSON.stringify(pack.journeys ?? []);
   const events = JSON.stringify(pack.events ?? []);
   const legends = JSON.stringify(pack.legends);
   const fonts = JSON.stringify(
@@ -110,13 +109,10 @@ function prepareMapData(viewOnly = false): string {
 
   // relief icons are stored in pack.relief, the layer holds only the currently visible ones
   Layers.get("relief").find(cloneEl)?.replaceChildren();
-
   for (const group of Array.from(Layers.get("emblems").find(cloneEl)?.children ?? [])) group.innerHTML = "";
 
   Layers.get("rulers").find(cloneEl)?.replaceChildren(); // always remove rulers
   Layers.get("trade").find(cloneEl)?.replaceChildren(); // always remove transient trade animations
-  cloneEl.querySelector("#journeyOverlay")?.remove(); // transient journey path-editing handles
-  cloneEl.querySelector("#journeyTravel")?.remove(); // transient journey travel animation
 
   const serializedSVG = new XMLSerializer().serializeToString(cloneEl);
 
@@ -198,7 +194,7 @@ function prepareMapData(viewOnly = false): string {
     relief,
     layers,
     graphOverride,
-    journeys,
+    "", // former journeys record, retained for map format compatibility
     legends,
     pack.cells.prosperity,
     pack.cells.development,

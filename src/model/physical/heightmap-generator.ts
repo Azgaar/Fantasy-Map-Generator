@@ -1,11 +1,10 @@
-import Alea from "alea";
+
 import { leastIndex, mean } from "d3";
-import { heightmapTemplates } from "@/data/heightmap-templates";
 import { Lattice } from "@/model/graph/lattice";
 import type { MapData } from "@/model/options/options-schema";
 import type { GridGraph } from "@/types/grid-graph";
 import { log } from "@/utils/logger";
-import { lim, minmax } from "@/utils/number-utils";
+import { lim, } from "@/utils/number-utils";
 import { getNumberInRange, P, rand } from "@/utils/probability-utils";
 
 type Tool = "Hill" | "Pit" | "Range" | "Trough" | "Strait" | "Mask" | "Invert" | "Add" | "Multiply" | "Smooth";
@@ -426,79 +425,6 @@ class HeightmapModule {
       this.smooth(+a2);
       return;
     }
-  }
-
-  /** heightmap template or precreated heightmap selected in the options */
-  getSelectedId(): string {
-    return options.generation.template;
-  }
-
-  /** build the heightmap from the selected template or image and store it as the graph cell heights */
-  async generate(graph: GridGraph = grid, id: string = this.getSelectedId()): Promise<Uint8Array> {
-    Math.random = Alea(options.map.seed); // reset PRNG
-    const isTemplate = id in heightmapTemplates;
-    const heights = isTemplate ? this.fromTemplate(graph, id) : await this.fromPrecreated(graph, id);
-
-    this.clearData();
-    graph.cells.h = heights;
-    return heights;
-  }
-
-  fromTemplate(graph: GridGraph, id: string, config: MapData["graph"] = options.map.graph): Uint8Array {
-    const templateString = heightmapTemplates[id]?.template || "";
-    const steps = templateString.split("\n");
-
-    if (!steps.length) throw new Error(`Heightmap template: no steps. Template: ${id}. Steps: ${steps}`);
-    this.setGraph(graph, config);
-
-    for (const step of steps) {
-      const elements = step.trim().split(" ");
-      if (elements.length < 2) throw new Error(`Heightmap template: steps < 2. Template: ${id}. Step: ${elements}`);
-      this.addStep(...(elements as [Tool, string, string, string, string]));
-    }
-
-    return this.heights!;
-  }
-
-  private getHeightsFromImageData(imageData: Uint8ClampedArray): void {
-    if (!this.heights) return;
-    for (let i = 0; i < this.heights.length; i++) {
-      const lightness = imageData[i * 4] / 255;
-      const powered = lightness < 0.2 ? lightness : 0.2 + (lightness - 0.2) ** 0.8;
-      this.heights[i] = minmax(Math.floor(powered * 100), 0, 100);
-    }
-  }
-
-  fromPrecreated(graph: GridGraph, id: string, config: MapData["graph"] = options.map.graph): Promise<Uint8Array> {
-    return new Promise((resolve, reject) => {
-      // create canvas where 1px corresponds to a cell
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
-      const { cellsX, cellsY } = graph;
-      canvas.width = cellsX;
-      canvas.height = cellsY;
-
-      const img = new Image();
-      const fail = (message: string) => {
-        canvas.remove();
-        img.remove();
-        reject(new Error(message));
-      };
-
-      // load heightmap into image and render to canvas
-      img.onerror = () => fail(`Cannot load heightmap ${id}`);
-      img.onload = () => {
-        if (!ctx) return fail("Could not get canvas context");
-        ctx.drawImage(img, 0, 0, cellsX, cellsY);
-        const imageData = ctx.getImageData(0, 0, cellsX, cellsY);
-        this.setGraph(graph, config);
-        this.getHeightsFromImageData(imageData.data);
-        canvas.remove();
-        img.remove();
-        resolve(this.heights!); // set by setGraph
-      };
-      img.src = `./heightmaps/${id}.png`;
-    });
   }
 
   getHeights() {

@@ -3,8 +3,6 @@ import { createRegistry } from "@/utils/registry";
 
 export const Controllers = createRegistry(
   {
-    AiGenerator: () => import("@/controllers/ai-generator").then(m => m.AiGenerator),
-    BattleScreen: () => import("@/controllers/political/battle/battle-screen").then(m => m.BattleScreen),
     BiomesEditor: () => import("@/controllers/physical/biomes-editor").then(m => m.BiomesEditor),
     BurgCreator: () => import("@/controllers/political/burgs/burg-creator").then(m => m.BurgCreator),
     BurgEditor: () => import("@/controllers/political/burgs/burg-editor").then(m => m.BurgEditor),
@@ -35,13 +33,9 @@ export const Controllers = createRegistry(
     GoodsEditor: () => import("@/controllers/economy/goods/goods-editor").then(m => m.GoodsEditor),
     FeaturesOverview: () => import("@/controllers/physical/features-overview").then(m => m.FeaturesOverview),
     HeightmapEditor: () => import("@/controllers/physical/heightmap-editor").then(m => m.HeightmapEditor),
-    HeightmapSelection: () => import("@/controllers/physical/heightmap-selection").then(m => m.HeightmapSelection),
-    Assistant: () => import("@/controllers/assistant").then(m => m.Assistant),
     IconPicker: () => import("@/controllers/icon-picker").then(m => m.IconPicker),
     HierarchyTree: () => import("@/controllers/hierarchy-tree").then(m => m.HierarchyTree),
     IceEditor: () => import("@/controllers/physical/ice-editor").then(m => m.IceEditor),
-    JourneyEditor: () => import("@/controllers/story/journeys/journey-editor").then(m => m.JourneyEditor),
-    JourneysOverview: () => import("@/controllers/story/journeys/journeys-overview").then(m => m.JourneysOverview),
     LayersOrder: () => import("@/controllers/layers-order").then(m => m.LayersOrder),
     LabelsEditor: () => import("@/controllers/annotations/labels/labels-editor").then(m => m.LabelsEditor),
     LabelGroupsConfigurator: () =>
@@ -60,7 +54,6 @@ export const Controllers = createRegistry(
     MarketOverview: () => import("@/controllers/economy/markets/market-overview").then(m => m.MarketOverview),
     MarketsOverview: () => import("@/controllers/economy/markets/markets-overview").then(m => m.MarketsOverview),
     MeasurersEditor: () => import("@/controllers/annotations/measurers-editor").then(m => m.MeasurersEditor),
-    MilitaryOverview: () => import("@/controllers/political/military/military-overview").then(m => m.MilitaryOverview),
     Minimap: () => import("@/controllers/minimap").then(m => m.Minimap),
     NameEditor: () => import("@/controllers/society/name-editor").then(m => m.NameEditor),
     NamesbaseEditor: () => import("@/controllers/society/namesbase-editor").then(m => m.NamesbaseEditor),
@@ -74,9 +67,6 @@ export const Controllers = createRegistry(
     ProvincesEditor: () => import("@/controllers/political/provinces-editor").then(m => m.ProvincesEditor),
     ProvincesRegeneration: () =>
       import("@/controllers/political/provinces-regeneration").then(m => m.ProvincesRegeneration),
-    RegimentEditor: () => import("@/controllers/political/military/regiment-editor").then(m => m.RegimentEditor),
-    RegimentsOverview: () =>
-      import("@/controllers/political/military/regiments-overview").then(m => m.RegimentsOverview),
     ReliefEditor: () => import("@/controllers/physical/relief/relief-editor").then(m => m.ReliefEditor),
     ReliefRulesEditor: () => import("@/controllers/physical/relief/relief-rules-editor").then(m => m.ReliefRulesEditor),
     ReligionsEditor: () => import("@/controllers/society/religions-editor").then(m => m.ReligionsEditor),
@@ -95,14 +85,12 @@ export const Controllers = createRegistry(
     StatesEditor: () => import("@/controllers/political/states-editor").then(m => m.StatesEditor),
     StyleEditor: () => import("@/controllers/style").then(m => m.StyleEditor),
     StylePresetsEditor: () => import("@/controllers/style/style-preset").then(m => m.StylePreset),
-    SubmapTool: () => import("@/controllers/graph/submap-tool").then(m => m.SubmapTool),
     TemperatureGraph: () => import("@/controllers/physical/temperature-graph").then(m => m.TemperatureGraph),
     TradeAnimationEditor: () =>
       import("@/controllers/economy/trade/trade-animation-editor").then(m => m.TradeAnimationEditor),
     TradeDetails: () => import("@/controllers/economy/trade/trade-details").then(m => m.TradeDetails),
     WrapTool: () => import("@/controllers/graph/wrap-tool").then(m => m.WrapTool),
     TransformTool: () => import("@/controllers/graph/transform-tool").then(m => m.TransformTool),
-    TransportEditor: () => import("@/controllers/story/journeys/transport-editor").then(m => m.TransportEditor),
     UnitsEditor: () => import("@/controllers/units-editor").then(m => m.UnitsEditor),
     View3d: () => import("@/controllers/view-3d").then(m => m.View3d),
     WorldConfigurator: () => import("@/controllers/world-configurator").then(m => m.WorldConfigurator),

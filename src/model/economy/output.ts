@@ -4,6 +4,7 @@ import type { Zone } from "@/model/political/zones-generator";
 import { Development } from "@/model/society/development-generator";
 import type { Good } from "@/types/economy";
 import { rn } from "@/utils/number-utils";
+import { canProduce, grainShare, isAurora } from "./aurora";
 import { Goods } from "./goods-generator";
 
 const RURAL_OUTPUT_FACTOR = 0.9;
@@ -35,8 +36,8 @@ class OutputModule {
     return shore.find(neighbor => market[neighbor] === market[cellId]) ?? shore[0] ?? cellId;
   }
 
-  ofCell(cellId: number): Record<number, number> {
-    return this.getCell(cellId, Goods.getBiomesProduction());
+  ofCell(cellId: number, biomes = Goods.getBiomesProduction()): Record<number, number> {
+    return this.getCell(cellId, biomes);
   }
 
   private getCell(cellId: number, biomes: ReturnType<typeof Goods.getBiomesProduction>): Record<number, number> {
@@ -51,7 +52,15 @@ class OutputModule {
     if (pop > 0) {
       for (const { goodId, production } of biomes[pack.cells.biome[cellId]] || []) {
         const good = Goods.get(goodId);
-        if (good) add(goodId, pop * production * modifier(good));
+        if (!good) continue;
+        const amount = pop * production * modifier(good);
+        const share = isAurora() && good.name === "Grain" ? grainShare(pack.cells.state[cellId]) : 0;
+        const rice = share && options.map.goods.find(g => g.name === "Рис");
+        if (rice && modifier(rice) > 0) {
+          const units = rn(amount * RURAL_OUTPUT_FACTOR * share, 2);
+          produced[rice.i] = units;
+          produced[goodId] = rn(rn(amount * RURAL_OUTPUT_FACTOR, 2) - units, 2);
+        } else add(goodId, amount);
       }
 
       const deposit = Goods.get(pack.cells.good[cellId]);
@@ -63,6 +72,8 @@ class OutputModule {
 
   /** Units a day, capped by people; more on bigger maps, as their deposits are as few */
   getDeposit(good: Good, cellId: number): number {
+    // A book marker in an old Aurora save represents scribes, never a natural resource.
+    if (isAurora() && good.name === "Books") return 0;
     const pop = Math.min(this.getCellPopulation(cellId), DEPOSIT_MAX_POPULATION);
     const mapScale = pack.cells.i.length / DEPOSIT_MAP_CELLS;
     return pop * DEPOSIT_RICHNESS * (good.depositYield ?? 1) * mapScale * this.getModifiers(good, cellId);
@@ -77,6 +88,7 @@ class OutputModule {
 
   /** Multipliers and development on the good at the cell; 0 beyond its technology */
   getModifiers(good: Good, cellId: number): number {
+    if (isAurora() && !canProduce(good.name, pack.cells.state[cellId])) return 0;
     const development = Development.ofCell(cellId);
     if (good.development && development < good.development) return 0; // beyond the cell's technology
     const productivity = Math.max(1, development / PRODUCTIVITY_START);

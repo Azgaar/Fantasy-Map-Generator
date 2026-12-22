@@ -472,7 +472,7 @@ class ZonesModule {
   private getBurgTrade(burgs: { i: number }[]): number[] {
     const trade: number[] = [];
     for (const [burgId, , , kind, units, price] of pack.deals)
-      if (kind !== DEAL_KINDS.kept) trade[burgId] = (trade[burgId] || 0) + units * price;
+      if (kind !== DEAL_KINDS.kept && kind !== DEAL_KINDS.surplus) trade[burgId] = (trade[burgId] || 0) + units * price;
     return burgs.map(burg => trade[burg.i] || 0);
   }
 

@@ -5,9 +5,13 @@ export type IncomeAmounts = {
   taxRate: number;
   productIncome: number;
   taxIncome: number;
-  daily: number;
   monthly: number;
 };
+
+// Campaign payouts only. Apply once per local row before summing descendants.
+// Aurora 00-52 legacy treasury / starting workshop product across the same
+// 28 trading states with output: 408977.37 / 56405.23. Never rebase each month.
+export const PAYOUT_MULTIPLIER = 7.25;
 
 const COPPER_PER_SILVER = 100;
 const COPPER_PER_GOLD = 10000;
@@ -32,12 +36,10 @@ export function calculateIncomeAmounts(
   productBase: number,
   taxesBase: number,
   productRate: number,
-  taxRate: number,
-  daysPerMonth = 30
+  taxRate: number
 ): IncomeAmounts {
-  const productIncome = productBase * productRate;
+  const productIncome = productBase * productRate * PAYOUT_MULTIPLIER;
   const taxIncome = taxesBase * taxRate;
-  const daily = productIncome + taxIncome;
   return {
     productBase,
     taxesBase,
@@ -45,8 +47,8 @@ export function calculateIncomeAmounts(
     taxRate,
     productIncome,
     taxIncome,
-    daily,
-    monthly: daily * daysPerMonth
+    // One economy run represents a game month in the Renaissance campaign.
+    monthly: productIncome + taxIncome
   };
 }
 
@@ -81,9 +83,9 @@ export function getTaxSettlementRecipient(
   return traderStateId === taxStateId ? traderId : marketCenterBurgId;
 }
 
-export function calculateIncomeTree(node: IncomeTreeNode, daysPerMonth = 30): IncomeTreeResult {
-  const own = calculateIncomeAmounts(node.productBase, node.taxesBase, node.productRate, node.taxRate, daysPerMonth);
-  const children = node.children.map(child => calculateIncomeTree(child, daysPerMonth));
+export function calculateIncomeTree(node: IncomeTreeNode): IncomeTreeResult {
+  const own = calculateIncomeAmounts(node.productBase, node.taxesBase, node.productRate, node.taxRate);
+  const children = node.children.map(child => calculateIncomeTree(child));
   const total = children.reduce(
     (sum, child) => ({
       productBase: sum.productBase + child.total.productBase,
@@ -92,7 +94,6 @@ export function calculateIncomeTree(node: IncomeTreeNode, daysPerMonth = 30): In
       taxRate: 0,
       productIncome: sum.productIncome + child.total.productIncome,
       taxIncome: sum.taxIncome + child.total.taxIncome,
-      daily: sum.daily + child.total.daily,
       monthly: sum.monthly + child.total.monthly
     }),
     own

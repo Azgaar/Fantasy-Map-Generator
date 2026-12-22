@@ -46,7 +46,6 @@ import { getDefaultMarkerName, type Marker, Markers } from "@/model/story/marker
 import { Notes } from "@/model/story/notes";
 import { Styles } from "@/model/styles/styles";
 import { getHeightUnitRatio, heightToMeters } from "@/model/units";
-import { Hatches } from "@/renderers/hatches";
 import { getContourInterval } from "@/renderers/heightmap/heightmap-contours";
 import { getGroupStyle } from "@/renderers/labels/label-groups";
 import { type LayerId, Layers, type LayersState } from "@/renderers/layers";
@@ -434,7 +433,6 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       .attr("stroke", "#000")
       .attr("stroke-width", 0.3);
     pack.deals = []; // no economy before v1.124.0, so nothing to equip from
-    Military.generate();
   }
 
   if (isOlderThan("1.4.0")) {
@@ -2126,13 +2124,6 @@ async function migrateLegacyMap(mapVersion: string, data: string[], svg: LegacyS
       if (state) ((state.economy ?? state) as Partial<StateFinance>).tariffs = States.defineTariffs(state); // flat unless the 1.124 step ran
     }
 
-    // journeys take plain colors only since v1.155.0: a hatching keeps its color
-    for (const journey of pack.journeys ?? []) {
-      for (const item of [journey, ...(journey.segments ?? [])]) {
-        const hatched = item.color && Hatches.parse(item.color);
-        if (hatched) item.color = hatched.color;
-      }
-    }
   }
 
   if (isOlderThan("1.156.0")) {
@@ -2548,7 +2539,6 @@ export function migrateLegacySettings(mapVersion: string, data: string[]): void 
     labels: { groups: [] as MapData["labels"]["groups"] },
     style: { preset: "default" },
     military: { units: [] as MapData["military"]["units"] },
-    transports: [] as MapData["transports"],
     burgs: { groups: [] as LegacyBurgGroup[] },
     coastline: {
       enabled: true,
@@ -2605,7 +2595,6 @@ export function migrateLegacySettings(mapVersion: string, data: string[]): void 
     migrated.labels = labels;
   }
   if (oldOptions.military) migrated.military.units = oldOptions.military;
-  if (oldOptions.transports) migrated.transports = oldOptions.transports;
   if (oldOptions.coastline) migrated.coastline = oldOptions.coastline;
   if (oldOptions.burgs?.groups) migrated.burgs.groups = oldOptions.burgs.groups;
 

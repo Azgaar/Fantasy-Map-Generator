@@ -2,6 +2,7 @@ import { sum } from "d3";
 import { EXPENSES } from "@/data/expenses";
 import type { Deal } from "@/types/economy";
 import { rn } from "@/utils/number-utils";
+import { decentralized, isAurora } from "./aurora";
 import { Corruption } from "./corruption";
 import { DEAL_KINDS } from "./deals";
 import { Markets } from "./markets-generator";
@@ -79,12 +80,14 @@ class TaxesModule {
   /** The states a deal's sales tax and tariff go to: the seller's, and the importer's */
   getTaxStates(deal: Deal): { taxState: number; tariffState: number } {
     const kind = deal[3];
+    if (kind === DEAL_KINDS.surplus) return { taxState: pack.burgs[deal[0]].state || 0, tariffState: 0 };
     const { burg, market } = this.getDealStates(deal);
     return kind === DEAL_KINDS.sale ? { taxState: burg, tariffState: market } : { taxState: market, tariffState: burg };
   }
 
   /** Only an import may pay a tariff */
   isImport(deal: Deal): boolean {
+    if (deal[3] === DEAL_KINDS.surplus) return false;
     const { burg, market } = this.getDealStates(deal);
     return deal[7] > 0 || this.isForeign(burg, market);
   }
@@ -134,6 +137,9 @@ class TaxesModule {
       const ruleRank = (states === "all" ? 0 : 2) + (goods === "all" ? 0 : 1);
       if (ruleRank >= rank) [rate, rank] = [ruleRate, ruleRank];
     }
+    // Legacy maps give Kersed a generic import schedule despite its lack of a central treasury.
+    // Keep embargoes (handled above) and the duties charged by its trading partners.
+    if (isAurora() && importer.name === "Кёрсед" && decentralized(importerStateId)) return 0;
     return rate;
   }
 

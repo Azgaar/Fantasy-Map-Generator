@@ -10,7 +10,6 @@ import { Options } from "@/model/options/options-model";
 import { Features } from "@/model/physical/features-generator";
 import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
 import { NameBases } from "@/model/society/names/name-bases";
-import { Journeys } from "@/model/story/journeys/journeys-generator";
 import { Styles } from "@/model/styles/styles";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
 import { zonesFilter } from "@/renderers/draw-zones";
@@ -26,7 +25,7 @@ import { declareFont, fonts } from "@/services/fonts";
 import { BrowserSaves } from "@/services/io/browser-saves";
 import { MapRepair } from "@/services/io/map-repair";
 import { StylePresetsService } from "@/services/style-presets";
-import { focusOn, generateMapOnLoad } from "@/services/url-params";
+import { focusOn } from "@/services/url-params";
 import { clearCache, compareVersions, isValidVersion, parseMapVersion, VERSION } from "@/services/versioning";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -107,7 +106,7 @@ function loadMapPrompt(blob: Blob): void {
   }
 }
 
-async function loadMapFromURL(maplink: string, random?: boolean): Promise<void> {
+async function loadMapFromURL(maplink: string): Promise<void> {
   const controller = new AbortController();
   const TIMEOUT = 120000; // 120 seconds
   const timeoutId = setTimeout(() => controller.abort(), TIMEOUT);
@@ -124,27 +123,17 @@ async function loadMapFromURL(maplink: string, random?: boolean): Promise<void> 
       (error as Error)?.name === "AbortError"
         ? t("Cannot load map from URL: request timed out")
         : (error as Error).message;
-    showUploadErrorMessage(message, maplink, random);
-    if (random) await generateMapOnLoad();
+    showUploadErrorMessage(message, maplink);
   } finally {
     clearTimeout(timeoutId);
   }
 }
 
-function showUploadErrorMessage(error: string, maplink: string, random?: boolean): void {
+function showUploadErrorMessage(error: string, maplink: string): void {
   log.error(error);
   const source = link(maplink, t("link provided"));
   Dialog.message({
-    message: random
-      ? sentences(
-          t("Cannot load map from the {{- source}}", { source }),
-          t("A new random map is generated"),
-          t("Please ensure the linked file is reachable and CORS is allowed on server side")
-        )
-      : sentences(
-          t("Cannot load map from the {{- source}}", { source }),
-          t("Please ensure the linked file is reachable and CORS is allowed on server side")
-        ),
+    message: sentences(t("Cannot load map from the {{- source}}", { source }), t("Please ensure the linked file is reachable and CORS is allowed on server side")),
     title: t("Loading error"),
     width: "32em",
     buttons: [
@@ -155,7 +144,7 @@ function showUploadErrorMessage(error: string, maplink: string, random?: boolean
           return false;
         }
       },
-      { label: t("OK") }
+      { label: t("Select file"), onClick: () => App.pickMapFile() }
     ]
   });
 }
@@ -261,7 +250,7 @@ async function showUploadMessage(type: string, mapData: string[] | null, mapVers
           return false;
         }
       },
-      { label: t("OK") }
+      { label: t("Select file"), onClick: () => App.pickMapFile() }
     ]
   });
 }
@@ -370,7 +359,6 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     pack.measurers = data[46] ? JSON.parse(data[46]) : [];
     pack.addedLabels = data[47] ? JSON.parse(data[47]) : [];
     pack.relief = data[49] ? JSON.parse(data[49]) : [];
-    pack.journeys = data[52] ? JSON.parse(data[52]) : [];
     pack.legends = data[53] ? JSON.parse(data[53]) : [];
     pack.events = data[56] ? JSON.parse(data[56]) : [];
 
@@ -395,7 +383,6 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     Markets.sync();
     Routes.sync();
     TradeAnimation.sync();
-    Journeys.sync();
 
     // add custom heightmap color scheme if any
     for (const { scheme } of [
@@ -450,12 +437,6 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
           label: t("Select file"),
           onClick: () => {
             App.pickMapFile();
-          }
-        },
-        {
-          label: t("New Map"),
-          onClick: () => {
-            App.regenerateMap("loading error");
           }
         },
         { label: t("Cancel") }

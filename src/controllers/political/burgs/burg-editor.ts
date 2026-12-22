@@ -1,7 +1,6 @@
 import { type Selection, select } from "d3";
 import { Controllers } from "@/controllers";
 import { offerNamesIn } from "@/controllers/society/named-places";
-import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
 import { Prosperity } from "@/model/economy/prosperity";
 import type { Burg } from "@/model/political/burgs-generator";
@@ -14,7 +13,6 @@ import { removeEmblem } from "@/renderers/draw-emblems";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Layers } from "@/renderers/layers";
 import type { Market } from "@/types/economy";
-import { App } from "@/ui/app-commands";
 import { renderDevelopment } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, nameEditButton, noteButton, offerRename, RENAME_OFFER } from "@/ui/dialog/dialog-helpers";
@@ -27,7 +25,7 @@ import { sentences, t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { MAX_ZOOM, PAN_ZOOM_IDENTITY, type PanZoom, panBy, zoomAt } from "@/utils/pan-zoom-utils";
-import { errorText, escapeHtml } from "@/utils/string-utils";
+import { errorText } from "@/utils/string-utils";
 
 let selected: Selection<SVGElement, unknown, null, undefined> | null = null;
 let selectedId: number | null = null;
@@ -70,9 +68,7 @@ function renderDialog(): void {
         #burgPreviewObject > iframe { position: absolute; border: none; pointer-events: none; transform-origin: 0 0; }
         #burgEditor .burgFeature.inactive { color: #ddd }
         #burgEditor .burgFeature.inactive:hover { color: #abaaaa }
-        #burgProductionGoods { max-width: 48em; margin-top: 0.6em; padding-top: 0.4em; border-top: 1px solid #ccc }
-        #burgProductionGoodsList { display: flex; flex-wrap: wrap; gap: 0.25em; margin: 0.3em 0 }
-        #burgProductionGoodsList button { width: auto; }
+        #burgBottom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2em; }
       </style>
       <div id="burgBody" style="padding-bottom: 0.3em">
         <div style="display: flex; align-items: center">
@@ -218,17 +214,6 @@ function renderDialog(): void {
             style="overflow: hidden; position: relative; touch-action: none; height: 320px; max-width: 60vw; max-height: 60vh"
           ></div>
         </div>
-        <div id="burgProductionGoods">
-          <b>${t("Production goods")}</b>
-          <span class="icon-info-circled" data-tip="${t("Choose goods this burg may produce. With no choices, production stays automatic.")}"></span>
-          <div style="display: flex; gap: 0.3em">
-            <select id="burgProductionGood"></select>
-            <button id="burgProductionGoodAdd" type="button">${t("Add")}</button>
-            <button id="burgProductionAuto" type="button">${t("Automatic")}</button>
-            <button id="burgProductionRegenerate" type="button" class="icon-arrows-cw">${t("Recalculate economy")}</button>
-          </div>
-          <div id="burgProductionGoodsList"></div>
-        </div>
       </div>
       <div id="burgBottom">
         <button id="burgStyleShow" data-tip="${t("Show")}" class="icon-brush"></button>
@@ -277,10 +262,6 @@ function renderDialog(): void {
   ensureEl("burgType").addEventListener("change", changeType);
   ensureEl("burgCulture").addEventListener("change", changeCulture);
   ensureEl("burgPopulation").addEventListener("change", changePopulation);
-  ensureEl("burgProductionGoodAdd").addEventListener("click", addProductionGood);
-  ensureEl("burgProductionAuto").addEventListener("click", setAutomaticProduction);
-  ensureEl("burgProductionRegenerate").addEventListener("click", () => App.openEconomyRegeneration(["production"]));
-  ensureEl("burgProductionGoodsList").addEventListener("click", removeProductionGood);
   ensureEl("burgWealthEconomy").addEventListener("click", showBurgEconomy);
   ensureEl("burgTags").addEventListener("change", changeTags);
   ensureEl("burgBody")
@@ -322,47 +303,6 @@ function updateGroupsList(): void {
   }
 }
 
-function updateProductionGoods(): void {
-  const burg = pack.burgs[getSelectedId()];
-  const select = ensureEl<HTMLSelectElement>("burgProductionGood");
-  select.replaceChildren(...options.map.goods.map(good => new Option(good.name, String(good.i))));
-  const chosen = new Set(burg.productionGoods ?? []);
-  ensureEl("burgProductionGoodsList").innerHTML = burg.productionGoods?.length
-    ? burg.productionGoods
-        .map(id => {
-          const good = Goods.get(id);
-          return good ? `<button type="button" data-good="${id}">${escapeHtml(good.name)} ×</button>` : "";
-        })
-        .join("")
-    : `<span>${t("Automatic production")}</span>`;
-  select.querySelectorAll("option").forEach(option => {
-    option.disabled = chosen.has(+option.value);
-  });
-}
-
-function addProductionGood(): void {
-  const id = +ensureEl<HTMLSelectElement>("burgProductionGood").value;
-  const burg = pack.burgs[getSelectedId()];
-  Burgs.setProductionGoods(burg.i!, [...(burg.productionGoods ?? []), id]);
-  updateProductionGoods();
-}
-
-function removeProductionGood(event: MouseEvent): void {
-  const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-good]");
-  if (!button) return;
-  const burg = pack.burgs[getSelectedId()];
-  Burgs.setProductionGoods(
-    burg.i!,
-    (burg.productionGoods ?? []).filter(id => id !== +button.dataset.good!)
-  );
-  updateProductionGoods();
-}
-
-function setAutomaticProduction(): void {
-  Burgs.setProductionGoods(getSelectedId(), undefined);
-  updateProductionGoods();
-}
-
 function updateBurgValues(): void {
   const id = getSelectedId();
   const b = pack.burgs[id];
@@ -379,7 +319,6 @@ function updateBurgValues(): void {
   );
   ensureEl("burgWealth").innerHTML = `🟡 ${rn(b.population! > 0 ? (b.product || 0) / b.population! : 0, 2)}`;
   ensureEl<HTMLInputElement>("burgTags").value = Tags.format(b.tags);
-  updateProductionGoods();
 
   // update list and select culture
   const cultureSelect = ensureEl<HTMLSelectElement>("burgCulture");

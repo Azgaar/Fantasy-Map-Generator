@@ -67,7 +67,6 @@ const REFRESHABLE_EDITORS = [
   "developmentRefresh",
   "regimentsOverviewRefresh",
   "markersOverviewRefresh",
-  "journeysOverviewRefresh",
   "chronicleRefresh"
 ];
 

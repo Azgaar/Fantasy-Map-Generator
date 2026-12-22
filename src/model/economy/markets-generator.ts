@@ -7,6 +7,7 @@ import { FlatQueue } from "@/utils/flat-queue";
 import { t } from "@/utils/i18n";
 import { notify } from "@/utils/notices";
 import { minmax } from "@/utils/number-utils";
+import { isIsolatedTribe } from "./aurora";
 
 const OTHER_LANDMASS_SPACING = 0.5; // share of the market spacing a market on another landmass keeps clear
 const MARKET_FEE_DETERRENCE = 35; // market fee a day that halves a burg's chance to be a center and doubles each market's area
@@ -107,6 +108,10 @@ export class MarketsModule {
     const portLandmasses = new Set(living.filter(({ burg }) => burg.port).map(({ burg }) => burg.feature));
     for (const { burg } of living) {
       if (!portLandmasses.has(burg.feature) && !treeByLandmass.has(burg.feature!)) place(burg);
+    }
+
+    for (const { burg } of living) {
+      if (isIsolatedTribe(burg.state || 0) && !markets.some(m => this.getState(m) === burg.state)) place(burg);
     }
 
     const colors = getColors(markets.length);
@@ -210,6 +215,9 @@ export class MarketsModule {
 
       for (const neighborId of cells.c[cellId]) {
         const isWater = cells.h[neighborId] < 20;
+        const localTribe = isIsolatedTribe(burg.state || 0);
+        const neighborTribe = isIsolatedTribe(cells.state[neighborId]);
+        if (localTribe !== neighborTribe) continue;
         const isNative = Boolean(cells.state[neighborId]) && burg.state === cells.state[neighborId];
         let cost = BASE_COST;
         if (isWater) {
@@ -253,7 +261,8 @@ export class MarketsModule {
   }
 
   ofBurg(burg: Burg): Market | undefined {
-    return this.get(pack.cells.market?.[burg.cell]);
+    const market = this.get(pack.cells.market?.[burg.cell]);
+    return isIsolatedTribe(burg.state || 0) === isIsolatedTribe(this.getState(market)) ? market : undefined;
   }
 
   /** Rename a market; empty takes its center burg's name again */

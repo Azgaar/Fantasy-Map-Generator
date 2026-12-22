@@ -337,15 +337,7 @@
         >
           ►
         </button>
-        <button
-          id="regenerate"
-          data-tip="Click to generate a new map"
-          data-shortcut="F2"
-          class="options"
-          style="display: none"
-        >
-          New Map!
-        </button>
+        
       </div>
       <div id="options" style="display: none">
         <div class="drag-trigger" data-tip="Drag to move the Menu"></div>
@@ -359,23 +351,21 @@
             ◄
           </button>
           <button id="layersTab" data-tip="Click to change map layers" class="options active">Layers</button>
-          <button id="styleTab" data-tip="Click to open style editor" class="options">Style</button>
-          <button id="optionsTab" data-tip="Click to change generation and UI options" class="options">Options</button>
           <button id="toolsTab" data-tip="Click to open tools menu" class="options">Tools</button>
-          <button id="aboutTab" data-tip="Click to see Generator info" class="options">About</button>
+          <button id="optionsTab" data-tip="Click to change generation and UI options" class="options">Options</button>
+          
         </div>
         <div id="layersContent" class="tabcontent" style="display: block"></div>
         <div id="styleContent" class="tabcontent"></div>
         <div id="optionsContent" class="tabcontent"></div>
         <div id="toolsContent" class="tabcontent"></div>
         <div id="heightmapMenu" class="tabcontent"></div>
-        <div id="aboutContent" class="tabcontent"></div>
         <div id="sticked">
-          <button id="newMapButton" data-tip="Generate a new map based on options" data-shortcut="F2">New Map</button>
+          
           <button id="exportButton" data-tip="Select format to download image or export map data">Export</button>
           <button id="saveButton" data-tip="Save fully-functional map file">Save</button>
           <button id="loadButton" data-tip="Load fully-functional map (.map or .gz formats)">Load</button>
-          <button id="zoomReset" data-tip="Reset map zoom" data-shortcut="0 (zero)">Zoom out</button>
+          <button id="styleTab" data-tip="Click to open style editor" class="options">Style</button>
           <button id="searchButton" data-tip="Search map and commands" data-shortcut="Space">Search</button>
         </div>
       </div>
@@ -387,13 +377,7 @@
         </button>
       </div>
     </div>
-    <button id="assistantBubble" type="button" data-tip="Open Azgaar Assistant"
-      aria-label="Open Azgaar Assistant" aria-expanded="false" style="display: none">
-      <span class="assistantBubbleBadge">
-        <span class="icon-help"></span>
-        <span class="assistantBubbleMinimize"></span>
-      </span>
-    </button>
+    
     <button id="incomeCalculatorButton" type="button" class="icon-bank" data-tip="Calculate territory income">
       Income Calculator
     </button>
@@ -412,20 +396,6 @@
       <defs>
         <marker id="end-arrow" viewBox="0 -5 10 10" refX="6" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M0,-5L10,0L0,5" fill="#000" />
-        </marker>
-        <marker id="journey-start" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.4" markerHeight="2.4">
-          <circle cx="5" cy="5" r="4" fill="context-stroke" stroke="#fff" stroke-width="1" />
-        </marker>
-        <marker
-          id="journey-arrow"
-          viewBox="0 0 10 10"
-          refX="8"
-          refY="5"
-          markerWidth="3"
-          markerHeight="3"
-          orient="auto-start-reverse"
-        >
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke" />
         </marker>
         <g id="defs-compass-rose" stroke-width="1.1">
           <g id="rose-coord-line" stroke="#3f3f3f">

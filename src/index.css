@@ -130,6 +130,11 @@ a {
   cursor: pointer;
 }
 
+/* Avoid rasterizing the entire marker group for the default SVG shadow. */
+#map [data-group="goodsIcons"][filter="url(#dropShadow01)"] {
+  filter: none;
+}
+
 [data-layer="markets"] > g > path:not(.pin),
 [data-layer="markets"] > g > use {
   user-select: none;
@@ -249,12 +254,6 @@ t,
   cursor: pointer;
 }
 
-[data-layer="journeys"] {
-  fill: none;
-  cursor: pointer;
-  marker-start: url(#journey-start);
-  marker-end: url(#journey-arrow);
-}
 
 i.icon-lock {
   cursor: pointer;
@@ -467,4 +466,16 @@ body.view-only #viewbox * {
 
 body.view-only [data-layer="scaleBar"] {
   pointer-events: none;
+}
+
+/* Only curved road and river names are expensive during scale changes. */
+body.map-speed-zoom #labels :is([data-group="route"], [data-group="river"]) text[data-label-shape="path"] {
+  display: none;
+}
+
+/* Composite Aurora's default halo once per curved label group on return.
+   A CSS drop shadow uses half the blur radius of a text shadow. */
+body.map-speed #labels > :is([data-group="route"], [data-group="river"])[style="text-shadow: white 0px 1px 6px"]:not([filter]):not(:empty):not(:has([data-label-shape="point"])) {
+  text-shadow: none !important;
+  filter: drop-shadow(0 1px 3px white);
 }

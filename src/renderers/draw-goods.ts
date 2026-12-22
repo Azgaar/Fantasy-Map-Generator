@@ -7,6 +7,7 @@ import type { Burg } from "@/model/political/burgs-generator";
 import { buildTraffic, clearTraffic, renderTraffic } from "@/renderers/draw-trade-traffic";
 import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
+import { viewport } from "@/renderers/viewport/viewport";
 import {
   type Box,
   boundsIntersect,
@@ -14,6 +15,7 @@ import {
   type ViewportRenderContext
 } from "@/renderers/viewport/viewport-renderer";
 import type { PackedGraph } from "@/types/packed-graph";
+import { onViewportChange } from "@/ui/map/zoom";
 import { log } from "@/utils/logger";
 import { getPercentile, normalize, rn } from "@/utils/number-utils";
 import { getBoundingBox } from "@/utils/path-utils";
@@ -21,6 +23,13 @@ import { getBoundingBox } from "@/utils/path-utils";
 const layer = ViewportLayers.register({ id: "goods", render: reconcileGoods });
 let cellProduction: CellProduction[] = [];
 let resourceIcons: ResourceIcon[] = [];
+const DETAIL_ZOOM = 4.5;
+const DETAIL_HYSTERESIS = 0.25;
+let detailed = false;
+let liveIcons: SVGGElement | null = null;
+let liveCells: SVGGElement | null = null;
+let detailBounds: Box | undefined;
+let stopTracking: (() => void) | undefined;
 let burgCircles: BurgCircle[] = [];
 let sourcePack: PackedGraph | null = null;
 let shownGoods = new Set<number>();
@@ -88,6 +97,7 @@ export async function drawGoods(): Promise<void> {
 
 /** Selected goods in detail, or with none selected an overview of every good by output value */
 function buildScene(): void {
+  detailBounds = undefined;
   const selected = new Set(options.map.goods.filter(good => good.visible).map(good => good.i));
   const shown = selected.size ? selected : new Set(options.map.goods.map(good => good.i));
   if (selected.size) buildCellProduction(selected);
@@ -101,6 +111,10 @@ function buildScene(): void {
 
 /** Layer teardown: drop the cached scene and the drawn content */
 export function removeGoods(layer: Layer): void {
+  stopTracking?.();
+  stopTracking = undefined;
+  liveIcons = liveCells = null;
+  detailed = false;
   sourcePack = null;
   cellProduction = [];
   resourceIcons = [];
@@ -113,12 +127,12 @@ export function removeGoods(layer: Layer): void {
 
 function reconcileGoods({ root, bounds }: ViewportRenderContext): void {
   if (!Layers.isOn("goods")) return;
+  if (sourcePack !== pack) detailed = false;
   if (sourcePack !== pack || root !== document) buildScene();
 
   const { goodsCells, goodsTraffic, goodsIcons, goodsBurgs } = styles.goods.groups;
   const child = (id: string) => Layers.get("goods").find(root, id);
   const cells = child("goodsCells");
-  if (cells) cells.innerHTML = goodsCells.options.render ? renderCellProduction(bounds) : "";
 
   if (goodsTraffic.options.render && trafficShown !== shownGoods) {
     buildTraffic(shownGoods); // the slowest part, so only once drawn
@@ -131,7 +145,20 @@ function reconcileGoods({ root, bounds }: ViewportRenderContext): void {
   }
 
   const icons = child("goodsIcons");
-  if (icons) icons.innerHTML = goodsIcons.options.render ? renderResourceIcons(bounds) : "";
+  if (root !== document) {
+    // Exports retain full detail independent of the interactive camera.
+    if (cells) cells.innerHTML = goodsCells.options.render ? renderCellProduction(bounds) : "";
+    if (icons) {
+      icons.removeAttribute("data-dots");
+      icons.innerHTML = goodsIcons.options.render ? renderResourceIcons(bounds) : "";
+    }
+  } else {
+    if (liveIcons !== icons || liveCells !== cells) detailBounds = undefined;
+    liveIcons = icons;
+    liveCells = cells;
+    stopTracking ??= onViewportChange(updateGoodsDetail);
+    updateGoodsDetail();
+  }
 
   const burgs = child("goodsBurgs");
   if (burgs) burgs.innerHTML = goodsBurgs.options.render ? renderBurgCircles(bounds) : "";
@@ -284,18 +311,57 @@ function renderCellProduction(bounds: Box): string {
   return markup.join("");
 }
 
-function renderResourceIcons(bounds: Box): string {
+function updateGoodsDetail(): void {
+  const { x, y, width, height, scale } = viewport;
+  // A single decision for both groups, with a dead band when reversing zoom.
+  const next = scale >= (detailed ? DETAIL_ZOOM - DETAIL_HYSTERESIS : DETAIL_ZOOM);
+  const left = -x / scale;
+  const top = -y / scale;
+  const right = (width - x) / scale;
+  const bottom = (height - y) / scale;
+  if (
+    detailBounds &&
+    next === detailed &&
+    (!next ||
+      (left >= detailBounds.x0 &&
+        top >= detailBounds.y0 &&
+        right <= detailBounds.x1 &&
+        bottom <= detailBounds.y1 &&
+        detailBounds.x1 - detailBounds.x0 <= (3 * width) / scale))
+  )
+    return;
+
+  // Refresh synchronously in the camera frame, before the next paint.
+  const pad = 200 / scale;
+  detailBounds = {
+    x0: left - pad,
+    y0: top - pad,
+    x1: right + pad,
+    y1: bottom + pad
+  };
+  detailed = next;
+  const { goodsIcons, goodsCells } = styles.goods.groups;
+  if (liveIcons) {
+    liveIcons.toggleAttribute("data-dots", !detailed);
+    liveIcons.innerHTML = goodsIcons.options.render ? renderResourceIcons(detailed ? detailBounds : undefined) : "";
+  }
+  if (liveCells) {
+    liveCells.innerHTML = detailed && goodsCells.options.render ? renderCellProduction(detailBounds) : "";
+  }
+}
+
+function renderResourceIcons(bounds?: Box): string {
   const { circle: drawCircle, size: iconSize } = styles.goods.groups.goodsIcons.options;
   const half = iconSize / 2;
   const lines = goodIconLines();
   const markup: string[] = [];
 
   for (const { cellId, x, y, goodId, color, stroke, icon } of resourceIcons) {
-    if (!boundsIntersect({ x0: x - half, y0: y - half, x1: x + half, y1: y + half }, bounds)) continue;
+    if (bounds && !boundsIntersect({ x0: x - half, y0: y - half, x1: x + half, y1: y + half }, bounds)) continue;
     markup.push(
       `<g data-i="${goodId}" data-cell="${cellId}">${
-        drawCircle ? `<circle cx="${x}" cy="${y}" r="${half}" fill="${color}" stroke="${stroke}" />` : ""
-      }<use href="${Icons.href(icon)}" x="${rn(x - half, 2)}" y="${rn(y - half, 2)}" width="${iconSize}" height="${iconSize}"${lines}/></g>`
+        !bounds || drawCircle ? `<circle cx="${x}" cy="${y}" r="${half}" fill="${color}" stroke="${stroke}" />` : ""
+      }${bounds ? `<use href="${Icons.href(icon)}" x="${rn(x - half, 2)}" y="${rn(y - half, 2)}" width="${iconSize}" height="${iconSize}"${lines}/>` : ""}</g>`
     );
   }
 

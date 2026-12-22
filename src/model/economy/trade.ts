@@ -2,6 +2,7 @@ import type { Burg } from "@/model/political/burgs-generator";
 import { getDecima } from "@/model/units";
 import type { Deal, DealKind, DemandCategory, Good, Market, Transaction } from "@/types/economy";
 import { minmax, rn } from "@/utils/number-utils";
+import { canStock, canTrade, foodTreaty, isAurora, isIsolatedTribe, ruralPurchase } from "./aurora";
 import { DEAL_KINDS, Deals } from "./deals";
 import {
   DEMAND_PRIORITY,
@@ -111,7 +112,7 @@ export class TradeModule {
   private run: RunIndex | null = null; // for the economy run
   private licenseDue: number[] = []; // by market: what of its license its center has still to pay in the economy run
 
-  collectRuralProduction(output: Record<number, number>[]): void {
+  private resetDays(): void {
     this.days = [];
     this.taxes = [];
     for (const market of pack.markets)
@@ -130,10 +131,48 @@ export class TradeModule {
         bought: [],
         pollTaxDue: []
       };
+  }
 
+  // Saved maps retain closing prices and stocks, not the intra-month order book.
+  // Use observed volume as liquidity, without charging licenses or replaying old trades.
+  integrate(run: () => void): void {
+    const saved = { ...this };
+    try {
+      Object.assign(this, new TradeModule());
+      this.resetDays();
+      for (const market of pack.markets) {
+        const day = this.days[market.i];
+        for (const good of options.map.goods) {
+          const row = market.goods[good.i];
+          day.listPrice[good.i] = row?.price ?? good.value;
+          day.depth[good.i] = Math.max(1, row?.stock ?? 0);
+        }
+        for (const [id, units] of market.rural?.kept ?? []) day.rural[id] = units;
+      }
+      for (const [, market, good, , units] of pack.deals) {
+        const day = this.days[market];
+        if (day?.depth[good]) day.depth[good] += units;
+      }
+      this.measureRoutes();
+      run();
+      for (const market of pack.markets) {
+        const day = this.days[market.i];
+        if (!market.rural || !day.income) continue;
+        market.rural.earned = rn(market.rural.earned + day.income, 2);
+        market.rural.margin = rn((market.rural.margin ?? 0) + day.margin, 2);
+        market.rural.kept = (market.rural.kept ?? []).flatMap(([id]) =>
+          day.rural[id] >= 0.01 ? [[id, rn(day.rural[id], 2)]] : []);
+      }
+    } finally {
+      Object.assign(this, saved);
+    }
+  }
+
+  collectRuralProduction(output: Record<number, number>[]): void {
+    this.resetDays();
     for (const cellId of pack.cells.i) {
       const market = Markets.get(pack.cells.market[cellId]);
-      if (!market) continue;
+      if (!market || isIsolatedTribe(pack.cells.state[cellId]) !== isIsolatedTribe(Markets.getState(market))) continue;
       const day = this.days[market.i];
       const people = pack.cells.pop[cellId] || 0;
       day.ruralPeople += people;
@@ -142,7 +181,7 @@ export class TradeModule {
 
       for (const [goodId, amount] of Object.entries(output[cellId])) {
         const good = Goods.get(+goodId);
-        if (!good) continue;
+        if (!good || (isAurora() && !canStock(good.name, Markets.getState(market)))) continue;
         const marketGood = this.getMarketGood(market, good);
         marketGood.stock = rn(marketGood.stock + amount, 2);
         day.rural[good.i] = (day.rural[good.i] || 0) + amount;
@@ -354,7 +393,9 @@ export class TradeModule {
           (day.covered[categoryIndex] || 0)) /
         good.demandCoverage![category]!;
       const offers = options.map.goods
-        .filter(good => good.demandCoverage?.[category])
+        .filter(
+          good => good.demandCoverage?.[category] && (!isAurora() || ruralPurchase(good.name, Markets.getState(market)))
+        )
         .map(good => ({
           good,
           price: this.customerBuyPrice(market, this.getMarketGood(market, good).price)
@@ -566,6 +607,14 @@ export class TradeModule {
       };
       if (pollTax.length) market.rural.pollTax = pollTax;
     }
+    // Market price tables include zero-stock goods. Remove even those rows for local bans.
+    if (isAurora()) {
+      for (const market of pack.markets) {
+        const state = Markets.getState(market);
+        for (const good of options.map.goods)
+          if (!canStock(good.name, state) && !market.goods[good.i]?.stock) delete market.goods[good.i];
+      }
+    }
     this.carriage = null;
     this.run = null;
   }
@@ -575,6 +624,13 @@ export class TradeModule {
     if (burg.i === market.centerBurgId) return 0;
     const distance = this.getRouteCosts()[market.i]?.[burg.i!] ?? Infinity;
     if (distance === Infinity && market !== Markets.ofBurg(burg)) return Infinity;
+    if (distance === Infinity && isAurora()) {
+      // The islands in 00-52 share local markets but often have no mapped route to their center.
+      // Charge a detour on local deliveries only. Foreign markets still require a connected route.
+      const center = pack.burgs[market.centerBurgId];
+      const direct = Math.hypot(center.x - burg.x, center.y - burg.y);
+      return Math.min(MAX_DECIMAS, (1.8 * direct) / this.decima);
+    }
     return Math.min(distance / this.decima, MAX_DECIMAS);
   }
 
@@ -599,14 +655,12 @@ export class TradeModule {
     const atDecimas = new Float64Array(markets.length);
     const atFactors = new Float64Array(markets.length);
     const own = Markets.ofBurg(burg);
-    const state = burg.state || 0;
     let ownAt = -1;
     let nearestOther = Infinity;
     for (let at = 0; at < markets.length; at++) {
       const market = markets[at];
       const distance = this.getDecimas(market, burg);
-      const factor =
-        own && own !== market && Taxes.isForeign(Markets.getState(market), state) ? IMPORT_CARRIAGE_FACTOR : 1;
+      const factor = this.getCarriageFactor(market, burg, own);
       decimas[market.i] = atDecimas[at] = distance;
       factors[market.i] = atFactors[at] = factor;
       if (market === own) ownAt = at;
@@ -617,13 +671,14 @@ export class TradeModule {
     return carriage;
   }
 
-  getCarriageFactor(market: Market, burg: Burg): number {
-    return this.isImportFor(market, burg) ? IMPORT_CARRIAGE_FACTOR : 1;
-  }
-
-  private isImportFor(market: Market, burg: Burg): boolean {
-    const own = Markets.ofBurg(burg);
-    return Boolean(own && own !== market && Taxes.isForeign(Markets.getState(market), burg.state || 0));
+  getCarriageFactor(market: Market, burg: Burg, own = Markets.ofBurg(burg)): number {
+    const state = burg.state || 0;
+    const other = Markets.getState(market);
+    if (!own || !Taxes.isForeign(other, state)) return 1;
+    if (pack.states[state]?.tradePartners?.includes(other)) return 0.75 * 0.65; // 35% off the existing treaty rate
+    if (own === market) return 1;
+    const relation = pack.states[state]?.diplomacy?.[other];
+    return relation === "Ally" ? 1 : relation === "Friendly" ? 1.5 : IMPORT_CARRIAGE_FACTOR;
   }
 
   /** Buys from a market, its own unless a source is given, paying margin, taxes and carriage */
@@ -634,6 +689,7 @@ export class TradeModule {
     kind,
     source = Markets.ofBurg(burg),
     terms = this.getTradeTerms(),
+    treaty = false,
     budget = Infinity
   }: {
     burg: Burg;
@@ -642,6 +698,7 @@ export class TradeModule {
     kind: DealKind;
     source?: Market;
     terms?: TradeTerms;
+    treaty?: boolean;
     budget?: number;
   }): Transaction | null {
     const market = Markets.ofBurg(burg);
@@ -659,16 +716,19 @@ export class TradeModule {
         }
       );
     };
-    const opening = quote(row.price);
+    // A treaty lot is negotiated separately. Only the commodity is discounted, never the haul.
+    const factor =
+      treaty && isAurora() && good.name === "Grain" && foodTreaty(Markets.getState(source), burg.state || 0) ? 0.5 : 1;
+    const opening = quote(row.price * factor);
     if (!opening) return null;
     // the smaller lot the budget then buys moves the price less, so it stays within the budget
     const atOpen = Math.min(units, row.stock, affordable(budget, opening.price));
     const actualUnits = rn(
-      Math.min(atOpen, affordable(budget, quote(this.getLotPrice(source, good, atOpen))!.price)),
+      Math.min(atOpen, affordable(budget, quote(this.getLotPrice(source, good, atOpen) * factor)!.price)),
       2
     );
     if (actualUnits < 0.01) return null;
-    const lot = this.getLotPrice(source, good, actualUnits);
+    const lot = this.getLotPrice(source, good, actualUnits) * factor;
     const { costs, price } = quote(lot)!;
 
     const trade = {
@@ -871,7 +931,9 @@ export class TradeModule {
       return importerPolicy === "embargo" || exporterPolicy === "embargo" ? "embargo" : importerPolicy;
     };
 
+    const aurora = isAurora();
     return (exporter, importer, good, price) => {
+      if (aurora && !canTrade(good.name, exporter, importer)) return null;
       pairs[exporter] ??= [];
       pairs[exporter][importer] ??= { taxRate: Taxes.getSalesTax({ state: exporter }), tariffs: [] };
       const pair = pairs[exporter][importer];

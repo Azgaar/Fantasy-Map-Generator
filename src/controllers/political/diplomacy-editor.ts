@@ -1,3 +1,4 @@
+import { reviewTreaties, treatyKey } from "@/model/economy/period";
 // Set relations to a state by clicking or dragging over other states on the map
 import { type D3DragEvent, drag, pointer, select } from "d3";
 import { getInverseRelation, RELATIONS } from "@/data/diplomacy";
@@ -21,7 +22,7 @@ interface EditorOptions {
 }
 
 // a stroke keeps the diplomacy of the states it touched as it was before, and the [subject, object] pairs it set
-type Stroke = { diplomacy: Map<number, string[] | undefined>; pairs: [number, number][] };
+type Stroke = { trade?: [number, number, boolean]; diplomacy: Map<number, string[] | undefined>; pairs: [number, number][] };
 
 const dialogId = "diplomacyEditor";
 
@@ -104,6 +105,14 @@ function renderDialog(states: typeof pack.states): void {
         <select id="diplomacyEditorState" style="flex-grow: 1">${sources}</select>
       </label>
       <div style="display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: .2em">${relations}</div>
+      <label data-tip="Двустороннее соглашение. Доставка ×0,4875, наценка рынка снижена на 25%. Пошлины и эмбарго сохраняются.">
+        Торговый союз с <select id="tradePartner">${sources}</select>
+        <input type="checkbox" class="native" id="tradeUnion" aria-label="Торговый союз">
+      </label>
+      <label data-tip="Однократно для всех ранее заключённых союзов карты. Применяется по кнопке ✓ без смены месяца.">
+        <input type="checkbox" class="native" id="reviewExistingTrade">
+        Пересмотреть контракты прежних союзов
+      </label>
       <div style="margin-top: .3em">
         <button id="diplomacyEditorUndo" aria-label="${t("Undo")}" data-tip="${t("Undo the latest action")}" class="icon-ccw" disabled></button>
         <button id="diplomacyEditorApply" aria-label="${t("Apply")}" data-tip="${t("Apply changes")}" class="icon-check"></button>
@@ -118,15 +127,50 @@ function renderDialog(states: typeof pack.states): void {
   });
   const stateSelect = ensureEl<HTMLSelectElement>("diplomacyEditorState");
   stateSelect.value = String(stateId);
+  const partner = ensureEl<HTMLSelectElement>("tradePartner");
+  partner.addEventListener("change", showTrade);
+  ensureEl<HTMLInputElement>("tradeUnion").addEventListener("change", () => {
+    const id = +partner.value;
+    const enabled = ensureEl<HTMLInputElement>("tradeUnion").checked;
+    strokes.push({ diplomacy: new Map(), pairs: [], trade: [stateId, id, !enabled] });
+    setTrade(stateId, id, enabled);
+    updateHistoryButtons();
+  });
+  showTrade();
   stateSelect.addEventListener("change", () => selectState(+stateSelect.value));
   ensureEl("diplomacyEditorUndo").addEventListener("click", undo);
   ensureEl("diplomacyEditorApply").addEventListener("click", apply);
   ensureEl("diplomacyEditorDiscard").addEventListener("click", discard);
 }
 
+function showTrade() {
+  const partner = ensureEl<HTMLSelectElement>("tradePartner");
+  for (const option of Array.from(partner.options)) {
+    option.disabled = +option.value === stateId;
+    const state = pack.states[+option.value];
+    option.text = (pack.states[stateId].tradePartners?.includes(state.i) ? "✓ " : "") + state.name;
+  }
+  if (+partner.value === stateId) partner.value = partner.querySelector<HTMLOptionElement>("option:enabled")!.value;
+  ensureEl<HTMLInputElement>("tradeUnion").checked = !!pack.states[stateId].tradePartners?.includes(+partner.value);
+}
+
+function setTrade(a: number, b: number, enabled: boolean) {
+  for (const [id, partner] of [[a, b], [b, a]]) {
+    const state = pack.states[id];
+    const ids = new Set(state.tradePartners);
+    if (enabled) ids.add(partner);
+    else ids.delete(partner);
+    if (ids.size) state.tradePartners = [...ids].sort((x, y) => x - y);
+    else delete state.tradePartners;
+  }
+  showTrade();
+  showRelations(stateId);
+}
+
 function selectState(id: number): void {
   if (!isValidState(id) || id === stateId) return;
   stateId = id;
+  showTrade();
   ensureEl<HTMLSelectElement>("diplomacyEditorState").value = String(id);
   showRelations(id);
   editorConfig.onSelect?.(id);
@@ -184,6 +228,7 @@ function paintState(stroke: Stroke, id: number, relation: string): boolean {
 }
 
 function revert(stroke: Stroke): void {
+  if (stroke.trade) setTrade(...stroke.trade);
   for (const [id, diplomacy] of stroke.diplomacy) pack.states[id].diplomacy = diplomacy;
 }
 
@@ -199,7 +244,28 @@ function apply(): void {
   const changed = [...pairs.values()].filter(
     ([subjectId, objectId]) => original.get(subjectId)?.[objectId] !== pack.states[subjectId].diplomacy![objectId]
   );
-  Events.followRelations(changed);
+  if (changed.length) Events.followRelations(changed);
+  const legacy = ensureEl<HTMLInputElement>("reviewExistingTrade").checked;
+  const edited = new Set(strokes.flatMap(({trade}) => trade ? [treatyKey(trade[0], trade[1])] : []));
+  const pending = new Set<string>();
+  for (const state of pack.states) {
+    if (!state.i || state.removed) continue;
+    if (state.reviewedPartners && edited.size)
+      state.reviewedPartners = state.reviewedPartners.filter(id => state.tradePartners?.includes(id));
+    for (const id of state.tradePartners ?? []) {
+      const pair = treatyKey(state.i,id);
+      if (state.i < id && !state.reviewedPartners?.includes(id) && (legacy || edited.has(pair))) pending.add(pair);
+    }
+  }
+  if (pending.size) {
+    reviewTreaties(pending);
+    for (const state of pack.states) {
+      for (const id of state.tradePartners ?? []) {
+        if (pending.has(treatyKey(state.i,id))) (state.reviewedPartners ??= []).push(id);
+      }
+    }
+  }
+  if (edited.size || pending.size) Pack.markChanged();
 
   strokes = [];
   close();
@@ -224,6 +290,7 @@ function revertAll(): boolean {
 }
 
 function discard(): void {
+  ensureEl<HTMLInputElement>("reviewExistingTrade").checked = false;
   if (!revertAll()) return;
   updateHistoryButtons();
   redraw();

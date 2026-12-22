@@ -51,6 +51,7 @@ function change(write: (o: OptionsData) => void): void {
 
 /** Put the settings onto the map on screen. `viewportRedraw` needs nothing: the zoom reads it live */
 export function applyPerformanceSettings(): void {
+  document.body.classList.toggle("map-speed", resolvePerformancePreset(options.app.performance) === "speed");
   const { shapeRendering, stateHalos } = options.app.performance;
   findEl("viewbox")?.setAttribute("shape-rendering", shapeRendering);
 

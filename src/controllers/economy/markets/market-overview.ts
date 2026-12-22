@@ -1,5 +1,6 @@
 import { select } from "d3";
 import { Controllers } from "@/controllers";
+import { canStock, isAurora } from "@/model/economy/aurora";
 import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
 import { Trade } from "@/model/economy/trade";
@@ -194,7 +195,8 @@ function getMarketGoods(): MarketGoodRow[] {
 
   const rows = Object.entries(market.goods).flatMap(([goodId, marketGood]) => {
     const good = Goods.get(+goodId);
-    return good ? [{ goodId: +goodId, good: good.name, stock: marketGood.stock, price: marketGood.price }] : [];
+    if (!good || (isAurora() && !marketGood.stock && !canStock(good.name, Markets.getState(market)))) return [];
+    return [{ goodId: +goodId, good: good.name, stock: marketGood.stock, price: marketGood.price }];
   });
   return sortDataByColumns(dialogId, rows, columns);
 }

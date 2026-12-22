@@ -1,7 +1,5 @@
 // `pack.events`: the map's dated history. The only writer of the list. See docs/prd/events.md
 import { Pack } from "@/model/graph/pack-generator";
-import { BattleRules, type Side } from "@/model/political/battle/battle-rules";
-import type { BattleReplay } from "@/model/political/battle/replay";
 import type { State } from "@/model/political/states-generator";
 import { Tags } from "@/model/tags";
 import { t } from "@/utils/i18n";
@@ -21,6 +19,19 @@ interface EventBase {
   note?: string;
   tags?: string[];
   auto?: true; // generated and not edited by the user since
+}
+
+type Side = "attackers" | "defenders";
+// Fields needed to preserve historical battle records when state ids change.
+interface BattleReplay {
+  attackers: {state:number}[];
+  defenders: {state:number}[];
+  interventions: {kind:string;regiment?:{state:number}}[];
+}
+function battleStatus(winner?: Side | null): [string,string] {
+  if(winner==="attackers") return ["attackers victory","defenders defeat"];
+  if(winner==="defenders") return ["attackers defeat","defenders victory"];
+  return ["standoff","standoff"];
 }
 
 export interface WarEvent extends EventBase {
@@ -232,7 +243,7 @@ class EventsModel {
 
   /** The state ids a replayed battle was fought by */
   foughtStateIds(replay: BattleReplay): number[] {
-    const added = replay.interventions.flatMap(change => (change.kind === "add" ? [change.regiment] : []));
+    const added = replay.interventions.flatMap(change => (change.kind === "add" && change.regiment ? [change.regiment] : []));
     return [...new Set([...replay.attackers, ...replay.defenders, ...added].map(regiment => regiment.state))];
   }
 
@@ -673,7 +684,7 @@ class EventsModel {
       else if (value !== undefined) next[field] = value;
     }
     if (patch.name !== undefined) next.name = requireName(patch.name);
-    if (next.type === "battle" && patch.winner !== undefined) next.status = BattleRules.getStatus(0, 0, next.winner); // worded from the winner alone
+    if (next.type === "battle" && patch.winner !== undefined) next.status = battleStatus(next.winner); // worded from the winner alone
     if (patch.tags !== undefined) next.tags = Tags.parse(patch.tags);
     if (patch.note === "") delete next.note;
     if (patch.start !== undefined && patch.end === undefined && event.end !== undefined)
@@ -725,7 +736,7 @@ class EventsModel {
       case "custom":
         return { ...base, type, ...(states.some(Boolean) && { states }) };
       case "battle": {
-        const battle = { winner: null, status: BattleRules.getStatus(0, 0, null) };
+        const battle = { winner: null, status: battleStatus(null) };
         return { ...base, type, ...sides, ...battle } as BattleEvent; // the patch gives its place
       }
     }

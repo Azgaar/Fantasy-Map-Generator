@@ -21,7 +21,6 @@ export const LAYER_PRESETS: Record<string, string> = {
   poi: t("Places of interest"),
   goods: t("Goods and production"),
   trade: t("Trade map"),
-  military: t("Military map"),
   emblems: t("Emblems"),
   landmass: t("Pure landmass")
 };
@@ -72,23 +71,28 @@ const TEMPLATE = /* html */ `
 ensureEl("layersContent").innerHTML = TEMPLATE;
 
 function render(): void {
-  ensureEl("mapLayers").replaceChildren(
-    ...Layers.all.flatMap(layer => {
-      const button = LAYER_TOGGLES.get(layer.id);
-      if (!button) return [];
+  const priority: LayerId[] = ["states", "provinces", "burgIcons", "goods", "markets", "markers"];
+  const buttons = new Map<LayerId, HTMLButtonElement>();
+  for (const layer of Layers.all) {
+    const button = LAYER_TOGGLES.get(layer.id);
+    if (!button) continue;
 
-      const item = document.createElement("button");
-      item.dataset.layerId = layer.id; // not data-layer: the map's [data-layer] rules would hit the button
-      item.dataset.tip = sentences(
-        t("Toggle {{- layer}}", { layer: button.label }),
-        t("Ctrl + click to edit layer style")
-      );
-      if (button.shortcut) item.dataset.shortcut = button.hint ?? button.shortcut.replace("Key", "");
-      item.innerHTML = underlineHotkey(button);
-      item.classList.toggle("buttonoff", !Layers.isOn(layer.id));
-      return [item];
-    })
-  );
+    const item = document.createElement("button");
+    item.dataset.layerId = layer.id; // not data-layer: the map's [data-layer] rules would hit the button
+    item.dataset.tip = sentences(
+      t("Toggle {{- layer}}", { layer: button.label }),
+      t("Ctrl + click to edit layer style")
+    );
+    if (button.shortcut) item.dataset.shortcut = button.hint ?? button.shortcut.replace("Key", "");
+    item.innerHTML = underlineHotkey(layer.id === "burgIcons" ? { ...button, label: t("Burgs") } : button);
+    item.classList.toggle("buttonoff", !Layers.isOn(layer.id));
+    buttons.set(layer.id, item);
+  }
+  const divider = document.createElement("div");
+  divider.className = "layerDivider";
+  const main = priority.flatMap(id => buttons.get(id) ?? []);
+  for (const id of priority) buttons.delete(id);
+  ensureEl("mapLayers").replaceChildren(...main, divider, ...buttons.values());
 }
 
 ensureEl("mapLayers").addEventListener("click", event => {

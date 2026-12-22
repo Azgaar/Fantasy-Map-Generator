@@ -18,18 +18,6 @@ const DEFAULT_PRESETS: Record<string, LayerId[]> = {
   poi: ["borders", "burgIcons", "heightmap", "ice", "lakes", "markers", "rivers", "routes", "scaleBar", "vignette"],
   goods: ["borders", "goods", "ice", "lakes", "rivers", "scaleBar", "vignette"],
   trade: ["borders", "burgIcons", "ice", "lakes", "markets", "rivers", "routes", "scaleBar", "trade", "vignette"],
-  military: [
-    "borders",
-    "burgIcons",
-    "labels",
-    "lakes",
-    "military",
-    "rivers",
-    "routes",
-    "scaleBar",
-    "states",
-    "vignette"
-  ],
   emblems: ["borders", "burgIcons", "emblems", "ice", "lakes", "rivers", "routes", "scaleBar", "states", "vignette"],
   landmass: ["scaleBar"]
 };

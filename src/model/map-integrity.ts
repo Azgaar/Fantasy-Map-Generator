@@ -2,7 +2,6 @@
 
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
-import { Transports } from "@/model/story/journeys/transports-generator";
 import { isWater } from "@/utils/height-utils";
 
 export type IntegrityRule = (typeof RULES)[number];
@@ -27,8 +26,6 @@ const RULES = [
   "route-steps", // consecutive cells are neighbors
   "route-links", // cells.routes links cells along existing routes
   "route-cache", // the Routes path cache matches the routes
-  "journey-points",
-  "journey-steps", // by land or water, consecutive cells are neighbors
   "marker-cells", // a marker's cell is the cell under it
   "burg-cells", // a burg owns a land cell no other burg has
   "burg-positions", // a burg lies in its cell
@@ -150,15 +147,6 @@ class MapIntegrityModule {
     }
     for (const key of Routes.listConnections()) if (!routePairs.has(key)) fail("route-cache", key);
 
-    for (const journey of pack.journeys ?? []) {
-      for (const segment of journey.segments) {
-        const { points } = segment;
-        if (offPath(points)) fail("journey-points", journey.i);
-        const flies = Transports.getDomain(segment.transport) === "air"; // a flight goes straight, over any cells
-        if (!flies && points.some(([, , cell], k) => k && valid(cell) && !neighbors(points[k - 1][2], cell)))
-          fail("journey-steps", journey.i);
-      }
-    }
 
     for (const marker of pack.markers) {
       if (!valid(marker.cell) || Pack.findCell(marker.x, marker.y) !== marker.cell) fail("marker-cells", marker.i);

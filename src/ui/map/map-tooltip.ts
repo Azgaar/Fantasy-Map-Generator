@@ -240,18 +240,6 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
     return zone?.name;
   }
 
-  if (group === "journeys") {
-    const match = target.id?.match(/^segment(\d+)_(\d+)$/);
-    if (match) {
-      const journey = pack.journeys?.find(j => j.i === +match[1]);
-      const segment = journey?.segments?.find(s => s.i === +match[2]);
-      if (journey && segment) {
-        const name = escapeHtml(`${journey.name}: ${segment.name}`);
-        return withHint(segment.note ? sentences(name, `“${escapeHtml(segment.note)}”`) : name);
-      }
-    }
-    return withHint();
-  }
 
   return undefined;
 }

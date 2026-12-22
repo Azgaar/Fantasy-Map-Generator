@@ -15,6 +15,8 @@ import { escapeHtml } from "@/utils/string-utils";
 
 // one grid for the list, so columns line up across rows whatever the language
 const BROWSER_SAVES_STYLE = /* css */ `
+  #exportMapData .exportRow { display: flex; flex-wrap: wrap; gap: 0.3em; align-items: center; width: 100%; box-sizing: border-box; }
+
   #browserSaves {
     display: grid;
     grid-template-columns: auto minmax(9em, 1fr) auto auto auto auto;
@@ -74,7 +76,7 @@ const BROWSER_SAVES_STYLE = /* css */ `
 const TEMPLATE = /* html */ `
   <div id="exportMapData" style="display: none" class="dialog">
     <div style="margin-bottom: 0.3em; font-weight: bold">${t("Download image")}</div>
-    <div>
+    <div class="exportRow">
       <button data-action="svg" data-tip="${t("Download the map as vector image (open directly in browser or Inkscape)")}">.svg</button>
       <button data-action="png" data-tip="${t("Download visible part of the map as .png (lossless compressed)")}">.png</button>
       <button data-action="jpeg" data-tip="${t("Download visible part of the map as .jpeg (lossy compressed) image")}">.jpeg</button>
@@ -85,15 +87,15 @@ const TEMPLATE = /* html */ `
     </div>
     <div
       data-tip="${t("Define scale of a saved png/jpeg image (e.g. 5x). Saving big images is slow and may cause a browser crash!")}"
-      style="margin-bottom: 0.3em"
+      class="exportRow" style="margin-bottom: 0.3em"
     >
       ${t("PNG / JPEG scale")}:
-      <input id="pngResolutionInput" data-stored="pngResolution" type="range" min="1" max="8" value="1" style="width: 10em" />
+      <input id="pngResolutionInput" data-stored="pngResolution" type="range" min="1" max="8" value="1" style="width: 10em; min-width: 4em; flex: 1 1 4em" />
       <input id="pngResolutionOutput" data-stored="pngResolution" type="number" min="1" max="8" value="1" />
     </div>
     <p>${t("Generator uses pop-up window to download files. Please ensure your browser does not block popups.")}</p>
     <div style="margin: 1em 0 0.3em; font-weight: bold">${t("Export to GeoJSON")}</div>
-    <div>
+    <div class="exportRow">
       <button data-action="geojsonCells" data-tip="${t("Export to GeoJSON")}">${t("Cells")}</button>
       <button data-action="geojsonRoutes" data-tip="${t("Export to GeoJSON")}">${t("Routes")}</button>
       <button data-action="geojsonRivers" data-tip="${t("Export to GeoJSON")}">${t("Rivers")}</button>
@@ -109,7 +111,7 @@ const TEMPLATE = /* html */ `
       )}
     </p>
     <div style="margin: 1em 0 0.3em; font-weight: bold">${t("Export to JSON")}</div>
-    <div>
+    <div class="exportRow">
       <button data-action="jsonFull" data-tip="${t("Download full data in JSON")}">${t("Full")}</button>
       <button data-action="jsonMinimal" data-tip="${t("Download minimal data in JSON")}">${t("Minimal")}</button>
       <button data-action="jsonPackCells" data-tip="${t("Download map metadata and pack cells data in JSON")}">${t("Pack cells")}</button>
@@ -122,7 +124,7 @@ const TEMPLATE = /* html */ `
     <style>
       #saveToStorageButton:disabled { opacity: 0.5; cursor: default; }
     </style>
-    <div style="margin-top: 0.3em">
+    <div style="margin-top: 0.3em; width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em">
       <strong>${t("Save map to")}</strong>
       <button
         data-action="saveToMachine"

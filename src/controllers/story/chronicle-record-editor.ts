@@ -138,8 +138,6 @@ function renderTyped(event: MapEvent): void {
     ${noteButton("chronicleRecordNotes", t("Edit free text notes (legend)"))}
     ${battle ? `<button id="chronicleRecordFocus" data-tip="${t("Locate on map")}" class="icon-target"></button>` : ""}
     ${battle && !played ? `<button id="chronicleRecordPlace" data-tip="${t("Pick the place on the map")}" class="icon-map-pin"></button>` : ""}
-    ${played ? `<button id="chronicleRecordSummary" data-tip="${t("Show the battle summary")}" class="icon-doc"></button>` : ""}
-    ${played ? `<button id="chronicleRecordReplay" data-tip="${t("Watch the battle again in the Battle Simulator")}" class="icon-play"></button>` : ""}
     <button id="chronicleRecordRemove" data-tip="${t("Remove")}" data-shortcut="Delete" class="icon-trash fastDelete"></button>`;
   ensureEl(dialogId).dataset.type = event.type;
 }
@@ -347,8 +345,6 @@ function onClick(event: MouseEvent): void {
   if (button === "chronicleRecordNotes") void Controllers.NotesEditor.open({ type: "event", id: current.i });
   else if (button === "chronicleRecordFocus") focus(current);
   else if (button === "chronicleRecordPlace") pickPlace(button, place => change(place));
-  else if (button === "chronicleRecordSummary") void Controllers.BattleScreen.showRecord(current.i);
-  else if (button === "chronicleRecordReplay") void Controllers.BattleScreen.watch(current.i);
   else if (button === "chronicleRecordRemove") Chronicle.remove(current.i);
 }
 

@@ -1,14 +1,12 @@
-import { Controllers } from "@/controllers";
+
 import { Pack } from "@/model/graph/pack-generator";
 import { type EntityRef, MapEntities } from "@/model/map-entities";
 import { Layers } from "@/renderers/layers";
-import * as Connection from "@/services/assistant/provider/connection";
 import { resolveTarget } from "@/ui/map/map-targets";
 import { openEntity, revealEntity } from "@/ui/map/reveal";
 import { openEditor } from "@/ui/map/viewbox-events";
 import { t } from "@/utils/i18n";
 import { findEl, getPointer } from "@/utils/node-utils";
-import { rn } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
 /** An entity at the spot, with its topmost element under the cursor when it is drawn there */
@@ -23,8 +21,6 @@ class ContextMenuController {
   private root?: HTMLDivElement;
   private events?: AbortController;
   private rows: Row[] = [];
-  private cell = 0;
-  private point: [number, number] = [0, 0]; // where the menu was opened, in map units
 
   open(event: MouseEvent): void {
     this.close();
@@ -35,8 +31,6 @@ class ContextMenuController {
     const cell = Pack.findCell(x, y);
     if (cell === undefined) return;
 
-    this.cell = cell;
-    this.point = [rn(x, 2), rn(y, 2)];
     this.rows = this.collect(event.clientX, event.clientY, cell);
     this.render(event.clientX, event.clientY);
     this.listen();
@@ -82,11 +76,6 @@ class ContextMenuController {
         <span class="${icon}"></span><span class="name">${escapeHtml(name || kind)}</span>${name ? `<span class="kind">${escapeHtml(kind)}</span>` : ""}
       </button>`;
     });
-    if (Connection.isConnected())
-      rows.push(/* html */ `<button type="button" role="menuitem" data-action="ask">
-        <span class="icon-help"></span><span class="name">${t("What's there?")}</span>
-      </button>`);
-
     root.innerHTML = /* html */ `
       <style>
         #contextMenu {
@@ -219,22 +208,10 @@ class ContextMenuController {
   private activate(target: Element): void {
     const button = target.closest("button");
     if (!button) return;
-    if (button.dataset.action === "ask") {
-      this.ask();
-      return;
-    }
-
     const row = this.rowOf(button);
     this.close();
     if (!row || (row.element && openEditor(row.element))) return;
     if (!openEntity(row.ref)) revealEntity(row.ref);
-  }
-
-  private ask(): void {
-    const [x, y] = this.point;
-    const question = `${t("What's there?")} cell:${this.cell}, x:${x}, y:${y}`;
-    this.close();
-    Controllers.Assistant.ask(question);
   }
 
   /** The entity's own shown element; a territory's is its label, which opens the label editor instead */

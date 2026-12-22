@@ -1,10 +1,8 @@
 // The collapsible panel on the right and the sticked menu below it
 import { showExportPane, showLoadPane, showSavePane } from "@/app/chrome/io-panes";
-import { regeneratePrompt } from "@/app/lifecycle";
 import { Controllers } from "@/controllers";
 import { ARROW_TIP_KEY } from "@/services/versioning";
 import { makeDraggable } from "@/ui/draggable";
-import { resetZoom } from "@/ui/map/zoom";
 import { clearMainTip } from "@/ui/tooltips";
 import { changeViewMode } from "@/ui/view-mode-switch";
 import { addStyle, ensureEl, findEl } from "@/utils/node-utils";
@@ -100,42 +98,12 @@ addStyle(
     margin-left: 0.5em;
   }
 
-  #aboutContent {
-    text-align: justify;
-  }
 
-  #aboutContent p {
-    font-weight: normal;
-    font-style: normal;
-  }
 
-  #aboutContent .aboutActions {
-    display: flex;
-    gap: 0.5em;
-    margin: 0.8em 0 0.4em 0;
-  }
 
-  #aboutContent ul.share-buttons {
-    margin: 4px 0 0 0;
-    padding-left: 8%;
-  }
 
-  #aboutContent ul.share-buttons li {
-    float: left;
-    width: 16%;
-    list-style-type: none;
-    text-align: center;
-  }
 
-  #aboutContent ul.share-buttons img {
-    width: 2em;
-  }
 
-  #aboutContent a {
-    color: #1d1b1c;
-    font-weight: bold;
-    text-decoration: underline;
-  }
 
   #optionsContent span {
     font-size: 0.9em;
@@ -315,7 +283,7 @@ addStyle(
     hyphens: auto;
   }
 
-  #toolsContent > .grid {
+  #toolsContent .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     margin: 0.2em 0;
@@ -346,17 +314,66 @@ addStyle(
     margin-left: 0.25em;
   }
 
+  #toolsContent .monthActions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #toolsContent .monthActions button,
+  #sticked #styleTab.active {
+    background: var(--bg-main);
+    font-weight: bold;
+  }
+
+  #toolsContent summary::before {
+    content: "";
+    border-block: 0.32em solid transparent;
+    border-left: 0.48em solid currentColor;
+  }
+
+  #toolsContent details[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  #toolsContent summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    list-style: none;
+    cursor: pointer;
+    text-align: center;
+    padding: 0.3em;
+    background: var(--bg-lighter);
+  }
+
+  #toolsContent summary:hover,
+  #toolsContent .monthActions button:hover {
+    background: var(--header);
+  }
+
+  #toolsContent {
+    max-height: calc(100dvh - 8em);
+    overflow-y: auto;
+  }
+
+  #mapLayers .layerDivider {
+    grid-column: 1 / -1;
+    height: 0.4em;
+  }
+
   #mapLayers {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.4em;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.3em 0.6em;
     margin: 0.4em 0;
     user-select: none;
   }
 
   #mapLayers > button {
     margin: 0;
-    padding: 0.35em 0.15em;
+    padding: 0.3em 0.1em;
+    white-space: normal;
+    overflow-wrap: anywhere;
     background-color: var(--bg-main);
   }
 
@@ -404,12 +421,17 @@ addStyle(
 
   #sticked {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: space-evenly;
     width: 100%;
   }
 
   #sticked button {
+    width: auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     background-color: transparent;
     font-weight: bold;
     border: 0;
@@ -492,7 +514,6 @@ const TAB_CONTENT: Record<string, string> = {
   styleTab: "styleContent",
   optionsTab: "optionsContent",
   toolsTab: "toolsContent",
-  aboutTab: "aboutContent"
 };
 
 function showOptions(event?: Event): void {
@@ -502,7 +523,6 @@ function showOptions(event?: Event): void {
     ensureEl("optionsTrigger").classList.remove("glow");
   }
 
-  ensureEl("regenerate").style.display = "none";
   ensureEl("options").style.display = "block";
   ensureEl("optionsTrigger").style.display = "none";
   event?.stopPropagation();
@@ -527,7 +547,7 @@ export function openTab(id: string): void {
 
 /** Show the clicked tab, hiding whichever was open. Tools swaps in the customization menu instead */
 function selectTab(id: string): void {
-  const active = ensureEl("options").querySelector(".tab > button.active");
+  const active = ensureEl("options").querySelector("button.options.active");
   if (active?.id === id) return;
   if (active?.id === "styleTab") void Controllers.StyleEditor.close();
 
@@ -566,15 +586,6 @@ function initialize(): void {
     ensureEl("optionsTrigger").classList.remove("glow");
   }
 
-  const trigger = ensureEl("optionsTrigger");
-  trigger.addEventListener("mouseenter", () => {
-    if (trigger.classList.contains("glow")) return;
-    if (ensureEl("options").style.display === "none") ensureEl("regenerate").style.display = "block";
-  });
-  ensureEl("collapsible").addEventListener("mouseleave", () => {
-    ensureEl("regenerate").style.display = "none";
-  });
-
   ensureEl("options")
     .querySelector("div.tab")
     ?.addEventListener("click", event => {
@@ -588,18 +599,16 @@ function initialize(): void {
 
   ensureEl("sticked").addEventListener("click", event => {
     const id = (event.target as HTMLElement).id;
-    if (id === "newMapButton") regeneratePrompt();
-    else if (id === "saveButton") showSavePane();
+    if (id === "saveButton") showSavePane();
     else if (id === "exportButton") showExportPane();
     else if (id === "loadButton") void showLoadPane();
-    else if (id === "zoomReset") resetZoom(1000);
+    else if (id === "styleTab") selectTab(id);
     else if (id === "searchButton") Controllers.Omnibar.open();
   });
 
   ensureEl("viewMode").addEventListener("click", changeViewMode);
   ensureEl("incomeCalculatorButton").addEventListener("click", () => Controllers.IncomeCalculator.open());
   ensureEl("optionsTrigger").addEventListener("click", showOptions);
-  ensureEl("regenerate").addEventListener("click", () => regeneratePrompt());
   ensureEl("optionsHide").addEventListener("click", hideOptions);
 }
 

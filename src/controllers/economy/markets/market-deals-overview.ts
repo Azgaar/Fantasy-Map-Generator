@@ -198,7 +198,7 @@ function getMarketDealRows(): MarketDealRow[] {
 
 /** The market's trades with burgs; goods a burg kept never changed hands */
 export function getMarketDeals(deals: readonly Deal[], marketId: number): Deal[] {
-  return deals.filter(([, dealMarket, , kind]) => dealMarket === marketId && kind !== DEAL_KINDS.kept);
+  return deals.filter(([, dealMarket, , kind]) => dealMarket === marketId && kind !== DEAL_KINDS.kept && kind !== DEAL_KINDS.surplus);
 }
 
 export function getMarketSide([, , , kind]: Deal): "buy" | "sell" {

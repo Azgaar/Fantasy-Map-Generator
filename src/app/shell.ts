@@ -1,15 +1,11 @@
 // The app window itself: the SVG layer scaffold, browser-level behaviours
 
-import { Controllers } from "@/controllers";
-import { Options } from "@/model/options/options-model";
-import { Pins } from "@/model/options/pins";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
 import { ARROW_TIP_KEY } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { fitMapToScreen } from "@/ui/map/canvas";
-import { showDataTip } from "@/ui/tooltips";
 import { isElectron, isLocalhost } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -22,7 +18,6 @@ export function initShell(): void {
   window.addEventListener("resize", onResize);
   window.addEventListener("vite:preloadError", onChunkLoadError);
   addDragToUpload();
-  initAssistantBubble();
 
   if (!isLocalhost() && !isElectron()) window.onbeforeunload = () => t("Are you sure you want to navigate away?");
   if (isElectron()) removeWebOnlyControls();
@@ -31,24 +26,19 @@ export function initShell(): void {
 // the page template's own text: selector, text (null keeps it) and tooltip
 const SHELL_TEXT: [string, string | null, string | null][] = [
   ["#optionsTrigger", null, t("Click to show the Menu")],
-  ["#regenerate", t("New Map!"), t("Click to generate a new map")],
   ["#options .drag-trigger", null, t("Drag to move the Menu")],
   ["#optionsHide", null, t("Click to hide the Menu")],
   ["#layersTab", t("Layers"), t("Click to change map layers")],
   ["#styleTab", t("Style"), t("Click to open style editor")],
   ["#optionsTab", t("Options"), t("Click to change generation and UI options")],
   ["#toolsTab", t("Tools"), t("Click to open tools menu")],
-  ["#aboutTab", t("About"), t("Click to see Generator info")],
-  ["#newMapButton", t("New Map"), t("Generate a new map based on options")],
   ["#exportButton", t("Export"), t("Select format to download image or export map data")],
   ["#saveButton", t("Save"), t("Save fully-functional map file")],
   ["#loadButton", t("Load"), t("Load fully-functional map (.map or .gz formats)")],
-  ["#zoomReset", t("Zoom Out", { context: "button" }), t("Reset map zoom")],
   ["#searchButton", t("Search", { context: "button" }), t("Search map and commands")],
   ["#incomeCalculatorButton", t("Income Calculator"), t("Calculate territory income")],
   ["#heightmapFinalize > div", null, t("Drag to move the pane")],
   ["#finalizeHeightmap", t("Exit Customization"), t("Finalize the heightmap and exit the edit mode")],
-  ["#assistantBubble", null, t("Azgaar Assistant")]
 ];
 
 function translateShell(): void {
@@ -58,7 +48,6 @@ function translateShell(): void {
     if (text !== null) element.textContent = text;
     if (tip !== null) element.dataset.tip = tip;
   }
-  findEl("assistantBubble")?.setAttribute("aria-label", t("Azgaar Assistant"));
   const tooltip = findEl("tooltip");
   // the first-visit hint stays until the options are first opened; pinned, it hides every map tip
   if (tooltip && !localStorage.getItem(ARROW_TIP_KEY))
@@ -67,23 +56,11 @@ function translateShell(): void {
   if (loading) loading.textContent = t("Loading").toUpperCase();
 }
 
-/** Keep the next unpinned map request in step with the browser window. */
 function onResize(): void {
-  Options.set(config => {
-    if (Pins.rolls("mapWidth") && window.innerWidth > 0) config.generation.graph.width = window.innerWidth;
-    if (Pins.rolls("mapHeight") && window.innerHeight > 0) config.generation.graph.height = window.innerHeight;
-  });
   fitMapToScreen();
 }
 
-/** The assistant's call button: always in the markup, shown only when the preference says so */
-function initAssistantBubble(): void {
-  const bubble = findEl("assistantBubble");
-  if (!bubble) return;
 
-  bubble.addEventListener("click", () => Controllers.Assistant.toggle());
-  bubble.addEventListener("mouseover", showDataTip);
-}
 
 /**
  * Each release replaces the content-hashed chunk files on the server, so a page opened before

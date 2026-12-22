@@ -1,3 +1,6 @@
+import { isAurora, isPrivateMetal } from "@/model/economy/aurora";
+import {openIntegration,editWorkshops} from "./burg-integration";
+import {unavailable} from "@/model/economy/integration";
 import { DEMAND_CATEGORY_LABELS } from "@/data/id-labels";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { DEMAND_CATEGORY_ICONS, DEMAND_PRIORITY } from "@/model/economy/demand";
@@ -83,14 +86,6 @@ function open(burgId: number): void {
     tip(t("Invalid burg. The selected burg does not exist or was removed."), true, "error", 5000);
     return;
   }
-  if (!Markets.ofBurg(burg)) {
-    tip(sentences(t("No market"), t("This burg is not connected to any market")), true, "error", 5000);
-    return;
-  }
-  if (!burg.production) {
-    tip(t("No production data for this burg."), true, "error", 5000);
-    return;
-  }
   activeBurgId = burgId;
 
   renderDialog();
@@ -115,6 +110,11 @@ function renderDialog(): void {
       ${economyStyle(DIALOG_CLASS)}
       <style>
         #${dialogId} > div { width: auto }
+        #${dialogId}ProductionSettings { margin-bottom: 0.6em; }
+        #${dialogId}ProductionSettings summary { cursor: pointer; font-weight: bold; }
+        #${dialogId}ProductionSettings .goodsControls,
+        #${dialogId}ProductionGoodsList { display: flex; flex-wrap: wrap; gap: 0.3em; margin-top: 0.3em; }
+        #${dialogId}ProductionGoodsList button { width: auto; }
         #${dialogId}Stats { margin-bottom: 0.85em; line-height: 1.6em }
         #${dialogId}Stats > div > span { margin-right: 0.6em }
         #${dialogId}Stats .oneLine { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -147,6 +147,18 @@ function renderDialog(): void {
         #${dialogId} .sources td, #${dialogId} .sources th { padding: 0.1em 0.5em; border: 0 }
         #${dialogId} .sources .chosen { font-weight: bold; background: #eef6ee }
       </style>
+      <details id="${dialogId}ProductionSettings" open>
+        <summary>${t("Production goods")}</summary>
+        <button id="${dialogId}Workshops">Изменить производство</button>
+        <div id="${dialogId}Planning">Ограничьте выбор товаров перед интеграцией.
+        <div class="goodsControls">
+          <select id="${dialogId}ProductionGood" aria-label="${t("Good")}"></select>
+          <button id="${dialogId}ProductionGoodAdd" type="button">${t("Add")}</button>
+          <button id="${dialogId}Integrate" type="button">Интегрировать в экономику</button>
+          <button id="${dialogId}ProductionAuto" type="button">${t("Automatic")}</button>
+        </div>
+        <div id="${dialogId}ProductionGoodsList" aria-live="polite"></div></div>
+      </details>
       <div id="${dialogId}Stats"></div>
       <div id="${dialogId}Body" class="table"></div>
       <div id="${dialogId}Totals" class="totalLine"></div>
@@ -158,10 +170,66 @@ function renderDialog(): void {
   </div>`;
   ensureEl("dialogs").insertAdjacentHTML("beforeend", html);
 
+  ensureEl(`${dialogId}Workshops`).onclick = () => editWorkshops(activeBurgId, render);
+  ensureEl(`${dialogId}Integrate`).onclick = () => openIntegration(activeBurgId, render);
+  ensureEl(`${dialogId}ProductionGoodAdd`).addEventListener("click", () => {
+    const burg = pack.burgs[activeBurgId];
+    const value = ensureEl<HTMLSelectElement>(`${dialogId}ProductionGood`).value;
+    if (!burg || burg.removed || !value || !Goods.get(+value)) return;
+    Burgs.setProductionGoods(activeBurgId, [...(burg.productionGoods ?? []), +value]);
+    renderProductionGoods(burg);
+  });
+  ensureEl(`${dialogId}ProductionGoodsList`).addEventListener("click", event => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-good]");
+    const burg = pack.burgs[activeBurgId];
+    if (!button || !burg || burg.removed) return;
+    const goodId = Number(button.dataset.good);
+    Burgs.setProductionGoods(
+      activeBurgId,
+      (burg.productionGoods ?? []).filter(id => id !== goodId)
+    );
+    renderProductionGoods(burg);
+  });
+  ensureEl(`${dialogId}ProductionAuto`).addEventListener("click", () => {
+    const burg = pack.burgs[activeBurgId];
+    if (!burg || burg.removed) return;
+    Burgs.setProductionGoods(activeBurgId, undefined);
+    renderProductionGoods(burg);
+  });
+
   ensureEl(`${dialogId}Refresh`).addEventListener("click", render);
   bindEconomyWiki(`${dialogId}Wiki`);
   ensureEl(`${dialogId}Export`).addEventListener("click", downloadHistoryCsv);
   ensureEl(`${dialogId}Body`).addEventListener("click", onBodyClick);
+}
+
+function renderProductionGoods(burg: Burg): void {
+  const integrate = ensureEl<HTMLButtonElement>(`${dialogId}Integrate`);
+  const active = isAurora() && !!(burg.integrated || burg.production?.length || pack.deals.some(d=>d[0]===burg.i));
+  ensureEl(`${dialogId}Workshops`).hidden = !active;
+  ensureEl(`${dialogId}Planning`).hidden = active;
+  integrate.title = unavailable(burg);
+  integrate.disabled = !!integrate.title;
+  const chosen = new Set(burg.productionGoods ?? []);
+  const select = ensureEl<HTMLSelectElement>(`${dialogId}ProductionGood`);
+  const previous = select.value;
+  const available = options.map.goods.filter(good => !chosen.has(good.i));
+  select.replaceChildren(...available.map(good => new Option(good.name, String(good.i))));
+  if (available.some(good => String(good.i) === previous)) select.value = previous;
+  select.disabled = !available.length;
+  ensureEl<HTMLButtonElement>(`${dialogId}ProductionGoodAdd`).disabled = select.disabled;
+  ensureEl<HTMLButtonElement>(`${dialogId}ProductionAuto`).disabled = !chosen.size;
+  const list = ensureEl(`${dialogId}ProductionGoodsList`);
+  const buttons = options.map.goods
+    .filter(good => chosen.has(good.i))
+    .map(good => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.good = String(good.i);
+      button.textContent = `${good.name} ×`;
+      return button;
+    });
+  list.replaceChildren(...(chosen.size ? buttons : [burg.productionGoods ? "Без производства" : t("Automatic production")]));
 }
 
 function onBodyClick(event: MouseEvent): void {
@@ -223,6 +291,7 @@ function getSummaryRows(burg: Burg): HistoryRow[] {
   return [
     ...production.filter(([goodId]) => isLocal(goodId)).map(([goodId, units]) => getLocalRow(goodId, units)),
     ...dealRows(DEAL_KINDS.input),
+    ...dealRows(DEAL_KINDS.investment),
     ...production
       .filter(([goodId]) => !isLocal(goodId))
       .toSorted((a, b) => b[1] - a[1])
@@ -231,6 +300,7 @@ function getSummaryRows(burg: Burg): HistoryRow[] {
         goodTip: t("Manufacturing from {{- inputs}}", { inputs: recipeInputs(goodId) })
       })),
     ...dealRows(DEAL_KINDS.sale),
+    ...dealRows(DEAL_KINDS.surplus),
     ...dealRows(DEAL_KINDS.kept),
     ...dealRows(DEAL_KINDS.demand)
   ];
@@ -278,7 +348,7 @@ const getManufacturingRow = (goodId: number, units: number): HistoryRow => ({
 
 function getTradeRow(goodId: number, marketId: number, kind: DealKind, trade: Transaction): HistoryRow {
   if (kind === DEAL_KINDS.kept) return getKeepRow(goodId, trade.units, trade.units * trade.price);
-  const isSale = kind === DEAL_KINDS.sale;
+  const isSale = kind === DEAL_KINDS.sale || kind === DEAL_KINDS.surplus;
   const { units } = trade;
   const { goodsPrice, carriage, tax, tariff, value, formula } = splitDealPrice(trade, isSale);
   return {
@@ -343,6 +413,18 @@ function render(): void {
   const burg = pack.burgs[activeBurgId];
   if (!burg || burg.removed) return;
 
+  renderProductionGoods(burg);
+  const market = Markets.ofBurg(burg);
+  if (!market || !burg.production) {
+    ensureEl(`${dialogId}Stats`).textContent = market
+      ? t("No production data for this burg.")
+      : t("This burg is not connected to any market");
+    ensureEl(`${dialogId}Body`).replaceChildren();
+    ensureEl(`${dialogId}Totals`).replaceChildren();
+    ensureEl<HTMLButtonElement>(`${dialogId}Export`).disabled = true;
+    return;
+  }
+  ensureEl<HTMLButtonElement>(`${dialogId}Export`).disabled = false;
   renderStats(burg);
   const tips = tradeColumnTips();
   const historyRows = getHistoryRows();
@@ -481,7 +563,7 @@ function renderHistoryLine(row: HistoryRow, expandable: boolean): string {
   ];
   const purpose =
     row.kind !== undefined
-      ? purposes[row.kind]
+      ? row.kind === DEAL_KINDS.surplus ? "Остаток после выполнения заказов" : row.kind === DEAL_KINDS.investment ? "Расширение производства" : purposes[row.kind]
       : row.type === "MFG"
         ? t("Manufacturing step")
         : t("Gathered from the burg's deposit by its workers");
@@ -493,7 +575,7 @@ function renderHistoryLine(row: HistoryRow, expandable: boolean): string {
   const isSale = row.type === "SELL";
   const isTrade = row.price !== undefined;
   const income = row.income === undefined ? "" : formatPrice(row.income);
-  const context = isTrade ? getContext(row) : undefined;
+  const context = isTrade && row.kind !== DEAL_KINDS.surplus ? getContext(row) : undefined;
   const tips = context && tradeCellTips({ ...getFigures(row), good, ...context });
   const cell = (content: string, tip?: string) => `<td class="right"${tip ? ` data-tip="${tip}"` : ""}>${content}</td>`;
 
@@ -583,6 +665,10 @@ function renderTotals(rows: HistoryRow[]): void {
 }
 
 function renderMarket(row: HistoryRow): string {
+  if (row.kind === DEAL_KINDS.surplus) {
+    const good = Goods.get(row.goodId);
+    return good && isPrivateMetal(good) ? "частный покупатель" : "Сбыт излишков";
+  }
   const { marketId } = row;
   const market = Markets.get(marketId);
   if (!market) return "";
@@ -621,6 +707,9 @@ function renderStats(burg: Burg): void {
   const { scale, urbanization } = options.map.units.population;
   const people = rn(population * scale * urbanization.rate);
   const development = pack.cells.development[burg.cell];
+  const workshops = isAurora() ? burg.workshops ?? [] : [];
+  const idle = workshops.filter(([g]) => !burg.production?.some(([id, n]) => id === g && n > 0));
+  const scribes = workshops.some(([g]) => Goods.get(g)?.name === "Books");
 
   ensureEl(`${dialogId}Stats`).innerHTML = /* html */ `
     <div>
@@ -632,6 +721,8 @@ function renderStats(burg: Burg): void {
       <span data-tip="${EconomyTerms.wealth()}"><b>${t("Wealth")}:</b> <span class="positive">${formatPrice(wealth)}</span></span>
     </div>
     <div data-tip="${t("Production: goods the burg made today, units a day")}"><b>${t("Production")}:</b> ${renderGoods(burg.production ?? []) || t("None")}</div>
+    ${idle.length ? `<div><b>Мастерские без выпуска в этом месяце</b> · ${idle.map(([id]) => escapeHtml(Goods.get(id)?.name ?? String(id))).join(", ")}</div>` : ""}
+    ${scribes ? "<div>Книги переписывают вручную. Переписчикам нужны чернила и бумага или кожа.</div>" : ""}
     <div data-tip="${t("Consumption: goods the people bought or kept")}"><b>${t("Consumption")}:</b> ${renderGoods(consumption.flatMap((units, goodId) => (units ? [[goodId, units] as [number, number]] : []))) || t("None")}</div>
     ${living ? `<div class="oneLine" data-tip="${prosperityTip(living.prosperity)}"><b>${t("Prosperity")}:</b> ${renderProsperity(living.prosperity)}, ${renderProsperityParts(living)}</div>` : ""}
     <div class="columns">
@@ -657,7 +748,7 @@ const signed = (value: number) => {
 function renderBalance(burg: Burg): string {
   const market = Markets.ofBurg(burg);
   const isCenter = market?.centerBurgId === burg.i;
-  const { ingredients, sales, consumption, pollTax, license, margin } = getBalance(burg, getFlows());
+  const { ingredients, investment, sales, consumption, pollTax, license, margin } = getBalance(burg, getFlows());
   const treasury = burg.treasury || 0;
 
   const line = (label: string, tip: string, value: number, shown = value !== 0) =>
@@ -671,10 +762,12 @@ function renderBalance(burg: Burg): string {
   return /* html */ `<h4><span>${t("Revenue and expenses")}</span><span>🟡</span></h4>
     ${line(t("Ingredients"), t("Paid for goods bought to make others"), ingredients)}
     ${line(t("Sales"), t("Got for goods sold, carriage and sales tax taken off"), sales, true)}
+    ${line("Инвестиции", "Материалы для расширения производства", investment)}
     ${line(t("Consumption"), t("Paid for goods the people bought"), consumption)}
     ${line(t("Poll Tax"), t("Poll tax: {{rate}} a head", { rate: pack.states[burg.state || 0]?.economy.pollTax || 0 }), pollTax)}
     ${line(t("Market License"), t("The license its state charges a market's center a day"), license)}
     ${isCenter ? line(t("Market Margin"), t("Market margin: {{rate}}% of every trade at its market", { rate: rn(Markets.getMarginRate(market) * 100, 1) }), margin, true) : ""}
+    ${line("Местные группы", "Перераспределение остатка между поселениями рынка", burg.informalBalance || 0)}
     <div id="${dialogId}Adjustments"></div>
     <div class="total">${line(t("Day Balance"), treasuryTip, treasury, true)}</div>`;
 }

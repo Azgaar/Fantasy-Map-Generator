@@ -1,4 +1,4 @@
-import { showInfo } from "@/app/chrome/app-info";
+import {advanceWithUndo, undoMonth} from "@/model/economy/period";
 import {
   loadURL,
   openExportToPngTiles,
@@ -10,8 +10,6 @@ import {
 import { openTab, toggleOptions } from "@/app/chrome/options-panel";
 import { LAYER_PRESETS } from "@/app/chrome/tabs/layers-tab";
 import { applyPreset, savePreset } from "@/app/layers-presets";
-import { regeneratePrompt } from "@/app/lifecycle";
-import { showSeedHistoryDialog } from "@/app/seed";
 import { Controllers } from "@/controllers";
 import { LAYER_TOGGLES } from "@/data/layer-labels";
 import { Goods } from "@/model/economy/goods-generator";
@@ -24,7 +22,6 @@ import { Relief } from "@/model/physical/relief-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Emblems } from "@/model/political/emblems-generator";
-import { Military } from "@/model/political/military-generator";
 import { States } from "@/model/political/states-generator";
 import { Zones } from "@/model/political/zones-generator";
 import { Cultures } from "@/model/society/cultures-generator";
@@ -36,7 +33,6 @@ import { Layers } from "@/renderers/layers";
 import { unfog } from "@/renderers/overlays/fogging";
 import { Services } from "@/services";
 import { toggleSaveReminder } from "@/services/autosave";
-import { copyMapURL } from "@/services/url-params";
 import { confirmCleanupData } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, refreshEditors } from "@/ui/dialog/dialog-helpers";
@@ -47,7 +43,6 @@ import { isCtrlClick } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { gauss } from "@/utils/probability-utils";
-import { escapeHtml } from "@/utils/string-utils";
 
 export interface MapCommand {
   id: string;
@@ -63,21 +58,6 @@ export const isLinkable = (command: MapCommand): boolean => command.link === tru
 
 /** Ordered by priority: the omnibar breaks score ties by definition order */
 export const MAP_COMMANDS: MapCommand[] = [
-  {
-    id: "assistant",
-    name: t("Azgaar Assistant"),
-    aliases: "help chat question ask faq support how why what ?",
-    matches: isQuestion,
-    run: (_event, query) =>
-      query && isQuestion(query) ? Controllers.Assistant.ask(query) : Controllers.Assistant.open()
-  },
-  {
-    id: "startTour",
-    name: t("Start Interactive Tour"),
-    aliases: "help guide tutorial",
-    run: () => Services.UiTour.start()
-  },
-  { id: "newMap", name: t("Generate New Map"), aliases: "regenerate random create", run: () => regeneratePrompt() },
   {
     id: "saveToMachine",
     name: t("Save Map File"),
@@ -118,14 +98,6 @@ export const MAP_COMMANDS: MapCommand[] = [
     link: true,
     aliases: "map download image data",
     run: () => showExportPane()
-  },
-  { id: "copyMapURL", name: t("Copy Map URL"), aliases: "seed link share clipboard", run: () => copyMapURL() },
-  {
-    id: "seedHistory",
-    name: t("Show Seed History"),
-    link: true,
-    aliases: "previous maps restore",
-    run: () => showSeedHistoryDialog()
   },
   {
     id: "editStatesButton",
@@ -233,20 +205,6 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.ZonesEditor.open()
   },
   {
-    id: "overviewMilitaryButton",
-    name: t("Military Overview"),
-    link: true,
-    aliases: "armies regiments",
-    run: () => Controllers.MilitaryOverview.open()
-  },
-  {
-    id: "regiments",
-    name: t("Regiments Overview"),
-    link: true,
-    aliases: "military armies",
-    run: () => Controllers.RegimentsOverview.open()
-  },
-  {
     id: "editEmblemButton",
     name: t("Edit Emblem"),
     link: true,
@@ -345,20 +303,6 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.TradeAnimationEditor.open()
   },
   {
-    id: "overviewJourneysButton",
-    name: t("Journeys Overview"),
-    link: true,
-    aliases: "travel quests",
-    run: () => Controllers.JourneysOverview.open()
-  },
-  {
-    id: "transports",
-    name: t("Transport Types"),
-    link: true,
-    aliases: "journeys travel speed",
-    run: () => Controllers.TransportEditor.open()
-  },
-  {
     id: "burgGroups",
     name: t("Configure burg groups"),
     link: true,
@@ -428,18 +372,6 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.RiverCreator.open()
   },
   { id: "addRoute", name: t("Add Route"), aliases: "road trail path", run: () => Controllers.RouteCreator.open() },
-  {
-    id: "selectHeightmap",
-    name: t("Select Heightmap Template"),
-    aliases: "precreated generation options",
-    run: () => Controllers.HeightmapSelection.open()
-  },
-  {
-    id: "openSubmapTool",
-    name: t("Create Submap"),
-    aliases: "generate region",
-    run: () => Controllers.SubmapTool.open()
-  },
   {
     id: "openTransformTool",
     name: t("Transform Map"),
@@ -585,16 +517,22 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: event => confirmRegeneration("regenerateZones", () => regenerateZones(event))
   },
   {
-    id: "regenerateMilitary",
-    name: `${t("Regenerate")}: ${t("Military")}`,
-    aliases: "generate armies regiments",
-    run: () => openMilitaryRegeneration()
-  },
-  {
     id: "regeneratePopulation",
     name: `${t("Regenerate")}: ${t("Population")}`,
     aliases: "generate people",
     run: () => confirmRegeneration("regeneratePopulation", regeneratePopulation)
+  },
+  {
+    id:"advanceAuroraMonth",
+    name: t("New month"),
+    aliases:"next month",
+    run: () => confirmMonth(false)
+  },
+  {
+    id: "undoAuroraMonth",
+    name: t("Undo month"),
+    aliases: "undo month",
+    run: () => confirmMonth(true)
   },
   {
     id: "regenerateEconomy",
@@ -628,13 +566,6 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => openTab("optionsTab")
   },
   { id: "toolsTab", name: t("Tools Tab"), link: true, aliases: "menu panel", run: () => openTab("toolsTab") },
-  {
-    id: "aboutTab",
-    name: t("About Tab"),
-    link: true,
-    aliases: "menu panel info credits",
-    run: () => openTab("aboutTab")
-  },
   {
     id: "exportSvg",
     name: t("Export as SVG"),
@@ -746,18 +677,6 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.MarketsOverview.exportCsv()
   },
   {
-    id: "exportCsvMilitary",
-    name: `${t("Export to CSV")}: ${t("Military")}`,
-    aliases: "download table armies forces",
-    run: () => Controllers.MilitaryOverview.exportCsv()
-  },
-  {
-    id: "exportCsvRegiments",
-    name: `${t("Export to CSV")}: ${t("Regiments")}`,
-    aliases: "download table military armies",
-    run: () => Controllers.RegimentsOverview.exportCsv()
-  },
-  {
     id: "exportCsvNotes",
     name: `${t("Export to CSV")}: ${t("Notes")}`,
     aliases: "download table lore legends descriptions",
@@ -768,13 +687,6 @@ export const MAP_COMMANDS: MapCommand[] = [
     name: `${t("Export to CSV")}: ${t("Zones")}`,
     aliases: "download table areas regions",
     run: () => Controllers.ZonesEditor.exportCsv()
-  },
-  { id: "showInfo", name: t("Show App Info"), link: true, aliases: "about version help", run: () => showInfo() },
-  {
-    id: "getApp",
-    name: t("Get Desktop App"),
-    aliases: "install download electron",
-    run: () => Services.AppOffer.open()
   },
   {
     id: "toggleSaveReminder",
@@ -805,11 +717,6 @@ export const MAP_COMMANDS: MapCommand[] = [
 ];
 
 /** A typed question: ends with a question mark or opens with a question word */
-function isQuestion(text: string): boolean {
-  const query = text.trim();
-  const QUESTION_START = /^(how|what|why|where|when|which|who|can|could|should|is|are|do|does|did|will|would)\s+\S/i;
-  return query.includes("?") || QUESTION_START.test(query);
-}
 
 async function applyRegeneration(action: () => unknown): Promise<void> {
   await action();
@@ -852,15 +759,50 @@ function confirmRegeneration(id: string, action: () => unknown): void {
   });
 }
 
+function confirmMonth(undo: boolean) {
+  const month = options.map.economyMonth ?? 1;
+  if (undo && month <= 1) return tip("Это первый месяц.", false, "error");
+  const target = month + (undo ? -1 : 1);
+  const current = pack.deals;
+  Dialog.confirm({
+    title: undo ? "Откат месяца" : "Новый месяц",
+    message: undo
+      ? `Вернуть экономику с месяца ${month} на месяц ${target}? Результаты последнего расчёта будут отменены.`
+      : `Перейти с месяца ${month} на месяц ${target}? Изменятся сделки, запасы и доходы. Откат доступен на один шаг до редактирования или перезагрузки карты.`,
+    confirm: undo ? "Откатить" : "Перейти",
+    cancel: "Отмена",
+    modal: true,
+    onConfirm: () => {
+      try {
+        if (current !== pack.deals) throw Error("Карта изменилась. Повторите действие.");
+        if (undo) undoMonth();
+        else advanceWithUndo();
+        refreshEditors();
+        if (Dialog.isOpen("burgEconomyOverview")) findEl("burgEconomyOverviewRefresh")?.click();
+        Layers.draw("trade", "goods", "markets");
+        tip("Месяц " + target, false, "success");
+      } catch (error) {
+        tip(String(error), false, "error");
+      }
+    }
+  });
+}
+
 const ECONOMY_PARTS = ["restore", "deposits", "markets", "territories", "production"] as const;
 type EconomyPart = (typeof ECONOMY_PARTS)[number];
 
 /** Asks what to regenerate, each time: choosing is the point of it */
 export function openEconomyRegeneration(preset: EconomyPart[]): void {
   const labels: Record<EconomyPart, string> = {
-    restore: t("Restore default goods"),
+    restore:
+      options.map.economyProfile === "aurora"
+        ? "Восстановить профили Авроры и перераспределить ресурсы"
+        : t("Restore default goods"),
     deposits: t("Regenerate good deposits"),
-    markets: t("Regenerate markets"),
+    markets:
+      options.map.economyProfile === "aurora"
+        ? "Пересоздать рынки и пересчитать экономику Авроры"
+        : t("Regenerate markets"),
     territories: t("Regenerate market areas"),
     production: t("Regenerate production and trade deals")
   };
@@ -881,6 +823,19 @@ export function openEconomyRegeneration(preset: EconomyPart[]): void {
       applyRegeneration(() => regenerateEconomy(new Set(ECONOMY_PARTS.filter(part => box(part).checked))))
   });
 
+  if (options.map.economyProfile === "aurora") {
+    const syncProduction = () => {
+      const required = box("restore").checked || box("markets").checked;
+      const production = box("production");
+      if (required) production.checked = true;
+      else if (production.disabled) production.checked = preset.includes("production");
+      production.disabled = required;
+    };
+    box("restore").addEventListener("change", syncProduction);
+    box("markets").addEventListener("change", syncProduction);
+    syncProduction();
+  }
+
   // a part that rebuilds another includes it, so that box is ticked and locked while it is
   for (const [part, included] of [
     ["restore", "deposits"],
@@ -898,49 +853,6 @@ export function openEconomyRegeneration(preset: EconomyPart[]): void {
 }
 
 /** Asks how to recalculate the forces, each time: of one state or of all, after the `units` changed or of every unit */
-export function openMilitaryRegeneration({ units, stateId }: { units?: string[]; stateId?: number } = {}): void {
-  const state = stateId ? pack.states[stateId] : undefined;
-  const stateIds = state ? [state.i] : undefined;
-  const run = (action: () => void) => () =>
-    applyRegeneration(() => {
-      action();
-      if (findEl("regimentEditor")) Dialog.close("regimentEditor"); // its regiment may be gone
-      Layers.draw("military");
-    });
-
-  const choices = [
-    {
-      label: t("Update"),
-      tip: t("Update troop numbers in existing regiments. New regiments form only where a state has none nearby"),
-      onClick: run(() => Military.raiseUnits(units ?? options.map.military.units.map(({ name }) => name), stateIds))
-    },
-    {
-      label: t("Regenerate"),
-      tip: t("Regenerate regiments from scratch. Manual changes to them will be lost"),
-      onClick: run(() => Military.regenerate(stateIds))
-    },
-    units
-      ? {
-          label: t("Keep"),
-          tip: t("Change nothing now. The new settings apply at the next recalculation")
-        }
-      : { label: t("Cancel"), tip: "" }
-  ];
-  const subject = units
-    ? t("Units are saved. Troops of changed units are not updated yet: {{units}}", { units: units.join(", ") })
-    : state
-      ? t("Recalculate military forces of {{state}}?", { state: escapeHtml(state.name) })
-      : t("Are you sure you want to recalculate military forces for all states?");
-
-  Dialog.message({
-    title: t("Recalculate military"),
-    message: [subject, ...choices.filter(({ tip }) => tip).map(({ label, tip }) => `<b>${label}</b>: ${tip}`)].join(
-      "<br><br>"
-    ),
-    width: "32em",
-    buttons: choices
-  });
-}
 
 function regenerateStateLabels(): void {
   for (const state of pack.states) {
@@ -979,7 +891,6 @@ function regenerateStates(): void {
   if (warning) tip(warning, false, "warn");
 
   Production.regenerate(); // the new states tax the deals
-  Military.regenerate(); // after the economy, as armies are equipped from what their states consume
   unfog();
   Layers.draw(
     "states",
@@ -1017,7 +928,8 @@ function regenerateEconomy(parts: Set<EconomyPart>): void {
   if (markets) Markets.regenerate();
   else if (parts.has("territories")) Markets.expand();
 
-  if (parts.has("production")) Production.regenerate();
+  if (parts.has("production") || (options.map.economyProfile === "aurora" && (markets || restore)))
+    Production.regenerate();
   else if (restore || markets) Production.clear(); // the deals and stocks named what was replaced
   Layers.draw("markets", "goods", "trade");
 }

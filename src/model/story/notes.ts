@@ -54,16 +54,6 @@ class NotesStore {
       const entries = MapEntities.collect(type).flatMap(({ ref, entity: { note } }) =>
         note ? [{ ref, key: MapEntities.key(ref), note }] : []
       );
-      if (type === "journey" && typeof pack !== "undefined") {
-        for (const journey of pack.journeys || []) {
-          for (const segment of journey.segments || []) {
-            if (segment.note) {
-              const ref: EntityRef = { type: "journey", id: journey.i, sub: segment.i };
-              entries.push({ ref, key: MapEntities.key(ref), note: segment.note });
-            }
-          }
-        }
-      }
       return entries;
     });
   }

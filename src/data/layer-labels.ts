@@ -10,14 +10,12 @@ interface LayerButton {
 
 // only layers listed here get a button, in registry order
 export const LAYER_TOGGLES = new Map<LayerId, LayerButton>([
-  ["texture", { label: t("Texture"), shortcut: "KeyX" }],
   ["heightmap", { label: t("Heightmap"), shortcut: "KeyH" }],
   ["lakes", { label: t("Lakes"), shortcut: "KeyQ" }],
   ["biomes", { label: t("Biomes"), shortcut: "KeyB" }],
   ["cells", { label: t("Cells"), shortcut: "KeyE" }],
   ["grid", { label: t("Grid"), shortcut: "Semicolon", hint: `; (${t("semicolon")})` }],
   ["coordinates", { label: t("Coordinates"), shortcut: "KeyO" }],
-  ["compass", { label: t("Wind Rose"), shortcut: "KeyW" }],
   ["rivers", { label: t("Rivers"), shortcut: "KeyV" }],
   ["relief", { label: t("Relief"), shortcut: "KeyF" }],
   ["religions", { label: t("Religions"), shortcut: "KeyR" }],
@@ -37,12 +35,9 @@ export const LAYER_TOGGLES = new Map<LayerId, LayerButton>([
   ["emblems", { label: t("Emblems"), shortcut: "KeyY" }],
   ["burgIcons", { label: t("Icons"), shortcut: "KeyI" }],
   ["labels", { label: t("Labels"), shortcut: "KeyL" }],
-  ["military", { label: t("Military"), shortcut: "KeyM" }],
   ["markers", { label: t("Markers"), shortcut: "KeyK" }],
-  ["journeys", { label: t("Journeys") }],
   ["rulers", { label: t("Rulers"), shortcut: "Equal", hint: `= (${t("equal sign")})` }],
   ["scaleBar", { label: t("Scale Bar"), shortcut: "Slash", hint: `/ (${t("slash sign")})` }],
-  ["vignette", { label: t("Vignette"), shortcut: "BracketLeft", hint: `[ (${t("left square bracket")})` }]
 ]);
 
 // the permanent layers have no button, the Style tab still names them

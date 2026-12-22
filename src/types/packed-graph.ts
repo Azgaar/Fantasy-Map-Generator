@@ -15,7 +15,6 @@ import type { Religion } from "@/model/society/religions-generator";
 import type { MapEvent } from "@/model/story/events";
 import type { Marker } from "@/model/story/markers-generator";
 import type { Deal, Market } from "@/types/economy";
-import type { Journey } from "./journey";
 import type { Legend } from "./legend";
 
 export type TypedArray = Uint8Array | Uint16Array | Uint32Array | Int8Array | Int16Array | Float32Array | Float64Array;
@@ -77,6 +76,5 @@ export interface PackedGraph {
   deals: Deal[];
   measurers: Measurer[];
   addedLabels: AddedLabel[];
-  journeys: Journey[];
   legends: Legend[];
 }
