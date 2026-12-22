@@ -15,8 +15,6 @@ export function applyGraphSize(): void {
     select(group).selectAll("rect").attr("x", 0).attr("y", 0).attr("width", width).attr("height", height);
 
   cover(Layers.get("landmass").find());
-  cover(Layers.get("ocean").find(document, "oceanPattern"));
-  cover(Layers.get("ocean").find(document, "oceanLayers"));
   cover(Layers.get("fogging").find());
   select("#deftemp").select("mask#fog > rect").attr("width", width).attr("height", height);
   select("#deftemp").selectAll("mask#water > rect, mask#sea > rect").attr("width", width).attr("height", height);

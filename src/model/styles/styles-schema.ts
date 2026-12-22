@@ -410,17 +410,13 @@ const coastlineBands = meta(
 // coastal and distant-sea strokes around a clear offshore band
 const oceanWaves = meta(
   z.strictObject({
-    // the renderer bakes the stroke into the drawing
-    attrs: meta(
-      z.strictObject({
-        opacity,
-        stroke: strokeGroup.stroke,
-        "stroke-width": variant(strokeGroup["stroke-width"], { range: [0.05, 2], step: 0.05 }),
-        "stroke-dasharray": strokeGroup["stroke-dasharray"],
-        filter
-      }),
-      { effect: "draw" }
-    ),
+    attrs: z.strictObject({
+      opacity,
+      stroke: strokeGroup.stroke,
+      "stroke-width": variant(strokeGroup["stroke-width"], { range: [0.05, 2], step: 0.05 }),
+      "stroke-dasharray": strokeGroup["stroke-dasharray"],
+      filter
+    }),
     options: z.strictObject({
       render: flag({
         label: t("Ocean embellishment"),
@@ -941,39 +937,42 @@ export const stylesSchema = z.strictObject({
       zoomSize: zoomSizeOption("geometric")
     })
   }),
-  ocean: z.strictObject({
-    options: z.strictObject({ bands: coastlineBands }),
-    groups: z.strictObject({
-      base: meta(
-        z.strictObject({
-          attrs: z.strictObject({ fill })
-        }),
-        { label: t("Base") }
-      ),
-      pattern: meta(
-        z.strictObject({
-          attrs: z.strictObject({
-            href: choice(OCEAN_PATTERNS, { label: t("Image"), tip: t("Select ocean pattern") }),
-            opacity
-          })
-        }),
-        { label: t("Pattern") }
-      ),
-      oceanLayers: meta(
-        z.strictObject({
-          attrs: z.strictObject({ filter }),
-          options: z.strictObject({
-            outline: choice(OCEAN_OUTLINES, {
-              label: t("Ocean layers"),
-              tip: t("Define the coast outline contours scheme")
+  ocean: meta(
+    z.strictObject({
+      options: z.strictObject({ bands: coastlineBands }),
+      groups: z.strictObject({
+        base: meta(
+          z.strictObject({
+            attrs: z.strictObject({ fill })
+          }),
+          { label: t("Base") }
+        ),
+        pattern: meta(
+          z.strictObject({
+            attrs: z.strictObject({
+              href: choice(OCEAN_PATTERNS, { label: t("Image"), tip: t("Select ocean pattern") }),
+              opacity
             })
-          })
-        }),
-        { label: t("Ocean layers") }
-      ),
-      oceanWaves
-    })
-  }),
+          }),
+          { label: t("Pattern") }
+        ),
+        oceanLayers: meta(
+          z.strictObject({
+            attrs: z.strictObject({ filter }),
+            options: z.strictObject({
+              outline: choice(OCEAN_OUTLINES, {
+                label: t("Ocean layers"),
+                tip: t("Define the coast outline contours scheme")
+              })
+            })
+          }),
+          { label: t("Ocean layers") }
+        ),
+        oceanWaves
+      })
+    }),
+    { effect: "draw" } // on a canvas
+  ),
   population: z.strictObject({
     attrs: z.strictObject({ opacity, ...dashGroup, filter, mask: clip }),
     options: z

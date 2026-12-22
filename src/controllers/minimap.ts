@@ -114,7 +114,7 @@ function drawLayers(): void {
   const { width, height } = options.map.graph;
   ensureEl("minimapLayers").innerHTML = shown
     .map(({ id, canvas }) =>
-      canvas?.getPicture ? `<image data-canvas="${id}" width="${width}" height="${height}"/>` : `<use href="#${id}"/>`
+      canvas ? `<image data-canvas="${id}" width="${width}" height="${height}"/>` : `<use href="#${id}"/>`
     )
     .join("");
   drawPictures();
@@ -125,7 +125,7 @@ function drawPictures(): void {
   const { width, height } = options.map.graph;
   for (const image of ensureEl("minimapLayers").querySelectorAll<SVGImageElement>("[data-canvas]")) {
     const layer = Layers.get(image.dataset.canvas as LayerId);
-    image.setAttribute("href", layer.canvas!.getPicture!(PICTURE_WIDTH, Math.round((PICTURE_WIDTH * height) / width)));
+    image.setAttribute("href", layer.canvas!.getPicture(PICTURE_WIDTH, Math.round((PICTURE_WIDTH * height) / width)));
     image.setAttribute("style", layer.getCanvas().getAttribute("style") ?? ""); // its opacity and filter
   }
 }

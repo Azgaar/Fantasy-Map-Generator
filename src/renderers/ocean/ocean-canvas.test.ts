@@ -7,13 +7,16 @@ import { getRegion, OceanCanvas } from "./ocean-canvas";
 
 const load = vi.hoisted(() => vi.fn());
 vi.mock("@/renderers/svg-picture", () => ({ loadSvgPicture: load }));
+vi.mock("./ocean-vectors", () => ({
+  getOceanVectors: ({ hasCoast }: { hasCoast: boolean }) => (hasCoast ? "<path/>" : "<rect/>")
+}));
 
 const ocean = new Layer({ id: "ocean", parent: "viewbox", canvas: OceanCanvas });
-const context = { clearRect: vi.fn(), drawImage: vi.fn() };
+const context = { clearRect: vi.fn(), drawImage: vi.fn(), fillRect: vi.fn() };
 const settle = () => vi.advanceTimersByTimeAsync(200);
 const zoom = async (scale: number, x = 0, y = 0) => {
   viewport.moveTo(scale, x, y);
-  ViewportLayers.renderNow();
+  OceanCanvas.paint();
   await settle();
 };
 const taken = () => load.mock.calls.map(([svg]) => svg.getAttribute("viewBox"));
@@ -21,8 +24,8 @@ const taken = () => load.mock.calls.map(([svg]) => svg.getAttribute("viewBox"));
 beforeEach(() => {
   vi.useFakeTimers();
   document.body.innerHTML = `<svg><defs id="featurePaths"><path id="feature_1" d="M0 0H10V10Z"/></defs></svg>
-    <div id="oceanLayer"><canvas id="oceanCanvas"></canvas><svg><g id="ocean" data-layer="ocean">
-      <g id="oceanWaves" data-group="oceanWaves"></g><g id="oceanBands" data-group="oceanBands"><rect/></g></g></svg></div>`;
+    <canvas id="oceanCanvas"></canvas>`;
+  vi.stubGlobal("styles", { ocean: { groups: { base: { attrs: { fill: "#466eab" } } } } });
   vi.stubGlobal("options", {
     map: { graph: { width: 2000, height: 1000 } },
     app: { performance: { shapeRendering: "optimizeSpeed" } }
@@ -39,6 +42,7 @@ beforeEach(() => {
   );
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as never);
   load.mockReset().mockResolvedValue({});
+  OceanCanvas.clear();
   viewport.resize(1000, 500);
   viewport.moveTo(1, 0, 0);
 });
@@ -71,6 +75,20 @@ test("the whole map is always there; a zoom adds a sharp picture, which serves u
   expect(load).toHaveBeenCalledTimes(3);
 });
 
+test("no picture is taken while the map moves", async () => {
+  OceanCanvas.draw(ocean);
+  await settle();
+  for (let scale = 2; scale < 12; scale++) {
+    viewport.moveTo(scale, 0, 0);
+    ViewportLayers.renderNow();
+    OceanCanvas.paint();
+    await vi.advanceTimersByTimeAsync(60);
+  }
+  expect(load).toHaveBeenCalledTimes(1);
+  await settle();
+  expect(load).toHaveBeenCalledTimes(2);
+});
+
 test("a changed coast is drawn anew", async () => {
   OceanCanvas.draw(ocean);
   await settle();
@@ -79,21 +97,35 @@ test("a changed coast is drawn anew", async () => {
   expect(load).toHaveBeenCalledTimes(2);
 });
 
-test("a picture that comes late does not replace a newer one", async () => {
-  let finishFirst = (_picture: unknown) => {};
-  load.mockImplementationOnce(
-    () =>
-      new Promise(resolve => {
-        finishFirst = resolve;
-      })
-  );
+test("the pictures of one draw are taken once, and a late one does not replace a newer", async () => {
+  let finishFirst = () => {};
+  load.mockImplementationOnce(() => new Promise(resolve => (finishFirst = () => resolve({}))));
+  const shown = vi.fn();
+  document.getElementById("oceanCanvas")!.addEventListener("drawn", shown);
   OceanCanvas.draw(ocean);
-  document.querySelector("#oceanBands rect")!.remove(); // the style has no bands any more
   OceanCanvas.draw(ocean);
   await settle();
-  finishFirst({});
+  expect(load).toHaveBeenCalledTimes(1);
+
+  OceanCanvas.draw(ocean);
   await settle();
-  context.drawImage.mockClear();
-  OceanCanvas.paint();
-  expect(context.drawImage).not.toHaveBeenCalled();
+  finishFirst();
+  await settle();
+  expect(load).toHaveBeenCalledTimes(2);
+  expect(shown).toHaveBeenCalledTimes(1);
+});
+
+test("an erased map leaves a sea without a coast, in the picture and in a copy of the map", async () => {
+  OceanCanvas.draw(ocean);
+  await settle();
+  const copy = document.createElement("div");
+  copy.innerHTML = `<g data-layer="ocean"></g>`;
+  ViewportLayers.renderTo(copy);
+  expect(copy.querySelector("path")).not.toBeNull();
+
+  OceanCanvas.clear();
+  await settle();
+  ViewportLayers.renderTo(copy);
+  expect(copy.querySelector("path")).toBeNull();
+  expect(load.mock.lastCall![0].querySelector("rect")).not.toBeNull();
 });

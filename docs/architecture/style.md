@@ -180,9 +180,9 @@ StyleWriter.writeAttr(path); // set or remove the one attribute at [element, …
   `Camera.settle`.
 - **Defs resources are renderer-owned.** The vignette mask rect and the heightmap colour schemes
   are shaped from the store by their renderer's applier (`applyVignetteOptions`,
-  `HeightmapColorSchemes.ensure`), called after a wholesale `set`. The ocean pattern is not one: its
-  `<pattern>` lives in the ocean layer, so the tile image is an ordinary `data-group="pattern"`
-  element the store writes.
+  `HeightmapColorSchemes.ensure`), called after a wholesale `set`.
+- **A canvas layer has no element to write to**: its schema declares `effect: "draw"`, and its renderer
+  reads the store.
 
 ## Presets and persistence
 

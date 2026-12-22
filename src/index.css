@@ -104,25 +104,6 @@ iframe {
   opacity: 0;
 }
 
-/* the canvas draws the waves and the bands over the rest; their vectors are inherited unseen, so a copy elsewhere shows them */
-#oceanLayer {
-  isolation: isolate;
-}
-
-#oceanLayer > canvas {
-  z-index: 1;
-}
-
-#oceanLayer > svg {
-  opacity: 1;
-  visibility: hidden;
-}
-
-#oceanLayer [data-group="oceanLayers"],
-#oceanLayer [data-group="oceanPattern"] {
-  visibility: visible;
-}
-
 #canvas {
   position: absolute;
   pointer-events: none;
@@ -194,7 +175,6 @@ a {
   fill-rule: evenodd;
 }
 
-[data-layer="ocean"] > [data-group="oceanLayers"],
 [data-layer="heightmap"] {
   fill-rule: evenodd;
 }

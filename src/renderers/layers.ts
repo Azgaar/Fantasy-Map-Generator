@@ -38,7 +38,6 @@ import { MarkerIcons } from "@/renderers/icons/marker-icons";
 import { ReliefIcons } from "@/renderers/icons/relief-icons";
 import { INDEXES_ATTRS } from "@/renderers/indexes";
 import { drawLabels, removeLabels } from "@/renderers/labels/labels-renderer";
-import { drawOcean, removeOcean } from "@/renderers/ocean/draw-ocean";
 import { OceanCanvas } from "@/renderers/ocean/ocean-canvas";
 import { drawFogging } from "@/renderers/overlays/fogging";
 import { TradeAnimation } from "@/renderers/trade-animation";
@@ -84,7 +83,7 @@ export class LayersRegistry<Id extends string = string> {
   /** let the browser hit what the canvas layers show at a map point; false when it can already */
   standIn(place: Point | string): boolean {
     const canvases = this.layers.filter(layer => this.active.has(layer.id)).flatMap(({ canvas }) => canvas ?? []);
-    return canvases.map(canvas => canvas.standIn(place)).some(Boolean);
+    return canvases.map(canvas => canvas.standIn?.(place)).some(Boolean);
   }
 
   /** the element of a map object; one that is drawn on a canvas gets a stand-in */
@@ -108,7 +107,7 @@ export class LayersRegistry<Id extends string = string> {
     svg.append(ensureEl("mapDefs").querySelector("defs")!.cloneNode(true), viewbox);
     for (const layer of this.layers) {
       if (!this.active.has(layer.id)) continue;
-      const drawn = layer.find()?.parentElement?.children ?? []; // an editor may draw next to the layer's group
+      const drawn = layer.find()?.parentElement?.children ?? [layer.createGroup()]; // an editor may draw next to the group
       for (const group of drawn) (layer.parent === "viewbox" ? viewbox : svg).append(group.cloneNode(true));
     }
     return svg;
@@ -308,11 +307,10 @@ const mapLayers = [
   new Layer({
     id: "ocean",
     parent: "viewbox",
-    children: ["oceanLayers", "oceanPattern", "oceanWaves", "oceanBands"].map(id => ({ id, tag: "g" })),
     permanent: true,
     canvas: OceanCanvas,
-    draw: drawOcean,
-    erase: removeOcean
+    draw: layer => OceanCanvas.draw(layer),
+    erase: () => OceanCanvas.clear()
   }),
   new Layer({ id: "landmass", parent: "viewbox", permanent: true, keepContent: true, draw: drawLandmass }),
   new Layer({ id: "texture", parent: "viewbox", draw: drawTexture }),
@@ -460,7 +458,7 @@ const mapLayers = [
   new Layer({
     id: "frame",
     parent: "map",
-    children: ["paper", "trim", "band", "outer", "inner", "corners", "title"].map(group => ({
+    children: ["paper", "trim", "band", "scale", "outer", "inner", "corners", "title"].map(group => ({
       id: `frame${group[0].toUpperCase()}${group.slice(1)}`,
       tag: "g",
       attrs: { "data-group": group, ...(group === "title" && { "pointer-events": "all", cursor: "pointer" }) }

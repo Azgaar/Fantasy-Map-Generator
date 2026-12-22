@@ -1,11 +1,11 @@
-// The waves and the coastal bands are too heavy to draw with every frame, so the screen gets pictures of them.
-// Their vectors stay in the layer's group, unseen: every copy of the map is made of those
+// The ocean is too heavy to draw with every frame, so the canvas shows pictures of its vectors
 import type { CanvasDrawing, Layer } from "@/renderers/layer";
 import { loadSvgPicture } from "@/renderers/svg-picture";
 import { viewport } from "@/renderers/viewport/viewport";
-import { type Box, ViewportLayers } from "@/renderers/viewport/viewport-renderer";
+import { type Box, ViewportLayers, type ViewportRenderContext } from "@/renderers/viewport/viewport-renderer";
 import { log } from "@/utils/logger";
 import { createEl, findEl } from "@/utils/node-utils";
+import { getOceanVectors } from "./ocean-vectors";
 
 interface Region extends Box {
   scale: number; // px per map unit
@@ -21,46 +21,68 @@ const MAX_PIXELS = 16_000_000;
 const SETTLE_MS = 100;
 
 class OceanPainter implements CanvasDrawing {
-  private layer: Layer | null = null;
+  private canvas: HTMLCanvasElement | null = null; // null until the first draw
+  private vectors: string | null = null; // null for a sea without a coast
   private pictures: Picture[] = []; // all of the map and, once it is zoomed in, the part on screen in its sharpness
-  private isStale = false; // the pictures show what the groups held before
+  private isStale = false; // the pictures are of what the ocean was before
   private turn = 0; // pictures that are late give way to later ones
   private timer = 0;
   private outlines: MutationObserver | null = null;
 
   constructor() {
-    ViewportLayers.register({ id: "ocean", render: ({ root }) => void (root === document && this.sharpen()) });
-  }
-
-  /** Show what the layer's groups hold now */
-  draw(layer: Layer): void {
-    this.layer = layer;
-    const features = findEl("featurePaths"); // the masks are made of them
-    this.outlines ??= new MutationObserver(() => this.redraw());
-    this.outlines.disconnect();
-    if (features) this.outlines.observe(features, { subtree: true, childList: true, attributes: true });
-    this.redraw();
+    ViewportLayers.register({ id: "ocean", render: context => this.exportTo(context) });
   }
 
   /** The pictures on screen stay until the new ones are there */
-  redraw(): void {
-    this.isStale = true;
-    void this.takePictures();
+  draw(layer: Layer): void {
+    this.canvas = layer.getCanvas();
+    this.vectors = getOceanVectors({ hasCoast: true });
+    const features = findEl("featurePaths"); // the vectors refer to them
+    this.outlines ??= new MutationObserver(() => this.redraw());
+    this.outlines.disconnect();
+    if (features) this.outlines.observe(features, { subtree: true, childList: true, attributes: true });
+    this.show();
+    this.redraw();
   }
 
-  paint(): void {
-    const canvas = this.layer?.getCanvas();
-    if (!canvas || !(canvas.width || this.pictures.length)) return;
-    const ratio = window.devicePixelRatio || 1;
-    const [width, height] = this.pictures.length
-      ? [Math.round(viewport.width * ratio), Math.round(viewport.height * ratio)]
-      : [0, 0];
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
+  /** Leave the sea without a coast */
+  clear(): void {
+    this.vectors = null;
+    this.pictures = [];
+    this.outlines?.disconnect();
+    this.show();
+    this.redraw();
+  }
 
-    const context = canvas.getContext("2d")!;
+  /** Take the pictures anew, once for all that changes at a time */
+  redraw(): void {
+    this.turn++;
+    this.isStale = true;
+    this.schedule(0);
+  }
+
+  /** A picture takes longer than a frame, so the sharp one waits for the camera to rest */
+  paint(): void {
+    this.show();
+    if (!this.isStale) this.schedule(SETTLE_MS);
+  }
+
+  /** Put the pictures where the camera is, the colour of the sea until there are any */
+  private show(): void {
+    if (!this.canvas) return;
+    const ratio = window.devicePixelRatio || 1;
+    const [width, height] = [Math.round(viewport.width * ratio), Math.round(viewport.height * ratio)];
+    if (this.canvas.width !== width) this.canvas.width = width;
+    if (this.canvas.height !== height) this.canvas.height = height;
+
+    const context = this.canvas.getContext("2d")!;
     context.clearRect(0, 0, width, height);
     const [scale, x, y] = [viewport.scale * ratio, viewport.x * ratio, viewport.y * ratio];
+    if (!this.pictures.length) {
+      const { graph } = options.map;
+      context.fillStyle = styles.ocean.groups.base.attrs.fill ?? "black";
+      context.fillRect(x, y, graph.width * scale, graph.height * scale);
+    }
     for (const { region, bitmap } of this.pictures) {
       const { x0, y0, x1, y1 } = region;
       const place = [x + x0 * scale, y + y0 * scale, (x1 - x0) * scale, (y1 - y0) * scale] as const;
@@ -69,36 +91,52 @@ class OceanPainter implements CanvasDrawing {
     }
   }
 
-  standIn(): boolean {
-    return false;
+  getPicture(width: number, height: number): string {
+    if (!this.pictures.length) return "";
+    const canvas = document.createElement("canvas");
+    Object.assign(canvas, { width, height });
+    canvas.getContext("2d")!.drawImage(this.pictures[0].bitmap, 0, 0, width, height);
+    return canvas.toDataURL();
   }
 
-  /** A picture takes longer than a frame, so it waits for the zoom to rest */
-  private sharpen(): void {
+  /** The vectors themselves, for a copy of the map */
+  private exportTo({ root }: ViewportRenderContext): void {
+    const group = root === document ? null : root.querySelector('[data-layer="ocean"]');
+    if (group) group.innerHTML = this.getVectors();
+  }
+
+  private getVectors(): string {
+    return this.vectors ?? getOceanVectors({ hasCoast: false });
+  }
+
+  private schedule(delay: number): void {
     window.clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => void this.takePictures(), SETTLE_MS);
+    this.timer = window.setTimeout(() => void this.takePictures(), delay);
   }
 
   /** Take the pictures the view needs and does not have */
   private async takePictures(): Promise<void> {
+    if (!this.canvas) return;
     const turn = ++this.turn;
-    const vectors = ["oceanWaves", "oceanBands"]
-      .map(id => this.layer?.find(document, id))
-      .filter(group => !!group?.childElementCount) as Element[];
+    const vectors = this.getVectors();
     const known = this.isStale ? [] : this.pictures;
     const pictures: Picture[] = [];
 
     try {
-      for (const region of vectors.length ? this.getRegions() : [])
+      for (const region of this.getRegions()) {
         pictures.push(known.find(taken => covers(taken.region, region)) ?? (await this.take(vectors, region)));
+        if (turn !== this.turn) return;
+      }
     } catch (error) {
-      return void log.error("Cannot draw the coast of the ocean", error);
+      return void log.error("Cannot draw the ocean", error);
     }
-    if (turn !== this.turn) return;
 
-    this.isStale = false;
     this.pictures = pictures;
-    this.paint();
+    this.show();
+    if (!this.isStale) return;
+    this.isStale = false;
+    this.schedule(SETTLE_MS); // the camera may have moved meanwhile
+    this.canvas.dispatchEvent(new Event("drawn"));
   }
 
   private getRegions(): Region[] {
@@ -109,13 +147,13 @@ class OceanPainter implements CanvasDrawing {
     return [map, view].filter(region => !!region) as Region[];
   }
 
-  private async take(vectors: Element[], region: Region): Promise<Picture> {
+  private async take(vectors: string, region: Region): Promise<Picture> {
     const { x0, y0, x1, y1, scale } = region;
     const svg = createEl<SVGSVGElement>("svg", "", {
       viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`,
       "shape-rendering": options.app.performance.shapeRendering
     });
-    svg.append(...vectors.map(group => group.cloneNode(true)));
+    svg.innerHTML = vectors;
     const bitmap = new OffscreenCanvas(Math.round((x1 - x0) * scale), Math.round((y1 - y0) * scale));
     const image = await loadSvgPicture(svg, bitmap.width, bitmap.height);
     bitmap.getContext("2d")!.drawImage(image, 0, 0);

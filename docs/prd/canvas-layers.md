@@ -483,7 +483,9 @@ What was left in a zoom frame after relief, each step timed against the build be
   pointer through all the layers. A [shield](../architecture/architecture.md#map-layers) covers them while the map moves.
 - **Burg icons and markers** share the painter relief had to itself. Markers gain nothing on a map with a hundred of them;
   with 500 they no longer cost anything.
-- **The ocean** paints pictures of its svg on a canvas, in place of the `<image>` that held them inside the svg (#1967).
+- **The ocean** is a canvas alone: it paints pictures of an svg that is never in the page, in place of the `<image>` that
+  held the waves and bands inside the layer's svg (#1967). The base, the pattern and the outline rings moved too, for
+  one structure rather than speed. No picture is taken while the map moves; there were up to four in one zoom.
 - **A colour filter on relief** (Frostbite) goes into the icons: over the canvas it was a pass over the whole screen.
 - **Population bars** are one path for each group, not 6,400 lines.
 - **Sizes that follow the zoom** are written once they are 1% off: a write lays out all the labels again.

@@ -26,6 +26,7 @@ import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
 import { getHeightUnitRatio, heightToMeters } from "@/model/units";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
+import { OceanCanvas } from "@/renderers/ocean/ocean-canvas";
 import { moveCircle, removeCircle } from "@/renderers/overlays/brush-circle";
 import { drawDrainage, removeDrainage } from "@/renderers/overlays/drainage";
 import { undraw } from "@/renderers/undraw";
@@ -487,13 +488,12 @@ function enterHeightmapEditMode(mode: string, tool?: string): void {
     riskBaseHeights = grid.cells.h.slice();
     select<SVGElement, unknown>("#deftemp").selectAll("#land, #water, #sea").selectAll("path").remove();
     select<SVGElement, unknown>("#deftemp").select("#featurePaths").selectAll("path").remove();
-    for (const [layer, selector, child] of [
+    for (const [layer, selector] of [
       ["coastline", "use"],
-      ["lakes", "path"],
-      ["ocean", "path", "oceanLayers"]
+      ["lakes", "path"]
     ] as const)
-      for (const el of Array.from(Layers.get(layer).find(document, child)?.querySelectorAll(selector) ?? []))
-        el.remove();
+      for (const el of Array.from(Layers.get(layer).find()?.querySelectorAll(selector) ?? [])) el.remove();
+    OceanCanvas.clear();
     filterState.cellType = "all";
   }
   const cellTypeFilterEl = findEl<HTMLSelectElement>("cellTypeFilter");

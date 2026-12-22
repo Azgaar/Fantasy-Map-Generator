@@ -7,7 +7,7 @@ export async function loadSvgPicture(svg: SVGSVGElement, width: number, height: 
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
   addDefinitions(svg);
-  await Promise.all(Array.from(svg.querySelectorAll('image[href^="http"]'), embedImage));
+  await Promise.all(Array.from(svg.querySelectorAll('image[href]:not([href=""], [href^="data:"])'), embedImage));
 
   const picture = new Image(width, height);
   picture.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
@@ -30,11 +30,12 @@ function addDefinitions(svg: SVGSVGElement): void {
   collect(svg);
 }
 
-function embedImage(image: Element): Promise<void> {
-  return new Promise(resolve => {
-    getBase64(image.getAttribute("href")!, data => {
-      if (typeof data === "string") image.setAttribute("href", data);
-      resolve();
-    });
-  });
+const images = new Map<string, string>(); // by address: the ocean takes a picture each time the zoom rests
+
+async function embedImage(image: Element): Promise<void> {
+  const href = image.getAttribute("href")!;
+  const data = images.get(href) ?? (await new Promise<unknown>(resolve => getBase64(href, resolve)));
+  if (typeof data !== "string") return;
+  images.set(href, data);
+  image.setAttribute("href", data);
 }

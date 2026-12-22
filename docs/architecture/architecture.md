@@ -689,10 +689,12 @@ touches its element alone. The element is named after the layer, `<id>Layer`:
 div#map                              zoom, the whole-map filter
 ├─ svg#mapDefs                       every def: url(#…) works across the svg roots of a page
 ├─ div#viewbox                       clicks, hover, the context menu, brushes
-│  ├─ svg#oceanLayer.layer           an svg layer
+│  ├─ div#oceanLayer.layer           a canvas layer
+│  │  └─ canvas#oceanCanvas
+│  ├─ svg#landmassLayer.layer        an svg layer
 │  │  └─ g.camera[transform]         written by Layers.setCamera
-│  │     └─ g#ocean                  the layer group, which a renderer draws into
-│  ├─ div#reliefLayer.layer          a canvas layer
+│  │     └─ g#landmass               the layer group, which a renderer draws into
+│  ├─ div#reliefLayer.layer          a canvas layer with things to point at
 │  │  ├─ canvas#reliefCanvas
 │  │  └─ svg#reliefStandIns
 │  │     └─ g.camera > g#relief
@@ -717,19 +719,19 @@ drawings many times, or paints the same large picture again, is drawn on a canva
   layer says which icons it has, how large they are and what they look like as svg. Buffers change only
   in `draw`; a camera frame is one draw call. A layer filter that only changes colours goes into the
   pictures of the icons: over the canvas it is a pass over the whole screen in every frame.
-- **The ocean** (`renderers/ocean/ocean-canvas.ts`), as pictures of its own svg: the whole map, and a
-  sharp one of the view once a zoom rests.
+- **The ocean** (`renderers/ocean/ocean-canvas.ts`), as pictures: the whole map, and a sharp one of the view
+  once the camera rests. They are taken of the svg that `getOceanVectors` writes, which is never in the page.
 
 A layer declares `canvas` for that, with what the rest of the app needs from it:
 
 - `paint` draws a frame; `Layers.setCamera` calls it.
+- `getPicture` gives the minimap an image of the whole map.
 - `standIn` puts svg copies of what is drawn at a point, or under an id, into the layer's group, unseen,
   so a click, a tooltip or a drag finds an element as on any layer. `getMapTarget(event)` and
   `Layers.findElement(id)` ask for them.
-- `getPicture` gives the minimap an image, where the group does not hold the drawing.
+  A layer without it, as the ocean, has no svg in the page at all.
 
-The svg renderer of an icon layer stays for exports, which assemble one svg from all the layers
-(`Layers.toSvg`).
+Exports assemble one svg from all the layers (`Layers.toSvg`); a canvas layer writes its own into that copy.
 
 **The shield.** With every wheel tick the browser looks for the element under the pointer, through all the
 layers, which took half of the main thread's time in a zoom frame. `Camera` covers the layers with

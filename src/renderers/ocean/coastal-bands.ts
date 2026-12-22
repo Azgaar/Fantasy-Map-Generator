@@ -1,5 +1,4 @@
 import type { StylesData } from "@/types/styles";
-import { createEl, ensureEl, findEl } from "@/utils/node-utils";
 
 type CoastalBands = StylesData["ocean"]["options"]["bands"];
 
@@ -11,41 +10,14 @@ function bandRadius(bands: CoastalBands, index: number): number {
   return bands.spacing * (index + 0.15 * index * (index - 1));
 }
 
-export function removeCoastalBands(group: SVGGElement): void {
-  group.replaceChildren();
-  for (const id of ["coastal-bands-mask", "coastal-bands-lines", "coastal-bands-shade"]) {
-    findEl(id)?.remove();
-  }
-}
-
-export function drawCoastalBands(group: SVGGElement): void {
-  removeCoastalBands(group);
-  const bands = styles.ocean.options.bands;
-  if (!bands.render) return;
+export function getCoastalBands(): string {
+  const { bands } = styles.ocean.options;
+  if (!bands.render) return "";
 
   const { width, height } = options.map.graph;
   const land = pack.features.filter(feature => feature?.land);
   const coasts = land.filter(feature => feature.subtype !== "lake_island");
-  const maskAttrs = {
-    maskUnits: "userSpaceOnUse",
-    x: "0",
-    y: "0",
-    width: String(width),
-    height: String(height)
-  };
-  const mask = createEl("mask", "coastal-bands-mask", maskAttrs);
-  mask.innerHTML = `<rect width="${width}" height="${height}" fill="white" />${land
-    .map(feature => `<use href="#feature_${feature.i}" fill="black" />`)
-    .join("")}`;
-  ensureEl("deftemp").append(mask);
-  group.setAttribute("mask", "url(#coastal-bands-mask)");
-  group.setAttribute("opacity", String(bands.opacity));
-  group.setAttribute("fill", "none");
-  group.setAttribute("stroke-linejoin", "round");
-  group.setAttribute("stroke-linecap", "round");
-  group.setAttribute("pointer-events", "none");
-
-  const uses = coasts.map(feature => `<use href="#feature_${feature.i}" />`).join("");
+  const uses = coasts.map(feature => `<use href="#feature_${feature.i}"/>`).join("");
   const strokes: string[] = [];
   const shades: string[] = [];
   // Draw each width across all islands before the next, so bands merge in narrow straits.
@@ -60,15 +32,18 @@ export function drawCoastalBands(group: SVGGElement): void {
     const lightness = Math.round(255 * (1 - (i - 1) / bands.count));
     shades.push(`<g stroke="rgb(${lightness},${lightness},${lightness})" stroke-width="${2 * radius}">${uses}</g>`);
   }
-  for (const [id, paths] of [
-    ["lines", strokes],
-    ["shade", shades]
-  ] as const) {
-    const bandMask = createEl("mask", `coastal-bands-${id}`, maskAttrs);
-    bandMask.innerHTML = `<g fill="none" stroke-linejoin="round" stroke-linecap="round">${paths.join("")}</g>`;
-    ensureEl("deftemp").append(bandMask);
-  }
-  group.innerHTML = `<rect width="${width}" height="${height}" data-band="shade" fill="${bands.shore}"
-    fill-opacity="${bands.shade}" mask="url(#coastal-bands-shade)" />
-    <rect width="${width}" height="${height}" fill="${bands.color}" mask="url(#coastal-bands-lines)" />`;
+
+  const size = `width="${width}" height="${height}"`;
+  const mask = (name: string, content: string) =>
+    `<mask id="coastal-bands-${name}" maskUnits="userSpaceOnUse" x="0" y="0" ${size}>${content}</mask>`;
+  const lines = (paths: string[]) =>
+    `<g fill="none" stroke-linejoin="round" stroke-linecap="round">${paths.join("")}</g>`;
+  const islands = land.map(feature => `<use href="#feature_${feature.i}" fill="black"/>`).join("");
+  return /* html */ `${mask("mask", `<rect ${size} fill="white"/>${islands}`)}
+    ${mask("lines", lines(strokes))}
+    ${mask("shade", lines(shades))}
+    <g id="oceanBands" data-group="oceanBands" mask="url(#coastal-bands-mask)" opacity="${bands.opacity}">
+      <rect ${size} data-band="shade" fill="${bands.shore}" fill-opacity="${bands.shade}" mask="url(#coastal-bands-shade)"/>
+      <rect ${size} fill="${bands.color}" mask="url(#coastal-bands-lines)"/>
+    </g>`;
 }

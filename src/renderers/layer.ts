@@ -19,10 +19,10 @@ interface LayerParams<Id extends string = string> {
 export interface CanvasDrawing {
   /** draw one frame at the current camera */
   paint(): void;
-  /** put svg copies of what is drawn at a map point, or under an element id, into the group; false when they are there already */
-  standIn(place: Point | string): boolean;
-  /** the whole map's drawing as an image url, where the group does not hold it as vectors */
-  getPicture?(width: number, height: number): string;
+  /** the whole map's drawing as an image url */
+  getPicture(width: number, height: number): string;
+  /** put svg copies of what is drawn at a map point, or under an element id, into the group; false when they are there already. A layer with nothing to point at has no svg */
+  standIn?(place: Point | string): boolean;
 }
 
 type ChildParams = { id: string; tag: string; attrs?: Record<string, string> };
@@ -47,6 +47,20 @@ export class Layer<Id extends string = string> {
     const mounted = findEl<HTMLElement | SVGSVGElement>(rootId);
     if (mounted) return mounted;
 
+    const root = this.canvas ? document.createElement("div") : this.createSvg(rootId);
+    root.id = rootId;
+    root.classList.add("layer");
+    if (this.canvas) {
+      const canvas = document.createElement("canvas");
+      canvas.id = `${this.id}Canvas`;
+      root.append(canvas);
+      if (this.canvas.standIn) root.append(this.createSvg(`${this.id}StandIns`));
+    }
+    return root;
+  }
+
+  /** The layer's group with its permanent children, as a renderer finds it before the first draw */
+  createGroup(): SVGGElement {
     const group = createEl<SVGGElement>("g", this.id, this.params.attrs);
     group.dataset.layer = this.id; // styles address layers by data-layer, not element id
     for (const { id, tag, attrs } of this.children) {
@@ -54,25 +68,18 @@ export class Layer<Id extends string = string> {
       child.dataset.group ??= id;
       group.append(child);
     }
+    return group;
+  }
 
-    const svg = createEl<SVGSVGElement>("svg", this.canvas ? `${this.id}StandIns` : rootId);
+  private createSvg(id: string): SVGSVGElement {
+    const svg = createEl<SVGSVGElement>("svg", id);
     if (this.parent === "viewbox") {
       const camera = document.createElementNS(svg.namespaceURI, "g") as SVGGElement;
       camera.classList.add("camera");
-      camera.append(group);
+      camera.append(this.createGroup());
       svg.append(camera);
-    } else svg.append(group);
-
-    let root: HTMLElement | SVGSVGElement = svg;
-    if (this.canvas) {
-      const canvas = document.createElement("canvas");
-      canvas.id = `${this.id}Canvas`;
-      root = document.createElement("div");
-      root.id = rootId;
-      root.append(canvas, svg);
-    }
-    root.classList.add("layer");
-    return root;
+    } else svg.append(this.createGroup());
+    return svg;
   }
 
   /** The canvas of a canvas layer; it says `drawn` when it shows something new, not when the camera moves */
