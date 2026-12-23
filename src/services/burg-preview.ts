@@ -1,5 +1,6 @@
 import { type Burg, Burgs } from "@/model/political/burgs-generator";
 import { errorText } from "@/utils/string-utils";
+import { Settlemaker } from "./settlemaker";
 
 interface Preview {
   link: string | null;
@@ -11,7 +12,5 @@ export function getBurgPreview(burg: Burg): Preview | Promise<Preview> {
   if (burg.link || options.map.burgs.groups.find(group => group.name === burg.group)?.preview !== "settlemaker")
     return Burgs.getPreview(burg);
 
-  return import("./settlemaker/preview")
-    .then(({ createSettlemakerPreview }) => createSettlemakerPreview(burg))
-    .catch(error => ({ link: null, preview: null, error: errorText(error) }));
+  return Settlemaker.getPreview(burg).catch(error => ({ link: null, preview: null, error: errorText(error) }));
 }

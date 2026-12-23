@@ -17,6 +17,7 @@ import { removeEmblem } from "@/renderers/draw-emblems";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Layers } from "@/renderers/layers";
 import { getBurgPreview } from "@/services/burg-preview";
+import { Settlemaker } from "@/services/settlemaker";
 import type { Market } from "@/types/economy";
 import { renderDevelopment } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -589,7 +590,7 @@ function commitPreviewTransform(): void {
 function resetPreviewZoom(): void {
   if (previewMode === "settlemaker") {
     const frame = ensureEl("burgPreviewObject").querySelector("iframe");
-    if (frame) frame.contentWindow?.postMessage({ type: "settlemaker:reset-camera" }, new URL(frame.src).origin);
+    if (frame) Settlemaker.resetCamera(frame);
     return;
   }
   previewTransform = { ...PAN_ZOOM_IDENTITY };
@@ -685,12 +686,11 @@ async function updateBurgPreview(burg: Burg): Promise<void> {
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
   clearTimeout(previewSettleTimer);
-  previewMode =
-    preview.split(/[?#]/, 1)[0] === "https://settlemaker.com/fmg"
-      ? "settlemaker"
-      : /^https?:\/\/watabou\.github\.io\//i.test(preview)
-        ? "watabou"
-        : "custom";
+  previewMode = Settlemaker.isPreview(preview)
+    ? "settlemaker"
+    : /^https?:\/\/watabou\.github\.io\//i.test(preview)
+      ? "watabou"
+      : "custom";
   frame.style.pointerEvents = previewMode === "settlemaker" ? "auto" : "none";
   if (previewMode === "settlemaker") frame.referrerPolicy = "no-referrer";
   if (previewMode === "watabou") {

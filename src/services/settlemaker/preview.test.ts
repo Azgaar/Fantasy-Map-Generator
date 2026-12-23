@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Koppen } from "@/model/physical/climate/koppen";
@@ -5,8 +6,7 @@ import { Coastline } from "@/model/physical/coastline-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { getBurgPreview } from "@/services/burg-preview";
-import original from "./fixtures/aujastaths.json";
-import { createSettlemakerPreview } from "./preview";
+import { Settlemaker } from "./index";
 
 function decode(link: string) {
   const url = new URL(link);
@@ -97,6 +97,7 @@ it("reproduces the Fornrike approaches and seed without pulling a neighbouring r
   const { link, preview } = await getBurgPreview(source);
   expect(link).toBe(preview);
   expect(link).toMatch(/^https:\/\/settlemaker\.com\/fmg\?i=/);
+  const original = JSON.parse(readFileSync("tests/fixtures/aujastaths.json", "utf8"));
   const expected = decode(original.url);
   expect(expected.seed).toBe(1522852863);
   expect(expected.burg.rivers[0].centreline).toHaveLength(84);
@@ -116,7 +117,7 @@ it.each([
   [111400, 14000],
   [114400, 14000]
 ])("leaves renderer defaults automatic for %i people", async (population, radius) => {
-  const { link } = await createSettlemakerPreview({ ...source, name: "桥港", population: population / 1000 });
+  const { link } = await Settlemaker.getPreview({ ...source, name: "桥港", population: population / 1000 });
   const { burg } = decode(link);
   expect(burg).toMatchObject({ name: "桥港", population, roadBearings: [], waterContext: { surveyRadiusM: radius } });
   for (const key of [
@@ -168,7 +169,7 @@ it("keeps genuine land approaches, route zero and terrain on each side", async (
       }
     ]
   });
-  const { burg } = decode((await createSettlemakerPreview({ ...source, port: 17, capital: 2 })).link);
+  const { burg } = decode((await Settlemaker.getPreview({ ...source, port: 17, capital: 2 })).link);
   expect(burg).toMatchObject({
     port: true,
     capital: true,
@@ -185,7 +186,7 @@ it("keeps genuine land approaches, route zero and terrain on each side", async (
 
 it("preserves long input in the fragment for preview and external navigation", async () => {
   const name = Array.from({ length: 6000 }, (_, i) => String.fromCharCode(0x4e00 + i)).join("");
-  const { link, preview } = await createSettlemakerPreview({ ...source, name });
+  const { link, preview } = await Settlemaker.getPreview({ ...source, name });
   expect(link).toBe(preview);
   expect(link).toMatch(/^https:\/\/settlemaker\.com\/fmg#i=.{8193,}$/);
   expect(decode(link).burg.name).toBe(name);

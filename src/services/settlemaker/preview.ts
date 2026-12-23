@@ -45,7 +45,7 @@ function water(burg: Burg, population: number, seaRoute: boolean) {
   };
 }
 
-export async function createSettlemakerPreview(burg: Burg) {
+export function encodeBurg(burg: Burg): Promise<string> {
   if ("flying" in burg && burg.flying) throw new Error("Settlemaker previews are unavailable for flying settlements");
   if (!burg.name?.trim()) throw new Error("Settlemaker requires a settlement name");
   const { scale, urbanization } = options.map.units.population;
@@ -74,11 +74,10 @@ export async function createSettlemakerPreview(burg: Burg) {
     roadBearings,
     ...water(burg, population, seaRoute)
   };
-  const link = await encodeUrl(input, burgSeed(burg.i));
-  return { link, preview: link };
+  return encodePayload(input, burgSeed(burg.i));
 }
 
-async function encodeUrl(burg: object, seed: number) {
+async function encodePayload(burg: object, seed: number) {
   if (typeof CompressionStream === "undefined")
     throw new Error("Settlemaker previews require browser compression support");
   const json = JSON.stringify(
@@ -93,6 +92,5 @@ async function encodeUrl(burg: object, seed: number) {
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
-  const encoded = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  return `https://settlemaker.com/fmg${encoded.length > 8192 ? "#" : "?"}i=${encoded}`;
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
