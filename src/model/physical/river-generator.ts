@@ -8,12 +8,12 @@ import type { Meaning, Named } from "@/types/names";
 import { replaceWholeWord } from "@/utils/language-utils";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
-import { meander, projectToNearestEdge } from "@/utils/path-utils";
 import { each, rw } from "@/utils/probability-utils";
 import { round } from "@/utils/string-utils";
 import { requireName, requireOneOf } from "@/utils/validation-utils";
 import { Features } from "./features-generator";
 import { Lakes } from "./lakes";
+import { RiverGeometry } from "./river-geometry";
 
 export const MIN_FLUX_TO_FORM_RIVER = 30;
 export const MIN_NAVIGABLE_FLUX = 100;
@@ -48,12 +48,7 @@ export interface LockedRiver {
   flux: number[];
 }
 
-class RiverModule {
-  private FLUX_FACTOR = 500;
-  private MAX_FLUX_WIDTH = 1;
-  private LENGTH_FACTOR = 200;
-  private LENGTH_STEP_WIDTH = 1 / this.LENGTH_FACTOR;
-  private LENGTH_PROGRESSION = [1, 1, 2, 3, 5, 8, 13, 21, 34].map(n => n / this.LENGTH_FACTOR);
+class RiverModule extends RiverGeometry {
   private lineGen = line().curve(curveBasis);
 
   riverTypes = {
@@ -676,88 +671,6 @@ class RiverModule {
     depressions && log.warn(`Unresolved depressions: ${depressions}. Edit heightmap to fix`);
   }
 
-  /** meandered course with the index of each cell's anchor among the points */
-  getCourse(riverCells: number[], riverPoints: Point[] | null = null) {
-    const { h, p } = pack.cells;
-    return meander(riverCells, p, {
-      anchors: riverPoints ?? undefined,
-      meandering: 0.5,
-      startStep: h[riverCells[0]] < 20 ? 1 : 10,
-      isWaterCell: riverCells.map(c => c !== -1 && h[c] < 20),
-      bounds: { width: options.map.graph.width, height: options.map.graph.height },
-      endDirection: this.getJoinDirection(riverCells)
-    });
-  }
-
-  // flow of the river passing through the land cell this one ends in
-  getJoinDirection(riverCells: number[]): Point | undefined {
-    const end = riverCells.at(-1)!;
-    if (end < 0 || pack.cells.h[end] < 20) return;
-
-    const owner = pack.rivers.find(river => river.i === pack.cells.r[end]); // the river holding the cell, mostly
-    const flow = owner && this.getFlowAt(owner, end);
-    if (flow) return flow;
-    for (const river of pack.rivers) {
-      const flow = this.getFlowAt(river, end);
-      if (flow) return flow;
-    }
-  }
-
-  private getFlowAt(river: River, cell: number): Point | undefined {
-    const index = river.cells?.indexOf(cell) ?? -1; // old maps hold rivers without cells
-    if (index === -1 || index === river.cells.length - 1) return;
-    const anchors = this.getRiverPoints(river.cells, river.points);
-    const [x0, y0] = anchors[Math.max(index - 1, 0)];
-    const [x1, y1] = anchors[index + 1];
-    return [x1 - x0, y1 - y0];
-  }
-
-  addMeandering(riverCells: number[], riverPoints: Point[] | null = null): [number, number, number][] {
-    const { fl } = pack.cells;
-    const { points, anchorIndices } = this.getCourse(riverCells, riverPoints);
-
-    const flux: number[] = new Array(points.length).fill(0);
-    anchorIndices.forEach((pointIndex, anchorIndex) => {
-      const cellId = riverCells[anchorIndex];
-      const fluxCell = cellId === -1 ? riverCells[anchorIndex - 1] : cellId;
-      flux[pointIndex] = fl[fluxCell] || 0;
-    });
-
-    return points.map(([x, y], idx) => [x, y, flux[idx]]);
-  }
-
-  // anchor positions per river cell (cell centers, or override anchors), with -1 cells resolved to the map edge
-  getRiverPoints(riverCells: number[], riverPoints: Point[] | null = null): Point[] {
-    if (riverPoints) return riverPoints;
-
-    const { p } = pack.cells;
-    return riverCells.map((cell, i) => {
-      if (cell === -1)
-        return projectToNearestEdge(p[riverCells[i - 1]], options.map.graph.width, options.map.graph.height);
-      return p[cell];
-    });
-  }
-
-  getOffset({
-    flux,
-    pointIndex,
-    widthFactor,
-    startingWidth
-  }: {
-    flux: number;
-    pointIndex: number;
-    widthFactor: number;
-    startingWidth: number;
-  }) {
-    if (pointIndex === 0) return startingWidth;
-
-    const fluxWidth = Math.min(flux ** 0.7 / this.FLUX_FACTOR, this.MAX_FLUX_WIDTH);
-    const lengthWidth =
-      pointIndex * this.LENGTH_STEP_WIDTH +
-      (this.LENGTH_PROGRESSION[pointIndex] || (this.LENGTH_PROGRESSION.at(-1) as number));
-    return widthFactor * (lengthWidth + fluxWidth) + startingWidth;
-  }
-
   /** where the drawn river passes a cell: course point, flow direction and half-width */
   getCrossing(river: River, cell: number): { point: Point; flow: Point; halfWidth: number } | null {
     const anchor = river.cells?.indexOf(cell) ?? -1;
@@ -910,10 +823,6 @@ class RiverModule {
   // Danube 800m, Daugava 600m, Neva 500m, Nile 450m, Don 400m, Wisla 300m, Pripyat 150m, Bug 140m, Muchavets 40m
   getWidth(offset: number) {
     return rn(this.getUnroundedWidth(offset), 2); // mouth width in km
-  }
-
-  getUnroundedWidth(offset: number) {
-    return (offset / 1.5) ** 1.8;
   }
 
   /** Rename a river; a custom label keeps its pattern when the old name stands in it as a whole word */
@@ -1155,4 +1064,4 @@ class RiverModule {
   }
 }
 
-export const Rivers = new RiverModule();
+export const Rivers = new RiverModule(() => ({ cells: pack.cells, rivers: pack.rivers, graph: options.map.graph }));

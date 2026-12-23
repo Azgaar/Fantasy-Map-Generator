@@ -47,6 +47,35 @@ export function packWaterCoordinates(polygons: Point[][]): Point[][] {
   const edges = polygons.flatMap((ring, r) =>
     ring.map((a, i) => ({ r, i, j: (i + 1) % ring.length, a, b: ring[(i + 1) % ring.length] }))
   );
+  // Disjoint bounding boxes cannot change contact even after both edges move.
+  const bounds = polygons.map(() => ({ minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }));
+  for (const { a, r } of edges) {
+    const box = bounds[r];
+    box.minX = Math.min(box.minX, a.x);
+    box.minY = Math.min(box.minY, a.y);
+    box.maxX = Math.max(box.maxX, a.x);
+    box.maxY = Math.max(box.maxY, a.y);
+  }
+  const byX = edges
+    .map(({ a, b }, i) => ({
+      i,
+      minX: Math.min(a.x, b.x),
+      maxX: Math.max(a.x, b.x),
+      minY: Math.min(a.y, b.y),
+      maxY: Math.max(a.y, b.y)
+    }))
+    .sort((a, b) => a.minX - b.minX);
+  const pairs = edges.map(() => [] as number[]);
+  const pad = 2 * WATER_COORDINATE_ERROR_M;
+  for (let i = 0; i < byX.length; i++) {
+    const a = byX[i];
+    for (let j = i + 1; j < byX.length && byX[j].minX <= a.maxX + pad; j++) {
+      const b = byX[j];
+      if (a.maxY + pad < b.minY || b.maxY + pad < a.minY) continue;
+      pairs[Math.min(a.i, b.i)].push(Math.max(a.i, b.i));
+    }
+  }
+  for (const row of pairs) row.sort((a, b) => a - b);
   let changed = true;
   while (changed) {
     changed = false;
@@ -68,7 +97,7 @@ export function packWaterCoordinates(polygons: Point[][]): Point[][] {
       }
     }
     for (let i = 0; i < edges.length; i++)
-      for (let j = i + 1; j < edges.length; j++) {
+      for (const j of pairs[i]) {
         const a = edges[i],
           b = edges[j];
         if (
@@ -83,6 +112,9 @@ export function packWaterCoordinates(polygons: Point[][]): Point[][] {
       }
     for (let r = 0; r < polygons.length; r++)
       for (let q = r + 1; q < polygons.length; q++) {
+        const a = bounds[r],
+          b = bounds[q];
+        if (a.maxX + pad < b.minX || b.maxX + pad < a.minX || a.maxY + pad < b.minY || b.maxY + pad < a.minY) continue;
         if (
           containment(polygons[r][0], polygons[q]) === containment(rounded[r][0], rounded[q]) &&
           containment(polygons[q][0], polygons[r]) === containment(rounded[q][0], rounded[r])

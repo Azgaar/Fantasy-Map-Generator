@@ -17,10 +17,8 @@ export function smoothRiverCourse(
   if (points.length < 2) return points;
   const output: RiverCurvePoint[] = [points[0]];
   const padding = points.reduce((max, p) => (Number.isFinite(p.width) ? Math.max(max, p.width) : max), 0) * 2 + 1;
-  let at: WaterPoint = points[0],
-    segment = 0;
-  const context = path();
-  const append = (controls: WaterPoint[]) => {
+  let segment = 0;
+  visitRiverCurves(points, controls => {
     const start = points[segment],
       end = points[++segment];
     // Complete-course neighbours define every tangent; distant curves need no tessellation.
@@ -34,16 +32,25 @@ export function smoothRiverCourse(
         if (parameter === 0) return;
         output.push({ ...point, width: start.width + (end.width - start.width) * parameter });
       });
+  });
+  return output;
+}
+
+export function visitRiverCurves(points: WaterPoint[], append: (controls: WaterPoint[]) => void) {
+  if (points.length < 2) return;
+  let at = points[0];
+  const context = path();
+  const draw = (controls: WaterPoint[]) => {
+    append(controls);
     at = controls.at(-1)!;
   };
   context.moveTo = (x, y) => {
     at = { x, y };
   };
-  context.lineTo = (x, y) => append([at, { x, y }]);
-  context.bezierCurveTo = (x1, y1, x2, y2, x, y) => append([at, { x: x1, y: y1 }, { x: x2, y: y2 }, { x, y }]);
+  context.lineTo = (x, y) => draw([at, { x, y }]);
+  context.bezierCurveTo = (x1, y1, x2, y2, x, y) => draw([at, { x: x1, y: y1 }, { x: x2, y: y2 }, { x, y }]);
   const curve = curveCatmullRom.alpha(0.1)(context);
   curve.lineStart();
   for (const p of points) curve.point(p.x, p.y);
   curve.lineEnd();
-  return output;
 }

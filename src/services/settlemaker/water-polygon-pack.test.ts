@@ -118,3 +118,11 @@ describe("lossless water polygon packing", () => {
 
   it("accepts empty input", () => expect(packWaterPolygons([])).toEqual([]));
 });
+
+it("keeps separate islands dry across many partially shared slabs", () => {
+  const rings = [rectangle(0, 0, 101, 1), rectangle(0, 2, 101, 3)];
+  for (let x = 0; x <= 100; x += 2) rings.push(rectangle(x, 1, x + 1, 2));
+  const result = packWaterPolygons(rings);
+  expect(area(result)).toBe(area(rings));
+  for (let x = 0; x <= 100; x++) expect(wet(result, x + 0.5, 1.5)).toBe(x % 2 === 0);
+});

@@ -5,6 +5,8 @@ import { surveyBurgWater } from "./burg-water-survey";
 import { readRoads } from "./roads";
 import { burgWaterfront } from "./waterfront";
 
+export { prepareWater } from "./burg-water-survey";
+
 function burgSeed(id: number): number {
   const key = options.map.seed + String(id).padStart(4, "0");
   let hash = 0x811c9dc5;
@@ -18,34 +20,44 @@ function surveyRadius(population: number): number {
   return 2 * Math.max(4000, Math.ceil((Math.sqrt(population * 240) + 1500) / 1000) * 1000);
 }
 
-function water(burg: Burg, population: number, seaRoute: boolean) {
+function water(burg: Burg, population: number) {
   const required = burgWaterfront(burg);
-  const survey = surveyBurgWater(
+  return surveyBurgWater(
     burg,
     pack.cells.c[burg.cell].map(id => pack.cells.r[id]).filter(Boolean),
     surveyRadius(population),
     required?.riverId,
     required?.shoreKind ? { kind: required.shoreKind, featureId: required.shoreFeatureId } : undefined
   );
+}
+
+type Survey = Awaited<ReturnType<typeof surveyBurgWater>>;
+const encoded = new WeakMap<Survey, { key: string; value: Promise<string> }>();
+
+function describeWater(burg: Burg, population: number, seaRoute: boolean, survey: Survey) {
   const waterfront = burgWaterfront(burg, survey);
   const harbourWaterKind = burg.port
     ? (waterfront?.shoreKind ?? (waterfront?.riverId ? "river" : undefined))
     : undefined;
-  const point = ({ x, y }: { x: number; y: number }) => [x, y];
   return {
     waterfront,
     harbourWaterKind,
     harbourRiverId: harbourWaterKind === "river" ? waterfront?.riverId : undefined,
     harbourSize: burg.port ? (seaRoute && population >= 5000 ? "large" : "small") : undefined,
-    waterContext: survey.waterContext,
-    ...("coastlineGeometry" in survey && {
-      coastlineGeometry: survey.coastlineGeometry.map(polygon => polygon.map(point)),
-      rivers: survey.rivers?.map(river => ({ ...river, centreline: river.centreline.map(point) }))
-    })
+    waterContext: survey.waterContext
   };
 }
 
-export function encodeBurg(burg: Burg): Promise<string> {
+function geometry(survey: Survey) {
+  if (!("coastlineGeometry" in survey)) return {};
+  const point = ({ x, y }: { x: number; y: number }) => [x, y];
+  return {
+    coastlineGeometry: survey.coastlineGeometry.map(polygon => polygon.map(point)),
+    rivers: survey.rivers?.map(river => ({ ...river, centreline: river.centreline.map(point) }))
+  };
+}
+
+export async function encodeBurg(burg: Burg): Promise<string> {
   if ("flying" in burg && burg.flying) throw new Error("Settlemaker previews are unavailable for flying settlements");
   if (!burg.name?.trim()) throw new Error("Settlemaker requires a settlement name");
   const { scale, urbanization } = options.map.units.population;
@@ -71,10 +83,20 @@ export function encodeBurg(burg: Burg): Promise<string> {
     shanty: Boolean(burg.shanty),
     capital: Boolean(burg.capital),
     ...("tradeRole" in burg && burg.tradeRole === "hub" && { trade: true }),
-    roadBearings,
-    ...water(burg, population, seaRoute)
+    roadBearings
   };
-  return encodePayload(input, burgSeed(burg.i));
+  const seed = burgSeed(burg.i);
+  const survey = await water(burg, population);
+  const context = describeWater(burg, population, seaRoute, survey);
+  const key = JSON.stringify([input, seed, context.waterfront, context.harbourSize]);
+  const cached = encoded.get(survey);
+  if (cached?.key === key) return cached.value;
+  const value = encodePayload({ ...input, ...context, ...geometry(survey) }, seed);
+  encoded.set(survey, { key, value });
+  value.catch(() => {
+    if (encoded.get(survey)?.value === value) encoded.delete(survey);
+  });
+  return value;
 }
 
 async function encodePayload(burg: object, seed: number) {
@@ -88,8 +110,13 @@ async function encodePayload(burg: object, seed: number) {
       return value;
     }
   );
-  const stream = new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"));
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  const stream = new CompressionStream("deflate-raw");
+  const writer = stream.writable.getWriter();
+  const compressed = new Response(stream.readable).arrayBuffer();
+  const [buffer] = await Promise.all([compressed, writer.write(new TextEncoder().encode(json)), writer.close()]);
+  const bytes = new Uint8Array(buffer);
+  if ("toBase64" in bytes && typeof bytes.toBase64 === "function")
+    return String(bytes.toBase64({ alphabet: "base64url", omitPadding: true }));
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

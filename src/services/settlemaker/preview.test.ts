@@ -252,3 +252,13 @@ it("keeps a custom link available when terrain cannot represent the settlement",
   const link = "https://example.org/altitude";
   expect(getBurgPreview({ ...flying, link })).toEqual({ link, preview: link });
 });
+
+it("shares an in-flight survey and encoding, but refreshes the URL when burg details change", async () => {
+  const compressor = vi.spyOn(globalThis, "CompressionStream");
+  const [a, b] = await Promise.all([Settlemaker.getPreview(source), Settlemaker.getPreview({ ...source })]);
+  expect(a).toEqual(b);
+  expect(compressor).toHaveBeenCalledTimes(1);
+  const renamed = await Settlemaker.getPreview({ ...source, name: "New Aujastaths" });
+  expect(decode(renamed.link).burg.name).toBe("New Aujastaths");
+  expect(compressor).toHaveBeenCalledTimes(2);
+});

@@ -1,7 +1,7 @@
 import type { River } from "@/model/physical/river-generator";
-import { Rivers } from "@/model/physical/river-generator";
-import type { Burg } from "@/model/political/burgs-generator";
-import { smoothRiverCourse } from "./river-curve";
+import type { RiverGeometry } from "@/model/physical/river-geometry";
+
+import { smoothRiverCourse, visitRiverCurves } from "./river-curve";
 import type { RiverSurvey, WaterPoint } from "./water-context-types";
 
 interface WidthPoint extends WaterPoint {
@@ -103,29 +103,52 @@ export function projectRiverSurvey(
 }
 
 /** The same course and cumulative discharge as drawing, with local model widths in metres. */
-export function surveyRiver(
-  river: River,
-  burg: WaterPoint,
-  metresPerMapUnit: number,
-  radiusM: number,
-  retainAvailableWidths = false
-): { rivers: RiverSurvey[]; omitted: boolean; unlocated?: boolean } {
-  if (!river.cells || river.cells.length < 2) return { rivers: [], omitted: true, unlocated: true };
+export function prepareRiver(model: RiverGeometry, river: River) {
+  const id = river.i;
+  if (!river.cells || river.cells.length < 2) return;
   const anchors = river.points?.length === river.cells.length ? river.points : undefined;
-  const course = Rivers.addMeandering(river.cells, anchors);
+  const course = model.addMeandering(river.cells, anchors);
   let flux = 0;
   const widths = course.map(([, , pointFlux], pointIndex) => {
     flux = Math.max(flux, pointFlux);
-    const offset = Rivers.getOffset({
+    const offset = model.getOffset({
       flux,
       pointIndex,
       widthFactor: river.widthFactor,
       startingWidth: river.sourceWidth
     });
-    return Rivers.getUnroundedWidth(offset) * 1000;
+    return model.getUnroundedWidth(offset) * 1000;
   });
-  if (course.some(p => !Number.isFinite(p[0]) || !Number.isFinite(p[1])))
-    return { rivers: [], omitted: true, unlocated: true };
+  if (course.length < 2 || course.some(p => !Number.isFinite(p[0]) || !Number.isFinite(p[1]))) return;
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity;
+  visitRiverCurves(
+    course.map(([x, y]) => ({ x, y })),
+    controls => {
+      for (const p of controls) {
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x);
+        maxY = Math.max(maxY, p.y);
+      }
+    }
+  );
+  const padding = widths.reduce((max, w) => (Number.isFinite(w) ? Math.max(max, w) : max), 0) * 2 + 1;
+  return { id, course, widths, padding, minX, minY, maxX, maxY };
+}
+
+type PreparedRiver = NonNullable<ReturnType<typeof prepareRiver>>;
+
+export function surveyRiver(
+  river: PreparedRiver,
+  burg: WaterPoint,
+  metresPerMapUnit: number,
+  radiusM: number,
+  retainAvailableWidths = false
+) {
+  const { course, widths } = river;
   const smooth = smoothRiverCourse(
     course.map(([x, y], i) => ({
       x: (x - burg.x) * metresPerMapUnit,
@@ -148,7 +171,7 @@ export function surveyRiver(
   } else runs.push(smooth);
   const parts = runs.map(run =>
     projectRiverSurvey(
-      river.i,
+      river.id,
       run.map(p => [p.x, p.y, 0]),
       run.map(p => p.width),
       { x: 0, y: 0 },
@@ -175,14 +198,12 @@ export function surveyRiver(
 
 /** Preserve the associated source reach even when the cartographic burg marker was shifted far away. */
 function surveyAssociatedRiver(
-  river: River,
-  burg: Burg,
+  river: PreparedRiver,
+  burg: WaterPoint,
   metresPerMapUnit: number,
   radiusM: number
 ): ReturnType<typeof surveyRiver> {
-  if (!river.cells || river.cells.length < 2) return { rivers: [], omitted: true };
-  const anchors = river.points?.length === river.cells.length ? river.points : undefined;
-  const course = Rivers.addMeandering(river.cells, anchors);
+  const { course } = river;
   let nearest: WaterPoint | undefined;
   let distance = Infinity;
   for (let i = 1; i < course.length; i++) {
@@ -210,7 +231,8 @@ function surveyAssociatedRiver(
 }
 
 export function surveyBurgRivers(
-  burg: Burg,
+  prepared: PreparedRiver[],
+  burg: WaterPoint,
   metresPerMapUnit: number,
   radiusM: number,
   expectedIds: number[] = [],
@@ -219,15 +241,33 @@ export function surveyBurgRivers(
   const rivers: RiverSurvey[] = [],
     omitted = new Set(expectedIds);
   if (requiredRiverId) omitted.add(Number(requiredRiverId));
-  for (const river of (pack.rivers ?? []).toSorted((a, b) => a.i - b.i)) {
-    const required = String(river.i) === requiredRiverId;
+  for (const river of prepared) {
+    const required = String(river.id) === requiredRiverId;
+    const range = (radiusM + river.padding) / metresPerMapUnit;
+    if (
+      !required &&
+      (river.minX > burg.x + range ||
+        river.maxX < burg.x - range ||
+        river.minY > burg.y + range ||
+        river.maxY < burg.y - range)
+    ) {
+      omitted.delete(river.id);
+      continue;
+    }
     const survey = required
       ? surveyAssociatedRiver(river, burg, metresPerMapUnit, radiusM)
       : surveyRiver(river, burg, metresPerMapUnit, radiusM);
     if (survey.omitted) {
-      if (!survey.unlocated || expectedIds.includes(river.i) || required) omitted.add(river.i);
-    } else omitted.delete(river.i);
+      omitted.add(river.id);
+    } else omitted.delete(river.id);
     rivers.push(...survey.rivers);
   }
   return { rivers, omittedRiverIds: [...omitted].sort((a, b) => a - b) };
+}
+
+export function prepareRivers(model: RiverGeometry, rivers: River[]) {
+  return rivers
+    .map(r => prepareRiver(model, r))
+    .filter(r => r !== undefined)
+    .sort((a, b) => a.id - b.id);
 }

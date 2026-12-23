@@ -1,5 +1,5 @@
 import type { Bounds } from "./shoreline-geometry";
-import { boundsOf, closestPoint, flattenCurve, parseShorePath, ShoreIndex } from "./shoreline-geometry";
+import { closestPoint, flattenCurve, parseShorePath, ShoreIndex } from "./shoreline-geometry";
 import type { MeasuredWaterContext, WaterPoint as Point, WaterSurvey } from "./water-context-types";
 import { packWaterCoordinates, WATER_COORDINATE_ERROR_M } from "./water-coordinate-pack";
 import { packWaterPolygons } from "./water-polygon-pack";
@@ -7,6 +7,8 @@ export const WATER_SURVEY_RADIUS_M = 3000;
 const FLATTENING_ERROR_M = 0.2;
 const GEOMETRY_ERROR_M = 0.5;
 const EPSILON = 1e-7;
+const PROBE_M = 0.001;
+const PROBE_RANGE_M = 4 * PROBE_M;
 
 export interface SurveyBoundary {
   id: number;
@@ -28,6 +30,7 @@ interface WaterBody {
 }
 
 const xAt = (edge: Edge, y: number) => edge.a.x + ((edge.b.x - edge.a.x) * (y - edge.a.y)) / (edge.b.y - edge.a.y);
+const samePoint = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
 const origin = { x: 0, y: 0 };
 const length = (p: Point) => Math.hypot(p.x, p.y);
 const bearing = (p: Point) => ((Math.atan2(p.x, -p.y) * 180) / Math.PI + 360) % 360;
@@ -82,55 +85,50 @@ export class WaterSurveyIndex {
     }
     const toLocal = (p: Point): Point => ({ x: (p.x - burg.x) * scale, y: (p.y - burg.y) * scale });
     const toWorld = (p: Point): Point => ({ x: p.x / scale + burg.x, y: p.y / scale + burg.y });
-    const edgesFor = (r: number): Edge[] =>
-      this.tree
-        .query({
-          minX: this.mapBounds.minX,
-          maxX: burg.x + r / scale,
-          minY: burg.y - r / scale,
-          maxY: burg.y + r / scale
-        })
-        .flatMap(curve => {
-          const flattened: Edge[] = [];
-          let previous = toLocal(curve.points[0]);
-          // Entirely west of the survey only the signed crossing count matters.
-          const points = curve.maxX < burg.x - r / scale ? [curve.points[0], curve.points.at(-1)!] : curve.points;
-          flattenCurve(points.map(toLocal), FLATTENING_ERROR_M, (point, parameter, controls) => {
-            if (parameter) {
-              const error = Math.max(
-                ...controls.map(control => {
-                  const nearest = closestPoint(control, previous, point);
-                  return Math.hypot(control.x - nearest.x, control.y - nearest.y);
-                })
-              );
-              flattened.push({ a: previous, b: point, feature: curve.feature, error, controls });
-            }
-            previous = point;
-          });
-          return flattened
-            .filter(e => e.a.x !== e.b.x || e.a.y !== e.b.y)
-            .filter(e => Math.min(e.a.y, e.b.y) <= r && Math.max(e.a.y, e.b.y) >= -r)
-            .map(e => ({
-              ...e,
-              a:
-                e.a.y < -r || e.a.y > r
-                  ? { x: xAt(e, Math.max(-r, Math.min(r, e.a.y))), y: Math.max(-r, Math.min(r, e.a.y)) }
-                  : e.a,
-              b:
-                e.b.y < -r || e.b.y > r
-                  ? { x: xAt(e, Math.max(-r, Math.min(r, e.b.y))), y: Math.max(-r, Math.min(r, e.b.y)) }
-                  : e.b
-            }));
+    const edgesFor = (r: number): Edge[] => {
+      const flattened: Edge[] = [];
+      const curves = this.tree.query({
+        minX: this.mapBounds.minX,
+        maxX: burg.x + r / scale,
+        minY: burg.y - r / scale,
+        maxY: burg.y + r / scale
+      });
+      for (const curve of curves) {
+        let previous = toLocal(curve.points[0]);
+        // Entirely west of the survey only the signed crossing count matters.
+        const points = curve.maxX < burg.x - r / scale ? [curve.points[0], curve.points.at(-1)!] : curve.points;
+        flattenCurve(points.map(toLocal), FLATTENING_ERROR_M, (point, parameter, controls) => {
+          const a = previous;
+          previous = point;
+          if (
+            !parameter ||
+            (a.x === point.x && a.y === point.y) ||
+            Math.min(a.y, point.y) > r ||
+            Math.max(a.y, point.y) < -r
+          )
+            return;
+          const edge = { a, b: point, feature: curve.feature, error: 0, controls };
+          for (const control of controls) {
+            if (control === a || control === point) continue;
+            const nearest = closestPoint(control, a, point);
+            edge.error = Math.max(edge.error, Math.hypot(control.x - nearest.x, control.y - nearest.y));
+          }
+          const clip = (p: Point) => {
+            if (Math.abs(p.y) <= r) return p;
+            const y = Math.sign(p.y) * r;
+            return { x: xAt(edge, y), y };
+          };
+          flattened.push({ ...edge, a: clip(a), b: clip(point) });
         });
-    let edges = edgesFor(radius * Math.SQRT2 + 1);
-    const bodyAt = (p: Point, all: Edge[] = edges): WaterBody | undefined => {
-      const winding = new Map<number, number>();
-      for (const edge of all) {
-        if ((edge.a.y <= p.y && edge.b.y > p.y) || (edge.b.y <= p.y && edge.a.y > p.y)) {
-          if (xAt(edge, p.y) <= p.x)
-            winding.set(edge.feature, (winding.get(edge.feature) ?? 0) + Math.sign(edge.b.y - edge.a.y));
-        }
       }
+      return flattened;
+    };
+    let edges = edgesFor(radius * Math.SQRT2 + 1);
+    const winding = new Map<number, number>();
+    const crossEdge = (edge: Edge) => {
+      winding.set(edge.feature, (winding.get(edge.feature) ?? 0) + Math.sign(edge.b.y - edge.a.y));
+    };
+    const waterAt = (p: Point): WaterBody | undefined => {
       let top: (SurveyBoundary & { order: number }) | undefined;
       for (const [id, count] of winding) {
         const feature = this.features.get(id)!;
@@ -141,11 +139,23 @@ export class WaterSurveyIndex {
       return { id: oceanAt(toWorld(p)), kind: "ocean" };
     };
 
+    const bodyAt = (p: Point, all: Edge[]): WaterBody | undefined => {
+      winding.clear();
+      for (const edge of all) {
+        if ((edge.a.y <= p.y && edge.b.y > p.y) || (edge.b.y <= p.y && edge.a.y > p.y)) {
+          if (xAt(edge, p.y) <= p.x) crossEdge(edge);
+        }
+      }
+      return waterAt(p);
+    };
     const cuts = new Set<number>([-radius, radius]);
-    const localEdges = edges.filter(e => {
-      const b = boundsOf([e.a, e.b]);
-      return b.maxX >= -radius && b.minX <= radius && b.maxY >= -radius && b.minY <= radius;
-    });
+    const localEdges = edges.filter(
+      ({ a, b }) =>
+        Math.max(a.x, b.x) >= -radius &&
+        Math.min(a.x, b.x) <= radius &&
+        Math.max(a.y, b.y) >= -radius &&
+        Math.min(a.y, b.y) <= radius
+    );
     for (const edge of localEdges) {
       for (const p of [edge.a, edge.b]) if (p.y > -radius && p.y < radius) cuts.add(p.y);
       if (edge.a.x !== edge.b.x)
@@ -156,10 +166,23 @@ export class WaterSurveyIndex {
         }
     }
     const edgeCuts = new Map<Edge, number[]>();
-    const edgeBounds = localEdges.map(edge => boundsOf([edge.a, edge.b]));
+    const edgeBounds = localEdges.map(({ a, b }) => ({
+      minX: Math.min(a.x, b.x),
+      maxX: Math.max(a.x, b.x),
+      minY: Math.min(a.y, b.y),
+      maxY: Math.max(a.y, b.y)
+    }));
     // Crossings split both the fill slabs and the exposed shore used for measurements.
-    for (let i = 0; i < localEdges.length; i++)
-      for (let j = i + 1; j < localEdges.length; j++) {
+    const ordered = localEdges
+      .map((edge, i) => ({ i, start: edgeBounds[i].minY - edge.error }))
+      .sort((a, b) => a.start - b.start);
+    for (let uIndex = 0; uIndex < ordered.length; uIndex++)
+      for (let vIndex = uIndex + 1; vIndex < ordered.length; vIndex++) {
+        const first = ordered[uIndex].i,
+          second = ordered[vIndex].i;
+        if (ordered[vIndex].start > edgeBounds[first].maxY + localEdges[first].error) break;
+        const i = Math.min(first, second),
+          j = Math.max(first, second);
         const a = localEdges[i],
           b = localEdges[j];
         const uncertainty = a.error + b.error;
@@ -182,15 +205,23 @@ export class WaterSurveyIndex {
         const t = (dx * by - dy * bx) / cross,
           u = (dx * ay - dy * ax) / cross;
         if (uncertainty) {
-          const shared = [a.a, a.b].find(p => [b.a, b.b].some(q => p.x === q.x && p.y === q.y));
+          const shared =
+            samePoint(a.a, b.a) || samePoint(a.a, b.b)
+              ? a.a
+              : samePoint(a.b, b.a) || samePoint(a.b, b.b)
+                ? a.b
+                : undefined;
+          const crossing = t > 0 && t < 1 && u > 0 && u < 1;
+          const otherA = shared === a.a ? a.b : a.a;
+          const otherB = shared && samePoint(shared, b.a) ? b.b : b.a;
+          const acute =
+            shared && (otherA.x - shared.x) * (otherB.x - shared.x) + (otherA.y - shared.y) * (otherB.y - shared.y) > 0;
+          if (shared && !crossing && !acute) continue;
           const distance = (p: Point, edge: Edge) => {
             const q = closestPoint(p, edge.a, edge.b);
             return Math.hypot(p.x - q.x, p.y - q.y);
           };
-          const crossing = t > 0 && t < 1 && u > 0 && u < 1;
           const near = Math.min(distance(a.a, b), distance(a.b, b), distance(b.a, a), distance(b.b, a));
-          const otherA = shared === a.a ? a.b : a.a;
-          const otherB = shared && shared.x === b.a.x && shared.y === b.a.y ? b.b : b.a;
           const vectors = (edge: Edge) =>
             edge.controls
               .map(p => ({ x: p.x - shared!.x, y: p.y - shared!.y }))
@@ -211,10 +242,7 @@ export class WaterSurveyIndex {
             );
           };
           // A separating line through the tip certifies that the Bezier hulls cannot cross there.
-          const foldsBack =
-            shared &&
-            (otherA.x - shared.x) * (otherB.x - shared.x) + (otherA.y - shared.y) * (otherB.y - shared.y) > 0 &&
-            !hullsSeparate();
+          const foldsBack = acute && !hullsSeparate();
           const oneSidedCurve = (curve: Edge, straight: Edge) => {
             if (straight.error) return false;
             const dx = straight.b.x - straight.a.x,
@@ -249,44 +277,59 @@ export class WaterSurveyIndex {
           edgeCuts.set(b, [...(edgeCuts.get(b) ?? [0, 1]), u]);
         }
       }
-    edges = edges.flatMap(edge => {
-      const splits = edgeCuts.get(edge);
-      if (!splits) return [edge];
-      const points = [...new Set(splits)]
-        .sort((a, b) => a - b)
-        .map(t => ({
-          x: edge.a.x + (edge.b.x - edge.a.x) * t,
-          y: edge.a.y + (edge.b.y - edge.a.y) * t
-        }));
-      return points.slice(1).map((b, i) => ({ ...edge, a: points[i], b }));
-    });
+    if (edgeCuts.size)
+      edges = edges.flatMap(edge => {
+        const splits = edgeCuts.get(edge);
+        if (!splits) return [edge];
+        const points = [...new Set(splits)]
+          .sort((a, b) => a - b)
+          .map(t => ({
+            x: edge.a.x + (edge.b.x - edge.a.x) * t,
+            y: edge.a.y + (edge.b.y - edge.a.y) * t
+          }));
+        return points.slice(1).map((b, i) => ({ ...edge, a: points[i], b }));
+      });
     const levels = [...cuts].sort((a, b) => a - b);
     const polygons: Point[][] = [];
     const bodies = new Map<string, WaterBody & { polygonIndices: number[]; closest?: Point; normal?: Point }>();
     const keyOf = (body: WaterBody) => `${body.kind}:${body.id}`;
+    const byY = edges.toSorted((a, b) => Math.min(a.a.y, a.b.y) - Math.min(b.a.y, b.b.y));
+    const edgeX = (edge: Edge | undefined, atY: number, fallback: number) =>
+      Math.max(-radius, Math.min(radius, edge ? xAt(edge, atY) : fallback));
+    const active = new Set<Edge>();
+    let cursor = 0;
     for (let i = 1; i < levels.length; i++) {
       const bottom = levels[i - 1],
         top = levels[i],
         y = (bottom + top) / 2;
       if (top - bottom < EPSILON) continue;
-      const crossings = edges
-        .filter(e => Math.min(e.a.y, e.b.y) < y && Math.max(e.a.y, e.b.y) > y)
-        .map(edge => ({ edge, x: xAt(edge, y) }))
-        .filter(c => c.x > -radius && c.x < radius)
-        .sort((a, b) => a.x - b.x);
-      const sides = [undefined, ...crossings.map(c => c.edge), undefined];
-      const xs = [-radius, ...crossings.map(c => c.x), radius];
-      for (let j = 1; j < xs.length; j++) {
-        if (xs[j] - xs[j - 1] < EPSILON) continue;
-        const body = bodyAt({ x: (xs[j] + xs[j - 1]) / 2, y });
+      while (cursor < byY.length && Math.min(byY[cursor].a.y, byY[cursor].b.y) <= y) active.add(byY[cursor++]);
+      winding.clear();
+      const crossings: { edge: Edge; x: number }[] = [];
+      for (const edge of active) {
+        if (Math.max(edge.a.y, edge.b.y) <= y) {
+          active.delete(edge);
+          continue;
+        }
+        const x = xAt(edge, y);
+        if (x <= -radius) crossEdge(edge);
+        else if (x < radius) crossings.push({ edge, x });
+      }
+      crossings.sort((a, b) => a.x - b.x);
+      for (let j = 0; j <= crossings.length; j++) {
+        const left = crossings[j - 1],
+          right = crossings[j];
+        if (left) crossEdge(left.edge);
+        const from = left?.x ?? -radius,
+          to = right?.x ?? radius;
+        if (to - from < EPSILON) continue;
+        const body = waterAt({ x: (from + to) / 2, y });
         if (!body) continue;
-        const edgeX = (edge: Edge | undefined, atY: number, fallback: number) =>
-          Math.max(-radius, Math.min(radius, edge ? xAt(edge, atY) : fallback));
         const polygon = [
-          { x: edgeX(sides[j - 1], bottom, -radius), y: bottom },
-          { x: edgeX(sides[j], bottom, radius), y: bottom },
-          { x: edgeX(sides[j], top, radius), y: top },
-          { x: edgeX(sides[j - 1], top, -radius), y: top }
+          { x: edgeX(left?.edge, bottom, -radius), y: bottom },
+          { x: edgeX(right?.edge, bottom, radius), y: bottom },
+          { x: edgeX(right?.edge, top, radius), y: top },
+          { x: edgeX(left?.edge, top, -radius), y: top }
         ].filter((p, k, all) => k === 0 || Math.hypot(p.x - all[k - 1].x, p.y - all[k - 1].y) > EPSILON);
         if (polygon.length < 3 || area(polygon) < EPSILON) continue;
         const key = keyOf(body);
@@ -297,9 +340,25 @@ export class WaterSurveyIndex {
     }
 
     const measure = (all: Edge[], limit: number) => {
+      if (!bodies.size) return;
+      const candidates = all
+        .map(edge => {
+          const nearest = closestPoint(origin, edge.a, edge.b);
+          return { edge, nearest, distance: length(nearest) };
+        })
+        .filter(c => c.distance <= limit)
+        .sort((a, b) => a.distance - b.distance);
+      // Only edges in the same horizontal strip can affect a probe or its winding count.
+      const strips: Edge[][] = Array.from({ length: Math.min(512, all.length || 1) }, () => []);
+      const strip = (y: number) =>
+        Math.max(0, Math.min(strips.length - 1, Math.floor(((y / limit + 1) * strips.length) / 2)));
       for (const edge of all) {
-        const nearest = closestPoint(origin, edge.a, edge.b);
-        if (length(nearest) > limit) continue;
+        const end = strip(Math.max(edge.a.y, edge.b.y) + PROBE_RANGE_M);
+        for (let i = strip(Math.min(edge.a.y, edge.b.y) - PROBE_RANGE_M); i <= end; i++) strips[i].push(edge);
+      }
+      const targets = [...bodies.values()];
+      for (const { edge, nearest, distance } of candidates) {
+        if (targets.every(body => body.closest && length(body.closest) <= distance)) break;
         const a = toWorld(edge.a),
           b = toWorld(edge.b);
         if (
@@ -313,16 +372,22 @@ export class WaterSurveyIndex {
         if (!size) continue;
         const mid = { x: (edge.a.x + edge.b.x) / 2, y: (edge.a.y + edge.b.y) / 2 };
         const n = { x: -dy / size, y: dx / size };
-        const probe = all.reduce((offset, other) => {
+        const nearby = strips[strip(mid.y)];
+        const probe = nearby.reduce((offset, other) => {
+          if (
+            Math.min(other.a.x, other.b.x) > mid.x + PROBE_RANGE_M ||
+            Math.max(other.a.x, other.b.x) < mid.x - PROBE_RANGE_M
+          )
+            return offset;
           const q = closestPoint(mid, other.a, other.b);
           const distance = Math.hypot(q.x - mid.x, q.y - mid.y);
           return distance > EPSILON ? Math.min(offset, distance / 4) : offset;
-        }, 0.001);
-        const left = bodyAt({ x: mid.x + n.x * probe, y: mid.y + n.y * probe }, all);
-        const right = bodyAt({ x: mid.x - n.x * probe, y: mid.y - n.y * probe }, all);
+        }, PROBE_M);
+        const left = bodyAt({ x: mid.x + n.x * probe, y: mid.y + n.y * probe }, nearby);
+        const right = bodyAt({ x: mid.x - n.x * probe, y: mid.y - n.y * probe }, nearby);
         if (!!left === !!right) continue;
         const body = bodies.get(keyOf((left ?? right)!));
-        if (!body || (body.closest && length(body.closest) <= length(nearest))) continue;
+        if (!body || (body.closest && length(body.closest) <= distance)) continue;
         body.closest = nearest;
         body.normal = left ? n : { x: -n.x, y: -n.y };
       }

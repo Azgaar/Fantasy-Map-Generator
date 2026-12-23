@@ -4,7 +4,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { River } from "@/model/physical/river-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
-import { projectRiverSurvey, surveyBurgRivers, surveyRiver } from "./river-water-survey";
+import {
+  prepareRiver,
+  prepareRivers,
+  surveyRiver as projectRiver,
+  projectRiverSurvey,
+  surveyBurgRivers as projectRivers
+} from "./river-water-survey";
+
+function surveyRiver(river: River, burg: { x: number; y: number }, scale: number, radius: number) {
+  return projectRiver(prepareRiver(Rivers, river)!, burg, scale, radius);
+}
+function surveyBurgRivers(burg: Burg, scale: number, radius: number, expected: number[], required?: string) {
+  return projectRivers(prepareRivers(Rivers, pack.rivers), burg, scale, radius, expected, required);
+}
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -321,4 +334,17 @@ describe("local model river surveys", () => {
     ).toBe(true);
     expect(projectRiverSurvey(7, [[0, 0, 0]], [20], burg, 1, 3000).omitted).toBe(true);
   });
+});
+
+it("includes a curved reach entering the survey between out-of-range anchors", () => {
+  vi.spyOn(Rivers, "addMeandering").mockReturnValue([
+    [-4000, 5000, 0],
+    [-1500, 3100, 0],
+    [1500, 3100, 0],
+    [4000, 5000, 0]
+  ]);
+  const prepared = prepareRivers(Rivers, [{ ...river, widthFactor: 0, sourceWidth: 0.01 }]);
+  const { rivers } = projectRivers(prepared, burg, 1, 3000);
+  expect(rivers).toHaveLength(1);
+  expect(rivers[0].centreline.some(point => point.y < 3000)).toBe(true);
 });
