@@ -1,7 +1,9 @@
 import { inflateRawSync } from "node:zlib";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { Coastline } from "@/model/physical/coastline-generator";
 import { Rivers } from "@/model/physical/river-generator";
+import { Burgs } from "@/model/political/burgs-generator";
 import { getBurgPreview } from "@/services/burg-preview";
 import original from "./fixtures/aujastaths.json";
 import { createSettlemakerPreview } from "./preview";
@@ -39,7 +41,7 @@ beforeEach(() => {
     map: {
       seed: "307381238",
       graph: { width: 942, height: 937 },
-      burgs: { groups: [{ name: "city", preview: "settlemaker" }] },
+      burgs: { groups: Burgs.getDefaultGroups() },
       biomes: [{ name: "Tropical rainforest" }],
       units: {
         distance: { unit: "mi", scale: 3 },
@@ -58,6 +60,7 @@ beforeEach(() => {
       r: [0, 0, 0, 0, 0],
       g: [0],
       biome: [0],
+      conf: [0],
       harbor: [],
       haven: [],
       f: [],
@@ -188,10 +191,38 @@ it("preserves long input in the fragment for preview and external navigation", a
   expect(decode(link).burg.name).toBe(name);
 });
 
+it.each(["capital", "city", "town", "village", "hamlet"])("uses Settlemaker by default for %s", async group => {
+  const { link, preview } = await getBurgPreview({ ...source, group });
+  expect(link).toMatch(/^https:\/\/settlemaker\.com\/fmg\?i=/);
+  expect(preview).toBe(link);
+});
+
+it("leaves specialist groups without a default generator", () => {
+  for (const group of ["fort", "monastery", "caravanserai", "trading_post"])
+    expect(getBurgPreview({ ...source, group })).toEqual({ link: null, preview: null });
+});
+
+it.each([
+  ["watabou-city", "city-generator"],
+  ["watabou-village", "village-generator"],
+  ["watabou-dwelling", "dwellings"]
+])("honours a stored %s selection until the user restores defaults", async (preview, path) => {
+  vi.spyOn(Koppen, "getClass").mockReturnValue("Cfb");
+  const group = options.map.burgs.groups.find(g => g.name === source.group)!;
+  group.preview = preview;
+  options.map.burgs.groups = Burgs.parseStoredGroups(JSON.stringify(options.map.burgs.groups));
+  const result = await getBurgPreview(source);
+  expect(new URL(result.link!).pathname).toBe(`/${path}/`);
+  expect(result.preview).toBe(`${result.link}&preview=1`);
+  expect(Coastline.getFeaturePath).not.toHaveBeenCalled();
+  options.map.burgs.groups = Burgs.getDefaultGroups();
+  expect((await getBurgPreview(source)).link).toMatch(/^https:\/\/settlemaker\.com\/fmg\?i=/);
+});
+
 it("respects an explicit custom URL and disabled groups without surveying", () => {
   const link = "https://example.org/town#view";
   expect(getBurgPreview({ ...source, link })).toEqual({ link, preview: link });
-  options.map.burgs.groups[0].preview = undefined;
+  options.map.burgs.groups.find(group => group.name === source.group)!.preview = undefined;
   expect(getBurgPreview(source)).toEqual({ link: null, preview: null });
   expect(Coastline.getFeaturePath).not.toHaveBeenCalled();
 });

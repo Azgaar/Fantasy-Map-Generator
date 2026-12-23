@@ -1126,9 +1126,9 @@ Groups like capital, city, town, village or fort set a burg's icon and label sty
 
 ### Can I see a city map for my burg?
 
-Yes. Click a burg to open the Burg Editor. The default previews use Watabou's City, Village and Dwellings generators. You can also set a custom link for an individual burg.
+Yes. Click a burg to open the Burg Editor. On a fresh install, capitals, cities, towns, villages and hamlets use Settlemaker. Opening a Settlemaker preview shares the settlement details, road approaches and local water geometry with settlemaker.com via a compressed URL. Scroll to zoom, drag to pan or use Reset to fit the map. Open it in a new tab for editing and export controls.
 
-To use Settlemaker, click the gear beside Group, select Settlemaker in the group's Preview generator column and click Apply. When you open a burg in that group, FMG sends its settlement details, road approaches and local water geometry to settlemaker.com in a compressed URL. Scroll to zoom, drag to pan or use Reset to fit the map. Open the preview in a new tab for editing and export controls. A custom burg link takes precedence.
+Saved maps and existing settings keep their preview choices. To change one group, click the gear beside Group, select Settlemaker or a Watabou generator under Preview generator and click Apply. Watabou offers City, Village and Dwellings. A custom link for an individual burg takes precedence. Restore followed by Apply resets the entire group configuration to the current defaults.
 
 ### How do I save my own map style?
 
