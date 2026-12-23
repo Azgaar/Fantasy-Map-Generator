@@ -140,6 +140,7 @@ export const STYLE_PRESET_LABELS: Record<string, string> = {
   watercolor: t("Watercolor"),
   frostbite: t("Frostbite"),
   gloom: t("Gloom"),
+  terracotta: t("Terracotta"),
   darkSeas: t("Dark Seas"),
   cyberpunk: t("Cyberpunk"),
   night: t("Night"),

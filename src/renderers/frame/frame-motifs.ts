@@ -291,19 +291,9 @@ export const FRAME_MOTIFS: Record<MotifId, Motif> = {
     isDirected: true
   },
   key: {
-    length: 1.2,
-    cells: [
-      {
-        fill: [
-          rect(0, 0, 0.2, 1),
-          rect(0, 0, 1, 0.2),
-          rect(0.8, 0, 0.2, 0.6),
-          rect(0.4, 0.4, 0.6, 0.2),
-          rect(0.4, 0.4, 0.2, 0.35),
-          rect(0, 0.85, 1.2, 0.15)
-        ].join("")
-      }
-    ],
+    length: 8 / 7,
+    cells: [{ fill: getMeander([0, 0], [3, 0], [3, 2], [2, 2], [2, 1], [1, 1], [1, 3], [4, 3], [4, 0]) }],
+    corner: { shape: `${rect(0, 0, 1, 1 / 7)}${rect(6 / 7, 0, 1 / 7, 1)}${rect(2 / 7, 3 / 7, 2 / 7, 2 / 7)}` },
     isDirected: true
   },
   hatching: {
@@ -536,6 +526,20 @@ function getPatches(tops: number[], bottoms: number[]): string {
 function getPanel({ length = 1, fill = "", line = "" }: Cell): Cell {
   const [move, margin] = [(path: string) => mapPathPoints(path, ([x, y]) => [rn(x + 0.15, 3), y]), 0.15];
   return { length: length + margin * 2, fill: move(fill), line: move(line) };
+}
+
+/** An unbroken line through the crossings of a grid, as wide as its gaps; column 0 ends the cell before */
+function getMeander(...points: XY[]): string {
+  const width = 1 / 7;
+  const place = ([column, row]: XY): XY => [column * 2 * width - width, row * 2 * width];
+  return points
+    .slice(1)
+    .map((point, i) => {
+      const [[x0, y0], [x1, y1]] = [place(points[i]), place(point)];
+      const x = Math.max(Math.min(x0, x1), 0);
+      return rect(x, Math.min(y0, y1), Math.max(x0, x1) + width - x, Math.abs(y1 - y0) + width);
+    })
+    .join("");
 }
 
 function repeat(count: number, get: (i: number) => string): string {

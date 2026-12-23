@@ -33,6 +33,7 @@ const SYSTEM_PRESETS = [
   "watercolor",
   "clean",
   "atlas",
+  "terracotta",
   "darkSeas",
   "cyberpunk",
   "night",

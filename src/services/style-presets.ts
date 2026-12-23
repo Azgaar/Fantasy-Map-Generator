@@ -28,6 +28,7 @@ export const SYSTEM_PRESETS = [
   "watercolor",
   "frostbite",
   "gloom",
+  "terracotta",
   "darkSeas",
   "cyberpunk",
   "night",
