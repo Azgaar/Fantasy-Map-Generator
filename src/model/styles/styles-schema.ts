@@ -1097,9 +1097,16 @@ export const stylesSchema = z.strictObject({
     )
   }),
   scaleBar: z.strictObject({
-    attrs: z.strictObject({ opacity, fill, "font-size": variant(fontSizePx, { effect: "draw" }) }),
+    attrs: z.strictObject({
+      opacity,
+      fill,
+      "font-family": variant(fontFamily, { effect: "draw" }),
+      "font-size": variant(fontSizePx, { effect: "draw" })
+    }),
     options: z.strictObject({
       barSize: number({ label: t("Bar size"), range: [0.5, 5], step: 0.1 }),
+      barColor: solidColor({ label: t("Bar color") }),
+      secondColor: solidColor({ label: t("Second color") }),
       label: text({ label: t("Label"), tip: t("Type scale bar label, leave blank to hide label") }),
       x: number({
         group: t("Position"),

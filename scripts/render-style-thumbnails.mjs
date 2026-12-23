@@ -8,7 +8,7 @@
  *
  * Usage:
  *   node scripts/render-style-thumbnails.mjs [--url http://localhost:5173/Fantasy-Map-Generator/]
- *     [--seed style-presets] [--out public/images/style-presets] [--presets ink,gloom]
+ *     [--seed style-presets-1206] [--out public/images/style-presets] [--presets ink,gloom]
  */
 
 import { spawnSync } from "node:child_process";
@@ -26,21 +26,35 @@ const CRF = 20;
 
 const SYSTEM_PRESETS = [
   "default",
+  "ink",
   "ancient",
-  "gloom",
-  "pale",
-  "light",
-  "watercolor",
+  "cinderwood",
   "clean",
   "atlas",
-  "terracotta",
+  "light",
+  "pale",
+  "watercolor",
+  "frostbite",
+  "gloom",
   "darkSeas",
   "cyberpunk",
   "night",
   "monochrome",
-  "ink",
-  "cinderwood",
-  "frostbite"
+  "manuscript",
+  "mosaic",
+  "stainedGlass",
+  "terracotta",
+  "comic",
+  "blueprint",
+  "chalkboard",
+  "notebook",
+  "granite",
+  "deco",
+  "blossom",
+  "porcelain",
+  "paperCut",
+  "embroidery",
+  "starlight"
 ];
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -51,7 +65,7 @@ function arg(name, fallback) {
 }
 
 const url = arg("url", "http://localhost:5173/Fantasy-Map-Generator/");
-const seed = arg("seed", "style-presets");
+const seed = arg("seed", "style-presets-1206");
 const out = path.resolve(repoRoot, arg("out", "public/images/style-presets"));
 const presets = arg("presets", SYSTEM_PRESETS.join(",")).split(",").filter(Boolean);
 

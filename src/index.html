@@ -207,6 +207,55 @@
             <feTurbulence baseFrequency="0.03" numOctaves="6" type="fractalNoise" />
             <feDisplacementMap scale="3" in="SourceGraphic" xChannelSelector="R" yChannelSelector="G" />
           </filter>
+          <filter id="sketch" name="Sketch">
+            <feTurbulence baseFrequency="0.027" numOctaves="2" type="fractalNoise" seed="3" result="noise" />
+            <feDisplacementMap scale="4" in="SourceGraphic" in2="noise" xChannelSelector="R" yChannelSelector="G" result="line" />
+            <feDisplacementMap scale="5" in="SourceGraphic" in2="noise" xChannelSelector="B" yChannelSelector="R" />
+            <feComponentTransfer result="again"><feFuncA type="linear" slope="0.55" /></feComponentTransfer>
+            <feMerge>
+              <feMergeNode in="again" />
+              <feMergeNode in="line" />
+            </feMerge>
+          </filter>
+          <filter id="chalk" name="Chalk">
+            <feTurbulence baseFrequency="0.9" numOctaves="1" type="fractalNoise" seed="2" result="noise" />
+            <feColorMatrix values="0 0 0 0 0, 0 0 0 0 0, 0 0 0 0 0, 0 0 0 -5 3.4" result="grain" />
+            <feDisplacementMap scale="1" in="SourceGraphic" in2="noise" xChannelSelector="R" yChannelSelector="G" />
+            <feComposite in2="grain" operator="in" />
+          </filter>
+          <filter id="crayon" name="Crayon" filterUnits="userSpaceOnUse" x="0" y="0" width="100000" height="100000">
+            <feImage href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%22240%22 viewBox=%220 0 60 60%22%3E%3Cpath d=%22M0 0H60V60H0Z%22 opacity=%22.3%22/%3E%3Cg stroke=%22%23000%22%3E%3Cpath d=%22M-66 66l72-72M-12 66l72-72M-6 66l72-72M48 66l72-72%22 opacity=%22.95%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M-63 66l72-72M-60 66l72-72M-36 66l72-72M-30 66l72-72M-15 66l72-72M-9 66l72-72M-3 66l72-72M0 66l72-72M24 66l72-72M30 66l72-72M45 66l72-72M51 66l72-72%22 opacity=%22.6%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M-57 66l72-72M-51 66l72-72M3 66l72-72M9 66l72-72%22 opacity=%22.8%22 stroke-width=%221.3%22/%3E%3Cpath d=%22M-54 66l72-72M-42 66l72-72M-21 66l72-72M-18 66l72-72M6 66l72-72M18 66l72-72M39 66l72-72M42 66l72-72%22 opacity=%22.8%22 stroke-width=%221.9%22/%3E%3Cpath d=%22M-48 66l72-72M-24 66l72-72M12 66l72-72M36 66l72-72%22 opacity=%22.6%22 stroke-width=%221.9%22/%3E%3Cpath d=%22M-45 66l72-72M15 66l72-72%22 opacity=%22.95%22 stroke-width=%221.3%22/%3E%3Cpath d=%22M-39 66l72-72M-27 66l72-72M21 66l72-72M33 66l72-72%22 opacity=%22.95%22 stroke-width=%221.9%22/%3E%3Cpath d=%22M-33 66l72-72M27 66l72-72%22 opacity=%22.8%22 stroke-width=%221.6%22/%3E%3C/g%3E%3C/svg%3E" x="0" y="0" width="60" height="60" preserveAspectRatio="none" />
+            <feTile result="hatch" />
+            <feTurbulence baseFrequency="0.02" numOctaves="3" type="fractalNoise" seed="8" result="bend" />
+            <feDisplacementMap scale="6" in="hatch" in2="bend" xChannelSelector="R" yChannelSelector="G" result="strokes" />
+            <feComposite in="SourceGraphic" in2="strokes" operator="in" />
+          </filter>
+          <filter id="embroidery" name="Embroidery" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+            <feTurbulence baseFrequency="0.12 0.75" numOctaves="2" type="fractalNoise" seed="6" />
+            <feColorMatrix values="0 0 0 0 0, 0 0 0 0 0, 0 0 0 0 0.05, 0 0 0 -7 3.7" result="gaps" />
+            <feComposite in="gaps" in2="SourceGraphic" operator="in" />
+            <feComponentTransfer result="shadow"><feFuncA type="linear" slope="0.22" /></feComponentTransfer>
+            <feMerge>
+              <feMergeNode in="SourceGraphic" />
+              <feMergeNode in="shadow" />
+            </feMerge>
+          </filter>
+          <filter id="glass" name="Glass" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+            <feTurbulence baseFrequency="0.035 0.009" numOctaves="3" type="fractalNoise" seed="4" />
+            <feColorMatrix values="0 0 0 0 1, 0 0 0 0 1, 0 0 0 0 0.9, 0 0 0 -5 2.7" result="light" />
+            <feColorMatrix in="SourceGraphic" type="saturate" values="2.6" />
+            <feComponentTransfer result="pane">
+              <feFuncR type="linear" slope="0.86" intercept="-0.02" />
+              <feFuncG type="linear" slope="0.86" intercept="-0.02" />
+              <feFuncB type="linear" slope="0.86" intercept="-0.02" />
+            </feComponentTransfer>
+            <feComposite in="light" in2="SourceGraphic" operator="in" />
+            <feComponentTransfer result="shine"><feFuncA type="linear" slope="0.26" /></feComponentTransfer>
+            <feMerge>
+              <feMergeNode in="pane" />
+              <feMergeNode in="shine" />
+            </feMerge>
+          </filter>
           <filter id="turbulence" name="Turbulence">
             <feTurbulence baseFrequency="0.1" numOctaves="3" type="fractalNoise" />
             <feDisplacementMap scale="10" in="SourceGraphic" xChannelSelector="R" yChannelSelector="G" />

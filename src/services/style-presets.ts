@@ -28,11 +28,25 @@ export const SYSTEM_PRESETS = [
   "watercolor",
   "frostbite",
   "gloom",
-  "terracotta",
   "darkSeas",
   "cyberpunk",
   "night",
-  "monochrome"
+  "monochrome",
+  "manuscript",
+  "mosaic",
+  "stainedGlass",
+  "terracotta",
+  "comic",
+  "blueprint",
+  "chalkboard",
+  "notebook",
+  "granite",
+  "deco",
+  "blossom",
+  "porcelain",
+  "paperCut",
+  "embroidery",
+  "starlight"
 ] as readonly string[];
 
 export const CUSTOM_PREFIX = "fmg-style-";

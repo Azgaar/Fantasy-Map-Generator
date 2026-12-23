@@ -1,5 +1,6 @@
 // The title of the map frame: its text is measured on the page, its box is cut to it
 import type { Layer } from "@/renderers/layer";
+import { redrawWithFont } from "@/renderers/redraw-with-font";
 import { rn } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
 import { getTitleBox, type TitleBox } from "./title-box";
@@ -62,15 +63,4 @@ function placeBox({ body, over }: TitleBox, room: Room): string {
   const fromEdge = Math.max(room.middle + shift, 1);
   const y = row === "top" ? fromEdge : room.height - fromEdge - height * scale;
   return `translate(${rn(x + over.side * scale, 2)} ${rn(y + over.top * scale, 2)}) scale(${rn(scale, 3)})`;
-}
-
-const requestedFonts = new Set<string>();
-
-/** The box is cut to the text, so it is cut again once the font is there */
-function redrawWithFont(family: string, title: string, layer: Layer): void {
-  if (requestedFonts.has(family)) return;
-  requestedFonts.add(family);
-  const font = `16px "${family}"`;
-  if (document.fonts.check(font, title)) return;
-  void document.fonts.load(font, title).then(() => layer.params.draw?.(layer));
 }

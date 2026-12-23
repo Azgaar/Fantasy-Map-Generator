@@ -1,16 +1,5 @@
 Version 1.153.0 adds engraved terrain and water effects, illustrated icons and more label styling. These controls change the map's appearance and are saved with its style.
 
-## Start with a preset
-
-Choose a preset at the top of the **Style** tab:
-
-- **Ink** uses a black-and-white engraved look.
-- **Cinderwood** combines warm parchment, illustrated relief and settlement icons.
-- **Terracotta** is painted like an ancient Greek vase: clay land in a black glaze sea, with chiselled lettering. Turn on the **Frame** layer to see its Greek key border.
-- **Frostbite** uses a cold palette, straight strokes over the sea and shadowed labels.
-
-A preset replaces the map's style settings. Use **+** beside the preset selector to save your current style first if you want to return to it. You can adjust the following controls with any preset.
-
 ## Hachures
 
 1. Enable the **Heightmap** layer in the Layers tab.

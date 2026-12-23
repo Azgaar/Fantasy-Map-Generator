@@ -19,5 +19,17 @@ export const OCEAN_PATTERNS = {
   "./images/pattern6.png": `${t("Pattern")} 6`,
   "./images/kiwiroo.png": "Kiwiroo",
   "./images/waves.png": t("Waves"),
-  "./images/whitecaps.png": t("Whitecaps")
+  "./images/whitecaps.png": t("Whitecaps"),
+  "./images/painted-waves.svg": `${t("Waves")} 2`,
+  "./images/mosaic.svg": t("Mosaic"),
+  "./images/leadlight.svg": t("Stained Glass"),
+  "./images/halftone.svg": t("Dots"),
+  "./images/grid.svg": t("Grid"),
+  "./images/ruled.svg": t("Notebook"),
+  "./images/stars.svg": t("Starlight"),
+  "./images/weave.svg": t("Embroidery"),
+  "./images/scales.svg": `${t("Waves")} 3`,
+  "./images/petals.svg": t("Blossom"),
+  "./images/granite.webp": t("Granite"),
+  "./images/chalk-dust.webp": t("Chalkboard")
 };

@@ -54,9 +54,9 @@
           "anchors": {
             "attrs": {
               "opacity": 1,
-              "fill": "#1a1210",
+              "fill": "#f3dfbd",
               "fill-opacity": 1,
-              "stroke": "#f3dfbd",
+              "stroke": "#1a1210",
               "stroke-opacity": null,
               "stroke-width": 0.5,
               "stroke-dasharray": null,
@@ -96,9 +96,9 @@
           "anchors": {
             "attrs": {
               "opacity": 1,
-              "fill": "#1a1210",
+              "fill": "#f3dfbd",
               "fill-opacity": 1,
-              "stroke": "#f3dfbd",
+              "stroke": "#1a1210",
               "stroke-opacity": null,
               "stroke-width": 0.5,
               "stroke-dasharray": null,
@@ -138,9 +138,9 @@
           "anchors": {
             "attrs": {
               "opacity": 1,
-              "fill": "#1a1210",
+              "fill": "#f3dfbd",
               "fill-opacity": 1,
-              "stroke": "#f3dfbd",
+              "stroke": "#1a1210",
               "stroke-opacity": null,
               "stroke-width": 0.5,
               "stroke-dasharray": null,
@@ -180,9 +180,9 @@
           "anchors": {
             "attrs": {
               "opacity": 1,
-              "fill": "#1a1210",
+              "fill": "#f3dfbd",
               "fill-opacity": 1,
-              "stroke": "#f3dfbd",
+              "stroke": "#1a1210",
               "stroke-opacity": null,
               "stroke-width": 0.5,
               "stroke-dasharray": null,
@@ -222,9 +222,9 @@
           "anchors": {
             "attrs": {
               "opacity": 1,
-              "fill": "#1a1210",
+              "fill": "#f3dfbd",
               "fill-opacity": 1,
-              "stroke": "#f3dfbd",
+              "stroke": "#1a1210",
               "stroke-opacity": null,
               "stroke-width": 0.5,
               "stroke-dasharray": null,
@@ -264,9 +264,9 @@
           "anchors": {
             "attrs": {
               "opacity": 1,
-              "fill": "#1a1210",
+              "fill": "#f3dfbd",
               "fill-opacity": 1,
-              "stroke": "#f3dfbd",
+              "stroke": "#1a1210",
               "stroke-opacity": null,
               "stroke-width": 0.5,
               "stroke-dasharray": null,
@@ -306,9 +306,9 @@
           "anchors": {
             "attrs": {
               "opacity": 1,
-              "fill": "#1a1210",
+              "fill": "#f3dfbd",
               "fill-opacity": 1,
-              "stroke": "#f3dfbd",
+              "stroke": "#1a1210",
               "stroke-opacity": null,
               "stroke-width": 0.5,
               "stroke-dasharray": null,
@@ -348,9 +348,9 @@
           "anchors": {
             "attrs": {
               "opacity": 1,
-              "fill": "#1a1210",
+              "fill": "#f3dfbd",
               "fill-opacity": 1,
-              "stroke": "#f3dfbd",
+              "stroke": "#1a1210",
               "stroke-opacity": null,
               "stroke-width": 0.5,
               "stroke-dasharray": null,
@@ -390,9 +390,9 @@
           "anchors": {
             "attrs": {
               "opacity": 1,
-              "fill": "#1a1210",
+              "fill": "#f3dfbd",
               "fill-opacity": 1,
-              "stroke": "#f3dfbd",
+              "stroke": "#1a1210",
               "stroke-opacity": null,
               "stroke-width": 0.5,
               "stroke-dasharray": null,
@@ -429,7 +429,7 @@
         "attrs": {
           "opacity": 1,
           "stroke": "#f3dfbd",
-          "stroke-width": 0.6,
+          "stroke-width": 0.5,
           "filter": null
         }
       },
@@ -437,7 +437,7 @@
         "attrs": {
           "opacity": 1,
           "stroke": "#f3dfbd",
-          "stroke-width": 0.4,
+          "stroke-width": 0.3,
           "filter": null
         }
       }
@@ -645,7 +645,7 @@
           "text": "",
           "case": "uppercase",
           "position": "top-center",
-          "shift": 11,
+          "shift": 22,
           "shape": "scroll",
           "padding": 4,
           "background": "#f3dfbd",
@@ -836,7 +836,7 @@
           "fill-opacity": null,
           "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.8,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -845,18 +845,18 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.1,
-          "style": "transform: translate(0em, 0.75em)",
+          "style": "text-shadow: #1a1210 1px 1px 0, #1a1210 -1px 1px 0, #1a1210 1px -1px 0, #1a1210 -1px -1px 0; transform: translate(0em, 0.95em)",
           "filter": null
         }
       },
       "city": {
         "attrs": {
           "opacity": 1,
-          "fill": "#1a1210",
+          "fill": "#f3dfbd",
           "fill-opacity": null,
-          "stroke": "#e0a272",
+          "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.9,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -865,18 +865,18 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.05,
-          "style": "transform: translate(0em, 0.75em)",
+          "style": "text-shadow: #1a1210 1px 1px 0, #1a1210 -1px 1px 0, #1a1210 1px -1px 0, #1a1210 -1px -1px 0; transform: translate(0em, 0.95em)",
           "filter": null
         }
       },
       "town": {
         "attrs": {
           "opacity": 1,
-          "fill": "#1a1210",
+          "fill": "#f3dfbd",
           "fill-opacity": null,
-          "stroke": "#e0a272",
+          "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.7,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -885,18 +885,18 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.05,
-          "style": "transform: translate(0em, 0.75em)",
+          "style": "text-shadow: #1a1210 0.7px 0.7px 0, #1a1210 -0.7px 0.7px 0, #1a1210 0.7px -0.7px 0, #1a1210 -0.7px -0.7px 0; transform: translate(0em, 1em)",
           "filter": null
         }
       },
       "village": {
         "attrs": {
           "opacity": 1,
-          "fill": "#1a1210",
+          "fill": "#f3dfbd",
           "fill-opacity": null,
-          "stroke": "#e0a272",
+          "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.5,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -905,18 +905,18 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.05,
-          "style": "transform: translate(0em, 0.75em)",
+          "style": "text-shadow: #1a1210 0.7px 0.7px 0, #1a1210 -0.7px 0.7px 0, #1a1210 0.7px -0.7px 0, #1a1210 -0.7px -0.7px 0; transform: translate(0em, 1em)",
           "filter": null
         }
       },
       "hamlet": {
         "attrs": {
           "opacity": 1,
-          "fill": "#1a1210",
+          "fill": "#f3dfbd",
           "fill-opacity": null,
-          "stroke": "#e0a272",
+          "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.5,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -925,18 +925,18 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.05,
-          "style": "transform: translate(0em, 0.75em)",
+          "style": "text-shadow: #1a1210 0.7px 0.7px 0, #1a1210 -0.7px 0.7px 0, #1a1210 0.7px -0.7px 0, #1a1210 -0.7px -0.7px 0; transform: translate(0em, 1.05em)",
           "filter": null
         }
       },
       "fort": {
         "attrs": {
           "opacity": 1,
-          "fill": "#1a1210",
+          "fill": "#f3dfbd",
           "fill-opacity": null,
-          "stroke": "#e0a272",
+          "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.5,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -945,18 +945,18 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.05,
-          "style": "transform: translate(0em, 0.75em)",
+          "style": "text-shadow: #1a1210 0.7px 0.7px 0, #1a1210 -0.7px 0.7px 0, #1a1210 0.7px -0.7px 0, #1a1210 -0.7px -0.7px 0; transform: translate(0em, 1.05em)",
           "filter": null
         }
       },
       "monastery": {
         "attrs": {
           "opacity": 1,
-          "fill": "#1a1210",
+          "fill": "#f3dfbd",
           "fill-opacity": null,
-          "stroke": "#e0a272",
+          "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.5,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -965,18 +965,18 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.05,
-          "style": "transform: translate(0em, 0.75em)",
+          "style": "text-shadow: #1a1210 0.7px 0.7px 0, #1a1210 -0.7px 0.7px 0, #1a1210 0.7px -0.7px 0, #1a1210 -0.7px -0.7px 0; transform: translate(0em, 1.05em)",
           "filter": null
         }
       },
       "caravanserai": {
         "attrs": {
           "opacity": 1,
-          "fill": "#1a1210",
+          "fill": "#f3dfbd",
           "fill-opacity": null,
-          "stroke": "#e0a272",
+          "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.5,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -985,18 +985,18 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.05,
-          "style": "transform: translate(0em, 0.75em)",
+          "style": "text-shadow: #1a1210 0.7px 0.7px 0, #1a1210 -0.7px 0.7px 0, #1a1210 0.7px -0.7px 0, #1a1210 -0.7px -0.7px 0; transform: translate(0em, 1.05em)",
           "filter": null
         }
       },
       "trading_post": {
         "attrs": {
           "opacity": 1,
-          "fill": "#1a1210",
+          "fill": "#f3dfbd",
           "fill-opacity": null,
-          "stroke": "#e0a272",
+          "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.5,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1005,7 +1005,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.05,
-          "style": "transform: translate(0em, 0.75em)",
+          "style": "text-shadow: #1a1210 0.7px 0.7px 0, #1a1210 -0.7px 0.7px 0, #1a1210 0.7px -0.7px 0, #1a1210 -0.7px -0.7px 0; transform: translate(0em, 1.05em)",
           "filter": null
         }
       },
@@ -1016,7 +1016,7 @@
           "fill-opacity": null,
           "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 2.2,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1025,7 +1025,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 2,
-          "style": "text-transform: uppercase",
+          "style": "text-shadow: #1a1210 1px 1px 0, #1a1210 -1px 1px 0, #1a1210 1px -1px 0, #1a1210 -1px -1px 0; text-transform: uppercase",
           "filter": null
         }
       },
@@ -1036,7 +1036,7 @@
           "fill-opacity": null,
           "stroke": "#e8b184",
           "stroke-opacity": null,
-          "stroke-width": 0.7,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1045,18 +1045,18 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.5,
-          "style": null,
+          "style": "text-shadow: #e8b184 1px 1px 0, #e8b184 -1px 1px 0, #e8b184 1px -1px 0, #e8b184 -1px -1px 0",
           "filter": null
         }
       },
       "route": {
         "attrs": {
           "opacity": 1,
-          "fill": "#1a1210",
+          "fill": "#f3dfbd",
           "fill-opacity": null,
-          "stroke": "#e0a272",
+          "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.35,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1065,7 +1065,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.1,
-          "style": null,
+          "style": "text-shadow: #1a1210 0.7px 0.7px 0, #1a1210 -0.7px 0.7px 0, #1a1210 0.7px -0.7px 0, #1a1210 -0.7px -0.7px 0",
           "filter": null
         }
       },
@@ -1076,7 +1076,7 @@
           "fill-opacity": null,
           "stroke": "#e0a272",
           "stroke-opacity": null,
-          "stroke-width": 0.35,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1085,7 +1085,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.1,
-          "style": null,
+          "style": "text-shadow: #e0a272 0.7px 0.7px 0, #e0a272 -0.7px 0.7px 0, #e0a272 0.7px -0.7px 0, #e0a272 -0.7px -0.7px 0",
           "filter": null
         }
       },
@@ -1096,7 +1096,7 @@
           "fill-opacity": null,
           "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 1.54,
+          "stroke-width": 0,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1105,7 +1105,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 1,
-          "style": "text-transform: uppercase",
+          "style": "text-shadow: #1a1210 1px 1px 0, #1a1210 -1px 1px 0, #1a1210 1px -1px 0, #1a1210 -1px -1px 0; text-transform: uppercase",
           "filter": null
         }
       }
@@ -1120,7 +1120,7 @@
           "fill-opacity": null,
           "stroke": "#f3dfbd",
           "stroke-opacity": null,
-          "stroke-width": 0.4,
+          "stroke-width": 0.16,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1143,7 +1143,7 @@
           "fill-opacity": null,
           "stroke": "#f3dfbd",
           "stroke-opacity": null,
-          "stroke-width": 0.4,
+          "stroke-width": 0.16,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1166,7 +1166,7 @@
           "fill-opacity": null,
           "stroke": "#f3dfbd",
           "stroke-opacity": null,
-          "stroke-width": 0.4,
+          "stroke-width": 0.16,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1189,7 +1189,7 @@
           "fill-opacity": null,
           "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.4,
+          "stroke-width": 0.16,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1212,7 +1212,7 @@
           "fill-opacity": null,
           "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 1,
+          "stroke-width": 0.4,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1235,7 +1235,7 @@
           "fill-opacity": null,
           "stroke": "#1a1210",
           "stroke-opacity": null,
-          "stroke-width": 0.4,
+          "stroke-width": 0.16,
           "stroke-dasharray": null,
           "stroke-linecap": null,
           "stroke-linejoin": null,
@@ -1333,7 +1333,7 @@
         "render": true,
         "count": 2,
         "spacing": 1.2,
-        "width": 0.4,
+        "width": 0.25,
         "color": "#d07b46",
         "shore": "#1a1210",
         "shade": 0,
@@ -1519,7 +1519,7 @@
           "opacity": 0.95,
           "stroke": "#7d2418",
           "stroke-opacity": null,
-          "stroke-width": 0.7,
+          "stroke-width": 0.6,
           "stroke-dasharray": null,
           "stroke-linecap": "round",
           "stroke-linejoin": null,
@@ -1532,7 +1532,7 @@
           "opacity": 0.9,
           "stroke": "#7d2418",
           "stroke-opacity": null,
-          "stroke-width": 0.35,
+          "stroke-width": 0.32,
           "stroke-dasharray": ".8 1",
           "stroke-linecap": "butt",
           "stroke-linejoin": null,
@@ -1572,10 +1572,13 @@
     "attrs": {
       "opacity": 1,
       "fill": "#f3dfbd",
-      "font-size": "11px"
+      "font-family": "Cagliostro",
+      "font-size": "12px"
     },
     "options": {
       "barSize": 2,
+      "barColor": "#d07b46",
+      "secondColor": "#7d2418",
       "label": "",
       "x": 99,
       "y": 99
@@ -1583,18 +1586,18 @@
     "groups": {
       "back": {
         "attrs": {
-          "opacity": 0.85,
+          "opacity": 1,
           "fill": "#1a1210",
           "fill-opacity": null,
           "stroke": "#d07b46",
-          "stroke-width": 1.2,
+          "stroke-width": 1.5,
           "filter": null
         },
         "options": {
-          "top": 18,
-          "right": 15,
+          "top": 24,
+          "right": 17,
           "bottom": 15,
-          "left": 10
+          "left": 12
         }
       }
     }

@@ -294,5 +294,138 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
         "#19e3ff"
       )
     }
+  ),
+  tesserae: frame(
+    { ...sheet(0, "#f3e8cc"), spacing: 0 },
+    {
+      outer: line("single", 4, "#5b1a12"),
+      trim: pattern("squares", 4.6, 0.46, { fill: "#fbf4e0", line: "#5b1a12", weight: 0.7, ground: "#5b1a12" }),
+      band: pattern("tiles", 24, 1, {
+        fill: "#8c2a1b",
+        accent: "#1c7192",
+        line: "#4a2a1c",
+        weight: 0.45,
+        ground: "#f1dfae"
+      }),
+      inner: line("single", 3, "#5b1a12"),
+      title: title("square", ["#f3e8cc", "#5b1a12", "thickThin", 6], ["Cinzel", 24, 3], {
+        case: "uppercase",
+        padding: 9,
+        shift: 30
+      })
+    }
+  ),
+  crowstep: frame(
+    { ...sheet(0, "#efe6d2"), spacing: 0 },
+    {
+      outer: line("single", 3, "#1f1d1b"),
+      band: pattern("tilesTriangles", 21, 1, {
+        fill: "#1f1d1b",
+        accent: "#b5532f",
+        line: "#6e6455",
+        weight: 0.4,
+        ground: "#efe6d2"
+      }),
+      inner: line("single", 3, "#1f1d1b"),
+      title: title("notched", ["#efe6d2", "#1f1d1b", "single", 3], ["Forum", 24, 4], { case: "uppercase", shift: 24 })
+    }
+  ),
+  vine: frame(
+    { ...sheet(0, "#f2e2bb"), spacing: 0 },
+    {
+      outer: line("thickThin", 6, "#b98a2a"),
+      band: pattern("vine", 26, 1, {
+        fill: "#24508f",
+        accent: "#d9a52f",
+        line: "#4a2413",
+        weight: 0.8,
+        ground: "#f2e2bb"
+      }),
+      inner: line("thinThick", 6, "#b98a2a"),
+      title: title(
+        "scroll",
+        ["#f6ebcc", "#4a2413", "single", 1.5],
+        ["UnifrakturMaguntia", 34],
+        { padding: 5, shift: 29 },
+        "#b3201a"
+      )
+    }
+  ),
+  fans: frame(
+    { ...sheet(0, "#0f1010"), spacing: 2 },
+    {
+      outer: line("thickThin", 6, "#d8b25a"),
+      band: pattern("fans", 20, 1.1, { fill: "#d8b25a", accent: "#2f8f80", ground: "#0f1010" }),
+      inner: line("single", 1.5, "#d8b25a"),
+      title: title(
+        "hexagon",
+        ["#0f1010", "#d8b25a", "double", 5],
+        ["Cagliostro", 25, 6],
+        { case: "uppercase", padding: 9, shift: 26 },
+        "#f4d58a"
+      )
+    }
+  ),
+  carpet: frame(
+    { ...sheet(0, "#efdfba"), spacing: 0 },
+    {
+      outer: line("single", 3, "#1f2c55"),
+      trim: pattern("triangles", 6, 1.2, { fill: "#efdfba", ground: "#1f2c55" }),
+      band: pattern("framedDiamonds", 20, 1.3, {
+        fill: "#e3b04b",
+        accent: "#efdfba",
+        line: "#1f2c55",
+        ground: "#8c1d26"
+      }),
+      inner: line("single", 3, "#1f2c55"),
+      title: title(
+        "hexagon",
+        ["#1f2c55", "#e3b04b", "double", 4],
+        ["Almendra SC", 26, 2],
+        { padding: 7, shift: 29 },
+        "#f6ead0"
+      )
+    }
+  ),
+  crossStitch: frame(
+    { ...sheet(0, "#f0e6d0") },
+    {
+      outer: line("single", 1.4, "#b8322f", "4 2.5"),
+      band: pattern("crosses", 15, 1, { fill: "#b8322f", ground: "#f0e6d0" }),
+      inner: line("single", 1.4, "#b8322f", "4 2.5"),
+      title: title("ribbon", ["#b8322f", "#7e1d1c", "single", 1.5], ["Dancing Script", 28], { shift: 22 }, "#fbf5e6")
+    }
+  ),
+  porcelain: frame(sheet(0, "#fdfefe"), {
+    outer: line("thickThin", 5, "#1d3f9c"),
+    band: pattern("lace", 16, 1.3, { fill: "#1d3f9c", ground: "#fdfefe" }),
+    inner: line("double", 4, "#1d3f9c"),
+    title: title("scalloped", ["#fdfefe", "#1d3f9c", "double", 4], ["Macondo", 27, 1], { padding: 8, shift: 26 })
+  }),
+  redSeal: frame(sheet(10, "#f3e8cf"), {
+    outer: line("single", 2.5, "#182a40"),
+    corners: ornament("weave", 2.2, { fill: "#f8f0dc", line: "#c43a25", ground: "#c43a25" }, "square"),
+    title: title(
+      "square",
+      ["#c43a25", "#f3e8cf", "single", 2],
+      ["Kaushan Script", 26],
+      { position: "top-right", padding: 8, shift: 13 },
+      "#f8f0dc"
+    )
+  }),
+  runestone: frame(
+    { ...sheet(0, "#9b9994"), spacing: 0 },
+    {
+      outer: line("single", 3, "#1a1b1d"),
+      band: pattern("runes", 22, 1, { fill: "#a12313", line: "#a12313", weight: 1.5, ground: "#b9b6b0" }),
+      inner: line("single", 3, "#1a1b1d"),
+      title: title(
+        "chamfered",
+        ["#b9b6b0", "#1a1b1d", "single", 3],
+        ["Kelly Slab", 28, 4],
+        { case: "uppercase", padding: 8, shift: 24 },
+        "#8f1a0c"
+      )
+    }
   )
 };

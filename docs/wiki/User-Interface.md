@@ -233,7 +233,7 @@ For example, the "Rivers" layer will display the rivers on the map. Clicking aga
 
 Some full-map layers, such as Heightmap, Biomes, and Texture, compete for the same visual area; opacity, clipping, and layer order determine how they combine.
 
-The sort button at the end of the *Layers preset* row opens the layer order, where you drag the layers to change their display order.
+The sort button at the end of the _Layers preset_ row opens the layer order, where you drag the layers to change their display order.
 
 When a certain layer is pressed, and you hover over some element in the map that is relevant to the layer, the lower label will display relevant information. For example, if the Heightmap layer is on, hovering over a cell will display its height.
 
@@ -445,7 +445,7 @@ The preset button shows the current preset and allows you to choose a set of des
 
 Each of those sets defines its design settings for each of the elements, for example the ancient preset defines the texture of the land to be with the image setting to be ancient small, and the Clipping setting to be No clipping.
 
-Available presets: default, ancient, gloom, pale, light, watercolor, clean, atlas, terracotta, darkSeas, cyberpunk, night, monochrome, ink, cinderwood and frostbite. The **+** button saves the current style as a custom preset.
+Available presets: Default, Ink, Ancient, Cinderwood, Clean, Atlas, Light, Pale, Watercolor, Frostbite, Gloom, Dark Seas, Cyberpunk, Night, Monochrome, Manuscript, Mosaic, Stained Glass, Terracotta, Comic, Blueprint, Chalkboard, Notebook, Granite, Deco, Blossom, Porcelain, Paper Cut, Embroidery and Starlight. The **+** button saves the current style as a custom preset.
 
 Clicking the preset button opens the **Style presets** dialog: a gallery with a screenshot of every system preset (all rendered from the same map), the current one outlined. Clicking a card applies the preset, and the dialog stays open. Custom presets are listed with a neutral tile; hover one and click its trash button to remove it.
 

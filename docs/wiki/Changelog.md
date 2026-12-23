@@ -14,10 +14,10 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 
 **[1.164.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.164.0) - 2026-12-22**:
 
-- Frame layer: a decorative border around the map
-- Terracotta style preset: a map painted like an ancient Greek vase
 - Faster zoom: relief, ocean, icons and markers are drawn on the GPU
 - Smaller files: .map doesn't contain rendered map anymore
+- Frame layer: a decorative border around the map
+- Fourteen new style presets
 
 **[1.163.2](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.163.2) - 2026-12-21**:
 

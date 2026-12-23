@@ -1554,10 +1554,13 @@
     "attrs": {
       "opacity": 1,
       "fill": "#f6f6f6",
+      "font-family": "Georgia",
       "font-size": "10px"
     },
     "options": {
       "barSize": 2,
+      "barColor": "#3d3d3d",
+      "secondColor": "#ffffff",
       "label": "",
       "x": 99,
       "y": 99

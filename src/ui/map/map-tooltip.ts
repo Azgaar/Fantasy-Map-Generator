@@ -75,7 +75,7 @@ addStyle(
 );
 
 export function handleMouseMove(event: MouseEvent | TouchEvent): void {
-  if (!pack.cells?.p) return;
+  if (!pack.cells?.province) return; // not generated yet: the run pauses midway to load name bases
 
   const point = getMapPoint(event);
   const cellId = Pack.findCell(point[0], point[1]);

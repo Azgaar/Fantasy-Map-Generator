@@ -41,6 +41,8 @@ const X_CROSS = `${poly([0.2, 0.26], [0.26, 0.2], [0.8, 0.74], [0.74, 0.8])}${po
 const ARROWHEAD =
   "M.12 .5C.1 .3 .16 .14 .3 .12C.7 .2 1.1 .36 1.4 .5C1.1 .64 .7 .8 .3 .88C.16 .86 .1 .7 .12 .5ZM.34 .5C.34 .6 .36 .7 .42 .72C.66 .66 .84 .58 1 .5C.84 .42 .66 .34 .42 .28C.36 .3 .34 .4 .34 .5Z";
 const KNOT_TILE = getKnot({ columns: 2, rows: 2 });
+const LEAF =
+  "M0 0C-.08 -.05 -.2 -.02 -.2 -.12C-.2 -.22 -.1 -.22 -.09 -.2C-.14 -.3 -.06 -.38 0 -.42C.06 -.38 .14 -.3 .09 -.2C.1 -.22 .2 -.22 .2 -.12C.2 -.02 .08 -.05 0 0Z";
 
 export const FRAME_MOTIFS: Record<MotifId, Motif> = {
   plain: { length: 1, cells: [{}], corner: {} },
@@ -354,6 +356,45 @@ export const FRAME_MOTIFS: Record<MotifId, Motif> = {
     corner: { shape: petals(0.5, 0.5, 4, 0.48, 0.12), line: ellipse(0.5, 0.5, 0.1) },
     isDirected: true
   },
+  vine: {
+    length: 2.4,
+    cells: [
+      {
+        shape: `${turnLeaf(0.62, 0.44, 0.5)}${turnLeaf(1.8, 0.56, 0)}${turnLeaf(1.24, 0.42, 0.13, 0.62)}`,
+        accent: `${ellipse(0.2, 0.2, 0.08)}${ellipse(1.02, 0.86, 0.07)}${ellipse(1.42, 0.86, 0.09)}${ellipse(2.2, 0.8, 0.08)}${ellipse(2.26, 0.2, 0.06)}`,
+        line: "M0 .5C.25 .5 .3 .22 .62 .22C.95 .22 .95 .78 1.8 .78C2.1 .78 2.15 .5 2.4 .5M.62 .22L.62 .44M1.8 .78L1.8 .56M1.02 .5L1.24 .42M.36 .34L.2 .28M1.3 .7L1.42 .77M2.15 .62L2.2 .72"
+      }
+    ],
+    corner: { shape: petals(0.5, 0.5, 4, 0.44, 0.14), accent: ellipse(0.5, 0.5, 0.12) },
+    isDirected: true
+  },
+  fans: {
+    length: 1.7,
+    cells: [{ shape: getFan(0.85, 1, 0.94), accent: "M.63 1C.63 .72 1.07 .72 1.07 1Z" }],
+    corner: { shape: "M0 1L0 0L1 0Z", accent: "M1 0L1 1L0 1Z" },
+    edges: ["inner"]
+  },
+  // tesserae: # is the first color, o the second
+  tiles: {
+    length: 1,
+    cells: [
+      getTiles(
+        "..ooo.......",
+        ".o###o....##",
+        "o##.##o..##o",
+        "##.o.##o##o.",
+        "o##.##o##o..",
+        ".o###o.##...",
+        "..ooo......."
+      )
+    ],
+    corner: getTiles("#######", "#ooooo#", "#o.#.o#", "#o###o#", "#o.#.o#", "#ooooo#", "#######")
+  },
+  tilesTriangles: {
+    length: 1,
+    cells: [getStair()],
+    corner: getTiles("#######", "#ooooo#", "#o.#.o#", "#o###o#", "#o.#.o#", "#ooooo#", "#######")
+  },
   stars: {
     length: 1.3,
     cells: [{ shape: star(0.65, 0.54, 5, 0.5, 0.2) }],
@@ -544,6 +585,57 @@ function getMeander(...points: XY[]): string {
 
 function repeat(count: number, get: (i: number) => string): string {
   return Array.from({ length: count }, (_, i) => get(i)).join("");
+}
+
+/** A picture laid out in small square stones: # is the first color, o the second, a dot is the ground */
+function getTiles(...rows: string[]): Cell {
+  const size = 1 / rows.length;
+  const columns = rows[0].length;
+  const stones = (color: string) =>
+    rows
+      .flatMap((row, y) => Array.from(row, (stone, x) => (stone === color ? rect(x * size, y * size, size, size) : "")))
+      .join("");
+  const joints = [
+    repeat(rows.length + 1, y =>
+      line([
+        [0, y * size],
+        [columns * size, y * size]
+      ])
+    ),
+    repeat(columns + 1, x =>
+      line([
+        [x * size, 0],
+        [x * size, 1]
+      ])
+    )
+  ];
+  return { length: columns * size, fill: stones("#"), accent: stones("o"), line: joints.join("") };
+}
+
+/** The crowstep: triangles in steps, set head to head */
+function getStair(): Cell {
+  return getTiles("#######.", ".#####..", "..###..o", "...#..oo", "..###..o", ".#####..", "#######.");
+}
+
+/** Rays opening from the band's inner edge */
+function getFan(cx: number, cy: number, radius: number): string {
+  const rays = 7;
+  return repeat(rays, i => {
+    const [from, to] = [(i + 0.12) / rays / 2 - 0.25, (i + 0.88) / rays / 2 - 0.25];
+    const reach = radius * (i % 2 ? 0.86 : 1);
+    return poly(
+      polar(cx, cy, radius * 0.34, from),
+      polar(cx, cy, reach, from),
+      polar(cx, cy, reach, to),
+      polar(cx, cy, radius * 0.34, to)
+    );
+  });
+}
+
+/** A vine leaf on its stem's end, turned by a share of a full turn */
+function turnLeaf(x: number, y: number, turn: number, scale = 1): string {
+  const [sin, cos] = [Math.sin(turn * Math.PI * 2) * scale, Math.cos(turn * Math.PI * 2) * scale];
+  return mapPathPoints(LEAF, ([u, v]) => [rn(x + u * cos - v * sin, 3), rn(y + u * sin + v * cos, 3)]);
 }
 
 /** A closed outline swelling into petals */
