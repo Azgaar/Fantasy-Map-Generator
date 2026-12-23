@@ -178,9 +178,10 @@ class StyleEditorController {
   }
 
   private renderForm(sel: Resolved): void {
+    const form = ensureEl("styleForm");
+    if (String(sel.path) !== String(this.current?.path)) form.scrollTop = 0;
     this.current = sel;
     this.layer = this.layerOf(sel);
-    const form = ensureEl("styleForm");
     this.detach(); // the rows below are about to be replaced
     form.replaceChildren();
     destroyControlDialogs();

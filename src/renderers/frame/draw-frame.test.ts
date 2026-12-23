@@ -46,6 +46,7 @@ describe("map frame", () => {
   });
 
   test("the title's box covers the inner half of the frame, at any width of it", () => {
+    styles.frame.groups.title.options.position = "top-center"; // measured from the top
     for (const width of [4, 20, 60]) {
       styles.frame.groups.band.options.width = width;
       Layers.show("frame");

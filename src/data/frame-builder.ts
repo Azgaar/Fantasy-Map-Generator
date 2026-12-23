@@ -73,7 +73,7 @@ export function title(
   options: Partial<TitleOptions> = {},
   color = lineColor
 ) {
-  const place = { text: "", case: "none", position: "top-center", shift: 0 } as const;
+  const place = { text: "", case: "none", position: "bottom-center", shift: 0 } as const;
   return {
     options: { ...place, shape, padding: 6, background, backgroundOpacity: 1, line, lineWidth, lineColor, ...options },
     attrs: { "font-family": family, "font-size": `${size}px`, "letter-spacing": spacing, fill: color }

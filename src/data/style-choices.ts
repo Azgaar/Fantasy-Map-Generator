@@ -163,10 +163,10 @@ export const FRAME_TITLE_SHAPES = {
   scroll: t("Scroll")
 };
 export const FRAME_TITLE_POSITIONS = {
-  "top-left": "↖",
-  "top-center": "↑",
-  "top-right": "↗",
-  "bottom-left": "↙",
-  "bottom-center": "↓",
-  "bottom-right": "↘"
+  "top-left": t("Top left"),
+  "top-center": t("Top"),
+  "top-right": t("Top right"),
+  "bottom-left": t("Bottom left"),
+  "bottom-center": t("Bottom"),
+  "bottom-right": t("Bottom right")
 };

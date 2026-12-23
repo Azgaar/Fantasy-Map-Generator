@@ -13,19 +13,17 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
   boxedLine: frame(sheet(15, WHITE), {
     outer: line("single", 1.5, INK),
     corners: ornament("weave", 2.4, { fill: WHITE, line: INK, ground: WHITE }, "square"),
-    title: title(
-      "square",
-      [WHITE, INK, "double", 5],
-      ["Amarante", 24],
-      { position: "bottom-center", shift: 14 },
-      "#242424"
-    )
+    title: title("square", [WHITE, INK, "double", 5], ["Amarante", 24], { shift: 14 }, "#242424")
   }),
   chamferedLine: frame(
     { margin: 22, corners: "chamfered", cornerSize: 26, matOpacity: 0 },
     {
       outer: line("single", 2, INK),
-      title: title("hexagon", ["#b4d5db", INK, "single", 2], ["IM Fell English", 20], { padding: 3.5, shift: -17 })
+      title: title("hexagon", ["#b4d5db", INK, "single", 2], ["IM Fell English", 20], {
+        position: "top-center",
+        padding: 3.5,
+        shift: -17
+      })
     }
   ),
   concaveLine: frame(
@@ -43,7 +41,7 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
         "scalloped",
         [WHITE, "#4a3220", "single", 1.5],
         ["Arima Madurai", 22],
-        { padding: 4, shift: 14, backgroundOpacity: 0.65 },
+        { position: "top-center", padding: 4, shift: 14, backgroundOpacity: 0.65 },
         "#1a1919"
       )
     }
@@ -51,7 +49,6 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
   nameplate: frame(sheet(28, CREAM), {
     outer: line("triple", 8, INK),
     title: title("plaque", ["#fdf6ea", INK, "double", 4.5], ["IM Fell English", 20], {
-      position: "bottom-center",
       padding: 5,
       shift: -20
     })
@@ -61,7 +58,10 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
     {
       outer: line("double", 6, "#4a3526"),
       inner: line("double", 6, "#4a3526"),
-      title: title("notched", ["#eae5dc", "#4a3526", "double", 5], ["Cinzel", 22], { shift: 17 })
+      title: title("notched", ["#eae5dc", "#4a3526", "double", 5], ["Cinzel", 22], {
+        position: "top-center",
+        shift: 17
+      })
     }
   ),
   goldLine: frame(
@@ -83,13 +83,7 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
     {
       band: pattern("plain", 10, 1, { ground: "#a08c56" }, { shading: 0.75 }),
       corners: ornament("sun", 3.2, { fill: "#bbab86", line: INK, weight: 0.7 }),
-      title: title(
-        "oval",
-        ["#1c2440", "#a08c56", "thickThin", 5],
-        ["Eagle Lake", 26, 2],
-        { position: "bottom-center", shift: 18 },
-        "#e3d5a6"
-      )
+      title: title("oval", ["#1c2440", "#a08c56", "thickThin", 5], ["Eagle Lake", 26, 2], { shift: 18 }, "#e3d5a6")
     }
   ),
   torn: frame(
@@ -115,6 +109,7 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
     band: pattern("bars", 4, 2.5, { fill: INK, line: INK, ground: WHITE }),
     title: title("square", [WHITE, INK, "thinThick", 4], ["Georgia", 20], {
       case: "uppercase",
+      position: "top-center",
       padding: 3.5,
       shift: 12
     })
@@ -132,19 +127,12 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
     { ...sheet(4, "#fffaf4"), corners: "round", cornerSize: 34 },
     {
       band: pattern("checks", 5, 2, { fill: "#000000", line: "#000000", weight: 0.8, ground: WHITE }),
-      title: title(
-        "oval",
-        [WHITE, "#4a3220", "single", 1.5],
-        ["Georgia", 20],
-        { position: "bottom-center", padding: 3.5, shift: 13 },
-        "#000000"
-      )
+      title: title("oval", [WHITE, "#4a3220", "single", 1.5], ["Georgia", 20], { padding: 3.5, shift: 13 }, "#000000")
     }
   ),
   ticks: frame(sheet(0, WHITE), {
     trim: pattern("ticks", 8, 2, { fill: INK, line: INK, ground: WHITE }, { sides: "inner" }),
     title: title("scalloped", [WHITE, INK, "single", 1], ["Arial", 18], {
-      position: "bottom-center",
       padding: 4,
       shift: 16
     })
@@ -205,7 +193,7 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
       outer: line("single", 2, "#17395c"),
       band: pattern("scroll", 14, 1.1, { fill: "#2f6f9f" }),
       inner: line("single", 1, "#17395c"),
-      title: title("ribbon", ["#f4efe2", "#17395c", "single", 1.5], ["Pirata One", 26], { position: "bottom-center" })
+      title: title("ribbon", ["#f4efe2", "#17395c", "single", 1.5], ["Pirata One", 26])
     }
   ),
   rope: frame(
@@ -221,7 +209,6 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
     inner: line("single", 1.5, "#2b1d12"),
     title: title("bracket", ["#d9b98c", "#2b1d12", "single", 1.5], ["Cinzel", 20], {
       case: "uppercase",
-      position: "bottom-center",
       shift: 28
     })
   }),
@@ -250,8 +237,7 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
       band: pattern("flowersStars", 14, 1, { fill: "#d46a8c", accent: "#e9b63a" }),
       inner: line("single", 1.5, "#4c6b3c"),
       title: title("oval", ["#fffaf4", "#4c6b3c", "single", 1.5], ["Satisfy", 24], {
-        padding: 5,
-        position: "bottom-center"
+        padding: 5
       })
     }
   ),
@@ -265,7 +251,7 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
         "hexagon",
         ["#5b92bd", "#2f5d86", "single", 1.5],
         ["Forum", 22],
-        { case: "uppercase", position: "bottom-center", shift: 22, padding: 5 },
+        { case: "uppercase", shift: 22, padding: 5 },
         WHITE
       )
     }
@@ -286,7 +272,13 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
       trim: pattern("triangles", 7, 1.6, { fill: "#8d8a83", line: "#1f1e1d", ground: "#33322f" }),
       band: pattern("runes", 24, 1, { fill: "#e7d9b0", line: "#e7d9b0", weight: 1.8, ground: "#4b4a47" }),
       inner: line("single", 4, "#1f1e1d"),
-      title: title("chamfered", ["#4b4a47", "#1f1e1d", "single", 4], ["Metal Mania", 32, 3], { shift: -8 }, "#e7d9b0")
+      title: title(
+        "chamfered",
+        ["#4b4a47", "#1f1e1d", "single", 4],
+        ["Metal Mania", 32, 3],
+        { position: "top-center", shift: -8 },
+        "#e7d9b0"
+      )
     }
   ),
   chevrons: frame(
@@ -298,7 +290,7 @@ export const FRAME_PRESETS: Record<string, FrameStyle> = {
         "hexagon",
         ["#05070f", "#ff2ad6", "single", 1.5],
         ["Orbitron", 22, 4],
-        { case: "uppercase", shift: -10 },
+        { case: "uppercase", position: "top-center", shift: -10 },
         "#19e3ff"
       )
     }

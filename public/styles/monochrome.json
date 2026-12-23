@@ -626,7 +626,7 @@
           "show": false,
           "text": "",
           "case": "none",
-          "position": "top-center",
+          "position": "bottom-center",
           "shift": 0,
           "shape": "square",
           "padding": 4,

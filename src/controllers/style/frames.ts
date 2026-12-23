@@ -31,7 +31,7 @@ const ORNAMENTS = ["diamond", "star", "flower", "weave"] as const;
 const CUT_CORNERS = ["notched", "round", "chamfered", "scalloped"] as const;
 const TITLE_SHAPES = getIds(FRAME_TITLE_SHAPES, "none");
 const TITLE_LINES = [["single", 1.5] as const, ["double", 4] as const, ["thickThin", 5] as const];
-const TITLE_POSITIONS = ["top-center", "top-center", "top-center", "bottom-center", "top-left"] as const;
+const TITLE_POSITIONS = ["bottom-center", "bottom-center", "bottom-center", "top-center", "bottom-left"] as const;
 const FONTS = ["IM Fell English", "Almendra SC", "Cinzel", "Forum", "Metamorphous", "Uncial Antiqua"];
 
 /** A copy of the preset to put on the map: the words of the title are the map's own */

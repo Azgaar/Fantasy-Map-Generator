@@ -12,11 +12,17 @@ import { addStyle, ensureEl, findEl } from "@/utils/node-utils";
 addStyle(
   "options-panel",
   /* css */ `
+  /* from the menu's top to the window's bottom, wherever it is dragged: the menu fits into it */
   #optionsContainer {
+    position: absolute;
+    top: 0;
+    bottom: 0 !important;
+    left: 0;
     user-select: none;
   }
 
   #collapsible {
+    width: max-content;
     margin: 11px;
     border: 0;
     position: absolute;
@@ -51,6 +57,8 @@ addStyle(
 
   #options {
     position: absolute;
+    flex-direction: column;
+    max-height: calc(min(100%, 100vh) - 22px - 0.3em); /* margins, borders and padding */
     font-family: var(--monospace);
     border: solid 1px #5e4fa2;
     margin: 10px;
@@ -274,6 +282,8 @@ addStyle(
   /* .tabcontent rules stay unscoped: the tabs' own id rules (#stylePreset…) must keep beating them */
   .tabcontent {
     display: none;
+    overflow: hidden auto;
+    scrollbar-width: thin;
     padding: 0 12px 2px 12px;
     opacity: 0.9;
   }
@@ -481,7 +491,7 @@ function showOptions(event?: Event): void {
   }
 
   ensureEl("regenerate").style.display = "none";
-  ensureEl("options").style.display = "block";
+  ensureEl("options").style.display = "flex";
   ensureEl("optionsTrigger").style.display = "none";
   event?.stopPropagation();
 }
@@ -516,7 +526,7 @@ function selectTab(id: string): void {
   }
 
   const shown = id === "toolsTab" && options.app.mode === "heightmap" ? "heightmapMenu" : TAB_CONTENT[id];
-  if (shown) ensureEl(shown).style.display = "block";
+  if (shown) ensureEl(shown).style.display = id === "styleTab" ? "flex" : "block"; // its form scrolls below the selects
   if (id === "styleTab") void Controllers.StyleEditor.open();
 }
 
