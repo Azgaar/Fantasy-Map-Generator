@@ -827,7 +827,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
@@ -847,7 +847,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
@@ -867,7 +867,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
@@ -887,7 +887,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
@@ -907,7 +907,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
@@ -927,7 +927,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
@@ -947,7 +947,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
@@ -967,7 +967,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
@@ -987,7 +987,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
@@ -1007,7 +1007,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px;",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0",
           "filter": null
         }
       },
@@ -1027,7 +1027,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px;",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0",
           "filter": null
         }
       },
@@ -1047,7 +1047,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px;",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0",
           "filter": null
         }
       },
@@ -1067,7 +1067,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px;",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0",
           "filter": null
         }
       },
@@ -1087,7 +1087,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px;",
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0",
           "filter": null
         }
       }

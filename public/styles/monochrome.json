@@ -814,7 +814,7 @@
       "capital": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -827,14 +827,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 1px 1px 0, #000000 -1px 1px 0, #000000 1px -1px 0, #000000 -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "city": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -847,14 +847,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 1px 1px 0, #000000 -1px 1px 0, #000000 1px -1px 0, #000000 -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "fort": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -867,14 +867,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "monastery": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -887,14 +887,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "caravanserai": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -907,14 +907,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "trading_post": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -927,14 +927,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "village": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -947,14 +947,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "hamlet": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -967,14 +967,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "town": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -987,14 +987,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "state": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -1007,14 +1007,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px;",
+          "style": "text-shadow: #000000 1px 1px 0, #000000 -1px 1px 0, #000000 1px -1px 0, #000000 -1px -1px 0",
           "filter": null
         }
       },
       "province": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -1027,14 +1027,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 2px;",
+          "style": "text-shadow: #000000 1px 1px 0, #000000 -1px 1px 0, #000000 1px -1px 0, #000000 -1px -1px 0",
           "filter": null
         }
       },
       "route": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -1047,14 +1047,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": null,
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0",
           "filter": null
         }
       },
       "river": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -1067,14 +1067,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": null,
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0",
           "filter": null
         }
       },
       "added": {
         "attrs": {
           "opacity": 1,
-          "fill": "#3e3e4b",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -1087,7 +1087,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px;",
+          "style": "text-shadow: #000000 1px 1px 0, #000000 -1px 1px 0, #000000 1px -1px 0, #000000 -1px -1px 0",
           "filter": null
         }
       }
