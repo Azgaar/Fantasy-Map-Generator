@@ -520,24 +520,24 @@
     "options": {
       "scale": 1,
       "margin": 6,
-      "spacing": 3,
-      "corners": "square",
-      "cornerSize": 40,
-      "paper": "#ffffff",
-      "paperOpacity": 0,
-      "mat": "#f4f1ea",
+      "spacing": 8,
+      "corners": "crossed",
+      "cornerSize": 35,
+      "paper": "#dfd7c9",
+      "paperOpacity": 1,
+      "mat": "#dfd7c9",
       "matOpacity": 1
     },
     "groups": {
       "outer": {
         "attrs": {
-          "stroke": "#2a211b",
+          "stroke": "#4a3526",
           "stroke-dasharray": null
         },
         "options": {
           "show": true,
-          "type": "torn",
-          "width": 16
+          "type": "double",
+          "width": 6
         }
       },
       "trim": {
@@ -579,13 +579,13 @@
       },
       "inner": {
         "attrs": {
-          "stroke": "#1a1a1a",
+          "stroke": "#4a3526",
           "stroke-dasharray": null
         },
         "options": {
-          "show": false,
-          "type": "single",
-          "width": 1
+          "show": true,
+          "type": "double",
+          "width": 6
         }
       },
       "scale": {
@@ -614,7 +614,7 @@
         },
         "options": {
           "show": false,
-          "ornament": "flower",
+          "ornament": "plain",
           "size": 1.2,
           "plate": "square",
           "ground": "#ffffff",
@@ -625,20 +625,21 @@
         "options": {
           "show": true,
           "text": "",
+          "case": "none",
           "position": "top-center",
-          "shift": 0,
-          "shape": "scroll",
+          "shift": 17,
+          "shape": "notched",
           "padding": 6,
-          "background": "#f4f1ea",
+          "background": "#eae5dc",
           "backgroundOpacity": 1,
-          "line": "single",
-          "lineWidth": 1.5,
-          "lineColor": "#2a211b"
+          "line": "double",
+          "lineWidth": 5,
+          "lineColor": "#4a3526"
         },
         "attrs": {
-          "font-family": "Metamorphous",
-          "font-size": "20px",
-          "fill": "#2a211b",
+          "font-family": "Cinzel",
+          "font-size": "22px",
+          "fill": "#4a3526",
           "letter-spacing": null
         }
       }

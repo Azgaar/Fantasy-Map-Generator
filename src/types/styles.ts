@@ -46,6 +46,7 @@ export type StyleMeta = FieldMeta<StyleControl> & { effect?: StyleEffect };
 
 /** The `styles` global: one entry per style element, each a tree of attrs, options and groups */
 export type StylesData = z.infer<typeof stylesSchema>;
+export type FrameStyle = StylesData["frame"];
 
 /** A map layer's style, or `map` for the whole-map filter */
 export type StyleElement = keyof StylesData;

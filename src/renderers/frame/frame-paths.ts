@@ -1,11 +1,11 @@
 // The markup of a frame's lines and patterns. A pattern comes as a path of its fills, one per color, and one of its lines,
 // however many cells it repeats: no <pattern> or <use> an export would have to carry
 import Alea from "alea";
-import { BOXED_DIAMOND, type Cell, FULL_CELL, type Motif } from "@/data/frame-motifs";
 import type { FRAME_TITLE_LINES } from "@/data/style-choices";
 import type { Point } from "@/types/global";
 import { minmax, rn } from "@/utils/number-utils";
 import { mapPathPoints } from "@/utils/path-utils";
+import { BOXED_DIAMOND, type Cell, FULL_CELL, type Motif } from "./frame-motifs";
 import type { FrameOutline, Outline, Run } from "./frame-outline";
 
 type LineStyle = { type: keyof typeof FRAME_TITLE_LINES; width: number };

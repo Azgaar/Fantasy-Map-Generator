@@ -2,16 +2,14 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import "@/model/options/options-model";
 import { FRAME_PRESETS } from "@/data/frame-presets";
-import { Styles } from "@/model/styles/styles";
+import "@/model/styles/styles";
 import { stylesSchema } from "@/model/styles/styles-schema";
 import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
-import { deepMerge } from "@/utils/object-utils";
 import { getFrameInset } from "./draw-frame";
 
 const applyPreset = (name: string) => {
-  Styles.set(structuredClone(Styles.defaults));
-  deepMerge(styles.frame, FRAME_PRESETS[name]);
+  styles.frame = structuredClone(FRAME_PRESETS[name]);
 };
 
 beforeEach(() => {
@@ -21,7 +19,7 @@ beforeEach(() => {
   Layers.hide("frame");
   document.body.replaceChildren(Layers.get("frame").mount());
   viewport.resize(1000, 600);
-  applyPreset("bars");
+  applyPreset("redScale");
   options.map.lore.name = "Eldmark";
 });
 
@@ -41,6 +39,10 @@ describe("map frame", () => {
     styles.frame.groups.title.options.text = "<b>East</b> & West";
     Layers.draw("frame");
     expect(getTitle()?.textContent).toBe("<b>East</b> & West");
+    styles.frame.groups.title.options.text = "ülm by-the sea";
+    styles.frame.groups.title.options.case = "capitalize";
+    Layers.draw("frame");
+    expect(getTitle()?.textContent).toBe("Ülm By-The Sea");
   });
 
   test("the title's box covers the inner half of the frame, at any width of it", () => {
@@ -49,7 +51,10 @@ describe("map frame", () => {
       Layers.show("frame");
       Layers.draw("frame");
       const place = Layers.get("frame").getChild("title").querySelector("[transform]")!.getAttribute("transform")!;
-      expect(Number(place.match(/translate\([-\d.]+[ ,]+([-\d.]+)\)/)![1])).toBeCloseTo(getFrameInset().side / 2, 0);
+      expect(Number(place.match(/translate\([-\d.]+[ ,]+([-\d.]+)\)/)![1])).toBeCloseTo(
+        (styles.frame.options.margin + getFrameInset().side) / 2,
+        0
+      );
     }
   });
 

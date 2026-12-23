@@ -568,7 +568,7 @@
         "options": {
           "show": true,
           "motif": "bars",
-          "width": 10,
+          "width": 4,
           "length": 2.5,
           "gap": 0,
           "shading": 0,
@@ -583,7 +583,7 @@
           "stroke-dasharray": null
         },
         "options": {
-          "show": true,
+          "show": false,
           "type": "single",
           "width": 1
         }
@@ -625,19 +625,20 @@
         "options": {
           "show": true,
           "text": "",
+          "case": "uppercase",
           "position": "top-center",
-          "shift": 0,
+          "shift": 12,
           "shape": "square",
-          "padding": 6,
+          "padding": 3.5,
           "background": "#ffffff",
           "backgroundOpacity": 1,
-          "line": "double",
-          "lineWidth": 5,
+          "line": "thinThick",
+          "lineWidth": 4,
           "lineColor": "#1a1a1a"
         },
         "attrs": {
-          "font-family": "Almendra SC",
-          "font-size": "26px",
+          "font-family": "Georgia",
+          "font-size": "20px",
           "fill": "#1a1a1a",
           "letter-spacing": null
         }

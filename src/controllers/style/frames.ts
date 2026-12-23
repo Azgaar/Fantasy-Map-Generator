@@ -1,13 +1,9 @@
 // Ready-made and random looks of the map frame
-import { type FramePreset, frame, line, ornament, pattern, sheet, title } from "@/data/frame-builder";
-import { FRAME_MOTIFS } from "@/data/frame-motifs";
+import { frame, line, ornament, pattern, sheet, title } from "@/data/frame-builder";
 import { FRAME_MOTIF_LABELS, FRAME_TITLE_SHAPES } from "@/data/style-choices";
-import { Styles } from "@/model/styles/styles";
-import type { StylesData } from "@/types/styles";
-import { deepMerge } from "@/utils/object-utils";
+import { FRAME_MOTIFS } from "@/renderers/frame/frame-motifs";
+import type { FrameStyle } from "@/types/styles";
 import { P, ra } from "@/utils/probability-utils";
-
-export type FrameStyle = StylesData["frame"];
 
 const PALETTES = [
   { paper: "#ffffff", ink: "#1a1a1a", main: "#1a1a1a", accent: "#a83a26" },
@@ -38,15 +34,15 @@ const TITLE_LINES = [["single", 1.5] as const, ["double", 4] as const, ["thickTh
 const TITLE_POSITIONS = ["top-center", "top-center", "top-center", "bottom-center", "top-left"] as const;
 const FONTS = ["IM Fell English", "Almendra SC", "Cinzel", "Forum", "Metamorphous", "Uncial Antiqua"];
 
-/** A whole style of the frame: what the preset doesn't name is the default, the words of the title are the map's own */
-export function getFrameStyle(preset: FramePreset): FrameStyle {
-  const style: FrameStyle = deepMerge(structuredClone(Styles.defaults.frame as FrameStyle), preset);
+/** A copy of the preset to put on the map: the words of the title are the map's own */
+export function getFrameStyle(preset: FrameStyle): FrameStyle {
+  const style = structuredClone(preset);
   style.groups.title.options.text = styles.frame.groups.title.options.text;
   return style;
 }
 
 /** Parts picked at random to go together, in one set of colors */
-export function getRandomFrame(): FramePreset {
+export function getRandomFrame(): FrameStyle {
   const { paper, ink, main, accent } = ra(PALETTES);
   const [hasBand, isTorn, isDark] = [P(0.7), P(0.08), P(0.5)];
   const motif = ra(P(0.3) ? SCALES : BANDS);

@@ -16,7 +16,7 @@ interface TitleShape {
 }
 
 const TAIL = { side: 0.48, top: 0, bottom: 0.22 };
-const ROLL = { side: 0.36, top: 0.1, bottom: 0.1 };
+const ROLL = { side: 0.24, top: 0.24, bottom: 0.24 };
 
 const TITLE_SHAPES: Record<Exclude<keyof typeof FRAME_TITLE_SHAPES, "none">, TitleShape> = {
   square: cornered("square", 0),
@@ -40,13 +40,16 @@ const TITLE_SHAPES: Record<Exclude<keyof typeof FRAME_TITLE_SHAPES, "none">, Tit
       [narrow, height]
     ];
   }),
-  notched: cornered("notched", 0.28),
+  notched: {
+    room: 0.22,
+    draw: ({ width, height }) => ({ outline: new FrameOutline(0, 0, width, height, "notched", height * 0.14) })
+  },
   plaque: {
     room: 0.54,
     draw: ({ width, height }, _style, border) => {
       const inset = border + height * 0.34;
       return {
-        outline: new FrameOutline(0, 0, width, height, "notched", height * 0.14),
+        outline: new FrameOutline(0, 0, width, height, "square", 0),
         front: [inset, width - inset].map(x => drawScrew(x, height / 2, height * 0.09)).join("")
       };
     }
@@ -75,20 +78,14 @@ const TITLE_SHAPES: Record<Exclude<keyof typeof FRAME_TITLE_SHAPES, "none">, Tit
     [height * 0.36, height / 2]
   ]),
   scroll: {
-    room: 0.1,
+    room: 0.22,
     over: ROLL,
-    draw: ({ width, height }, style, border) => ({
-      outline: new FrameOutline(0, 0, width, height, "square", 0),
-      front: [-ROLL.side * height, width].map(x => drawRoll(x, height, style, border)).join("")
+    draw: (body, style, border) => ({
+      ...getStrip(body),
+      front: drawRoll(0, -1, body.height, style, border) + drawRoll(body.width, 1, body.height, style, border)
     })
   },
-  lines: {
-    room: 0.2,
-    draw: ({ width, height }) => ({
-      outline: { path: inset => `M0 ${rn(inset, 2)}H${rn(width, 2)}M0 ${rn(height - inset, 2)}H${rn(width, 2)}` },
-      ground: `M0 0H${rn(width, 2)}V${rn(height, 2)}H0Z`
-    })
-  }
+  lines: { room: 0.2, draw: getStrip }
 };
 
 /** The body holds the text in its middle and has its top left corner at the origin; `over` is what sticks out of it */
@@ -128,6 +125,18 @@ function polygon(room: number, getPoints: (body: Size, style: TitleStyle) => [nu
   return { room, draw: (body, style) => ({ outline: getPolygon(getPoints(body, style)) }) };
 }
 
+/** Lines above and below, open at the sides */
+function getStrip({ width, height }: Size): Drawing {
+  return {
+    outline: { path: inset => `M0 ${rn(inset, 2)}H${rn(width, 2)}M0 ${rn(height - inset, 2)}H${rn(width, 2)}` },
+    ground: getRect(0, 0, width, height)
+  };
+}
+
+function getRect(x: number, y: number, width: number, height: number): string {
+  return `M${rn(x, 2)} ${rn(y, 2)}h${rn(width, 2)}v${rn(height, 2)}h${rn(-width, 2)}Z`;
+}
+
 function drawScrew(x: number, y: number, radius: number): string {
   const slot = radius * 0.6;
   return (
@@ -149,14 +158,24 @@ function drawTail(side: number, out: 1 | -1, height: number, { background, lineC
   );
 }
 
-/** A rolled end of a scroll */
-function drawRoll(x: number, height: number, { background, line }: TitleStyle, border: number): string {
-  const [width, top] = [height * ROLL.side, -height * ROLL.top];
-  const roll = new FrameOutline(x, top, width, height - top * 2, "round", width / 2);
-  const [from, to] = [top + width * 0.6, height - top - width * 0.6];
+/** A rolled end of a scroll, on a rod with knobs; the light comes from the left */
+function drawRoll(side: number, out: 1 | -1, height: number, style: TitleStyle, border: number): string {
+  const { background, line, lineColor } = style;
+  const [width, over, knob] = [height * ROLL.side, height * 0.05, height * 0.065];
+  const left = out < 0 ? side - width : side;
+  const rod = over + height * 0.07;
+  const roll = new FrameOutline(left, -over, width, height + over * 2, "round", height * 0.04);
+  const drawKnob = (y: number) =>
+    `<ellipse cx="${rn(left + width / 2, 2)}" cy="${rn(y, 2)}" rx="${rn(width * 0.36, 2)}" ry="${rn(knob, 2)}"/>`;
+
   return [
+    `<g fill="${lineColor}" stroke="none">`,
+    `<path d="${getRect(side, 0, -out * height * 0.13, height)}" fill-opacity=".14"/>`,
+    `<path d="${getRect(left + width * 0.28, -rod, width * 0.44, height + rod * 2)}"/>`,
+    drawKnob(-rod - knob * 0.8),
+    drawKnob(height + rod + knob * 0.8),
     getGround(roll.path(0), background, 1),
-    getLines(roll, 0, { type: line === "none" ? "none" : "single", width: Math.min(border, 1.5) }),
-    `<path d="M${rn(x + width * 0.36, 2)} ${rn(from, 2)}V${rn(to, 2)}M${rn(x + width * 0.64, 2)} ${rn(from, 2)}V${rn(to, 2)}" stroke-opacity=".5"/>`
+    `<path d="${getRect(left + width * 0.66, -over, width * 0.34, height + over * 2)}" fill-opacity=".22"/></g>`,
+    getLines(roll, 0, { type: line === "none" ? "none" : "single", width: Math.min(border, 1.5) })
   ].join("");
 }

@@ -31,6 +31,7 @@ import {
   POPULATION_TYPES,
   RELIEF_SET_LABELS,
   RELIEF_SETS,
+  TEXT_CASES,
   TEXT_DECORATIONS,
   WAVE_TYPES,
   WIND_COLORS,
@@ -661,6 +662,7 @@ export const stylesSchema = z.strictObject({
           t("Title"),
           {
             text: text({ label: t("Text") }),
+            case: choice(TEXT_CASES, { label: t("Case"), tip: t("Change the letter case") }),
             position: choice(FRAME_TITLE_POSITIONS, { label: t("Position") }),
             shift: range(-100, 300, { label: t("Shift"), step: 1 }),
             shape: choice(FRAME_TITLE_SHAPES, { group: t("Background"), label: t("Shape") }),

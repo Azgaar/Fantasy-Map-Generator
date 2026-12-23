@@ -519,7 +519,7 @@
     },
     "options": {
       "scale": 1,
-      "margin": 10,
+      "margin": 6,
       "spacing": 3,
       "corners": "square",
       "cornerSize": 40,
@@ -623,8 +623,9 @@
       },
       "title": {
         "options": {
-          "show": true,
+          "show": false,
           "text": "",
+          "case": "uppercase",
           "position": "top-center",
           "shift": 0,
           "shape": "lines",

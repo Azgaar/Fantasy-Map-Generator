@@ -3,6 +3,7 @@
 
 import { Controllers } from "@/controllers";
 import { FILTER_LABELS, HEIGHTMAP_SCHEME_LABELS } from "@/data/id-labels";
+import { TEXT_CASES } from "@/data/style-choices";
 import { TEXTURES } from "@/data/textures";
 import { Icons } from "@/model/icons";
 import { FORMATS, isLabelStyle } from "@/model/styles/styles-formats";
@@ -168,15 +169,8 @@ function composeLabelStyle({ shadow, transform, dx, dy, rest }: LabelStyle): str
 const labelStyle: ControlFactory = (spec, value, set) => {
   const parsed = parseLabelStyle(value);
   const shadow = htmlEl("input", { type: "text", value: parsed.shadow, placeholder: "none" });
-  const transform = selectOf(
-    [
-      ["", t("As is")],
-      ["uppercase", t("Uppercase")],
-      ["lowercase", t("Lowercase")],
-      ["capitalize", t("Capitalize")]
-    ],
-    parsed.transform
-  );
+  const { none, ...cases } = TEXT_CASES;
+  const transform = selectOf([["", none], ...Object.entries(cases)], parsed.transform);
   const emit = () => {
     const next = composeLabelStyle({
       shadow: shadow.value.trim(),

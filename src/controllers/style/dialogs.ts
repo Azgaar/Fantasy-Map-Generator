@@ -1,7 +1,6 @@
 // Every dialog the Style tab opens
 import { interpolateRgb, interpolateRgbBasis, scaleSequential } from "d3";
 import { Controllers } from "@/controllers";
-import type { FramePreset } from "@/data/frame-builder";
 import { FRAME_PRESETS } from "@/data/frame-presets";
 import { Grid } from "@/model/graph/grid-generator";
 import { stylesSchema } from "@/model/styles/styles-schema";
@@ -13,7 +12,7 @@ import { Layers } from "@/renderers/layers";
 import { addGoogleFont, addLocalFont, addWebFont, fonts } from "@/services/fonts";
 import { StylePresetsService, SYSTEM_PRESETS } from "@/services/style-presets";
 import { VERSION } from "@/services/versioning";
-import type { StyleElement, StyleSelection } from "@/types/styles";
+import type { FrameStyle, StyleElement, StyleSelection } from "@/types/styles";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { toast } from "@/ui/toasts";
@@ -23,7 +22,7 @@ import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, htmlEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
 import { groupEntriesFor, hasGroups, listElements } from "./elements";
-import { type FrameStyle, getFrameStyle } from "./frames";
+import { getFrameStyle } from "./frames";
 
 const controlDialogs = new Set<string>(); // opened by a form control: they go with the form
 
@@ -310,7 +309,7 @@ const FRAMES_ID = "frameSelector";
 export class FrameSelector {
   private looks = new Map<string, string>(); // the frames as they are stored, to tell which one is on
 
-  constructor(private readonly onPick: (preset: FramePreset) => void) {}
+  constructor(private readonly onPick: (preset: FrameStyle) => void) {}
 
   open(): void {
     const dialog = findEl(FRAMES_ID) ?? htmlEl("div", { id: FRAMES_ID, className: "dialog", style: "display: none" });

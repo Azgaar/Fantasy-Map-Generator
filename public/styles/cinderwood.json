@@ -537,7 +537,7 @@
     },
     "options": {
       "scale": 1,
-      "margin": 6,
+      "margin": 0,
       "spacing": 3,
       "corners": "square",
       "cornerSize": 40,
@@ -585,7 +585,7 @@
         },
         "options": {
           "show": true,
-          "motif": "curls",
+          "motif": "knots",
           "width": 18,
           "length": 1,
           "gap": 0,
@@ -643,8 +643,9 @@
         "options": {
           "show": true,
           "text": "",
-          "position": "top-center",
-          "shift": 0,
+          "case": "uppercase",
+          "position": "bottom-center",
+          "shift": 28,
           "shape": "bracket",
           "padding": 6,
           "background": "#d9b98c",
@@ -654,8 +655,8 @@
           "lineColor": "#2b1d12"
         },
         "attrs": {
-          "font-family": "Almendra SC",
-          "font-size": "24px",
+          "font-family": "Cinzel",
+          "font-size": "20px",
           "fill": "#2b1d12",
           "letter-spacing": null
         }

@@ -537,9 +537,9 @@
     },
     "options": {
       "scale": 1,
-      "margin": 8,
+      "margin": 0,
       "spacing": 3,
-      "corners": "chamfered",
+      "corners": "square",
       "cornerSize": 26,
       "paper": "#ffffff",
       "paperOpacity": 1,
@@ -643,8 +643,9 @@
         "options": {
           "show": true,
           "text": "",
-          "position": "top-center",
-          "shift": 0,
+          "case": "uppercase",
+          "position": "bottom-center",
+          "shift": 22,
           "shape": "hexagon",
           "padding": 5,
           "background": "#5b92bd",

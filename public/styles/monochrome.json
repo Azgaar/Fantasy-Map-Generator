@@ -625,6 +625,7 @@
         "options": {
           "show": false,
           "text": "",
+          "case": "none",
           "position": "top-center",
           "shift": 0,
           "shape": "square",

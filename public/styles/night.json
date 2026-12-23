@@ -519,19 +519,19 @@
     },
     "options": {
       "scale": 1,
-      "margin": 6,
-      "spacing": 2,
-      "corners": "square",
-      "cornerSize": 40,
-      "paper": "#111a38",
+      "margin": 8,
+      "spacing": 0,
+      "corners": "round",
+      "cornerSize": 90,
+      "paper": "#04070f",
       "paperOpacity": 1,
-      "mat": "#111a38",
+      "mat": "#000000",
       "matOpacity": 1
     },
     "groups": {
       "outer": {
         "attrs": {
-          "stroke": "#d8c98a",
+          "stroke": "#3a4785",
           "stroke-dasharray": null
         },
         "options": {
@@ -542,21 +542,21 @@
       },
       "trim": {
         "attrs": {
-          "fill": "#d8c98a",
-          "stroke": null,
-          "stroke-width": 0
+          "fill": "#7f96f0",
+          "stroke": "#7f96f0",
+          "stroke-width": 0.8
         },
         "options": {
           "show": true,
-          "motif": "crosses",
-          "width": 4,
-          "length": 1.4,
+          "motif": "ticks",
+          "width": 10,
+          "length": 3,
           "gap": 0,
           "shading": 0,
           "accent": "#8b1a1a",
           "ground": "#ffffff",
           "groundOpacity": 0,
-          "sides": "both"
+          "sides": "inner"
         }
       },
       "band": {
@@ -566,7 +566,7 @@
           "stroke-width": 0.6
         },
         "options": {
-          "show": true,
+          "show": false,
           "motif": "phases",
           "width": 13,
           "length": 1.2,
@@ -583,7 +583,7 @@
           "stroke-dasharray": null
         },
         "options": {
-          "show": true,
+          "show": false,
           "type": "single",
           "width": 1
         }
@@ -625,21 +625,22 @@
         "options": {
           "show": true,
           "text": "",
+          "case": "uppercase",
           "position": "top-center",
           "shift": 0,
-          "shape": "oval",
-          "padding": 6,
-          "background": "#111a38",
+          "shape": "lines",
+          "padding": 4,
+          "background": "#04070f",
           "backgroundOpacity": 1,
-          "line": "double",
-          "lineWidth": 4,
-          "lineColor": "#d8c98a"
+          "line": "single",
+          "lineWidth": 1,
+          "lineColor": "#7f96f0"
         },
         "attrs": {
-          "font-family": "Metamorphous",
+          "font-family": "Courier New",
           "font-size": "18px",
-          "fill": "#f3eccf",
-          "letter-spacing": null
+          "fill": "#7f96f0",
+          "letter-spacing": 5
         }
       }
     }

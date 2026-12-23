@@ -1,12 +1,12 @@
 // The parts of a frame from the window's edge in (line, trim, band, trim, line, scale) and its corner ornaments, as
 // markup for the group of each. The title is apart: its text has to be measured, see draw-frame-title.ts
-import { type Cell, CORNER_ORNAMENTS, CORNER_PLATES, FRAME_MOTIFS } from "@/data/frame-motifs";
-import { getRuneMotif } from "@/data/frame-runes";
-import type { StylesData } from "@/types/styles";
+
+import type { FrameStyle } from "@/types/styles";
+import { type Cell, CORNER_ORNAMENTS, CORNER_PLATES, FRAME_MOTIFS } from "./frame-motifs";
 import { FrameOutline } from "./frame-outline";
 import { CellPaths, getGround, getLines, getPattern, getShading, getTornEdge } from "./frame-paths";
+import { getRuneMotif } from "./frame-runes";
 
-export type FrameStyle = StylesData["frame"];
 type Pattern = FrameStyle["groups"]["band" | "scale"];
 
 /** What the frame is drawn for; the size is in its own units */

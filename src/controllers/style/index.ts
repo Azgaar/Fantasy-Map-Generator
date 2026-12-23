@@ -3,7 +3,6 @@ import "@/ui/elements/slider-input";
 import { range } from "d3";
 import type { z } from "zod";
 import { Controllers } from "@/controllers";
-import type { FramePreset } from "@/data/frame-builder";
 import { VIGNETTE_PRESET_LABELS } from "@/data/id-labels";
 import { layerLabel } from "@/data/layer-labels";
 import { VIGNETTE_PRESETS } from "@/data/vignette-presets";
@@ -15,7 +14,7 @@ import { applyVignetteOptions } from "@/renderers/draw-vignette";
 import { type LayerId, Layers } from "@/renderers/layers";
 import { StyleWriter } from "@/renderers/style-writer";
 import { StylePresetsService } from "@/services/style-presets";
-import type { StyleElement, StyleSelection } from "@/types/styles";
+import type { FrameStyle, StyleElement, StyleSelection } from "@/types/styles";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
 import { Camera } from "@/ui/map/camera";
@@ -366,7 +365,7 @@ class StyleEditorController {
     this.rootBody(form).prepend(extra);
   }
 
-  private setFrame(preset: FramePreset): void {
+  private setFrame(preset: FrameStyle): void {
     deepMerge(styles.frame, getFrameStyle(preset));
     this.redraw({ element: "frame", layer: "frame" });
   }

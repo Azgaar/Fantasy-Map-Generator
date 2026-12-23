@@ -1,9 +1,10 @@
 // The patterns a map frame repeats and the ornaments of its corners, as svg paths of straight lines and cubic
 // curves. A cell is 1 high (0 is the outer edge) and `length` long; an ornament fills a 1 × 1 square
+
+import type { FRAME_MOTIF_LABELS, FRAME_ORNAMENTS, FRAME_PLATES } from "@/data/style-choices";
 import { rn } from "@/utils/number-utils";
 import { mapPathPoints } from "@/utils/path-utils";
 import { getKnot } from "./frame-knots";
-import type { FRAME_MOTIF_LABELS, FRAME_ORNAMENTS, FRAME_PLATES } from "./style-choices";
 
 export interface Cell {
   length?: number; // its own, if not the motif's

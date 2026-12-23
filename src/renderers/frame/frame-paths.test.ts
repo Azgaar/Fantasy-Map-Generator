@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { FRAME_MOTIFS } from "@/data/frame-motifs";
-import { getRuneMotif } from "@/data/frame-runes";
 import { FRAME_CORNERS } from "@/data/style-choices";
 import type { Point } from "@/types/global";
+import { FRAME_MOTIFS } from "./frame-motifs";
 import { type CornerShape, FrameOutline } from "./frame-outline";
 import { getPattern } from "./frame-paths";
+import { getRuneMotif } from "./frame-runes";
 
 const [WIDTH, HEIGHT, INSET, BAND] = [900, 560, 12, 20];
 const MOTIFS = Object.entries({ ...FRAME_MOTIFS, runes: getRuneMotif("New Map") });

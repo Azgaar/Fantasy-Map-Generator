@@ -519,7 +519,7 @@
     },
     "options": {
       "scale": 1,
-      "margin": 16,
+      "margin": 0,
       "spacing": 3,
       "corners": "square",
       "cornerSize": 40,
@@ -535,7 +535,7 @@
           "stroke-dasharray": null
         },
         "options": {
-          "show": true,
+          "show": false,
           "type": "single",
           "width": 1.5
         }
@@ -547,29 +547,29 @@
           "stroke-width": 1
         },
         "options": {
-          "show": false,
+          "show": true,
           "motif": "ticks",
           "width": 8,
-          "length": 1,
+          "length": 2,
           "gap": 0,
           "shading": 0,
           "accent": "#8b1a1a",
           "ground": "#ffffff",
           "groundOpacity": 1,
-          "sides": "both"
+          "sides": "inner"
         }
       },
       "band": {
         "attrs": {
           "fill": "#1a1a1a",
           "stroke": "#1a1a1a",
-          "stroke-width": 1
+          "stroke-width": 0.8
         },
         "options": {
           "show": false,
-          "motif": "bars",
-          "width": 10,
-          "length": 2.5,
+          "motif": "ticks",
+          "width": 7,
+          "length": 1.4,
           "gap": 0,
           "shading": 0,
           "accent": "#8b1a1a",
@@ -623,21 +623,22 @@
       },
       "title": {
         "options": {
-          "show": false,
+          "show": true,
           "text": "",
-          "position": "top-center",
-          "shift": 0,
-          "shape": "square",
+          "case": "none",
+          "position": "bottom-center",
+          "shift": 16,
+          "shape": "scalloped",
           "padding": 4,
           "background": "#ffffff",
           "backgroundOpacity": 1,
           "line": "single",
-          "lineWidth": 1.5,
+          "lineWidth": 1,
           "lineColor": "#1a1a1a"
         },
         "attrs": {
-          "font-family": "IM Fell English",
-          "font-size": "22px",
+          "font-family": "Arial",
+          "font-size": "18px",
           "fill": "#1a1a1a",
           "letter-spacing": null
         }

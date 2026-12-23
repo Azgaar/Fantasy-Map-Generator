@@ -3,6 +3,12 @@ export const LINECAPS = { butt: t("Butt"), round: t("Round"), square: t("Square"
 export const LINEJOINS = { miter: t("Miter"), round: t("Round"), bevel: t("Bevel") };
 export const FONT_STYLES = { italic: t("Italic") };
 export const TEXT_DECORATIONS = { underline: t("Underline") };
+export const TEXT_CASES = {
+  none: t("As is"),
+  uppercase: t("Uppercase"),
+  lowercase: t("Lowercase"),
+  capitalize: t("Capitalize")
+};
 export const FONT_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
 export const CLIPS = { "url(#land)": t("water"), "url(#water)": t("land") };
 
@@ -58,18 +64,19 @@ export const FRAME_CORNERS = {
 };
 /** In a crossed one the frame is notched and its inner line goes on to a square corner */
 export const FRAME_CORNER_STYLES = { ...FRAME_CORNERS, crossed: t("Crossed") };
-/** Drawn from the outside in */
+
+const mix = (...names: string[]) => names.join(" + ");
+/** Named from the outside in */
 export const FRAME_LINES = {
-  single: "│",
-  double: "││",
-  triple: "│││",
-  thickThin: "┃│",
-  thinThick: "│┃",
-  thinThickThin: "│┃│"
+  single: t("Single"),
+  double: t("Double"),
+  triple: t("Triple"),
+  thickThin: mix(t("Thick"), t("Thin")),
+  thinThick: mix(t("Thin"), t("Thick")),
+  thinThickThin: mix(t("Thin"), t("Thick"), t("Thin"))
 };
 export const FRAME_EDGES = { ...FRAME_LINES, torn: t("Torn paper") };
 
-const mix = (...names: string[]) => names.join(" + ");
 export const FRAME_MOTIF_LABELS = {
   plain: t("Plain"),
   bars: t("Scale bars"),
