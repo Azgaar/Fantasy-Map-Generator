@@ -1,0 +1,222 @@
+import { inflateRawSync } from "node:zlib";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { Coastline } from "@/model/physical/coastline-generator";
+import { Rivers } from "@/model/physical/river-generator";
+import { getBurgPreview } from "@/services/burg-preview";
+import original from "./fixtures/aujastaths.json";
+import { createSettlemakerPreview } from "./preview";
+
+function decode(link: string) {
+  const url = new URL(link);
+  const encoded = new URLSearchParams((url.hash || url.search).slice(1)).get("i")!;
+  expect(encoded).toMatch(/^[A-Za-z0-9_-]+$/);
+  return JSON.parse(inflateRawSync(Buffer.from(encoded, "base64url")).toString());
+}
+
+const source = {
+  i: 179,
+  name: "Aujastaths",
+  group: "city",
+  population: 13.044,
+  culture: 9,
+  walls: 1,
+  plaza: 1,
+  temple: 1,
+  cell: 0,
+  x: 392.83,
+  y: 608.64
+};
+
+beforeEach(() => {
+  const p = [
+    [source.x, source.y],
+    [391.41, 610.67],
+    [392.41, 606.91],
+    [394.24, 606.57],
+    [395.6, 608.64]
+  ];
+  vi.stubGlobal("options", {
+    map: {
+      seed: "307381238",
+      graph: { width: 942, height: 937 },
+      burgs: { groups: [{ name: "city", preview: "settlemaker" }] },
+      biomes: [{ name: "Tropical rainforest" }],
+      units: {
+        distance: { unit: "mi", scale: 3 },
+        height: { exponent: 2 },
+        population: { scale: 1000, urbanization: { rate: 1, density: 10 } }
+      }
+    }
+  });
+  vi.stubGlobal("grid", { cells: { temp: [22] } });
+  vi.stubGlobal("pack", {
+    cells: {
+      p,
+      i: [0, 1, 2, 3, 4],
+      c: [[1, 2, 3, 4]],
+      h: p.map(() => 23),
+      r: [0, 0, 0, 0, 0],
+      g: [0],
+      biome: [0],
+      harbor: [],
+      haven: [],
+      f: [],
+      routes: {}
+    },
+    features: [undefined, { i: 1, type: "island" }],
+    cultures: { 9: { name: "Rohand" } },
+    routes: [],
+    rivers: []
+  });
+  vi.spyOn(Coastline, "getFeaturePath").mockReturnValue("M0,0H942V937H0Z");
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+it("reproduces the Fornrike approaches and seed without pulling a neighbouring river into Aujastaths", async () => {
+  const pts = pack.cells.p.map((xy, i) => [...xy, i]);
+  pack.cells.routes[0] = { 1: 275, 2: 275, 3: 1302 };
+  Object.assign(pack, {
+    routes: [
+      { i: 275, group: "roads", type: "market", points: [pts[1], pts[0], pts[2]] },
+      { i: 1302, group: "trails", points: [pts[2], pts[3], pts[0]] }
+    ],
+    rivers: [{ i: 1712, cells: [4, 3], widthFactor: 1, sourceWidth: 0.05 }]
+  });
+  pack.cells.r[4] = 1712;
+  vi.spyOn(Rivers, "addMeandering").mockReturnValue([
+    [395.6, 608.64, 100],
+    [397, 610, 120]
+  ]);
+  const { link, preview } = await getBurgPreview(source);
+  expect(link).toBe(preview);
+  expect(link).toMatch(/^https:\/\/settlemaker\.com\/fmg\?i=/);
+  const expected = decode(original.url);
+  expect(expected.seed).toBe(1522852863);
+  expect(expected.burg.rivers[0].centreline).toHaveLength(84);
+  delete expected.burg.rivers;
+  delete expected.burg.waterfront;
+  delete expected.burg.urbanDensity;
+  delete expected.burg.waterContext.omittedRivers;
+  expect(decode(link!)).toEqual(expected);
+  options.map.units.population.urbanization.density = 20;
+  expect(await getBurgPreview(source)).toEqual({ link, preview });
+});
+
+it.each([
+  [500, 6000],
+  [1000, 6000],
+  [1001, 8000],
+  [111400, 14000],
+  [114400, 14000]
+])("leaves renderer defaults automatic for %i people", async (population, radius) => {
+  const { link } = await createSettlemakerPreview({ ...source, name: "桥港", population: population / 1000 });
+  const { burg } = decode(link);
+  expect(burg).toMatchObject({ name: "桥港", population, roadBearings: [], waterContext: { surveyRadiusM: radius } });
+  for (const key of [
+    "farmland",
+    "engine",
+    "planner",
+    "theme",
+    "colours",
+    "detail",
+    "geographyLocked",
+    "urbanDensity",
+    "centreOccupancy",
+    "edgeOccupancy"
+  ])
+    expect(burg).not.toHaveProperty(key);
+});
+
+it("keeps genuine land approaches, route zero and terrain on each side", async () => {
+  pack.cells.routes[0] = { 1: 0, 2: 0, 3: 1, 4: 2 };
+  pack.cells.r[0] = pack.cells.r[2] = 7;
+  pack.cells.h[2] = 40;
+  pack.cells.h[4] = 10;
+  Object.assign(pack, {
+    routes: [
+      {
+        i: 0,
+        group: "roads",
+        points: [
+          [0, 2, 1],
+          [0, 0, 0],
+          [0, -2, 2]
+        ]
+      },
+      {
+        i: 1,
+        group: "local",
+        points: [
+          [0, 0, 0],
+          [1, 0, 3]
+        ]
+      },
+      {
+        i: 2,
+        group: "searoutes",
+        points: [
+          [0, 0, 0],
+          [-1, 0, 4]
+        ]
+      }
+    ]
+  });
+  const { burg } = decode((await createSettlemakerPreview({ ...source, port: 17, capital: 2 })).link);
+  expect(burg).toMatchObject({
+    port: true,
+    capital: true,
+    harbourWaterKind: "river",
+    harbourRiverId: "7",
+    harbourSize: "large"
+  });
+  expect(burg.roadBearings).toMatchObject([
+    { route_id: "0", kind: "main", bearing_deg: 0, through: true, relief: "ascent", followsRiver: true },
+    { route_id: "1", kind: "main", bearing_deg: 90, through: false },
+    { route_id: "0", kind: "main", bearing_deg: 180, through: true, relief: "flat", followsRiver: false }
+  ]);
+});
+
+it("preserves long input in the fragment for preview and external navigation", async () => {
+  const name = Array.from({ length: 6000 }, (_, i) => String.fromCharCode(0x4e00 + i)).join("");
+  const { link, preview } = await createSettlemakerPreview({ ...source, name });
+  expect(link).toBe(preview);
+  expect(link).toMatch(/^https:\/\/settlemaker\.com\/fmg#i=.{8193,}$/);
+  expect(decode(link).burg.name).toBe(name);
+});
+
+it("respects an explicit custom URL and disabled groups without surveying", () => {
+  const link = "https://example.org/town#view";
+  expect(getBurgPreview({ ...source, link })).toEqual({ link, preview: link });
+  options.map.burgs.groups[0].preview = undefined;
+  expect(getBurgPreview(source)).toEqual({ link: null, preview: null });
+  expect(Coastline.getFeaturePath).not.toHaveBeenCalled();
+});
+
+it("reports invalid input or unavailable compression without a fallback settlement", async () => {
+  expect(await getBurgPreview({ ...source, population: 0 })).toMatchObject({
+    preview: null,
+    link: null,
+    error: expect.stringMatching(/population/)
+  });
+  vi.stubGlobal("CompressionStream", undefined);
+  expect(await getBurgPreview(source)).toMatchObject({
+    preview: null,
+    link: null,
+    error: expect.stringMatching(/compression/)
+  });
+});
+
+it("keeps a custom link available when terrain cannot represent the settlement", async () => {
+  const flying = { ...source, flying: true };
+  expect(await getBurgPreview(flying)).toMatchObject({
+    preview: null,
+    link: null,
+    error: expect.stringMatching(/flying/)
+  });
+  const link = "https://example.org/altitude";
+  expect(getBurgPreview({ ...flying, link })).toEqual({ link, preview: link });
+});

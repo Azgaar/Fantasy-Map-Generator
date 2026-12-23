@@ -16,6 +16,7 @@ import { convertTemperature, getHeight } from "@/model/units";
 import { removeEmblem } from "@/renderers/draw-emblems";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Layers } from "@/renderers/layers";
+import { getBurgPreview } from "@/services/burg-preview";
 import type { Market } from "@/types/economy";
 import { renderDevelopment } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -38,10 +39,18 @@ let previewTransform: PanZoom = { ...PAN_ZOOM_IDENTITY };
 let previewMaxZoom = MAX_ZOOM;
 let previewCommittedK = 1;
 let previewSettleTimer = 0;
-let previewLayoutLocked = false;
+let previewRequest: ReturnType<typeof getBurgPreview> | undefined;
+let previewMode: "settlemaker" | "watabou" | "custom" = "custom";
 
 function open(id: number | string): void {
   if (options.app.mode) return;
+  if (selectedId === +id && Dialog.isOpen("burgEditor")) {
+    ensureEl("burgEditor").closest(".dialog-window")?.classList.remove("dialog-minimized");
+    Dialog.open("burgEditor");
+    updateGroupsList();
+    updateBurgValues();
+    return;
+  }
   Dialog.closeAll(".stable");
   Layers.show("burgIcons", "labels");
 
@@ -368,7 +377,7 @@ function editName(): void {
   void Controllers.NameEditor.openPlace("burg", burg.i, {
     owner: "burgEditor",
     onApply: () => {
-      showName(burg);
+      refreshName();
       Layers.draw("labels");
     }
   });
@@ -379,6 +388,7 @@ function changeGroup(this: HTMLSelectElement): void {
   const burg = pack.burgs[id];
   const was = burg.group;
   Burgs.changeGroup(burg, this.value);
+  updateBurgPreview(burg);
   Layers.draw("burgIcons", "labels");
 
   // a name ends in what the burg is: in another group it may end another way
@@ -386,7 +396,7 @@ function changeGroup(this: HTMLSelectElement): void {
   if (!named) return void Dialog.close(RENAME_OFFER); // an offer for the group it had is stale
   offerRename(burg.name!, named.name, () => {
     Burgs.setName(burg.i, named);
-    if (Dialog.isOpen("burgEditor") && getSelectedId() === burg.i) showName(burg);
+    if (selectedId === burg.i) refreshName();
     Layers.draw("labels");
   });
 }
@@ -400,8 +410,9 @@ function changeCulture(this: HTMLSelectElement): void {
   const burg = pack.burgs[getSelectedId()];
   const { base } = pack.cultures[burg.culture!];
   Burgs.setCulture(burg.i, +this.value);
+  updateBurgPreview(burg);
   offerNamesIn([{ type: "burg", id: burg.i }], base, () => {
-    if (Dialog.isOpen("burgEditor") && getSelectedId() === burg.i) showName(burg);
+    if (selectedId === burg.i) refreshName();
     Layers.draw("labels");
   });
 }
@@ -559,11 +570,11 @@ function applyPreviewTransform(): void {
   frame.style.top = "0";
   container.style.cursor = k > 1 ? "grab" : "default";
   clearTimeout(previewSettleTimer);
-  if (!previewLayoutLocked) previewSettleTimer = window.setTimeout(commitPreviewTransform, 200);
+  if (previewMode === "custom") previewSettleTimer = window.setTimeout(commitPreviewTransform, 200);
 }
 
 function commitPreviewTransform(): void {
-  if (previewLayoutLocked) return;
+  if (previewMode !== "custom") return;
   const frame = ensureEl("burgPreviewObject").querySelector<HTMLIFrameElement>("iframe");
   if (!frame) return;
   const { k, x, y } = previewTransform;
@@ -576,9 +587,14 @@ function commitPreviewTransform(): void {
 }
 
 function resetPreviewZoom(): void {
+  if (previewMode === "settlemaker") {
+    const frame = ensureEl("burgPreviewObject").querySelector("iframe");
+    if (frame) frame.contentWindow?.postMessage({ type: "settlemaker:reset-camera" }, new URL(frame.src).origin);
+    return;
+  }
   previewTransform = { ...PAN_ZOOM_IDENTITY };
   clearTimeout(previewSettleTimer);
-  if (previewLayoutLocked) applyPreviewTransform();
+  if (previewMode === "watabou") applyPreviewTransform();
   else commitPreviewTransform();
   ensureEl("burgPreviewObject").style.cursor = "default";
 }
@@ -589,6 +605,7 @@ function previewPointFromEvent(event: MouseEvent): { x: number; y: number } {
 }
 
 function onPreviewWheel(event: WheelEvent): void {
+  if (previewMode === "settlemaker") return;
   event.preventDefault();
   const factor = Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.05 : event.deltaMode ? 1 : 0.002));
   previewTransform = zoomAt(
@@ -602,12 +619,13 @@ function onPreviewWheel(event: WheelEvent): void {
 }
 
 function onPreviewDoubleClick(event: MouseEvent): void {
+  if (previewMode === "settlemaker") return;
   previewTransform = zoomAt(previewTransform, previewPointFromEvent(event), 2, getPreviewViewport(), previewMaxZoom);
   applyPreviewTransform();
 }
 
 function onPreviewPointerDown(event: PointerEvent): void {
-  if (previewTransform.k <= 1) return;
+  if (previewMode === "settlemaker" || previewTransform.k <= 1) return;
   event.preventDefault();
   const container = ensureEl("burgPreviewObject");
   container.setPointerCapture(event.pointerId);
@@ -647,54 +665,74 @@ function getPreviewTextureBudgetK(): number {
   return getGlMaxTextureSize() / 2 / (devicePixelRatio * paneMax);
 }
 
-function updateBurgPreview(burg: Burg): void {
-  const preview = Burgs.getPreview(burg).preview;
+async function updateBurgPreview(burg: Burg): Promise<void> {
+  const request = getBurgPreview(burg);
+  previewRequest = request;
+  const { preview, error } = request instanceof Promise ? await request : request;
+  if (request !== previewRequest || !Dialog.isOpen("burgEditor")) return;
+
+  const container = ensureEl("burgPreviewObject");
   if (!preview) {
-    ensureEl("burgPreviewSection").style.display = "none";
+    clearTimeout(previewSettleTimer);
+    ensureEl("burgPreviewSection").style.display = error ? "block" : "none";
+    container.textContent = error ?? "";
     return;
   }
 
   ensureEl("burgPreviewSection").style.display = "block";
+  if (container.querySelector("iframe")?.getAttribute("src") === preview) return;
 
-  // recreate the element to force reload (Chrome bug)
-  const container = ensureEl("burgPreviewObject");
-  container.innerHTML = "";
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
-  frame.src = preview;
-  container.insertBefore(frame, null);
-
-  previewLayoutLocked = preview.includes("watabou.github.io");
-  if (previewLayoutLocked) {
+  clearTimeout(previewSettleTimer);
+  previewMode =
+    preview.split(/[?#]/, 1)[0] === "https://settlemaker.com/fmg"
+      ? "settlemaker"
+      : /^https?:\/\/watabou\.github\.io\//i.test(preview)
+        ? "watabou"
+        : "custom";
+  frame.style.pointerEvents = previewMode === "settlemaker" ? "auto" : "none";
+  if (previewMode === "settlemaker") frame.referrerPolicy = "no-referrer";
+  if (previewMode === "watabou") {
     const supersample = Math.max(1, Math.min(4, getPreviewTextureBudgetK()));
     previewCommittedK = supersample;
-    frame.style.width = `${supersample * 100}%`;
-    frame.style.height = `${supersample * 100}%`;
     previewMaxZoom = Math.min(MAX_ZOOM, supersample * 2.5);
   } else {
     previewCommittedK = 1;
     previewMaxZoom = MAX_ZOOM;
   }
-  resetPreviewZoom();
+  frame.style.width = frame.style.height = `${previewCommittedK * 100}%`;
+  frame.src = preview;
+  container.replaceChildren(frame);
+  if (previewMode === "settlemaker") container.style.cursor = "default";
+  else resetPreviewZoom();
 }
 
-function openBurgLink(): void {
-  const id = getSelectedId();
-  const burg = pack.burgs[id];
-  const link = Burgs.getPreview(burg).link;
+async function openBurgLink(): Promise<void> {
+  const request = previewRequest;
+  if (!request) return;
+  const { link, error } = await request;
+  if (request !== previewRequest) return;
   if (link) openURL(link);
+  else if (error) toast(error, "error");
 }
 
-function setCustomPreview(): void {
+async function setCustomPreview(): Promise<void> {
   const id = getSelectedId();
   const burg = pack.burgs[id];
+
+  const request = previewRequest;
+  if (!request) return;
+  const current = (await request).link || "";
+  if (request !== previewRequest) return;
 
   Dialog.prompt(
     t(
       "Provide custom URL to the burg map. It can be a link to a generator or just an image. Leave empty to use the default map preview"
     ),
-    { default: Burgs.getPreview(burg).link || "", required: false },
+    { default: current, required: false },
     link => {
+      if (selectedId !== id) return;
       try {
         Burgs.setLink(id, String(link ?? ""));
       } catch (error) {
@@ -742,6 +780,7 @@ function relocateBurgOnClick(this: SVGGElement, event: MouseEvent): void {
   const [x, y] = getPointer(event, this);
   if (!tryEdit(() => Burgs.move(getSelectedId(), x, y))) return;
   Layers.draw("burgIcons", "labels", "routes", "goods", "markets", "trade");
+  updateBurgPreview(pack.burgs[getSelectedId()]);
   if (event.shiftKey === false) toggleRelocateBurg();
 }
 
@@ -813,8 +852,16 @@ function closeBurgEditor(): void {
   clearTimeout(previewSettleTimer);
   if (ensureEl("burgRelocate").classList.contains("pressed")) toggleRelocateBurg();
   selected = null;
+  selectedId = null;
+  previewRequest = undefined;
   ensureEl("burgPreviewObject").replaceChildren();
   Dialog.destroy("burgEditor");
 }
 
-export const BurgEditor = { open, refreshName: () => showName(pack.burgs[getSelectedId()]) };
+function refreshName(burg = selectedId === null ? undefined : pack.burgs[selectedId]): void {
+  if (!burg || selectedId !== burg.i || !Dialog.isOpen("burgEditor")) return;
+  showName(burg);
+  void updateBurgPreview(burg);
+}
+
+export const BurgEditor = { open, refreshName };

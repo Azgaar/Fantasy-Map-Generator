@@ -149,6 +149,7 @@ function createRow(group: BurgGroup): string {
       <td data-tip="${t("Burg preview generator")}">
         <select name="preview">
           <option value="" ${!group.preview ? "selected" : ""}>${t("No")}</option>
+          <option value="settlemaker" ${group.preview === "settlemaker" ? "selected" : ""}>Settlemaker</option>
           <option value="watabou-city" ${group.preview === "watabou-city" ? "selected" : ""}>Watabou City</option>
           <option value="watabou-village" ${group.preview === "watabou-village" ? "selected" : ""}>Watabou Village</option>
           <option value="watabou-dwelling" ${group.preview === "watabou-dwelling" ? "selected" : ""}>Watabou Dwelling</option>
