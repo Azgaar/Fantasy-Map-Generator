@@ -87,7 +87,7 @@ function viewBoxOf(box: string, zoom: number): string {
 }
 
 function drawInscription(inscription: EmblemInscription, pathId: string): string {
-  const { text, font, size, color, path, bold, italic, spacing, shadow } = inscription;
+  const { text, font, size, color = "#000000", path, bold, italic, spacing, shadow } = inscription;
   const rows = text.split("|");
   const tspans = rows
     .map((row, i) => `<tspan x="0" dy="${i > 0 ? 1 : -0.5 * (rows.length - 1)}em">${escapeXml(row)}</tspan>`)
