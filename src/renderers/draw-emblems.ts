@@ -68,8 +68,7 @@ function getEmblemSize(type: EmblemType, count: number): number {
   const { extent, min, max, expected, countDivisor, deficitDivisor } = SIZING[type];
   const startSize = minmax((options.map.graph.height + options.map.graph.width) / extent, min, max);
   const countMod = 1 + count / countDivisor - (expected - count) / deficitDivisor;
-  const sizeMod = styles.emblems.groups[`${type}Emblems`].options.size || 1;
-  return rn((startSize / countMod) * sizeMod);
+  return rn((startSize / countMod) * styles.emblems.groups[`${type}Emblems`].options.size);
 }
 
 export function drawEmblems(layer: Layer): void {
@@ -411,6 +410,7 @@ function isVisible({ x, y, shift }: EmblemData, { bounds }: ViewportRenderContex
 }
 
 function isGroupHidden(type: EmblemType, scale: number): boolean {
+  if (!sizes[type]) return true;
   const screenSize = sizes[type] * scale;
   return !options.app.emblems.showAll && (screenSize < 25 || screenSize > 300);
 }
