@@ -81,7 +81,7 @@ export function getDefaultBiomes(): Biome[] {
     {
       i: 3,
       name: "Savanna",
-      color: "#d2d082",
+      color: "#dbcf70",
       habitability: 22,
       development: -1,
       iconsDensity: 120,

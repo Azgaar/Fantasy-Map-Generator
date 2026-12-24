@@ -1,7 +1,7 @@
 {
   "biomes": {
     "attrs": {
-      "opacity": 1,
+      "opacity": 0.55,
       "filter": null
     }
   },
@@ -994,7 +994,7 @@
       "state": {
         "attrs": {
           "opacity": 1,
-          "fill": "#5d77a2",
+          "fill": "#d5dff7",
           "fill-opacity": null,
           "stroke": "#7a83ae",
           "stroke-opacity": null,
@@ -1007,7 +1007,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: black 0px 0px 0.1px;",
+          "style": "text-shadow: black 0px 0px 4px;",
           "filter": null
         }
       },
@@ -1054,7 +1054,7 @@
       "river": {
         "attrs": {
           "opacity": 1,
-          "fill": "#4f6282",
+          "fill": "#8ea3c9",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -1074,7 +1074,7 @@
       "added": {
         "attrs": {
           "opacity": 1,
-          "fill": "#3e3e4b",
+          "fill": "#d5dff7",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
