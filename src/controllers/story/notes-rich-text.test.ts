@@ -192,6 +192,15 @@ describe("rich text editor", () => {
     expect(template.content.textContent).toBe("ordinary space; nonbreaking\u00a0space; literal &nbsp;");
   });
 
+  it("keeps Obsidian links and still blanks unsafe ones", () => {
+    const url = "obsidian://open?vault=World&amp;file=Kelmora";
+    setEditorHtml(quill, `<p><a href="${url}">note</a> <a href="javascript:alert(1)">bad</a></p>`);
+    const html = getEditorHtml(quill);
+    expect(html).toContain(`href="${url}"`);
+    expect(html).toContain('href="about:blank"');
+    expect(html).not.toContain("javascript:");
+  });
+
   it("reports user edits only", () => {
     setEditorHtml(quill, "<p>loaded</p>");
     expect(onChange).not.toHaveBeenCalled();

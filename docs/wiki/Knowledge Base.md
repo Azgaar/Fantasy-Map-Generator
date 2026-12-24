@@ -1100,6 +1100,10 @@ Yes, route groups are configurable. Open a route (or the Routes Overview) and go
 
 Click the object (a state, burg, marker, river and most others) and press its notes button. The notes editor supports formatting, links and images. Tools -> Notes lists all notes
 
+### Can I link to my Obsidian notes?
+
+Yes. In Obsidian right-click a note -> Copy path -> as Obsidian URL, then paste it as a link in the Notes Editor. The link opens the note in Obsidian on a computer that has the same vault
+
 ### Can AI generate descriptions for my world?
 
 Yes. In the Notes editor press 'Generate note with AI' and use an OpenAI or Anthropic key, or a local Ollama model: https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Ollama-text-generation
