@@ -525,7 +525,7 @@ class ClimateEditorController {
     globe.select(".flow").html(streaks.join(""));
   }
 
-  /** the winds, north to south: latitude, a dial that turns it, where it comes from */
+  /** the winds, north to south: latitude, a dial that turns it, where it comes from in degrees */
   private drawWinds(): void {
     const { winds } = options.map.climate;
     const ticks = [0, 45, 90, 135, 180, 225, 270, 315]
@@ -541,7 +541,7 @@ class ClimateEditorController {
           <td><svg class="dial" width="1.9em" height="1.9em" viewBox="-12 -12 24 24" data-tip="${t("Drag to turn")}">
             <circle r="10" />${ticks}<path transform="rotate(${wind.direction})" d="M0,6 V-8 M-2.6,-5 L0,-8 L2.6,-5" />
           </svg></td>
-          <td class="muted wide" data-tip="${t("Where the wind blows from")}"><i>${t("from")} ${Winds.getCompass(wind.direction)}</i></td>
+          <td class="muted wide" data-tip="${t("Where the wind blows from")}">${t("from")} <input type="number" data-wind-from step="1" value="${getOpposite(wind.direction)}" />° <i>${Winds.getCompass(wind.direction)}</i></td>
           <td><button data-remove-wind class="icon-trash-empty" data-tip="${t("Remove")}" ${winds.length > 1 ? "" : "disabled"}></button></td>
         </tr>`;
       });
@@ -604,15 +604,22 @@ class ClimateEditorController {
     });
   }
 
-  /** latitude and side of a wind */
+  /** latitude or direction of a wind */
   private readonly onWindChange = (event: Event): void => {
-    const row = (event.target as HTMLElement).closest<HTMLElement>("[data-wind]");
+    const input = event.target as HTMLInputElement;
+    const row = input.closest<HTMLElement>("[data-wind]");
     if (!row) return;
+    const index = Number(row.dataset.wind);
+    const { winds } = options.map.climate;
+    if (input.matches("[data-wind-from]")) {
+      const direction = input.value ? getOpposite(input.valueAsNumber) : winds[index].direction;
+      this.setWinds(winds.map((wind, i) => (i === index ? { ...wind, direction } : wind)));
+      return;
+    }
     const value = row.querySelector<HTMLInputElement>("[data-wind-latitude]")!.valueAsNumber || 0;
     const side = Number(row.querySelector<HTMLElement>("[data-wind-side]")!.dataset.windSide);
     const latitude = Math.max(-90, Math.min(90, value * side));
-    const index = Number(row.dataset.wind);
-    this.setWinds(options.map.climate.winds.map((wind, i) => (i === index ? { ...wind, latitude } : wind)));
+    this.setWinds(winds.map((wind, i) => (i === index ? { ...wind, latitude } : wind)));
   };
 
   /** the bin removes a wind, N or S moves it to the other hemisphere */
@@ -640,7 +647,8 @@ class ClimateEditorController {
       const [dx, dy] = [e.clientX - (box.left + box.width / 2), e.clientY - (box.top + box.height / 2)];
       direction = (Math.round((Math.atan2(dx, -dy) * 180) / Math.PI / 5) * 5 + 360) % 360;
       dial.querySelector("path")!.setAttribute("transform", `rotate(${direction})`);
-      row.querySelector("i")!.textContent = `${t("from")} ${Winds.getCompass(direction)}`;
+      row.querySelector<HTMLInputElement>("[data-wind-from]")!.value = String(getOpposite(direction));
+      row.querySelector("i")!.textContent = Winds.getCompass(direction);
     };
     const end = () => {
       dial.removeEventListener("pointermove", turn);
@@ -1113,6 +1121,11 @@ function getDefault(key: string): number {
 
 function formatLatitude(value: number): string {
   return `${Math.abs(rn(value))}°${value >= 0 ? "N" : "S"}`;
+}
+
+/** where a wind comes from by where it blows to, and back: 0 to 359 */
+function getOpposite(direction: number): number {
+  return (((rn(direction) + 180) % 360) + 360) % 360;
 }
 
 /** the next of the eight compass directions, clockwise or back */
