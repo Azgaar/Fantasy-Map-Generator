@@ -1026,7 +1026,7 @@ Yes. Your goods carry over to new maps and survive a page reload. Only multiplie
 
 ### Can I place a resource where I want? How to assign goods to cells manually?
 
-Yes. Open Tools -> Goods, click the brush button and paint the good on the map; each cell holds one good. To change where a good appears on generation, edit its distribution: https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Economy#deposits-and-distributions
+Yes. Open Tools -> Goods, click the brush button and paint the good on the map; each cell holds one good. To change where a good appears on generation, edit its distribution, for example to keep it to a custom biome: https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Economy#deposits-and-distributions
 
 ### Where can I compare prices between markets?
 
@@ -1278,7 +1278,7 @@ Yes: open the Biomes Editor and press the Biome Rules button. Each biome has one
 
 ### What are biome types?
 
-Types say what a biome is to those who live, travel and fight there: water, desert, forest, wetland, ice or nomadic, any number of them, set in the Types column of the Biomes Editor. A water biome is given to cells under the sea level, the others to land. Nomadic cultures, burgs and states arise in nomadic biomes and hunting ones in forest biomes; nomads shun forests; forest and wetland hide troops and give a battlefield its woods; names and journey stories take their words from the types. A biome with no type is plain land. Goods, military unit limits, burg groups, sacred sites and migrating animals do not ask the biome: they follow the Köppen climate class.
+Types say what a biome is to those who live, travel and fight there: water, desert, forest, wetland, ice or nomadic, any number of them, set in the Types column of the Biomes Editor. A water biome is given to cells under the sea level, the others to land. Nomadic cultures, burgs and states arise in nomadic biomes and hunting ones in forest biomes; nomads shun forests; forest and wetland hide troops and give a battlefield its woods; names and journey stories take their words from the types. A biome with no type is plain land. Default goods, military unit limits, burg groups, sacred sites and migrating animals do not ask the biome: they follow the Köppen climate class.
 
 ### Why does the same seed give a different map than before v1.163?
 

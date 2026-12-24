@@ -519,7 +519,7 @@ Goods (tradable resources and products) are stored in `options.map.goods: Good[]
 - `koppenOutput`: `Record<KoppenClass, number>` - units produced per rural population point per production cycle, by the [Köppen class](../prd/climate.md#köppen-classification) of the cell. Optional. Before v1.163.0 `biomeOutput`, by biome id
 - `recipes`: `Record<goodId, number>[]` - array of alternative recipes; each maps input good id → units consumed per 1 unit of output. Optional
 - `development`: `number` - the least cell development, 1–100, needed to produce the good, raw or made. Optional: absent is no tier
-- `multipliers`: `object` - per-dimension production scalars, each an optional `Record<id, number>`: `cultureType`, `culture`, `state`, `religion`, `koppen` (by Köppen class), `zone`. Absent or `1` = no effect, `0` = fully suppressed; active factors combine multiplicatively. Only the map-independent `cultureType` is present in `GOODS_DATA`; the rest are set per map via the editor. Optional
+- `multipliers`: `object` - per-dimension production scalars, each an optional `Record<id, number>`: `cultureType`, `culture`, `state`, `religion`, `koppen` (by Köppen class), `biome`, `zone`. Absent or `1` = no effect, `0` = fully suppressed; active factors combine multiplicatively. Only the map-independent `cultureType` is present in `GOODS_DATA`; the rest are set per map via the editor. Optional
 - `demandCoverage`: `Record<category, number>` - how much one unit of the good covers each demand category (`food`, `utilities`, `construction`, `military`, `luxury`). Optional
 - `note`: `string` - optional. The user's note (legend) about the good, as html. Removed with it
 

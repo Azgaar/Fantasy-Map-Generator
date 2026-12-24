@@ -515,6 +515,7 @@
   "Cells by proximity to water": "Các ô theo độ gần nước",
   "Cells by waterbody type": "Các ô theo loại thủy vực",
   "Cells changed: {{cells}}": "Số ô đã thay đổi: {{cells}}",
+  "Cells in specific biomes": "Các ô trong quần xã sinh vật nhất định",
   "Cells of specific Köppen classes": "Các ô thuộc phân loại Köppen nhất định",
   "Cells that have a river flowing": "Các ô có sông chảy qua",
   "Cells to change": "Các ô cần thay đổi",

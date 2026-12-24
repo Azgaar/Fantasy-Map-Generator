@@ -76,7 +76,7 @@ The catalogue (`GOODS_DATA`, [data/goods.ts](../../src/data/goods.ts)) is map da
 - **`recipes`**: alternative input sets, each making one unit.
 - **`demandCoverage`**: how much of each need one unit covers, kept low enough that price, not coverage, decides what people buy. The cheapest coverage of each need must stay well below what townspeople earn. Pure ingredients cover no need, so only the trades that use them buy them.
 - **`carriage`**: the price of carrying one unit one decima. Bulky cheap goods stay local; dear goods pay more for guards and insurance, but still travel.
-- **`multipliers`**: production factors by culture type, culture, state, religion, biome and zone, multiplied together (`getModifiers`), on rural output, deposits and manufacture. For a burg the culture type is its own, so ways of life favor some trades and lack others.
+- **`multipliers`**: production factors by culture type, culture, state, religion, Köppen class, biome and zone, multiplied together (`getModifiers`), on rural output, deposits and manufacture. For a burg the culture type is its own, so ways of life favor some trades and lack others.
 
 ### Needs and wants
 

@@ -515,6 +515,7 @@
   "Cells by proximity to water": "依與水域距離劃分的單元格",
   "Cells by waterbody type": "依水體類型劃分的單元格",
   "Cells changed: {{cells}}": "已更改的單元格：{{cells}}",
+  "Cells in specific biomes": "位於特定生物群系的單元格",
   "Cells of specific Köppen classes": "特定柯本氣候分類的單元格",
   "Cells that have a river flowing": "有河流經過的單元格",
   "Cells to change": "要更改的單元格",

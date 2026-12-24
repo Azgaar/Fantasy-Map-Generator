@@ -516,6 +516,7 @@
   "Cells by proximity to water": "पानी से निकटता के अनुसार कोशिकाएँ",
   "Cells by waterbody type": "जलाशय के प्रकार के अनुसार कोशिकाएँ",
   "Cells changed: {{cells}}": "बदली गई कोशिकाएँ: {{cells}}",
+  "Cells in specific biomes": "चुने हुए बायोम की कोशिकाएँ",
   "Cells of specific Köppen classes": "चुने हुए कोपेन वर्गों की कोशिकाएँ",
   "Cells that have a river flowing": "जिन कोशिकाओं से नदी बहती है",
   "Cells to change": "बदलने वाली कोशिकाएँ",

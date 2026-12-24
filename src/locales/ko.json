@@ -515,6 +515,7 @@
   "Cells by proximity to water": "물과의 근접도별 셀",
   "Cells by waterbody type": "수역 유형별 셀",
   "Cells changed: {{cells}}": "변경된 셀: {{cells}}",
+  "Cells in specific biomes": "특정 바이옴의 셀",
   "Cells of specific Köppen classes": "특정 쾨펜 기후 구분의 셀",
   "Cells that have a river flowing": "강이 흐르는 셀",
   "Cells to change": "변경할 셀",

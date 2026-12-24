@@ -518,6 +518,7 @@
   "Cells by proximity to water": "Ячейки по близости к воде",
   "Cells by waterbody type": "Ячейки по типу водоёма",
   "Cells changed: {{cells}}": "Изменено ячеек: {{cells}}",
+  "Cells in specific biomes": "Ячейки в выбранных биомах",
   "Cells of specific Köppen classes": "Ячейки выбранных классов Кёппена",
   "Cells that have a river flowing": "Ячейки, через которые течёт река",
   "Cells to change": "Изменить ячейки",

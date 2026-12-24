@@ -517,6 +517,7 @@
   "Cells by proximity to water": "Cellules selon la proximité de l’eau",
   "Cells by waterbody type": "Cellules selon le type de plan d’eau",
   "Cells changed: {{cells}}": "Cellules modifiées : {{cells}}",
+  "Cells in specific biomes": "Cellules de biomes précis",
   "Cells of specific Köppen classes": "Cellules de classes de Köppen précises",
   "Cells that have a river flowing": "Cellules traversées par une rivière",
   "Cells to change": "Cellules à modifier",

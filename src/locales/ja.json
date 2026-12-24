@@ -515,6 +515,7 @@
   "Cells by proximity to water": "水辺との近さによるセル",
   "Cells by waterbody type": "水域の種類によるセル",
   "Cells changed: {{cells}}": "変更されたセル：{{cells}}",
+  "Cells in specific biomes": "特定のバイオームのセル",
   "Cells of specific Köppen classes": "特定のケッペン気候区分のセル",
   "Cells that have a river flowing": "川が流れるセル",
   "Cells to change": "変更するセル",

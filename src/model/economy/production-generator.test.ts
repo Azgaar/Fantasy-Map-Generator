@@ -590,6 +590,14 @@ describe("a chain's steps", () => {
   });
 });
 
+describe("multipliers", () => {
+  it("follow the biome of the cell", () => {
+    Object.assign(pack.cells, { biome: [13, 6], burg: [1, 1], culture: [0, 0], state: [0, 0], religion: [0, 0] });
+    const good = { ...catalogue[0], multipliers: { biome: { 13: 3 } } };
+    expect(Output.getModifiers(good, 0)).toBe(3 * Output.getModifiers(good, 1));
+  });
+});
+
 describe("a chain's inputs", () => {
   it("are every good down the goal's recipes", () => {
     const { index } = prepare();

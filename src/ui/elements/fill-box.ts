@@ -40,6 +40,7 @@ class FillBox extends HTMLElement {
   }
 
   connectedCallback() {
+    if (this.hasAttribute("disabled")) return; // nothing to click: what holds the box describes it
     this.dataset.tip ||= sentences(t("Fill style"), t("Click to change"));
   }
 

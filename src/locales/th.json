@@ -515,6 +515,7 @@
   "Cells by proximity to water": "เซลล์ตามความใกล้น้ำ",
   "Cells by waterbody type": "เซลล์ตามประเภทแหล่งน้ำ",
   "Cells changed: {{cells}}": "เซลล์ที่เปลี่ยน: {{cells}}",
+  "Cells in specific biomes": "เซลล์ในไบโอมที่ระบุ",
   "Cells of specific Köppen classes": "เซลล์ในเขตภูมิอากาศเคิปเปนที่ระบุ",
   "Cells that have a river flowing": "เซลล์ที่มีแม่น้ำไหลผ่าน",
   "Cells to change": "เซลล์ที่จะเปลี่ยน",
