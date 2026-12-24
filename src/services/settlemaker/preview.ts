@@ -1,3 +1,4 @@
+import { Koppen } from "@/model/physical/climate/koppen";
 import type { Burg } from "@/model/political/burgs-generator";
 import { heightToMeters } from "@/model/units";
 import { rn } from "@/utils/number-utils";
@@ -12,6 +13,17 @@ function burgSeed(id: number): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 0x01000193);
   return hash >>> 0;
+}
+
+function artworkBiome(cell: number) {
+  const biome = options.map.biomes[pack.cells.biome[cell]];
+  // Settlemaker gives wetlands coastal artwork even on polar ground.
+  if (biome?.types?.includes("wetland")) {
+    const climate = Koppen.getClass(cell);
+    if (climate === "ET") return "Tundra";
+    if (climate === "EF") return "Glacier";
+  }
+  return biome?.name;
 }
 
 function surveyRadius(population: number): number {
@@ -72,7 +84,7 @@ export async function encodeBurg(burg: Burg): Promise<string> {
     name: burg.name,
     population,
     culture: burg.culture === undefined ? undefined : cultures[burg.culture]?.name,
-    biome: options.map.biomes[cells.biome[cell]]?.name,
+    biome: artworkBiome(cell),
     elevation: heightToMeters(cells.h[cell]),
     temperature: grid.cells.temp[cells.g[cell]],
     port: Boolean(burg.port),

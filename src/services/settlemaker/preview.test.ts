@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { KOPPEN_CODES } from "@/data/koppen";
 import { Koppen } from "@/model/physical/climate/koppen";
 import { Coastline } from "@/model/physical/coastline-generator";
 import { Rivers } from "@/model/physical/river-generator";
@@ -133,6 +134,38 @@ it.each([
     "edgeOccupancy"
   ])
     expect(burg).not.toHaveProperty(key);
+});
+
+it("uses polar artwork for Ramish Dahaan without changing the wetland on the map", async () => {
+  const burg = { ...source, i: 142, name: "Ramish Dahaan", population: 5.626 };
+  const biome = options.map.biomes[0];
+  biome.name = "Wetland";
+  biome.types = ["wetland"];
+  grid.cells.temp[0] = 2;
+  const climate = vi.spyOn(Koppen, "getClass").mockReturnValue("ET");
+  const { link, preview } = await Settlemaker.getPreview(burg);
+  expect(preview).toBe(link);
+  expect(decode(link).burg).toMatchObject({ name: burg.name, biome: "Tundra", temperature: 2 });
+  climate.mockReturnValue("EF");
+  expect(decode((await Settlemaker.getPreview(burg)).link).burg.biome).toBe("Glacier");
+  expect(biome.name).toBe("Wetland");
+});
+
+it("preserves wetland names outside polar climates and respects custom land cover", async () => {
+  const biome = options.map.biomes[0];
+  biome.name = "Fen";
+  biome.types = ["wetland"];
+  const climate = vi.spyOn(Koppen, "getClass");
+  for (const code of KOPPEN_CODES) {
+    if (code.startsWith("E")) continue;
+    climate.mockReturnValue(code);
+    expect(decode((await Settlemaker.getPreview(source)).link).burg.biome, code).toBe("Fen");
+  }
+  climate.mockReturnValue("ET");
+  expect(decode((await Settlemaker.getPreview(source)).link).burg.biome).toBe("Tundra");
+  biome.name = "Alpine meadow";
+  biome.types = [];
+  expect(decode((await Settlemaker.getPreview(source)).link).burg.biome).toBe("Alpine meadow");
 });
 
 it("keeps genuine land approaches, route zero and terrain on each side", async () => {
