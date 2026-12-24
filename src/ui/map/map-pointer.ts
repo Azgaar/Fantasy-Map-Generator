@@ -2,11 +2,18 @@ import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
 import { ensureEl, getPointer } from "@/utils/node-utils";
+import { minmax } from "@/utils/number-utils";
 
 type PointerInput = Parameters<typeof getPointer>[0];
 
-/** Where a mouse, touch or d3 drag event is on the map: from the camera, as no element carries the whole map */
-export const getMapPoint = (event: PointerInput): Point => viewport.toMapPoint(...getPointer(event, ensureEl("map")));
+/** Where a mouse, touch or d3 drag event is on the map: from the camera, as no element carries the whole map. Over the
+ * map frame it is the edge of the map next to it */
+export function getMapPoint(event: PointerInput): Point {
+  const { width, height, inset } = viewport;
+  const [x, y] = getPointer(event, ensureEl("map"));
+  if (!inset) return viewport.toMapPoint(x, y);
+  return viewport.toMapPoint(minmax(x, inset, width - inset), minmax(y, inset, height - inset));
+}
 
 const targets = new WeakMap<Event, Element | null>(); // to look is to change what stands in, so an event is looked at once
 

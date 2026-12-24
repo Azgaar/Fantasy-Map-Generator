@@ -2,6 +2,7 @@ import { select } from "d3";
 import { Options } from "@/model/options/options-model";
 import { fitLegendBox } from "@/renderers/draw-legend";
 import { FeatureMasks } from "@/renderers/feature-masks";
+import { getFrameCover } from "@/renderers/frame/draw-frame";
 import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { Camera } from "@/ui/map/camera";
@@ -21,14 +22,16 @@ export function applyGraphSize(): void {
 }
 
 /**
- * The zoom floor is the scale at which the map covers the viewport, derived from the two of them:
+ * The zoom floor is the scale at which the map covers the viewport inside the frame, derived from them:
  * a map larger than the window zooms out until it fits, a smaller one in until it covers. It is
  * also what the panel shows, so the control never claims a limit the canvas does not enforce.
  * Rounded up, so the rounding itself cannot leave a hairline of canvas at the edge
  */
 export function applyZoomExtent(): void {
   const { width, height } = options.map.graph;
-  const cover = Math.ceil(Math.max(viewport.width / width, viewport.height / height) * 1000) / 1000;
+  viewport.inset = getFrameCover();
+  const [across, down] = [viewport.width - viewport.inset * 2, viewport.height - viewport.inset * 2];
+  const cover = Math.ceil(Math.max(across / width, down / height) * 1000) / 1000;
 
   Options.set(o => (o.app.zoomExtent.min = cover));
   const input = findEl<HTMLInputElement>("zoomExtentMin");
@@ -36,6 +39,14 @@ export function applyZoomExtent(): void {
 
   Camera.setScaleExtent(cover, options.app.zoomExtent.max);
   Camera.constrain(); // d3 applies a new extent to gestures only; the current view has to be pulled in
+}
+
+/** Refit the map when its frame comes, goes or changes its depth; a map shown whole stays whole */
+export function fitToFrame(): void {
+  if (viewport.inset === getFrameCover()) return;
+  const isWhole = viewport.scale <= options.app.zoomExtent.min;
+  applyZoomExtent();
+  if (isWhole) Camera.reset(0);
 }
 
 /** Set the map window on screen and re-fit everything drawn in screen space */

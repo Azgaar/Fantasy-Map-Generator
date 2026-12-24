@@ -130,14 +130,15 @@ function generateSubmap(): void {
  */
 function getSubmapRegion(): { x0: number; y0: number; scale: number } {
   const { width, height } = options.map.graph;
-  const visibleWidth = viewport.width / viewport.scale;
-  const visibleHeight = viewport.height / viewport.scale;
+  const { x, y, scale: zoom, inset } = viewport;
+  const visibleWidth = (viewport.width - inset * 2) / zoom;
+  const visibleHeight = (viewport.height - inset * 2) / zoom;
   const scale = Math.min(width / visibleWidth, height / visibleHeight);
 
   const regionWidth = width / scale;
   const regionHeight = height / scale;
-  const x0 = minmax(-viewport.x / viewport.scale - (regionWidth - visibleWidth) / 2, 0, width - regionWidth);
-  const y0 = minmax(-viewport.y / viewport.scale - (regionHeight - visibleHeight) / 2, 0, height - regionHeight);
+  const x0 = minmax((inset - x) / zoom - (regionWidth - visibleWidth) / 2, 0, width - regionWidth);
+  const y0 = minmax((inset - y) / zoom - (regionHeight - visibleHeight) / 2, 0, height - regionHeight);
   return { x0, y0, scale };
 }
 

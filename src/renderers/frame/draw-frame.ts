@@ -2,6 +2,7 @@
 import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
+import { fitLegendBox } from "../draw-legend";
 import { drawFrameTitle, getFrameTitle } from "./draw-frame-title";
 import { getCornerSize, getFrameParts, getOrnamentReach, getStack } from "./frame-parts";
 
@@ -31,6 +32,20 @@ export function drawFrame(
 
 export function removeFrame(layer: Layer): void {
   for (const part of Array.from(layer.getEl().children)) part.replaceChildren();
+}
+
+/** Put what stays on screen clear of the frame */
+export function fitInFrame(): void {
+  Layers.draw("coordinates", "scaleBar");
+  fitLegendBox();
+  window.dispatchEvent(new CustomEvent("map:framed"));
+}
+
+/** How deep the frame hides the map at each side; one that shows the map through or around it hides nothing */
+export function getFrameCover(): number {
+  const { attrs, options } = styles.frame;
+  const isOpaque = Math.min(attrs.opacity ?? 1, options.paperOpacity, options.matOpacity) === 1;
+  return isOpaque ? Math.floor(getFrameInset().side) : 0;
 }
 
 const CORNER_REACH = { square: 0, round: 0.3, chamfered: 1, notched: 1, scalloped: 1, crossed: 1 }; // of its size, along a side

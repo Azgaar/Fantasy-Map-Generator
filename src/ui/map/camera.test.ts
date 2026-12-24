@@ -82,6 +82,22 @@ describe("Camera.zoomTo", () => {
   });
 });
 
+describe("a map frame", () => {
+  it("leaves no edge of the map under it, at any zoom", () => {
+    viewport.inset = 10;
+    Camera.setScaleExtent(0.98, 20);
+    Camera.setTranslateExtent(0, 0, 1000, 600);
+
+    Camera.reset(0);
+    expect(viewport).toMatchObject({ scale: 0.98, x: 10, y: 10 });
+    Camera.zoomTo(0, 0, 4, 0);
+    expect(viewport).toMatchObject({ scale: 4, x: 10, y: 10 });
+    Camera.zoomTo(1000, 600, 4, 0);
+    expect(viewport).toMatchObject({ scale: 4, x: 990 - 4000, y: 590 - 2400 });
+    viewport.inset = 0;
+  });
+});
+
 describe("viewport redraw during zoom", () => {
   it("skips the per-frame redraw when set to redraw after the zoom only", () => {
     options.app.performance.viewportRedraw = "settled";

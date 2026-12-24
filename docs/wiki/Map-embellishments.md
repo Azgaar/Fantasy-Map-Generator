@@ -35,7 +35,7 @@ These symbol choices style existing settlements and ports. They do not turn a bu
 
 ## Map frame
 
-Turn on the **Frame** layer in the Layers tab to put a border around the map. It stays at the edge of the window as you zoom and move the map, and it is included in image exports. Maps get a frame that suits their style preset.
+The **Frame** layer puts a border around the map. It is on in the Political, Cultural, Religions, Provinces, Military and Emblems layers presets; turn it on or off in the Layers tab. It stays at the edge of the window as you zoom and move the map, the map is fitted inside it, and it is included in image exports (but not in PNG tiles). Maps get a frame that suits their style preset; the Default style has none until you pick one.
 
 Open **Style → Frame** to change it. Click the preset button at the top for a gallery of 30 ready-made frames, from a single line to rich bands: click one to try it, and the gallery stays open. The shuffle button next to it makes up a random frame; press it until you like one.
 

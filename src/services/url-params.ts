@@ -74,6 +74,7 @@ export async function generateMapOnLoad(config?: GenerationConfig): Promise<void
   Layers.drawAll();
   if (generated) registerMap();
   fitMapToScreen();
+  Camera.reset(0); // the frame may leave the map less room than the scale it starts at
   focusOn();
   toggleAssistant();
   if (generated) showReports();

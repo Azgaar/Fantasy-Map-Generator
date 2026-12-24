@@ -7,7 +7,7 @@ import { getPattern } from "./frame-paths";
 import { getRuneMotif } from "./frame-runes";
 
 const [WIDTH, HEIGHT, INSET, BAND] = [900, 560, 12, 20];
-const MOTIFS = Object.entries({ ...FRAME_MOTIFS, runes: getRuneMotif("New Map") });
+const MOTIFS = Object.entries({ ...FRAME_MOTIFS, runes: getRuneMotif("The big quick jinxes fled Yvorn Zwamping") });
 const ONE_WAY = ["rope", "braid", "weave", "knots", "knotPanels", "runes", "moons", "phases", "hatching", "patches"];
 const SHAPES = Object.keys(FRAME_CORNERS) as CornerShape[];
 

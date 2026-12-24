@@ -6,6 +6,8 @@ export type View = Readonly<Record<"width" | "height" | "scale" | "x" | "y", num
 
 /** The view on screen */
 class MapViewport implements View {
+  /** How much of each side the map frame hides: the map is fitted into the rest */
+  inset = 0;
   private size = { width: 0, height: 0 };
   private transform = { scale: 1, x: 0, y: 0 };
 

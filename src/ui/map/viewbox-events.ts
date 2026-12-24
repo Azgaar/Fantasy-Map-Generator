@@ -11,6 +11,7 @@ import { debounce } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 import { Camera } from "./camera";
+import { fitToFrame } from "./canvas";
 import { getMapTarget } from "./map-pointer";
 import { handleMouseMove } from "./map-tooltip";
 
@@ -18,6 +19,7 @@ const onMouseMove = debounce(handleMouseMove, 100);
 
 export function applyDefaultViewboxEvents(): void {
   Camera.attach();
+  window.addEventListener("map:framed", fitToFrame);
 
   select<SVGGElement, unknown>("#viewbox")
     .style("cursor", "default")

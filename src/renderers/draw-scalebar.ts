@@ -97,6 +97,8 @@ export function drawScaleBar(
     const x = rn(corner + ((width - corner * 2) * posX) / 100 - backWidth + 10);
     const y = rn(side + ((height - side * 2) * posY) / 100 - backHeight + 20);
     scaleBar.attr("transform", `translate(${x},${y})`);
+    const covered = getCoveredHeight(scaleBarEl, Layers.get("frame").find(parent ?? document, "title"));
+    if (covered) scaleBar.attr("transform", `translate(${x},${rn(y - covered)})`);
     redrawWithFont(styles.scaleBar.attrs["font-family"], `0123456789 ${unit}${label}`, layer);
   }
 
@@ -116,6 +118,15 @@ export function drawScaleBar(
     const length = (val * scaleLevel) / options.map.units.distance.scale; // actual length in pixels on this scale
     return length;
   }
+}
+
+/** How far the frame title at the bottom reaches up over the bar: they meet in a narrow window */
+function getCoveredHeight(scaleBar: SVGGElement, title: SVGGElement | null | undefined): number {
+  if (!title?.firstChild || !styles.frame.groups.title.options.position.startsWith("bottom")) return 0;
+  const [bar, plate] = [scaleBar.getBoundingClientRect(), title.getBoundingClientRect()];
+  const isCovered =
+    bar.right > plate.left && bar.left < plate.right && bar.bottom > plate.top && bar.top < plate.bottom;
+  return isCovered ? bar.bottom - plate.top + 4 : 0;
 }
 
 export function removeScaleBar() {

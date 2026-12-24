@@ -16,6 +16,7 @@ const CONTROLS = '[data-layer="rulers"], [data-layer="debug"], #regimentBase, #r
 class MapCamera {
   private readonly behavior = zoom<HTMLElement, unknown>()
     .scaleExtent(DEFAULT_SCALES)
+    .extent(() => this.getWindow())
     .interpolate((from, to) => this.planFlight(from, to))
     .on("zoom", event => this.follow(event))
     .on("end", () => this.land());
@@ -53,7 +54,8 @@ class MapCamera {
 
   /** Back to the initial view: the map origin at the smallest scale the extents allow */
   reset(duration = 1000): void {
-    this.move(zoomIdentity.scale(this.behavior.scaleExtent()[0]), duration);
+    const { inset } = viewport;
+    this.move(zoomIdentity.translate(inset, inset).scale(this.behavior.scaleExtent()[0]), duration);
   }
 
   panBy(x: number, y: number): void {
@@ -170,16 +172,18 @@ class MapCamera {
     this.controls.style.setProperty("--px", `${1 / viewport.scale}px`);
   }
 
+  /** The part of the viewport the map frame leaves to the map */
+  private getWindow(): [[number, number], [number, number]] {
+    const { width, height, inset } = viewport;
+    return [
+      [inset, inset],
+      [width - inset, height - inset]
+    ];
+  }
+
   /** Pull a transform inside the scale and translate extents: d3 does this for gestures, not for `transform` */
   private constrainTransform(transform: Transform): Transform {
-    return this.behavior.constrain()(
-      transform,
-      [
-        [0, 0],
-        [viewport.width, viewport.height]
-      ],
-      this.behavior.translateExtent()
-    );
+    return this.behavior.constrain()(transform, this.getWindow(), this.behavior.translateExtent());
   }
 
   /** d3 plans a fly-over between two views that dips below the cover scale; keep every frame inside the extents */
@@ -190,10 +194,10 @@ class MapCamera {
     return constrained;
   }
 
-  /** A view is the map point under the viewport centre and the viewport's longer side in map units */
+  /** A view is the map point under the viewport centre and the longer side of the map's window in map units */
   private constrainView([cx, cy, span]: ZoomView): ZoomView {
-    const { width, height } = viewport;
-    const side = Math.max(width, height);
+    const { width, height, inset } = viewport;
+    const side = Math.max(width, height) - inset * 2;
     const k = minmax(side / span, ...this.behavior.scaleExtent());
     const { x, y } = this.constrainTransform(zoomIdentity.translate(width / 2 - cx * k, height / 2 - cy * k).scale(k));
     return [(width / 2 - x) / k, (height / 2 - y) / k, side / k];

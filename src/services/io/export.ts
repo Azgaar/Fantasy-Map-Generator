@@ -9,7 +9,7 @@ import { renderEmblemDefinitions } from "@/renderers/draw-emblems";
 import { drawFlowLines } from "@/renderers/draw-flows";
 import { drawScaleBar } from "@/renderers/draw-scalebar";
 import { FeatureMasks } from "@/renderers/feature-masks";
-import { drawFrame } from "@/renderers/frame/draw-frame";
+import { drawFrame, getFrameCover } from "@/renderers/frame/draw-frame";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
 import { type View, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
@@ -394,8 +394,11 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     region
   } = config;
   const { width, height } = options.map.graph;
+  const isFramed = !noVignette && (!fullMap || type === "svg"); // not the tiles of the map or its picture on the 3D ground
+  const border = isFramed ? getFrameCover() : 0; // the frame goes around the whole map
+  const whole = { x: border, y: border, scale: 1, width: width + border * 2, height: height + border * 2 };
   // the whole map, a part of it or what is on screen
-  const view = fullMap ? { x: 0, y: 0, scale: 1, width, height } : region ? fitRegion(region) : viewport;
+  const view = fullMap ? whole : region ? fitRegion(region) : viewport;
   const cloneEl = Layers.toSvg(view);
   FeatureMasks.restore(cloneEl);
   document.body.appendChild(cloneEl);
@@ -403,10 +406,10 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
   try {
     if (!debug) clone.selectAll('[data-layer="debug"], #rotationControl').remove();
     if (fullMap || region) setZoomSizes(cloneEl, view.scale);
-    if (fullMap && !noScaleBar) drawScaleBar(cloneEl, 1, width, height);
     const frame = Layers.get("frame");
-    if (noVignette) frame.find(cloneEl)?.remove();
-    else if (fullMap) drawFrame(frame, cloneEl, width, height);
+    if (!isFramed) frame.find(cloneEl)?.remove();
+    else if (fullMap) drawFrame(frame, cloneEl, view.width, view.height);
+    if (fullMap && !noScaleBar) drawScaleBar(cloneEl, 1, view.width, view.height); // keeps clear of the frame title
 
     const cloneDefs = cloneEl.getElementsByTagName("defs")[0];
     const svgDefs = ensureEl<SVGSVGElement>("defElements");

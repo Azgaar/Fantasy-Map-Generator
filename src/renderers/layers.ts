@@ -15,7 +15,7 @@ import { drawJourneys } from "@/renderers/draw-journeys";
 import { drawKoppen, removeKoppen } from "@/renderers/draw-koppen";
 import { drawLakes } from "@/renderers/draw-lakes";
 import { drawLandmass } from "@/renderers/draw-landmass";
-import { fitLegendBox, redrawLegend } from "@/renderers/draw-legend";
+import { redrawLegend } from "@/renderers/draw-legend";
 import { drawMarkets, removeMarkets } from "@/renderers/draw-markets";
 import { drawMeasurers } from "@/renderers/draw-measurers";
 import { drawMilitary } from "@/renderers/draw-military";
@@ -31,10 +31,9 @@ import { drawTemperature } from "@/renderers/draw-temperature";
 import { drawTexture } from "@/renderers/draw-texture";
 import { drawVignette } from "@/renderers/draw-vignette";
 import { drawZones } from "@/renderers/draw-zones";
-import { drawFrame, removeFrame } from "@/renderers/frame/draw-frame";
+import { drawFrame, fitInFrame, removeFrame } from "@/renderers/frame/draw-frame";
 import { drawHeightmap } from "@/renderers/heightmap/draw-heightmap";
 import { BurgIcons } from "@/renderers/icons/burg-icons";
-import type { IconLayer } from "@/renderers/icons/icon-layer";
 import { MarkerIcons } from "@/renderers/icons/marker-icons";
 import { ReliefIcons } from "@/renderers/icons/relief-icons";
 import { INDEXES_ATTRS } from "@/renderers/indexes";
@@ -291,18 +290,6 @@ export class LayersRegistry<Id extends string = string> {
   }
 }
 
-const iconLayer = (icons: IconLayer) =>
-  new Layer({
-    id: icons.id,
-    parent: "viewbox",
-    icons: () => icons.getIconSets(),
-    canvas: icons,
-    draw: layer => void icons.draw(layer),
-    erase: () => icons.clear()
-  });
-
-const FLOW_ATTRS = { fill: "none", "pointer-events": "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
-
 // this order is the z-order, the init order and the draw order
 const mapLayers = [
   new Layer({
@@ -359,7 +346,14 @@ const mapLayers = [
     children: [{ id: "compassRose", tag: "use", attrs: { href: "#defs-compass-rose" } }]
   }),
   new Layer({ id: "rivers", parent: "viewbox", draw: drawRivers, erase: removeRivers }),
-  iconLayer(ReliefIcons),
+  new Layer({
+    id: ReliefIcons.id,
+    parent: "viewbox",
+    icons: () => ReliefIcons.getIconSets(),
+    canvas: ReliefIcons,
+    draw: layer => void ReliefIcons.draw(layer),
+    erase: () => ReliefIcons.clear()
+  }),
   new Layer({ id: "religions", parent: "viewbox", draw: drawReligions }),
   new Layer({ id: "cultures", parent: "viewbox", draw: drawCultures }),
   new Layer({
@@ -414,8 +408,20 @@ const mapLayers = [
   }),
   new Layer({ id: "temperature", parent: "viewbox", draw: drawTemperature }),
   new Layer({ id: "precipitation", parent: "viewbox", draw: drawPrecipitation }),
-  new Layer({ id: "winds", parent: "viewbox", attrs: FLOW_ATTRS, draw: drawFlow, erase: removeFlow }),
-  new Layer({ id: "currents", parent: "viewbox", attrs: FLOW_ATTRS, draw: drawFlow, erase: removeFlow }),
+  new Layer({
+    id: "winds",
+    parent: "viewbox",
+    attrs: { fill: "none", "pointer-events": "none", "stroke-linecap": "round", "stroke-linejoin": "round" },
+    draw: drawFlow,
+    erase: removeFlow
+  }),
+  new Layer({
+    id: "currents",
+    parent: "viewbox",
+    attrs: { fill: "none", "pointer-events": "none", "stroke-linecap": "round", "stroke-linejoin": "round" },
+    draw: drawFlow,
+    erase: removeFlow
+  }),
   new Layer({
     id: "population",
     parent: "viewbox",
@@ -429,7 +435,14 @@ const mapLayers = [
     draw: drawEmblems,
     erase: removeEmblems
   }),
-  iconLayer(BurgIcons),
+  new Layer({
+    id: BurgIcons.id,
+    parent: "viewbox",
+    icons: () => BurgIcons.getIconSets(),
+    canvas: BurgIcons,
+    draw: layer => void BurgIcons.draw(layer),
+    erase: () => BurgIcons.clear()
+  }),
   new Layer({
     id: "labels",
     parent: "viewbox",
@@ -438,7 +451,14 @@ const mapLayers = [
   }),
   new Layer({ id: "military", parent: "viewbox", draw: drawMilitary }),
   new Layer({ id: "fogging", parent: "viewbox", attrs: { mask: "url(#fog)" }, permanent: true, draw: drawFogging }),
-  iconLayer(MarkerIcons),
+  new Layer({
+    id: MarkerIcons.id,
+    parent: "viewbox",
+    icons: () => MarkerIcons.getIconSets(),
+    canvas: MarkerIcons,
+    draw: layer => void MarkerIcons.draw(layer),
+    erase: () => MarkerIcons.clear()
+  }),
   new Layer({ id: "journeys", parent: "viewbox", draw: drawJourneys }),
   new Layer({ id: "rulers", parent: "viewbox", draw: drawMeasurers }),
   new Layer({ id: "debug", parent: "viewbox", permanent: true, keepContent: true }),
@@ -476,12 +496,5 @@ const mapLayers = [
   new Layer({ id: "legend", parent: "map", permanent: true, keepContent: true, draw: redrawLegend })
 ];
 
-/** Put what stays on screen clear of the frame */
-function fitInFrame(): void {
-  Layers.draw("coordinates", "scaleBar");
-  fitLegendBox();
-}
-
 export type LayerId = (typeof mapLayers)[number]["id"];
-
 export const Layers = new LayersRegistry(mapLayers);
