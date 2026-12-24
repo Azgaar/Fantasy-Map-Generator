@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { BATTLE_SPEEDS, MAX_FORTUNE, PAUSE_EVENTS, type PauseEvent } from "@/data/battle-options";
-import { BIOME_TYPES, type Biome } from "@/data/biomes";
+import { BIOME_TYPES, BIOME_WATERS, type Biome } from "@/data/biomes";
 import { CULTURE_SETS } from "@/data/culture-sets";
 import { MAX_DENSITY, MIN_DENSITY } from "@/data/graph-density";
 import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
@@ -144,7 +144,8 @@ const biomeRules = z
         .optional(),
       height: range.optional(),
       temp: range.optional(), // °C of the year
-      prec: range.optional() // mm a year
+      prec: range.optional(), // mm a year
+      water: z.array(z.enum(BIOME_WATERS)).min(1).optional()
     })
   )
   .min(1);

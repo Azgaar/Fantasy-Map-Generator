@@ -18,6 +18,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Smaller files: .map doesn't contain rendered map anymore
 - Frame layer: a decorative border around the map
 - Fourteen new style presets
+- Biome rules can ask for land by an ocean, a lake or a river
 
 **[1.163.2](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.163.2) - 2026-12-21**:
 

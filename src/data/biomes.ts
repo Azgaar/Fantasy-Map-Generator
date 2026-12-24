@@ -6,6 +6,10 @@ import type { KoppenClass } from "./koppen";
 export const BIOME_TYPES = ["water", "desert", "forest", "wetland", "ice", "nomadic"] as const;
 export type BiomeType = (typeof BIOME_TYPES)[number];
 
+/** the water a rule may ask a cell to touch */
+export const BIOME_WATERS = ["ocean", "lake", "river"] as const;
+export type BiomeWater = (typeof BIOME_WATERS)[number];
+
 export interface Biome {
   i: number;
   name: string;
@@ -29,6 +33,7 @@ export interface BiomeRule {
   height?: Range; // 20, the sea level, to 100
   temp?: Range; // °C of the year
   prec?: Range; // mm a year
+  water?: BiomeWater[]; // the cell touches any of these: an ocean or a lake beside it, a river through it
 }
 
 const pool = (weights: Record<string, number>): ReliefPool =>

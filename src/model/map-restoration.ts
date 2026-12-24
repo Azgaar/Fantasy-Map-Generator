@@ -530,7 +530,7 @@ class MapRestorationModule {
       if (isWater(cell, pack)) continue;
 
       if (source === -1) {
-        cells.biome[cell] = Biomes.getId(cells.g[cell], cells.h[cell]);
+        cells.biome[cell] = Biomes.getId(cell);
         unlinked.push(cell);
         continue;
       }
