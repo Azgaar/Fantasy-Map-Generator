@@ -88,6 +88,47 @@ type IsolineGraph = {
   features: { type: string; shoreline?: number[] }[];
 };
 
+/** Vertex rings around the areas of same-type cells: outlines and holes. Inner lakes make no hole */
+const traceRings = (
+  { cells, vertices, features }: IsolineGraph,
+  cellIds: Iterable<number>,
+  getType: (cellId: number) => string | number | null
+): { type: string | number; ring: number[] }[] => {
+  const rings: { type: string | number; ring: number[] }[] = [];
+  const traced = new Uint8Array(vertices.c.length * 3); // per vertex and each of its three cells
+
+  for (const cellId of cellIds) {
+    const type = getType(cellId);
+    if (!type) continue;
+
+    const ofSameType = (cellId: number) => getType(cellId) === type;
+    const ofDifferentType = (cellId: number) => getType(cellId) !== type;
+    if (!cells.c[cellId].some(ofDifferentType)) continue;
+
+    for (const startingVertex of cells.v[cellId]) {
+      const vertexCells = vertices.c[startingVertex];
+      if (traced[startingVertex * 3 + vertexCells.indexOf(cellId)]) continue;
+
+      const outerCell = vertexCells.find(ofDifferentType);
+      if (outerCell === undefined) continue;
+
+      // cells beyond the map edge have no feature, grid features have no shoreline
+      const feature = features[cells.f[outerCell]];
+      if (feature?.type === "lake" && feature.shoreline?.every(ofSameType)) continue;
+
+      const ring = connectVertices({ vertices, startingVertex, ofSameType, closeRing: true });
+      for (const vertex of ring) {
+        vertices.c[vertex].forEach((cellId, index) => {
+          if (ofSameType(cellId)) traced[vertex * 3 + index] = 1;
+        });
+      }
+      if (ring.length >= 3) rings.push({ type, ring });
+    }
+  }
+
+  return rings;
+};
+
 /**
  * Returns isolines (borders) for different types of cells in the graph.
  * @param {object} graph - The graph object containing cells and vertices.
@@ -100,7 +141,7 @@ type IsolineGraph = {
  * @returns {object} An object containing isolines for each type based on the specified options.
  */
 export const getIsolines = (
-  { cells, vertices, features }: IsolineGraph,
+  graph: IsolineGraph,
   getType: (cellId: number) => string | number | null,
   options: {
     polygons?: boolean;
@@ -114,44 +155,10 @@ export const getIsolines = (
     waterGap: false
   }
 ): Isolines => {
+  const { cells, vertices } = graph;
   const isolines: Isolines = {};
-
-  const checkedCells = new Uint8Array(cells.i.length);
-  const addToChecked = (cellId: number) => {
-    checkedCells[cellId] = 1;
-  };
-  const isChecked = (cellId: number) => checkedCells[cellId] === 1;
-
-  for (const cellId of cells.i) {
-    if (isChecked(cellId) || !getType(cellId)) continue;
-    addToChecked(cellId);
-
-    const type = getType(cellId);
-    if (type === null) continue;
-
-    const ofSameType = (cellId: number) => getType(cellId) === type;
-    const ofDifferentType = (cellId: number) => getType(cellId) !== type;
-
-    const onborderCell = cells.c[cellId].find(ofDifferentType);
-    if (onborderCell === undefined) continue;
-
-    // check if inner lake. Note there is no shoreline for grid features
-    const feature = features[cells.f[onborderCell]];
-    if (feature.type === "lake" && feature.shoreline?.every(ofSameType)) continue;
-
-    const startingVertex = cells.v[cellId].find((v: number) => vertices.c[v].some(ofDifferentType));
-    if (startingVertex === undefined) throw new Error(`Starting vertex for cell ${cellId} is not found`);
-
-    const vertexChain = connectVertices({
-      vertices,
-      startingVertex,
-      ofSameType,
-      addToChecked,
-      closeRing: true
-    });
-    if (vertexChain.length < 3) continue;
-
-    addIsolineTo(type, vertices, vertexChain, isolines, options);
+  for (const { type, ring } of traceRings(graph, cells.i, getType)) {
+    addIsolineTo(type, vertices, ring, isolines, options);
   }
 
   return isolines;
@@ -203,46 +210,9 @@ type Isolines = Record<string, { polygons?: Point[][]; fill?: string; halo?: str
  * @returns {string} SVG path data for the border of the shape.
  */
 export const getVertexPath = (cellsArray: number[], packedGraph: PackedGraph = {} as PackedGraph): string => {
-  const { cells, vertices } = packedGraph;
-
-  const cellsObj = Object.fromEntries(cellsArray.map(cellId => [cellId, true]));
-  const ofSameType = (cellId: number) => cellsObj[cellId];
-  const ofDifferentType = (cellId: number) => !cellsObj[cellId];
-
-  const checkedCells = new Uint8Array(cells.c.length);
-  const addToChecked = (cellId: number) => {
-    checkedCells[cellId] = 1;
-  };
-  const isChecked = (cellId: number) => checkedCells[cellId] === 1;
-  let path = "";
-
-  for (const cellId of cellsArray) {
-    if (isChecked(cellId)) continue;
-
-    const onborderCell = cells.c[cellId].find(ofDifferentType);
-    if (onborderCell === undefined) continue;
-
-    const feature = packedGraph.features[cells.f[onborderCell]];
-    if (feature.type === "lake" && feature.shoreline) {
-      if (feature.shoreline.every(ofSameType)) continue; // inner lake
-    }
-
-    const startingVertex = cells.v[cellId].find((v: number) => vertices.c[v].some(ofDifferentType));
-    if (startingVertex === undefined) throw new Error(`Starting vertex for cell ${cellId} is not found`);
-
-    const vertexChain = connectVertices({
-      vertices,
-      startingVertex,
-      ofSameType,
-      addToChecked,
-      closeRing: true
-    });
-    if (vertexChain.length < 3) continue;
-
-    path += getFillPath(vertices, vertexChain);
-  }
-
-  return path;
+  const cellsSet = new Set(cellsArray);
+  const rings = traceRings(packedGraph, cellsArray, cellId => (cellsSet.has(cellId) ? 1 : 0));
+  return rings.map(({ ring }) => getFillPath(packedGraph.vertices, ring)).join("");
 };
 
 /**
@@ -272,7 +242,6 @@ export const getPolesOfInaccessibility = (
  * @param {object} options.vertices - The vertices object containing connections.
  * @param {number} options.startingVertex - The ID of the starting vertex.
  * @param {(cellId: number) => boolean} options.ofSameType - A function that checks if a cell is of the same type.
- * @param {(cellId: number) => void} [options.addToChecked] - A function to mark cells as checked.
  * @param {boolean} [options.closeRing=false] - Whether to close the path into a ring.
  * @returns {number[]} An array of vertex IDs forming the connected path.
  */
@@ -280,13 +249,11 @@ export const connectVertices = ({
   vertices,
   startingVertex,
   ofSameType,
-  addToChecked,
   closeRing
 }: {
   vertices: Vertices;
   startingVertex: number;
   ofSameType: (cellId: number) => boolean;
-  addToChecked?: (cellId: number) => void;
   closeRing?: boolean;
 }): number[] => {
   const MAX_ITERATIONS = vertices.c.length;
@@ -299,8 +266,6 @@ export const connectVertices = ({
     chain.push(current);
 
     const neibCells = vertices.c[current];
-    if (addToChecked) neibCells.filter(ofSameType).forEach(addToChecked);
-
     const [c1, c2, c3] = neibCells.map(ofSameType);
     const [v1, v2, v3] = vertices.v[current];
 

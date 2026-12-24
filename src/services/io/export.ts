@@ -1,5 +1,5 @@
 import type { Selection } from "d3";
-import { select } from "d3";
+import { polygonArea, polygonContains, select } from "d3";
 import { Grid } from "@/model/graph/grid-generator";
 import { type IconSetId, IconSets } from "@/model/icon-sets";
 import { Icons } from "@/model/icons";
@@ -17,6 +17,7 @@ import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
+import type { Point } from "@/types/global";
 import { showError } from "@/ui/error-dialog";
 import { toast } from "@/ui/toasts";
 import { unique } from "@/utils/array-utils";
@@ -26,7 +27,7 @@ import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
-import { connectVertices } from "@/utils/path-utils";
+import { getIsolines } from "@/utils/path-utils";
 import { errorText } from "@/utils/string-utils";
 import {
   convertBlurFilters,
@@ -879,119 +880,40 @@ function saveGeoJsonMarkers(): void {
   downloadFile(JSON.stringify(json), fileName, "application/json");
 }
 
-function saveGeoJsonZones(): void {
-  const { zones, cells, vertices } = pack;
-  const json: { type: string; features: unknown[] } = { type: "FeatureCollection", features: [] };
+/** Group rings into GeoJSON polygons: an outline followed by its holes */
+function groupRings(rings: Point[][]): Point[][][] {
+  const polygons: Point[][][] = [];
+  const sorted = [...rings].sort((a, b) => Math.abs(polygonArea(b)) - Math.abs(polygonArea(a))); // outlines before their holes
 
-  // Helper function to convert zone cells to polygon coordinates
-  // Handles multiple disconnected components and holes properly
-  function getZonePolygonCoordinates(zoneCells: number[]) {
-    const cellsInZone = new Set(zoneCells);
-    const ofSameType = (cellId: number) => cellsInZone.has(cellId);
-    const ofDifferentType = (cellId: number) => !cellsInZone.has(cellId);
-
-    const checkedCells = new Set<number>();
-    const rings: number[][][] = []; // Array of LinearRings (each ring is an array of coordinates)
-
-    // Find all boundary components by tracing each connected region
-    for (const cellId of zoneCells) {
-      if (checkedCells.has(cellId)) continue;
-
-      // Check if this cell is on the boundary (has a neighbor outside the zone)
-      const neighbors = cells.c[cellId];
-      const onBorder = neighbors.some(ofDifferentType);
-      if (!onBorder) continue;
-
-      // Check if this is an inner lake (hole) - skip if so
-      const feature = pack.features[cells.f[cellId]];
-      if (feature.type === "lake" && feature.shoreline) {
-        if (feature.shoreline.every(ofSameType)) continue;
-      }
-
-      // Find a starting vertex that's on the boundary
-      const cellVertices = cells.v[cellId];
-      let startingVertex = null;
-
-      for (const vertexId of cellVertices) {
-        const vertexCells = vertices.c[vertexId];
-        if (vertexCells.some(ofDifferentType)) {
-          startingVertex = vertexId;
-          break;
-        }
-      }
-
-      if (startingVertex === null) continue;
-
-      // Use connectVertices to trace the boundary (reusing existing logic)
-      const vertexChain = connectVertices({
-        vertices,
-        startingVertex,
-        ofSameType,
-        addToChecked: (cellId: number) => checkedCells.add(cellId),
-        closeRing: false // We'll close it manually after converting to coordinates
-      });
-
-      if (vertexChain.length < 3) continue;
-
-      // Convert vertex chain to coordinates
-      const coordinates: number[][] = [];
-      for (const vertexId of vertexChain) {
-        const [x, y] = vertices.p[vertexId];
-        coordinates.push(toGeoCoordinates(x, y));
-      }
-
-      // Close the ring (first coordinate = last coordinate)
-      if (coordinates.length > 0) {
-        coordinates.push(coordinates[0]);
-      }
-
-      // Only add ring if it has at least 4 positions (minimum for valid LinearRing)
-      if (coordinates.length >= 4) {
-        rings.push(coordinates);
-      }
-    }
-
-    return rings;
+  for (const ring of sorted) {
+    const isWithin = (outer: Point[]) => polygonContains(outer, ring[0]);
+    const polygon = polygons.find(([outline, ...holes]) => isWithin(outline) && !holes.some(isWithin));
+    if (polygon) polygon.push(ring);
+    else polygons.push([ring]);
   }
 
-  // Filter and process zones
-  zones.forEach(zone => {
-    // Exclude hidden zones and zones with no cells
-    if ((zone as { hidden?: boolean }).hidden || !zone.cells || zone.cells.length === 0) return;
+  return polygons;
+}
 
-    const rings = getZonePolygonCoordinates(zone.cells);
+function saveGeoJsonZones(): void {
+  const features = pack.zones.flatMap(({ i, name, type, color, cells, hidden }) => {
+    if (hidden || !cells?.length) return [];
 
-    // Skip if no valid rings were generated
-    if (rings.length === 0) return;
+    const zoneCells = new Set(cells);
+    const isolines = getIsolines(pack, cellId => (zoneCells.has(cellId) ? 1 : 0), { polygons: true });
+    const polygons = groupRings(isolines[1]?.polygons ?? []).map(rings =>
+      rings.map(ring => ring.map(([x, y]) => toGeoCoordinates(x, y)))
+    );
+    if (!polygons.length) return [];
 
-    const properties = {
-      id: zone.i,
-      name: zone.name,
-      type: zone.type,
-      color: zone.color,
-      cells: zone.cells
-    };
-
-    // If there's only one ring, use Polygon geometry
-    if (rings.length === 1) {
-      const feature = {
-        type: "Feature",
-        geometry: { type: "Polygon", coordinates: rings },
-        properties
-      };
-      json.features.push(feature);
-    } else {
-      // Multiple disconnected components: use MultiPolygon
-      // Each component is wrapped in its own array
-      const multiPolygonCoordinates = rings.map(ring => [ring]);
-      const feature = {
-        type: "Feature",
-        geometry: { type: "MultiPolygon", coordinates: multiPolygonCoordinates },
-        properties
-      };
-      json.features.push(feature);
-    }
+    const geometry =
+      polygons.length === 1
+        ? { type: "Polygon", coordinates: polygons[0] }
+        : { type: "MultiPolygon", coordinates: polygons };
+    return { type: "Feature", geometry, properties: { id: i, name, type, color, cells } };
   });
+
+  const json = { type: "FeatureCollection", features };
 
   const fileName = `${getFileName("Zones")}.geojson`;
   downloadFile(JSON.stringify(json), fileName, "application/json");

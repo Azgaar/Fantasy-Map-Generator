@@ -5,13 +5,17 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/services/fonts", () => ({ getUsedFonts: vi.fn(), loadFontsAsDataURI: vi.fn() }));
 vi.mock("@/utils/file-utils", async original => ({
   ...(await original<typeof import("@/utils/file-utils")>()),
-  getBase64: vi.fn()
+  getBase64: vi.fn(),
+  downloadFile: vi.fn()
 }));
 
 import "@/model/physical/relief-generator"; // the models own the set namespaces a custom icon id is told apart from
 import "@/model/political/burgs-generator";
 import "@/model/economy/goods-generator";
-import { flattenSymbolReferences, inlineLinkedImages, relocateRootFilter } from "./export";
+import { polygonContains } from "d3";
+import { buildHexGraph } from "@/model/graph/voronoi.testing";
+import { downloadFile } from "@/utils/file-utils";
+import { ExportMap, flattenSymbolReferences, inlineLinkedImages, relocateRootFilter } from "./export";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -260,5 +264,49 @@ describe("inlineLinkedImages", () => {
     expect(svg.querySelector("#custom-b image")).toBeNull();
     expect(svg.querySelector("#custom-c image")?.getAttribute("href")).toBe("data:image/png;base64,AAAA");
     expect(svg.querySelector("#goods-wood image")?.getAttribute("href")).toBe("https://ok.test/a.png");
+  });
+});
+
+describe("saveGeoJsonZones", () => {
+  const graph = buildHexGraph(7);
+  const { c: neighbors, p: points } = graph.cells;
+  const center = 24;
+  const ring = neighbors[center];
+
+  function exportZone(cells: number[]) {
+    globalThis.pack = { ...graph, zones: [{ i: 0, name: "Flood", type: "Flood", color: "#00f", cells }] } as never;
+    globalThis.options = {
+      map: {
+        lore: { name: "Test" },
+        graph: { width: 70, height: 70 },
+        geography: { coordinates: { lonW: 0, lonT: 70, latN: 70, latT: 70 } } // a degree per map unit
+      }
+    } as never;
+    ExportMap.saveGeoJsonZones();
+    return JSON.parse(vi.mocked(downloadFile).mock.lastCall![0] as string).features[0].geometry;
+  }
+
+  const covers = (ring: [number, number][], cellId: number) =>
+    polygonContains(ring, [points[cellId][0], 70 - points[cellId][1]]);
+
+  it("cuts an enclosed cell out of the zone's polygon", () => {
+    const { type, coordinates } = exportZone(ring);
+
+    expect(type).toBe("Polygon");
+    expect(coordinates).toHaveLength(2);
+    const [outline, hole] = coordinates;
+    expect(ring.every(cellId => covers(outline, cellId) && !covers(hole, cellId))).toBe(true);
+    expect(covers(hole, center)).toBe(true);
+  });
+
+  it("keeps a part of the zone inside its hole as a polygon of its own", () => {
+    const secondRing = [...new Set(ring.flatMap(cellId => neighbors[cellId]))].filter(
+      cellId => cellId !== center && !ring.includes(cellId)
+    );
+    const { type, coordinates } = exportZone([center, ...secondRing]);
+
+    expect(type).toBe("MultiPolygon");
+    expect(coordinates.map((polygon: unknown[]) => polygon.length)).toEqual([2, 1]);
+    expect(covers(coordinates[1][0], center)).toBe(true);
   });
 });
