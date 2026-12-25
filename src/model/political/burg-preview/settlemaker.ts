@@ -27,6 +27,13 @@ class SettlemakerGenerator implements PreviewGenerator {
     return link;
   }
 
+  getAtlasLink(link: string): string | undefined {
+    const url = new URL(link);
+    if (url.origin + url.pathname !== `https://${this.site}`) return;
+    url.searchParams.set("atlas", "1");
+    return url.href;
+  }
+
   private getSeed(burg: Burg): number {
     let hash = 0x811c9dc5; // FNV-1a
     for (const char of options.map.seed + String(burg.i).padStart(4, "0"))
@@ -39,6 +46,7 @@ class SettlemakerGenerator implements PreviewGenerator {
     const { roads, isSeaRoute } = this.getRoutes(burg.cell);
     return {
       name: burg.name || "Unnamed",
+      group: burg.group,
       population,
       biome: this.getBiome(burg.cell),
       port: Boolean(burg.port),

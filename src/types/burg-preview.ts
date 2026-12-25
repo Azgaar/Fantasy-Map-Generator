@@ -9,4 +9,6 @@ export interface PreviewGenerator {
   getLink(burg: Burg): string | Promise<string>;
   /** The same page as shown in a frame */
   getFrameLink(link: string): string;
+  /** Optional page that returns its drawing as an SVG message. */
+  getAtlasLink?(link: string): string | undefined;
 }

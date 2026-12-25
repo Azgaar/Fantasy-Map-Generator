@@ -13,10 +13,11 @@ it("describes the burgs of a real map, the ports with their water", async () => 
   const burgs = living(pack.burgs).filter((_, i) => i % 5 === 0);
   expect(burgs.some(({ port }) => port)).toBe(true);
   for (const burg of burgs) {
-    const { name, population, harbourWaterKind, waterContext, coastlineGeometry, rivers } = await decode(
+    const { name, group, population, harbourWaterKind, waterContext, coastlineGeometry, rivers } = await decode(
       await Settlemaker.getLink(burg)
     );
     expect(name).toBe(burg.name);
+    expect(group).toBe(burg.group);
     expect(population).toBeGreaterThan(0);
     expect(Boolean(harbourWaterKind), `port ${burg.i}`).toBe(Boolean(burg.port));
     // what is not finite turns null

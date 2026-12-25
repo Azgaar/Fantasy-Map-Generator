@@ -440,6 +440,7 @@ class BurgModule {
       },
       {
         name: "fort",
+        preview: "settlemaker",
         active: true,
         features: { citadel: true, walls: false, plaza: false, port: false },
         order: 6,
@@ -447,6 +448,7 @@ class BurgModule {
       },
       {
         name: "monastery",
+        preview: "settlemaker",
         active: true,
         features: { temple: true, walls: false, plaza: false, port: false },
         order: 5,
@@ -454,6 +456,7 @@ class BurgModule {
       },
       {
         name: "caravanserai",
+        preview: "settlemaker",
         active: true,
         features: { port: false, plaza: true },
         order: 4,
@@ -462,6 +465,7 @@ class BurgModule {
       },
       {
         name: "trading_post",
+        preview: "settlemaker",
         active: true,
         order: 3,
         features: { plaza: true },
