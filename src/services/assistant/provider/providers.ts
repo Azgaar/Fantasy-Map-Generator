@@ -41,7 +41,12 @@ export interface ToolResultBlock {
   is_error?: boolean;
 }
 
-type ContentBlock = TextBlock | ImageBlock | ToolUseBlock | ToolResultBlock;
+/** Claude's thoughts, signed over everything before them: sent back as received, or not at all */
+export interface ThinkingBlock {
+  type: "thinking" | "redacted_thinking";
+}
+
+type ContentBlock = TextBlock | ImageBlock | ToolUseBlock | ToolResultBlock | ThinkingBlock;
 
 export interface Message {
   role: "user" | "assistant";
@@ -69,7 +74,7 @@ export interface Usage {
 }
 
 export interface Completion {
-  content: (TextBlock | ToolUseBlock)[];
+  content: (TextBlock | ToolUseBlock | ThinkingBlock)[];
   usage: Usage;
   truncated?: boolean; // stopped at the output limit; reasoning models can spend all of it before a word
   reasoning?: string; // a reasoning model's thoughts, shown apart and never sent back
