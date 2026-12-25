@@ -1074,7 +1074,7 @@ Open Tools -> Cells (Shift + E) and move the pointer over the map. The Cell info
 
 ### Are there any statistics or charts?
 
-Yes, Tools -> Show -> Charts (Shift + A). You can plot states, cultures, religions, provinces, biomes and other entities by total, urban or rural population, land area or number of cells, group them by another entity and display the result as a stacked or normalized bar chart
+Yes, Tools -> Show -> Charts (Shift + A). You can plot states, cultures, religions, provinces, biomes, Köppen climate classes and other entities by total, urban or rural population, land area or number of cells, group them by another entity and display the result as a stacked or normalized bar chart
 
 ### How do I quickly open the style of a layer?
 
