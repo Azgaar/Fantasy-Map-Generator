@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { generateMap, living } from "@/model/real-map.testing";
-import { SETTLEMAKER_URL, Settlemaker } from "./settlemaker";
+import { Settlemaker } from "./settlemaker";
 
 async function decode(link: string) {
-  const bytes = Uint8Array.from(Buffer.from(link.slice(`${SETTLEMAKER_URL}#i=`.length), "base64url"));
+  const bytes = Uint8Array.from(Buffer.from(link.split("#i=")[1], "base64url"));
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
   return JSON.parse(await new Response(stream).text()).burg;
 }

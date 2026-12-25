@@ -1,0 +1,12 @@
+import type { Burg } from "@/model/political/burgs-generator";
+
+/** A site that draws burgs. This is all the app knows of one, whichever it is */
+export interface PreviewGenerator {
+  readonly name: string;
+  readonly site: string; // what links to it start with, the protocol left out
+  readonly canvas?: true; // its page is drawn on a canvas, which goes blank when resized
+  readonly resetMessage?: object; // its page zooms and pans by itself, and shows the whole burg on this message
+  getLink(burg: Burg): string | Promise<string>;
+  /** The same page as shown in a frame */
+  getFrameLink(link: string): string;
+}

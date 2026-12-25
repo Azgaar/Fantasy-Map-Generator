@@ -27,7 +27,7 @@ import { Lakes } from "@/model/physical/lakes";
 import { Relief, type ReliefIcon, type ReliefIconType, type ReliefSet } from "@/model/physical/relief-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import { Armoria } from "@/model/political/armoria";
-import { Watabou } from "@/model/political/burg-preview/watabou";
+import { WatabouCity } from "@/model/political/burg-preview/watabou";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Emblems } from "@/model/political/emblems-generator";
 import type { Regiment } from "@/model/political/military-generator";
@@ -1211,7 +1211,7 @@ class MapUpdateService {
       if (!burg.group) Burgs.defineGroup(burg, populations);
 
       if (burg.MFCG) {
-        burg.link = Watabou.getCityLink(burg);
+        burg.link = WatabouCity.getLink(burg);
         delete burg.MFCG;
       }
     });

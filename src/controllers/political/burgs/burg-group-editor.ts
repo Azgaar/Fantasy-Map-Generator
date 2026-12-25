@@ -2,7 +2,7 @@ import { Controllers } from "@/controllers";
 import type { KoppenClass } from "@/data/koppen";
 import { Labels } from "@/model/annotations/labels-generator";
 import { Options } from "@/model/options/options-model";
-import { BURG_PREVIEWS } from "@/model/political/burg-preview/burg-preview";
+import { PREVIEW_GENERATORS } from "@/model/political/burg-preview/burg-preview";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers";
 import { StylePresetsService } from "@/services/style-presets";
@@ -150,8 +150,8 @@ function createRow(group: BurgGroup): string {
       <td data-tip="${t("Burg preview generator")}">
         <select name="preview">
           <option value="">${t("No")}</option>
-          ${Object.entries(BURG_PREVIEWS)
-            .map(([id, name]) => `<option value="${id}" ${group.preview === id ? "selected" : ""}>${name}</option>`)
+          ${Object.entries(PREVIEW_GENERATORS)
+            .map(([id, { name }]) => `<option value="${id}" ${group.preview === id ? "selected" : ""}>${name}</option>`)
             .join("")}
         </select>
       </td>

@@ -841,7 +841,15 @@ function showBurgsChart(): void {
   });
 }
 
-function downloadBurgsData(): void {
+/** The links that draw the burgs, by burg id */
+async function getPreviewLinks(): Promise<Map<number, string | undefined>> {
+  const links = new Map<number, string | undefined>();
+  for (const burg of pack.burgs.filter(b => b?.i && !b.removed)) links.set(burg.i, (await BurgPreview.get(burg))?.link);
+  return links;
+}
+
+async function downloadBurgsData(): Promise<void> {
+  const links = await getPreviewLinks();
   const { coordinates } = options.map.geography;
   const { scale, urbanization } = options.map.units.population;
   const flows = getFlows();
@@ -888,7 +896,7 @@ function downloadBurgsData(): void {
         b.temple ? "temple" : "",
         b.shanty ? "shanty town" : "",
         b.coa ? JSON.stringify(b.coa).replace(/"/g, "").replace(/,/g, ";") : "",
-        BurgPreview.getShortLink(b),
+        links.get(b.i),
         Tags.format(b.tags),
         ...getBurgFigures(b, flows)
       ];
@@ -947,7 +955,7 @@ async function uploadBurgsCsv(text: string): Promise<void> {
   // other rows and this row's own edits change these, so compare with the values as downloaded
   const burgs = pack.burgs.filter(burg => burg?.i && !burg.removed);
   const capitals = new Set(burgs.filter(burg => burg.capital).map(burg => burg.i));
-  const links = new Map(burgs.map(burg => [burg.i, BurgPreview.getShortLink(burg)]));
+  const links = await getPreviewLinks();
   const updated = await Controllers.CsvUpload.update(
     text,
     [...CSV_COLUMNS, ...BURG_FIGURES],

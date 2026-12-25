@@ -16,11 +16,18 @@ vi.mock("@/ui/dialog/dialog-helpers", async importActual => {
 import { Production } from "@/model/economy/production-generator";
 import { Climate } from "@/model/physical/climate/climate";
 import { Koppen } from "@/model/physical/climate/koppen";
-import { BurgPreview } from "@/model/political/burg-preview/burg-preview";
+import { BurgPreview, PREVIEW_GENERATORS, type Preview } from "@/model/political/burg-preview/burg-preview";
 import { Dialog } from "@/ui/dialog/dialog";
 import { BurgEditor } from "./burg-editor";
 
-const preview = "https://watabou.github.io/city-generator/?seed=1&size=55&preview=1";
+const show = (generator: string, link: string): Preview => ({
+  link,
+  frame: link,
+  generator: PREVIEW_GENERATORS[generator]
+});
+const watabou = show("watabou-city", "https://watabou.github.io/city-generator/?seed=1&size=55&preview=1");
+const settlemaker = show("settlemaker", "https://settlemaker.com/fmg#i=abc");
+const frame = () => document.querySelector<HTMLIFrameElement>("#burgPreviewObject iframe");
 
 afterEach(() => {
   Dialog.close("burgEditor");
@@ -51,7 +58,7 @@ beforeEach(() => {
 });
 
 it("does not reparent a loaded preview when opening or closing the dialog", async () => {
-  vi.spyOn(BurgPreview, "get").mockResolvedValue({ link: preview, preview });
+  vi.spyOn(BurgPreview, "get").mockResolvedValue(watabou);
   const reparentedPreviews: string[] = [];
   const append = HTMLElement.prototype.append;
   vi.spyOn(HTMLElement.prototype, "append").mockImplementation(function (this: HTMLElement, ...nodes) {
@@ -70,7 +77,7 @@ it("does not reparent a loaded preview when opening or closing the dialog", asyn
   expect(document.querySelector("#burgName")!.textContent).toBe("Polmabas");
   const frames = document.querySelectorAll<HTMLIFrameElement>(".dialog-window #burgPreviewObject iframe");
   expect(frames).toHaveLength(1);
-  expect(frames[0].src).toBe(preview);
+  expect(frames[0].src).toBe(watabou.frame);
 
   Dialog.close("burgEditor");
 
@@ -78,11 +85,8 @@ it("does not reparent a loaded preview when opening or closing the dialog", asyn
   expect(document.getElementById("burgEditor")).toBeNull();
 });
 
-const settlemaker = "https://settlemaker.com/fmg#i=abc";
-const frame = () => document.querySelector<HTMLIFrameElement>("#burgPreviewObject iframe");
-
-it("leaves zooming to Settlemaker and asks it to reset", async () => {
-  vi.spyOn(BurgPreview, "get").mockResolvedValue({ link: settlemaker, preview: settlemaker });
+it("leaves zooming to a page that zooms by itself and asks it to reset", async () => {
+  vi.spyOn(BurgPreview, "get").mockResolvedValue(settlemaker);
   BurgEditor.open(1);
   await vi.waitFor(() => expect(frame()?.style.pointerEvents).toBe("auto"));
 
@@ -92,17 +96,17 @@ it("leaves zooming to Settlemaker and asks it to reset", async () => {
 });
 
 it("ignores the preview of a burg that is no longer shown", async () => {
-  const requests: ((preview: Awaited<ReturnType<typeof BurgPreview.get>>) => void)[] = [];
+  const requests: ((preview: Preview) => void)[] = [];
   vi.spyOn(BurgPreview, "get").mockImplementation(() => new Promise(resolve => requests.push(resolve)));
   BurgEditor.open(1);
   BurgEditor.open(2);
-  requests[1]({ link: preview, preview });
-  requests[0]({ link: settlemaker, preview: settlemaker });
-  await vi.waitFor(() => expect(frame()?.src).toBe(preview));
+  requests[1](watabou);
+  requests[0](settlemaker);
+  await vi.waitFor(() => expect(frame()?.src).toBe(watabou.frame));
 
   BurgEditor.open(1);
   Dialog.close("burgEditor");
-  requests[2]({ link: preview, preview });
+  requests[2](watabou);
   await Promise.resolve();
   expect(frame()).toBeNull();
 });

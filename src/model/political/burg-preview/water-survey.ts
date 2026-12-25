@@ -1,7 +1,7 @@
 import { curveCatmullRom, line, polygonArea } from "d3";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
-import { Coastline } from "@/model/physical/coastline-generator";
+import { Coastline, type FractalizedShape } from "@/model/physical/coastline-generator";
 import type { Feature } from "@/model/physical/features-generator";
 import { type River, Rivers } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
@@ -20,6 +20,8 @@ const BEYOND = 1e6; // metres, where shores that run along the edge of the map a
 const NEAR = 1e-6;
 
 type Curve = Point[]; // control points
+
+const outlines = new WeakMap<FractalizedShape, Curve[]>(); // of the coasts as last drawn, on the map
 
 export interface WaterBody {
   lake: number; // feature id, 0 for the sea
@@ -101,7 +103,10 @@ export class WaterSurvey {
     const { width, height } = options.map.graph;
     const stretch = (local: number, at: number, size: number) =>
       at <= 0 ? local - BEYOND : at >= size ? local + BEYOND : local;
-    const outline = parseCurves(Coastline.getFeaturePath(feature)).map(curve =>
+    const shape = Coastline.getFeatureShape(feature); // the same one until the coast changes
+    const drawn = outlines.get(shape) ?? parseCurves(Coastline.getFeaturePath(feature));
+    outlines.set(shape, drawn);
+    const outline = drawn.map(curve =>
       curve.map(point => {
         const [x, y] = this.toLocal(point);
         return [stretch(x, point[0], width), stretch(y, point[1], height)] as Point;

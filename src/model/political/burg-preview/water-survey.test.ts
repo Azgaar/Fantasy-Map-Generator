@@ -36,6 +36,7 @@ function stubMap(features: Feature[], rivers: { cells: number[]; course: Point[]
   vi.spyOn(Pack, "findAll").mockImplementation((x, y, radius) =>
     p.flatMap((point, i) => (Math.hypot(point[0] - x, point[1] - y) <= radius ? [i] : []))
   );
+  vi.spyOn(Coastline, "getFeatureShape").mockImplementation(() => ({ points: [], origIndices: [] }));
   vi.spyOn(Coastline, "getFeaturePath").mockImplementation(feature => {
     const [x0, y0, x1, y1] = features[feature.i - 1].square!;
     return `M${x0},${y0}L${x1},${y0}L${x1},${y1}L${x0},${y1}Z`;

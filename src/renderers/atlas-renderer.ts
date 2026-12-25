@@ -102,7 +102,7 @@ class AtlasRendererModule {
   /** The main map is drawn as it is styled and layered now, in the room the rest of the page leaves. One page at a time */
   async draw(atlas: Atlas, pictures: Pictures): Promise<AtlasPage> {
     const { type, id, title, burg } = atlas;
-    const link = atlas.has("preview") && (await BurgPreview.get(burg!))?.preview;
+    const link = atlas.has("preview") && (await BurgPreview.get(burg!))?.frame;
     const [preview, emblems] = await Promise.all([
       link ? this.getPreview(link).catch(() => null) : null,
       this.drawEmblems(atlas, pictures.emblem),

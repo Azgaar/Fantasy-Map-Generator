@@ -2,21 +2,28 @@ import { Routes } from "@/model/economy/routes-generator";
 import { Koppen } from "@/model/physical/climate/koppen";
 import { type Burg, Burgs } from "@/model/political/burgs-generator";
 import { getKmInDistanceUnit, heightToMeters } from "@/model/units";
+import type { PreviewGenerator } from "./preview-generator";
 import { SURVEY_ERROR, type WaterBody, WaterSurvey } from "./water-survey";
-
-export const SETTLEMAKER_URL = "https://settlemaker.com/fmg";
 
 const LARGE_HARBOR = 5000; // people
 const APPROACH = 12; // km of a road looked at
 const RELIEF = 40; // metres, a smaller change of height is flat
 
-/** Links to Settlemaker towns. A link carries all that shapes the town: its buildings, roads and water.
+/** A link carries all that shapes the town: its buildings, roads and water.
  * The contract: https://github.com/barrulus/settlemaker/blob/master/docs/url-api.md */
-class SettlemakerModule {
+class SettlemakerGenerator implements PreviewGenerator {
+  readonly name = "Settlemaker";
+  readonly site = "settlemaker.com/fmg";
+  readonly resetMessage = { type: "settlemaker:reset-camera" };
+
   /** From 0.5 KB inland to 25 KB on a broken coast. The part after # is not sent to any server */
   async getLink(burg: Burg): Promise<string> {
     const payload = { v: 1, geometryEncoding: "xy-tuples", burg: this.describe(burg), seed: this.getSeed(burg) };
-    return `${SETTLEMAKER_URL}#i=${await compress(JSON.stringify(payload))}`;
+    return `https://${this.site}#i=${await compress(JSON.stringify(payload))}`;
+  }
+
+  getFrameLink(link: string): string {
+    return link;
   }
 
   private getSeed(burg: Burg): number {
@@ -155,7 +162,7 @@ class SettlemakerModule {
   }
 }
 
-export const Settlemaker = new SettlemakerModule();
+export const Settlemaker = new SettlemakerGenerator();
 
 /** Degrees clockwise from the north */
 const getBearing = ([x, y]: [number, number]): number => ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;

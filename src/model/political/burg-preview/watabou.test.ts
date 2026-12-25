@@ -2,25 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Routes } from "@/model/economy/routes-generator";
 import { Koppen } from "@/model/physical/climate/koppen";
 import type { Burg } from "@/model/political/burgs-generator";
-import { BurgPreview } from "./burg-preview";
+import { WatabouCity, WatabouVillage } from "./watabou";
 
 describe("river and coast", () => {
-  const params = (burg: Pick<Burg, "cell"> & Partial<Burg>) => {
-    const link = BurgPreview.getShortLink({ i: 1, x: 0, y: 0, name: "Vel", population: 10, group: "city", ...burg });
-    return new URL(link!).searchParams;
-  };
+  const params = (generator: typeof WatabouCity | typeof WatabouVillage, burg: Pick<Burg, "cell" | "port">) =>
+    new URL(generator.getLink({ i: 1, x: 0, y: 0, name: "Vel", population: 10, ...burg })).searchParams;
 
   beforeEach(() => {
     vi.stubGlobal("options", {
       map: {
         seed: "1",
-        units: { population: { scale: 1000, urbanization: { rate: 1, density: 10 } } },
-        burgs: {
-          groups: [
-            { name: "city", preview: "watabou-city" },
-            { name: "village", preview: "watabou-village" }
-          ]
-        }
+        units: { population: { scale: 1000, urbanization: { rate: 1, density: 10 } } }
       }
     });
     Object.assign(Routes, { isCrossroad: () => false, getConnectivityRate: () => 0 });
@@ -58,7 +50,7 @@ describe("river and coast", () => {
     { name: "coastal port without a river", cell: 4, port: 3, river: "0", coast: "1" },
     { name: "riverless burg with its harbor disabled", cell: 4, port: 0, river: "0", coast: "0" }
   ])("keeps city water features for a $name", ({ cell, port, river, coast }) => {
-    const query = params({ cell, port });
+    const query = params(WatabouCity, { cell, port });
     expect(query.get("river")).toBe(river);
     expect(query.get("coast")).toBe(coast);
     expect(query.has("sea")).toBe(coast === "1");
@@ -71,7 +63,7 @@ describe("river and coast", () => {
     { name: "inland river port", cell: 0, port: 3, water: "river" },
     { name: "coastal port without a river", cell: 4, port: 3, water: "coast" }
   ])("keeps village water features for a $name", ({ cell, port, water }) => {
-    const tags = params({ cell, port, group: "village" }).get("tags")!.split(",");
+    const tags = params(WatabouVillage, { cell, port }).get("tags")!.split(",");
     expect(tags.filter(tag => ["estuary", "river", "coast"].includes(tag))).toEqual([water]);
   });
 });

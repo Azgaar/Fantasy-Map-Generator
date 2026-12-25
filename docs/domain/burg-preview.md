@@ -1,18 +1,24 @@
 # Burg preview
 
-A burg is drawn by an outside generator, opened by a link that describes the burg. `BurgPreview`
-([`burg-preview.ts`](../../src/model/political/burg-preview/burg-preview.ts)) is the only way to that link:
+A burg is drawn by an outside generator, opened by a link that describes the burg. All generators are used the same way:
 
-- `get(burg)` gives the page of the burg and the page to show in a frame, or null.
-- `getShortLink(burg)` gives the link at once, for tables. It is null for Settlemaker, whose links run to 25 KB.
+```
+Burg Editor, Burgs Overview, Atlas  →  BurgPreview.get(burg)  →  PreviewGenerator  ←  Settlemaker, Watabou…
+```
 
-The link the user gave the burg comes first, then the generator of its group (`preview` of a burg group, one of
-`BURG_PREVIEWS`). A new generator is an id and a name there, and a case in `BurgPreview`.
+- `PreviewGenerator` ([`preview-generator.ts`](../../src/model/political/burg-preview/preview-generator.ts)) is the
+  contract: a link for a burg, the page to show in a frame, and how that page acts in a frame. The app and the
+  generators depend on it, and neither on the other.
+- `BurgPreview.get(burg)` ([`burg-preview.ts`](../../src/model/political/burg-preview/burg-preview.ts)) picks the page:
+  the link the user gave the burg, else one of the generator its group uses (`preview` of a burg group), else null. A
+  link the user gave to a site of a known generator is shown as the pages of that generator are.
+- `PREVIEW_GENERATORS` names the generators by the ids stored in groups. A new one is a class that implements the contract
+  and a line there. A check of an id or a site anywhere else is a trait missing from the contract.
 
 | Module           | What it does                                                                     |
 | ---------------- | -------------------------------------------------------------------------------- |
-| `watabou.ts`     | Links to the City, Village and Dwellings generators, a few switches each         |
-| `settlemaker.ts` | A link with all that shapes the town: buildings, roads and water                 |
+| `watabou.ts`     | The City, Village and Dwellings generators, a few switches each                  |
+| `settlemaker.ts` | A link with all that shapes the town: buildings, roads and water, up to 25 KB    |
 | `water-survey.ts`| The sea, lakes and rivers round a burg as the map draws them, in metres          |
 
 ## Settlemaker
@@ -29,11 +35,12 @@ burg stands on, as on maps of a large scale a port can be kilometres from its wa
   contract allows no holes,
 - takes the middle lines of rivers with their width at each point.
 
-It runs on demand, in some 10 ms and at most 0.2 s, so there is nothing to prepare or keep in step with the map.
+It runs on demand, in some 5 ms, so there is nothing to prepare or keep in step with the map. A coast is parsed once and
+kept until it changes, as tables make the links of all burgs.
 
 ## Gotchas
 
-- **Settlemaker zooms by itself.** Its frame takes the pointer; the reset button sends it a message. Frames of other
-  pages are zoomed by the Burg Editor.
+- **Some pages zoom by themselves** (`resetMessage`). Their frame takes the pointer, and the reset button sends them the
+  message. Frames of all other pages are zoomed by the Burg Editor, those drawn on a `canvas` without a resize.
 - **A level shore has no height to sweep.** The survey tilts the map by a ten-millionth, so there is none.
 - **Coasts go on beyond the edge of the map**, or a town near it would get a false straight shore.

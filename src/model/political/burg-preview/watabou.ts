@@ -4,19 +4,51 @@ import { Koppen } from "@/model/physical/climate/koppen";
 import { type Burg, Burgs } from "@/model/political/burgs-generator";
 import { minmax, normalize, rn } from "@/utils/number-utils";
 import { each } from "@/utils/probability-utils";
+import type { PreviewGenerator } from "./preview-generator";
 
-const WATABOU_URL = "https://watabou.github.io";
+type Params = Record<string, string | number>;
 
-/** Links to the generators of Watabou */
-class WatabouModule {
-  getCityLink(burg: Burg): string {
+/** What the generators of Watabou have in common: a few switches in the address and a page drawn on a canvas */
+abstract class WatabouGenerator implements PreviewGenerator {
+  readonly site = "watabou.github.io";
+  readonly canvas = true;
+
+  constructor(
+    readonly name: string,
+    private readonly page: string
+  ) {}
+
+  protected abstract getParams(burg: Burg): Params;
+
+  getLink(burg: Burg): string {
+    const query = Object.entries(this.getParams(burg)).map(([name, value]) => [name, String(value)]);
+    return `https://${this.site}/${this.page}/?${new URLSearchParams(query)}`;
+  }
+
+  getFrameLink(link: string): string {
+    return `${link}&preview=1`;
+  }
+
+  protected getSeed(burg: Burg): string {
+    return options.map.seed + String(burg.i).padStart(4, "0");
+  }
+
+  /** Farmed land: not too cold, and not too dry unless a river waters it */
+  protected isArable(cell: number): boolean {
+    if (Koppen.is(cell, "E", ...SUBARCTIC_CODES)) return false;
+    return Boolean(pack.cells.r[cell]) || !Koppen.is(cell, "B");
+  }
+}
+
+class CityGenerator extends WatabouGenerator {
+  protected getParams(burg: Burg): Params {
     const { i, name, cell } = burg;
     const { r, haven } = pack.cells;
     const { scale, urbanization } = options.map.units.population;
     const size = Math.ceil(2.13 * ((burg.population! * scale) / urbanization.density) ** 0.385);
     const coast = Boolean(burg.port && haven[cell]); // a river port inland has no coast
 
-    return this.getLink("city-generator", {
+    return {
       name: name || "",
       population: Burgs.getPeople(burg),
       size: minmax(size, 6, 100),
@@ -34,42 +66,7 @@ class WatabouModule {
       shantytown: Number(burg.shanty ?? 0),
       style: "natural",
       ...(coast && { sea: this.getSeaDirection(cell) })
-    });
-  }
-
-  getVillageLink(burg: Burg): string {
-    const people = Burgs.getPeople(burg);
-    const width = this.getVillageWidth(people);
-    return this.getLink("village-generator", {
-      pop: people,
-      name: burg.name || "",
-      seed: this.getSeed(burg),
-      width,
-      height: rn(width / 2.05),
-      style: this.getVillageStyle(burg.cell),
-      tags: this.getVillageTags(burg, people).join(",")
-    });
-  }
-
-  getDwellingLink(burg: Burg): string {
-    const people = Burgs.getPeople(burg);
-    const tags = (() => {
-      if (people > 200) return "large,tall";
-      if (people > 100) return "large";
-      if (people > 50) return "tall";
-      if (people > 20) return "low";
-      return "small";
-    })();
-    return this.getLink("dwellings", { pop: people, name: "", seed: this.getSeed(burg), tags });
-  }
-
-  private getLink(generator: string, params: Record<string, string | number>): string {
-    const query = Object.entries(params).map(([name, value]) => [name, String(value)]);
-    return `${WATABOU_URL}/${generator}/?${new URLSearchParams(query)}`;
-  }
-
-  private getSeed(burg: Burg): string {
-    return options.map.seed + String(burg.i).padStart(4, "0");
+    };
   }
 
   /** 0 = east, 0.5 = north, 1 = west, 1.5 = south */
@@ -81,8 +78,24 @@ class WatabouModule {
     if (angle <= 0) return rn(normalize(Math.abs(angle), 0, 180), 2);
     return rn(2 - normalize(angle, 0, 180), 2);
   }
+}
 
-  private getVillageTags(burg: Burg, people: number): string[] {
+class VillageGenerator extends WatabouGenerator {
+  protected getParams(burg: Burg): Params {
+    const people = Burgs.getPeople(burg);
+    const width = this.getWidth(people);
+    return {
+      pop: people,
+      name: burg.name || "",
+      seed: this.getSeed(burg),
+      width,
+      height: rn(width / 2.05),
+      style: this.getStyle(burg.cell),
+      tags: this.getTags(burg, people).join(",")
+    };
+  }
+
+  private getTags(burg: Burg, people: number): string[] {
     const { cells, features } = pack;
     const { cell } = burg;
     const tags = [];
@@ -111,7 +124,7 @@ class WatabouModule {
     return tags;
   }
 
-  private getVillageWidth(people: number): number {
+  private getWidth(people: number): number {
     if (people > 1500) return 1600;
     if (people > 1000) return 1400;
     if (people > 500) return 1000;
@@ -120,17 +133,27 @@ class WatabouModule {
     return 400;
   }
 
-  private getVillageStyle(cell: number): string {
+  private getStyle(cell: number): string {
     if (Koppen.is(cell, "BW")) return "sand";
     if (grid.cells.temp[pack.cells.g[cell]] <= 5) return "snow";
     return "default";
   }
+}
 
-  /** Farmed land: not too cold, and not too dry unless a river waters it */
-  private isArable(cell: number): boolean {
-    if (Koppen.is(cell, "E", ...SUBARCTIC_CODES)) return false;
-    return Boolean(pack.cells.r[cell]) || !Koppen.is(cell, "B");
+class DwellingGenerator extends WatabouGenerator {
+  protected getParams(burg: Burg): Params {
+    const people = Burgs.getPeople(burg);
+    const tags = (() => {
+      if (people > 200) return "large,tall";
+      if (people > 100) return "large";
+      if (people > 50) return "tall";
+      if (people > 20) return "low";
+      return "small";
+    })();
+    return { pop: people, name: "", seed: this.getSeed(burg), tags };
   }
 }
 
-export const Watabou = new WatabouModule();
+export const WatabouCity = new CityGenerator("Watabou City", "city-generator");
+export const WatabouVillage = new VillageGenerator("Watabou Village", "village-generator");
+export const WatabouDwelling = new DwellingGenerator("Watabou Dwelling", "dwellings");

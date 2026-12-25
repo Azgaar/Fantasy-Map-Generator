@@ -6,7 +6,6 @@ import { Prosperity } from "@/model/economy/prosperity";
 import { Climate } from "@/model/physical/climate/climate";
 import { Koppen } from "@/model/physical/climate/koppen";
 import { BurgPreview, type Preview } from "@/model/political/burg-preview/burg-preview";
-import { SETTLEMAKER_URL } from "@/model/political/burg-preview/settlemaker";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Development } from "@/model/society/development-generator";
@@ -40,7 +39,7 @@ let previewTransform: PanZoom = { ...PAN_ZOOM_IDENTITY };
 let previewMaxZoom = MAX_ZOOM;
 let previewCommittedK = 1;
 let previewSettleTimer = 0;
-let previewLayoutLocked = false;
+let previewPage: Preview | null = null; // the one shown
 let previewRequest: Promise<Preview | null> | undefined; // the latest, for the burg as it is
 
 function open(id: number | string): void {
@@ -541,7 +540,7 @@ function getPreviewViewport(): { width: number; height: number } {
 
 // mid-gesture the frame is scaled with a cheap transform; the layout size is committed
 // only once the gesture settles, as generators re-render asynchronously on resize.
-// canvas-backed generators (watabou) never commit at all: resizing clears their canvas
+// canvas-backed generators never commit at all: resizing clears their canvas
 // to transparent until the next redraw, so their layout is locked at a supersampled
 // size on load and zoom stays a pure transform of it
 function applyPreviewTransform(): void {
@@ -554,11 +553,11 @@ function applyPreviewTransform(): void {
   frame.style.top = "0";
   container.style.cursor = k > 1 ? "grab" : "default";
   clearTimeout(previewSettleTimer);
-  if (!previewLayoutLocked) previewSettleTimer = window.setTimeout(commitPreviewTransform, 200);
+  if (!previewPage?.generator?.canvas) previewSettleTimer = window.setTimeout(commitPreviewTransform, 200);
 }
 
 function commitPreviewTransform(): void {
-  if (previewLayoutLocked) return;
+  if (previewPage?.generator?.canvas) return;
   const frame = ensureEl("burgPreviewObject").querySelector<HTMLIFrameElement>("iframe");
   if (!frame) return;
   const { k, x, y } = previewTransform;
@@ -571,16 +570,16 @@ function commitPreviewTransform(): void {
 }
 
 function resetPreview(): void {
+  const message = previewPage?.generator?.resetMessage;
   const frame = ensureEl("burgPreviewObject").querySelector("iframe");
-  if (frame?.src.startsWith(SETTLEMAKER_URL))
-    frame.contentWindow?.postMessage({ type: "settlemaker:reset-camera" }, new URL(SETTLEMAKER_URL).origin);
+  if (message) frame?.contentWindow?.postMessage(message, new URL(previewPage!.frame).origin);
   else resetPreviewZoom();
 }
 
 function resetPreviewZoom(): void {
   previewTransform = { ...PAN_ZOOM_IDENTITY };
   clearTimeout(previewSettleTimer);
-  if (previewLayoutLocked) applyPreviewTransform();
+  if (previewPage?.generator?.canvas) applyPreviewTransform();
   else commitPreviewTransform();
   ensureEl("burgPreviewObject").style.cursor = "default";
 }
@@ -655,20 +654,20 @@ async function updateBurgPreview(): Promise<void> {
   previewRequest = request;
   const page = await request;
   if (request !== previewRequest) return; // the burg is changed or the editor is closed
+  previewPage = page;
 
   ensureEl("burgPreviewSection").style.display = page ? "block" : "none";
   const container = ensureEl("burgPreviewObject");
   if (!page) return container.replaceChildren();
-  if (container.querySelector("iframe")?.getAttribute("src") === page.preview) return;
+  if (container.querySelector("iframe")?.getAttribute("src") === page.frame) return;
 
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
-  frame.src = page.preview;
-  if (page.preview.startsWith(SETTLEMAKER_URL)) frame.style.pointerEvents = "auto"; // it zooms and pans by itself
+  frame.src = page.frame;
+  if (page.generator?.resetMessage) frame.style.pointerEvents = "auto"; // it zooms and pans by itself
   container.replaceChildren(frame);
 
-  previewLayoutLocked = page.preview.includes("watabou.github.io");
-  if (previewLayoutLocked) {
+  if (page.generator?.canvas) {
     const supersample = Math.max(1, Math.min(4, getPreviewTextureBudgetK()));
     previewCommittedK = supersample;
     frame.style.width = `${supersample * 100}%`;
@@ -686,14 +685,16 @@ async function openBurgLink(): Promise<void> {
   if (page) openURL(page.link);
 }
 
-function setCustomPreview(): void {
+async function setCustomPreview(): Promise<void> {
   const id = selectedId;
+  const page = await previewRequest;
+  if (selectedId !== id) return;
 
   Dialog.prompt(
     t(
       "Provide custom URL to the burg map. It can be a link to a generator or just an image. Leave empty to use the default map preview"
     ),
-    { default: BurgPreview.getShortLink(pack.burgs[id]) || "", required: false },
+    { default: page?.link ?? "", required: false },
     link => {
       try {
         Burgs.setLink(id, String(link ?? ""));
@@ -815,6 +816,7 @@ function closeBurgEditor(): void {
   if (ensureEl("burgRelocate").classList.contains("pressed")) toggleRelocateBurg();
   selectedId = 0;
   previewRequest = undefined;
+  previewPage = null;
   Dialog.destroy("burgEditor");
 }
 
