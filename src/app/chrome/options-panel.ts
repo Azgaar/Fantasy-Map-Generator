@@ -36,7 +36,23 @@ addStyle(
   }
 
   #optionsTrigger.glow {
-    animation: glowing 3s infinite ease-in-out;
+    position: relative;
+    box-shadow: 0 0 1px #f44336;
+  }
+
+  #optionsTrigger.glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: 0 0 10px #f44336;
+    animation: optionsPulse 1.5s infinite alternate ease-in-out;
+  }
+
+  @keyframes optionsPulse {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   @keyframes glowing {
