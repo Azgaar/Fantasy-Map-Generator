@@ -52,6 +52,7 @@ interface GetMapURLOptions {
   noVignette?: boolean;
   fullMap?: boolean;
   region?: Region;
+  hidden?: string; // selector of what to leave out
   noViewbox?: boolean; // accepted by some callers (view-3d); currently unused here
 }
 
@@ -130,9 +131,10 @@ async function exportToPng(): Promise<void> {
 async function getRegionImage(
   region: Region,
   scale = 2,
-  type: "image/png" | "image/jpeg" = "image/png"
+  type: "image/png" | "image/jpeg" = "image/png",
+  hidden?: string
 ): Promise<string> {
-  const url = await getMapURL("png", { region, noScaleBar: true, noVignette: true });
+  const url = await getMapURL("png", { region, hidden, noScaleBar: true, noVignette: true });
   const canvas = document.createElement("canvas");
   canvas.width = region.width * scale;
   canvas.height = region.height * scale;
@@ -392,7 +394,8 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     noIce = false,
     noVignette = false,
     fullMap = false,
-    region
+    region,
+    hidden
   } = config;
   const { width, height } = options.map.graph;
   const isFramed = !noVignette && (!fullMap || type === "svg"); // not the tiles of the map or its picture on the 3D ground
@@ -420,6 +423,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
 
     const isFirefox = navigator.userAgent.toLowerCase().indexOf("firefox") > -1;
     if (isFirefox && type === "mesh") Layers.get("ocean").find(cloneEl, "oceanPattern")?.remove();
+    if (hidden) clone.selectAll(hidden).remove();
     if (noLabels) {
       clone.selectAll('[data-layer="labels"] [data-label-type]').remove();
       clone.selectAll("#textPaths [data-label-type]").remove();

@@ -15,10 +15,10 @@ export async function loadSvgPicture(svg: SVGSVGElement, width: number, height: 
   return picture;
 }
 
-/** Copy in what the svg refers to, and what that refers to in turn */
-function addDefinitions(svg: SVGSVGElement): void {
+/** Copy in what the svg, or the `scope` it is in, refers to, and what that refers to in turn */
+export function addDefinitions(svg: SVGSVGElement, scope: Element = svg): void {
   const defs = svg.appendChild(createEl("defs", ""));
-  const seen = new Set(Array.from(svg.querySelectorAll("[id]"), ({ id }) => id));
+  const seen = new Set(Array.from(scope.querySelectorAll("[id]"), ({ id }) => id));
   const collect = (root: Element) => {
     for (const [, id] of root.outerHTML.matchAll(/(?:href="|url\((?:&quot;|["'])?)#([\w-]+)/g)) {
       if (seen.has(id)) continue;
@@ -27,7 +27,7 @@ function addDefinitions(svg: SVGSVGElement): void {
       if (definition) collect(defs.appendChild(definition.cloneNode(true)) as Element);
     }
   };
-  collect(svg);
+  collect(scope);
 }
 
 const images = new Map<string, string>(); // by address: the ocean takes a picture each time the zoom rests

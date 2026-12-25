@@ -1,9 +1,9 @@
 import { Controllers } from "@/controllers";
 import type { Era } from "@/data/development";
+import { eraName } from "@/data/id-labels";
 import { Options } from "@/model/options/options-model";
 import { Development } from "@/model/society/development-generator";
 import { getEraColor } from "@/renderers/overlays/development-overlay";
-import { eraName } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { type EditorColumn, getRowId, initColumnVisibility, renderEditorHeader } from "@/ui/dialog/table";
 import { toast } from "@/ui/toasts";

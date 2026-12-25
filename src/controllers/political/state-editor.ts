@@ -113,6 +113,7 @@ function renderDialog(): void {
       <button id="stateEditorLocate" data-tip="${t("Locate on map")}" class="icon-target"></button>
       <button id="stateEditorFocus" data-tip="${t("Toggle state focus")}" class="icon-pin"></button>
       ${noteButton("stateEditorNotes", t("Edit free text notes (legend)"))}
+      <button id="stateEditorAtlas" data-tip="${t("Export Atlas page")}" class="icon-print"></button>
       <button id="stateEditorLock" class="icon-lock-open" data-lock-tip></button>
       <button id="stateEditorRemove" data-tip="${t("Remove")}" data-shortcut="Delete" class="icon-trash fastDelete" style="margin-left: auto"></button>
     </div>
@@ -137,6 +138,7 @@ function renderDialog(): void {
     "click",
     () => void Controllers.NotesEditor.open({ type: "state", id: stateId })
   );
+  ensureEl("stateEditorAtlas").addEventListener("click", () => void Controllers.AtlasExporter.open("state", stateId));
   ensureEl("stateEditorLock").addEventListener("click", toggleLock);
   ensureEl("stateEditorRemove").addEventListener("click", () => remove(stateId));
 }

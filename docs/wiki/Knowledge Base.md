@@ -200,6 +200,14 @@ Maps saved since v0.70.0 are updated automatically on load; older ones need the 
 
 Yes. Open the menu (Tab) and click Export at the bottom. Pick .svg for the full map as a vector image, .png or .jpeg for the current view (up to 8x resolution), tiles for a ZIP of image chunks, or GeoJSON and JSON for data. To keep an editable copy, use Save instead, which makes a .map file
 
+### Can I export a single state, province or burg?
+
+Yes, as a one-page sheet: open Export -> Export Atlas page, or press the print button in the State, Province or Burg editor. Choose what the page holds, then save it as .png or .html, or print it. For a PDF, press Print and choose Save as PDF instead of a printer
+
+### Can I export all states, provinces or burgs at once?
+
+Yes: open Export -> Export Atlas page, pick State, Province or Burg and check Export all. You get one .html file, a .zip archive of .png images, or one PDF if you print it
+
 ### Can I export a PNG with a transparent background?
 
 Not directly: image exports always include the ocean. Export .svg, open it in a vector editor such as Inkscape, delete the `ocean` group and export a PNG from there
@@ -1074,7 +1082,7 @@ Open Tools -> Cells (Shift + E) and move the pointer over the map. The Cell info
 
 ### Are there any statistics or charts?
 
-Yes, Tools -> Show -> Charts (Shift + A). You can plot states, cultures, religions, provinces, biomes and other entities by total, urban or rural population, land area or number of cells, group them by another entity and display the result as a stacked or normalized bar chart
+Yes, Tools -> Show -> Charts (Shift + A). You can plot states, cultures, religions, provinces, biomes, Köppen climate classes and other entities by total, urban or rural population, land area or number of cells, group them by another entity and display the result as a stacked or normalized bar chart
 
 ### How do I quickly open the style of a layer?
 

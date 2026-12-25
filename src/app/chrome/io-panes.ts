@@ -1,5 +1,6 @@
 // The Save, Export and Load dialogs behind the sticked menu, plus the tile-export screen; this module owns their markup
 import { select } from "d3";
+import { Controllers } from "@/controllers";
 import { Options } from "@/model/options/options-model";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
@@ -90,6 +91,9 @@ const TEMPLATE = /* html */ `
       ${t("PNG / JPEG scale")}:
       <input id="pngResolutionInput" data-stored="pngResolution" type="range" min="1" max="8" value="1" style="width: 10em" />
       <input id="pngResolutionOutput" data-stored="pngResolution" type="number" min="1" max="8" value="1" />
+    </div>
+    <div>
+      <button data-action="atlasPage" data-tip="${t("Print or download a page on a state, a province or a burg, or on all of them")}">${t("Export Atlas page")}</button>
     </div>
     <p>${t("Generator uses pop-up window to download files. Please ensure your browser does not block popups.")}</p>
     <div style="margin: 1em 0 0.3em; font-weight: bold">${t("Export to GeoJSON")}</div>
@@ -216,6 +220,7 @@ const ACTIONS: Record<string, (event: MouseEvent) => void> = {
   png: () => Services.ExportMap.exportToPng(),
   jpeg: () => Services.ExportMap.exportToJpeg(),
   tiles: () => openExportToPngTiles(),
+  atlasPage: () => Controllers.AtlasExporter.open(),
   geojsonCells: () => Services.ExportMap.saveGeoJsonCells(),
   geojsonRoutes: () => Services.ExportMap.saveGeoJsonRoutes(),
   geojsonRivers: () => Services.ExportMap.saveGeoJsonRivers(),

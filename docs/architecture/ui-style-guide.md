@@ -69,7 +69,7 @@ Use them in inline styles: `style="border-bottom: 1px solid var(--dark-solid)"`.
 | `--sans-serif`, `--serif`, `--monospace` | font stacks          |
 
 Layout variables: `--px` is one screen pixel in map units on the map's control containers
-([architecture](./architecture.md#sizes-under-zoom)); `--table-columns` is an editor table's
+([map layers](./map-layers.md#sizes-under-zoom)); `--table-columns` is an editor table's
 grid tracks, set by `ui/dialog/table.ts`.
 
 Fixed colors: text `#333`, secondary text `#666`, money gained `#1b7a43` and spent `#a34a14`
@@ -156,6 +156,14 @@ the box:
 
 `class="native"` on a checkbox input keeps the browser's box in the theme color, for checkboxes in
 table cells. A checkbox input with neither is hidden.
+
+### Messages
+
+- `toast(message, type?)` (`ui/toasts.ts`): action results, warnings and input mistakes; errors stay until clicked.
+- `showError(error, context?)` (`ui/error-dialog.ts`): a failed operation.
+- `StatusLine.pin(key, …)` / `unpin(key)` (`ui/status-line.ts`): the hint of the mode that is on. The line at the
+  bottom otherwise tells what the pointer is over on the map.
+- `data-tip` on an element outside the map: the floating tooltip by the pointer (`ui/hover-tooltip.ts`).
 
 ### Map editing handles
 

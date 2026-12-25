@@ -7,6 +7,7 @@ import { Climate } from "@/model/physical/climate/climate";
 import { Koppen } from "@/model/physical/climate/koppen";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
+import { Development } from "@/model/society/development-generator";
 import { Meanings } from "@/model/society/names/meanings";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { Dates } from "@/model/story/dates";
@@ -19,7 +20,6 @@ import { Layers } from "@/renderers/layers";
 import { getBurgPreview } from "@/services/burg-preview";
 import { Settlemaker } from "@/services/settlemaker";
 import type { Market } from "@/types/economy";
-import { renderDevelopment } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, nameEditButton, noteButton, offerRename, RENAME_OFFER } from "@/ui/dialog/dialog-helpers";
 import { EconomyTerms, prosperityTip, renderProsperity } from "@/ui/economy-view";
@@ -253,6 +253,7 @@ function renderDialog(): void {
           class="icon-map-pin"
         ></button>
         ${noteButton("burglLegend", t("Edit free text notes (legend)"))}
+        <button id="burgAtlasPage" data-tip="${t("Export Atlas page")}" class="icon-print"></button>
         <button id="burgLock" class="icon-lock-open" data-lock-tip></button>
         <button
           id="burgRemove"
@@ -293,6 +294,7 @@ function renderDialog(): void {
   ensureEl("burgEditLabel").addEventListener("click", editBurgLabel);
   ensureEl("burgRelocate").addEventListener("click", toggleRelocateBurg);
   ensureEl("burglLegend").addEventListener("click", editBurgLegend);
+  ensureEl("burgAtlasPage").addEventListener("click", () => void Controllers.AtlasExporter.open("burg", selectedId));
   ensureEl("burgLock").addEventListener("click", toggleBurgLockButton);
   ensureEl("burgRemove").addEventListener("click", removeSelectedBurg);
   ensureEl("burgTemperatureGraph").addEventListener("click", showTemperatureGraph);
@@ -344,7 +346,7 @@ function updateBurgValues(): void {
   ensureEl("burgProsperity").innerHTML = living ? renderProsperity(living.prosperity) : "—";
   ensureEl("burgProsperityLine").dataset.tip = living ? prosperityTip(living.prosperity) : EconomyTerms.noData();
   const development = pack.cells.development?.[b.cell];
-  ensureEl("burgDevelopment").textContent = development === undefined ? "—" : renderDevelopment(development);
+  ensureEl("burgDevelopment").textContent = development === undefined ? "—" : Development.describe(development);
 
   updateBurgLockIcon();
 

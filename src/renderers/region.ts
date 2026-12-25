@@ -10,12 +10,13 @@ const MIN_SPAN = 80; // map units shown around a point-like entity
 export function frameRegion(
   points: Point[],
   picture: { width: number; height: number },
-  exact = false
+  exact = false,
+  minSpan = exact ? 1 : MIN_SPAN
 ): Region | undefined {
   if (!points.length) return undefined;
   const [x0, y0, x1, y1] = getBounds(points);
   const pad = exact ? 1 : 1.3;
-  let span = [Math.max(x1 - x0, exact ? 1 : MIN_SPAN) * pad, Math.max(y1 - y0, exact ? 1 : MIN_SPAN) * pad];
+  let span = [Math.max(x1 - x0, minSpan) * pad, Math.max(y1 - y0, minSpan) * pad];
   const ratio = picture.width / picture.height;
   span = span[0] / span[1] < ratio ? [span[1] * ratio, span[1]] : [span[0], span[0] / ratio];
   // kept inside the map where it fits, so an entity by the edge is not framed by emptiness

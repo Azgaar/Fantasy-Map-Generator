@@ -664,6 +664,13 @@ export const MAP_COMMANDS: MapCommand[] = [
   },
   { id: "exportTiles", name: t("Export as PNG Tiles"), aliases: "download zip", run: () => openExportToPngTiles() },
   {
+    id: "exportAtlasPage",
+    name: t("Export Atlas page"),
+    link: true,
+    aliases: "export download print pdf state province burg sheet",
+    run: () => Controllers.AtlasExporter.open()
+  },
+  {
     id: "exportJsonFull",
     name: `${t("Export to JSON")}: ${t("Full")}`,
     aliases: "download data",
