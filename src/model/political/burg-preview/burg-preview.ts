@@ -1,5 +1,5 @@
-import type { Burg } from "@/model/political/burgs-generator";
-import type { PreviewGenerator } from "./preview-generator";
+import type { Burg } from "@/types/burg";
+import type { PreviewGenerator } from "@/types/burg-preview";
 import { Settlemaker } from "./settlemaker";
 import { WatabouCity, WatabouDwelling, WatabouVillage } from "./watabou";
 

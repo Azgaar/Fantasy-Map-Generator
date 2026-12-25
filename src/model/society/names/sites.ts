@@ -12,7 +12,7 @@ import {
 } from "@/data/name-concepts";
 import { Goods } from "@/model/economy/goods-generator";
 import { Biomes, type BiomeType } from "@/model/physical/biomes-generator";
-import type { Burg } from "@/model/political/burgs-generator";
+import type { Burg } from "@/types/burg";
 import type { NameBase } from "@/types/names";
 import { pickWeighted } from "@/utils/probability-utils";
 import { Lexicon } from "./lexicon";

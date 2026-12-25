@@ -3,7 +3,6 @@ import { Controllers } from "@/controllers";
 import { Markets } from "@/model/economy/markets-generator";
 import { Prosperity } from "@/model/economy/prosperity";
 import { BurgPreview } from "@/model/political/burg-preview/burg-preview";
-import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
@@ -11,6 +10,7 @@ import { convertTemperature, getHeight, getTemperatureLikeness } from "@/model/u
 import { removeEmblem } from "@/renderers/draw-emblems";
 import { Layers } from "@/renderers/layers";
 import { Csv } from "@/services/io/csv";
+import type { Burg } from "@/types/burg";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs } from "@/ui/dialog/dialog-helpers";

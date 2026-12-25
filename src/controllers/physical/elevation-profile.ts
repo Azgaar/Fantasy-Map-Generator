@@ -14,13 +14,13 @@ import {
   select
 } from "d3";
 import type { Feature } from "@/model/physical/features-generator";
-import type { Burg } from "@/model/political/burgs-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import type { State } from "@/model/political/states-generator";
 import { getHeight } from "@/model/units";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Csv } from "@/services/io/csv";
 import { getFileName } from "@/services/io/file-name";
+import type { Burg } from "@/types/burg";
 import { Dialog } from "@/ui/dialog/dialog";
 import { Tooltip } from "@/ui/hover-tooltip";
 

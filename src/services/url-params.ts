@@ -3,11 +3,11 @@
 import { leastIndex, select } from "d3";
 import type { GenerationConfig } from "@/app/lifecycle";
 import { registerMap } from "@/model/map-history";
-import type { Burg } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
 import { getRequestedMapSize } from "@/services/map-size";
 import { StylePresetsService } from "@/services/style-presets";
+import type { Burg } from "@/types/burg";
 import { App } from "@/ui/app-commands";
 import { toggleAssistant } from "@/ui/assistant-bubble";
 import { showReports } from "@/ui/dialog/dialog-helpers";

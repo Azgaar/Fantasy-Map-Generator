@@ -1,4 +1,4 @@
-import type { Burg } from "@/model/political/burgs-generator";
+import type { Burg } from "./burg";
 
 /** A site that draws burgs. This is all the app knows of one, whichever it is */
 export interface PreviewGenerator {

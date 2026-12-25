@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { Burg } from "@/model/political/burgs-generator";
+import type { Burg } from "@/types/burg";
 import { BurgPreview, PREVIEW_GENERATORS } from "./burg-preview";
 
 const burg = { i: 1, group: "city" } as Burg;

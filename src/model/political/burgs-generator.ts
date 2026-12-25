@@ -1,7 +1,6 @@
 import { bisectLeft, quadtree } from "d3";
 import { CULTURE_TYPES, type CultureType, DEFAULT_CULTURE_TYPE } from "@/data/culture-types";
 import { KOPPEN_CODES } from "@/data/koppen";
-import type { Label } from "@/model/annotations/labels-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
@@ -18,11 +17,10 @@ import { Development } from "@/model/society/development-generator";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { Population } from "@/model/society/population-generator";
 import { Events } from "@/model/story/events";
+import type { Burg } from "@/types/burg";
 import type { BurgGroup } from "@/types/burg-groups";
-import type { BurgProduction } from "@/types/economy";
-import type { Emblem } from "@/types/emblems";
 import type { IconSet } from "@/types/icons";
-import type { Meaning, Named } from "@/types/names";
+import type { Named } from "@/types/names";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
 import { gauss, P } from "@/utils/probability-utils";
@@ -35,41 +33,6 @@ const BUILDINGS = ["citadel", "plaza", "shanty", "temple", "walls"] as const;
 const BURG_PAINT = { fill: "#ffffff", stroke: "#3e3e4b" };
 
 export const isAutoBurgLimit = (): boolean => options.generation.burgs.limit === AUTO_BURG_LIMIT;
-
-export interface Burg {
-  cell: number;
-  x: number;
-  y: number;
-  i: number;
-  state?: number;
-  culture?: number;
-  name?: string;
-  meaning?: Meaning; // what the name says, kept apart from the name itself
-  feature?: number;
-  capital?: number;
-  lock?: boolean;
-  port?: number;
-  removed?: boolean;
-  population?: number;
-  type?: CultureType;
-  coa?: Emblem;
-  citadel?: number;
-  plaza?: number;
-  walls?: number;
-  shanty?: number;
-  temple?: number;
-  group?: string;
-  link?: string;
-  MFCG?: string;
-  production?: BurgProduction; // units of each good made in the last production run
-  product?: number; // gross product from the last production run
-  treasury?: number; // cash balance from the last economy run
-  adjustments?: { name: string; value: number }[]; // income a day besides trade; negative for debts or upkeep. The user's, kept on regeneration
-  pollTaxPaid?: number; // poll tax paid to its state in the last economy run
-  label?: Label;
-  note?: string;
-  tags?: string[];
-}
 
 const BURG_STYLES = ["atlas", "illustrated", "watabou"] as const;
 

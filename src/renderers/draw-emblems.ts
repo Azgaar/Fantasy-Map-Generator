@@ -1,11 +1,11 @@
 import { forceCollide, forceSimulation, type SimulationNodeDatum, timeout } from "d3";
-import type { Burg } from "@/model/political/burgs-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import type { State } from "@/model/political/states-generator";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
 import { Scene, ViewportLayers, type ViewportRenderContext } from "@/renderers/viewport/viewport-renderer";
+import type { Burg } from "@/types/burg";
 import type { Emblem } from "@/types/emblems";
 import { log } from "@/utils/logger";
 import { findEl } from "@/utils/node-utils";

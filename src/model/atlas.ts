@@ -10,7 +10,6 @@ import { Prosperity } from "@/model/economy/prosperity";
 import { MapEntities } from "@/model/map-entities";
 import { Climate } from "@/model/physical/climate/climate";
 import { Koppen } from "@/model/physical/climate/koppen";
-import type { Burg } from "@/model/political/burgs-generator";
 import { Military, type Regiment } from "@/model/political/military-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import { Stability } from "@/model/political/stability";
@@ -29,6 +28,7 @@ import {
   getHeight,
   getPeople
 } from "@/model/units";
+import type { Burg } from "@/types/burg";
 import type { Good } from "@/types/economy";
 import type { Emblem } from "@/types/emblems";
 import { t } from "@/utils/i18n";

@@ -1,12 +1,12 @@
 import { FEATURE_SUBTYPE_LABELS } from "@/data/id-labels";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Pack } from "@/model/graph/pack-generator";
-import type { Burg } from "@/model/political/burgs-generator";
 import type { Regiment } from "@/model/political/military-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Dates } from "@/model/story/dates";
 import { Events } from "@/model/story/events";
 import type { LayerId } from "@/renderers/layers";
+import type { Burg } from "@/types/burg";
 import type { Point } from "@/types/global";
 import { t } from "@/utils/i18n";
 import { capitalize } from "@/utils/string-utils";

@@ -3,10 +3,10 @@ import type { Label, LabelType } from "@/model/annotations/labels-generator";
 import type { Route } from "@/model/economy/routes-generator";
 import type { River } from "@/model/physical/river-generator";
 import { Rivers } from "@/model/physical/river-generator";
-import type { Burg } from "@/model/political/burgs-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import type { State } from "@/model/political/states-generator";
 import type { LabelData } from "@/renderers/labels/labels";
+import type { Burg } from "@/types/burg";
 import type { Point } from "@/types/global";
 import { fitStateLabel } from "./fit-state-label";
 

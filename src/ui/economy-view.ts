@@ -11,9 +11,9 @@ import { type Living, PROSPERITY_COLORS, Prosperity } from "@/model/economy/pros
 import { StateOrders } from "@/model/economy/state-orders";
 import { Taxes } from "@/model/economy/taxes";
 import { Trade } from "@/model/economy/trade";
-import type { Burg } from "@/model/political/burgs-generator";
 import { Stability } from "@/model/political/stability";
 import { formatPrice, getDecima, getDistance } from "@/model/units";
+import type { Burg } from "@/types/burg";
 import type { Deal, DealKind, Good, Transaction } from "@/types/economy";
 import { wiki } from "@/utils/common-utils";
 import { Catalog, sentences, t } from "@/utils/i18n";

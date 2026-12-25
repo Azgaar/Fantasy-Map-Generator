@@ -4,8 +4,8 @@ import type { Point } from "@/model/graph/voronoi";
 import { Coastline, type FractalizedShape } from "@/model/physical/coastline-generator";
 import type { Feature } from "@/model/physical/features-generator";
 import { type River, Rivers } from "@/model/physical/river-generator";
-import type { Burg } from "@/model/political/burgs-generator";
 import { getKmInDistanceUnit } from "@/model/units";
+import type { Burg } from "@/types/burg";
 import { lerp, minmax, rn } from "@/utils/number-utils";
 import { cutCurve, parseCurves } from "@/utils/path-utils";
 

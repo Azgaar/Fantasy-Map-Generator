@@ -9,10 +9,11 @@ import { isDemandEntry, isTradeEntry, Production } from "@/model/economy/product
 import { Prosperity } from "@/model/economy/prosperity";
 import type { SourceOption } from "@/model/economy/trade";
 import { Icons } from "@/model/icons";
-import { type Burg, Burgs } from "@/model/political/burgs-generator";
+import { Burgs } from "@/model/political/burgs-generator";
 import { formatPrice } from "@/model/units";
 import { goodBadge } from "@/renderers/draw-goods";
 import { Csv } from "@/services/io/csv";
+import type { Burg } from "@/types/burg";
 import type { Deal, DealKind, Good, Transaction } from "@/types/economy";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";

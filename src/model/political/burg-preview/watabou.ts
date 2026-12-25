@@ -1,10 +1,11 @@
 import { SUBARCTIC_CODES } from "@/data/koppen";
 import { Routes } from "@/model/economy/routes-generator";
 import { Koppen } from "@/model/physical/climate/koppen";
-import { type Burg, Burgs } from "@/model/political/burgs-generator";
+import { Burgs } from "@/model/political/burgs-generator";
+import type { Burg } from "@/types/burg";
+import type { PreviewGenerator } from "@/types/burg-preview";
 import { minmax, normalize, rn } from "@/utils/number-utils";
 import { each } from "@/utils/probability-utils";
-import type { PreviewGenerator } from "./preview-generator";
 
 type Params = Record<string, string | number>;
 

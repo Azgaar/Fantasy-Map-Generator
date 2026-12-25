@@ -6,9 +6,9 @@ A burg is drawn by an outside generator, opened by a link that describes the bur
 Burg Editor, Burgs Overview, Atlas  →  BurgPreview.get(burg)  →  PreviewGenerator  ←  Settlemaker, Watabou…
 ```
 
-- `PreviewGenerator` ([`preview-generator.ts`](../../src/model/political/burg-preview/preview-generator.ts)) is the
-  contract: a link for a burg, the page to show in a frame, and how that page acts in a frame. The app and the
-  generators depend on it, and neither on the other.
+- `PreviewGenerator` ([`types/burg-preview.ts`](../../src/types/burg-preview.ts)) is the contract: a link for a burg, the
+  page to show in a frame, and how that page acts in a frame. The app and the generators depend on it, and neither on
+  the other.
 - `BurgPreview.get(burg)` ([`burg-preview.ts`](../../src/model/political/burg-preview/burg-preview.ts)) picks the page:
   the link the user gave the burg, else one of the generator its group uses (`preview` of a burg group), else null. A
   link the user gave to a site of a known generator is shown as the pages of that generator are.

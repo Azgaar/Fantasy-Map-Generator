@@ -1,8 +1,9 @@
 import { Routes } from "@/model/economy/routes-generator";
 import { Koppen } from "@/model/physical/climate/koppen";
-import { type Burg, Burgs } from "@/model/political/burgs-generator";
+import { Burgs } from "@/model/political/burgs-generator";
 import { getKmInDistanceUnit, heightToMeters } from "@/model/units";
-import type { PreviewGenerator } from "./preview-generator";
+import type { Burg } from "@/types/burg";
+import type { PreviewGenerator } from "@/types/burg-preview";
 import { SURVEY_ERROR, type WaterBody, WaterSurvey } from "./water-survey";
 
 const LARGE_HARBOR = 5000; // people
@@ -62,7 +63,6 @@ class SettlemakerGenerator implements PreviewGenerator {
   }
 
   // Water
-
   private getWater(burg: Burg, population: number) {
     const { radius, bodies, polygons, rivers, river, shore } = new WaterSurvey(burg, this.getReach(population));
     const riverId = river && String(river.id);
@@ -114,7 +114,6 @@ class SettlemakerGenerator implements PreviewGenerator {
   }
 
   // Roads
-
   private getRoutes(cell: number) {
     const connections = Object.entries(pack.cells.routes[cell] ?? {});
     const isLand = (id: string) => pack.cells.h[Number(id)] >= 20;
