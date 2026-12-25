@@ -19,7 +19,7 @@ import { Icons } from "@/model/icons";
 import { MapEntities } from "@/model/map-entities";
 import { Koppen } from "@/model/physical/climate/koppen";
 import { Coastline } from "@/model/physical/coastline-generator";
-import { Burgs } from "@/model/political/burgs-generator";
+import { BurgPreview } from "@/model/political/burg-preview/burg-preview";
 import { Development } from "@/model/society/development-generator";
 import { Dates } from "@/model/story/dates";
 import { convertTemperature, getArea, getAreaUnit, getCellPopulation, getDistance, getHeight } from "@/model/units";
@@ -102,7 +102,7 @@ class AtlasRendererModule {
   /** The main map is drawn as it is styled and layered now, in the room the rest of the page leaves. One page at a time */
   async draw(atlas: Atlas, pictures: Pictures): Promise<AtlasPage> {
     const { type, id, title, burg } = atlas;
-    const link = atlas.has("preview") && Burgs.getPreview(burg!).preview;
+    const link = atlas.has("preview") && (await BurgPreview.get(burg!))?.preview;
     const [preview, emblems] = await Promise.all([
       link ? this.getPreview(link).catch(() => null) : null,
       this.drawEmblems(atlas, pictures.emblem),

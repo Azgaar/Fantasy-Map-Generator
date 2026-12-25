@@ -23,6 +23,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Notes: links can open Obsidian notes
 - Data Charts: Köppen climate classes
 - Exportable Atlas page for states, provinces and burgs
+- Burg preview: Settlemaker draws towns with the roads, rivers and coast of the map by _[barrulus](https://github.com/barrulus)_
 
 **[1.163.2](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.163.2) - 2026-12-21**:
 

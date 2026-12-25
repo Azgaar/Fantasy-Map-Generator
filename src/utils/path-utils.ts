@@ -378,6 +378,42 @@ export const parsePathPoints = (path: string): Point[] => {
   return points;
 };
 
+/** The curves of a path of absolute M, L, Q and C commands, each by its control points from the start to the end */
+export const parseCurves = (path: string): Point[][] => {
+  const curves: Point[][] = [];
+  let start: Point = [0, 0];
+  for (const [, command, args] of path.matchAll(/([MLQC])([^MLQCZ]*)/g)) {
+    const values = args.match(/-?[\d.]+(?:e-?\d+)?/g)?.map(Number) ?? [];
+    const size = { M: 2, L: 2, Q: 4, C: 6 }[command]!;
+    for (let i = 0; i + size <= values.length; i += size) {
+      const curve = [start];
+      for (let j = i; j < i + size; j += 2) curve.push([values[j], values[j + 1]]);
+      if (command !== "M" || i) curves.push(curve);
+      start = curve.at(-1)!;
+    }
+  }
+  return curves;
+};
+
+/** The ends of the straight steps a line, a quadratic or a cubic curve is cut into, its start left out */
+export const cutCurve = (curve: Point[], steps: number): Point[] => {
+  const points: Point[] = [];
+  const [[x0, y0], [x1, y1], [x2, y2] = [0, 0], [x3, y3] = [0, 0]] = curve;
+  for (let step = 1; step < steps; step++) {
+    const t = step / steps;
+    const u = 1 - t;
+    const weights = [
+      [u, t, 0, 0],
+      [u * u, 2 * u * t, t * t, 0],
+      [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t]
+    ];
+    const [a, b, c, d] = weights[curve.length - 2];
+    points.push([a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3]);
+  }
+  points.push(curve.at(-1)!);
+  return points;
+};
+
 /** Move every point of a path of absolute M, L and C commands whose points are written "x y" */
 export const mapPathPoints = (path: string, move: (point: Point) => Point): string =>
   path.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => move([+x, +y]).join(" "));

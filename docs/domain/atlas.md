@@ -24,4 +24,4 @@ renderer and a controller, each one class:
 - **Clip paths, not SVG masks.** Chrome loses parts of a mask in print.
 - **The picture of a burg comes from its preview link.** An image is taken as it is; a page runs in a sandboxed frame
   with no access to the app until its canvas is drawn. No generator is known by name. Browsers draw no frames in a
-  hidden tab, so there it waits.
+  hidden tab, so there it waits. A site that lets no other site read it, as Settlemaker, leaves the page without the picture.

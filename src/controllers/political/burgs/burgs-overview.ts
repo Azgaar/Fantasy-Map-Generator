@@ -2,6 +2,7 @@ import { type HierarchyCircularNode, pack as packLayout, select, stratify } from
 import { Controllers } from "@/controllers";
 import { Markets } from "@/model/economy/markets-generator";
 import { Prosperity } from "@/model/economy/prosperity";
+import { BurgPreview } from "@/model/political/burg-preview/burg-preview";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Meanings } from "@/model/society/names/meanings";
@@ -887,7 +888,7 @@ function downloadBurgsData(): void {
         b.temple ? "temple" : "",
         b.shanty ? "shanty town" : "",
         b.coa ? JSON.stringify(b.coa).replace(/"/g, "").replace(/,/g, ";") : "",
-        Burgs.getPreview(b).link,
+        BurgPreview.getShortLink(b),
         Tags.format(b.tags),
         ...getBurgFigures(b, flows)
       ];
@@ -946,7 +947,7 @@ async function uploadBurgsCsv(text: string): Promise<void> {
   // other rows and this row's own edits change these, so compare with the values as downloaded
   const burgs = pack.burgs.filter(burg => burg?.i && !burg.removed);
   const capitals = new Set(burgs.filter(burg => burg.capital).map(burg => burg.i));
-  const links = new Map(burgs.map(burg => [burg.i, Burgs.getPreview(burg).link]));
+  const links = new Map(burgs.map(burg => [burg.i, BurgPreview.getShortLink(burg)]));
   const updated = await Controllers.CsvUpload.update(
     text,
     [...CSV_COLUMNS, ...BURG_FIGURES],

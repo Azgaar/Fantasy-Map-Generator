@@ -1,39 +1,22 @@
 // Map outlines as triangles for a stencil buffer
 import type { Point } from "@/types/global";
 import { minmax } from "@/utils/number-utils";
+import { cutCurve, parseCurves } from "@/utils/path-utils";
 
 const MAX_CURVE_STEPS = 16;
 
-/** The outlines a path of M, L, Q, C and Z commands draws, its curves cut into straight steps */
+/** The outlines a path draws, its curves cut into straight steps */
 function flattenPath(path: string): Point[][] {
-  const outlines: Point[][] = [];
-  let outline: Point[] = [];
-  for (const [, command, args] of path.matchAll(/([MLQC])([^MLQCZ]*)/g)) {
-    const values = args.match(/-?[\d.]+(?:e-?\d+)?/g)?.map(Number) ?? [];
-    if (command === "M") {
-      outline = [];
-      outlines.push(outline);
-    }
-    const size = { M: 2, L: 2, Q: 4, C: 6 }[command]!;
-    for (let i = 0; i + size <= values.length; i += size) {
-      const [x3, y3] = values.slice(i + size - 2, i + size);
-      if (size > 2) {
-        const [x0, y0] = outline.at(-1)!;
-        const [x1, y1, x2, y2] = values.slice(i, i + 4); // of a quadratic curve, the second pair is its end
-        const steps = minmax(Math.ceil(Math.sqrt(Math.hypot(x3 - x0, y3 - y0)) * 2), 2, MAX_CURVE_STEPS);
-        for (let step = 1; step < steps; step++) {
-          const t = step / steps;
-          const u = 1 - t;
-          const weights =
-            size === 4 ? [u * u, 2 * u * t, t * t, 0] : [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
-          const [a, b, c, d] = weights;
-          outline.push([a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3]);
-        }
-      }
-      outline.push([x3, y3]);
-    }
-  }
-  return outlines;
+  return path.split(/(?=M)/).map(part => {
+    const curves = parseCurves(part);
+    return curves.length ? [curves[0][0], ...curves.flatMap(curve => cutCurve(curve, countSteps(curve)))] : [];
+  });
+}
+
+function countSteps(curve: Point[]): number {
+  if (curve.length === 2) return 1;
+  const [[x0, y0], [x1, y1]] = [curve[0], curve.at(-1)!];
+  return minmax(Math.ceil(Math.sqrt(Math.hypot(x1 - x0, y1 - y0)) * 2), 2, MAX_CURVE_STEPS);
 }
 
 /**
