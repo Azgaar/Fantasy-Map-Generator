@@ -4,12 +4,12 @@ import { Koppen } from "@/model/physical/climate/koppen";
 import { Burgs } from "@/model/political/burgs-generator";
 import type { Burg } from "@/types/burg";
 import type { PreviewGenerator } from "@/types/burg-preview";
-import { minmax, normalize, rn } from "@/utils/number-utils";
+import { normalize, rn } from "@/utils/number-utils";
 import { each } from "@/utils/probability-utils";
 
 type Params = Record<string, string | number>;
 
-/** What the generators of Watabou have in common: a few switches in the address and a page drawn on a canvas */
+/** What the generators of Watabou have in common: a few tags in the address and a page drawn on a canvas */
 abstract class WatabouGenerator implements PreviewGenerator {
   readonly site = "watabou.github.io";
   readonly canvas = true;
@@ -43,31 +43,41 @@ abstract class WatabouGenerator implements PreviewGenerator {
 
 class CityGenerator extends WatabouGenerator {
   protected getParams(burg: Burg): Params {
-    const { i, name, cell } = burg;
-    const { r, haven } = pack.cells;
-    const { scale, urbanization } = options.map.units.population;
-    const size = Math.ceil(2.13 * ((burg.population! * scale) / urbanization.density) ** 0.385);
-    const coast = Boolean(burg.port && haven[cell]); // a river port inland has no coast
+    const { name, cell, port } = burg;
+    const coast = Boolean(port && pack.cells.haven[cell]); // a river port inland has no coast
+    const tags = this.getTags(burg);
+    if (coast) tags.push("coast");
 
     return {
       name: name || "",
       population: Burgs.getPeople(burg),
-      size: minmax(size, 6, 100),
       seed: burg.MFCG || this.getSeed(burg),
-      river: Number(Boolean(r[cell])),
-      coast: Number(coast),
-      farms: Number(this.isArable(cell)),
-      citadel: Number(burg.citadel ?? 0),
-      urban_castle: Number(Boolean(burg.citadel) && each(2)(i)),
-      hub: Number(Routes.isCrossroad(cell)),
-      plaza: Number(burg.plaza ?? 0),
-      greens: burg.plaza ? 1 : 0,
-      temple: Number(burg.temple ?? 0),
-      walls: Number(burg.walls ?? 0),
-      shantytown: Number(burg.shanty ?? 0),
+      tags: tags.join(","),
       style: "natural",
       ...(coast && { sea: this.getSeaDirection(cell) })
     };
+  }
+
+  private getTags(burg: Burg): string[] {
+    const { i, cell } = burg;
+    const tags = [this.getSize(burg)];
+    if (burg.citadel) tags.push(each(2)(i) ? "citadel" : "fortress"); // in the center or on the edge
+    if (burg.walls) tags.push("walls");
+    if (burg.plaza) tags.push("plaza", "greens");
+    if (burg.temple) tags.push("temple");
+    if (burg.shanty) tags.push("suburbs");
+    if (pack.cells.r[cell]) tags.push("river");
+    if (Routes.isCrossroad(cell)) tags.push("hub");
+    if (!this.isArable(cell)) tags.push("no fields");
+    return tags;
+  }
+
+  /** By the districts it has: 10-20 in a small city, 20-40 in a medium one, 40-80 in a large one */
+  private getSize({ population = 0 }: Burg): string {
+    const { scale, urbanization } = options.map.units.population;
+    const districts = 2.13 * ((population * scale) / urbanization.density) ** 0.385;
+    if (districts < 20) return "small";
+    return districts < 40 ? "medium" : "large";
   }
 
   /** 0 = east, 0.5 = north, 1 = west, 1.5 = south */

@@ -17,7 +17,7 @@ Burg Editor, Burgs Overview, Atlas  →  BurgPreview.get(burg)  →  PreviewGene
 
 | Module           | What it does                                                                     |
 | ---------------- | -------------------------------------------------------------------------------- |
-| `watabou.ts`     | The City, Village and Dwellings generators, a few switches each                  |
+| `watabou.ts`     | The City, Village and Dwellings generators, a few tags each                      |
 | `settlemaker.ts` | A link with all that shapes the town: buildings, roads and water, up to 25 KB    |
 | `water-survey.ts`| The sea, lakes and rivers round a burg as the map draws them, in metres          |
 
@@ -40,6 +40,7 @@ kept until it changes, as tables make the links of all burgs.
 
 ## Gotchas
 
+- **Watabou City reads only `tags`.** Old links with switches (`walls=1&size=17`) still open, but always as a medium city.
 - **Some pages zoom by themselves** (`resetMessage`). Their frame takes the pointer, and the reset button sends them the
   message. Frames of all other pages are zoomed by the Burg Editor, those drawn on a `canvas` without a resize.
 - **A level shore has no height to sweep.** The survey tilts the map by a ten-millionth, so there is none.

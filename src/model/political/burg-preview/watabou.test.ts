@@ -43,17 +43,26 @@ describe("river and coast", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([
-    { name: "coastal port before the river mouth", cell: 1, port: 3, river: "1", coast: "1" },
-    { name: "coastal port at the river mouth", cell: 2, port: 3, river: "1", coast: "1" },
-    { name: "inland river port", cell: 0, port: 3, river: "1", coast: "0" },
-    { name: "coastal river burg with its harbor disabled", cell: 1, port: 0, river: "1", coast: "0" },
-    { name: "coastal port without a river", cell: 4, port: 3, river: "0", coast: "1" },
-    { name: "riverless burg with its harbor disabled", cell: 4, port: 0, river: "0", coast: "0" }
-  ])("keeps city water features for a $name", ({ cell, port, river, coast }) => {
+    { name: "coastal port before the river mouth", cell: 1, port: 3, water: ["river", "coast"] },
+    { name: "coastal port at the river mouth", cell: 2, port: 3, water: ["river", "coast"] },
+    { name: "inland river port", cell: 0, port: 3, water: ["river"] },
+    { name: "coastal river burg with its harbor disabled", cell: 1, port: 0, water: ["river"] },
+    { name: "coastal port without a river", cell: 4, port: 3, water: ["coast"] },
+    { name: "riverless burg with its harbor disabled", cell: 4, port: 0, water: [] }
+  ])("keeps city water features for a $name", ({ cell, port, water }) => {
     const query = params(WatabouCity, { cell, port });
-    expect(query.get("river")).toBe(river);
-    expect(query.get("coast")).toBe(coast);
-    expect(query.has("sea")).toBe(coast === "1");
+    const tags = query.get("tags")!.split(",");
+    expect(tags.filter(tag => ["river", "coast"].includes(tag))).toEqual(water);
+    expect(query.has("sea")).toBe(water.includes("coast"));
+  });
+
+  it.each([
+    { population: 2.8, size: "small" },
+    { population: 15.6, size: "medium" },
+    { population: 51.8, size: "large" }
+  ])("draws a city of $population thousand people as a $size one", ({ population, size }) => {
+    const link = WatabouCity.getLink({ i: 1, x: 0, y: 0, name: "Vel", cell: 0, population });
+    expect(new URL(link).searchParams.get("tags")!.split(",")).toContain(size);
   });
 
   it.each([
