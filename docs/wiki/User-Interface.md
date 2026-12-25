@@ -175,6 +175,12 @@ Note: Generator uses pop-up window to download files. Please ensure your browser
 
 There is also a buttons to download a zip of several tiles (in a separate png file) of the map. After click the tile button, a new window will pop up, allowing the user to select number of Columns and Rows.
 
+### Export Atlas page
+
+A one-page sheet on a state, a province or a burg, or on all of them at once: arms, main figures, a big map as it looks now and small thematic maps. Open it from the Export menu or with the print button in the State, Province and Burg editors, and choose what the page holds.
+
+Save it as **.png** or **.html**, or **Print** it. To get a PDF, press **Print** and choose _Save as PDF_ instead of a printer.
+
 ### Export to GeoJSON
 
 There are several buttons for downloading data in GeoJSON format: cells, routes, rivers, markers, or zones.

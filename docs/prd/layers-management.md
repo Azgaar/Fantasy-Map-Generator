@@ -1,7 +1,7 @@
 # PRD — Layers Management
 
 > Since v1.164.0 a layer is an element of its own, not a group in one svg:
-> [Map Layers](../architecture/architecture.md#map-layers).
+> [Map Layers](../architecture/map-layers.md).
 
 ## Problem Statement
 

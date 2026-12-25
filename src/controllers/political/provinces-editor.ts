@@ -210,6 +210,7 @@ const columns: EditorColumn<Province>[] = [
     sortType: "alpha"
   },
   { key: "note", width: "1.1em" },
+  { key: "atlas", width: "1.1em" },
   { key: "independence", width: "1.1em" },
   { key: "locate", width: "1.1em" },
   { key: "focus", width: "1.1em" },
@@ -378,6 +379,7 @@ function renderDialog(): void {
     else if (cl.contains("icon-target"))
       highlightElement(select(Layers.get("provinces").find()).select(`#province${p}`).node() as Element, 8);
     else if (cl.contains("icon-pin")) toggleFog(p, cl);
+    else if (el.dataset.col === "atlas") void Controllers.AtlasExporter.open("province", p);
     else if (cl.contains("icon-book")) void Controllers.NotesEditor.open({ type: "province", id: p });
     else if (cl.contains("icon-trash-empty")) removeProvince(p);
     else if (cl.contains("icon-lock") || cl.contains("icon-lock-open")) updateLockStatus(p, cl);
@@ -528,6 +530,7 @@ function renderProvincesPage(view: TableView<Province>): void {
         />
       </div>
       ${noteIcon(t("Edit free text notes (legend)"))}
+      <span data-col="atlas" data-tip="${t("Export Atlas page")}" class="icon-print pointer"></span>
       <span data-col="independence" data-tip="${t("Declare province independence (turn non-capital province with burgs into a new state)")}" class="icon-flag-empty ${separable ? "" : "placeholder"}"></span>
       <span data-col="locate" data-tip="${t("Locate on map")}" class="icon-target"></span>
       <span data-col="focus" data-tip="${t("Toggle province focus")}" class="icon-pin ${focused ? "" : " inactive"}"></span>

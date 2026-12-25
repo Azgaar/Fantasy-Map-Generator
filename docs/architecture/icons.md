@@ -275,6 +275,10 @@ names. An emblem therefore carries its exact shades, and reopening it in Armoria
 drawability check take hex as a tincture; pattern ids drop the `#` so `url(#…)` links stay valid. A heraldic emblem is edited in Armoria; the editor's field and charge controls appear only
 for an emblem whose main charge is a library picture, which Armoria cannot show.
 
+The shields, lines, patterns, templates and diapers in `src/renderers/emblems/` are ported from
+[Armoria](https://github.com/Azgaar/Armoria), and `public/charges/` is a verbatim copy of its charges: sync both from
+Armoria rather than editing them here.
+
 The service worker's install and activate steps populate its build precache. This includes every charge
 category chunk, so an emblem can load a category after the app is reopened offline.
 

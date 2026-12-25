@@ -41,7 +41,7 @@ export class Layer<Id extends string = string> {
     this.canvas = params.canvas;
   }
 
-  /** The layer's element in the stack, created on the first call; the markup is in docs/architecture/architecture.md#map-layers */
+  /** The layer's element in the stack, created on the first call; the markup is in docs/architecture/map-layers.md */
   mount(): HTMLElement | SVGSVGElement {
     const rootId = `${this.id}Layer`;
     const mounted = findEl<HTMLElement | SVGSVGElement>(rootId);

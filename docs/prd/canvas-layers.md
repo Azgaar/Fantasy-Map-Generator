@@ -480,7 +480,7 @@ first and after the last.
 What was left in a zoom frame after relief, each step timed against the build before it:
 
 - **Hit testing** took half of the main thread's time: with every wheel tick the browser looks for the element under the
-  pointer through all the layers. A [shield](../architecture/architecture.md#map-layers) covers them while the map moves.
+  pointer through all the layers. A [shield](../architecture/map-layers.md#the-shield) covers them while the map moves.
 - **Burg icons and markers** share the painter relief had to itself. Markers gain nothing on a map with a hundred of them;
   with 500 they no longer cost anything.
 - **The ocean** is a canvas alone: it paints pictures of an svg that is never in the page, in place of the `<image>` that

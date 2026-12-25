@@ -16,9 +16,10 @@ Pick the layer by responsibility, then the domain folder inside it ([architectur
 | `src/ui/`                 | shared UI: dialog toolkit, tooltips, elements, map interaction |
 | `src/controllers/`        | map UI you open and close: editors, tools, overviews           |
 | `src/app/`                | boot, lifecycle, shell; always-on chrome in `app/chrome/`      |
-| `src/services/`           | app-shell & platform infra, incl. preferences                  |
+| `src/services/`           | io, migrations, app-shell & platform infra, incl. preferences  |
 | `src/data/`               | static content / reference lists                               |
 | `src/utils/`              | pure helpers — no ambient state, ≥2 consumers                  |
+| `src/types/`              | shared interfaces                                              |
 
 Not everything is Model/View/Controller. Before reaching for `controllers/` or `utils/`, apply
 these three tests — a large feature usually splits across four or five folders:
@@ -34,9 +35,27 @@ these three tests — a large feature usually splits across four or five folders
   are platform services (`services/speech.ts`, `services/local-db.ts`); the name a download is saved
   under belongs to io (`services/io/file-name.ts`).
 
-If a file is **static content** (a constant list, a template table) it goes in `data/`. If it
-manages **browser/app lifecycle** (PWA install, auto-update, io, preferences) it goes in
-`services/`. See [architecture.md](./architecture.md#project-structure) for the full rationale.
+The less obvious cases:
+
+- Mutates world state from user input (an editor) or presents it read-only in a dialog (an overview) →
+  `controllers/<domain>/`
+- Generates, simulates or defines world data → `model/<domain>/`; map options → `model/options/`
+- Draws a layer, incl. stateful animation engines like `trade-animation` → `renderers/`, with the layer itself
+  declared in the registry in `renderers/layers.ts`
+- Turns coordinates into path data for one layer, or derives data only that drawing needs →
+  `renderers/<subject>.ts`, no `draw-` prefix (`heightmap-contours.ts`, `lake-ripples.ts`). It is not a `util`: it
+  has one consumer and emits SVG
+- Shared interaction with the map canvas (zoom, brush, map modes) → `ui/map/`; a dialog helper → `ui/dialog/`;
+  an element with no map knowledge → `ui/elements/`
+- Serializes, saves, loads or exports state → `services/io/`; knows a shape an older version stored →
+  `services/migrations/`
+- Talks to the Azgaar server → `services/assistant/azgaar-server/`; to the user's own AI provider →
+  `services/assistant/provider/`
+- Manages browser or app lifecycle (PWA install, auto-update, preferences) → `services/`
+- A constant list or template with no behavior → `data/`
+- A shared type or interface → `types/`
+
+See [architecture.md](./architecture.md#project-structure) for the full rationale.
 
 ## TypeScript — avoid `any`
 
@@ -61,7 +80,12 @@ manages **browser/app lifecycle** (PWA install, auto-update, io, preferences) it
   `index.ts` of `controllers/` and `services/` are registries, not barrels.
 - **App commands go through `App`.** A controller or service that has to regenerate the map, sync the
   options panel or open a tab calls `App.…` from `ui/app-commands.ts`, which `app/index.ts` binds at
-  start-up; a model or renderer message for the user goes through `notify` in `utils/notices.ts`.
+  start-up.
+- **Messages from below go through `utils/notices.ts`.** `notify` shows a model or renderer message at once. A
+  generator uses `report`: its messages are shown in one window when the pipeline run is over and the map is drawn,
+  where a toast would be gone before the map appears.
+- **A few upward imports are accepted** where a seam would only add indirection: the options model keeps custom
+  icons in `services/local-db`, and the legend positions are stored with the dialog layouts in `ui/dialog/state`.
 - **The world state is the exception.** `pack`, `grid`, `options` and `styles` are
   read bare; they are declared beside their owners ([`model/globals.ts`](../../src/model/globals.ts),
   [`options-model.ts`](../../src/model/options/options-model.ts), [`styles.ts`](../../src/model/styles/styles.ts)).
@@ -69,7 +93,8 @@ manages **browser/app lifecycle** (PWA install, auto-update, io, preferences) it
 - **`declare global` is for the platform only:** a browser API the DOM typings lack (`showSaveFilePicker`),
   the Electron bridge.
 - **The console and the Assistant** reach the app through `window.FMG` ([architecture.md](./architecture.md#scripting-surface)).
-  A new public singleton or command is one line in [`src/app/fmg.ts`](../../src/app/fmg.ts).
+  A new public singleton or command is one line in [`src/app/fmg.ts`](../../src/app/fmg.ts). The Assistant's Globals doc is
+  generated from that file (`npm run generate:assistant-context`).
 - **DOM elements** are never globals: `ensureEl<HTMLInputElement>("brushSize")` when the element must
   exist, `findEl` when it may be missing (`findEl("preview")?.remove()`). Never raw
   `document.getElementById` outside tests. For an element used several times in a function —
@@ -159,7 +184,7 @@ export function drawModule(layer: Layer): void {
 ```
 
 The layer itself is declared in the registry in `renderers/layers.ts`, which calls the draw function with
-it. See [Map Layers](./architecture.md#map-layers) for how renderers reach their layer group.
+it. See [map-layers.md](./map-layers.md#reaching-a-layer) for how renderers reach their layer group.
 
 ### Controller
 
@@ -225,6 +250,36 @@ function init(event: Event): void {
 
 export const Something = { init };
 ```
+
+## Migrations
+
+`src/services/migrations/` holds every piece of code that knows a shape an older version stored, and nothing
+else does. Each file is one singleton class read top to bottom: the entry points, the version steps in the
+order they run, the helpers.
+
+| Class           | Updates              | Entered from                                                                                          |
+| --------------- | -------------------- | ----------------------------------------------------------------------------------------------------- |
+| `MapUpdate`     | an older `.map` file | the map load: `updateRecords` before the records are read, `resolveVersionConflicts` after            |
+| `OptionsUpdate` | the options          | the boot, on what this browser kept (`updateStored`), and `MapUpdate`, as a step on a file's settings |
+| `StylesUpdate`  | the style record     | the style preset reader (`readPreset`, `updatePreset`) and both classes above                         |
+
+- **A change of format is a step.** Add a method named by the version that changed it (`v1_157_0`) and list it in
+  `runSteps`. It runs once, on load of an older file; saving writes the current shape.
+- **Convert, don't regenerate.** A generator only fills in what the file lacks.
+- The options' side is described in [configuration.md](./configuration.md#migrations), the style's in
+  [style.md](./style.md#legacy).
+
+## CSV tables
+
+CSV goes through `Csv` (`services/io/csv.ts`). Downloads quote every value that needs it and carry a UTF-8 BOM, so
+spreadsheets keep accented and non-Latin names; uploads are parsed and checked there.
+
+An editor's upload is `Controllers.CsvUpload.update` (`controllers/csv-upload.ts`) with the editor's column list,
+shared with its download, and one model setter per column. It owns id checks, blank and unchanged cells and
+population splits. It runs the setters on a draft of the map for a preview the user confirms, then on the map itself:
+
+- Setters must only change data, and the row callback reads its entity by id, so it gets the draft one.
+- Values another row may change are compared with the map as it was before the upload.
 
 ## Load order
 
