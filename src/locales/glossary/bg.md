@@ -71,6 +71,7 @@ Terms every `bg.json` string uses the same way. Rules for all catalogs are in
 | inequality / tax burden         | неравенство / данъчно бреме    |                                        |
 | sector: rural / manufacturing / trade | село / занаяти / търговия      |                                        |
 | economy type: agrarian / artisan / mercantile | земеделска / занаятчийска / търговска |                                        |
+| frame / band / trim (map border) | Рамка / Лента / Кант | |
 
 ## Climate
 

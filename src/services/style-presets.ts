@@ -31,7 +31,22 @@ export const SYSTEM_PRESETS = [
   "darkSeas",
   "cyberpunk",
   "night",
-  "monochrome"
+  "monochrome",
+  "manuscript",
+  "mosaic",
+  "stainedGlass",
+  "terracotta",
+  "comic",
+  "blueprint",
+  "chalkboard",
+  "notebook",
+  "granite",
+  "deco",
+  "blossom",
+  "porcelain",
+  "paperCut",
+  "embroidery",
+  "starlight"
 ] as readonly string[];
 
 export const CUSTOM_PREFIX = "fmg-style-";
@@ -120,7 +135,9 @@ function apply(presetJson: unknown): void {
     return;
   }
 
+  const { text } = styles.frame.groups.title.options; // the map's own words, not a part of the look
   Styles.set(parsed);
+  styles.frame.groups.title.options.text = text;
   ensureGroupStyles();
   applied = JSON.stringify(styles);
 

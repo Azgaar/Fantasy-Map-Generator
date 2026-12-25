@@ -55,6 +55,7 @@ Terms every `de.json` string uses the same way. Rules for all catalogs are in
 | note / legend                | Notiz / Legende                 |                                          |
 | submap                       | Teilkarte                       |                                          |
 | neutrals / wildlands         | not translated                  | map content                              |
+| frame / band / trim (map border) | Rahmen / Band / Zierleiste | |
 
 ## Politics, military, economy
 

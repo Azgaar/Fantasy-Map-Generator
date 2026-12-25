@@ -130,7 +130,8 @@ function serveRenderer(): void {
 /** Keep the app itself in the window, hand every external link to the default browser */
 function routeExternalLinks(window: BrowserWindow): void {
   const openExternal = (url: string) => {
-    if (/^(https?|mailto):/.test(url)) shell.openExternal(url);
+    // only Obsidian's `open` action: its others can write to the vault, and no prompt is shown here
+    if (/^(https?:|mailto:|obsidian:\/\/open\?)/.test(url)) shell.openExternal(url);
   };
 
   window.webContents.setWindowOpenHandler(({ url }) => {

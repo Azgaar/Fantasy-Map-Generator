@@ -2,6 +2,7 @@
 
 import type { Expense } from "@/data/expenses";
 import type { LabelType } from "@/model/annotations/labels-generator";
+import type { AtlasPart } from "@/model/atlas";
 import type { ProsperityLevel } from "@/model/economy/prosperity";
 import type { Sampling } from "@/model/graph/lattice";
 import type { BattleType, Command } from "@/model/political/battle/battle-rules";
@@ -143,7 +144,61 @@ export const STYLE_PRESET_LABELS: Record<string, string> = {
   darkSeas: t("Dark Seas"),
   cyberpunk: t("Cyberpunk"),
   night: t("Night"),
-  monochrome: t("Monochrome")
+  monochrome: t("Monochrome"),
+  manuscript: t("Manuscript"),
+  mosaic: t("Mosaic"),
+  stainedGlass: t("Stained Glass"),
+  terracotta: t("Terracotta"),
+  comic: t("Comic"),
+  blueprint: t("Blueprint"),
+  chalkboard: t("Chalkboard"),
+  notebook: t("Notebook"),
+  granite: t("Granite"),
+  deco: t("Deco"),
+  blossom: t("Blossom"),
+  porcelain: t("Porcelain"),
+  paperCut: t("Paper Cut"),
+  embroidery: t("Embroidery"),
+  starlight: t("Starlight")
+};
+
+export const ATLAS_LABELS: Record<AtlasPart, string> = {
+  note: t("Note"),
+  arms: t("Coats of arms"),
+  preview: t("Burg preview"),
+  mapProvinces: t("Provinces on map"),
+  locator: t("Locator map"),
+  scale: t("Scale bar"),
+  veil: t("Dim other lands"),
+  tint: t("Paper tint"),
+  states: t("States"),
+  provinces: t("Provinces"),
+  cultures: t("Cultures"),
+  religions: t("Religions"),
+  population: t("Population"),
+  elevation: t("Elevation"),
+  biomes: t("Biomes"),
+  koppen: t("Köppen"),
+  development: t("Development"),
+  prosperity: t("Prosperity"),
+  goods: t("Goods"),
+  markets: t("Markets"),
+  temperature: t("Temperature"),
+  precipitation: t("Precipitation"),
+  people: t("People"),
+  general: t("General"),
+  diplomacy: t("Diplomacy"),
+  military: t("Military"),
+  land: t("Land"),
+  burgs: t("Burgs"),
+  economy: t("Economy"),
+  output: t("Goods made"),
+  bought: t("Goods bought"),
+  trade: t("Trade"),
+  climate: t("Climate"),
+  rivers: t("Rivers"),
+  markers: t("Markers"),
+  events: t("Chronicle")
 };
 
 export const DEMAND_CATEGORY_LABELS: Record<DemandCategory, string> = {
@@ -174,7 +229,7 @@ export const PROSPERITY_LEVEL_LABELS: Record<ProsperityLevel, string> = {
   Peerless: t("Peerless")
 };
 
-export const ERA_LABELS: Record<string, string> = {
+const ERA_LABELS: Record<string, string> = {
   Paleolithic: t("Paleolithic"),
   Mesolithic: t("Mesolithic"),
   Neolithic: t("Neolithic"),
@@ -213,6 +268,11 @@ export const FILTER_LABELS: Record<string, string> = {
   dropShadow05: `${t("Shadow")} 0.5`,
   outline: t("Outline"),
   pencil: t("Pencil"),
+  sketch: t("Sketch"),
+  chalk: t("Chalk"),
+  crayon: t("Crayon"),
+  glass: t("Glass"),
+  embroidery: t("Embroidery"),
   turbulence: t("Turbulence"),
   "filter-grayscale": t("Grayscale"),
   "filter-sepia": t("Sepia"),
@@ -350,6 +410,9 @@ export const BATTLE_TACTIC_LABELS: Record<string, string> = {
   garrison: t("Garrison on the walls"),
   waves: t("Landing in waves")
 };
+
+/** An era's name as shown: a default one translates, the user's own stays as typed */
+export const eraName = (name: string): string => ERA_LABELS[name] ?? name;
 
 /** An outcome as a side sees it, such as "attackers decisive victory", in the interface's language */
 export function getOutcomeLabel(status: string): string {

@@ -1,5 +1,5 @@
 import type { Selection } from "d3";
-import { select } from "d3";
+import { polygonArea, polygonContains, select } from "d3";
 import { Grid } from "@/model/graph/grid-generator";
 import { type IconSetId, IconSets } from "@/model/icon-sets";
 import { Icons } from "@/model/icons";
@@ -8,16 +8,17 @@ import { getCellPopulation, getFriendlyHeight } from "@/model/units";
 import { renderEmblemDefinitions } from "@/renderers/draw-emblems";
 import { drawFlowLines } from "@/renderers/draw-flows";
 import { drawScaleBar } from "@/renderers/draw-scalebar";
+import { FeatureMasks } from "@/renderers/feature-masks";
+import { drawFrame, getFrameCover } from "@/renderers/frame/draw-frame";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
-import { restoreOceanVectors } from "@/renderers/ocean-cache";
-import { viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
+import { type View, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
+import type { Point } from "@/types/global";
 import { showError } from "@/ui/error-dialog";
-import { restoreFeatureMaskBounds } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { unique } from "@/utils/array-utils";
 import { getCoordinates } from "@/utils/common-utils";
@@ -26,7 +27,7 @@ import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
-import { connectVertices } from "@/utils/path-utils";
+import { getIsolines } from "@/utils/path-utils";
 import { errorText } from "@/utils/string-utils";
 import {
   convertBlurFilters,
@@ -51,6 +52,7 @@ interface GetMapURLOptions {
   noVignette?: boolean;
   fullMap?: boolean;
   region?: Region;
+  hidden?: string; // selector of what to leave out
   noViewbox?: boolean; // accepted by some callers (view-3d); currently unused here
 }
 
@@ -129,9 +131,10 @@ async function exportToPng(): Promise<void> {
 async function getRegionImage(
   region: Region,
   scale = 2,
-  type: "image/png" | "image/jpeg" = "image/png"
+  type: "image/png" | "image/jpeg" = "image/png",
+  hidden?: string
 ): Promise<string> {
-  const url = await getMapURL("png", { region, noScaleBar: true, noVignette: true });
+  const url = await getMapURL("png", { region, hidden, noScaleBar: true, noVignette: true });
   const canvas = document.createElement("canvas");
   canvas.width = region.width * scale;
   canvas.height = region.height * scale;
@@ -361,6 +364,26 @@ function captureIconDefinitions(clone: SVGSVGElement, source: SVGSVGElement): ()
   };
 }
 
+/** The view that fits a part of the map into a picture of the given size */
+function fitRegion({ x0, y0, x1, y1, width, height }: Region): View {
+  const scale = Math.min(width / (x1 - x0), height / (y1 - y0));
+  const x = (width - (x1 - x0) * scale) / 2 - x0 * scale;
+  const y = (height - (y1 - y0) * scale) / 2 - y0 * scale;
+  return { width, height, scale, x, y };
+}
+
+/** Sizes that follow the zoom, as they are at another scale than the one on screen */
+function setZoomSizes(root: ParentNode, scale: number): void {
+  for (const layer of ZOOMED_LAYERS) {
+    Layers.get(layer)
+      .find(root)
+      ?.setAttribute("font-size", `${zoomFontSize(layer, scale)}px`);
+  }
+  Layers.get("rulers")
+    .find(root)
+    ?.style.setProperty("--px", `${1 / scale}px`);
+}
+
 // parse map svg to object url
 async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<string> {
   const {
@@ -371,53 +394,36 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     noIce = false,
     noVignette = false,
     fullMap = false,
-    region
+    region,
+    hidden
   } = config;
-  const cloneEl = ensureEl("map").cloneNode(true) as SVGSVGElement;
-  restoreOceanVectors(cloneEl);
-  restoreFeatureMaskBounds(cloneEl);
-  cloneEl.id = "fantasyMap";
+  const { width, height } = options.map.graph;
+  const isFramed = !noVignette && (!fullMap || type === "svg"); // not the tiles of the map or its picture on the 3D ground
+  const border = isFramed ? getFrameCover() : 0; // the frame goes around the whole map
+  const whole = { x: border, y: border, scale: 1, width: width + border * 2, height: height + border * 2 };
+  // the whole map, a part of it or what is on screen
+  const view = fullMap ? whole : region ? fitRegion(region) : viewport;
+  const cloneEl = Layers.toSvg(view);
+  FeatureMasks.restore(cloneEl);
   document.body.appendChild(cloneEl);
   const clone: MapSelection = select(cloneEl);
   try {
     if (!debug) clone.selectAll('[data-layer="debug"], #rotationControl').remove();
+    if (fullMap || region) setZoomSizes(cloneEl, view.scale);
+    const frame = Layers.get("frame");
+    if (!isFramed) frame.find(cloneEl)?.remove();
+    else if (fullMap) drawFrame(frame, cloneEl, view.width, view.height);
+    if (fullMap && !noScaleBar) drawScaleBar(cloneEl, 1, view.width, view.height); // keeps clear of the frame title
 
     const cloneDefs = cloneEl.getElementsByTagName("defs")[0];
     const svgDefs = ensureEl<SVGSVGElement>("defElements");
 
-    if (fullMap) {
-      // reset transform to show the whole map
-      clone.attr("width", options.map.graph.width).attr("height", options.map.graph.height);
-      clone.select("#viewbox").attr("transform", null);
-      // the zoomed layers at their scale 1 font size
-      for (const layer of ZOOMED_LAYERS) {
-        select(Layers.get(layer).find(cloneEl)).attr("font-size", `${zoomFontSize(layer, 1)}px`);
-      }
-      select(Layers.get("rulers").find(cloneEl)).style("--px", "1px");
-
-      if (!noScaleBar) drawScaleBar(cloneEl, 1, options.map.graph.width, options.map.graph.height);
-    }
-
-    let bounds = fullMap ? undefined : ViewportLayers.getVisibleBounds();
-    if (region) {
-      const { x0, y0, x1, y1, width, height } = region;
-      const scale = Math.min(width / (x1 - x0), height / (y1 - y0));
-      const x = (width - (x1 - x0) * scale) / 2 - x0 * scale;
-      const y = (height - (y1 - y0) * scale) / 2 - y0 * scale;
-      clone.attr("width", width).attr("height", height);
-      clone.select("#viewbox").attr("transform", `translate(${x} ${y}) scale(${scale})`);
-      for (const layer of ZOOMED_LAYERS) {
-        select(Layers.get(layer).find(cloneEl)).attr("font-size", `${zoomFontSize(layer, scale)}px`);
-      }
-      select(Layers.get("rulers").find(cloneEl)).style("--px", `${1 / scale}px`);
-      bounds = { scale, x0: -x / scale, y0: -y / scale, x1: (width - x) / scale, y1: (height - y) / scale };
-    }
-
-    ViewportLayers.renderTo(cloneEl, bounds);
+    ViewportLayers.renderTo(cloneEl, fullMap ? undefined : ViewportLayers.getVisibleBounds(view));
     drawFlowLines(cloneEl, [Layers.get("winds"), Layers.get("currents")]); // the live trails are not in the svg
 
     const isFirefox = navigator.userAgent.toLowerCase().indexOf("firefox") > -1;
     if (isFirefox && type === "mesh") Layers.get("ocean").find(cloneEl, "oceanPattern")?.remove();
+    if (hidden) clone.selectAll(hidden).remove();
     if (noLabels) {
       clone.selectAll('[data-layer="labels"] [data-label-type]').remove();
       clone.selectAll("#textPaths [data-label-type]").remove();
@@ -878,119 +884,40 @@ function saveGeoJsonMarkers(): void {
   downloadFile(JSON.stringify(json), fileName, "application/json");
 }
 
-function saveGeoJsonZones(): void {
-  const { zones, cells, vertices } = pack;
-  const json: { type: string; features: unknown[] } = { type: "FeatureCollection", features: [] };
+/** Group rings into GeoJSON polygons: an outline followed by its holes */
+function groupRings(rings: Point[][]): Point[][][] {
+  const polygons: Point[][][] = [];
+  const sorted = [...rings].sort((a, b) => Math.abs(polygonArea(b)) - Math.abs(polygonArea(a))); // outlines before their holes
 
-  // Helper function to convert zone cells to polygon coordinates
-  // Handles multiple disconnected components and holes properly
-  function getZonePolygonCoordinates(zoneCells: number[]) {
-    const cellsInZone = new Set(zoneCells);
-    const ofSameType = (cellId: number) => cellsInZone.has(cellId);
-    const ofDifferentType = (cellId: number) => !cellsInZone.has(cellId);
-
-    const checkedCells = new Set<number>();
-    const rings: number[][][] = []; // Array of LinearRings (each ring is an array of coordinates)
-
-    // Find all boundary components by tracing each connected region
-    for (const cellId of zoneCells) {
-      if (checkedCells.has(cellId)) continue;
-
-      // Check if this cell is on the boundary (has a neighbor outside the zone)
-      const neighbors = cells.c[cellId];
-      const onBorder = neighbors.some(ofDifferentType);
-      if (!onBorder) continue;
-
-      // Check if this is an inner lake (hole) - skip if so
-      const feature = pack.features[cells.f[cellId]];
-      if (feature.type === "lake" && feature.shoreline) {
-        if (feature.shoreline.every(ofSameType)) continue;
-      }
-
-      // Find a starting vertex that's on the boundary
-      const cellVertices = cells.v[cellId];
-      let startingVertex = null;
-
-      for (const vertexId of cellVertices) {
-        const vertexCells = vertices.c[vertexId];
-        if (vertexCells.some(ofDifferentType)) {
-          startingVertex = vertexId;
-          break;
-        }
-      }
-
-      if (startingVertex === null) continue;
-
-      // Use connectVertices to trace the boundary (reusing existing logic)
-      const vertexChain = connectVertices({
-        vertices,
-        startingVertex,
-        ofSameType,
-        addToChecked: (cellId: number) => checkedCells.add(cellId),
-        closeRing: false // We'll close it manually after converting to coordinates
-      });
-
-      if (vertexChain.length < 3) continue;
-
-      // Convert vertex chain to coordinates
-      const coordinates: number[][] = [];
-      for (const vertexId of vertexChain) {
-        const [x, y] = vertices.p[vertexId];
-        coordinates.push(toGeoCoordinates(x, y));
-      }
-
-      // Close the ring (first coordinate = last coordinate)
-      if (coordinates.length > 0) {
-        coordinates.push(coordinates[0]);
-      }
-
-      // Only add ring if it has at least 4 positions (minimum for valid LinearRing)
-      if (coordinates.length >= 4) {
-        rings.push(coordinates);
-      }
-    }
-
-    return rings;
+  for (const ring of sorted) {
+    const isWithin = (outer: Point[]) => polygonContains(outer, ring[0]);
+    const polygon = polygons.find(([outline, ...holes]) => isWithin(outline) && !holes.some(isWithin));
+    if (polygon) polygon.push(ring);
+    else polygons.push([ring]);
   }
 
-  // Filter and process zones
-  zones.forEach(zone => {
-    // Exclude hidden zones and zones with no cells
-    if ((zone as { hidden?: boolean }).hidden || !zone.cells || zone.cells.length === 0) return;
+  return polygons;
+}
 
-    const rings = getZonePolygonCoordinates(zone.cells);
+function saveGeoJsonZones(): void {
+  const features = pack.zones.flatMap(({ i, name, type, color, cells, hidden }) => {
+    if (hidden || !cells?.length) return [];
 
-    // Skip if no valid rings were generated
-    if (rings.length === 0) return;
+    const zoneCells = new Set(cells);
+    const isolines = getIsolines(pack, cellId => (zoneCells.has(cellId) ? 1 : 0), { polygons: true });
+    const polygons = groupRings(isolines[1]?.polygons ?? []).map(rings =>
+      rings.map(ring => ring.map(([x, y]) => toGeoCoordinates(x, y)))
+    );
+    if (!polygons.length) return [];
 
-    const properties = {
-      id: zone.i,
-      name: zone.name,
-      type: zone.type,
-      color: zone.color,
-      cells: zone.cells
-    };
-
-    // If there's only one ring, use Polygon geometry
-    if (rings.length === 1) {
-      const feature = {
-        type: "Feature",
-        geometry: { type: "Polygon", coordinates: rings },
-        properties
-      };
-      json.features.push(feature);
-    } else {
-      // Multiple disconnected components: use MultiPolygon
-      // Each component is wrapped in its own array
-      const multiPolygonCoordinates = rings.map(ring => [ring]);
-      const feature = {
-        type: "Feature",
-        geometry: { type: "MultiPolygon", coordinates: multiPolygonCoordinates },
-        properties
-      };
-      json.features.push(feature);
-    }
+    const geometry =
+      polygons.length === 1
+        ? { type: "Polygon", coordinates: polygons[0] }
+        : { type: "MultiPolygon", coordinates: polygons };
+    return { type: "Feature", geometry, properties: { id: i, name, type, color, cells } };
   });
+
+  const json = { type: "FeatureCollection", features };
 
   const fileName = `${getFileName("Zones")}.geojson`;
   downloadFile(JSON.stringify(json), fileName, "application/json");

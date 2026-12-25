@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn(), has: () => true }
 }));
-vi.mock("@/ui/map/zoom", () => ({ invokeActiveZooming: vi.fn() }));
+vi.mock("@/ui/map/camera", () => ({ Camera: { settle: vi.fn() } }));
 vi.mock("@/controllers/style/style-preset", () => ({ ensureGroupStyles: vi.fn() }));
 vi.mock("@/services/style-presets", () => ({
   StylePresetsService: {
@@ -301,7 +301,7 @@ it("previews, applies and undoes style edits, writing the attr onto its element"
   const { Styles } = await import("@/model/styles/styles");
   Styles.set(Styles.parse(Styles.defaults));
   vi.stubGlobal("CSS", { escape: (name: string) => name });
-  document.body.innerHTML = `<g data-layer="ocean"><g data-group="base"></g></g>`;
+  document.body.innerHTML = `<svg><g data-layer="ocean"><g data-group="base"></g></g></svg>`;
   const was = styles.ocean.groups.base.attrs.fill;
   const proposal = proposeOk([{ op: "Styles.setValue", args: ["ocean.groups.base.attrs.fill", "#0d2240"] }]);
   expect(proposal.change).toEqual([

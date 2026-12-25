@@ -45,15 +45,16 @@ import {
 import { checkbox } from "@/ui/elements/checkbox";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { createAnnexMode } from "@/ui/map/annex-mode";
+import { Camera } from "@/ui/map/camera";
 import { highlightElement, highlightOutline } from "@/ui/map/highlight";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { zoomTo } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { groupByValue } from "@/utils/array-utils";
 import { isLand } from "@/utils/height-utils";
 import { sentences, t } from "@/utils/i18n";
-import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { errorText, escapeHtml } from "@/utils/string-utils";
 
@@ -753,7 +754,7 @@ function editNeutralsName(): void {
 function stateCapitalZoomIn(state: number): void {
   const capital = pack.states[state].capital;
   const { x, y } = pack.burgs[capital];
-  zoomTo(x, y, 8, 2000);
+  Camera.zoomTo(x, y, 8, 2000);
 }
 
 function stateChangeType(state: number, line: HTMLElement, value: string): void {
@@ -1079,7 +1080,7 @@ function enterAddStateMode(this: HTMLElement): void {
 }
 
 function addState(this: SVGElement, event: MouseEvent): void {
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   const hadBurg = pack.cells.burg[Pack.findCell(x, y)!];
   let stateId: number;
   try {

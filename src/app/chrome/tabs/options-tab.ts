@@ -22,19 +22,14 @@ import { isAutoBurgLimit } from "@/model/political/burgs-generator";
 import { Emblems } from "@/model/political/emblems-generator";
 import { Cultures } from "@/model/society/cultures-generator";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
-import {
-  applyPerformancePreset,
-  applyPerformanceSettings,
-  onPerformanceChange,
-  resolvePerformancePreset
-} from "@/renderers/performance";
+import { MapPerformance } from "@/renderers/performance";
 import { viewport } from "@/renderers/viewport/viewport";
 import { copyMapURL } from "@/services/url-params";
 import { confirmCleanupData } from "@/services/versioning";
 import { toggleAssistant } from "@/ui/assistant-bubble";
 import { Dialog } from "@/ui/dialog/dialog";
+import { Camera } from "@/ui/map/camera";
 import { applyZoomExtent, fitMapToScreen, setViewport } from "@/ui/map/canvas";
-import { constrainZoom, setMapZoom, setTranslateExtent, setZoomExtent } from "@/ui/map/zoom";
 import { bindPinIcons } from "@/ui/pin-icons";
 import { toast } from "@/ui/toasts";
 import { Catalog, sentences, t } from "@/utils/i18n";
@@ -190,7 +185,7 @@ const OPTION_BINDINGS: Record<string, OptionBinding> = {
     parse: String,
     effect: changeEmblemShape
   }),
-  performancePreset: { read: o => resolvePerformancePreset(o.app.performance), update: applyPerformancePreset },
+  performancePreset: { read: () => MapPerformance.preset, update: name => MapPerformance.setPreset(name) },
   onloadBehavior: option({
     read: o => o.app.onLoad,
     write: (o, value) => (o.app.onLoad = value),
@@ -536,7 +531,7 @@ ensureEl("optionsContent").innerHTML = TEMPLATE;
 ensureEl("dialogs").insertAdjacentHTML("beforeend", getAdvancedOptionsHTML());
 addListeners();
 loadVoices();
-onPerformanceChange(() => syncOption("performancePreset")); // the preset follows the fields, wherever they change
+MapPerformance.onChange(() => syncOption("performancePreset")); // the preset follows the fields, wherever they change
 
 function addListeners(): void {
   for (const root of [ensureEl("options"), ensureEl(ADVANCED_OPTIONS_ID)]) {
@@ -855,7 +850,7 @@ function changeZoomExtent(value: string): void {
   if (+minInput.value > +maxInput.value) [minInput.value, maxInput.value] = [maxInput.value, minInput.value];
 
   setZoomExtentPreference(Math.max(+minInput.value, 0.01), Math.min(+maxInput.value, 200));
-  setMapZoom(minmax(+value, 0.01, 200));
+  Camera.setScale(minmax(+value, 0.01, 200));
 }
 
 /**
@@ -882,7 +877,7 @@ function restoreDefaultZoomExtent(): void {
   Options.set(o => (o.app.zoomExtent.max = Options.getDefaultOptions().app.zoomExtent.max));
   optionInput("zoomExtentMax").value = String(options.app.zoomExtent.max);
   applyZoomExtent();
-  setMapZoom(options.app.zoomExtent.min);
+  Camera.setScale(options.app.zoomExtent.min);
 }
 
 /** The single writer of the zoom extent: one pair, normalised together and shown together */
@@ -890,8 +885,8 @@ function setZoomExtentPreference(min: number, max: number): void {
   Options.set(o => (o.app.zoomExtent = { min, max }));
   optionInput("zoomExtentMin").value = String(min);
   optionInput("zoomExtentMax").value = String(max);
-  setZoomExtent(min, max); // a hand-set floor stands until the next fit re-derives it
-  constrainZoom();
+  Camera.setScaleExtent(min, max); // a hand-set floor stands until the next fit re-derives it
+  Camera.constrain();
 }
 
 /** Let the user pan beyond the canvas edges, so a map can be inspected off-centre */
@@ -900,8 +895,8 @@ function toggleTranslateExtent(el: HTMLElement): void {
   el.dataset.on = String(+isOn);
 
   const { width, height } = options.map.graph;
-  if (isOn) setTranslateExtent(-width / 2, -height / 2, width * 1.5, height * 1.5);
-  else setTranslateExtent(0, 0, width, height);
+  if (isOn) Camera.setTranslateExtent(-width / 2, -height / 2, width * 1.5, height * 1.5);
+  else Camera.setTranslateExtent(0, 0, width, height);
 }
 
 /** Voices arrive asynchronously and some browsers report none at all, so poll briefly then give up */
@@ -982,6 +977,6 @@ export function restoreUi(): void {
   changeUiSize(ui.size ?? defaultUiSize());
 
   changeDialogsTheme(ui.themeColor, ui.transparency);
-  applyPerformanceSettings();
+  MapPerformance.apply();
   applyZoomExtent();
 }

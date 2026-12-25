@@ -10,13 +10,16 @@ import { StatusLine } from "@/ui/status-line";
 import { debounce } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
+import { Camera } from "./camera";
+import { fitToFrame } from "./canvas";
+import { getMapTarget } from "./map-pointer";
 import { handleMouseMove } from "./map-tooltip";
-import { applyZoomBehavior } from "./zoom";
 
 const onMouseMove = debounce(handleMouseMove, 100);
 
 export function applyDefaultViewboxEvents(): void {
-  applyZoomBehavior();
+  Camera.attach();
+  window.addEventListener("map:framed", fitToFrame);
 
   select<SVGGElement, unknown>("#viewbox")
     .style("cursor", "default")
@@ -37,6 +40,11 @@ export function applyDefaultViewboxEvents(): void {
     .on("pointerover", () => StatusLine.readout(t("Units Editor")))
     .on("pointerout", () => StatusLine.readout(""))
     .on("click", () => Controllers.UnitsEditor.open());
+
+  select(Layers.get("frame").getChild("title"))
+    .on("pointerover", () => StatusLine.readout(t("Frame")))
+    .on("pointerout", () => StatusLine.readout(""))
+    .on("click", () => Controllers.StyleEditor.open("frame"));
 }
 
 /** A click on a legend box hides that box alone */
@@ -119,7 +127,8 @@ export function openEditor(element: Element): boolean {
 }
 
 function onClick(event: MouseEvent): void {
-  if (event?.target && !options.map.viewOnly) openEditor(event.target as Element);
+  const target = getMapTarget(event);
+  if (target && !options.map.viewOnly) openEditor(target);
 }
 
 /** Right-click on the map belongs to the context menu; Shift+right-click keeps the browser's own */

@@ -2,7 +2,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { River } from "@/model/physical/river-generator";
 import type { Layer } from "@/renderers/layer";
-import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
+import { viewport } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 
 const mocks = vi.hoisted(() => ({ layerOn: true }));
@@ -51,8 +51,8 @@ beforeEach(() => {
   globalThis.pack = { rivers: [river(1, 0), river(2, 500)] } as never;
   Object.assign(Rivers, { addMeandering, getRiverPath, getOffset: () => 1 });
   addMeandering.mockClear();
-  setViewportSize(100, 100);
-  setViewportTransform(1, 0, 0);
+  viewport.resize(100, 100);
+  viewport.moveTo(1, 0, 0);
   setEditedRiver(null);
 });
 
@@ -66,7 +66,7 @@ test("panning culls rivers and reuses the elements already materialized", () => 
   expect(document.getElementById("river1")).toBe(first);
   expect(addMeandering).toHaveBeenCalledTimes(2); // paths are built once, not per frame
 
-  setViewportTransform(1, -500, 0);
+  viewport.moveTo(1, -500, 0);
   ViewportLayers.renderNow();
   expect(document.getElementById("river1")).toBeNull();
   expect(document.getElementById("river2")?.getAttribute("d")).toBe("M500,10L520,30L540,50Z");
@@ -98,7 +98,7 @@ test("basin highlight paints every river and is reapplied to newly materialized 
   expect(toggleBasinHighlight()).toBe(true);
   expect(document.getElementById("river1")?.getAttribute("fill")).toBe("#1f77b4");
 
-  setViewportTransform(1, -500, 0);
+  viewport.moveTo(1, -500, 0);
   ViewportLayers.renderNow();
   expect(document.getElementById("river2")?.getAttribute("fill")).toBe("#ff7f0e");
 

@@ -1,4 +1,3 @@
-import { pointer } from "d3";
 import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
 import type { Marker } from "@/model/story/markers-generator";
@@ -6,6 +5,7 @@ import { Markers } from "@/model/story/markers-generator";
 import { Layers } from "@/renderers/layers";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -30,7 +30,7 @@ function toggle(baseMarker?: Marker): void {
 }
 
 function addOnClick(event: MouseEvent, baseMarker?: Marker): void {
-  const point = pointer(event, event.currentTarget as SVGGElement);
+  const point = getMapPoint(event);
   const cell = Pack.findCell(point[0], point[1]);
   if (cell === undefined) return;
 

@@ -4,7 +4,7 @@ import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
 import { toggleSaveReminder } from "@/services/autosave";
 import { Dialog } from "@/ui/dialog/dialog";
-import { changeMapZoom, panMap, resetZoom, setMapZoom } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 import { minmax } from "@/utils/number-utils";
@@ -94,21 +94,21 @@ function handleKeyup(event: KeyboardEvent): void {
   else if (code === "BracketRight") handleBracketSizeChange(code);
   else if (code === "BracketLeft" && handleBracketSizeChange(code)) return;
   else if (layer && !(code === "Equal" && (options.app.mode || brush))) Layers.toggle(layer);
-  else if (code === "ArrowLeft") panMap(10, 0);
-  else if (code === "ArrowRight") panMap(-10, 0);
-  else if (code === "ArrowUp") panMap(0, 10);
-  else if (code === "ArrowDown") panMap(0, -10);
+  else if (code === "ArrowLeft") Camera.panBy(10, 0);
+  else if (code === "ArrowRight") Camera.panBy(-10, 0);
+  else if (code === "ArrowUp") Camera.panBy(0, 10);
+  else if (code === "ArrowDown") Camera.panBy(0, -10);
   else if (key === "+" || key === "-" || key === "=") handleSizeChange(key, brush);
-  else if (key === "0") resetZoom(1000);
-  else if (key === "1") setMapZoom(1);
-  else if (key === "2") setMapZoom(2);
-  else if (key === "3") setMapZoom(3);
-  else if (key === "4") setMapZoom(4);
-  else if (key === "5") setMapZoom(5);
-  else if (key === "6") setMapZoom(6);
-  else if (key === "7") setMapZoom(7);
-  else if (key === "8") setMapZoom(8);
-  else if (key === "9") setMapZoom(9);
+  else if (key === "0") Camera.reset(1000);
+  else if (key === "1") Camera.setScale(1);
+  else if (key === "2") Camera.setScale(2);
+  else if (key === "3") Camera.setScale(3);
+  else if (key === "4") Camera.setScale(4);
+  else if (key === "5") Camera.setScale(5);
+  else if (key === "6") Camera.setScale(6);
+  else if (key === "7") Camera.setScale(7);
+  else if (key === "8") Camera.setScale(8);
+  else if (key === "9") Camera.setScale(9);
 }
 
 const BROWSING_CODES = [
@@ -177,7 +177,7 @@ function handleSizeChange(key: string, brush = getVisibleBrush()): void {
   }
 
   const scaleBy = key === "+" ? 1.2 : 0.8;
-  changeMapZoom(scaleBy); // if no brush elements displayed, zoom map
+  Camera.scaleBy(scaleBy); // if no brush elements displayed, zoom map
 }
 
 function handleBracketSizeChange(code: string): boolean {

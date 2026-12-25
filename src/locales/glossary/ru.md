@@ -74,6 +74,7 @@ Terms every `ru.json` string uses the same way. Rules for all catalogs are in
 | deity / believers             | божество / верующие                |                                                           |
 | folk / organized religion     | народная / организованная религия  |                                                           |
 | cult / heresy                 | культ / ересь                      |                                                           |
+| frame / band / trim (map border) | Рамка / Полоса / Кант | |
 
 ## Politics, military, economy
 

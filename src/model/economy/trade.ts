@@ -1,5 +1,5 @@
-import type { Burg } from "@/model/political/burgs-generator";
 import { getDecima } from "@/model/units";
+import type { Burg } from "@/types/burg";
 import type { Deal, DealKind, DemandCategory, Good, Market, Transaction } from "@/types/economy";
 import { minmax, rn } from "@/utils/number-utils";
 import { DEAL_KINDS, Deals } from "./deals";

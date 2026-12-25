@@ -164,6 +164,7 @@ export class GoodsModule {
       habitability: () => options.map.biomes[pack.cells.biome[at()]].habitability > Math.random() * 100,
       elevation: () => pack.cells.h[at()] / 100 > Math.random(),
       koppen: (...codes: string[]) => pack.cells.h[at()] >= 20 && Koppen.is(at(), ...codes), // land of the classes or groups: "Af", "BW", "C"
+      biome: (...ids: number[]) => ids.includes(pack.cells.biome[at()]),
       minHeight: (heigh: number) => pack.cells.h[at()] >= heigh,
       maxHeight: (heigh: number) => pack.cells.h[at()] <= heigh,
       minTemp: (temp: number) => grid.cells.temp[pack.cells.g[at()]] >= temp,
@@ -258,7 +259,7 @@ export class GoodsModule {
     Tags.set(this.edit(goodId), tags);
   }
 
-  /** Set how a good is produced: deposits ([min, max] on the map), depositYield (multiplier on each deposit's output), clustering (chance, 0–1, a deposit lands beside the previous one), recipes ([{ goodId: amount }]), koppenOutput ({ "Cfb": amount }: units a rural population point makes a day in cells of the Köppen class), multipliers ({ cultureType | culture | state | religion | koppen | zone: { key: factor } }), demandCoverage ({ category: share }). A key set to null clears it. Takes effect on the next economy run */
+  /** Set how a good is produced: deposits ([min, max] on the map), depositYield (multiplier on each deposit's output), clustering (chance, 0–1, a deposit lands beside the previous one), recipes ([{ goodId: amount }]), koppenOutput ({ "Cfb": amount }: units a rural population point makes a day in cells of the Köppen class), multipliers ({ cultureType | culture | state | religion | koppen | biome | zone: { key: factor } }), demandCoverage ({ category: share }). A key set to null clears it. Takes effect on the next economy run */
   setProduction(goodId: number, rules: ProductionRules): void {
     if (typeof rules !== "object" || rules === null) throw new Error("The production rules must be an object");
     const nonNegative = (value: unknown, label: string) => {
@@ -307,6 +308,7 @@ export class GoodsModule {
           state: isId,
           religion: isId,
           koppen: isKoppen,
+          biome: isId,
           zone: isId
         };
         if (typeof value !== "object" || Array.isArray(value)) throw new Error("Multipliers must be an object");

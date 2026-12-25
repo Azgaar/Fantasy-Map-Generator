@@ -8,7 +8,7 @@ import { IconsArchive } from "@/services/io/icons-archive";
 import { CUSTOM_PREFIX, LEGACY_PREFIX, StylePresetsService } from "@/services/style-presets";
 import { Dialog } from "@/ui/dialog/dialog";
 import { showError } from "@/ui/error-dialog";
-import { invokeActiveZooming } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { toast } from "@/ui/toasts";
 import { openURL } from "@/utils/common-utils";
 import { downloadFile, uploadFile } from "@/utils/file-utils";
@@ -39,7 +39,7 @@ async function applyWithUiRefresh(preset: unknown): Promise<void> {
   StylePresetsService.apply(preset);
   await Layers.loadIcons();
   Layers.drawAll(); // a style change can affect any layer, so redraw the active ones
-  invokeActiveZooming();
+  Camera.settle();
   void Controllers.StyleEditor.refresh(true);
 }
 

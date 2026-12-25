@@ -4,7 +4,8 @@ import { Pack } from "@/model/graph/pack-generator";
 import { Layers } from "@/renderers/layers";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
-import { ensureEl, getPointer } from "@/utils/node-utils";
+import { ensureEl } from "@/utils/node-utils";
+import { getMapPoint } from "./map-pointer";
 import { applyDefaultViewboxEvents } from "./viewbox-events";
 
 interface AnnexTips {
@@ -49,8 +50,8 @@ export function createAnnexMode(config: AnnexModeOptions) {
     setRowsInert(true);
   }
 
-  function onClick(this: SVGElement, event: MouseEvent): void {
-    const [x, y] = getPointer(event, this);
+  function onClick(event: MouseEvent): void {
+    const [x, y] = getMapPoint(event);
     const cell = Pack.findCell(x, y);
     if (cell === undefined || pack.cells.h[cell] < 20) {
       toast(tips.pickLand, "error");

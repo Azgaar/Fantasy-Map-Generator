@@ -1,9 +1,9 @@
-import { pointer } from "d3";
 import { Rivers } from "@/model/physical/river-generator";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
@@ -26,7 +26,7 @@ function toggle(): void {
 }
 
 function addOnClick(event: MouseEvent): void {
-  const [x, y] = pointer(event, event.currentTarget as SVGGElement);
+  const [x, y] = getMapPoint(event);
   try {
     Rivers.add(x, y);
   } catch (error) {

@@ -45,16 +45,16 @@ test.describe("layers round-trip", () => {
     const after = await page.evaluate(() => FMG.Layers.state);
     expect(after).toEqual(before);
 
-    // the registry order is the document order of the svg groups
+    // the registry order is the document order of the layers
     const svgOrder = await page.evaluate(() =>
-      Array.from(document.querySelectorAll("#viewbox > *"), node => node.id)
+      Array.from(document.querySelectorAll("#viewbox [data-layer]"), node => node.id)
     );
     expect(svgOrder.indexOf("texture")).toBeGreaterThan(svgOrder.indexOf("rivers"));
 
     // and the state is projected onto the dom
     const visibility = await page.evaluate(() => ({
-      biomes: document.getElementById("biomes")!.style.display,
-      labels: document.getElementById("labels")!.style.display
+      biomes: document.querySelector<SVGElement>("#biomesLayer")!.style.display,
+      labels: document.querySelector<SVGElement>("#labelsLayer")!.style.display
     }));
     expect(visibility).toEqual({ biomes: "", labels: "none" });
 

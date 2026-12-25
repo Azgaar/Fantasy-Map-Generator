@@ -50,6 +50,8 @@
       }
       #map {
         position: absolute;
+        width: 100%;
+        height: 100%;
       }
       #loading > * {
         pointer-events: none;
@@ -136,17 +138,9 @@
     <link rel="stylesheet" href="./assets/icons.css" />
   </head>
   <body>
-    <svg
-      id="map" data-layer="map"
-      width="100%"
-      height="100%"
-      version="1.1"
-      xmlns="http://www.w3.org/2000/svg"
-      xmlns:xlink="http://www.w3.org/1999/xlink"
-      xmlns:dc="http://purl.org/dc/elements/1.1/"
-      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-      xmlns:svg="http://www.w3.org/2000/svg"
-    >
+    <!-- the map: a stack of layers, one element each; see docs/architecture/map-layers.md -->
+    <div id="map" data-layer="map">
+      <svg id="mapDefs">
       <defs>
         <g id="filters">
           <filter id="blurFilter" name="Blur 0.2" x="-1" y="-1" width="100" height="100">
@@ -212,6 +206,50 @@
           <filter id="pencil" name="Pencil">
             <feTurbulence baseFrequency="0.03" numOctaves="6" type="fractalNoise" />
             <feDisplacementMap scale="3" in="SourceGraphic" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <filter id="sketch" name="Sketch">
+            <feTurbulence baseFrequency="0.027" numOctaves="2" type="fractalNoise" seed="3" result="noise" />
+            <feDisplacementMap scale="4" in="SourceGraphic" in2="noise" xChannelSelector="R" yChannelSelector="G" result="line" />
+            <feDisplacementMap scale="5" in="SourceGraphic" in2="noise" xChannelSelector="B" yChannelSelector="R" />
+            <feComponentTransfer result="again"><feFuncA type="linear" slope="0.55" /></feComponentTransfer>
+            <feMerge>
+              <feMergeNode in="again" />
+              <feMergeNode in="line" />
+            </feMerge>
+          </filter>
+          <filter id="chalk" name="Chalk">
+            <feTurbulence baseFrequency="0.9" numOctaves="1" type="fractalNoise" seed="2" result="noise" />
+            <feColorMatrix values="0 0 0 0 0, 0 0 0 0 0, 0 0 0 0 0, 0 0 0 -5 3.4" result="grain" />
+            <feDisplacementMap scale="1" in="SourceGraphic" in2="noise" xChannelSelector="R" yChannelSelector="G" />
+            <feComposite in2="grain" operator="in" />
+          </filter>
+          <filter id="crayon" name="Crayon" filterUnits="userSpaceOnUse" x="0" y="0" width="100000" height="100000">
+            <feImage href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%22240%22 viewBox=%220 0 60 60%22%3E%3Cpath d=%22M0 0H60V60H0Z%22 opacity=%22.3%22/%3E%3Cg stroke=%22%23000%22%3E%3Cpath d=%22M-66 66l72-72M-12 66l72-72M-6 66l72-72M48 66l72-72%22 opacity=%22.95%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M-63 66l72-72M-60 66l72-72M-36 66l72-72M-30 66l72-72M-15 66l72-72M-9 66l72-72M-3 66l72-72M0 66l72-72M24 66l72-72M30 66l72-72M45 66l72-72M51 66l72-72%22 opacity=%22.6%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M-57 66l72-72M-51 66l72-72M3 66l72-72M9 66l72-72%22 opacity=%22.8%22 stroke-width=%221.3%22/%3E%3Cpath d=%22M-54 66l72-72M-42 66l72-72M-21 66l72-72M-18 66l72-72M6 66l72-72M18 66l72-72M39 66l72-72M42 66l72-72%22 opacity=%22.8%22 stroke-width=%221.9%22/%3E%3Cpath d=%22M-48 66l72-72M-24 66l72-72M12 66l72-72M36 66l72-72%22 opacity=%22.6%22 stroke-width=%221.9%22/%3E%3Cpath d=%22M-45 66l72-72M15 66l72-72%22 opacity=%22.95%22 stroke-width=%221.3%22/%3E%3Cpath d=%22M-39 66l72-72M-27 66l72-72M21 66l72-72M33 66l72-72%22 opacity=%22.95%22 stroke-width=%221.9%22/%3E%3Cpath d=%22M-33 66l72-72M27 66l72-72%22 opacity=%22.8%22 stroke-width=%221.6%22/%3E%3C/g%3E%3C/svg%3E" x="0" y="0" width="60" height="60" preserveAspectRatio="none" />
+            <feTile result="hatch" />
+            <feTurbulence baseFrequency="0.02" numOctaves="3" type="fractalNoise" seed="8" result="bend" />
+            <feDisplacementMap scale="6" in="hatch" in2="bend" xChannelSelector="R" yChannelSelector="G" result="strokes" />
+            <feComposite in="SourceGraphic" in2="strokes" operator="in" />
+          </filter>
+          <filter id="embroidery" name="Embroidery" filterUnits="userSpaceOnUse" x="0" y="0" width="100000" height="100000" color-interpolation-filters="sRGB">
+            <feImage href="data:image/webp;base64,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" x="0" y="0" width="8" height="8" preserveAspectRatio="none" />
+            <feTile result="stitches" />
+            <feComposite in="stitches" in2="SourceGraphic" operator="atop" />
+          </filter>
+          <filter id="glass" name="Glass" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+            <feTurbulence baseFrequency="0.035 0.009" numOctaves="3" type="fractalNoise" seed="4" />
+            <feColorMatrix values="0 0 0 0 1, 0 0 0 0 1, 0 0 0 0 0.9, 0 0 0 -5 2.7" result="light" />
+            <feColorMatrix in="SourceGraphic" type="saturate" values="2.6" />
+            <feComponentTransfer result="pane">
+              <feFuncR type="linear" slope="0.86" intercept="-0.02" />
+              <feFuncG type="linear" slope="0.86" intercept="-0.02" />
+              <feFuncB type="linear" slope="0.86" intercept="-0.02" />
+            </feComponentTransfer>
+            <feComposite in="light" in2="SourceGraphic" operator="in" />
+            <feComponentTransfer result="shine"><feFuncA type="linear" slope="0.26" /></feComponentTransfer>
+            <feMerge>
+              <feMergeNode in="pane" />
+              <feMergeNode in="shine" />
+            </feMerge>
           </filter>
           <filter id="turbulence" name="Turbulence">
             <feTurbulence baseFrequency="0.1" numOctaves="3" type="fractalNoise" />
@@ -305,11 +343,9 @@
           <rect id="vignette-rect" fill="black"></rect>
         </mask>
       </defs>
-      <g id="viewbox"></g>
-      <g id="scaleBar">
-        <rect id="scaleBarBack" data-group="back"></rect>
-      </g>
-    </svg>
+      </svg>
+      <div id="viewbox"><div id="mapShield" hidden></div></div>
+    </div>
     <div id="loading">
       <svg width="100%" height="100%">
         <pattern id="loading-pattern" width="100" height="100" patternUnits="userSpaceOnUse">

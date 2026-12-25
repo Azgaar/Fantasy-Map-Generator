@@ -74,7 +74,11 @@ const temperatureRenderer = (layer: Layer): void => {
   const areas = contours().size([cols, rows]).thresholds(levels)([...degrees]);
   const whole = `M0,0H${width}V${height}H0Z`;
   const paths = [whole, ...areas.map(toPath)];
-  const bands = temperature.append("g").attr("fill-rule", "evenodd").attr("stroke", "none");
+  const bands = temperature
+    .append("g")
+    .attr("class", "temperatureBands")
+    .attr("fill-rule", "evenodd")
+    .attr("stroke", "none");
   paths.forEach((path, n) => {
     const middle = n ? levels[n - 1] + apart / 2 : levels.length ? levels[0] - apart / 2 : coldest; // no isotherms: one band
     bands
@@ -85,7 +89,11 @@ const temperatureRenderer = (layer: Layer): void => {
 
   // the isotherms, not drawn along the edge of the Map, and their labels
   const isEdge = ([x, y]: number[]) => x <= 0 || y <= 0 || x >= cols || y >= rows;
-  const lines = temperature.append("g").attr("fill", "none").attr("stroke-linejoin", "round");
+  const lines = temperature
+    .append("g")
+    .attr("class", "isotherms")
+    .attr("fill", "none")
+    .attr("stroke-linejoin", "round");
   const labels: [number, number, number][] = [];
   areas.forEach((area, n) => {
     let path = "";

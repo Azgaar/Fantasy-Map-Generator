@@ -4,7 +4,7 @@ vi.mock("@/renderers/style-writer", () => ({ StyleWriter: { writeAttr: vi.fn(), 
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
 }));
-vi.mock("@/ui/map/zoom", () => ({ invokeActiveZooming: vi.fn() }));
+vi.mock("@/ui/map/camera", () => ({ Camera: { settle: vi.fn() } }));
 
 import { Relief } from "@/model/physical/relief-generator";
 import { Layers } from "@/renderers/layers";
@@ -46,10 +46,10 @@ describe("effectAt", () => {
 });
 
 describe("runEffect", () => {
-  test("relief stroke edits only write the group attribute", () => {
+  test("a relief attr is written and drawn: the icons are on a canvas", () => {
     run("relief.attrs.stroke");
     expect(StyleWriter.writeAttr).toHaveBeenCalledWith(["relief", "attrs", "stroke"]);
-    expect(Layers.draw).not.toHaveBeenCalled();
+    expect(Layers.draw).toHaveBeenCalledWith("relief");
     expect(relief.generate).not.toHaveBeenCalled();
   });
 

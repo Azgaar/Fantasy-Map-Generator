@@ -11,7 +11,8 @@ import { Icons } from "@/model/icons";
 import { GoodsEditor } from "./goods-editor";
 
 vi.mock("@/model/icons", () => ({
-  Icons: { retry: vi.fn().mockResolvedValue(undefined), href: (id: string) => `#${id}`, name: (id: string) => id }
+  Icons: { retry: vi.fn().mockResolvedValue(undefined), href: (id: string) => `#${id}`, name: (id: string) => id },
+  CustomIcons: { subscribe: vi.fn() }
 }));
 
 beforeEach(() => {

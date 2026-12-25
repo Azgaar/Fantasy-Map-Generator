@@ -19,11 +19,12 @@ import { Layers } from "@/renderers/layers";
 import { speak } from "@/services/speech";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteButton, refreshEditors, speakButton } from "@/ui/dialog/dialog-helpers";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
-import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { createEl, ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { capitalize } from "@/utils/string-utils";
 
@@ -207,9 +208,9 @@ function drawBase(): void {
   const reg = getRegiment();
   if (!reg || !selectedRegiment) return;
   const clr = pack.states[+selectedRegiment.dataset.state!].color;
-  const base = select<SVGGElement, unknown>("#viewbox")
-    .insert("g", () => Layers.get("military").getEl())
-    .attr("id", "regimentBase")
+  const group = createEl<SVGGElement>("g", "regimentBase");
+  Layers.get("military").getEl().before(group);
+  const base = select(group)
     .attr("stroke", "#000")
     .attr("cursor", "move")
     .html(
@@ -395,7 +396,7 @@ function toggleAdd(): void {
 
 function addRegimentOnClick(this: SVGGElement, event: MouseEvent): void {
   if (!selectedRegiment) return;
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   if (Pack.findCell(x, y) === undefined) return;
   const state = +selectedRegiment.dataset.state!;
   const i = Military.add(state, x, y);
@@ -465,7 +466,7 @@ async function attackRegimentOnClick(this: SVGGElement, event: MouseEvent): Prom
 
   // draw battle icon
   const attackTransition = transition().delay(300).duration(700).ease(easeSinInOut);
-  select<SVGSVGElement, unknown>("#map")
+  select(Layers.get("legend").getEl().parentElement)
     .append("text")
     .attr("text-rendering", "optimizeSpeed")
     .attr("x", window.innerWidth / 2)
@@ -566,7 +567,7 @@ function dragRegiment(this: SVGGElement, event: D3DragEvent<SVGGElement, unknown
 
   const reg = regimentOf(this);
   if (!reg) return;
-  const baseLine = selectedRegiment === this ? select("#viewbox").select("g#regimentBase > line") : null;
+  const baseLine = selectedRegiment === this ? select("#regimentBase > line") : null;
 
   event.on("drag", function (this: SVGGElement, dragEvent: D3DragEvent<SVGGElement, unknown, unknown>) {
     const { x, y } = dragEvent;
@@ -578,7 +579,7 @@ function dragRegiment(this: SVGGElement, event: D3DragEvent<SVGGElement, unknown
 }
 
 function dragBase(this: SVGCircleElement, event: D3DragEvent<SVGCircleElement, unknown, unknown>): void {
-  const baseLine = select<SVGGElement, unknown>("#viewbox").select("g#regimentBase > line");
+  const baseLine = select("#regimentBase > line");
   const reg = getRegiment();
   if (!reg) return;
 
@@ -602,7 +603,7 @@ const isInMap = (x: number, y: number) =>
 function closeEditor(): void {
   select(Layers.get("debug").find()).selectAll("*").remove();
   select("#rotationControl").remove();
-  select<SVGGElement, unknown>("#viewbox").selectAll("g#regimentBase").remove();
+  select("#regimentBase").remove();
   const armiesSel = select(Layers.get("military").find());
   armiesSel.selectAll(":scope > g").classed("draggable", false);
   armiesSel.selectAll<SVGGElement, unknown>("g>g").call(drag<SVGGElement, unknown>().on("drag", null));

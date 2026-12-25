@@ -2,7 +2,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { Route } from "@/model/economy/routes-generator";
 import type { Layer } from "@/renderers/layer";
-import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
+import { viewport } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 
 const mocks = vi.hoisted(() => ({ layerOn: true }));
@@ -38,8 +38,8 @@ beforeEach(() => {
   globalThis.pack = { routes: [route(1, 0), route(2, 500), route(3, 0, "trails")] } as never;
   Object.assign(Routes, { getPath });
   getPath.mockClear();
-  setViewportSize(100, 100);
-  setViewportTransform(1, 0, 0);
+  viewport.resize(100, 100);
+  viewport.moveTo(1, 0, 0);
   setEditedRoute(null);
   setTempRoute(null);
 });
@@ -57,7 +57,7 @@ test("routes are materialized into their own group and culled on panning", () =>
   expect(document.getElementById("route1")).toBe(first);
   expect(getPath).toHaveBeenCalledTimes(3); // paths are built once, not per frame
 
-  setViewportTransform(1, -500, 0);
+  viewport.moveTo(1, -500, 0);
   ViewportLayers.renderNow();
   expect(document.getElementById("route1")).toBeNull();
   expect(document.querySelector('[data-group="roads"] > #route2')?.getAttribute("d")).toBe("M500,10L540,50");

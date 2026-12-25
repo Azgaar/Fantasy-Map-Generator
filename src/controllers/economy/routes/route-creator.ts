@@ -7,11 +7,12 @@ import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { addControlCells, addControlPoints } from "@/ui/map/control-points";
 import { stopMapPlacement } from "@/ui/map/map-placement";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
-import { ensureEl, getPointer } from "@/utils/node-utils";
+import { ensureEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
 
 let creatorPoints: RoutePoint[] = [];
@@ -80,7 +81,7 @@ function onBodyClick(ev: Event): void {
 }
 
 function onClick(this: SVGElement, event: MouseEvent): void {
-  const [px, py] = getPointer(event, this);
+  const [px, py] = getMapPoint(event);
   const x = minmax(px, 0, options.map.graph.width); // a route point must be on the map
   const y = minmax(py, 0, options.map.graph.height);
   const cellId = Pack.findCell(x, y);

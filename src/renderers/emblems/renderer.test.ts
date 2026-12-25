@@ -149,6 +149,12 @@ describe("EmblemRenderer Armoria features", () => {
     expect(textPath.textContent).toBe("Fortis & <Fidelis>");
   });
 
+  it("writes an inscription without a color in black", async () => {
+    const inscriptions = [{ text: "Armoria", font: "Cinzel", size: 20, path: "M-50 0 L50 0" }];
+    const svg = await render({ t1: "gules", inscriptions });
+    expect(svg.querySelector("text")!.getAttribute("fill")).toBe("#000000");
+  });
+
   it("falls back to straight templates and skips unknown ordinaries", async () => {
     const coa: HeraldicEmblem = {
       t1: "gules",

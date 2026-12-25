@@ -13,11 +13,8 @@ vi.mock("@/controllers", () => ({
 vi.mock("@/services", () => ({ Services: { Save: { toMachine: mocks.save } } }));
 vi.mock("@/services/autosave", () => ({ toggleSaveReminder: vi.fn() }));
 vi.mock("./chrome/tabs/layers-tab", () => ({ getLayerByShortcut: mocks.getLayer }));
-vi.mock("@/ui/map/zoom", () => ({
-  changeMapZoom: vi.fn(),
-  panMap: vi.fn(),
-  resetZoom: vi.fn(),
-  setMapZoom: mocks.zoom
+vi.mock("@/ui/map/camera", () => ({
+  Camera: { scaleBy: vi.fn(), panBy: vi.fn(), reset: vi.fn(), setScale: mocks.zoom }
 }));
 vi.mock("./lifecycle", () => ({ regeneratePrompt: vi.fn() }));
 

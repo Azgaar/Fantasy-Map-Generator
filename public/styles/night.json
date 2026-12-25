@@ -1,7 +1,7 @@
 {
   "biomes": {
     "attrs": {
-      "opacity": 1,
+      "opacity": 0.55,
       "filter": null
     }
   },
@@ -512,6 +512,139 @@
       "filter": null
     }
   },
+  "frame": {
+    "attrs": {
+      "opacity": null,
+      "filter": null
+    },
+    "options": {
+      "scale": 1,
+      "margin": 8,
+      "spacing": 0,
+      "corners": "round",
+      "cornerSize": 90,
+      "paper": "#04070f",
+      "paperOpacity": 1,
+      "mat": "#000000",
+      "matOpacity": 1
+    },
+    "groups": {
+      "outer": {
+        "attrs": {
+          "stroke": "#3a4785",
+          "stroke-dasharray": null
+        },
+        "options": {
+          "show": true,
+          "type": "single",
+          "width": 1
+        }
+      },
+      "trim": {
+        "attrs": {
+          "fill": "#7f96f0",
+          "stroke": "#7f96f0",
+          "stroke-width": 0.8
+        },
+        "options": {
+          "show": true,
+          "motif": "ticks",
+          "width": 10,
+          "length": 3,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
+          "groundOpacity": 0,
+          "sides": "inner"
+        }
+      },
+      "band": {
+        "attrs": {
+          "fill": "#d8c98a",
+          "stroke": "#f3eccf",
+          "stroke-width": 0.6
+        },
+        "options": {
+          "show": false,
+          "motif": "phases",
+          "width": 13,
+          "length": 1.2,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#f3eccf",
+          "ground": "#ffffff",
+          "groundOpacity": 0
+        }
+      },
+      "inner": {
+        "attrs": {
+          "stroke": "#d8c98a",
+          "stroke-dasharray": null
+        },
+        "options": {
+          "show": false,
+          "type": "single",
+          "width": 1
+        }
+      },
+      "scale": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "show": false,
+          "motif": "bars",
+          "width": 4,
+          "length": 2.5,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
+          "groundOpacity": 1
+        }
+      },
+      "corners": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "show": false,
+          "ornament": "flower",
+          "size": 1.2,
+          "plate": "square",
+          "ground": "#ffffff",
+          "groundOpacity": 1
+        }
+      },
+      "title": {
+        "options": {
+          "show": true,
+          "text": "",
+          "case": "uppercase",
+          "position": "bottom-center",
+          "shift": 0,
+          "shape": "lines",
+          "padding": 4,
+          "background": "#04070f",
+          "backgroundOpacity": 1,
+          "line": "single",
+          "lineWidth": 1,
+          "lineColor": "#7f96f0"
+        },
+        "attrs": {
+          "font-family": "Courier New",
+          "font-size": "18px",
+          "fill": "#7f96f0",
+          "letter-spacing": 5
+        }
+      }
+    }
+  },
   "goods": {
     "groups": {
       "goodsCells": {
@@ -861,7 +994,7 @@
       "state": {
         "attrs": {
           "opacity": 1,
-          "fill": "#5d77a2",
+          "fill": "#d5dff7",
           "fill-opacity": null,
           "stroke": "#7a83ae",
           "stroke-opacity": null,
@@ -874,7 +1007,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: black 0px 0px 0.1px;",
+          "style": "text-shadow: black 0px 0px 4px;",
           "filter": null
         }
       },
@@ -921,7 +1054,7 @@
       "river": {
         "attrs": {
           "opacity": 1,
-          "fill": "#4f6282",
+          "fill": "#8ea3c9",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -941,7 +1074,7 @@
       "added": {
         "attrs": {
           "opacity": 1,
-          "fill": "#3e3e4b",
+          "fill": "#d5dff7",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -1421,10 +1554,13 @@
     "attrs": {
       "opacity": 1,
       "fill": "#b5c1d4",
+      "font-family": "Georgia",
       "font-size": "11px"
     },
     "options": {
       "barSize": 2,
+      "barColor": "#3d3d3d",
+      "secondColor": "#ffffff",
       "label": "",
       "x": 99,
       "y": 99

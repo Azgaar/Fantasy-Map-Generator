@@ -5,6 +5,7 @@ import { log } from "@/utils/logger";
 import "@/model/physical/relief-generator"; // the models own the icon sets that tell references from text
 import "@/model/political/burgs-generator";
 import "@/model/economy/goods-generator";
+import "@/model/options/options-model";
 import { Styles } from "@/model/styles/styles";
 import { CUSTOM_PREFIX, StylePresetsService } from "./style-presets";
 
@@ -117,6 +118,17 @@ describe("StylePresets.load", () => {
     });
     expect(error).toHaveBeenCalledTimes(2);
     error.mockRestore();
+  });
+});
+
+describe("StylePresets.apply", () => {
+  test("a new style keeps the title the user gave the frame", () => {
+    vi.stubGlobal("pack", {});
+    styles.frame.groups.title.options.text = "The Known World";
+    const night = structuredClone(Styles.defaults);
+    Object.assign(night.frame.groups.title.options, { text: "Night", shape: "round" });
+    StylePresetsService.apply(night);
+    expect(styles.frame.groups.title.options).toMatchObject({ text: "The Known World", shape: "round" });
   });
 });
 

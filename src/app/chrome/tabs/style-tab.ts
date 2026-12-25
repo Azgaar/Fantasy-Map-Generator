@@ -31,7 +31,9 @@ const STYLE = /* css */ `
   #stylePreset { flex: 1 1 auto; min-width: 0; height: 1.6em; margin: 0; padding: 0 .3em; font-size: smaller; display: flex; align-items: center; gap: .4em; background: #fff; color: #000; border: .5px solid #dbdfe6; border-top-color: #abadb3; border-radius: .5px; text-transform: capitalize; cursor: pointer; }
   #stylePreset > span { flex: 1 1 auto; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #stylePreset::after { content: "▾"; opacity: .6; }
-  #styleForm { margin-top: .4em; }
+  #styleContent { flex-direction: column; }
+  #styleContent > .head + .head { margin-top: 0; }
+  #styleForm { min-height: 0; margin: .1em -12px 0; padding: 0 12px; overflow: hidden auto; scrollbar-width: thin; }
   #styleForm .banner { color: darkred; font-weight: 700; margin: .3em 0; }
   #styleForm .banner a { cursor: pointer; text-decoration: underline; }
   #styleForm .pick { margin: 0; flex: 1 1 0; display: flex; align-items: center; gap: .4em; padding: 0.1em .4em; background: #ffffff; font-size: smaller; }

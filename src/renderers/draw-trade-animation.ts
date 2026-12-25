@@ -65,7 +65,7 @@ export async function draw(
     const segDuration =
       segment.type === "land" ? duration * options.app.trade.animation.landDurationModifier : duration;
 
-    const group = getGroup().append("g").datum(deal); // a click opens its details: ui/map/viewbox-events
+    const group = getGroup().append("g").attr("class", "tradeMarker").datum(deal); // a click opens its details: ui/map/viewbox-events
     group
       .append("use")
       .attr("href", `#trade-marker-${segment.type}`)

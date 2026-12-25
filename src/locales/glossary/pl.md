@@ -78,6 +78,7 @@ Terms every `pl.json` string uses the same way. Rules for all catalogs are in
 | deity / believers               | bóstwo / wyznawcy                       |                                                   |
 | folk / organized religion       | religia ludowa / zorganizowana          |                                                   |
 | cult / heresy                   | kult / herezja                          |                                                   |
+| frame / band / trim (map border) | Ramka / Pas / Lamówka | |
 
 ## Politics, military, economy
 

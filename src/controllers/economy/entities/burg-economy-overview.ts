@@ -9,10 +9,11 @@ import { isDemandEntry, isTradeEntry, Production } from "@/model/economy/product
 import { Prosperity } from "@/model/economy/prosperity";
 import type { SourceOption } from "@/model/economy/trade";
 import { Icons } from "@/model/icons";
-import { type Burg, Burgs } from "@/model/political/burgs-generator";
+import { Burgs } from "@/model/political/burgs-generator";
 import { formatPrice } from "@/model/units";
 import { goodBadge } from "@/renderers/draw-goods";
 import { Csv } from "@/services/io/csv";
+import type { Burg } from "@/types/burg";
 import type { Deal, DealKind, Good, Transaction } from "@/types/economy";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -39,7 +40,7 @@ import {
   tradeColumnTips,
   unitFor
 } from "@/ui/economy-view";
-import { zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -169,7 +170,7 @@ function onBodyClick(event: MouseEvent): void {
   const zoom = target.closest<HTMLElement>("[data-zoom-market]");
   if (zoom) {
     const center = pack.burgs[Markets.get(Number(zoom.dataset.zoomMarket))?.centerBurgId ?? 0];
-    if (center?.i) zoomTo(center.x, center.y, 8, 2000);
+    if (center?.i) Camera.zoomTo(center.x, center.y, 8, 2000);
     return;
   }
 

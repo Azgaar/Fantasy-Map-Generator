@@ -26,6 +26,7 @@ import {
 import { checkbox } from "@/ui/elements/checkbox";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { highlightElement } from "@/ui/map/highlight";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
@@ -33,7 +34,7 @@ import { groupByValue } from "@/utils/array-utils";
 import { debounce } from "@/utils/common-utils";
 import { isLand } from "@/utils/height-utils";
 import { sentences, t } from "@/utils/i18n";
-import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { errorText, parseTransform } from "@/utils/string-utils";
 
@@ -969,7 +970,7 @@ function exitAddReligionMode(): void {
 }
 
 function addReligion(this: SVGElement, event: MouseEvent): void {
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   try {
     Religions.add(x, y);
   } catch (error) {

@@ -1,0 +1,1773 @@
+{
+  "biomes": {
+    "attrs": {
+      "opacity": 0.85,
+      "filter": "url(#glass)"
+    }
+  },
+  "borders": {
+    "groups": {
+      "stateBorders": {
+        "attrs": {
+          "stroke": "#0b0b10",
+          "opacity": 1,
+          "stroke-width": 1.4,
+          "stroke-dasharray": null,
+          "stroke-linecap": "round",
+          "filter": null
+        }
+      },
+      "provinceBorders": {
+        "attrs": {
+          "stroke": "#0b0b10",
+          "opacity": 1,
+          "stroke-width": 0.45,
+          "stroke-dasharray": null,
+          "stroke-linecap": "round",
+          "filter": null
+        }
+      }
+    }
+  },
+  "burgIcons": {
+    "options": {
+      "zoomSize": "natural"
+    },
+    "groups": {
+      "capital": {
+        "groups": {
+          "icons": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 1.3,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 2.3,
+              "icon": "burgs-atlas-diamond-dotted"
+            }
+          },
+          "anchors": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 0.5,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 2.53,
+              "icon": "ports-anchor",
+              "dx": 1.1,
+              "dy": 0
+            }
+          }
+        }
+      },
+      "city": {
+        "groups": {
+          "icons": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 1.3,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 1.47,
+              "icon": "burgs-atlas-circled"
+            }
+          },
+          "anchors": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 0.5,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 1.62,
+              "icon": "ports-anchor",
+              "dx": 1.1,
+              "dy": 0
+            }
+          }
+        }
+      },
+      "town": {
+        "groups": {
+          "icons": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 1.3,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 1.09,
+              "icon": "burgs-atlas-circle"
+            }
+          },
+          "anchors": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 0.5,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 1.2,
+              "icon": "ports-anchor",
+              "dx": 1.1,
+              "dy": 0
+            }
+          }
+        }
+      },
+      "village": {
+        "groups": {
+          "icons": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 1.3,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.83,
+              "icon": "burgs-atlas-circle"
+            }
+          },
+          "anchors": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 0.5,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.91,
+              "icon": "ports-anchor",
+              "dx": 1.1,
+              "dy": 0
+            }
+          }
+        }
+      },
+      "hamlet": {
+        "groups": {
+          "icons": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 1.3,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.7,
+              "icon": "burgs-atlas-circle"
+            }
+          },
+          "anchors": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 0.5,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.77,
+              "icon": "ports-anchor",
+              "dx": 1.1,
+              "dy": 0
+            }
+          }
+        }
+      },
+      "fort": {
+        "groups": {
+          "icons": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 1.7,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.9,
+              "icon": "burgs-atlas-circle"
+            }
+          },
+          "anchors": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 0.5,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.99,
+              "icon": "ports-anchor",
+              "dx": 1.1,
+              "dy": 0
+            }
+          }
+        }
+      },
+      "monastery": {
+        "groups": {
+          "icons": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 1.3,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.83,
+              "icon": "burgs-atlas-circle"
+            }
+          },
+          "anchors": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 0.5,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.91,
+              "icon": "ports-anchor",
+              "dx": 1.1,
+              "dy": 0
+            }
+          }
+        }
+      },
+      "caravanserai": {
+        "groups": {
+          "icons": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 1.3,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.83,
+              "icon": "burgs-atlas-circle"
+            }
+          },
+          "anchors": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 0.5,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.91,
+              "icon": "ports-anchor",
+              "dx": 1.1,
+              "dy": 0
+            }
+          }
+        }
+      },
+      "trading_post": {
+        "groups": {
+          "icons": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 1.3,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.83,
+              "icon": "burgs-atlas-circle"
+            }
+          },
+          "anchors": {
+            "attrs": {
+              "opacity": 1,
+              "fill": "#ffd23f",
+              "fill-opacity": 1,
+              "stroke": "#0b0b10",
+              "stroke-opacity": null,
+              "stroke-width": 0.5,
+              "stroke-dasharray": null,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              "filter": null
+            },
+            "options": {
+              "size": 0.91,
+              "icon": "ports-anchor",
+              "dx": 1.1,
+              "dy": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "cells": {
+    "attrs": {
+      "stroke": "#0b0b10",
+      "stroke-opacity": null,
+      "stroke-width": 0.05,
+      "stroke-dasharray": null,
+      "stroke-linecap": null,
+      "stroke-linejoin": null,
+      "filter": null,
+      "mask": null
+    },
+    "groups": {
+      "cellIndexes": {
+        "attrs": {
+          "opacity": null,
+          "fill": "#808080",
+          "font-family": "Arial",
+          "stroke": "#ffffff",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "filter": null,
+          "mask": null
+        },
+        "options": {
+          "show": false,
+          "size": 0.15,
+          "dx": 0,
+          "dy": 0
+        }
+      }
+    }
+  },
+  "coastline": {
+    "groups": {
+      "sea_island": {
+        "attrs": {
+          "opacity": 1,
+          "stroke": "#0b0b10",
+          "stroke-width": 1.2,
+          "filter": null
+        }
+      },
+      "lake_island": {
+        "attrs": {
+          "opacity": 1,
+          "stroke": "#0b0b10",
+          "stroke-width": 0.72,
+          "filter": null
+        }
+      }
+    }
+  },
+  "compass": {
+    "attrs": {
+      "opacity": 0.85,
+      "transform": null,
+      "filter": null,
+      "mask": "url(#water)"
+    },
+    "groups": {
+      "compassRose": {
+        "attrs": {
+          "transform": "translate(80 80) scale(.25)"
+        }
+      }
+    }
+  },
+  "coordinates": {
+    "attrs": {
+      "stroke": "#ffe08a",
+      "opacity": 0.55,
+      "stroke-width": 0.6,
+      "stroke-dasharray": "1 4",
+      "stroke-linecap": null,
+      "font-size": "11px",
+      "filter": null,
+      "mask": null
+    }
+  },
+  "currents": {
+    "attrs": {
+      "opacity": null
+    },
+    "options": {
+      "display": "animation",
+      "warm": "#ff7f5c",
+      "cold": "#eaf5ff",
+      "neutral": "#b0bfd0",
+      "shading": false,
+      "density": 1,
+      "length": 1,
+      "speed": 1,
+      "width": 1
+    }
+  },
+  "cultures": {
+    "attrs": {
+      "opacity": 0.85,
+      "stroke": "#0b0b10",
+      "stroke-opacity": null,
+      "stroke-width": 0.5,
+      "stroke-dasharray": null,
+      "stroke-linecap": null,
+      "stroke-linejoin": null,
+      "filter": "url(#glass)"
+    }
+  },
+  "emblems": {
+    "attrs": {
+      "opacity": 1,
+      "stroke-width": 1,
+      "filter": null
+    },
+    "groups": {
+      "stateEmblems": {
+        "options": {
+          "size": 1
+        }
+      },
+      "provinceEmblems": {
+        "options": {
+          "size": 1
+        }
+      },
+      "burgEmblems": {
+        "options": {
+          "size": 1
+        }
+      }
+    }
+  },
+  "fogging": {
+    "attrs": {
+      "opacity": 0.98,
+      "fill": "#1d4fc0",
+      "mask": "url(#fog)",
+      "filter": null
+    }
+  },
+  "frame": {
+    "attrs": {
+      "opacity": 1,
+      "filter": null
+    },
+    "options": {
+      "scale": 1,
+      "margin": 0,
+      "spacing": 0,
+      "corners": "square",
+      "cornerSize": 40,
+      "paper": "#0b0b10",
+      "paperOpacity": 1,
+      "mat": "#0b0b10",
+      "matOpacity": 1
+    },
+    "groups": {
+      "outer": {
+        "options": {
+          "show": true,
+          "type": "single",
+          "width": 4
+        },
+        "attrs": {
+          "stroke": "#0b0b10",
+          "stroke-dasharray": null
+        }
+      },
+      "trim": {
+        "options": {
+          "show": false,
+          "motif": "beads",
+          "sides": "both",
+          "width": 6,
+          "length": 1,
+          "gap": 0,
+          "shading": 0,
+          "ground": "#ffffff",
+          "groundOpacity": 0,
+          "accent": "#a83a26"
+        },
+        "attrs": {
+          "fill": "#ffffff",
+          "stroke": "#1a1a1a",
+          "stroke-width": 0.8
+        }
+      },
+      "band": {
+        "options": {
+          "show": true,
+          "motif": "squaresDiamonds",
+          "width": 17,
+          "length": 1.4,
+          "gap": 0,
+          "shading": 0,
+          "ground": "#2aa7dd",
+          "groundOpacity": 1,
+          "accent": "#ffd23f"
+        },
+        "attrs": {
+          "fill": "#d5262b",
+          "stroke": "#0b0b10",
+          "stroke-width": 2
+        }
+      },
+      "inner": {
+        "options": {
+          "show": true,
+          "type": "single",
+          "width": 4
+        },
+        "attrs": {
+          "stroke": "#0b0b10",
+          "stroke-dasharray": null
+        }
+      },
+      "scale": {
+        "options": {
+          "show": false,
+          "motif": "bars",
+          "width": 4,
+          "length": 2.5,
+          "gap": 0,
+          "shading": 0,
+          "ground": "#ffffff",
+          "groundOpacity": 1,
+          "accent": "#a83a26"
+        },
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        }
+      },
+      "corners": {
+        "options": {
+          "show": false,
+          "ornament": "weave",
+          "size": 2,
+          "plate": "square",
+          "ground": "#ffffff",
+          "groundOpacity": 1
+        },
+        "attrs": {
+          "fill": "#ffffff",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        }
+      },
+      "title": {
+        "options": {
+          "show": true,
+          "text": "",
+          "case": "none",
+          "position": "bottom-center",
+          "shift": 23,
+          "shape": "bracket",
+          "padding": 8,
+          "background": "#8f1420",
+          "backgroundOpacity": 1,
+          "line": "single",
+          "lineWidth": 4,
+          "lineColor": "#0b0b10"
+        },
+        "attrs": {
+          "font-family": "Metamorphous",
+          "font-size": "24px",
+          "fill": "#fff7dc",
+          "letter-spacing": 2
+        }
+      }
+    }
+  },
+  "goods": {
+    "groups": {
+      "goodsCells": {
+        "attrs": {
+          "opacity": 0.4,
+          "filter": null
+        },
+        "options": {
+          "render": true
+        }
+      },
+      "goodsIcons": {
+        "attrs": {
+          "opacity": 0.9,
+          "stroke": "#0b0b10",
+          "stroke-width": 0.1,
+          "filter": null
+        },
+        "options": {
+          "render": true,
+          "size": 2.5,
+          "circle": true
+        }
+      },
+      "goodsBurgs": {
+        "attrs": {
+          "opacity": 1,
+          "stroke": "#0b0b10",
+          "stroke-width": 0.1,
+          "filter": null
+        },
+        "options": {
+          "render": true,
+          "size": 3
+        }
+      },
+      "goodsTraffic": {
+        "attrs": {
+          "opacity": 0.7,
+          "stroke": "#808080",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "filter": null
+        },
+        "options": {
+          "render": false,
+          "size": 3
+        }
+      }
+    }
+  },
+  "grid": {
+    "attrs": {
+      "stroke": "#0b0b10",
+      "opacity": 0.5,
+      "stroke-width": 0.3,
+      "stroke-dasharray": null,
+      "stroke-linecap": null,
+      "transform": null,
+      "filter": null,
+      "mask": null
+    },
+    "options": {
+      "type": "pointyHex",
+      "scale": 1,
+      "dx": 0,
+      "dy": 0
+    },
+    "groups": {
+      "gridIndexes": {
+        "attrs": {
+          "opacity": null,
+          "fill": "#808080",
+          "font-family": "Arial",
+          "stroke": "#ffffff",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "filter": null,
+          "mask": null
+        },
+        "options": {
+          "show": false,
+          "size": 0.25,
+          "dx": 0,
+          "dy": -1
+        }
+      }
+    }
+  },
+  "heightmap": {
+    "groups": {
+      "landHeights": {
+        "attrs": {
+          "opacity": 1,
+          "filter": null,
+          "mask": "url(#land)"
+        },
+        "options": {
+          "scheme": "#8f1420,#e0572b,#ffb52b,#ffe36b,#4fc35a",
+          "terracing": 0,
+          "skip": 2,
+          "relax": 1,
+          "curve": "curveBasisClosed",
+          "contours": {
+            "mode": "off",
+            "interval": 200,
+            "color": "#0b0b10",
+            "width": 0.25,
+            "opacity": 0.4,
+            "fontSize": 0
+          },
+          "hachures": {
+            "mode": "off",
+            "density": 1,
+            "length": 1.2,
+            "width": 1.1,
+            "color": "#0b0b10",
+            "opacity": 0.6
+          }
+        }
+      },
+      "oceanHeights": {
+        "attrs": {
+          "opacity": 1,
+          "filter": null,
+          "mask": null
+        },
+        "options": {
+          "scheme": "#d9fbff,#6fe0ee,#2aa7dd,#1d4fc0,#122f7d",
+          "terracing": 0,
+          "skip": 0,
+          "relax": 1,
+          "curve": "curveBasisClosed",
+          "contours": {
+            "mode": "off",
+            "interval": 100,
+            "color": "#ffe08a",
+            "width": 0.25,
+            "opacity": 0.35,
+            "fontSize": 0
+          },
+          "hachures": {
+            "mode": "off",
+            "density": 1,
+            "length": 1,
+            "width": 1,
+            "color": "#ffe08a",
+            "opacity": 0.65
+          },
+          "render": false
+        }
+      }
+    }
+  },
+  "ice": {
+    "attrs": {
+      "opacity": 0.85,
+      "fill": "#e8f8ff",
+      "stroke": "#0b0b10",
+      "stroke-opacity": null,
+      "stroke-width": 0.3,
+      "stroke-dasharray": null,
+      "stroke-linecap": null,
+      "stroke-linejoin": null,
+      "filter": null
+    }
+  },
+  "koppen": {
+    "attrs": {
+      "opacity": null,
+      "filter": null,
+      "mask": "url(#land)"
+    }
+  },
+  "journeys": {
+    "attrs": {
+      "opacity": 1,
+      "stroke-width": 1.2,
+      "stroke-dasharray": "0",
+      "stroke-linecap": "round",
+      "filter": null,
+      "mask": null
+    },
+    "options": {
+      "arrows": false
+    }
+  },
+  "labels": {
+    "options": {
+      "zoomSize": "arithmetic"
+    },
+    "groups": {
+      "capital": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "6%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.15,
+          "style": "text-shadow: #0b0b10 1.5px 1.5px 0, #0b0b10 -1.5px 1.5px 0, #0b0b10 1.5px -1.5px 0, #0b0b10 -1.5px -1.5px 0; transform: translate(0em, -0.55em)",
+          "filter": null
+        }
+      },
+      "city": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "4.6%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.1,
+          "style": "text-shadow: #0b0b10 1.5px 1.5px 0, #0b0b10 -1.5px 1.5px 0, #0b0b10 1.5px -1.5px 0, #0b0b10 -1.5px -1.5px 0; transform: translate(0em, -0.6em)",
+          "filter": null
+        }
+      },
+      "town": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "3.4%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.05,
+          "style": "text-shadow: #0b0b10 1.05px 1.05px 0, #0b0b10 -1.05px 1.05px 0, #0b0b10 1.05px -1.05px 0, #0b0b10 -1.05px -1.05px 0; transform: translate(0em, -0.6em)",
+          "filter": null
+        }
+      },
+      "village": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "2.6%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.05,
+          "style": "text-shadow: #0b0b10 1.05px 1.05px 0, #0b0b10 -1.05px 1.05px 0, #0b0b10 1.05px -1.05px 0, #0b0b10 -1.05px -1.05px 0; transform: translate(0em, -0.6em)",
+          "filter": null
+        }
+      },
+      "hamlet": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "2.2%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.05,
+          "style": "text-shadow: #0b0b10 1.05px 1.05px 0, #0b0b10 -1.05px 1.05px 0, #0b0b10 1.05px -1.05px 0, #0b0b10 -1.05px -1.05px 0; transform: translate(0em, -0.6em)",
+          "filter": null
+        }
+      },
+      "fort": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "2.8%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.05,
+          "style": "text-shadow: #0b0b10 1.05px 1.05px 0, #0b0b10 -1.05px 1.05px 0, #0b0b10 1.05px -1.05px 0, #0b0b10 -1.05px -1.05px 0; transform: translate(0em, -0.6em)",
+          "filter": null
+        }
+      },
+      "monastery": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "2.6%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.05,
+          "style": "text-shadow: #0b0b10 1.05px 1.05px 0, #0b0b10 -1.05px 1.05px 0, #0b0b10 1.05px -1.05px 0, #0b0b10 -1.05px -1.05px 0; transform: translate(0em, -0.6em)",
+          "filter": null
+        }
+      },
+      "caravanserai": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "2.6%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.05,
+          "style": "text-shadow: #0b0b10 1.05px 1.05px 0, #0b0b10 -1.05px 1.05px 0, #0b0b10 1.05px -1.05px 0, #0b0b10 -1.05px -1.05px 0; transform: translate(0em, -0.6em)",
+          "filter": null
+        }
+      },
+      "trading_post": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "2.6%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.05,
+          "style": "text-shadow: #0b0b10 1.05px 1.05px 0, #0b0b10 -1.05px 1.05px 0, #0b0b10 1.05px -1.05px 0, #0b0b10 -1.05px -1.05px 0; transform: translate(0em, -0.6em)",
+          "filter": null
+        }
+      },
+      "state": {
+        "attrs": {
+          "opacity": 0.95,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "21%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 1,
+          "style": "text-shadow: #0b0b10 1.5px 1.5px 0, #0b0b10 -1.5px 1.5px 0, #0b0b10 1.5px -1.5px 0, #0b0b10 -1.5px -1.5px 0; text-transform: uppercase",
+          "filter": null
+        }
+      },
+      "province": {
+        "attrs": {
+          "opacity": 0.95,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "6%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.35,
+          "style": "text-shadow: #0b0b10 1.5px 1.5px 0, #0b0b10 -1.5px 1.5px 0, #0b0b10 1.5px -1.5px 0, #0b0b10 -1.5px -1.5px 0; text-transform: uppercase",
+          "filter": null
+        }
+      },
+      "route": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "2%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.1,
+          "style": "text-shadow: #0b0b10 1.05px 1.05px 0, #0b0b10 -1.05px 1.05px 0, #0b0b10 1.05px -1.05px 0, #0b0b10 -1.05px -1.05px 0",
+          "filter": null
+        }
+      },
+      "river": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "2%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.1,
+          "style": "text-shadow: #0b0b10 1.05px 1.05px 0, #0b0b10 -1.05px 1.05px 0, #0b0b10 1.05px -1.05px 0, #0b0b10 -1.05px -1.05px 0",
+          "filter": null
+        }
+      },
+      "added": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#fff7dc",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Metamorphous",
+          "font-size": "14%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 1,
+          "style": "text-shadow: #0b0b10 1.5px 1.5px 0, #0b0b10 -1.5px 1.5px 0, #0b0b10 1.5px -1.5px 0, #0b0b10 -1.5px -1.5px 0; text-transform: uppercase",
+          "filter": null
+        }
+      }
+    }
+  },
+  "lakes": {
+    "groups": {
+      "freshwater": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#2aa7dd",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0.8,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "filter": null
+        },
+        "options": {
+          "embellishment": "none",
+          "density": 1.6,
+          "length": 0.8,
+          "halo": 0.15,
+          "color": "#d07b46",
+          "width": 0.3,
+          "opacity": 0.9
+        }
+      },
+      "salt": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#2aa7dd",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0.8,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "filter": null
+        },
+        "options": {
+          "embellishment": "none",
+          "density": 1.6,
+          "length": 0.8,
+          "halo": 0.15,
+          "color": "#d07b46",
+          "width": 0.3,
+          "opacity": 0.9
+        }
+      },
+      "sinkhole": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#2aa7dd",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0.8,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "filter": null
+        },
+        "options": {
+          "embellishment": "none",
+          "density": 1.6,
+          "length": 0.8,
+          "halo": 0.15,
+          "color": "#d07b46",
+          "width": 0.3,
+          "opacity": 0.9
+        }
+      },
+      "frozen": {
+        "attrs": {
+          "opacity": 0.95,
+          "fill": "#e3eef0",
+          "fill-opacity": null,
+          "stroke": "#8fb4c0",
+          "stroke-opacity": null,
+          "stroke-width": 0.23,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "filter": null
+        },
+        "options": {
+          "embellishment": "none",
+          "density": 1,
+          "length": 1,
+          "halo": 0.2,
+          "color": "#000000",
+          "width": 0.3,
+          "opacity": 0.6
+        }
+      },
+      "lava": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#a5301c",
+          "fill-opacity": null,
+          "stroke": "#1a1210",
+          "stroke-opacity": null,
+          "stroke-width": 0.57,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "filter": null
+        },
+        "options": {
+          "embellishment": "none",
+          "density": 1,
+          "length": 1,
+          "halo": 0.2,
+          "color": "#000000",
+          "width": 0.3,
+          "opacity": 0.6
+        }
+      },
+      "dry": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#dcc79e",
+          "fill-opacity": null,
+          "stroke": "#8c6a48",
+          "stroke-opacity": null,
+          "stroke-width": 0.23,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "filter": null
+        },
+        "options": {
+          "embellishment": "none",
+          "density": 1,
+          "length": 1,
+          "halo": 0.2,
+          "color": "#000000",
+          "width": 0.3,
+          "opacity": 0.6
+        }
+      }
+    }
+  },
+  "landmass": {
+    "attrs": {
+      "opacity": null,
+      "fill": "#ffe9a8",
+      "filter": null
+    }
+  },
+  "legend": {
+    "attrs": {
+      "stroke": "#0b0b10",
+      "stroke-opacity": null,
+      "stroke-width": 1.5,
+      "stroke-dasharray": null,
+      "stroke-linecap": "butt",
+      "stroke-linejoin": null,
+      "fill": "#0b0b10",
+      "font-family": "Metamorphous",
+      "font-size": "14px"
+    },
+    "options": {
+      "columns": 8
+    },
+    "groups": {
+      "box": {
+        "attrs": {
+          "fill": "#fff3cf",
+          "fill-opacity": 0.95
+        }
+      }
+    }
+  },
+  "map": {
+    "attrs": {
+      "filter": null
+    }
+  },
+  "markers": {
+    "attrs": {
+      "opacity": null,
+      "filter": null
+    },
+    "options": {
+      "zoomSize": "geometric"
+    }
+  },
+  "markets": {
+    "attrs": {
+      "fill-opacity": 0,
+      "stroke-opacity": 1,
+      "stroke-width": 1,
+      "stroke-dasharray": null,
+      "stroke-linecap": null,
+      "stroke-linejoin": null,
+      "filter": null
+    },
+    "options": {
+      "size": 3,
+      "iconSize": 5,
+      "icon": "glyph-2696-fe0f"
+    }
+  },
+  "military": {
+    "attrs": {
+      "opacity": 1,
+      "fill-opacity": 1,
+      "stroke": "#0b0b10",
+      "stroke-opacity": null,
+      "stroke-width": 0.3,
+      "stroke-dasharray": null,
+      "stroke-linecap": null,
+      "stroke-linejoin": null,
+      "filter": null
+    },
+    "options": {
+      "boxSize": 3,
+      "showNames": false,
+      "zoomSize": "geometric"
+    }
+  },
+  "ocean": {
+    "options": {
+      "bands": {
+        "render": true,
+        "count": 1,
+        "spacing": 4,
+        "width": 0.45,
+        "color": "#0b0b10",
+        "shore": "#3fd0e6",
+        "shade": 0.75,
+        "opacity": 1
+      }
+    },
+    "groups": {
+      "base": {
+        "attrs": {
+          "fill": "#1d4fc0"
+        }
+      },
+      "pattern": {
+        "attrs": {
+          "href": "./images/leadlight.svg",
+          "opacity": 1
+        }
+      },
+      "oceanLayers": {
+        "attrs": {
+          "filter": null
+        },
+        "options": {
+          "outline": "none"
+        }
+      },
+      "oceanWaves": {
+        "attrs": {
+          "opacity": 0.4,
+          "stroke": "#e6f0ea",
+          "stroke-width": 0.45,
+          "stroke-dasharray": null,
+          "filter": null
+        },
+        "options": {
+          "render": false,
+          "type": "waves",
+          "density": 0.8,
+          "length": 1.1,
+          "reach": 4,
+          "halo": 0.5
+        }
+      }
+    }
+  },
+  "population": {
+    "attrs": {
+      "opacity": null,
+      "stroke-width": 1.6,
+      "stroke-dasharray": null,
+      "stroke-linecap": "butt",
+      "filter": null,
+      "mask": null
+    },
+    "options": {
+      "type": "bars",
+      "barHeight": 1
+    },
+    "groups": {
+      "rural": {
+        "attrs": {
+          "stroke": "#1d6480"
+        }
+      },
+      "urban": {
+        "attrs": {
+          "stroke": "#b9552c"
+        }
+      }
+    }
+  },
+  "precipitation": {
+    "attrs": {
+      "opacity": null,
+      "fill": "#2b8fe0",
+      "stroke": "#0b0b10",
+      "stroke-opacity": null,
+      "stroke-width": 0.1,
+      "stroke-dasharray": null,
+      "stroke-linecap": null,
+      "stroke-linejoin": null,
+      "filter": null,
+      "mask": null
+    },
+    "options": {
+      "mode": "circles"
+    }
+  },
+  "provinces": {
+    "attrs": {
+      "opacity": 0.85,
+      "filter": "url(#glass)"
+    }
+  },
+  "relief": {
+    "attrs": {
+      "opacity": 0.4,
+      "stroke": "#0b0b10",
+      "filter": "saturate(1.6) brightness(0.8)",
+      "mask": null
+    },
+    "options": {
+      "set": "simple",
+      "size": 1,
+      "density": 0.35
+    }
+  },
+  "religions": {
+    "attrs": {
+      "opacity": 0.85,
+      "stroke": "#0b0b10",
+      "stroke-opacity": null,
+      "stroke-width": 0.5,
+      "stroke-dasharray": null,
+      "stroke-linecap": null,
+      "stroke-linejoin": null,
+      "filter": "url(#glass)"
+    }
+  },
+  "rivers": {
+    "groups": {
+      "lava": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#a5301c",
+          "fill-opacity": null,
+          "stroke": null,
+          "stroke-opacity": null,
+          "stroke-width": null,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "filter": null
+        }
+      },
+      "dry": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#c9b48c",
+          "fill-opacity": null,
+          "stroke": null,
+          "stroke-opacity": null,
+          "stroke-width": null,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "filter": null
+        }
+      },
+      "frozen": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#bcd8e2",
+          "fill-opacity": null,
+          "stroke": null,
+          "stroke-opacity": null,
+          "stroke-width": null,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "filter": null
+        }
+      },
+      "regular": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#2b8fe0",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0.3,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "filter": null
+        }
+      }
+    }
+  },
+  "routes": {
+    "groups": {
+      "roads": {
+        "attrs": {
+          "opacity": 1,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0.5,
+          "stroke-dasharray": null,
+          "stroke-linecap": "round",
+          "stroke-linejoin": null,
+          "filter": null,
+          "mask": null
+        }
+      },
+      "trails": {
+        "attrs": {
+          "opacity": 1,
+          "stroke": "#0b0b10",
+          "stroke-opacity": null,
+          "stroke-width": 0.28,
+          "stroke-dasharray": null,
+          "stroke-linecap": "round",
+          "stroke-linejoin": null,
+          "filter": null,
+          "mask": null
+        }
+      },
+      "searoutes": {
+        "attrs": {
+          "opacity": 1,
+          "stroke": "#ffe08a",
+          "stroke-opacity": null,
+          "stroke-width": 0.4,
+          "stroke-dasharray": ".1 2",
+          "stroke-linecap": "round",
+          "stroke-linejoin": null,
+          "filter": null,
+          "mask": null
+        }
+      }
+    }
+  },
+  "rulers": {
+    "attrs": {
+      "opacity": null,
+      "stroke-width": 1.5,
+      "stroke-dasharray": "6 3",
+      "stroke-linecap": null,
+      "stroke": "#0b0b10",
+      "color": "#ffffff",
+      "data-labels": true,
+      "font-size": "20px",
+      "filter": null
+    }
+  },
+  "scaleBar": {
+    "attrs": {
+      "opacity": 1,
+      "fill": "#fff7dc",
+      "font-family": "Metamorphous",
+      "font-size": "11px"
+    },
+    "options": {
+      "barSize": 2.5,
+      "barColor": "#ffc72e",
+      "secondColor": "#36b0dc",
+      "label": "",
+      "x": 99,
+      "y": 99
+    },
+    "groups": {
+      "back": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#8f1420",
+          "fill-opacity": null,
+          "stroke": "#0b0b10",
+          "stroke-width": 3.5,
+          "filter": null
+        },
+        "options": {
+          "top": 23,
+          "right": 17,
+          "bottom": 17,
+          "left": 12
+        }
+      }
+    }
+  },
+  "states": {
+    "groups": {
+      "statesBody": {
+        "attrs": {
+          "opacity": 0.95,
+          "filter": "url(#glass)"
+        }
+      },
+      "statesHalo": {
+        "attrs": {
+          "opacity": 0,
+          "stroke-width": 0,
+          "filter": "blur(3px)"
+        }
+      }
+    }
+  },
+  "temperature": {
+    "attrs": {
+      "fill": "#0b0b10",
+      "fill-opacity": 0.5,
+      "font-size": "8px",
+      "stroke": null,
+      "stroke-opacity": null,
+      "stroke-width": 1.8,
+      "stroke-dasharray": null,
+      "stroke-linecap": null,
+      "stroke-linejoin": null,
+      "filter": null,
+      "mask": null
+    }
+  },
+  "texture": {
+    "attrs": {
+      "opacity": 0.3,
+      "filter": null,
+      "mask": "url(#land)"
+    },
+    "options": {
+      "href": "",
+      "x": 0,
+      "y": 0
+    }
+  },
+  "trade": {
+    "attrs": {
+      "opacity": 1,
+      "filter": null
+    }
+  },
+  "winds": {
+    "attrs": {
+      "opacity": 0.7
+    },
+    "options": {
+      "display": "animation",
+      "colorBy": "humidity",
+      "wet": "#1f4e79",
+      "dry": "#b5521b",
+      "shading": true,
+      "storms": "#5a3d8c",
+      "hurricanes": "#c0392b",
+      "calms": "#f2d24b",
+      "density": 1,
+      "length": 1,
+      "speed": 1,
+      "width": 1
+    }
+  },
+  "vignette": {
+    "attrs": {
+      "opacity": 0.45,
+      "fill": "#000000",
+      "mask": "url(#vignette-mask)",
+      "filter": null
+    },
+    "options": {
+      "x": "1%",
+      "y": "1.5%",
+      "width": "98%",
+      "height": "97%",
+      "rx": "2%",
+      "ry": "2%",
+      "filter": "blur(24px)"
+    }
+  },
+  "zones": {
+    "attrs": {
+      "opacity": 0.5,
+      "stroke": "#0b0b10",
+      "stroke-opacity": null,
+      "stroke-width": 0,
+      "stroke-dasharray": null,
+      "stroke-linecap": "butt",
+      "stroke-linejoin": null,
+      "filter": null,
+      "mask": null
+    }
+  }
+}

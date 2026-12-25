@@ -1,10 +1,11 @@
-// Biome rules: the land each biome is given at generation, by rules of Köppen class, height, temperature and precipitation. Opened from the Biomes Editor
+// Biome rules: the land each biome is given at generation, by rules of Köppen class, height, temperature, precipitation and water nearby. Opened from the Biomes Editor
 
-import type { BiomeRule as Rule } from "@/data/biomes";
+import { BIOME_WATERS, type BiomeWater, type BiomeRule as Rule } from "@/data/biomes";
 import { KOPPEN_CLASSES } from "@/data/koppen";
 import { Biomes } from "@/model/physical/biomes-generator";
 import { Dialog } from "@/ui/dialog/dialog";
 import { pickKoppen } from "@/ui/dialog/koppen-picker";
+import { pickLimitation } from "@/ui/dialog/limitation-picker";
 import { type EditorColumn, getRowId, initColumnVisibility, renderEditorHeader } from "@/ui/dialog/table";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -19,8 +20,15 @@ const COLUMNS: EditorColumn[] = [
   { key: "height", label: t("Height"), width: "7em", tip: t("Height range, 20 (sea level) to 100") },
   { key: "temp", label: t("Temperature"), width: "7em", tip: t("Temperature range in °C") },
   { key: "prec", label: t("Precipitation"), width: "9em", tip: t("Precipitation range in mm a year") },
+  { key: "water", label: t("Water"), width: "10em", tip: t("Water the cell touches, any of the picked") },
   { key: "actions", width: "2.6em", permanent: true }
 ];
+
+const WATERS: Record<BiomeWater, { name: string; color: string }> = {
+  ocean: { name: t("Ocean"), color: "#466eab" },
+  lake: { name: t("Lake"), color: "#a6c1fd" },
+  river: { name: t("River"), color: "#5d97bb" }
+};
 
 const STYLE = /* css */ `
   #${DIALOG_ID} .states { align-items: start; }
@@ -32,7 +40,8 @@ const STYLE = /* css */ `
   #${DIALOG_ID} .states [data-col="actions"] { gap: .2em; }
   #${DIALOG_ID} .biomeKoppen { flex-wrap: wrap; gap: 0 .7em; white-space: normal; cursor: pointer; }
   #${DIALOG_ID} .biomeKoppen > span { display: inline-flex; align-items: center; gap: .25em; }
-  #${DIALOG_ID} .biomeKoppen > i { opacity: .5; }
+  #${DIALOG_ID} .biomeKoppen > i, #${DIALOG_ID} .biomeWater > i { opacity: .5; }
+  #${DIALOG_ID} .biomeWater { white-space: normal; cursor: pointer; }
 `;
 
 type Range = "height" | "temp" | "prec";
@@ -105,15 +114,16 @@ class BiomeRulesController {
               return `<span data-tip="${sentences(`${code}: ${name}`, clickToChange)}"><fill-box fill="${color}" size=".8em" disabled></fill-box>${code}</span>`;
             })
             .join("");
-          const noClasses = isRule || rules.length ? `<i>${t("Any")}</i>` : "—";
+          const noLimit = isRule || rules.length ? `<i>${t("Any")}</i>` : "—";
           const tip = isRule || rules.length ? COLUMNS[1].tip! : t("The biome has no rules: it is only painted");
           const biome = `<fill-box fill="${color}" size=".9em" disabled></fill-box><span>${escapeHtml(name)}</span>`;
           return /* html */ `<div class="states" data-id="${i}" data-rule="${index}">
             <div data-col="biome">${index ? "" : biome}</div>
-            <div data-col="koppen" class="biomeKoppen" data-tip="${sentences(tip, clickToChange)}">${classes ?? noClasses}</div>
+            <div data-col="koppen" class="biomeKoppen" data-tip="${sentences(tip, clickToChange)}">${classes ?? noLimit}</div>
             <div data-col="height" data-tip="${sentences(COLUMNS[2].tip!, emptyIsOpen)}">${range("height", rule, `min="${Biomes.is(i, "water") ? 0 : 20}" max="100"`)}</div>
             <div data-col="temp" data-tip="${sentences(COLUMNS[3].tip!, emptyIsOpen)}">${range("temp", rule)}</div>
             <div data-col="prec" data-tip="${sentences(COLUMNS[4].tip!, emptyIsOpen)}">${range("prec", rule, 'min="0"')}</div>
+            <div data-col="water" class="biomeWater" data-tip="${sentences(COLUMNS[5].tip!, clickToChange)}">${rule.water?.map(water => WATERS[water].name).join(", ") ?? noLimit}</div>
             <div data-col="actions">
               ${isRule ? `<span class="icon-trash-empty pointer" data-tip="${t("Remove rule")}"></span>` : ""}
               ${index === lines.length - 1 && isRule ? `<span class="icon-plus pointer" data-tip="${t("Add one more rule: the biome is given the land of any of its rules")}"></span>` : ""}
@@ -159,6 +169,7 @@ class BiomeRulesController {
   private readonly click = (event: Event): void => {
     const target = event.target as HTMLElement;
     if (target.closest(".biomeKoppen")) this.pickClasses(target);
+    else if (target.closest(".biomeWater")) this.pickWater(target);
     else if (target.closest(".icon-plus")) this.addLine(getRowId(target));
     else if (target.closest(".icon-trash-empty")) this.removeRule(target);
   };
@@ -171,16 +182,33 @@ class BiomeRulesController {
       heading: `${name}: ${t("Köppen classes the biome is given")}`,
       allowed: rules?.[index]?.koppen,
       exact: true,
-      onApply: codes => {
-        const row = ensureEl(`${DIALOG_ID}Body`).querySelector<HTMLElement>(
-          `[data-id="${biomeId}"][data-rule="${index}"]`
-        );
-        if (!row) return;
-        this.set(row, rule => {
+      onApply: codes =>
+        this.setPicked(biomeId, index, rule => {
           rule.koppen = codes;
-        });
-      }
+        })
     });
+  }
+
+  private pickWater(line: HTMLElement): void {
+    const { biomeId, index } = this.getLine(line);
+    const { name, rules } = options.map.biomes[biomeId];
+    pickLimitation({
+      title: t("Limit rule"),
+      heading: `${name}: ${COLUMNS[5].tip}`,
+      items: BIOME_WATERS.map((water, i) => ({ i: i + 1, ...WATERS[water] })),
+      allowed: rules?.[index]?.water?.map(water => BIOME_WATERS.indexOf(water) + 1),
+      exact: true,
+      onApply: picked =>
+        this.setPicked(biomeId, index, rule => {
+          rule.water = BIOME_WATERS.filter((_, i) => picked.includes(i + 1));
+        })
+    });
+  }
+
+  /** a rule edited from a picker, if its line is still there */
+  private setPicked(biomeId: number, index: number, edit: (rule: Rule) => void): void {
+    const row = ensureEl(`${DIALOG_ID}Body`).querySelector<HTMLElement>(`[data-id="${biomeId}"][data-rule="${index}"]`);
+    if (row) this.set(row, edit);
   }
 
   private addLine(biomeId: number): void {

@@ -175,6 +175,12 @@ Note: Generator uses pop-up window to download files. Please ensure your browser
 
 There is also a buttons to download a zip of several tiles (in a separate png file) of the map. After click the tile button, a new window will pop up, allowing the user to select number of Columns and Rows.
 
+### Export Atlas page
+
+A one-page sheet on a state, a province or a burg, or on all of them at once: arms, main figures, a big map as it looks now and small thematic maps. Open it from the Export menu or with the print button in the State, Province and Burg editors, and choose what the page holds.
+
+Save it as **.png** or **.html**, or **Print** it. To get a PDF, press **Print** and choose _Save as PDF_ instead of a printer.
+
 ### Export to GeoJSON
 
 There are several buttons for downloading data in GeoJSON format: cells, routes, rivers, markers, or zones.
@@ -233,7 +239,7 @@ For example, the "Rivers" layer will display the rivers on the map. Clicking aga
 
 Some full-map layers, such as Heightmap, Biomes, and Texture, compete for the same visual area; opacity, clipping, and layer order determine how they combine.
 
-The sort button at the end of the *Layers preset* row opens the layer order, where you drag the layers to change their display order.
+The sort button at the end of the _Layers preset_ row opens the layer order, where you drag the layers to change their display order.
 
 When a certain layer is pressed, and you hover over some element in the map that is relevant to the layer, the lower label will display relevant information. For example, if the Heightmap layer is on, hovering over a cell will display its height.
 
@@ -297,7 +303,7 @@ Biomes, their colors, habitability and movement cost can be edited in the Biomes
 
 Hills, mountains and any other relief placed by elevation follow the relief rules, opened with the mountain button in the Biomes Editor or the Relief Editor. Each rule has a height range, an optional temperature range in °C (an empty bound is open), the biomes it applies to (all by default, so e.g. desert hills can differ from forest hills), an icon size that grows with height, and its own relief pool. A land cell takes the first rule it matches, top to bottom (drag a rule by its handle to reorder); a cell no rule claims takes its biome's pool. Click a rule's relief to edit its pool, the size of each entry and the rule's size range; its sample grows the icons from the rule's lowest height on the left to its highest on the right. Rules are kept when a new map is generated. Editing them changes nothing on the map until you press the re-place button, which re-places the relief on every cell a rule claims.
 
-In general, the biomes are derived from the topographical map (which can be edited in tools or options), and from the temperature and precipitation (which can be edited in the Climate Editor: Options → Configure → Climate). The **Biome Rules** button of the Biomes Editor opens the rules of each biome: the land it is given when biomes are generated. A biome has one or more rules and is given the land that meets any of them. A rule can ask for Köppen climate classes, a height range, a temperature range in °C and a precipitation range in mm a year (an empty bound is open), and the land must meet all the rule asks for. Press the plus on the last line of a biome to add one more rule and the bin to remove one: so a biome can ask for more rain in a warmer climate. By default each biome has the climate classes that suit it, and the grass, rainforest and wetland biomes also a precipitation range, so the biomes follow the climate and its dry and wet ends differ. Where land meets the rules of several biomes, the rule that asks the most wins (so wetland, which asks for low, wet and unfrozen ground, beats the forest of that climate), and of equals the later one, so a custom biome beats a default one that asks for as much. Land that meets none becomes grassland, and a biome without rules is never generated: you can only paint it. Give a custom biome rules to have it generated. Editing the rules changes nothing on the map until you press Apply, which re-defines the biomes of all cells. The rules are saved with the map and kept for the next one.
+In general, the biomes are derived from the topographical map (which can be edited in tools or options), and from the temperature and precipitation (which can be edited in the Climate Editor: Options → Configure → Climate). The **Biome Rules** button of the Biomes Editor opens the rules of each biome: the land it is given when biomes are generated. A biome has one or more rules and is given the land that meets any of them. A rule can ask for Köppen climate classes, a height range, a temperature range in °C a precipitation range in mm a year (an empty bound is open) and water the cell touches: an ocean or a lake beside it or a river through it, any of those you pick. The land must meet all the rule asks for. For example, a mangrove biome can ask for hot, low and wet land by the ocean, and a floodplain for low land with a river. Press the plus on the last line of a biome to add one more rule and the bin to remove one: so a biome can ask for more rain in a warmer climate. By default each biome has the climate classes that suit it, and the grass, rainforest and wetland biomes also a precipitation range, so the biomes follow the climate and its dry and wet ends differ. Where land meets the rules of several biomes, the rule that asks the most wins (so wetland, which asks for low, wet and unfrozen ground, beats the forest of that climate), and of equals the later one, so a custom biome beats a default one that asks for as much. Land that meets none becomes grassland, and a biome without rules is never generated: you can only paint it. Give a custom biome rules to have it generated. Editing the rules changes nothing on the map until you press Apply, which re-defines the biomes of all cells. The rules are saved with the map and kept for the next one.
 
 Turn on the **Köppen** layer to see the Köppen climate class of the land. Tools → **Köppen** opens the Köppen Classes Overview, which lists the classes with their cells, area and population and has buttons for the legend, percentages and CSV export. The classes follow the standard Köppen–Geiger definitions and cannot be edited: they are a way to look at the climate, and what the biome rules read.
 
@@ -445,7 +451,7 @@ The preset button shows the current preset and allows you to choose a set of des
 
 Each of those sets defines its design settings for each of the elements, for example the ancient preset defines the texture of the land to be with the image setting to be ancient small, and the Clipping setting to be No clipping.
 
-Available presets: default, ancient, gloom, pale, light, watercolor, clean, atlas, darkSeas, cyberpunk, night, monochrome, ink, cinderwood and frostbite. The **+** button saves the current style as a custom preset.
+Available presets: Default, Ink, Ancient, Cinderwood, Clean, Atlas, Light, Pale, Watercolor, Frostbite, Gloom, Dark Seas, Cyberpunk, Night, Monochrome, Manuscript, Mosaic, Stained Glass, Terracotta, Comic, Blueprint, Chalkboard, Notebook, Granite, Deco, Blossom, Porcelain, Paper Cut, Embroidery and Starlight. The **+** button saves the current style as a custom preset.
 
 Clicking the preset button opens the **Style presets** dialog: a gallery with a screenshot of every system preset (all rendered from the same map), the current one outlined. Clicking a card applies the preset, and the dialog stays open. Custom presets are listed with a neutral tile; hover one and click its trash button to remove it.
 

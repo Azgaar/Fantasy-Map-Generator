@@ -1,19 +1,20 @@
 import { select } from "d3";
+import { Layers } from "@/renderers/layers";
+import { createEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 
 const GROUP_ID = "markerRadiusRing";
 
-function ensureGroup() {
-  const existing = select<SVGGElement, unknown>(`#${GROUP_ID}`);
-  if (!existing.empty()) return existing;
-  return select<SVGGElement, unknown>("#viewbox")
-    .append<SVGGElement>("g")
-    .attr("id", GROUP_ID)
-    .attr("pointer-events", "none");
+function ensureGroup(): SVGGElement {
+  const existing = findEl<SVGGElement>(GROUP_ID);
+  if (existing) return existing;
+  const group = createEl<SVGGElement>("g", GROUP_ID, { "pointer-events": "none" });
+  Layers.get("debug").getEl().after(group);
+  return group;
 }
 
 export function drawMarkerRadius(x: number, y: number, radiusPx: number, color = "#d4351c"): void {
-  const group = ensureGroup();
+  const group = select(ensureGroup());
   group.selectAll("*").remove();
 
   group

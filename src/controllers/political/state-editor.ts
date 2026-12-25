@@ -27,8 +27,8 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, noteButton, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { EconomyTerms, prosperityLevel, renderProsperityPercent, tone } from "@/ui/economy-view";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
+import { Camera } from "@/ui/map/camera";
 import { highlightElement } from "@/ui/map/highlight";
-import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { getAdjective } from "@/utils/language-utils";
@@ -113,6 +113,7 @@ function renderDialog(): void {
       <button id="stateEditorLocate" data-tip="${t("Locate on map")}" class="icon-target"></button>
       <button id="stateEditorFocus" data-tip="${t("Toggle state focus")}" class="icon-pin"></button>
       ${noteButton("stateEditorNotes", t("Edit free text notes (legend)"))}
+      <button id="stateEditorAtlas" data-tip="${t("Export Atlas page")}" class="icon-print"></button>
       <button id="stateEditorLock" class="icon-lock-open" data-lock-tip></button>
       <button id="stateEditorRemove" data-tip="${t("Remove")}" data-shortcut="Delete" class="icon-trash fastDelete" style="margin-left: auto"></button>
     </div>
@@ -137,6 +138,7 @@ function renderDialog(): void {
     "click",
     () => void Controllers.NotesEditor.open({ type: "state", id: stateId })
   );
+  ensureEl("stateEditorAtlas").addEventListener("click", () => void Controllers.AtlasExporter.open("state", stateId));
   ensureEl("stateEditorLock").addEventListener("click", toggleLock);
   ensureEl("stateEditorRemove").addEventListener("click", () => remove(stateId));
 }
@@ -619,7 +621,7 @@ function changeColor(this: FillBoxElement): void {
 
 function zoomToCapital(): void {
   const { x, y } = pack.burgs[getState().capital];
-  zoomTo(x, y, 8, 2000);
+  Camera.zoomTo(x, y, 8, 2000);
 }
 
 function changeCulture(culture: number): void {

@@ -15,7 +15,7 @@ import "@/ui/status-line";
 import "@/ui/hover-tooltip";
 import "@/ui/toasts";
 import "@/ui/map/map-tooltip";
-import "@/ui/map/zoom";
+import "@/ui/map/camera";
 import "@/ui/map/viewbox-events";
 import "./hotkeys";
 import "@/renderers/layers";

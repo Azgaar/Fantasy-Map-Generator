@@ -1,6 +1,7 @@
 import Quill, { Delta, type Range } from "quill";
 import { BlockEmbed } from "quill/blots/block";
 import { FontStyle } from "quill/formats/font";
+import Link from "quill/formats/link";
 import type Table from "quill/modules/table";
 import { ICONS } from "@/data/icons-list";
 import { toast } from "@/ui/toasts";
@@ -14,6 +15,7 @@ Quill.register("formats/align", Quill.import("attributors/style/align"), true);
 Quill.register("formats/size", new StyleAttributor("size", "font-size", { scope: Scope.INLINE }), true);
 FontStyle.whitelist = undefined;
 Quill.register("formats/font", FontStyle, true);
+Link.PROTOCOL_WHITELIST.push("obsidian"); // Quill turns a link of any other scheme into about:blank
 
 class Divider extends BlockEmbed {
   static blotName = "divider";

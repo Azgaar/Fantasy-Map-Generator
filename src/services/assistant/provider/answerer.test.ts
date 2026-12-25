@@ -140,6 +140,44 @@ it("shortens tool results from earlier questions before the next request", async
   expect(chat.messages[2].content[0]).toMatchObject({ content: "[Earlier tool result shortened]" });
 });
 
+it("never sends Claude's thinking back after a change to what came before it", async () => {
+  type Sent = { type: string; signature?: string };
+  const prefix = (messages: { content: Sent[] }[]) =>
+    JSON.stringify(messages.map(({ content }) => content.filter(block => block.type !== "thinking")));
+  let kept = 0;
+  let step = 0;
+  // Signs each thought over the messages before it and checks the ones sent back, as the API does
+  completeMock.mockImplementation(async ({ messages }: { messages: { content: Sent[] }[] }) => {
+    messages.forEach((message, index) => {
+      for (const block of message.content) {
+        if (block.type !== "thinking") continue;
+        kept++;
+        expect(block.signature).toBe(prefix(messages.slice(0, index)));
+      }
+    });
+    step++;
+    const reply =
+      step % 5 ? { type: "tool_use", id: `${step}`, name: "big", input: {} } : { type: "text", text: "Done" };
+    return {
+      content: [{ type: "thinking", thinking: "", signature: prefix(messages) }, reply],
+      usage: { input: 1, output: 1, cached: 0 }
+    };
+  });
+  const big = {
+    status: "Reading",
+    definition: { name: "big", description: "", input_schema: {} },
+    handle: async () => ({ content: "x".repeat(12_000) })
+  };
+  const chat = newChat();
+  for (const question of ["First", "Second"])
+    await askProvider(chat, question, () => {}, new AbortController().signal, {
+      tools: [big],
+      context: async () => "map"
+    });
+  expect(step).toBe(10);
+  expect(kept).toBeGreaterThan(0); // thinking stays while nothing before it changes
+});
+
 const LOOK = { type: "tool_use", id: "look1", name: "look", input: {} };
 const imageTool = {
   status: "Looking",

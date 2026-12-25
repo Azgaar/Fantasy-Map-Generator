@@ -1,8 +1,7 @@
-// Global layers registry: owns layers list, order, and svg skeleton
+// Global layers registry: owns the layers list, their order and the stack of their elements
 import { Icons } from "@/model/icons";
 import { drawBiomes } from "@/renderers/draw-biomes";
 import { drawBorders } from "@/renderers/draw-borders";
-import { drawBurgIcons, getBurgIconSets } from "@/renderers/draw-burg-icons";
 import { drawCells } from "@/renderers/draw-cells";
 import { drawCoastline } from "@/renderers/draw-coastline";
 import { drawCoordinates } from "@/renderers/draw-coordinates";
@@ -17,15 +16,12 @@ import { drawKoppen, removeKoppen } from "@/renderers/draw-koppen";
 import { drawLakes } from "@/renderers/draw-lakes";
 import { drawLandmass } from "@/renderers/draw-landmass";
 import { redrawLegend } from "@/renderers/draw-legend";
-import { drawMarkers } from "@/renderers/draw-markers";
 import { drawMarkets, removeMarkets } from "@/renderers/draw-markets";
 import { drawMeasurers } from "@/renderers/draw-measurers";
 import { drawMilitary } from "@/renderers/draw-military";
-import { drawOcean, removeOcean } from "@/renderers/draw-ocean";
 import { drawPopulation } from "@/renderers/draw-population";
 import { drawPrecipitation } from "@/renderers/draw-precipitation";
 import { drawProvinces } from "@/renderers/draw-provinces";
-import { drawRelief, getReliefIconSets, removeRelief } from "@/renderers/draw-relief-icons";
 import { drawReligions } from "@/renderers/draw-religions";
 import { drawRivers, removeRivers } from "@/renderers/draw-rivers";
 import { drawRoutes, removeRoutes } from "@/renderers/draw-routes";
@@ -35,11 +31,17 @@ import { drawTemperature } from "@/renderers/draw-temperature";
 import { drawTexture } from "@/renderers/draw-texture";
 import { drawVignette } from "@/renderers/draw-vignette";
 import { drawZones } from "@/renderers/draw-zones";
+import { drawFrame, fitInFrame, removeFrame } from "@/renderers/frame/draw-frame";
 import { drawHeightmap } from "@/renderers/heightmap/draw-heightmap";
+import { BurgIcons } from "@/renderers/icons/burg-icons";
+import { MarkerIcons } from "@/renderers/icons/marker-icons";
+import { ReliefIcons } from "@/renderers/icons/relief-icons";
 import { INDEXES_ATTRS } from "@/renderers/indexes";
 import { drawLabels, removeLabels } from "@/renderers/labels/labels-renderer";
+import { OceanCanvas } from "@/renderers/ocean/ocean-canvas";
 import { drawFogging } from "@/renderers/overlays/fogging";
 import { TradeAnimation } from "@/renderers/trade-animation";
+import type { Point } from "@/types/global";
 import { log } from "@/utils/logger";
 import { createEl, ensureEl, findEl } from "@/utils/node-utils";
 import { Layer } from "./layer";
@@ -60,28 +62,55 @@ export class LayersRegistry<Id extends string = string> {
     this.defaultOrder = layers.map(layer => layer.id);
   }
 
-  /** create missing layer groups, order them by registration order and apply the current state */
+  /** create missing layer elements, stack them in registration order and apply the current state */
   init(): void {
     for (const layer of this.layers) {
-      const { parent, attrs } = layer.params;
-
-      let group = findEl<SVGGElement>(layer.id);
-      if (!group) group = createEl<SVGGElement>("g", layer.id);
-      group.dataset.layer = layer.id; // styles address layers by data-layer, not element id
-      for (const [name, value] of Object.entries(attrs ?? {})) group.setAttribute(name, value);
-      ensureEl(parent).append(group);
-
-      for (const { id, tag, attrs } of layer.children) {
-        let child = group.querySelector<SVGElement>(`#${id}`);
-        if (!child) {
-          child = createEl<SVGElement>(tag, id, attrs);
-          group.append(child);
-        }
-        child.dataset.group = id;
-      }
-
-      this.setVisible(group, this.active.has(layer.id));
+      ensureEl(layer.parent).append(layer.mount());
+      this.setVisible(layer, this.active.has(layer.id));
     }
+  }
+
+  /** put the camera on every layer that follows it */
+  setCamera({ x, y, scale }: { x: number; y: number; scale: number }): void {
+    const transform = `translate(${x} ${y}) scale(${scale})`;
+    for (const layer of this.layers) {
+      if (layer.parent !== "viewbox") continue;
+      layer.find()?.parentElement?.setAttribute("transform", transform);
+      if (this.active.has(layer.id)) layer.canvas?.paint();
+    }
+  }
+
+  /** let the browser hit what the canvas layers show at a map point; false when it can already */
+  standIn(place: Point | string): boolean {
+    const canvases = this.layers.filter(layer => this.active.has(layer.id)).flatMap(({ canvas }) => canvas ?? []);
+    return canvases.map(canvas => canvas.standIn?.(place)).some(Boolean);
+  }
+
+  /** the element of a map object; one that is drawn on a canvas gets a stand-in */
+  findElement(id: string): Element | null {
+    if (!findEl(id)) this.standIn(id);
+    return findEl(id);
+  }
+
+  /** a copy of the map as one svg: the shared defs, the layers that are on and one camera over the ones that follow it */
+  toSvg({ x, y, scale, width, height }: { x: number; y: number; scale: number; width: number; height: number }) {
+    const svg = createEl<SVGSVGElement>("svg", "fantasyMap", { width: String(width), height: String(height) });
+    svg.setAttribute("version", "1.1");
+    svg.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns:xlink", "http://www.w3.org/1999/xlink");
+    svg.dataset.layer = "map";
+    if (styles.map.attrs.filter) svg.setAttribute("filter", styles.map.attrs.filter);
+
+    const viewbox = createEl("g", "viewbox", { transform: `translate(${x} ${y}) scale(${scale})` });
+    const shapeRendering = ensureEl("viewbox").style.shapeRendering;
+    if (shapeRendering) viewbox.setAttribute("shape-rendering", shapeRendering);
+
+    svg.append(ensureEl("mapDefs").querySelector("defs")!.cloneNode(true), viewbox);
+    for (const layer of this.layers) {
+      if (!this.active.has(layer.id)) continue;
+      const drawn = layer.find()?.parentElement?.children ?? [layer.createGroup()]; // an editor may draw next to the group
+      for (const group of drawn) (layer.parent === "viewbox" ? viewbox : svg).append(group.cloneNode(true));
+    }
+    return svg;
   }
 
   get all(): readonly Layer<Id>[] {
@@ -233,7 +262,7 @@ export class LayersRegistry<Id extends string = string> {
       if (!ids.includes(layer.id)) continue;
 
       on ? this.active.add(layer.id) : this.active.delete(layer.id);
-      this.setVisible(layer.getEl(), on);
+      this.setVisible(layer, on);
 
       if (on) continue;
       if (layer.params.erase) layer.params.erase(layer);
@@ -247,8 +276,8 @@ export class LayersRegistry<Id extends string = string> {
 
   /** default teardown: drop the content, keeping the declared skeleton */
   private eraseContent(layer: Layer<Id>): void {
-    const group = findEl<SVGGElement>(layer.id);
-    if (!group) return; // an incomplete SVG has no content to clear for this layer
+    const group = layer.find();
+    if (!group) return; // an incomplete map has no content to clear for this layer
     const declared = layer.children.map(child => child.id);
     for (const child of Array.from(group.children)) {
       if (declared.includes(child.id)) child.replaceChildren();
@@ -256,24 +285,20 @@ export class LayersRegistry<Id extends string = string> {
     }
   }
 
-  /** write visibility, dropping the style attribute when it carries nothing else: keeps the saved svg clean */
-  private setVisible(element: SVGGElement, visible: boolean): void {
-    element.style.display = visible ? "" : "none";
-    if (!element.getAttribute("style")) element.removeAttribute("style");
+  private setVisible(layer: Layer<Id>, visible: boolean): void {
+    layer.mount().style.display = visible ? "" : "none";
   }
 }
-
-const FLOW_ATTRS = { fill: "none", "pointer-events": "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
 
 // this order is the z-order, the init order and the draw order
 const mapLayers = [
   new Layer({
     id: "ocean",
     parent: "viewbox",
-    children: ["oceanLayers", "oceanPattern", "oceanWaves", "oceanBands"].map(id => ({ id, tag: "g" })),
     permanent: true,
-    draw: drawOcean,
-    erase: removeOcean
+    canvas: OceanCanvas,
+    draw: layer => OceanCanvas.draw(layer),
+    erase: () => OceanCanvas.clear()
   }),
   new Layer({ id: "landmass", parent: "viewbox", permanent: true, keepContent: true, draw: drawLandmass }),
   new Layer({ id: "texture", parent: "viewbox", draw: drawTexture }),
@@ -322,11 +347,12 @@ const mapLayers = [
   }),
   new Layer({ id: "rivers", parent: "viewbox", draw: drawRivers, erase: removeRivers }),
   new Layer({
-    id: "relief",
+    id: ReliefIcons.id,
     parent: "viewbox",
-    icons: getReliefIconSets,
-    draw: drawRelief,
-    erase: removeRelief
+    icons: () => ReliefIcons.getIconSets(),
+    canvas: ReliefIcons,
+    draw: layer => void ReliefIcons.draw(layer),
+    erase: () => ReliefIcons.clear()
   }),
   new Layer({ id: "religions", parent: "viewbox", draw: drawReligions }),
   new Layer({ id: "cultures", parent: "viewbox", draw: drawCultures }),
@@ -382,8 +408,20 @@ const mapLayers = [
   }),
   new Layer({ id: "temperature", parent: "viewbox", draw: drawTemperature }),
   new Layer({ id: "precipitation", parent: "viewbox", draw: drawPrecipitation }),
-  new Layer({ id: "winds", parent: "viewbox", attrs: FLOW_ATTRS, draw: drawFlow, erase: removeFlow }),
-  new Layer({ id: "currents", parent: "viewbox", attrs: FLOW_ATTRS, draw: drawFlow, erase: removeFlow }),
+  new Layer({
+    id: "winds",
+    parent: "viewbox",
+    attrs: { fill: "none", "pointer-events": "none", "stroke-linecap": "round", "stroke-linejoin": "round" },
+    draw: drawFlow,
+    erase: removeFlow
+  }),
+  new Layer({
+    id: "currents",
+    parent: "viewbox",
+    attrs: { fill: "none", "pointer-events": "none", "stroke-linecap": "round", "stroke-linejoin": "round" },
+    draw: drawFlow,
+    erase: removeFlow
+  }),
   new Layer({
     id: "population",
     parent: "viewbox",
@@ -397,7 +435,14 @@ const mapLayers = [
     draw: drawEmblems,
     erase: removeEmblems
   }),
-  new Layer({ id: "burgIcons", parent: "viewbox", icons: getBurgIconSets, draw: drawBurgIcons }),
+  new Layer({
+    id: BurgIcons.id,
+    parent: "viewbox",
+    icons: () => BurgIcons.getIconSets(),
+    canvas: BurgIcons,
+    draw: layer => void BurgIcons.draw(layer),
+    erase: () => BurgIcons.clear()
+  }),
   new Layer({
     id: "labels",
     parent: "viewbox",
@@ -406,11 +451,24 @@ const mapLayers = [
   }),
   new Layer({ id: "military", parent: "viewbox", draw: drawMilitary }),
   new Layer({ id: "fogging", parent: "viewbox", attrs: { mask: "url(#fog)" }, permanent: true, draw: drawFogging }),
-  new Layer({ id: "markers", parent: "viewbox", draw: drawMarkers }),
+  new Layer({
+    id: MarkerIcons.id,
+    parent: "viewbox",
+    icons: () => MarkerIcons.getIconSets(),
+    canvas: MarkerIcons,
+    draw: layer => void MarkerIcons.draw(layer),
+    erase: () => MarkerIcons.clear()
+  }),
   new Layer({ id: "journeys", parent: "viewbox", draw: drawJourneys }),
   new Layer({ id: "rulers", parent: "viewbox", draw: drawMeasurers }),
   new Layer({ id: "debug", parent: "viewbox", permanent: true, keepContent: true }),
-  new Layer({ id: "scaleBar", parent: "map", draw: () => drawScaleBar(), erase: removeScaleBar }),
+  new Layer({
+    id: "scaleBar",
+    parent: "map",
+    children: [{ id: "scaleBarBack", tag: "rect", attrs: { "data-group": "back" } }],
+    draw: () => drawScaleBar(),
+    erase: removeScaleBar
+  }),
   new Layer({
     id: "vignette",
     parent: "map",
@@ -418,9 +476,25 @@ const mapLayers = [
     keepContent: true,
     draw: drawVignette
   }),
+  new Layer({
+    id: "frame",
+    parent: "map",
+    children: ["paper", "trim", "band", "scale", "outer", "inner", "corners", "title"].map(group => ({
+      id: `frame${group[0].toUpperCase()}${group.slice(1)}`,
+      tag: "g",
+      attrs: { "data-group": group, ...(group === "title" && { "pointer-events": "all", cursor: "pointer" }) }
+    })),
+    draw: layer => {
+      drawFrame(layer);
+      fitInFrame();
+    },
+    erase: layer => {
+      removeFrame(layer);
+      fitInFrame();
+    }
+  }),
   new Layer({ id: "legend", parent: "map", permanent: true, keepContent: true, draw: redrawLegend })
 ];
 
 export type LayerId = (typeof mapLayers)[number]["id"];
-
 export const Layers = new LayersRegistry(mapLayers);

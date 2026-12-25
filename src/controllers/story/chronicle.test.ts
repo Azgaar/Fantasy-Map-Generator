@@ -38,7 +38,7 @@ vi.mock("@/ui/map/map-placement", () => ({
   },
   stopMapPlacement: () => placement.stop()
 }));
-vi.mock("d3", async original => ({ ...(await original<object>()), pointer: () => [10, 20] }));
+vi.mock("@/ui/map/map-pointer", () => ({ getMapPoint: () => [10, 20] }));
 
 import { Pack } from "@/model/graph/pack-generator";
 import { Events, type MapEvent } from "@/model/story/events";

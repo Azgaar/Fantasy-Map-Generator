@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { BATTLE_SPEEDS, MAX_FORTUNE, PAUSE_EVENTS, type PauseEvent } from "@/data/battle-options";
-import { BIOME_TYPES, type Biome } from "@/data/biomes";
+import { BIOME_TYPES, BIOME_WATERS, type Biome } from "@/data/biomes";
 import { CULTURE_SETS } from "@/data/culture-sets";
 import { MAX_DENSITY, MIN_DENSITY } from "@/data/graph-density";
 import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
@@ -16,94 +16,11 @@ import type { NameBase } from "@/types/names";
 import { DEBUG_MODES, log } from "@/utils/logger";
 import { count, degrees, hexColor, ids, nonNegative, percent, positive, ratio } from "@/utils/schema-utils";
 
-/** the map edit modes: while one is on, other editors, saving and regeneration stay off */
-const EDIT_MODES = [
-  "heightmap",
-  "paint",
-  "addState",
-  "addReligion",
-  "addCulture",
-  "addProvince",
-  "battle",
-  "assignGoods",
-  "addMarket",
-  "annex",
-  "wrap"
-] as const;
-
 /** the burg request at its maximum stands for "as many burgs as the land supports" */
 export const AUTO_BURG_LIMIT = 1000;
 
 /** how the points of a coastline are joined */
 export const COASTLINE_CURVES = ["default", "bundle", "catmullRom", "linear"] as const;
-
-const LABEL_TYPES = ["state", "province", "burg", "river", "route", "added"] as const;
-const LABEL_MODES = ["auto", "short", "full"] as const;
-const TRANSPORT_DOMAINS = ["land", "water", "air", "stay"] as const;
-const cultureSetId = z.enum(Object.keys(CULTURE_SETS) as [string, ...string[]]);
-const sampling = z.enum(SAMPLINGS); // the lattice the grid points sit on
-const jitter = ratio.max(MAX_JITTER); // how far a grid point may move off its lattice slot
-
-const labelGroup = z.strictObject({
-  name: z.string(),
-  type: z.enum(LABEL_TYPES),
-  active: z.boolean().optional(),
-  layerDependency: z
-    .custom<LayerId>(value => typeof value === "string") // an id no layer has is no dependency
-    .nullable()
-    .optional(),
-  zoom: z.strictObject({ min: nonNegative.nullable(), max: nonNegative.nullable() }),
-  mode: z.enum(LABEL_MODES).optional(),
-  isDefault: z.boolean().optional()
-});
-
-const koppenCodes = z.array(z.enum(KOPPEN_CODES)).optional();
-
-const burgGroup = z.strictObject({
-  name: z.string(),
-  order: z.number(),
-  active: z.boolean().optional(),
-  isDefault: z.boolean().optional(),
-  removed: z.boolean().optional(),
-  min: nonNegative.optional(),
-  max: nonNegative.optional(),
-  percentile: percent.optional(),
-  features: z.record(z.string(), z.boolean()).optional(),
-  koppen: koppenCodes,
-  states: ids,
-  cultures: ids,
-  religions: ids,
-  preview: z.string().optional()
-});
-
-const militaryUnit = z.strictObject({
-  icon: z.string(),
-  name: z.string(),
-  rural: nonNegative,
-  urban: nonNegative,
-  crew: positive,
-  attack: nonNegative,
-  defense: nonNegative,
-  speed: nonNegative,
-  range: nonNegative,
-  morale: nonNegative,
-  type: z.string(),
-  separate: z.number().int(),
-  koppen: koppenCodes,
-  states: ids,
-  cultures: ids,
-  religions: ids,
-  goods: ids
-});
-
-const transport = z.strictObject({
-  i: z.number().int(),
-  name: z.string(),
-  speed: nonNegative,
-  domain: z.enum(TRANSPORT_DOMAINS),
-  hoursPerDay: positive.max(24).optional(),
-  icon: z.string().optional()
-});
 
 export const customIcon = z.strictObject({
   id: z.string().regex(/^custom-[\w-]+$/),
@@ -113,63 +30,10 @@ export const customIcon = z.strictObject({
   coa: z.custom<HeraldicEmblem>(value => z.looseObject({ t1: z.string() }).safeParse(value).success).optional()
 });
 
-/** a broken icon is dropped on its own, so it never costs the map its other icons; absent in older maps */
-const customIcons = z.preprocess(value => {
-  if (!Array.isArray(value)) return [];
-  const valid = value.filter(icon => customIcon.safeParse(icon).success);
-  if (valid.length < value.length) log.warn(`Dropped ${value.length - valid.length} invalid custom icon(s)`);
-  return valid;
-}, z.array(customIcon));
-
 const good = z.custom<Good>(value => z.looseObject({ i: z.number().int(), name: z.string() }).safeParse(value).success);
-
-/** a broken good is dropped on its own; absent in older maps, which keep goods outside the settings */
-const goods = z.preprocess(
-  value => (Array.isArray(value) ? value.filter(item => good.safeParse(item).success) : []),
-  z.array(good)
-);
 
 const biome = z.custom<Biome>(
   value => z.looseObject({ i: z.number().int(), name: z.string(), color: z.string() }).safeParse(value).success
-);
-const range = z.tuple([z.number().nullable(), z.number().nullable()]); // null: an open bound
-
-/** the land a biome is given at generation: one rule or another */
-const biomeRules = z
-  .array(
-    z.strictObject({
-      koppen: z
-        .array(z.enum(KOPPEN_CODES as [KoppenClass, ...KoppenClass[]]))
-        .min(1)
-        .optional(),
-      height: range.optional(),
-      temp: range.optional(), // °C of the year
-      prec: range.optional() // mm a year
-    })
-  )
-  .min(1);
-
-const REMOVED_BIOME = { color: "#999999", habitability: 0, development: 0, iconsDensity: 0, icons: {}, cost: 50 };
-const biomeTypes = z.array(z.enum(BIOME_TYPES)).min(1);
-
-/** a biome's id is its place: a broken one is marked removed, never dropped; broken rules and types are dropped and their biome kept.
- * The land and the water each need a biome. Absent in older maps, which keep biomes in a record */
-const biomes = z.preprocess(
-  value =>
-    (Array.isArray(value) ? value : []).map((item, i): Biome => {
-      if (!biome.safeParse(item).success) return { ...REMOVED_BIOME, i, name: "Removed", removed: true };
-      const { rules, types, ...rest } = item as Biome;
-      return {
-        ...rest,
-        ...(biomeTypes.safeParse(types).success && { types }),
-        ...(biomeRules.safeParse(rules).success && { rules })
-      };
-    }),
-  z.array(biome).refine(set => {
-    const living = set.filter(item => !item.removed);
-    const water = living.filter(item => item.types?.includes("water")).length;
-    return !set.length || (water > 0 && water < living.length);
-  })
 );
 
 /** only what naming cannot do without: a base is the user's work, not to be lost for a detail */
@@ -184,33 +48,6 @@ const nameBase = z.custom<NameBase>(
       })
       .safeParse(value).success
 );
-
-/** a broken base is dropped on its own; absent in older maps, which keep bases outside the settings */
-const nameBases = z.preprocess(
-  value => (Array.isArray(value) ? value.filter(item => nameBase.safeParse(item).success) : []),
-  z.array(nameBase)
-);
-
-/** absent in older maps, which take the defaults */
-const eras = z.preprocess(
-  value => value ?? [],
-  z.array(z.strictObject({ level: z.number().int().min(1).max(100), name: z.string().min(1) }))
-);
-
-/** read at render time to build every feature outline */
-const coastlineSettings = z.strictObject({
-  enabled: z.boolean(),
-  maxDepth: count,
-  baseAmplitude: nonNegative,
-  amplitudeDecay: nonNegative,
-  minEdge: nonNegative,
-  smoothThreshold: nonNegative,
-  roughnessContrast: nonNegative,
-  roughnessScale: nonNegative,
-  lakeSmoothThreshMult: nonNegative,
-  variant: count,
-  curve: z.enum(COASTLINE_CURVES)
-});
 
 /** a relief rule: which land cells it claims, and the relief it places there */
 const reliefRule = z.strictObject({
@@ -357,24 +194,162 @@ const battle = z.strictObject({
 
 export const mapSchema = z.strictObject({
   seed: z.string(),
-  graph: z.strictObject({ width: positive, height: positive, points: positive, sampling, jitter }),
+  graph: z.strictObject({
+    width: positive,
+    height: positive,
+    points: positive,
+    sampling: z.enum(SAMPLINGS),
+    jitter: ratio.max(MAX_JITTER)
+  }),
   geography,
   climate,
-  cultures: z.strictObject({ set: cultureSetId }),
+  cultures: z.strictObject({ set: z.enum(Object.keys(CULTURE_SETS) as [string, ...string[]]) }),
   names: z.strictObject({ mode: z.enum(["semantic", "chain", "pick"]) }),
   lore,
   units,
   style: z.strictObject({ preset: z.string().min(1) }),
-  burgs: z.strictObject({ groups: z.array(burgGroup) }),
-  labels: z.strictObject({ groups: z.array(labelGroup) }),
-  military: z.strictObject({ units: z.array(militaryUnit) }),
-  transports: z.array(transport),
-  eras,
-  customIcons,
-  goods,
-  biomes,
-  nameBases,
-  coastline: coastlineSettings,
+  burgs: z.strictObject({
+    groups: z.array(
+      z.strictObject({
+        name: z.string(),
+        order: z.number(),
+        active: z.boolean().optional(),
+        isDefault: z.boolean().optional(),
+        removed: z.boolean().optional(),
+        min: nonNegative.optional(),
+        max: nonNegative.optional(),
+        percentile: percent.optional(),
+        features: z.record(z.string(), z.boolean()).optional(),
+        koppen: z.array(z.enum(KOPPEN_CODES)).optional(),
+        states: ids,
+        cultures: ids,
+        religions: ids,
+        preview: z.string().optional()
+      })
+    )
+  }),
+  labels: z.strictObject({
+    groups: z.array(
+      z.strictObject({
+        name: z.string(),
+        type: z.enum(["state", "province", "burg", "river", "route", "added"]),
+        active: z.boolean().optional(),
+        layerDependency: z
+          .custom<LayerId>(value => typeof value === "string") // an id no layer has is no dependency
+          .nullable()
+          .optional(),
+        zoom: z.strictObject({ min: nonNegative.nullable(), max: nonNegative.nullable() }),
+        mode: z.enum(["auto", "short", "full"]).optional(),
+        isDefault: z.boolean().optional()
+      })
+    )
+  }),
+  military: z.strictObject({
+    units: z.array(
+      z.strictObject({
+        icon: z.string(),
+        name: z.string(),
+        rural: nonNegative,
+        urban: nonNegative,
+        crew: positive,
+        attack: nonNegative,
+        defense: nonNegative,
+        speed: nonNegative,
+        range: nonNegative,
+        morale: nonNegative,
+        type: z.string(),
+        separate: z.number().int(),
+        koppen: z.array(z.enum(KOPPEN_CODES)).optional(),
+        states: ids,
+        cultures: ids,
+        religions: ids,
+        goods: ids
+      })
+    )
+  }),
+  transports: z.array(
+    z.strictObject({
+      i: z.number().int(),
+      name: z.string(),
+      speed: nonNegative,
+      domain: z.enum(["land", "water", "air", "stay"]),
+      hoursPerDay: positive.max(24).optional(),
+      icon: z.string().optional()
+    })
+  ),
+  eras: z.preprocess(
+    value => value ?? [],
+    z.array(z.strictObject({ level: z.number().int().min(1).max(100), name: z.string().min(1) }))
+  ),
+  customIcons: z.preprocess(value => {
+    if (!Array.isArray(value)) return [];
+    const valid = value.filter(icon => customIcon.safeParse(icon).success);
+    if (valid.length < value.length) log.warn(`Dropped ${value.length - valid.length} invalid custom icon(s)`);
+    return valid;
+  }, z.array(customIcon)),
+  goods: z.preprocess(
+    value => (Array.isArray(value) ? value.filter(item => good.safeParse(item).success) : []),
+    z.array(good)
+  ),
+  biomes: z.preprocess(
+    value =>
+      (Array.isArray(value) ? value : []).map((item, i): Biome => {
+        if (!biome.safeParse(item).success)
+          return {
+            color: "#999999",
+            habitability: 0,
+            development: 0,
+            iconsDensity: 0,
+            icons: {},
+            cost: 50,
+            i,
+            name: "Removed",
+            removed: true
+          };
+        const { rules, types, ...rest } = item as Biome;
+        return {
+          ...rest,
+          ...(z.array(z.enum(BIOME_TYPES)).min(1).safeParse(types).success && { types }),
+          ...(z
+            .array(
+              z.strictObject({
+                koppen: z
+                  .array(z.enum(KOPPEN_CODES as [KoppenClass, ...KoppenClass[]]))
+                  .min(1)
+                  .optional(),
+                height: z.tuple([z.number().nullable(), z.number().nullable()]).optional(),
+                temp: z.tuple([z.number().nullable(), z.number().nullable()]).optional(), // °C of the year
+                prec: z.tuple([z.number().nullable(), z.number().nullable()]).optional(), // mm a year
+                water: z.array(z.enum(BIOME_WATERS)).min(1).optional()
+              })
+            )
+            .min(1)
+            .safeParse(rules).success && { rules })
+        };
+      }),
+    z.array(biome).refine(set => {
+      const living = set.filter(item => !item.removed);
+      const water = living.filter(item => item.types?.includes("water")).length;
+      return !set.length || (water > 0 && water < living.length);
+    })
+  ),
+  nameBases: z.preprocess(
+    value => (Array.isArray(value) ? value.filter(item => nameBase.safeParse(item).success) : []),
+    z.array(nameBase)
+  ),
+  coastline: z.strictObject({
+    enabled: z.boolean(),
+    maxDepth: count,
+    baseAmplitude: nonNegative,
+    amplitudeDecay: nonNegative,
+    minEdge: nonNegative,
+    smoothThreshold: nonNegative,
+    roughnessContrast: nonNegative,
+    roughnessScale: nonNegative,
+    lakeSmoothThreshMult: nonNegative,
+    variant: count,
+    curve: z.enum(["default", "bundle", "catmullRom", "linear"])
+  }),
   relief: z.strictObject({ rules: z.array(reliefRule) }),
   viewOnly: z.boolean().optional()
 });
@@ -390,8 +365,8 @@ export const optionsSchema = z.strictObject({
       width: positive,
       height: positive,
       density: count.min(MIN_DENSITY).max(MAX_DENSITY), // the Points slider step
-      sampling,
-      jitter
+      sampling: z.enum(SAMPLINGS),
+      jitter: ratio.max(MAX_JITTER)
     }),
     geography: z.strictObject({
       mapSize: geography.shape.mapSize.nullable(),
@@ -403,7 +378,7 @@ export const optionsSchema = z.strictObject({
     lakeElevationLimit: nonNegative,
     cultures: z.strictObject({
       limit: count,
-      set: cultureSetId,
+      set: z.enum(Object.keys(CULTURE_SETS) as [string, ...string[]]),
       sizeVariety: nonNegative,
       growthRate: nonNegative
     }),
@@ -415,7 +390,21 @@ export const optionsSchema = z.strictObject({
 
   /** how the app itself behaves: applied at once, generating nothing, describing no map */
   app: z.strictObject({
-    mode: z.enum(EDIT_MODES).nullable(), // this session only: never stored
+    mode: z
+      .enum([
+        "heightmap",
+        "paint",
+        "addState",
+        "addReligion",
+        "addCulture",
+        "addProvince",
+        "battle",
+        "assignGoods",
+        "addMarket",
+        "annex",
+        "wrap"
+      ])
+      .nullable(), // this session only: never stored
     notesPinned: z.boolean(),
     emblems: z.strictObject({ showAll: z.boolean(), shape: z.string().min(1) }),
     labels: z.strictObject({ showAll: z.boolean() }),
@@ -445,7 +434,13 @@ export const optionsSchema = z.strictObject({
     }),
     export: z.strictObject({
       pngResolution: positive,
-      tiles: z.strictObject({ cols: count.positive(), rows: count.positive(), scale: positive })
+      tiles: z.strictObject({ cols: count.positive(), rows: count.positive(), scale: positive }),
+      atlas: z.strictObject({
+        paper: z.enum(["A4", "Letter"]),
+        state: z.array(z.string()).nullable(),
+        province: z.array(z.string()).nullable(),
+        burg: z.array(z.string()).nullable()
+      })
     }),
     trade: z.strictObject({
       animation: z.strictObject({

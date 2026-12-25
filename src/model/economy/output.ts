@@ -97,6 +97,7 @@ class OutputModule {
       (mult.culture?.[cultureId] ?? 1) *
       (mult.state?.[stateId] ?? 1) *
       (mult.religion?.[religionId] ?? 1) *
+      (mult.biome?.[pack.cells.biome[cellId]] ?? 1) *
       (mult.koppen ? (mult.koppen[Koppen.getClass(cellId)] ?? 1) : 1);
 
     if (mult.zone) {

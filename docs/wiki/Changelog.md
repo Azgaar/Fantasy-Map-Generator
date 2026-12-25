@@ -12,8 +12,19 @@ Check out [Dev board](https://github.com/users/Azgaar/projects/3/views/1?sumFiel
 
 Current version of the Fantasy Map Generator is the latest `master` branch. You can download it here: https://github.com/Azgaar/Fantasy-Map-Generator/archive/refs/heads/master.zip. Also see [the wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Q&A#can-i-use-the-generator-offline).
 
-**Unreleased**
+**[1.164.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.164.0) - 2026-12-26**:
 
+- Faster zoom: relief, ocean, icons and markers are drawn on the GPU
+- Smaller files: .map doesn't contain rendered map anymore
+- Frame layer: a decorative border around the map
+- Fifteen new style presets
+- Biome rules can ask for land by an ocean, a lake or a river
+- Goods: distribution and multipliers can be set by biome again
+- Notes: links can open Obsidian notes
+- Data Charts: Köppen climate classes
+- Exportable Atlas page for states, provinces and burgs
+- Burg preview: Settlemaker draws towns with the roads, rivers and coast of the map by _[barrulus](https://github.com/barrulus)_
+- Fixed Watabou's cities, which were all drawn as medium ones whatever their population
 - Fixed a crash when loading or generating maps with overlapping coastal points
 
 **[1.163.2](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.163.2) - 2026-12-21**:

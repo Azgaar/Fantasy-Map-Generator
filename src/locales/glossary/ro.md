@@ -53,6 +53,7 @@ Terms every `ro.json` string uses the same way. Rules for all catalogs are in
 | charge / tincture / field       | încărcătură / tinctură / câmp    |                                               |
 | note / legend                   | notă / legendă                   |                                               |
 | submap                          | sub-hartă                        |                                               |
+| frame / band / trim (map border) | Chenar / Bandă / Bordură | |
 
 ## Politics, military, economy
 

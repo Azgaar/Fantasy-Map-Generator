@@ -1,17 +1,28 @@
-// One map layer: its identity, its svg group and the code that draws it. The registry (./layers) orders them
+// One map layer: its identity, its element in the stack and the code that draws it. The registry (./layers) orders them
 import type { IconSetId } from "@/model/icon-sets";
-import { ensureEl, findEl } from "@/utils/node-utils";
+import type { Point } from "@/types/global";
+import { createEl, ensureEl, findEl } from "@/utils/node-utils";
 
 interface LayerParams<Id extends string = string> {
   id: Id; // canonical identity, persisted in the .map file; also the id of the svg group
-  parent: "viewbox" | "map"; // id of the svg element the layer group is appended to
+  parent: "viewbox" | "map"; // id of the container: the viewbox layers follow the camera, the map ones stay on screen
   children?: ChildParams[]; // permament elements created inside the group
   attrs?: Record<string, string>; // static attributes applied to the layer group
   permanent?: boolean; // structural layer: on from the start, never turned off and never saved as state
   keepContent?: boolean; // keep the content in the DOM when the layer is turned off
   icons?: () => IconSetId[]; // icon sets the renderer draws with
+  canvas?: CanvasDrawing; // what a canvas draws of the layer
   draw?: (layer: Layer) => void; // renderer function
   erase?: (layer: Layer) => void; // custom teardown, defaults to erasing the content down to the declared children
+}
+
+export interface CanvasDrawing {
+  /** draw one frame at the current camera */
+  paint(): void;
+  /** the whole map's drawing as an image url */
+  getPicture(width: number, height: number): string;
+  /** put svg copies of what is drawn at a map point, or under an element id, into the group; false when they are there already. A layer with nothing to point at has no svg */
+  standIn?(place: Point | string): boolean;
 }
 
 type ChildParams = { id: string; tag: string; attrs?: Record<string, string> };
@@ -20,12 +31,60 @@ export class Layer<Id extends string = string> {
   readonly id: Id;
   readonly parent: "viewbox" | "map";
   readonly children: ChildParams[] = [];
+  readonly canvas?: CanvasDrawing;
 
   /** the registry reads `params`; consumers use the fields above and the lookups */
   constructor(readonly params: LayerParams<Id>) {
     this.id = params.id;
     this.parent = params.parent;
     this.children = params.children ?? [];
+    this.canvas = params.canvas;
+  }
+
+  /** The layer's element in the stack, created on the first call; the markup is in docs/architecture/map-layers.md */
+  mount(): HTMLElement | SVGSVGElement {
+    const rootId = `${this.id}Layer`;
+    const mounted = findEl<HTMLElement | SVGSVGElement>(rootId);
+    if (mounted) return mounted;
+
+    const root = this.canvas ? document.createElement("div") : this.createSvg(rootId);
+    root.id = rootId;
+    root.classList.add("layer");
+    if (this.canvas) {
+      const canvas = document.createElement("canvas");
+      canvas.id = `${this.id}Canvas`;
+      root.append(canvas);
+      if (this.canvas.standIn) root.append(this.createSvg(`${this.id}StandIns`));
+    }
+    return root;
+  }
+
+  /** The layer's group with its permanent children, as a renderer finds it before the first draw */
+  createGroup(): SVGGElement {
+    const group = createEl<SVGGElement>("g", this.id, this.params.attrs);
+    group.dataset.layer = this.id; // styles address layers by data-layer, not element id
+    for (const { id, tag, attrs } of this.children) {
+      const child = createEl(tag, id, attrs);
+      child.dataset.group ??= id;
+      group.append(child);
+    }
+    return group;
+  }
+
+  private createSvg(id: string): SVGSVGElement {
+    const svg = createEl<SVGSVGElement>("svg", id);
+    if (this.parent === "viewbox") {
+      const camera = document.createElementNS(svg.namespaceURI, "g") as SVGGElement;
+      camera.classList.add("camera");
+      camera.append(this.createGroup());
+      svg.append(camera);
+    } else svg.append(this.createGroup());
+    return svg;
+  }
+
+  /** The canvas of a canvas layer; it says `drawn` when it shows something new, not when the camera moves */
+  getCanvas(): HTMLCanvasElement {
+    return ensureEl<HTMLCanvasElement>(`${this.id}Canvas`);
   }
 
   /** The live group, where a missing one is a bug */

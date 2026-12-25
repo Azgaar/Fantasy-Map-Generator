@@ -6,7 +6,8 @@ import { Layer } from "@/renderers/layer";
 import { drawMilitary, drawRegiment, moveRegiment, updateRegimentIcon } from "./draw-military";
 
 vi.mock("@/model/icons", () => ({
-  Icons: { href: (id: string) => `#${id}`, kind: (id: string) => (id.startsWith("glyph-") ? "glyph" : "set") }
+  Icons: { href: (id: string) => `#${id}`, kind: (id: string) => (id.startsWith("glyph-") ? "glyph" : "set") },
+  CustomIcons: { subscribe: vi.fn() }
 }));
 
 beforeEach(() => {

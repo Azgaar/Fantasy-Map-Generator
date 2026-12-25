@@ -84,7 +84,7 @@ export function isSafeHtml(html: string): boolean {
           !/^[a-z][a-z\d+.-]*:/i.test(compact) ||
           (name === "src"
             ? /^(?:https?:|data:image\/(?:png|jpeg|gif|webp);base64,)/i.test(compact)
-            : /^(?:https?|mailto):/i.test(compact))
+            : /^(?:https?:|mailto:|obsidian:\/\/open\?)/i.test(compact))
         );
       })
   );

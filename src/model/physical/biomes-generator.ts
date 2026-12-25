@@ -1,4 +1,12 @@
-import { BIOME_TYPES, type Biome, type BiomeRule, type BiomeType, getDefaultBiomes } from "@/data/biomes";
+import {
+  BIOME_TYPES,
+  BIOME_WATERS,
+  type Biome,
+  type BiomeRule,
+  type BiomeType,
+  type BiomeWater,
+  getDefaultBiomes
+} from "@/data/biomes";
 import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { Options } from "@/model/options/options-model";
 import { Koppen } from "@/model/physical/climate/koppen";
@@ -25,10 +33,9 @@ class BiomesGenerator {
   define(): void {
     if (!options.map.biomes.length) options.map.biomes = getDefaultBiomes();
 
-    const { h: heights, g: gridReference } = pack.cells;
     const [land, water] = [this.getClaims(false), this.getClaims(true)];
-    pack.cells.biome = Uint8Array.from(heights, (height, cellId) =>
-      this.getId(gridReference[cellId], height, height < this.MIN_LAND_HEIGHT ? water : land)
+    pack.cells.biome = Uint8Array.from(pack.cells.h, (height, cellId) =>
+      this.getId(cellId, height < this.MIN_LAND_HEIGHT ? water : land)
     );
   }
 
@@ -123,7 +130,7 @@ class BiomesGenerator {
     Options.save();
   }
 
-  /** Set the cells a biome is given when biomes are generated: a list of rules, or null for a biome that is only painted. A rule holds when all it names holds: `koppen`, Köppen codes such as "Csa"; `height`, 20 (the sea level) to 100, below 20 for a water biome; `temp`, °C of the year; `prec`, mm a year; each of the three a `[min, max]` with null for an open bound. A cell takes the biome of the rule that names the most, the later one of equals: land a land biome, water a water one. Cells follow when biomes are regenerated */
+  /** Set the cells a biome is given when biomes are generated: a list of rules, or null for a biome that is only painted. A rule holds when all it names holds: `koppen`, Köppen codes such as "Csa"; `height`, 20 (the sea level) to 100, below 20 for a water biome; `temp`, °C of the year; `prec`, mm a year; each of the three a `[min, max]` with null for an open bound; `water`, any of "ocean", "lake", "river", for a cell that touches one of them. A cell takes the biome of the rule that names the most, the later one of equals: land a land biome, water a water one. Cells follow when biomes are regenerated */
   setRules(biomeId: number, rules: BiomeRule[] | null): void {
     const biome = this.living(biomeId);
     if (rules !== null && !Array.isArray(rules)) throw new Error("Rules are a list: [{ koppen, prec }, …]");
@@ -179,8 +186,10 @@ class BiomesGenerator {
     return biome;
   }
 
-  /** the biome of a grid cell at a height: the one whose rule names the most of those the cell meets, the later of equals. Water takes a water biome, land another; a cell no rule claims the first of them */
-  getId(gridCell: number, height: number, claims = this.getClaims(height < this.MIN_LAND_HEIGHT)): number {
+  /** the biome of a cell by the rules: the one whose rule names the most of those the cell meets, the later of equals. Water takes a water biome, land another; a cell no rule claims the first of them */
+  getId(cellId: number, claims = this.getClaims(pack.cells.h[cellId] < this.MIN_LAND_HEIGHT)): number {
+    const height = pack.cells.h[cellId];
+    const gridCell = pack.cells.g[cellId];
     const values = { height, temp: grid.cells.temp[gridCell], prec: grid.cells.prec[gridCell] * 100 };
     let koppen: KoppenClass | undefined;
     const meets = (rule: BiomeRule) => {
@@ -188,6 +197,7 @@ class BiomesGenerator {
         const range = rule[name];
         if (range && (values[name] < (range[0] ?? -Infinity) || values[name] > (range[1] ?? Infinity))) return false;
       }
+      if (rule.water && !rule.water.some(water => this.touches(cellId, water))) return false;
       if (!rule.koppen) return true;
       koppen ??= Koppen.getGridClass(gridCell); // told only when a rule asks
       return rule.koppen.includes(koppen);
@@ -201,6 +211,13 @@ class BiomesGenerator {
       most = count;
     }
     return id === -1 ? this.getUnclaimed(height < this.MIN_LAND_HEIGHT) : id;
+  }
+
+  /** an ocean or a lake holds the cell or lies beside it, a river flows through it */
+  private touches(cellId: number, water: BiomeWater): boolean {
+    const { c, f, r } = pack.cells;
+    if (water === "river") return r[cellId] > 0;
+    return [cellId, ...c[cellId]].some(cell => pack.features[f[cell]]?.type === water);
   }
 
   /** every rule of the water biomes, or of the land ones, in their order, with how much each names */
@@ -222,11 +239,14 @@ class BiomesGenerator {
   /** a rule with only what says something */
   private readRule(rule: BiomeRule): BiomeRule {
     const unknownKey = Object.keys(rule).find(
-      key => key !== "koppen" && !RANGES.includes(key as (typeof RANGES)[number])
+      key => key !== "koppen" && key !== "water" && !RANGES.includes(key as (typeof RANGES)[number])
     );
-    if (unknownKey) throw new Error(`A rule names koppen, ${RANGES.join(", ")}; not "${unknownKey}"`);
+    if (unknownKey) throw new Error(`A rule names koppen, ${RANGES.join(", ")}, water; not "${unknownKey}"`);
     const unknown = rule.koppen?.find(code => !KOPPEN_CODES.includes(code));
     if (unknown) throw new Error(`"${unknown}" is not a Köppen class. Classes: ${KOPPEN_CODES.join(", ")}`);
+
+    const unknownWater = rule.water?.find(water => !BIOME_WATERS.includes(water));
+    if (unknownWater) throw new Error(`"${unknownWater}" is not a water. Waters: ${BIOME_WATERS.join(", ")}`);
 
     const kept: BiomeRule = rule.koppen?.length ? { koppen: [...rule.koppen] } : {};
     for (const name of RANGES) {
@@ -238,6 +258,7 @@ class BiomesGenerator {
       if (min !== null && max !== null && min > max) throw new Error(`The ${name} must not start above its end`);
       if (min !== null || max !== null) kept[name] = [min, max];
     }
+    if (rule.water?.length) kept.water = [...rule.water];
     return kept;
   }
 }

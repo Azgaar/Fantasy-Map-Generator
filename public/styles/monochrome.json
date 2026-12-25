@@ -512,6 +512,139 @@
       "filter": null
     }
   },
+  "frame": {
+    "attrs": {
+      "opacity": null,
+      "filter": null
+    },
+    "options": {
+      "scale": 1,
+      "margin": 10,
+      "spacing": 3,
+      "corners": "square",
+      "cornerSize": 40,
+      "paper": "#ffffff",
+      "paperOpacity": 1,
+      "mat": "#ffffff",
+      "matOpacity": 1
+    },
+    "groups": {
+      "outer": {
+        "attrs": {
+          "stroke": "#1a1a1a",
+          "stroke-dasharray": null
+        },
+        "options": {
+          "show": true,
+          "type": "single",
+          "width": 1.5
+        }
+      },
+      "trim": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "show": false,
+          "motif": "ticks",
+          "width": 8,
+          "length": 1,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
+          "groundOpacity": 1,
+          "sides": "both"
+        }
+      },
+      "band": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 0.8
+        },
+        "options": {
+          "show": true,
+          "motif": "checks",
+          "width": 7,
+          "length": 1.4,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
+          "groundOpacity": 1
+        }
+      },
+      "inner": {
+        "attrs": {
+          "stroke": "#1a1a1a",
+          "stroke-dasharray": null
+        },
+        "options": {
+          "show": false,
+          "type": "single",
+          "width": 1
+        }
+      },
+      "scale": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "show": false,
+          "motif": "bars",
+          "width": 4,
+          "length": 2.5,
+          "gap": 0,
+          "shading": 0,
+          "accent": "#8b1a1a",
+          "ground": "#ffffff",
+          "groundOpacity": 1
+        }
+      },
+      "corners": {
+        "attrs": {
+          "fill": "#1a1a1a",
+          "stroke": "#1a1a1a",
+          "stroke-width": 1
+        },
+        "options": {
+          "show": false,
+          "ornament": "flower",
+          "size": 1.2,
+          "plate": "square",
+          "ground": "#ffffff",
+          "groundOpacity": 1
+        }
+      },
+      "title": {
+        "options": {
+          "show": false,
+          "text": "",
+          "case": "none",
+          "position": "bottom-center",
+          "shift": 0,
+          "shape": "square",
+          "padding": 4,
+          "background": "#ffffff",
+          "backgroundOpacity": 1,
+          "line": "single",
+          "lineWidth": 1.5,
+          "lineColor": "#1a1a1a"
+        },
+        "attrs": {
+          "font-family": "IM Fell English",
+          "font-size": "22px",
+          "fill": "#1a1a1a",
+          "letter-spacing": null
+        }
+      }
+    }
+  },
   "goods": {
     "groups": {
       "goodsCells": {
@@ -681,7 +814,7 @@
       "capital": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -694,14 +827,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 1px 1px 0, #000000 -1px 1px 0, #000000 1px -1px 0, #000000 -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "city": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -714,14 +847,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 1px 1px 0, #000000 -1px 1px 0, #000000 1px -1px 0, #000000 -1px -1px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "fort": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -734,14 +867,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "monastery": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -754,14 +887,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "caravanserai": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -774,14 +907,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "trading_post": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -794,14 +927,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "village": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -814,14 +947,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "hamlet": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -834,14 +967,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "town": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -854,14 +987,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.4em)",
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0; transform: translate(0em, -0.4em)",
           "filter": null
         }
       },
       "state": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -874,14 +1007,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px;",
+          "style": "text-shadow: #000000 1px 1px 0, #000000 -1px 1px 0, #000000 1px -1px 0, #000000 -1px -1px 0",
           "filter": null
         }
       },
       "province": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -894,14 +1027,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 2px;",
+          "style": "text-shadow: #000000 1px 1px 0, #000000 -1px 1px 0, #000000 1px -1px 0, #000000 -1px -1px 0",
           "filter": null
         }
       },
       "route": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -914,14 +1047,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": null,
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0",
           "filter": null
         }
       },
       "river": {
         "attrs": {
           "opacity": 1,
-          "fill": "#000000",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -934,14 +1067,14 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": null,
+          "style": "text-shadow: #000000 0.7px 0.7px 0, #000000 -0.7px 0.7px 0, #000000 0.7px -0.7px 0, #000000 -0.7px -0.7px 0",
           "filter": null
         }
       },
       "added": {
         "attrs": {
           "opacity": 1,
-          "fill": "#3e3e4b",
+          "fill": "#ffffff",
           "fill-opacity": null,
           "stroke": "#3a3a3a",
           "stroke-opacity": null,
@@ -954,7 +1087,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: white 0px 0px 4px;",
+          "style": "text-shadow: #000000 1px 1px 0, #000000 -1px 1px 0, #000000 1px -1px 0, #000000 -1px -1px 0",
           "filter": null
         }
       }
@@ -1421,10 +1554,13 @@
     "attrs": {
       "opacity": 1,
       "fill": "#ffffff",
+      "font-family": "Georgia",
       "font-size": "8px"
     },
     "options": {
       "barSize": 1.5,
+      "barColor": "#3d3d3d",
+      "secondColor": "#ffffff",
       "label": "",
       "x": 99,
       "y": 99

@@ -2,17 +2,18 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { Icons } from "@/model/icons";
 import { Styles } from "@/model/styles/styles";
-import { setViewportSize } from "@/renderers/viewport/viewport";
+import { viewport } from "@/renderers/viewport/viewport";
 import "@/model/political/burgs-generator"; // the models own the set definitions the export resolves ids against
 import "@/model/economy/goods-generator";
 import "@/model/physical/relief-generator";
-import { drawRelief } from "@/renderers/draw-relief-icons";
+import "@/renderers/icons/relief-icons"; // registers the relief an export draws
 import { ExportMap } from "./export";
 
 vi.mock("@/renderers/layers", async () => ({
   Layers: {
     ...(await import("@/renderers/layers.testing")).layerLookup,
     isOn: (id: string) => id === "relief",
+    toSvg: () => Object.assign(document.getElementById("map")!.cloneNode(true), { id: "fantasyMap" }),
     draw: vi.fn()
   }
 }));
@@ -33,7 +34,7 @@ beforeEach(() => {
     ]
   } as typeof pack;
   options.app.mode = null;
-  setViewportSize(1000, 1000);
+  viewport.resize(1000, 1000);
   window.URL.createObjectURL = vi.fn(() => "blob:export");
   window.URL.revokeObjectURL = vi.fn();
 });
@@ -49,8 +50,6 @@ test.each(["svg", "png"])(
         finish = resolve;
       })
     );
-    drawRelief();
-    // The live DOM still shows the previous style; reconciliation must use the new descriptor ids.
     styles.relief.options.set = "illustrated";
     expect(styles.relief.options.set).toBe("illustrated");
     const serialize = vi.spyOn(XMLSerializer.prototype, "serializeToString");
@@ -89,7 +88,6 @@ test.each(["svg", "png"])(
 );
 
 test("failed icon chunks reject the export and clean up its clone", async () => {
-  drawRelief();
   vi.mocked(Icons.isLoaded).mockReturnValue(false);
   await expect(ExportMap.getMapURL("png", { noScaleBar: true })).rejects.toThrow("Failed to load relief-");
   expect(document.getElementById("fantasyMap")).toBeNull();

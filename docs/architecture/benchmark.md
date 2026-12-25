@@ -36,7 +36,7 @@ step and `Layers.draw` each renderer.
 Zoom and pan are real mouse input, one event per frame, and their time comes from a Chrome trace. Each zoom
 is 22 wheel ticks in and 22 out at the biggest city, the biggest port and the deepest sea in the middle of
 the screen, so dense labels, coast and open water are all covered. Every input must draw exactly one frame
-(counted as writes to `#viewbox`'s transform); a gesture that misses the map stops the run rather than
+(counted as writes to the camera of one map layer); a gesture that misses the map stops the run rather than
 report numbers for less work. The profile is told it already saw this version, because the "what's new"
 dialog opens six seconds in and would cover the map mid-gesture.
 

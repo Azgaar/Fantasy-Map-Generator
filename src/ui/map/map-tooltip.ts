@@ -24,9 +24,10 @@ import { highlightEmblemElement } from "@/ui/map/highlight";
 import { resolveTarget } from "@/ui/map/map-targets";
 import { StatusLine } from "@/ui/status-line";
 import { sentences, t } from "@/utils/i18n";
-import { addStyle, findEl, getPointer } from "@/utils/node-utils";
+import { addStyle, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
+import { getMapPoint, getMapTarget } from "./map-pointer";
 
 // the hovered entity's notes, top right
 addStyle(
@@ -73,22 +74,10 @@ addStyle(
 `
 );
 
-/**
- * Get the composed path of a node (including shadow DOM and window)
- * @param {Node | Window} node - The starting node or window
- * @returns {Array<Node>} - The composed path as an array
- */
-const getComposedPath = (node: Node | Window): Array<Node | Window> => {
-  const { parentNode, host, defaultView } = node as Partial<Pick<Node, "parentNode"> & ShadowRoot & Document>;
-  const parent = parentNode || host || defaultView;
-  return parent ? [node, ...getComposedPath(parent)] : [node];
-};
-
 export function handleMouseMove(event: MouseEvent | TouchEvent): void {
-  const node = event.currentTarget as SVGElement | null;
-  if (!node || !pack.cells?.p) return;
+  if (!pack.cells?.province) return; // not generated yet: the run pauses midway to load name bases
 
-  const point = getPointer(event, node);
+  const point = getMapPoint(event);
   const cellId = Pack.findCell(point[0], point[1]);
   if (cellId === undefined) return;
 
@@ -104,7 +93,7 @@ let currentNoteId: string | null = null; // currently displayed note, to not rer
 export function showNotes(event: Event): void {
   if (findEl("notesEditor")) return;
 
-  const ref = resolveTarget(event.target instanceof Element ? event.target : null);
+  const ref = resolveTarget(getMapTarget(event));
   const id = ref && MapEntities.key(ref);
   const note = ref && Notes.get(ref);
 
@@ -143,13 +132,12 @@ function getPopulationTip(cellId: number): string {
 
 /** Describe the hovered map element in the status line, else the active layer's value in the cell */
 export function showMapTooltip(point: Point, event: Event, cellId: number, gridCellId: number): void {
-  const target = event.target as SVGElement;
-  const path = (event.composedPath ? event.composedPath() : getComposedPath(target)) as HTMLElement[];
-  const isOnMap = Boolean(path[path.length - 8]);
-  const group = path[path.length - 7]?.dataset?.layer ?? ""; // the hovered layer
+  const target = (getMapTarget(event) ?? event.target) as SVGElement;
+  const isOnMap = Boolean(target.closest("#viewbox"));
+  const group = target.closest<SVGElement>("#viewbox [data-layer]")?.dataset.layer ?? ""; // the hovered layer
   const tip =
     getDataTip(target) ||
-    (isOnMap ? (getElementTip({ group, target, event, path, cellId }) ?? getCellTip(point, cellId, gridCellId)) : "");
+    (isOnMap ? (getElementTip({ group, target, event, cellId }) ?? getCellTip(point, cellId, gridCellId)) : "");
   StatusLine.readout(tip || "");
 }
 
@@ -163,7 +151,6 @@ interface TipContext {
   group: string;
   target: SVGElement;
   event: Event;
-  path: HTMLElement[];
   cellId: number;
 }
 
@@ -171,7 +158,7 @@ interface TipContext {
  * Get the tooltip for the hovered element.
  * Returns undefined if the element is not interactive, so the layer tip is shown instead
  */
-function getElementTip({ group, target, event, path, cellId }: TipContext): string | undefined {
+function getElementTip({ group, target, event, cellId }: TipContext): string | undefined {
   const parent = target.parentNode as SVGElement;
   const burgElement = target.closest<SVGElement>("[data-label-type='burg'][data-id], [data-layer=burgIcons] [data-id]");
   if (burgElement) {
@@ -229,7 +216,7 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
   }
 
   if (group === "zones") {
-    const zoneId = Number(path[path.length - 8].dataset.id);
+    const zoneId = Number(target.closest<SVGElement>("[data-layer=zones] > *")?.dataset.id);
     const zone = pack.zones.find(zone => zone.i === zoneId);
     return zone?.name;
   }

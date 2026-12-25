@@ -97,14 +97,14 @@ function getSeaShading(): string {
   const warmer = ClimateDisplay.overSea(raster, warmth);
 
   const colder = warmer.map(value => -value);
-  return `<g mask="url(#sea)" ${getShadeAttrs(SHADES, SHADING)}>${getShades(raster, warmer, SHADES, warm)}${getShades(raster, colder, SHADES, cold)}</g>`;
+  return `<g class="warmthShading" mask="url(#sea)" ${getShadeAttrs(SHADES, SHADING)}>${getShades(raster, warmer, SHADES, warm)}${getShades(raster, colder, SHADES, cold)}</g>`;
 }
 
 /** the sea where sailing ships lie becalmed: the calmer, the deeper */
 function getCalmShading(): string {
   const { raster } = Climate.at(ClimateDisplay.getDay());
   const shades = getShades(raster, ClimateDisplay.getCalm(), CALM_SHADES, styles.winds.options.calms);
-  return `<g mask="url(#sea)" ${getShadeAttrs(CALM_SHADES, CALM_SHADING)}>${shades}</g>`;
+  return `<g class="calmShading" mask="url(#sea)" ${getShadeAttrs(CALM_SHADES, CALM_SHADING)}>${shades}</g>`;
 }
 
 /** where the storms of the middle latitudes and the hurricanes are at their worst, on land and sea alike */
@@ -120,7 +120,7 @@ function getStormShading(): string {
     );
   const fronts = getShades(raster, getShare(climate.fronts, STORMY.fronts), STORM_SHADES, storms);
   const cyclones = getShades(raster, getShare(climate.hurricanes, STORMY.hurricanes), STORM_SHADES, hurricanes);
-  return `<g ${getShadeAttrs(STORM_SHADES, STORM_SHADING)}>${fronts}${cyclones}</g>`;
+  return `<g class="stormShading" ${getShadeAttrs(STORM_SHADES, STORM_SHADING)}>${fronts}${cyclones}</g>`;
 }
 
 /** the areas where the values, one per sample of the Map's part of the raster, reach each of the levels */
@@ -193,5 +193,5 @@ function getLines(id: FlowLayer): string {
       return `<path d="${path}" stroke="${color}" stroke-width="${rn(width * (0.7 + 0.3 * speed), 2)}" stroke-opacity="${rn(0.6 + 0.4 * speed, 2)}"/>`;
     })
     .join("");
-  return id === "currents" ? `<g mask="url(#sea)">${paths}</g>` : paths;
+  return id === "currents" ? `<g class="flowLines" mask="url(#sea)">${paths}</g>` : paths;
 }

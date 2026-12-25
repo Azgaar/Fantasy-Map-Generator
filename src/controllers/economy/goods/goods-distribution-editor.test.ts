@@ -19,6 +19,7 @@ describe("parseExpression", () => {
       ["minHeight", "koppen"],
       ["minHeight", "elevation", "koppen"]
     ]);
+    expect(shape("biome(0, 13) && !river()")).toEqual([["biome", "river"]]);
   });
 
   it("gives up on what the builder cannot show", () => {

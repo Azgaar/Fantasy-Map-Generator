@@ -1,4 +1,4 @@
-import { viewport } from "@/renderers/viewport/viewport";
+import { type View, viewport } from "@/renderers/viewport/viewport";
 
 interface ViewportLayerHandle {
   render: () => void;
@@ -70,13 +70,7 @@ export class ViewportRenderer {
 
   constructor(
     private readonly options: {
-      getViewport: () => {
-        scale: number;
-        x: number;
-        y: number;
-        width: number;
-        height: number;
-      };
+      getViewport: () => View;
       overscanPixels: number;
       guardPixels: number;
       zoomInRatio: number;
@@ -120,12 +114,12 @@ export class ViewportRenderer {
     return this.getLiveContext();
   }
 
-  getVisibleBounds(): ViewportBounds {
-    return this.getBounds(0);
+  getVisibleBounds(view: View = this.options.getViewport()): ViewportBounds {
+    return this.getBounds(0, view);
   }
 
-  private getBounds(paddingPixels: number): ViewportBounds {
-    const { scale, x, y, width, height } = this.options.getViewport();
+  private getBounds(paddingPixels: number, view: View = this.options.getViewport()): ViewportBounds {
+    const { scale, x, y, width, height } = view;
     const padding = paddingPixels / scale;
     return {
       scale,

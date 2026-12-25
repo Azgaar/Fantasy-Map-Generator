@@ -67,7 +67,7 @@ export interface EmblemInscription {
   text: string; // `|` breaks lines
   font: string;
   size: number;
-  color: string;
+  color?: string; // Armoria omits black
   path: string; // around the shield center
   bold?: boolean;
   italic?: boolean;
