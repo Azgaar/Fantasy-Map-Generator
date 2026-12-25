@@ -300,11 +300,15 @@ export class WaterSurvey {
   }
 
   private close({ body, sides: [left, right], ends }: Strip, y: number): void {
-    const points = [...left, [ends[0], y] as Point, [ends[1], y] as Point, ...right.reverse()].map(round);
+    // Test the area in integer centimetres so a strip rounded to a line has exactly zero area.
+    const scale = 10 ** DIGITS;
+    const points = [...left, [ends[0], y] as Point, [ends[1], y] as Point, ...right.reverse()].map(
+      ([x, y]): Point => [Math.round(x * scale), Math.round(y * scale)]
+    );
     const polygon = points.filter(([x, y], i) => x !== points.at(i - 1)![0] || y !== points.at(i - 1)![1]);
     if (!polygonArea(polygon)) return;
     body.pieces.push(this.polygons.length);
-    this.polygons.push(polygon);
+    this.polygons.push(polygon.map(([x, y]): Point => [x / scale, y / scale]));
   }
 }
 
