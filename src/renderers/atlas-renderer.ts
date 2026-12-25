@@ -30,7 +30,6 @@ import { t } from "@/utils/i18n";
 import { distanceSquared, minmax, rn, si } from "@/utils/number-utils";
 import { getIsolines } from "@/utils/path-utils";
 import { capitalize, escapeHtml } from "@/utils/string-utils";
-import { requestAtlasSvg } from "./atlas-svg";
 import { goodBadge } from "./draw-goods";
 import { getTemperatureColor } from "./draw-temperature";
 import { Hatches } from "./hatches";
@@ -688,10 +687,12 @@ class AtlasRendererModule {
   }
 
   private async loadPreview(link: string, svg: boolean): Promise<Preview | null> {
-    if (svg) return requestAtlasSvg(new URL(link), PREVIEW_WIDTH, PREVIEW_TIMEOUT * 1000);
-    const response = await fetch(link, { signal: AbortSignal.timeout(PREVIEW_TIMEOUT * 1000) });
-    if (!response.ok) throw new Error(`${link}: ${response.status}`);
     const url = new URL(link);
+    const signal = AbortSignal.timeout(PREVIEW_TIMEOUT * 1000);
+    // also before a frame, which does not tell that the site is out of reach
+    const response = await fetch(link, { mode: svg ? "no-cors" : "cors", signal });
+    if (svg) return this.requestSvg(url);
+    if (!response.ok) throw new Error(`${link}: ${response.status}`);
     const isPage = !!response.headers.get("content-type")?.startsWith("text/html");
     const src = isPage ? await this.runPage(await response.text(), url) : await this.readImage(await response.blob());
     if (!src) return null;
@@ -701,13 +702,60 @@ class AtlasRendererModule {
     return { src: image.src, width: image.width, height: image.height, credit: isPage ? url.hostname : "" };
   }
 
+  /** Asks the page for its drawing, null when it sends none in time. Framed by its address, as a fetch loses the part after # */
+  private async requestSvg(url: URL): Promise<Preview | null> {
+    const frame = this.createFrame("allow-scripts allow-same-origin", PREVIEW_WIDTH);
+    const done = new AbortController();
+    const { signal } = done;
+    const timer = setTimeout(() => done.abort(), PREVIEW_TIMEOUT * 1000);
+    try {
+      const reply = new Promise<Blob | null>(resolve => {
+        const receive = ({ origin, source, data }: MessageEvent) => {
+          if (origin !== url.origin || source !== frame.contentWindow || data?.type !== "settlemaker:svg") return;
+          const { image } = data;
+          resolve(image instanceof Blob && image.type === "image/svg+xml" ? image : null);
+        };
+        const request = () => frame.contentWindow?.postMessage({ type: "settlemaker:export-svg" }, url.origin);
+        window.addEventListener("message", receive, { signal });
+        frame.addEventListener("load", request, { signal });
+        signal.addEventListener("abort", () => resolve(null));
+      });
+      frame.src = url.href;
+      document.body.append(frame);
+      const svg = await reply;
+      return svg && { ...(await this.toJpeg(svg)), credit: url.hostname };
+    } finally {
+      clearTimeout(timer);
+      done.abort();
+      frame.remove();
+    }
+  }
+
+  /** Sized before it is drawn, as Firefox squeezes an SVG that has only a viewBox */
+  private async toJpeg(blob: Blob): Promise<{ src: string; width: number; height: number }> {
+    const page = new DOMParser().parseFromString(await blob.text(), "image/svg+xml");
+    const svg = page.documentElement as unknown as SVGSVGElement;
+    const box = svg.viewBox.baseVal;
+    const canvas = document.createElement("canvas");
+    canvas.width = PREVIEW_WIDTH;
+    canvas.height = Math.round((PREVIEW_WIDTH * box.height) / box.width);
+    const { width, height } = canvas;
+    canvas.getContext("2d")!.drawImage(await loadSvgPicture(svg, width, height), 0, 0);
+    return { src: canvas.toDataURL("image/jpeg", 0.9), width, height };
+  }
+
+  /** Transparent but in view, as browsers do not animate a frame out of it */
+  private createFrame(sandbox: string, height: number): HTMLIFrameElement {
+    const frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", sandbox);
+    frame.style.cssText = `position: fixed; inset: 0 auto auto 0; z-index: -1; opacity: 0; pointer-events: none; border: none; width: ${PREVIEW_WIDTH}px; height: ${height}px`;
+    return frame;
+  }
+
   /** Takes what the page draws, null when it draws nothing in time. Waits while the tab is hidden */
   private async runPage(html: string, url: URL): Promise<string | null> {
     const ratio = Number(url.searchParams.get("height")) / Number(url.searchParams.get("width")) || 1; // of a village
-    const frame = document.createElement("iframe");
-    frame.setAttribute("sandbox", "allow-scripts");
-    // transparent but in view, as browsers do not animate a frame out of it
-    frame.style.cssText = `position: fixed; inset: 0 auto auto 0; z-index: -1; opacity: 0; border: none; width: ${PREVIEW_WIDTH}px; height: ${PREVIEW_WIDTH * ratio}px`;
+    const frame = this.createFrame("allow-scripts", PREVIEW_WIDTH * ratio);
     frame.srcdoc = this.renderSandbox(html, url);
     document.body.append(frame);
 
