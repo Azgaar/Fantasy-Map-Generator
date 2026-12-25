@@ -25,7 +25,12 @@ Burg Editor, Burgs Overview, Atlas  →  BurgPreview.get(burg)  →  PreviewGene
 
 The burg goes as deflated JSON after `#`, so it never reaches the server. The contract is in the
 [Settlemaker docs](https://github.com/barrulus/settlemaker/tree/master/docs) (`url-api.md`, `water-context-v1.md`): send
-only what it reads.
+only what it reads. The `group` field selects the main building for `fort`, `monastery`, `caravanserai` and `trading_post`.
+
+For an Atlas page, `getAtlasLink` adds `?atlas=1` and keeps the survey fragment. The Atlas loads the viewer in a hidden
+frame and requests the drawing with `settlemaker:export-svg`. It accepts a `settlemaker:svg` reply only from that frame
+and origin, then converts the SVG blob to the same JPEG format as other previews. The viewer renders the survey in
+the browser, so FMG needs no cross-origin HTTP read permission.
 
 `WaterSurvey` takes a square round the burg. It reaches as far as the town can grow, and on from the shore or river the
 burg stands on, as on maps of a large scale a port can be kilometres from its water. Then it

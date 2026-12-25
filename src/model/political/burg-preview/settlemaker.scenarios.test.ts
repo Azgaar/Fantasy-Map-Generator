@@ -1,5 +1,7 @@
+import { polygonArea } from "d3";
 import { expect, it } from "vitest";
 import { generateMap, living } from "@/model/real-map.testing";
+import { BurgPreview } from "./burg-preview";
 import { Settlemaker } from "./settlemaker";
 
 async function decode(link: string) {
@@ -13,13 +15,30 @@ it("describes the burgs of a real map, the ports with their water", async () => 
   const burgs = living(pack.burgs).filter((_, i) => i % 5 === 0);
   expect(burgs.some(({ port }) => port)).toBe(true);
   for (const burg of burgs) {
-    const { name, population, harbourWaterKind, waterContext, coastlineGeometry, rivers } = await decode(
+    const { name, group, population, harbourWaterKind, waterContext, coastlineGeometry, rivers } = await decode(
       await Settlemaker.getLink(burg)
     );
     expect(name).toBe(burg.name);
+    expect(group).toBe(burg.group);
     expect(population).toBeGreaterThan(0);
     expect(Boolean(harbourWaterKind), `port ${burg.i}`).toBe(Boolean(burg.port));
     // what is not finite turns null
     expect(JSON.stringify([waterContext, coastlineGeometry, rivers])).not.toContain("null");
+  }
+});
+
+it("exports rare burg previews without strips flattened by shoreline rounding", async () => {
+  await generateMap({ seed: "rare-mediterranean", template: "mediterranean", points: 4000 });
+  const burg = pack.burgs[35];
+  for (const group of ["fort", "monastery", "caravanserai", "trading_post"]) {
+    const page = await BurgPreview.get({ ...burg, group });
+    expect(page?.generator).toBe(Settlemaker);
+    const link = Settlemaker.getAtlasLink(page!.frame)!;
+    const { group: exported, coastlineGeometry, waterContext } = await decode(link);
+    expect(exported).toBe(group);
+    expect(coastlineGeometry.length).toBeGreaterThan(0);
+    for (const polygon of coastlineGeometry) expect(Math.abs(polygonArea(polygon))).toBeGreaterThan(1e-8);
+    const pieces = waterContext.bodies.flatMap((body: { polygonIndices: number[] }) => body.polygonIndices);
+    expect(pieces.sort((a: number, b: number) => a - b)).toEqual(Object.keys(coastlineGeometry).map(Number));
   }
 });

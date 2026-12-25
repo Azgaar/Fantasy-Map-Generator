@@ -32,3 +32,11 @@ it("knows no generator for other sites and for groups without one", async () => 
   const link = "https://example.com/?from=watabou.github.io";
   expect(await BurgPreview.get({ ...burg, link })).toEqual({ link, frame: link, generator: undefined });
 });
+
+it("keeps the survey fragment for Atlas and only uses the dedicated endpoint", () => {
+  const generator = PREVIEW_GENERATORS.settlemaker;
+  const url = `https://${generator.site}`;
+  expect(generator.getAtlasLink?.(`${url}?theme=night#i=abc`)).toBe(`${url}?theme=night&atlas=1#i=abc`);
+  expect(generator.getAtlasLink?.(`${url}-other#i=abc`)).toBeUndefined();
+  expect(generator.getAtlasLink?.("https://example.com/fmg#i=abc")).toBeUndefined();
+});

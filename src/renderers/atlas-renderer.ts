@@ -30,6 +30,7 @@ import { t } from "@/utils/i18n";
 import { distanceSquared, minmax, rn, si } from "@/utils/number-utils";
 import { getIsolines } from "@/utils/path-utils";
 import { capitalize, escapeHtml } from "@/utils/string-utils";
+import { requestAtlasSvg } from "./atlas-svg";
 import { goodBadge } from "./draw-goods";
 import { getTemperatureColor } from "./draw-temperature";
 import { Hatches } from "./hatches";
@@ -102,9 +103,11 @@ class AtlasRendererModule {
   /** The main map is drawn as it is styled and layered now, in the room the rest of the page leaves. One page at a time */
   async draw(atlas: Atlas, pictures: Pictures): Promise<AtlasPage> {
     const { type, id, title, burg } = atlas;
-    const link = atlas.has("preview") && (await BurgPreview.get(burg!))?.frame;
+    const page = atlas.has("preview") ? await BurgPreview.get(burg!) : null;
+    const svg = page?.generator?.getAtlasLink?.(page.frame);
+    const link = svg ?? page?.frame;
     const [preview, emblems] = await Promise.all([
-      link ? this.getPreview(link).catch(() => null) : null,
+      link ? this.getPreview(link, !!svg).catch(() => null) : null,
       this.drawEmblems(atlas, pictures.emblem),
       Icons.loadAll([GOODS_ICON_SET.id])
     ]);
@@ -679,12 +682,13 @@ class AtlasRendererModule {
   // The picture of a burg by its link
 
   /** Rejects when the site is out of reach or lets no other site read it, null when the page draws nothing */
-  private async getPreview(link: string): Promise<Preview | null> {
-    if (this.preview?.link !== link) this.preview = { link, picture: await this.loadPreview(link) };
+  private async getPreview(link: string, svg: boolean): Promise<Preview | null> {
+    if (this.preview?.link !== link) this.preview = { link, picture: await this.loadPreview(link, svg) };
     return this.preview.picture;
   }
 
-  private async loadPreview(link: string): Promise<Preview | null> {
+  private async loadPreview(link: string, svg: boolean): Promise<Preview | null> {
+    if (svg) return requestAtlasSvg(new URL(link), PREVIEW_WIDTH, PREVIEW_TIMEOUT * 1000);
     const response = await fetch(link, { signal: AbortSignal.timeout(PREVIEW_TIMEOUT * 1000) });
     if (!response.ok) throw new Error(`${link}: ${response.status}`);
     const url = new URL(link);
