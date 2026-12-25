@@ -730,14 +730,15 @@ class AtlasRendererModule {
   }
 
   /** The page with no access to the app and no scripts of other sites, posting its canvas once it is drawn */
-  private renderSandbox(html: string, { origin, pathname, search }: URL): string {
+  private renderSandbox(html: string, { origin, pathname, search, hash }: URL): string {
+    const settings = `${search}&${hash.slice(1)}`; // a site keeps them after ? or #
     return /* html */ `
       <base href="${origin}${pathname}" />
       <meta http-equiv="Content-Security-Policy" content="script-src ${origin} 'unsafe-inline'" />
       <script>
         // the frame has no address to keep the settings in
         window.URLSearchParams = class extends URLSearchParams {
-          constructor(init) { super(init || ${JSON.stringify(search)}); }
+          constructor(init) { super(init || ${JSON.stringify(settings)}); }
         };
         history.replaceState = () => {};
 
