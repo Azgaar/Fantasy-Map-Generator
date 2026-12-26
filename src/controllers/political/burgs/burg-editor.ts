@@ -397,6 +397,7 @@ function changeCulture(this: HTMLSelectElement): void {
   const burg = pack.burgs[selectedId];
   const { base } = pack.cultures[burg.culture!];
   Burgs.setCulture(burg.i, +this.value);
+  updateBurgPreview();
   offerNamesIn([{ type: "burg", id: burg.i }], base, () => {
     if (selectedId === burg.i) refreshName();
     Layers.draw("labels");
