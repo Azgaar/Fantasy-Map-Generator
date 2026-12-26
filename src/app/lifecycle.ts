@@ -7,9 +7,9 @@ import { initShell, warnIfServerless } from "@/app/shell";
 import { Controllers } from "@/controllers";
 import { getPointsNumber } from "@/data/graph-density";
 import { Routes } from "@/model/economy/routes-generator";
-import { GenerationPipeline } from "@/model/generation-pipeline";
+import { GenerationPipeline, GeographyPipeline } from "@/model/generation-pipeline";
 import { Icons } from "@/model/icons";
-import { mapHistory, registerMap } from "@/model/map-history";
+import { registerMap } from "@/model/map-history";
 import { Options } from "@/model/options/options-model";
 import { updateClimate } from "@/model/physical/climate/update-climate";
 import { Ice } from "@/model/physical/ice-generator";
@@ -68,6 +68,7 @@ export async function boot(): Promise<void> {
 }
 
 export type GenerationConfig = {
+  world?: "generated" | "geography" | "empty";
   seed?: string;
   graph?: GridGraph;
   width?: number;
@@ -91,7 +92,8 @@ export async function generate(config?: GenerationConfig): Promise<boolean> {
       options.map.graph.sampling = precreatedGraph.sampling;
     }
 
-    await GenerationPipeline.run({ graph: precreatedGraph });
+    const pipeline = config?.world && config.world !== "generated" ? GeographyPipeline : GenerationPipeline;
+    await pipeline.run({ graph: precreatedGraph });
     Hatches.sync(); // drops the previous map's derived hatchings
     Options.persist();
 
@@ -155,7 +157,9 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
   fitMapToScreen();
   shouldShowLoading && hideLoading();
   StatusLine.clear();
-  if (generated) showReports();
+  if (generated && typeof config === "object" && config.world === "empty") {
+    await Controllers.HeightmapEditor.open({ mode: "erase", tool: "emptyOcean" });
+  } else if (generated) showReports();
 }, 250);
 
 /** The climate again from the world's place and the climate's inputs, and what follows it: rivers, biomes, features, ice */
@@ -171,27 +175,29 @@ export function updateWorld(): void {
   if (findEl("canvas3d")) setTimeout(() => Controllers.View3d.update(), 500);
 }
 
-/** Ask before throwing away a map the user has been working on for a while */
+/** Ask before throwing away the current map and choose what to generate */
 export function regeneratePrompt(config?: GenerationConfig): void {
   if (options.app.mode) {
     toast(t("New map cannot be generated when edit mode is active, please exit the mode and retry"), "error");
     return;
   }
 
-  const current = mapHistory.at(-1);
-  const workingMinutes = current ? (Date.now() - current.registeredAt) / 60000 : 0;
-  if (workingMinutes < 1) {
-    regenerateMap(config);
-    return;
-  }
-
-  Dialog.confirm({
+  const start = (world: GenerationConfig["world"]) => {
+    Dialog.closeAll();
+    regenerateMap({ ...config, world });
+  };
+  Dialog.message({
     title: t("Generate New Map"),
-    message: `${t("Are you sure you want to generate a new map?")}<br>${t("All unsaved changes made to the current map will be lost")}`,
-    confirm: t("Generate"),
-    onConfirm: () => {
-      Dialog.closeAll();
-      regenerateMap(config);
-    }
+    width: "38em",
+    message: `<p><b>${t("Generated World")}</b> · ${t("Generate terrain and civilizations.")}</p>
+      <p><b>${t("Geography Only")}</b> · ${t("Generate natural terrain without people or borders.")}</p>
+      <p><b>${t("Empty World")}</b> · ${t("Draw land on an empty ocean. Paint at least 200 land cells to finish.")}</p>
+      <strong>${t("All unsaved changes made to the current map will be lost")}</strong>`,
+    buttons: [
+      { label: t("Cancel") },
+      { label: t("Empty World"), onClick: () => start("empty") },
+      { label: t("Geography Only"), onClick: () => start("geography") },
+      { label: t("Generated World"), onClick: () => start("generated") }
+    ]
   });
 }
