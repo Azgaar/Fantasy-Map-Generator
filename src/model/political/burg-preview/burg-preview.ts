@@ -1,5 +1,6 @@
 import type { Burg } from "@/types/burg";
 import type { PreviewGenerator } from "@/types/burg-preview";
+import { MagnaUrbis } from "./magna-urbis";
 import { Settlemaker } from "./settlemaker";
 import { WatabouCity, WatabouDwelling, WatabouVillage } from "./watabou";
 
@@ -14,7 +15,8 @@ export const PREVIEW_GENERATORS: Record<string, PreviewGenerator> = {
   settlemaker: Settlemaker,
   "watabou-city": WatabouCity,
   "watabou-village": WatabouVillage,
-  "watabou-dwelling": WatabouDwelling
+  "watabou-dwelling": WatabouDwelling,
+  "magna-urbis": MagnaUrbis
 };
 
 /** The page that draws a burg: the link the user gave it, else one of the generator its group uses */
