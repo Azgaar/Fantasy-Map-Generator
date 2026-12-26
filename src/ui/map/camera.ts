@@ -15,7 +15,7 @@ const UNSEEN_CHANGE = 0.01; // of a size, while the map is moving
 const CONTROL_UNITS: [selector: string, getSize: () => number][] = [
   ['[data-layer="rulers"]', () => 1 / viewport.scale],
   [
-    '[data-layer="controls"], #regimentBase, #rotationControl, #journeyOverlay',
+    '[data-layer="controls"], [data-layer="rulers"] .rulerPoints, #regimentBase, #rotationControl, #journeyOverlay',
     () => zoomFontSize("controls", viewport.scale) / 100
   ]
 ];
@@ -171,7 +171,7 @@ class MapCamera {
     }
   }
 
-  /** Rulers keep their screen size, editing handles grow as the `zoomSize` style option says; a rule restyles only them */
+  /** Ruler lines and labels keep their screen size, editing handles grow as the `zoomSize` style option says; a rule restyles only them */
   private sizeControls(): void {
     if (!this.controls.length) {
       const sheet = document.head.appendChild(document.createElement("style")).sheet!;

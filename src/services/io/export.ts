@@ -379,9 +379,10 @@ function setZoomSizes(root: ParentNode, scale: number): void {
       .find(root)
       ?.setAttribute("font-size", `${zoomFontSize(layer, scale)}px`);
   }
-  Layers.get("rulers")
-    .find(root)
-    ?.style.setProperty("--px", `${1 / scale}px`);
+  const rulers = Layers.get("rulers").find(root);
+  rulers?.style.setProperty("--px", `${1 / scale}px`);
+  for (const points of rulers?.querySelectorAll<SVGGElement>(".rulerPoints") ?? [])
+    points.style.setProperty("--px", `${zoomFontSize("controls", scale) / 100}px`);
 }
 
 // parse map svg to object url

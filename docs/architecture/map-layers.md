@@ -112,13 +112,13 @@ mechanism, both driven from `Camera` (`ui/map/camera.ts`):
   content sizes in `%` or `em` under it; an icon on a canvas takes the size from the curve. It follows
   the zoom per frame or once the gesture settles, as `viewportRedraw` says, because these layers are
   big: within a gesture a change under 1% waits. See [the style record](./style.md#the-record).
-- **UI drawn over the map**: editing handles, and measurer lines and labels. CSS or the renderer sizes
-  them as `calc(N * var(--px))`, and the zoom sets `--px`, in map units, on their containers
-  (`CONTROL_UNITS`). For measurers it is one screen pixel (`1 / scale`). For the handles — the `controls`
-  layer, the regiment base and rotation control, the journey overlay — it follows
-  `styles.controls.options.zoomSize` on the same curves, so they grow with the content they edit. It
-  updates every frame, since it restyles only those few nodes. Measurer
-  dashes stay in map units: stripes that hold still on screen look like they slide while you zoom.
+- **UI drawn over the map**: editing handles and measurers. CSS or the renderer sizes them as
+  `calc(N * var(--px))`, and the zoom sets `--px`, in map units, on their containers (`CONTROL_UNITS`).
+  For measurer lines and labels it is one screen pixel (`1 / scale`). For the handles — the `controls`
+  layer, the measurers' points, the regiment base and rotation control, the journey overlay — it
+  follows `styles.controls.options.zoomSize` on the same curves, so they grow with the content they
+  edit. It updates every frame, since it restyles only those few nodes. Measurer dashes stay in map
+  units: stripes that hold still on screen look like they slide while you zoom.
 
 Both values are inherited, so the cost of a change is the subtree under the element it is set on.
 Never divide by `viewport.scale` while drawing: the value is out of date after the next zoom. An export

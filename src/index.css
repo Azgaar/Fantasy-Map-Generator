@@ -385,7 +385,7 @@ fieldset {
 }
 
 [data-layer="rulers"] .rulerPoints {
-  font-size: calc(4 * var(--px));
+  font-size: calc(3 * var(--px));
   stroke-width: var(--px);
   stroke: #4e5a69;
   fill: yellow;
