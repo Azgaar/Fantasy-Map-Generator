@@ -1,6 +1,7 @@
 import { Pack } from "@/model/graph/pack-generator";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { debounce } from "@/utils/common-utils";
-import { findEl, getPointer } from "@/utils/node-utils";
+import { findEl } from "@/utils/node-utils";
 
 const cleanups = new Map<string, () => void>();
 
@@ -18,7 +19,7 @@ export function applyLineHighlighting(
   const highlight = debounce((event: MouseEvent | TouchEvent) => {
     if (!(event.target instanceof Element) || !pack.cells?.p) return;
 
-    const [x, y] = getPointer(event, viewbox);
+    const [x, y] = getMapPoint(event);
     const cellId = Pack.findCell(x, y);
     const lineId = cellId === undefined ? undefined : resolveLineId({ target: event.target, cellId });
 

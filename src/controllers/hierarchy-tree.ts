@@ -214,10 +214,6 @@ function appendStyleSheet(): void {
       color: #333;
     }
 
-    #hierarchyTree_originSelector {
-      display: none;
-    }
-
     #hierarchyTree_originSelector > form > div {
       padding: 0.3em;
       margin: 1px 0;
@@ -284,11 +280,10 @@ function insertHtml(): void {
         <span><span id='hierarchyTree_selectedName'></span>. </span>
         <span data-name="Type short name (abbreviation)">${t("Abbreviation")}: <input id='hierarchyTree_selectedCode' type='text' maxlength='3' size='3' /></span>
         <span>${t("Origins")}: <span id='hierarchyTree_selectedOrigins'></span></span>
-        <button data-tip='Edit this node's origins' class="hierarchyTree_selectedButton" id='hierarchyTree_selectedSelectButton'>Edit</button>
+        <button data-tip="Edit this node's origins" class="hierarchyTree_selectedButton" id='hierarchyTree_selectedSelectButton'>Edit</button>
         <button data-tip='Unselect this node' class="hierarchyTree_selectedButton" id='hierarchyTree_selectedCloseButton'>Unselect</button>
       </div>
     </div>
-    <div id="hierarchyTree_originSelector"></div>
   </div>`;
 
   ensureEl("dialogs").insertAdjacentHTML("beforeend", html);
@@ -321,10 +316,10 @@ export function cleanupOrigins(elements: HierarchyElement[]): TreeElement[] {
     const shadowNodes: TreeElement[] = [];
 
     for (const [ancestry, cultures] of ancestryMap.entries()) {
+      const shadowId = nextShadowId--; // taken by every ancestry, so ids hold when origins change
       const rootCultures = cultures.filter(c => c.origins[0] === 0);
       if (!rootCultures.length) continue;
 
-      const shadowId = nextShadowId--;
       const usedCodes = [
         ...existingElements.map(e => e.code).filter(Boolean),
         ...shadowNodes.map(s => s.code).filter(Boolean)
@@ -353,18 +348,20 @@ export function cleanupOrigins(elements: HierarchyElement[]): TreeElement[] {
   return existingElements;
 }
 
-/** Set origins, showing why they are refused, such as a loop through a secondary origin */
-function setOrigins(id: number, origins: number[]): boolean {
+/** Set origins and redraw the tree, or show why they are refused, such as a loop through a secondary origin */
+function setOrigins(id: number, origins: number[]): void {
   try {
-    const realOrigins = origins.map(o => Math.max(o, 0));
-    const unique = [...new Set(realOrigins)];
-    const sanitized = unique.length > 1 ? unique.filter(Boolean) : unique;
-    model.setOrigins(id, sanitized.length ? sanitized : [0]);
-    return true;
+    model.setOrigins(
+      id,
+      origins.map(origin => Math.max(origin, 0)) // an ancestry node stands for the top level
+    );
   } catch (error) {
     toast(errorText(error), "error");
-    return false;
+    return;
   }
+
+  updateTree();
+  selectElement(nodes.select(`g[data-id="${id}"]`).datum() as TreeNode); // the old node holds the old origins
 }
 
 function getRoot(): TreeNode | null {
@@ -449,7 +446,10 @@ function renderTree(root: TreeNode, treeLayout: TreeLayout<TreeElement>): void {
     .data(getSecondaryLinks(root), getLinkKey)
     .join("path")
     .attr("d", getLinkPath);
+  renderNodes(root);
+}
 
+function renderNodes(root: TreeNode): void {
   const node = nodes
     .selectAll<SVGGElement, TreeNode>("g")
     .data(root.descendants(), getNodeKey)
@@ -482,11 +482,9 @@ function mapCoords(newRoot: TreeNode, prevRoot: TreeNode): void {
   newRoot.y = prevRoot.y;
 
   for (const node of newRoot.descendants()) {
-    const prevNode = prevRoot.descendants().find(n => n.data.i === node.data.i);
-    if (prevNode) {
-      node.x = prevNode.x;
-      node.y = prevNode.y;
-    }
+    const { x, y } = prevRoot.descendants().find(n => n.data.i === node.data.i) ?? prevRoot; // a new node grows out of the root
+    node.x = x;
+    node.y = y;
   }
 }
 
@@ -500,7 +498,9 @@ function updateTree(): void {
   const linksUpdateDuration = 50;
   const moveDuration = 1000;
 
-  // old layout: update links at old nodes positions
+  // old layout: update nodes and links at old nodes positions
+  renderNodes(root);
+
   type LinkPaths = Selection<SVGPathElement, TreeLink, BaseType, unknown>;
   const linkEnter = (enter: Selection<EnterElement, TreeLink, BaseType, unknown>) =>
     enter
@@ -575,37 +575,33 @@ function selectElement(d: TreeNode): void {
 
   ensureEl<HTMLInputElement>("hierarchyTree_selectedCode").onchange = function () {
     const input = this as HTMLInputElement;
-    if (input.value.length > 3) return toast(t("Abbreviation must be 3 characters or less"), "error");
-    if (!input.value.length) return toast(t("Abbreviation cannot be empty"), "error");
+    const code = input.value.trim();
+    if (code.length > 3) return toast(t("Abbreviation must be 3 characters or less"), "error");
+    if (!code) return toast(t("Abbreviation cannot be empty"), "error");
 
-    model.setCode(dataElement.i, input.value);
-    node.select("text").text(dataElement.code || "");
+    model.setCode(dataElement.i, code);
+    dataElement.code = code;
+    node.select("text").text(code);
   };
 
-  const createOriginButtons = () => {
-    ensureEl("hierarchyTree_selectedOrigins").innerHTML = dataElement.origins
-      .filter(origin => origin && origin > 0)
-      .map((origin, index) => {
-        const { name, code } = validElements.find(r => r.i === origin) || ({} as Partial<HierarchyElement>);
-        const tipText = index
-          ? sentences(t("Secondary origin: {{name}}", { name }), t("Click to remove link to that origin"))
-          : sentences(t("Primary origin: {{name}}", { name }), t("Click to remove link to that origin"));
-        return `<button data-id="${origin}" class="hierarchyTree_selectedButton hierarchyTree_selectedOrigin" data-tip="${tipText}">${code ?? name ?? origin}</button>`;
-      })
-      .join("");
+  ensureEl("hierarchyTree_selectedOrigins").innerHTML = dataElement.origins
+    .filter(origin => origin && origin > 0)
+    .map((origin, index) => {
+      const { name, code } = validElements.find(r => r.i === origin) || ({} as Partial<HierarchyElement>);
+      const tipText = index
+        ? sentences(t("Secondary origin: {{name}}", { name }), t("Click to remove link to that origin"))
+        : sentences(t("Primary origin: {{name}}", { name }), t("Click to remove link to that origin"));
+      return `<button data-id="${origin}" class="hierarchyTree_selectedButton hierarchyTree_selectedOrigin" data-tip="${tipText}">${code ?? name ?? origin}</button>`;
+    })
+    .join("");
 
-    ensureEl("hierarchyTree_selectedOrigins").onclick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (target.tagName !== "BUTTON") return;
-      const origin = Number(target.dataset.id);
-      const filtered = dataElement.origins.filter(elementOrigin => elementOrigin !== origin) as number[];
-      if (!setOrigins(dataElement.i, filtered.length ? filtered : [0])) return;
-      target.remove();
-      updateTree();
-    };
+  ensureEl("hierarchyTree_selectedOrigins").onclick = (event: MouseEvent) => {
+    const target = event.target as HTMLElement;
+    if (target.tagName !== "BUTTON") return;
+    const origin = Number(target.dataset.id);
+    const filtered = dataElement.origins.filter(elementOrigin => elementOrigin !== origin) as number[];
+    setOrigins(dataElement.i, filtered.length ? filtered : [0]);
   };
-
-  createOriginButtons();
 
   ensureEl("hierarchyTree_selectedSelectButton").onclick = () => {
     const origins = dataElement.origins;
@@ -639,11 +635,15 @@ function selectElement(d: TreeNode): void {
       `;
     });
 
-    ensureEl("hierarchyTree_originSelector").innerHTML = /*html*/ `
+    Dialog.destroy("hierarchyTree_originSelector");
+    const $selector = document.createElement("div");
+    $selector.id = "hierarchyTree_originSelector";
+    $selector.innerHTML = /*html*/ `
       <form style="max-height: 35vh">
         ${selectableElementsHtml.join("")}
       </form>
     `;
+    ensureEl("dialogs").append($selector);
 
     Dialog.open("hierarchyTree_originSelector", {
       title: t("Select origins"),
@@ -652,8 +652,6 @@ function selectElement(d: TreeNode): void {
         {
           label: t("Select"),
           onClick: () => {
-            Dialog.close("hierarchyTree_originSelector");
-            const $selector = ensureEl("hierarchyTree_originSelector");
             const selectedRadio = $selector.querySelector<HTMLInputElement>("input[type='radio']:checked");
             const selectedCheckboxes = $selector.querySelectorAll<HTMLInputElement>("input[type='checkbox']:checked");
 
@@ -662,10 +660,8 @@ function selectElement(d: TreeNode): void {
               .map(input => Number(input.dataset.id))
               .filter(origin => origin !== primary);
 
-            if (!setOrigins(dataElement.i, [primary, ...secondary])) return;
-
-            updateTree();
-            createOriginButtons();
+            Dialog.close("hierarchyTree_originSelector");
+            setOrigins(dataElement.i, [primary, ...secondary]);
           }
         },
         {
@@ -731,14 +727,11 @@ function dragToReorigin(event: D3DragEvent<SVGGElement, TreeNode, TreeNode>, fro
     if (!element) return;
 
     if (isShadowTarget || newOrigin === 0) {
-      if (!setOrigins(elementId, [0])) return;
+      setOrigins(elementId, [0]);
     } else {
       const origins = (element.origins?.[0] === 0 ? [] : (element.origins ?? [])) as number[];
-      if (!setOrigins(elementId, [...origins, newOrigin])) return;
+      setOrigins(elementId, [...origins, newOrigin]);
     }
-
-    selectElement(from);
-    updateTree();
   });
 }
 

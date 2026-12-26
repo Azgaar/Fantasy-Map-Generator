@@ -4,6 +4,7 @@ import type { State } from "@/model/political/states-generator";
 import { formatPrice, getArea, getAreaUnit, getPeople } from "@/model/units";
 import { goodBadge } from "@/renderers/draw-goods";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
+import { frameRegion } from "@/renderers/region";
 import type { ChartRow, Widget } from "@/services/assistant/chats";
 import type { Region } from "@/services/io/export";
 import type { Emblem } from "@/types/emblems";
@@ -16,7 +17,6 @@ import { type LinkResolver, renderMarkdown } from "@/utils/markdown";
 import { findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
-import { frameRegion } from "./region";
 
 // Widgets: links in answers and the items the show tool places. See docs/prd/assistant.md
 

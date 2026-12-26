@@ -55,6 +55,7 @@ Terms every `sv.json` string uses the same way. Rules for all catalogs are in
 | note / legend                   | anteckning / teckenförklaring    |                                               |
 | submap                          | delkarta                         |                                               |
 | neutrals / wildlands            | not translated                   | map content                                   |
+| frame / band / trim (map border) | Ram / Band / Kantlist | |
 
 ## Politics, military, economy
 

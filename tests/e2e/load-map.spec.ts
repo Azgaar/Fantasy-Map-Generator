@@ -72,4 +72,23 @@ test.describe("Map loading", () => {
     );
     expect(criticalErrors).toEqual([]);
   });
+
+  test("should write the styles of a loaded map before drawing it", async ({ page }) => {
+    const maps = await countMaps(page);
+    await page.evaluate(() => {
+      const layer = (window as any).FMG.Layers.get("markers");
+      const { draw } = layer.params;
+      layer.getEl().setAttribute("opacity", "0.123"); // of the previous map
+      layer.params.draw = (drawn: unknown) => {
+        (window as any).drawnOpacity ??= String(layer.getEl().getAttribute("opacity"));
+        draw(drawn);
+      };
+    });
+    await page.locator("#mapToLoad").setInputFiles(path.join(__dirname, "../fixtures/1.154.0.map"));
+    await waitForNextMap(page, maps);
+
+    const opacity = await page.evaluate(() => (window as any).drawnOpacity);
+    expect(opacity).toBeDefined();
+    expect(opacity).not.toBe("0.123");
+  });
 });

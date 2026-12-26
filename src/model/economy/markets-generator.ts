@@ -1,6 +1,6 @@
 import Alea from "alea";
 import { quadtree } from "d3";
-import type { Burg } from "@/model/political/burgs-generator";
+import type { Burg } from "@/types/burg";
 import type { Market } from "@/types/economy";
 import { getColors, getRandomColor, requireFill } from "@/utils/color-utils";
 import { FlatQueue } from "@/utils/flat-queue";

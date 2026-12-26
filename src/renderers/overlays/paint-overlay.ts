@@ -28,7 +28,7 @@ export function openPaintOverlay(): void {
   overlay.id = overlayId;
   overlay.style.fillOpacity = "0.7";
   overlay.style.pointerEvents = "none";
-  Layers.get("debug").find()?.appendChild(overlay);
+  Layers.get("controls").find()?.appendChild(overlay);
 }
 
 export function updatePaintOverlay(graph: PackedGraph, cells: readonly PaintOverlayCell[]): void {

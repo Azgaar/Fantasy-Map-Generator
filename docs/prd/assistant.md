@@ -396,6 +396,7 @@ Assistant services (no world state, no DOM)
 4. **Provider answerer.** A loop: send the instructions, history and tool definitions to the provider; run the tools it asks for; feed the results back; repeat until it answers or a step limit is reached.
    - Its tools are `read_help` and `read_docs` (Knowledge) plus the map tools passed in by the controller.
    - Tool results of earlier questions are shortened in the stored history to hold down cost. The current question's results stay whole until they outgrow a size budget; then the oldest are shortened.
+   - Claude signs its thinking over everything before it and rejects it once any of that changes, so shortening a result or removing an image also drops the thinking blocks.
    - Token usage is added to the chat after every request.
    - A turn in which the model said nothing is not kept, and none is ever sent: every provider rejects an empty turn in the history, which would break the chat for good.
    - **Cache-stable requests.** The fixed instructions are byte-identical on every request and marked cacheable. The map context from the controller opens each question; when it changes mid-question (after an Apply) the new one joins the newest message. Nothing earlier in the history changes between steps, so providers serve it from their prompt cache; on Anthropic, which caches only up to a marked block, the newest block is marked.

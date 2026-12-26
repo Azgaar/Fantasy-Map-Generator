@@ -75,6 +75,13 @@ const SAFE_ID = /^[\w-]+$/; // ids go into markup unescaped
 
 /** The pictures a map carries: part of its setup like the transport types, saved in `options.map.customIcons` */
 class CustomIconList {
+  private readonly listeners = new Set<(id: string) => void>();
+
+  /** for what draws icons on a canvas: a `<use>` follows its symbol by itself */
+  subscribe(listener: (id: string) => void): void {
+    this.listeners.add(listener);
+  }
+
   get all(): CustomIcon[] {
     return options.map.customIcons;
   }
@@ -116,6 +123,7 @@ class CustomIconList {
   private changed(id: string): void {
     Options.iconsChanged();
     Icons.syncCustomIcon(id);
+    for (const listener of this.listeners) listener(id);
   }
 }
 

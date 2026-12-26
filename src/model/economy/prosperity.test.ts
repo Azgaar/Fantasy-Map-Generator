@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Accounts } from "@/model/economy/accounts";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Output } from "@/model/economy/output";
-import type { Burg } from "@/model/political/burgs-generator";
+import type { Burg } from "@/types/burg";
 import type { Deal, DemandCategory, Good, Market } from "@/types/economy";
 import { Goods } from "./goods-generator";
 import { Markets } from "./markets-generator";

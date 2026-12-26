@@ -18,7 +18,7 @@ import { FlowAnimation } from "@/renderers/flow/flow-animation";
 import { Hatches } from "@/renderers/hatches";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
-import { applyPerformanceSettings } from "@/renderers/performance";
+import { MapPerformance } from "@/renderers/performance";
 import { StyleWriter } from "@/renderers/style-writer";
 import { TradeAnimation } from "@/renderers/trade-animation";
 import { undraw } from "@/renderers/undraw";
@@ -31,9 +31,9 @@ import { focusOn, generateMapOnLoad } from "@/services/url-params";
 import { clearCache, compareVersions, isValidVersion, parseMapVersion, VERSION } from "@/services/versioning";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
+import { Camera } from "@/ui/map/camera";
 import { applyGraphSize, fitMapToScreen } from "@/ui/map/canvas";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { invokeActiveZooming, resetZoom } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { link, parseError } from "@/utils/common-utils";
@@ -204,6 +204,13 @@ async function uncompress(compressedData: ArrayBuffer): Promise<Uint8Array | nul
   }
 }
 
+/** Records are joined by CRLF, which a text editor or git may change. Only record 5, the svg of an old file, has lines of its own: they end where the grid record starts */
+export function splitRecords(content: string): string[] {
+  const lines = content.split(content.includes("\r\n") ? "\r\n" : "\n");
+  const grid = lines.findIndex(line => line.startsWith('{"spacing"'));
+  return grid < 6 ? lines : [...lines.slice(0, 5), lines.slice(5, grid).join("\n"), ...lines.slice(grid)];
+}
+
 async function parseLoadedResult(
   result: ArrayBuffer | Uint8Array
 ): Promise<{ mapData: string[] | null; mapVersion: string | null }> {
@@ -212,13 +219,7 @@ async function parseLoadedResult(
 
     // data can be in FMG internal format or base64 encoded
     const isDelimited = resultAsString.substring(0, 10).includes("|");
-    let content = isDelimited ? resultAsString : decodeURIComponent(atob(resultAsString));
-
-    // CRLF line endings inside the svg record would break the split by records
-    const svgContent = content.match(/<svg[^>]*id="map"[\s\S]*?<\/svg>/)?.[0];
-    if (svgContent?.includes("\r\n")) content = content.replace(svgContent, svgContent.replace(/\r\n/g, "\n"));
-
-    const mapData = content.split("\r\n"); // split by CRLF
+    const mapData = splitRecords(isDelimited ? resultAsString : decodeURIComponent(atob(resultAsString)));
     const mapVersion = parseMapVersion(mapData[0].split("|")[0] || mapData[0] || "");
 
     return { mapData, mapVersion };
@@ -389,15 +390,15 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
 
     applyGraphSize();
     await Layers.loadIcons();
+    StyleWriter.writeAll(); // before the draw: the icons take their ink from it
     Layers.drawAll();
-    StyleWriter.writeAll();
     applyVignetteOptions(); // the vignette mask is renderer-owned; its applier shapes it from the store
-    applyPerformanceSettings();
+    MapPerformance.apply();
     applyDefaultViewboxEvents();
     fitMapToScreen();
-    resetZoom(0); // an opened map is shown fitted, whatever window size it was made on
+    Camera.reset(0); // an opened map is shown fitted, whatever window size it was made on
     focusOn();
-    invokeActiveZooming();
+    Camera.settle();
 
     log.warn(`TOTAL: ${rn((performance.now() - uploadTimeStart) / 1000, 2)}s`);
 

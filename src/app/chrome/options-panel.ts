@@ -4,7 +4,7 @@ import { regeneratePrompt } from "@/app/lifecycle";
 import { Controllers } from "@/controllers";
 import { ARROW_TIP_KEY } from "@/services/versioning";
 import { makeDraggable } from "@/ui/draggable";
-import { resetZoom } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { StatusLine } from "@/ui/status-line";
 import { changeViewMode } from "@/ui/view-mode-switch";
 import { addStyle, ensureEl, findEl } from "@/utils/node-utils";
@@ -12,11 +12,17 @@ import { addStyle, ensureEl, findEl } from "@/utils/node-utils";
 addStyle(
   "options-panel",
   /* css */ `
+  /* from the menu's top to the window's bottom, wherever it is dragged: the menu fits into it */
   #optionsContainer {
+    position: absolute;
+    top: 0;
+    bottom: 0 !important;
+    left: 0;
     user-select: none;
   }
 
   #collapsible {
+    width: max-content;
     margin: 11px;
     border: 0;
     position: absolute;
@@ -30,7 +36,23 @@ addStyle(
   }
 
   #optionsTrigger.glow {
-    animation: glowing 3s infinite ease-in-out;
+    position: relative;
+    box-shadow: 0 0 1px #f44336;
+  }
+
+  #optionsTrigger.glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: 0 0 10px #f44336;
+    animation: optionsPulse 1.5s infinite alternate ease-in-out;
+  }
+
+  @keyframes optionsPulse {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   @keyframes glowing {
@@ -51,6 +73,8 @@ addStyle(
 
   #options {
     position: absolute;
+    flex-direction: column;
+    max-height: calc(min(100%, 100vh) - 22px - 0.3em); /* margins, borders and padding */
     font-family: var(--monospace);
     border: solid 1px #5e4fa2;
     margin: 10px;
@@ -274,6 +298,8 @@ addStyle(
   /* .tabcontent rules stay unscoped: the tabs' own id rules (#stylePreset…) must keep beating them */
   .tabcontent {
     display: none;
+    overflow: hidden auto;
+    scrollbar-width: thin;
     padding: 0 12px 2px 12px;
     opacity: 0.9;
   }
@@ -481,7 +507,7 @@ function showOptions(event?: Event): void {
   }
 
   ensureEl("regenerate").style.display = "none";
-  ensureEl("options").style.display = "block";
+  ensureEl("options").style.display = "flex";
   ensureEl("optionsTrigger").style.display = "none";
   event?.stopPropagation();
 }
@@ -516,7 +542,7 @@ function selectTab(id: string): void {
   }
 
   const shown = id === "toolsTab" && options.app.mode === "heightmap" ? "heightmapMenu" : TAB_CONTENT[id];
-  if (shown) ensureEl(shown).style.display = "block";
+  if (shown) ensureEl(shown).style.display = id === "styleTab" ? "flex" : "block"; // its form scrolls below the selects
   if (id === "styleTab") void Controllers.StyleEditor.open();
 }
 
@@ -570,7 +596,7 @@ function initialize(): void {
     else if (id === "saveButton") showSavePane();
     else if (id === "exportButton") showExportPane();
     else if (id === "loadButton") void showLoadPane();
-    else if (id === "zoomReset") resetZoom(1000);
+    else if (id === "zoomReset") Camera.reset(1000);
     else if (id === "searchButton") Controllers.Omnibar.open();
   });
 

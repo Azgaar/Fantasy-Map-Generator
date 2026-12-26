@@ -1,8 +1,9 @@
 import { mean, sum } from "d3";
 import { Pack } from "@/model/graph/pack-generator";
 import { MIN_FLUX_TO_FORM_RIVER } from "@/model/physical/river-generator";
-import { type Burg, Burgs } from "@/model/political/burgs-generator";
+import { Burgs } from "@/model/political/burgs-generator";
 import { Development } from "@/model/society/development-generator";
+import type { Burg } from "@/types/burg";
 import { isWater } from "@/utils/height-utils";
 import { rn } from "@/utils/number-utils";
 

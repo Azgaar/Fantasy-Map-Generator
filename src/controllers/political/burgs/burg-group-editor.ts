@@ -2,6 +2,7 @@ import { Controllers } from "@/controllers";
 import type { KoppenClass } from "@/data/koppen";
 import { Labels } from "@/model/annotations/labels-generator";
 import { Options } from "@/model/options/options-model";
+import { PREVIEW_GENERATORS } from "@/model/political/burg-preview/burg-preview";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers";
 import { StylePresetsService } from "@/services/style-presets";
@@ -148,10 +149,10 @@ function createRow(group: BurgGroup): string {
       <td data-tip="${sentences(t("Group name"), t("Must start with a letter or underscore, followed by letters, digits, underscores, or dashes"), t("Spaces are not allowed"))}"><input type="text" name="name" value="${group.name}" required /></td>
       <td data-tip="${t("Burg preview generator")}">
         <select name="preview">
-          <option value="" ${!group.preview ? "selected" : ""}>${t("No")}</option>
-          <option value="watabou-city" ${group.preview === "watabou-city" ? "selected" : ""}>Watabou City</option>
-          <option value="watabou-village" ${group.preview === "watabou-village" ? "selected" : ""}>Watabou Village</option>
-          <option value="watabou-dwelling" ${group.preview === "watabou-dwelling" ? "selected" : ""}>Watabou Dwelling</option>
+          <option value="">${t("No")}</option>
+          ${Object.entries(PREVIEW_GENERATORS)
+            .map(([id, { name }]) => `<option value="${id}" ${group.preview === id ? "selected" : ""}>${name}</option>`)
+            .join("")}
         </select>
       </td>
       <td data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}"><input type="number" name="min" min="0" step="any" value="${group.min || ""}" /></td>

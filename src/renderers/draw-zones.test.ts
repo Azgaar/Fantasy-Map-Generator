@@ -12,6 +12,7 @@ beforeEach(() => {
   document.body.innerHTML = /* html */ `<svg><g id="zones" data-layer="zones"></g></svg>`;
   globalThis.pack = {
     cells: { c: neighbours },
+    vertices: { c: [] },
     zones: [
       { i: 0, name: "Invasion of Yl", type: "Invasion", color: "#ff0000", cells: [1, 2] },
       { i: 1, name: "Invasion of Ea", type: "Invasion", color: "#ff0000", cells: [3, 4] },

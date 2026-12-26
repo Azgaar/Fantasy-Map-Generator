@@ -62,6 +62,7 @@ Terms every `uk.json` string uses the same way. Rules for all catalogs are in
 | deity / believers             | божество / вірні          |                                                   |
 | folk / organized religion     | народна / організована релігія |                                          |
 | cult / heresy                 | культ / єресь             |                                                   |
+| frame / band / trim (map border) | Рамка / Смуга / Кант | |
 
 ## Politics, military, economy
 

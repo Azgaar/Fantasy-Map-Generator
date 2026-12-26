@@ -69,6 +69,7 @@ Terms every `hi.json` string uses the same way. Rules for all catalogs are in
 | inequality / tax burden         | असमानता / कर का बोझ          |                                        |
 | sector: rural / manufacturing / trade | देहात / शिल्प / व्यापार      |                                        |
 | economy type: agrarian / artisan / mercantile | कृषि-प्रधान / शिल्प-प्रधान / व्यापार-प्रधान |                                        |
+| frame / band / trim (map border) | फ़्रेम / पट्टी / किनारी | |
 
 ## Interface
 

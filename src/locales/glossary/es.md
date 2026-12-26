@@ -62,6 +62,7 @@ Terms every `es.json` string uses the same way. Rules for all catalogs are in
 | note / legend                   | nota / leyenda                        |                                        |
 | submap                          | submapa                               |                                        |
 | neutrals / wildlands            | not translated                        | map content                            |
+| frame / band / trim (map border) | Marco / Banda / Ribete | |
 
 ## Politics, military, economy
 

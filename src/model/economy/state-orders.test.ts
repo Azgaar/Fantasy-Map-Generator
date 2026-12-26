@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEAL_KINDS } from "@/model/economy/deals";
-import type { Burg } from "@/model/political/burgs-generator";
 import { noFinance, type State } from "@/model/political/states-generator";
+import type { Burg } from "@/types/burg";
 import type { Good, Market } from "@/types/economy";
 import { Goods } from "./goods-generator";
 import { Markets } from "./markets-generator";
@@ -113,5 +113,44 @@ describe("state orders", () => {
     const orders = pack.deals.filter(deal => deal[3] === DEAL_KINDS.order);
     expect(orders.every(deal => deal[6] > 0)).toBe(true);
     expect(Trade.getTaxesSoFar(2)).toBeGreaterThan(0);
+  });
+});
+
+describe("StateOrders.estimate", () => {
+  const budget = { court: 20, administration: 0, infrastructure: 0, military: 80, corruption: 10 };
+
+  it("gives each expense its share of the collected, less what officials pocket", () => {
+    const { spent, pocketed, treasury } = StateOrders.estimate(state, { ...budget, military: 90 }, 200);
+    expect(spent).toMatchObject({ court: 36, military: 162 });
+    expect([pocketed, treasury]).toEqual([22, -20]); // 10% beyond the 200 collected
+    expect(state.economy.budget.military).toBe(20); // the state's own is untouched
+  });
+
+  it("gives what the last run spent while nothing changes, though goods were short", () => {
+    market.goods[1].stock = 0.5; // jewelry for the court
+    StateOrders.start();
+    StateOrders.place(true);
+    StateOrders.end();
+    const { budget, collected, spent } = state.economy;
+    expect(spent.court).toBeLessThan(9);
+    expect(StateOrders.estimate(state, budget, collected).spent).toEqual(spent);
+  });
+
+  it("follows a budget applied without a run, keeping the last run's apart", () => {
+    StateOrders.start();
+    StateOrders.place(true);
+    StateOrders.end();
+    const { collected } = state.economy;
+    Object.assign(state.economy.budget, { court: 20, military: 10 }); // as much in total
+    const { spent } = StateOrders.estimate(state, state.economy.budget, collected);
+    expect(spent.court).toBeCloseTo(collected * 0.2, 0);
+    expect(spent.military).toBeCloseTo(collected * 0.1, 0);
+    expect(StateOrders.atLastRun(state).economy.budget).toMatchObject({ court: 10, military: 20 });
+  });
+
+  it("spends nothing when adjustments leave nothing to collect", () => {
+    const { spent, pocketed, treasury } = StateOrders.estimate(state, budget, -50);
+    expect(spent).toMatchObject({ court: 0, military: 0 });
+    expect([pocketed, treasury]).toEqual([0, -50]);
   });
 });

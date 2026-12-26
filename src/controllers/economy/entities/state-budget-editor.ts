@@ -127,9 +127,8 @@ function render(): void {
   ensureEl("stateBudgetForm").innerHTML = renderForm(state);
   mountAdjustments(ensureEl("stateAdjustments"), edit.adjustments, EconomyTerms.adjustments(), adjustments => {
     edit.adjustments = adjustments;
-    drawCollected();
+    drawBudget();
   });
-  drawCollected();
   drawBudget();
   drawRules();
 }
@@ -166,19 +165,20 @@ function cleanup(): void {
   edit = null!;
 }
 
-const amount = (value: number, tone = "", tipText = "", id = "") =>
-  `<td ${id ? `id="${id}"` : ""} class="amount ${tone}" data-tip="${tipText}">${formatPrice(value)}</td>`;
+const amount = (value: number, tone = "", tipText = "") =>
+  `<td class="amount ${tone}" data-tip="${tipText}">${formatPrice(value)}</td>`;
 
 /** The form's markup: revenue with adjustments, expenses and what they achieved, then tariffs */
 function renderForm(state: State): string {
-  const { salesTax, tariffs, pollTax, pollTaxOwed, marketFees, markets, corruption } = Accounts.getBudget(state.i);
+  const { salesTax, tariffs, pollTax, pollTaxOwed, marketFees, markets } = Accounts.getBudget(state.i);
   const { budget } = state.economy;
   const percent = (id: string, value: number, step = 1, max = 100) =>
     `<td><input id="${id}" type="number" min="0" max="${max}" step="${step}" value="${value}"/>%</td>`;
-  const shareRow = (key: Expense | "corruption", label: string, tipText: string, value: number, last: string) =>
+  const shareRow = (key: Expense | "corruption", label: string, tipText: string, value: number) =>
     `<tr class="${key === "corruption" ? "minor" : ""}"><td data-tip="${tipText}">${label}</td>
       <td><input class="share" data-key="${key}" type="range" min="0" max="100" step="1" value="${value}"/></td>
-      <td><input class="share" data-key="${key}" type="number" min="0" max="100" step="1" value="${value}"/>%</td>${last}</tr>`;
+      <td><input class="share" data-key="${key}" type="number" min="0" max="100" step="1" value="${value}"/>%</td>
+      <td class="amount negative" data-amount="${key}"></td></tr>`;
   const columns = `<colgroup><col style="width: 8.5em"/><col/><col style="width: 5.2em"/><col style="width: 6.5em"/></colgroup>`;
   const effect = (label: string, value: string, tipText: string) =>
     `<tr><td colspan="3" data-tip="${tipText}">${label}</td><td class="amount" data-tip="${tipText}">${value}</td></tr>`;
@@ -194,13 +194,13 @@ function renderForm(state: State): string {
         <tr><td data-tip="${t("Paid a day by each market centered in the state, from its margin")}">${t("Market License")}</td><td class="muted">${t("Markets: {{markets}}", { markets })}</td><td><input id="stateMarketFee" type="number" min="0" step="1" value="${state.economy.marketFee || 0}"/></td>${amount(marketFees, "positive")}</tr>
         <tr><td>${t("Import Tariffs")}</td><td></td><td></td>${amount(tariffs, "positive")}</tr>
         <tr><td colspan="4" id="stateAdjustments"></td></tr>
-        <tr class="total"><td colspan="3">${t("Collected")}</td>${amount(salesTax + tariffs + pollTax + marketFees, "", "", "stateCollected")}</tr>
+        <tr class="total"><td colspan="3">${t("Collected")}</td><td id="stateCollected" class="amount"></td></tr>
       </tbody>
       <tbody id="stateBudget">
         <tr><th colspan="3" data-tip="${EconomyTerms.budget()}">${t("Expenses")}</th><th class="actions"><button id="stateBudgetReset" type="button" class="icon-arrows-cw" data-tip="${t("Reset the budget to the state's defaults")}">${t("Reset")}</button></th></tr>
-        ${EXPENSES.map(expense => shareRow(expense, EXPENSE_LABELS[expense], EconomyTerms.expenseTip(expense), budget[expense], amount(-state.economy.spent[expense], "negative"))).join("")}
-        <tr class="total"><td data-tip="${EconomyTerms.stateTreasury()}">${t("Day Balance")}</td><td></td><td id="stateBudgetBalance"></td>${amount(state.economy.treasury, tone(state.economy.treasury), EconomyTerms.stateTreasury())}</tr>
-        ${shareRow("corruption", t("Corruption"), EconomyTerms.corruption(), budget.corruption, amount(-corruption, "negative"))}
+        ${EXPENSES.map(expense => shareRow(expense, EXPENSE_LABELS[expense], EconomyTerms.expenseTip(expense), budget[expense])).join("")}
+        <tr class="total"><td data-tip="${EconomyTerms.stateTreasury()}">${t("Day Balance")}</td><td></td><td id="stateBudgetBalance"></td><td id="stateDayBalance"></td></tr>
+        ${shareRow("corruption", t("Corruption"), EconomyTerms.corruption(), budget.corruption)}
       </tbody>
       <tbody>
         <tr><th colspan="4" data-tip="${t("What the state's expenses achieved in the last run")}">${t("Effects")}</th></tr>
@@ -219,16 +219,13 @@ function renderForm(state: State): string {
     <div class="scroll"><table>${TARIFF_COLUMNS}<tbody id="stateTariffRules"></tbody></table></div>`;
 }
 
-/** Adjustments: the user's own lines, added to what the state collects */
-function drawCollected(): void {
-  ensureEl("stateCollected").innerHTML = formatPrice(edit.collected + sum(edit.adjustments, line => line.value));
-}
-
-/** Expenses: each a share of the taxes, officials' part grayed; the balance is left or lacking */
+/** Expenses: each a share of the taxes, officials' part grayed; amounts are estimated for the edited budget */
 function drawBudget(): void {
-  const { economy } = pack.states[stateId];
-  const set = economy.budget.corruption;
-  const taken = set ? Corruption.ofState(pack.states[stateId], economy.collected) / set : 1; // the last run's take per point set
+  const state = pack.states[stateId];
+  const { economy } = state;
+  const lastRun = StateOrders.atLastRun(state);
+  const set = lastRun.economy.budget.corruption;
+  const taken = set ? Corruption.ofState(lastRun, economy.collected) / set : 1; // the last run's take per point set
   for (const input of ensureEl("stateBudget").querySelectorAll<HTMLInputElement>("input.share")) {
     const key = input.dataset.key as keyof StateBudget;
     input.value = String(edit.budget[key]);
@@ -239,7 +236,23 @@ function drawBudget(): void {
       );
   }
   const balance = 100 - sum(EXPENSES.map(expense => edit.budget[expense]));
-  ensureEl("stateBudgetBalance").innerHTML = `<span class="${tone(balance)}">${balance}%</span>`;
+  const balanceShare = ensureEl("stateBudgetBalance");
+  balanceShare.innerHTML = `<span class="${tone(balance)}">${balance}%</span>`;
+
+  const collected = rn(edit.collected + sum(edit.adjustments, line => line.value), 2);
+  const { spent, pocketed, treasury } = StateOrders.estimate(state, edit.budget, collected);
+  const costs: Record<string, number> = { ...spent, corruption: pocketed };
+  for (const cell of ensureEl("stateBudget").querySelectorAll<HTMLElement>("[data-amount]"))
+    cell.innerHTML = formatPrice(-costs[cell.dataset.amount!]);
+  ensureEl("stateCollected").innerHTML = formatPrice(collected);
+  const dayBalance = ensureEl("stateDayBalance");
+  dayBalance.className = `amount ${tone(treasury)}`;
+  dayBalance.innerHTML = formatPrice(treasury);
+  // a state short of goods to buy may keep money under a budget over 100%
+  balanceShare.dataset.tip = dayBalance.dataset.tip =
+    balance < 0 && treasury < 0
+      ? t("Expenses exceed what the state collects, so it runs into debt")
+      : EconomyTerms.stateTreasury();
 }
 
 const TARIFF_COLUMNS = `<colgroup><col/><col/><col style="width: 6em"/><col style="width: 4.6em"/><col style="width: 1.2em"/></colgroup>`;

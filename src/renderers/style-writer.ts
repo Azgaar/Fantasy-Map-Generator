@@ -33,8 +33,7 @@ class StyleWriterRenderer {
 
     if (!element || !name) return;
     const value = node == null ? undefined : (node as Record<string, unknown>)[name];
-    if (value === null || value === undefined) element.removeAttribute(name);
-    else element.setAttribute(name, String(value));
+    this.setAttr(element, name, value);
   }
 
   /** Write a node's attrs onto an element, and recurse into its groups */
@@ -42,10 +41,7 @@ class StyleWriterRenderer {
     for (const [key, value] of Object.entries(node)) {
       if (key === "options") continue;
       if (key === "attrs") {
-        for (const [name, v] of Object.entries(value as object)) {
-          if (v === null || v === undefined) el.removeAttribute(name);
-          else el.setAttribute(name, String(v));
-        }
+        for (const [name, v] of Object.entries(value as object)) this.setAttr(el, name, v);
         continue;
       }
       if (key !== "groups") continue; // the tree holds nothing else
@@ -55,6 +51,13 @@ class StyleWriterRenderer {
         if (child) this.writeNode(child, groupNode as object);
       }
     }
+  }
+
+  /** The map itself is a container of svg roots, where an svg attribute has to be a css property */
+  private setAttr(el: Element, name: string, value: unknown): void {
+    if (el instanceof HTMLElement) el.style.setProperty(name, value == null ? null : String(value));
+    else if (value === null || value === undefined) el.removeAttribute(name);
+    else el.setAttribute(name, String(value));
   }
 
   /** The element a `groups` entry addresses */

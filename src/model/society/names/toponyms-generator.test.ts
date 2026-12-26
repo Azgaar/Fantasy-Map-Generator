@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type Concept, conceptsOf, kindOf } from "@/data/name-concepts";
 import { PATTERNS } from "@/data/name-patterns";
-import type { Burg } from "@/model/political/burgs-generator";
+import type { Burg } from "@/types/burg";
 import type { Pattern } from "@/types/names";
 import { seeded } from "@/utils/probability-utils";
 import { NameBases } from "./name-bases";

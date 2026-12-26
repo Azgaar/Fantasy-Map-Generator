@@ -27,8 +27,8 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, noteButton, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { EconomyTerms, prosperityLevel, renderProsperityPercent, tone } from "@/ui/economy-view";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
+import { Camera } from "@/ui/map/camera";
 import { highlightElement } from "@/ui/map/highlight";
-import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { getAdjective } from "@/utils/language-utils";
@@ -113,6 +113,7 @@ function renderDialog(): void {
       <button id="stateEditorLocate" data-tip="${t("Locate on map")}" class="icon-target"></button>
       <button id="stateEditorFocus" data-tip="${t("Toggle state focus")}" class="icon-pin"></button>
       ${noteButton("stateEditorNotes", t("Edit free text notes (legend)"))}
+      <button id="stateEditorAtlas" data-tip="${t("Export Atlas page")}" class="icon-print"></button>
       <button id="stateEditorLock" class="icon-lock-open" data-lock-tip></button>
       <button id="stateEditorRemove" data-tip="${t("Remove")}" data-shortcut="Delete" class="icon-trash fastDelete" style="margin-left: auto"></button>
     </div>
@@ -137,6 +138,7 @@ function renderDialog(): void {
     "click",
     () => void Controllers.NotesEditor.open({ type: "state", id: stateId })
   );
+  ensureEl("stateEditorAtlas").addEventListener("click", () => void Controllers.AtlasExporter.open("state", stateId));
   ensureEl("stateEditorLock").addEventListener("click", toggleLock);
   ensureEl("stateEditorRemove").addEventListener("click", () => remove(stateId));
 }
@@ -346,11 +348,11 @@ function renderEconomy(): string {
 }
 
 /** The last run's taxes, what each expense took, what officials pocketed, and the day's balance */
-function renderBudget(state: State): string {
-  const { salesTax, tariffs, pollTax, marketFees, adjustments, corruption } = Accounts.getBudget(stateId);
+function renderBudget(current: State): string {
+  const state = StateOrders.atLastRun(current);
+  const { salesTax, tariffs, pollTax, marketFees, corruption } = Accounts.getBudget(stateId);
   const { budget, spent, treasury, collected } = state.economy;
   const accounts = Accounts.ofState(stateId);
-  const revenue = salesTax + tariffs + pollTax + marketFees + adjustments;
   const burden = accounts?.product ? rn((accounts.taxes / accounts.product) * 100, 1) : 0;
   const sources = t(
     "Sales tax: {{sales}}, poll tax: {{poll}}, market licenses: {{fees}}, import tariffs: {{tariffs}}",
@@ -369,7 +371,7 @@ function renderBudget(state: State): string {
   const button = actionButton("budget", "icon-bank", t("Set the state's taxes, budget and tariffs"));
 
   return section("budget", t("Budget"), money(treasury), button, [
-    row(t("Revenue"), money(revenue, "positive"), {
+    row(t("Revenue"), money(collected, "positive"), {
       note: t("Tax burden: {{burden}}%", { burden }),
       tip: sources
     }),
@@ -619,7 +621,7 @@ function changeColor(this: FillBoxElement): void {
 
 function zoomToCapital(): void {
   const { x, y } = pack.burgs[getState().capital];
-  zoomTo(x, y, 8, 2000);
+  Camera.zoomTo(x, y, 8, 2000);
 }
 
 function changeCulture(culture: number): void {
@@ -773,7 +775,7 @@ function remove(id: number): void {
       States.remove(id);
       closeEntityDialogs();
       if (stateId === id) Dialog.close(dialogId);
-      select(Layers.get("debug").find()).selectAll(".highlight").remove();
+      select(Layers.get("controls").find()).selectAll(".highlight").remove();
       Layers.draw("burgIcons", "labels", "military", "borders", "provinces", "states");
       refreshEditors(); // the States Overview, the history and relations, which changed too
     }

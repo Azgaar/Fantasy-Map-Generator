@@ -55,6 +55,7 @@ Terms every `nl.json` string uses the same way. Rules for all catalogs are in
 | note / legend                   | notitie / legenda                |                                               |
 | submap                          | deelkaart                        |                                               |
 | neutrals / wildlands            | not translated                   | map content                                   |
+| frame / band / trim (map border) | Kader / Band / Sierrand | |
 
 ## Politics, military, economy
 

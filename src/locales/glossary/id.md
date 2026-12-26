@@ -66,6 +66,7 @@ Terms every `id.json` string uses the same way. Rules for all catalogs are in
 | deity / believers          | dewa / penganut        |                                            |
 | folk / organized religion  | agama rakyat / agama terorganisasi |                                |
 | cult / heresy              | sekte / bidah          |                                            |
+| frame / band / trim (map border) | Bingkai / Pita utama / Lis | |
 
 ## Politics, military, economy
 

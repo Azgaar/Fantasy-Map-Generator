@@ -908,8 +908,8 @@ class RiverModule {
 
   // Real mouth width examples: Amazon 6000m, Volga 6000m, Dniepr 3000m, Mississippi 1300m, Themes 900m,
   // Danube 800m, Daugava 600m, Neva 500m, Nile 450m, Don 400m, Wisla 300m, Pripyat 150m, Bug 140m, Muchavets 40m
-  getWidth(offset: number) {
-    return rn((offset / 1.5) ** 1.8, 2); // mouth width in km
+  getWidth(offset: number, digits = 2) {
+    return rn((offset / 1.5) ** 1.8, digits); // mouth width in km
   }
 
   /** Rename a river; a custom label keeps its pattern when the old name stands in it as a whole word */

@@ -38,6 +38,7 @@ import {
 import { checkbox } from "@/ui/elements/checkbox";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
 import { highlightElement } from "@/ui/map/highlight";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
@@ -45,7 +46,7 @@ import { groupByValue } from "@/utils/array-utils";
 import { debounce } from "@/utils/common-utils";
 import { isLand } from "@/utils/height-utils";
 import { sentences, t } from "@/utils/i18n";
-import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { errorText, parseTransform } from "@/utils/string-utils";
 
@@ -613,7 +614,7 @@ const cultureHighlightOn = debounce((event: HighlightSource) => {
         .transition(animate)
         .attr("stroke-width", 2.5)
         .attr("stroke", "#d0240f");
-      select(Layers.get("debug").find())
+      select(Layers.get("controls").find())
         .select(`#cultureCenter${c.i}`)
         .raise()
         .transition(animate)
@@ -630,7 +631,7 @@ const cultureHighlightOn = debounce((event: HighlightSource) => {
     .transition(animate)
     .attr("stroke-width", 2.5)
     .attr("stroke", "#d0240f");
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .select(`#cultureCenter${cultureId}`)
     .raise()
     .transition(animate)
@@ -650,7 +651,7 @@ function cultureHighlightOff(event: HighlightSource): void {
         .transition()
         .attr("stroke-width", null)
         .attr("stroke", null);
-      select(Layers.get("debug").find())
+      select(Layers.get("controls").find())
         .select(`#cultureCenter${c.i}`)
         .transition()
         .attr("r", "4em")
@@ -665,7 +666,7 @@ function cultureHighlightOff(event: HighlightSource): void {
     .transition()
     .attr("stroke-width", null)
     .attr("stroke", null);
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .select(`#cultureCenter${cultureId}`)
     .transition()
     .attr("r", "4em")
@@ -680,7 +681,7 @@ function cultureChangeColor(this: FillBoxElement): void {
     this.fill = newFill;
     pack.cultures[cultureId].color = newFill;
     select(Layers.get("cultures").find()).select(`#culture${cultureId}`).attr("fill", newFill);
-    select(Layers.get("debug").find()).select(`#cultureCenter${cultureId}`).attr("fill", newFill);
+    select(Layers.get("controls").find()).select(`#cultureCenter${cultureId}`).attr("fill", newFill);
   };
 
   void Controllers.ColorPicker.open(currentFill, callback);
@@ -855,7 +856,7 @@ function cultureRegenerateBurgs(this: HTMLElement): void {
 
 function removeCulture(cultureId: number): void {
   select(Layers.get("cultures").find()).select(`#culture${cultureId}`).remove();
-  select(Layers.get("debug").find()).select(`#cultureCenter${cultureId}`).remove();
+  select(Layers.get("controls").find()).select(`#cultureCenter${cultureId}`).remove();
 
   Cultures.remove(cultureId);
   refreshCulturesEditor();
@@ -885,9 +886,9 @@ function cultureRemovePrompt(this: HTMLElement): void {
 
 function drawCultureCenters(): void {
   const tooltip = t("Drag to move the culture center (ancestral home)");
-  const debugLayer = select(Layers.get("debug").find());
-  debugLayer.select("#cultureCenters").remove();
-  const cultureCenters = debugLayer
+  const controlsLayer = select(Layers.get("controls").find());
+  controlsLayer.select("#cultureCenters").remove();
+  const cultureCenters = controlsLayer
     .append("g")
     .attr("id", "cultureCenters")
     .attr("stroke", "#444444")
@@ -1086,7 +1087,7 @@ function exitAddCultureMode(): void {
 }
 
 async function addCulture(this: SVGElement, event: MouseEvent): Promise<void> {
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   try {
     Cultures.add(x, y);
   } catch (error) {
@@ -1136,7 +1137,7 @@ function downloadCulturesCsv(): void {
 }
 
 function closeCulturesEditor(): void {
-  select(Layers.get("debug").find()).select("#cultureCenters").remove();
+  select(Layers.get("controls").find()).select("#cultureCenters").remove();
   if (options.app.mode === "addCulture") exitAddCultureMode();
   development = [];
   Dialog.destroy("culturesEditor");

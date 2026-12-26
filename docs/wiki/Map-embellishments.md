@@ -1,15 +1,5 @@
 Version 1.153.0 adds engraved terrain and water effects, illustrated icons and more label styling. These controls change the map's appearance and are saved with its style.
 
-## Start with a preset
-
-Choose a preset at the top of the **Style** tab:
-
-- **Ink** uses a black-and-white engraved look.
-- **Cinderwood** combines warm parchment, illustrated relief and settlement icons.
-- **Frostbite** uses a cold palette, straight strokes over the sea and shadowed labels.
-
-A preset replaces the map's style settings. Use **+** beside the preset selector to save your current style first if you want to return to it. You can adjust the following controls with any preset.
-
 ## Hachures
 
 1. Enable the **Heightmap** layer in the Layers tab.
@@ -42,6 +32,25 @@ The setting applies to every lake in the group. To style one lake separately, cr
 - In the **Anchors** card of the same group, choose **Anchor** or **Harbor** for its port symbols. Adjust their size and horizontal/vertical shift independently of the burg icon. Shift is measured in icon-size units; positive values move right and down.
 
 These symbol choices style existing settlements and ports. They do not turn a burg into a port or alter its population. The picker is the same one every icon uses, so a burg group can also take an emoji or your own uploaded art; see [Icons](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Icons).
+
+## Map frame
+
+The **Frame** layer puts a border around the map. It is on in the Political, Cultural, Religions, Provinces, Military and Emblems layers presets; turn it on or off in the Layers tab. It stays at the edge of the window as you zoom and move the map, the map is fitted inside it, and it is included in image exports (but not in PNG tiles). Maps get a frame that suits their style preset; the Default style has none until you pick one.
+
+Open **Style → Frame** to change it. Click the preset button at the top for a gallery of 39 ready-made frames, from a single line to rich bands: click one to try it, and the gallery stays open. The shuffle button next to it makes up a random frame; press it until you like one.
+
+Then adjust the parts. Each has a card of its own: its checkbox turns the part on or off, and a click on its name opens the settings. From the outside in:
+
+- **Outer line** and **Inner line** are the plain lines on both sides of the frame: single, double, triple or a mix of thick and thin. **Dash array** makes them dashed. The outer line can also be **Torn paper**: the ragged edge of a sheet, the wider the rougher.
+- **Band** is the wide pattern in the middle, such as Scale bars, Greek key, Braid, Laurel or Runes. Runes spell the name of the map. Length stretches or spaces out the pattern.
+- **Trim** is a narrow pattern beside the band, such as Lace, on the outside, the inside or both sides.
+- **Scale bars** is one more narrow pattern, next to the map inside the inner line.
+- **Corners** puts an ornament in each corner. It can stand on a square or round plate. The shape of the corners themselves is in the **Frame** card; in a **Crossed** one the inner line goes on to a square corner and crosses the rest of the frame.
+- **Title** shows the name of the map. Type your own **Text** to replace it; clear the field to return to the map name. Choose where it stands, its font, and the line and shape of its box: a plain square, an oval, a nameplate, a ribbon, a scroll and more. **Shift** moves it further into the map or out to the edge of the window.
+
+Every pattern has a few settings of its own: **Second color** paints some of its figures, **Shading** makes it look round, as a rod or a row of pearls, and **Corner gap** ends it before the corners.
+
+**Scale** in the Frame card changes the size of the whole frame, and **Margin** its distance from the window edge.
 
 ## Label appearance
 

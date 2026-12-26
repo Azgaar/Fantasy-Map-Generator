@@ -61,6 +61,7 @@ Terms every `tr.json` string uses the same way. Rules for all catalogs are in
 | deity / believers          | tanrı / inananlar          |                                     |
 | folk / organized religion  | halk dini / örgütlü din    |                                     |
 | cult / heresy              | tarikat / sapkınlık        |                                     |
+| frame / band / trim (map border) | Çerçeve / Şerit / Kenar süsü | |
 
 ## Politics, military, economy
 

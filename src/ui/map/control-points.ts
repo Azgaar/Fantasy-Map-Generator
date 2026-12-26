@@ -1,12 +1,12 @@
-// Editing handles on #debug: the path editors' draggable #controlPoints and the #controlCells their path crosses
+// Editing handles on #controls: the path editors' draggable #controlPoints and the #controlCells their path crosses
 import { select } from "d3";
 import { Layers } from "@/renderers/layers";
 
-const debug = () => select(Layers.get("debug").find());
+const controls = () => select(Layers.get("controls").find());
 
 /** Add the #controlPoints group: a path and its draggable circles */
 export function addControlPoints() {
-  return debug()
+  return controls()
     .append("g")
     .attr("id", "controlPoints")
     .html(
@@ -40,7 +40,7 @@ export function addControlPoints() {
 
 /** Add the #controlCells group: the cells a path passes, highlighted */
 export function addControlCells() {
-  return debug()
+  return controls()
     .append("g")
     .attr("id", "controlCells")
     .attr("pointer-events", "none")

@@ -29,7 +29,7 @@ export function drawDevelopmentOverlay(): void {
     { fill: true, waterGap: true }
   );
   overlay.innerHTML = buildFillPaths("era", isolines, index => getEraColor(index - 1));
-  Layers.get("debug").find()?.appendChild(overlay);
+  Layers.get("controls").find()?.appendChild(overlay);
 }
 
 export function removeDevelopmentOverlay(): void {

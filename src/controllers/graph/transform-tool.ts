@@ -9,8 +9,8 @@ import { Services } from "@/services";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
+import { Camera } from "@/ui/map/camera";
 import { applyGraphSize, fitMapToScreen, redrawMap } from "@/ui/map/canvas";
-import { resetZoom } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
@@ -253,7 +253,7 @@ function transformMap(): void {
       Options.save();
       applyGraphSize();
       fitMapToScreen();
-      resetZoom(0);
+      Camera.reset(0);
     });
   } catch (error) {
     log.error(error);

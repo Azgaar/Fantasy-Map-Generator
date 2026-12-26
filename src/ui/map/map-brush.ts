@@ -1,5 +1,5 @@
 // The instrument every brush tool over the map shares
-import { type D3DragEvent, drag, pointer, select } from "d3";
+import { type D3DragEvent, drag, select } from "d3";
 import { moveCircle, removeCircle } from "@/renderers/overlays/brush-circle";
 import type { Point } from "@/types/global";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
@@ -7,6 +7,7 @@ import { createBrushStroke } from "@/utils/brush-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { minmax } from "@/utils/number-utils";
+import { getMapPoint } from "./map-pointer";
 
 /** what one stroke does with the points it passes over; the tool keeps its per-stroke state in the closure */
 type Stamp = (point: Point) => void;
@@ -83,19 +84,18 @@ export class MapBrush {
     const viewbox = select<SVGGElement, unknown>("#viewbox")
       .style("cursor", "crosshair")
       .on("touchmove mousemove", (event: MouseEvent | TouchEvent) => {
-        this.currentPoint = this.at(event);
+        this.currentPoint = getMapPoint(event);
         this.refresh();
       })
       .call(
         drag<SVGGElement, unknown>()
-          .container(() => ensureEl<SVGGElement>("viewbox"))
           .filter(event => !this.space && !event.button)
           .on("start", (event: D3DragEvent<SVGGElement, unknown, unknown>) => this.start(event))
       );
 
     // a brush owns the clicks over the map: either the tool handles them or nothing does
     const { onClick } = this.options;
-    if (onClick) viewbox.on("click", (event: MouseEvent) => onClick(this.at(event)));
+    if (onClick) viewbox.on("click", (event: MouseEvent) => onClick(getMapPoint(event)));
     else viewbox.on("click", null);
   }
 
@@ -137,7 +137,7 @@ export class MapBrush {
     }
 
     const radius = this.currentRadius; // the size is frozen for the stroke
-    const origin: Point = [event.x, event.y];
+    const origin = getMapPoint(event);
     this.currentPoint = origin;
 
     const stamp = this.options.onStart?.(origin, radius);
@@ -155,7 +155,7 @@ export class MapBrush {
     event
       .on("drag", (event: D3DragEvent<SVGGElement, unknown, unknown>) => {
         if (!event.dx && !event.dy) return;
-        this.currentPoint = [event.x, event.y];
+        this.currentPoint = getMapPoint(event);
 
         if (stroke) {
           if (!started) {
@@ -172,11 +172,13 @@ export class MapBrush {
 
   /** shift + drag sizes the brush instead of painting: right and up grow it, left and down shrink it */
   private resizeGesture(event: D3DragEvent<SVGGElement, unknown, unknown>): void {
-    const [from, origin] = [this.currentRadius, [event.x, event.y]];
-    this.currentPoint = [event.x, event.y];
-    event.on("drag", ({ x, y }: D3DragEvent<SVGGElement, unknown, unknown>) =>
-      this.resize(from + (x - origin[0]) - (y - origin[1]))
-    );
+    const from = this.currentRadius;
+    const [x0, y0] = getMapPoint(event);
+    this.currentPoint = [x0, y0];
+    event.on("drag", (event: D3DragEvent<SVGGElement, unknown, unknown>) => {
+      const [x, y] = getMapPoint(event);
+      this.resize(from + (x - x0) - (y - y0));
+    });
   }
 
   private trackSpace = (event: KeyboardEvent): void => {
@@ -186,6 +188,4 @@ export class MapBrush {
   private releaseSpace = (): void => {
     this.space = false;
   };
-
-  private at = (event: MouseEvent | TouchEvent): Point => pointer(event, ensureEl("viewbox")) as Point;
 }

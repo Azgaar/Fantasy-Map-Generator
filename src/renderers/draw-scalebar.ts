@@ -1,5 +1,7 @@
 import { range, select } from "d3";
+import { getFrameInset } from "@/renderers/frame/draw-frame";
 import { Layers } from "@/renderers/layers";
+import { redrawWithFont } from "@/renderers/redraw-with-font";
 import { viewport } from "@/renderers/viewport/viewport";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
@@ -10,9 +12,9 @@ export function drawScaleBar(
   width = viewport.width,
   height = viewport.height
 ): void {
-  // getBBox() below throws on a subtree that is not rendered, so never draw into a hidden scale bar
-  const scaleBarEl = Layers.get("scaleBar").find(parent ?? document);
-  if (!scaleBarEl || getComputedStyle(scaleBarEl).display === "none") return;
+  const layer = Layers.get("scaleBar");
+  const scaleBarEl = layer.find(parent ?? document);
+  if (!scaleBarEl) return;
   const scaleBar = select(scaleBarEl);
 
   const renderedContent = scaleBar.select("#scaleBarContent");
@@ -20,13 +22,13 @@ export function drawScaleBar(
   !isRendered && log.time("drawScaleBar");
 
   const unit = options.map.units.distance.unit;
-  const { barSize: size, label, x: posX, y: posY } = styles.scaleBar.options;
+  const { barSize: size, barColor, secondColor, label, x: posX, y: posY } = styles.scaleBar.options;
 
   renderedContent?.remove(); // redraw content every time, but not scaleBarBack
   const content = scaleBar.append("g").attr("id", "scaleBarContent");
 
   const length = getLength();
-  const lines = content.append("g");
+  const lines = content.append("g").attr("class", "scaleBarLines");
   lines
     .append("line")
     .attr("x1", 0.5)
@@ -34,7 +36,7 @@ export function drawScaleBar(
     .attr("x2", length + size - 0.5)
     .attr("y2", 0)
     .attr("stroke-width", size)
-    .attr("stroke", "white");
+    .attr("stroke", secondColor);
   lines
     .append("line")
     .attr("x1", 0)
@@ -42,7 +44,7 @@ export function drawScaleBar(
     .attr("x2", length + size)
     .attr("y2", size)
     .attr("stroke-width", size)
-    .attr("stroke", "#3d3d3d");
+    .attr("stroke", barColor);
   lines
     .append("line")
     .attr("x1", 0)
@@ -51,9 +53,9 @@ export function drawScaleBar(
     .attr("y2", 0)
     .attr("stroke-width", rn(size * 3, 2))
     .attr("stroke-dasharray", `${size} ${rn(length / 5 - size, 2)}`)
-    .attr("stroke", "#3d3d3d");
+    .attr("stroke", barColor);
 
-  const texts = content.append("g").attr("text-anchor", "middle").attr("font-family", "var(--serif)");
+  const texts = content.append("g").attr("class", "scaleBarLabels").attr("text-anchor", "middle");
   texts
     .selectAll("text")
     .data(range(0, 6))
@@ -88,17 +90,16 @@ export function drawScaleBar(
       bottom: paddingBottom
     } = styles.scaleBar.groups.back.options;
 
-    scaleBar
-      .select("#scaleBarBack")
-      .attr("x", -paddingLeft)
-      .attr("y", -paddingTop)
-      .attr("width", bbox.width + paddingRight)
-      .attr("height", bbox.height + paddingBottom);
+    const [backWidth, backHeight] = [bbox.width + paddingRight, bbox.height + paddingBottom];
+    scaleBarBack.attr("x", -paddingLeft).attr("y", -paddingTop).attr("width", backWidth).attr("height", backHeight);
 
-    const backBbox = (scaleBarBack.node() as SVGGElement).getBBox();
-    const x = rn((width * posX) / 100 - backBbox.width + 10);
-    const y = rn((height * posY) / 100 - backBbox.height + 20);
+    const { side, corner } = getFrameInset();
+    const x = rn(corner + ((width - corner * 2) * posX) / 100 - backWidth + 10);
+    const y = rn(side + ((height - side * 2) * posY) / 100 - backHeight + 20);
     scaleBar.attr("transform", `translate(${x},${y})`);
+    const covered = getCoveredHeight(scaleBarEl, Layers.get("frame").find(parent ?? document, "title"));
+    if (covered) scaleBar.attr("transform", `translate(${x},${rn(y - covered)})`);
+    redrawWithFont(styles.scaleBar.attrs["font-family"], `0123456789 ${unit}${label}`, layer);
   }
 
   !isRendered && log.timeEnd("drawScaleBar");
@@ -117,6 +118,15 @@ export function drawScaleBar(
     const length = (val * scaleLevel) / options.map.units.distance.scale; // actual length in pixels on this scale
     return length;
   }
+}
+
+/** How far the frame title at the bottom reaches up over the bar: they meet in a narrow window */
+function getCoveredHeight(scaleBar: SVGGElement, title: SVGGElement | null | undefined): number {
+  if (!title?.firstChild || !styles.frame.groups.title.options.position.startsWith("bottom")) return 0;
+  const [bar, plate] = [scaleBar.getBoundingClientRect(), title.getBoundingClientRect()];
+  const isCovered =
+    bar.right > plate.left && bar.left < plate.right && bar.bottom > plate.top && bar.top < plate.bottom;
+  return isCovered ? bar.bottom - plate.top + 4 : 0;
 }
 
 export function removeScaleBar() {

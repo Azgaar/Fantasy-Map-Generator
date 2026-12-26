@@ -363,7 +363,7 @@ function stateHighlightOn(event: Event): void {
   if (!Layers.isOn("states")) return;
   const d = select(Layers.get("states").find()).select(`#state${state}`).attr("d");
 
-  const path = select(Layers.get("debug").find())
+  const path = select(Layers.get("controls").find())
     .append("path")
     .attr("class", "highlight")
     .attr("d", d)
@@ -383,7 +383,7 @@ function stateHighlightOn(event: Event): void {
 }
 
 function stateHighlightOff(event: Event): void {
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .selectAll(".highlight")
     .each(function () {
       select(this).transition().duration(1000).attr("opacity", 0).remove();

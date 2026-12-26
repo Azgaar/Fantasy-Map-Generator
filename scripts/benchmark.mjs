@@ -80,14 +80,16 @@ const settle = async page => {
   await frame(page);
 };
 
-/** Runs in the page before the app: nothing covers the map, and every frame a gesture draws is counted */
+/** Runs in the page before the app: nothing covers the map */
 function prepare() {
   localStorage.setItem("version", "999.0.0"); // newer than any build, so no "what's new" dialog opens mid-gesture
-  globalThis.benchmarkFrames = 0;
-  addEventListener("DOMContentLoaded", () => {
-    const count = records => (globalThis.benchmarkFrames += records.length);
-    new MutationObserver(count).observe(document.getElementById("viewbox"), { attributeFilter: ["transform"] });
-  });
+}
+
+/** Runs in the page once the map is up: the camera is on the parent of every layer that follows it */
+function countFrames() {
+  const count = records => (globalThis.benchmarkFrames += records.length);
+  const camera = document.getElementById("landmass").parentElement;
+  new MutationObserver(count).observe(camera, { attributeFilter: ["transform"] });
 }
 
 /** CPU time of one gesture from a Chrome trace: main-thread tasks and raster, while moving and after it stops */
@@ -156,7 +158,7 @@ async function pan(page, [x, y]) {
 
 /** The biggest city, the biggest port and the deepest sea in the middle of the screen, clear of the panels */
 function findSpots({ width, height }) {
-  const { a: k, e, f } = document.getElementById("viewbox").getScreenCTM();
+  const { a: k, e, f } = document.getElementById("landmass").parentElement.getScreenCTM();
   const toScreen = ([x, y]) => [e + x * k, f + y * k];
   const inside = ([x, y]) => x > width * 0.2 && x < width * 0.8 && y > height * 0.2 && y < height * 0.8;
 
@@ -234,6 +236,7 @@ async function sample(browser, side, mapFile) {
   }
 
   await settle(page);
+  await page.evaluate(countFrames);
   const spots = await page.evaluate(findSpots, VIEWPORT);
   if (!spots.every(Boolean)) throw new Error(`seed ${SEED} has no city, port or sea in the middle of the screen`);
   const record = (gesture, work) => {

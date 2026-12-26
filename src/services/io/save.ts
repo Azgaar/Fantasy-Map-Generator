@@ -4,20 +4,17 @@ import { GraphOverride } from "@/model/graph/graph-override";
 import { mapHistory } from "@/model/map-history";
 import { Notes } from "@/model/story/notes";
 import { Layers } from "@/renderers/layers";
-import { restoreOceanVectors } from "@/renderers/ocean-cache";
 import { Services } from "@/services";
 import { getUsedFonts } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
 import { VERSION } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
-import { restoreFeatureMaskBounds } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { link, parseError } from "@/utils/common-utils";
 import { isElectron } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
-import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { type SaveOutcome, saveToFileSystem } from "./save-to-file";
 
@@ -97,29 +94,6 @@ function prepareMapData(viewOnly = false): string {
   const layers = JSON.stringify(Layers.state);
   const graphOverride = JSON.stringify(GraphOverride.state);
 
-  // TEMPORARY SAFETY MEASURE for the next few versions: record 5 keeps the svg no current map reads; drop this block then
-  const cloneEl = ensureEl("map").cloneNode(true) as SVGSVGElement;
-
-  restoreOceanVectors(cloneEl);
-  restoreFeatureMaskBounds(cloneEl);
-
-  // reset transform values to default
-  cloneEl.setAttribute("width", String(options.map.graph.width));
-  cloneEl.setAttribute("height", String(options.map.graph.height));
-  cloneEl.querySelector("#viewbox")?.removeAttribute("transform");
-
-  // relief icons are stored in pack.relief, the layer holds only the currently visible ones
-  Layers.get("relief").find(cloneEl)?.replaceChildren();
-
-  for (const group of Array.from(Layers.get("emblems").find(cloneEl)?.children ?? [])) group.innerHTML = "";
-
-  Layers.get("rulers").find(cloneEl)?.replaceChildren(); // always remove rulers
-  Layers.get("trade").find(cloneEl)?.replaceChildren(); // always remove transient trade animations
-  cloneEl.querySelector("#journeyOverlay")?.remove(); // transient journey path-editing handles
-  cloneEl.querySelector("#journeyTravel")?.remove(); // transient journey travel animation
-
-  const serializedSVG = new XMLSerializer().serializeToString(cloneEl);
-
   const { spacing, cellsX, cellsY, boundary, points, features } = grid;
   const gridGeneral = JSON.stringify({ spacing, cellsX, cellsY, boundary, points, features });
   const packFeatures = JSON.stringify(pack.features);
@@ -150,7 +124,7 @@ function prepareMapData(viewOnly = false): string {
     "", // deprecated separate mapCoordinates, now options.map.geography.coordinates
     "", // deprecated biomes, now options.map.biomes
     "", // deprecated notes array, now a note field on the entity it describes
-    serializedSVG, // temporary, see above
+    "", // deprecated svg: the map is drawn from its data
     gridGeneral,
     grid.cells.h,
     grid.cells.prec,

@@ -134,6 +134,15 @@ describe("viewport emblem rendering", () => {
     expect(mocks.emblemRenderer.trigger).toHaveBeenCalledTimes(2);
   });
 
+  it("hides a group with zero size even when showAll is enabled", () => {
+    options.app.emblems.showAll = true;
+    styles.emblems.groups.stateEmblems.options.size = 0;
+    drawEmblems(emblemsLayer);
+    styles.emblems.groups.stateEmblems.options.size = 1;
+
+    expect(document.querySelector("#stateEmblems use")).toBeNull();
+  });
+
   it("shows out-of-range emblem groups only when showAll is enabled", () => {
     drawEmblems(emblemsLayer);
 

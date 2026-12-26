@@ -2,7 +2,7 @@ import { type HierarchyCircularNode, pack as packLayout, select, stratify } from
 import { Controllers } from "@/controllers";
 import { Markets } from "@/model/economy/markets-generator";
 import { Prosperity } from "@/model/economy/prosperity";
-import type { Burg } from "@/model/political/burgs-generator";
+import { BurgPreview } from "@/model/political/burg-preview/burg-preview";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
@@ -10,6 +10,7 @@ import { convertTemperature, getHeight, getTemperatureLikeness } from "@/model/u
 import { removeEmblem } from "@/renderers/draw-emblems";
 import { Layers } from "@/renderers/layers";
 import { Csv } from "@/services/io/csv";
+import type { Burg } from "@/types/burg";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs } from "@/ui/dialog/dialog-helpers";
@@ -35,7 +36,7 @@ import {
   renderProsperityPercent
 } from "@/ui/economy-view";
 import { Tooltip } from "@/ui/hover-tooltip";
-import { zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -578,7 +579,7 @@ function burgHighlightOff(): void {
 function zoomIntoBurg(this: HTMLElement): void {
   const burg = +(this.closest(".states") as HTMLElement).dataset.id!;
   const { x, y } = pack.burgs[burg];
-  zoomTo(x, y, 8, 2000);
+  Camera.zoomTo(x, y, 8, 2000);
 }
 
 function toggleBurgLockStatus(this: HTMLElement): void {
@@ -736,7 +737,7 @@ function showBurgsChart(): void {
     .attr("cy", d => d.y)
     .on("mouseenter", (event: MouseEvent, d) => showInfo(event, d))
     .on("mouseleave", (event: MouseEvent) => hideInfo(event))
-    .on("click", (_event, d) => zoomTo(d.data.x!, d.data.y!, 8, 2000));
+    .on("click", (_event, d) => Camera.zoomTo(d.data.x!, d.data.y!, 8, 2000));
 
   function showInfo(ev: MouseEvent, d: Bubble): void {
     select(ev.target as SVGCircleElement)
@@ -840,7 +841,15 @@ function showBurgsChart(): void {
   });
 }
 
-function downloadBurgsData(): void {
+/** The links that draw the burgs, by burg id */
+async function getPreviewLinks(): Promise<Map<number, string | undefined>> {
+  const links = new Map<number, string | undefined>();
+  for (const burg of pack.burgs.filter(b => b?.i && !b.removed)) links.set(burg.i, (await BurgPreview.get(burg))?.link);
+  return links;
+}
+
+async function downloadBurgsData(): Promise<void> {
+  const links = await getPreviewLinks();
   const { coordinates } = options.map.geography;
   const { scale, urbanization } = options.map.units.population;
   const flows = getFlows();
@@ -887,7 +896,7 @@ function downloadBurgsData(): void {
         b.temple ? "temple" : "",
         b.shanty ? "shanty town" : "",
         b.coa ? JSON.stringify(b.coa).replace(/"/g, "").replace(/,/g, ";") : "",
-        Burgs.getPreview(b).link,
+        links.get(b.i),
         Tags.format(b.tags),
         ...getBurgFigures(b, flows)
       ];
@@ -946,7 +955,7 @@ async function uploadBurgsCsv(text: string): Promise<void> {
   // other rows and this row's own edits change these, so compare with the values as downloaded
   const burgs = pack.burgs.filter(burg => burg?.i && !burg.removed);
   const capitals = new Set(burgs.filter(burg => burg.capital).map(burg => burg.i));
-  const links = new Map(burgs.map(burg => [burg.i, Burgs.getPreview(burg).link]));
+  const links = await getPreviewLinks();
   const updated = await Controllers.CsvUpload.update(
     text,
     [...CSV_COLUMNS, ...BURG_FIGURES],

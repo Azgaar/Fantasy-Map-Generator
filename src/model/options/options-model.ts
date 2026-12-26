@@ -138,7 +138,11 @@ class OptionsModel {
           assistant: "show",
           speakerVoice: ""
         },
-        export: { pngResolution: 1, tiles: { cols: 8, rows: 8, scale: 1 } },
+        export: {
+          pngResolution: 1,
+          tiles: { cols: 8, rows: 8, scale: 1 },
+          atlas: { paper: "A4", state: null, province: null, burg: null }
+        },
         trade: { animation: structuredClone(DEFAULT_TRADE_ANIMATION) },
         threeD: structuredClone(DEFAULT_THREE_D),
         battle: structuredClone(DEFAULT_BATTLE_OPTIONS)

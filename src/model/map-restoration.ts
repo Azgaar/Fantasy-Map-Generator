@@ -20,6 +20,7 @@ import { States } from "@/model/political/states-generator";
 import { Events } from "@/model/story/events";
 import { Journeys } from "@/model/story/journeys/journeys-generator";
 import { Transports } from "@/model/story/journeys/transports-generator";
+import type { Burg } from "@/types/burg";
 import type { Point } from "@/types/global";
 import type { JourneyPoint, JourneySegment } from "@/types/journey";
 import type { PackedGraph, TypedArray } from "@/types/packed-graph";
@@ -30,7 +31,6 @@ import { getPolesOfInaccessibility } from "@/utils/path-utils";
 import type { Label } from "./annotations/labels-generator";
 import { GraphOverride } from "./graph/graph-override";
 import type { LockedRiver, River } from "./physical/river-generator";
-import type { Burg } from "./political/burgs-generator";
 import type { Regiment } from "./political/military-generator";
 import type { Province } from "./political/provinces-generator";
 import { Development } from "./society/development-generator";
@@ -530,7 +530,7 @@ class MapRestorationModule {
       if (isWater(cell, pack)) continue;
 
       if (source === -1) {
-        cells.biome[cell] = Biomes.getId(cells.g[cell], cells.h[cell]);
+        cells.biome[cell] = Biomes.getId(cell);
         unlinked.push(cell);
         continue;
       }

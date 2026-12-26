@@ -45,12 +45,14 @@ export const LAYER_TOGGLES = new Map<LayerId, LayerButton>([
   ["journeys", { label: t("Journeys") }],
   ["rulers", { label: t("Rulers"), shortcut: "Equal", hint: `= (${t("equal sign")})` }],
   ["scaleBar", { label: t("Scale Bar"), shortcut: "Slash", hint: `/ (${t("slash sign")})` }],
-  ["vignette", { label: t("Vignette"), shortcut: "BracketLeft", hint: `[ (${t("left square bracket")})` }]
+  ["vignette", { label: t("Vignette"), shortcut: "BracketLeft", hint: `[ (${t("left square bracket")})` }],
+  ["frame", { label: t("Frame") }]
 ]);
 
 // the permanent layers have no button, the Style tab still names them
 const PERMANENT_LAYER_LABELS: Record<string, string> = {
   coastline: t("Coastline"),
+  controls: t("Controls"),
   fogging: t("Fogging"),
   landmass: t("Landmass"),
   legend: t("Legend"),

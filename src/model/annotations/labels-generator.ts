@@ -66,14 +66,14 @@ export class LabelsModule {
         name: "river",
         type: "river",
         layerDependency: "rivers",
-        zoom: { min: 9, max: 40 },
+        zoom: { min: 12, max: 40 },
         isDefault: true
       },
       {
         name: "route",
         type: "route",
         layerDependency: "routes",
-        zoom: { min: 9, max: 40 },
+        zoom: { min: 16, max: 40 },
         isDefault: true
       },
       // burg groups from Burgs.getDefaultGroups()

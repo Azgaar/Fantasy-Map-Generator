@@ -1,4 +1,4 @@
-// The cell structure under a vertex brush, drawn on #debug while the tool is active
+// The cell structure under a vertex brush, drawn on #controls while the tool is active
 
 import { Pack } from "@/model/graph/pack-generator";
 import { Layers } from "@/renderers/layers";
@@ -9,7 +9,7 @@ const getGroup = (): SVGGElement => {
   const existing = findEl<SVGGElement>("vertices");
   if (existing) return existing;
   const group = createEl<SVGGElement>("g", "vertices");
-  Layers.get("debug").find()?.append(group);
+  Layers.get("controls").find()?.append(group);
   return group;
 };
 

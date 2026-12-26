@@ -1,6 +1,6 @@
 import { sum } from "d3";
 import { noExpenses } from "@/data/expenses";
-import type { Burg } from "@/model/political/burgs-generator";
+import type { Burg } from "@/types/burg";
 import type { DealKind, Good, Market, Transaction } from "@/types/economy";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";

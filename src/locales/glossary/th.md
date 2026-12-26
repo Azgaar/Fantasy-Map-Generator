@@ -56,6 +56,7 @@ Terms every `th.json` string uses the same way. Rules for all catalogs are in
 | note / legend                   | บันทึก / คำอธิบายสัญลักษณ์       |                                               |
 | submap                          | แผนที่ย่อย                       |                                               |
 | neutrals / wildlands            | not translated                   | map content                                   |
+| frame / band / trim (map border) | กรอบ / แถบ / ขอบประดับ | |
 
 ## Politics, military, economy
 

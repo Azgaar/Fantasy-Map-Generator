@@ -16,6 +16,7 @@ import { Population } from "@/model/society/population-generator";
 import { Events, type RegimentRef } from "@/model/story/events";
 import { History, type RolledWar } from "@/model/story/history-generator";
 import { Tags } from "@/model/tags";
+import type { Burg } from "@/types/burg";
 import type { Emblem } from "@/types/emblems";
 import type { Meaning, Named } from "@/types/names";
 import { getMixedColor, getRandomColor, requireColor } from "@/utils/color-utils";
@@ -26,7 +27,7 @@ import { minmax, rn } from "@/utils/number-utils";
 import { getPolesOfInaccessibility } from "@/utils/path-utils";
 import { gauss, generateSeed, P, ra, rand, rw } from "@/utils/probability-utils";
 import { requireAdjustments, requireName, requireOneOf } from "@/utils/validation-utils";
-import { type Burg, Burgs } from "./burgs-generator";
+import { Burgs } from "./burgs-generator";
 import type { Regiment } from "./military-generator";
 import type { Province } from "./provinces-generator";
 import { Provinces } from "./provinces-generator";
@@ -1290,13 +1291,17 @@ class StatesModule {
     diplomacy.push("x");
 
     const owned = new Set(stateCells);
+    const losing = new Set(stateCells.map(cell => cells.province[cell]));
     for (const cell of owned) {
       cells.state[cell] = i;
       cells.province[cell] = 0;
     }
     for (const burg of burgs) if (burg?.i && !burg.removed && owned.has(burg.cell)) burg.state = i;
-    for (const province of pack.provinces ?? [])
-      if (province.i && !province.removed && province.burg === capitalId) Burgs.seatProvince(province); // it left them
+    for (const province of pack.provinces ?? []) {
+      if (!province.i || province.removed) continue;
+      if (losing.has(province.i) && !cells.province.includes(province.i)) Provinces.remove(province.i);
+      else if (province.burg === capitalId) Burgs.seatProvince(province); // it left them
+    }
     capital.capital = 1;
     Burgs.changeGroup(capital, null);
 

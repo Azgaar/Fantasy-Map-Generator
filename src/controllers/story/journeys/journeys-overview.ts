@@ -20,8 +20,8 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { Camera } from "@/ui/map/camera";
 import { highlightElement } from "@/ui/map/highlight";
-import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -280,7 +280,7 @@ function zoomToJourney(this: HTMLElement): void {
 
 function zoomToEndpoint(this: HTMLElement): void {
   const point = getCellPoint(Number(this.dataset.cell));
-  if (point) zoomTo(point[0], point[1], 8, 2000);
+  if (point) Camera.zoomTo(point[0], point[1], 8, 2000);
 }
 
 function changeJourneyColor(this: HTMLInputElement): void {

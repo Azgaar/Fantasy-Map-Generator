@@ -1,11 +1,11 @@
 import { forceCollide, forceSimulation, type SimulationNodeDatum, timeout } from "d3";
-import type { Burg } from "@/model/political/burgs-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import type { State } from "@/model/political/states-generator";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
 import { Scene, ViewportLayers, type ViewportRenderContext } from "@/renderers/viewport/viewport-renderer";
+import type { Burg } from "@/types/burg";
 import type { Emblem } from "@/types/emblems";
 import { log } from "@/utils/logger";
 import { findEl } from "@/utils/node-utils";
@@ -68,8 +68,7 @@ function getEmblemSize(type: EmblemType, count: number): number {
   const { extent, min, max, expected, countDivisor, deficitDivisor } = SIZING[type];
   const startSize = minmax((options.map.graph.height + options.map.graph.width) / extent, min, max);
   const countMod = 1 + count / countDivisor - (expected - count) / deficitDivisor;
-  const sizeMod = styles.emblems.groups[`${type}Emblems`].options.size || 1;
-  return rn((startSize / countMod) * sizeMod);
+  return rn((startSize / countMod) * styles.emblems.groups[`${type}Emblems`].options.size);
 }
 
 export function drawEmblems(layer: Layer): void {
@@ -411,6 +410,7 @@ function isVisible({ x, y, shift }: EmblemData, { bounds }: ViewportRenderContex
 }
 
 function isGroupHidden(type: EmblemType, scale: number): boolean {
+  if (!sizes[type]) return true;
   const screenSize = sizes[type] * scale;
   return !options.app.emblems.showAll && (screenSize < 25 || screenSize > 300);
 }

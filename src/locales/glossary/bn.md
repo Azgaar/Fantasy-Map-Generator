@@ -68,6 +68,7 @@ Terms every `bn.json` string uses the same way. Rules for all catalogs are in
 | inequality / tax burden         | বৈষম্য / করের বোঝা               |                                       |
 | sector: rural / manufacturing / trade | গ্রামাঞ্চল / কারুশিল্প / বাণিজ্য |                                       |
 | economy type: agrarian / artisan / mercantile | কৃষিপ্রধান / কারিগরিপ্রধান / বণিকপ্রধান |                                       |
+| frame / band / trim (map border) | ফ্রেম / পট্টি / সরু পাড় | |
 
 ## Interface
 

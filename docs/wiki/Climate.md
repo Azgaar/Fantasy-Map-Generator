@@ -234,7 +234,7 @@ The button at the end of a row resets the value to its default and unlocks it.
 One row for each wind, north to south:
 
 - **Latitude**: type it, or press the N or S button to move the wind to the other hemisphere.
-- **Direction**: drag the dial to turn the wind. Beside it is the compass point the wind comes from.
+- **Direction**: drag the dial to turn the wind, in steps of 5°, or type the degrees it comes from: 0 is north, 90 east. Beside them is the compass point. The arrow on the dial points where the wind blows to.
 - The bin removes the wind.
 
 Under the list, **Add** puts a new wind in the widest gap and **Restore** brings Earth's winds back.

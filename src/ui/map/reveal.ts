@@ -5,8 +5,8 @@ import type { LayerId } from "@/renderers/layers";
 import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
+import { Camera } from "@/ui/map/camera";
 import { highlightArea, highlightElement } from "@/ui/map/highlight";
-import { zoomTo } from "@/ui/map/zoom";
 import { findEl } from "@/utils/node-utils";
 import { type Box, getBounds } from "@/utils/path-utils";
 
@@ -38,7 +38,7 @@ function zoomToFit([x0, y0, x1, y1]: Box, maxScale: number, zoom: RevealOptions[
   );
   const scale = Math.max(zoom.min ?? 1, Math.min(zoom.max ?? 20, Math.max(1, fit)));
   const shift = (viewport.width / 2 - (left + right) / 2) / scale; // zoomTo centres on the whole width
-  zoomTo((x0 + x1) / 2 + shift, (y0 + y1) / 2, scale, 1500);
+  Camera.zoomTo((x0 + x1) / 2 + shift, (y0 + y1) / 2, scale, 1500);
   return scale;
 }
 
@@ -71,7 +71,8 @@ export function revealEntity(ref: EntityRef, cover?: DOMRect): boolean {
     layers: display.layers,
     maxScale: display.scale,
     element: () =>
-      (display.highlight && document.querySelector(display.highlight)) || (elementId ? findEl(elementId) : null),
+      (display.highlight && document.querySelector(display.highlight)) ||
+      (elementId ? Layers.findElement(elementId) : null),
     cover
   });
 }
@@ -88,7 +89,7 @@ export function markEntities(refs: EntityRef[], cover?: DOMRect): boolean {
   if (!located.length) return false;
   const maxScale = Math.min(...located.map(({ ref }) => MapEntities.getDisplay(ref).scale));
   const scale = zoomToFit(getBounds(located.map(({ position }) => position)), maxScale, {}, cover);
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .append("g")
     .attr("id", MARKS)
     .attr("fill", "none")

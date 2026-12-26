@@ -18,11 +18,12 @@ import {
 } from "@/model/units";
 import { ClimateDisplay } from "@/renderers/climate-display";
 import { Dialog } from "@/ui/dialog/dialog";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { toast } from "@/ui/toasts";
 import { debounce, getLatitude, getLongitude, isCtrlClick } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
-import { ensureEl, getPointer } from "@/utils/node-utils";
+import { ensureEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 
 let pinned: Point | null = null;
@@ -98,10 +99,9 @@ function renderPin(): void {
 }
 
 const updateCellInfo = debounce((event: MouseEvent | TouchEvent): void => {
-  const node = event.currentTarget as SVGElement | null;
-  if (!node || !pack.cells?.p || pinned) return;
+  if (!pack.cells?.p || pinned) return;
 
-  const point = getPointer(event, node);
+  const point = getMapPoint(event);
   const packCellId = Pack.findCell(...point);
   if (packCellId === undefined) return;
 
@@ -164,7 +164,7 @@ function pinOnCtrlClick(event: MouseEvent): void {
     renderPin();
     return;
   }
-  const point = getPointer(event, ensureEl("viewbox") as unknown as SVGElement);
+  const point = getMapPoint(event);
   const cellId = Pack.findCell(...point);
   if (cellId === undefined) return;
   pinned = point;

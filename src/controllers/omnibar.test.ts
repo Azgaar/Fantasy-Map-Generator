@@ -40,7 +40,7 @@ vi.mock("@/ui/map/highlight", () => ({
   highlightElement: mocks.highlight,
   highlightArea: mocks.highlightArea
 }));
-vi.mock("@/ui/map/zoom", () => ({ zoomTo: mocks.zoom }));
+vi.mock("@/ui/map/camera", () => ({ Camera: { zoomTo: mocks.zoom } }));
 vi.mock("@/renderers/viewport/viewport", () => ({ viewport: { width: 1000, height: 800, scale: 1 } }));
 vi.mock("@/renderers/labels/label-data", () => ({ getLabelsIndex: mocks.labels }));
 vi.mock("@/ui/dialog/dialog-helpers", () => ({ closeEntityDialogs: vi.fn(), refreshEditors: vi.fn() }));

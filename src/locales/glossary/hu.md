@@ -78,6 +78,7 @@ Terms every `hu.json` string uses the same way. Rules for all catalogs are in
 | deity / believers               | istenség / hívők                        |                                                   |
 | folk / organized religion       | népi vallás / szervezett vallás         |                                                   |
 | cult / heresy                   | kultusz / eretnekség                    |                                                   |
+| frame / band / trim (map border) | Keret / Sáv / Szegély | |
 
 ## Politics, military, economy
 
