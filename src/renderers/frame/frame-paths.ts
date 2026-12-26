@@ -10,6 +10,11 @@ import type { FrameOutline, Outline, Run } from "./frame-outline";
 
 type LineStyle = { type: keyof typeof FRAME_TITLE_LINES; width: number };
 
+/** Where a pattern goes: a strip of the ring; a flipped one has the outer edge of its cells on the inside */
+type Strip = { inset: number; width: number; length: number; gap: number; isFlipped?: boolean };
+
+const SHADES = 12; // of a shaded strip
+
 /** The strokes of a line type, [start, width] in shares of its whole width */
 const STROKES: Record<LineStyle["type"], [number, number][]> = {
   none: [],
@@ -80,9 +85,6 @@ export class CellPaths {
   }
 }
 
-/** Where a pattern goes: a strip of the ring; a flipped one has the outer edge of its cells on the inside */
-type Strip = { inset: number; width: number; length: number; gap: number; isFlipped?: boolean };
-
 export function getPattern(outline: FrameOutline, motif: Motif, strip: Strip): CellPaths {
   const { inset, width, length, gap, isFlipped } = strip;
   const paths = new CellPaths();
@@ -146,8 +148,6 @@ function isMirrored(i: number, count: number, { isCorner }: Run, isFlowing: bool
   const isFirstHalf = i < count / 2;
   return isCorner && isFlowing ? !isFirstHalf : isFirstHalf;
 }
-
-const SHADES = 12;
 
 /** Light along the middle of a strip and shadow at its edges, as on a round bar; kept to a shape if there is one */
 export function getShading(outline: FrameOutline, { inset, width }: Strip, power: number, shape: string, id: string) {

@@ -30,13 +30,6 @@ interface BurgSprite extends Sprite {
   box: Row["box"]; // around the burg, in % of the layer font
 }
 
-const scaleBox = ([x, y, width, height]: Row["box"], scale: number): Row["box"] => [
-  x * scale,
-  y * scale,
-  width * scale,
-  height * scale
-];
-
 const ELEMENT_IDS: Record<BurgPart, string> = { icons: "burg", anchors: "anchor" };
 
 class BurgIconsLayer extends IconLayer<BurgSprite> {
@@ -69,7 +62,7 @@ class BurgIconsLayer extends IconLayer<BurgSprite> {
       ({ group }) => group
     );
     return this.getRows().flatMap(({ group, part, icon, size, box: emBox, art }) => {
-      const box = scaleBox(emBox, size);
+      const box = this.scaleBox(emBox, size);
       const shown = icon ? (burgs.get(group) ?? []).filter(burg => part === "icons" || burg.port) : [];
       return shown.map(({ i, x, y }) => ({
         id: `${ELEMENT_IDS[part]}${i}`,
@@ -122,7 +115,12 @@ class BurgIconsLayer extends IconLayer<BurgSprite> {
       .filter(([, value]) => value !== null && value !== undefined)
       .map(([name, value]) => ` ${name}="${escapeHtml(String(value))}"`)
       .join("");
-    return { group, part, attributes, icon, size, box, art: IconArt.ofSymbol(icon, scaleBox(box, size), attributes) };
+    const art = IconArt.ofSymbol(icon, this.scaleBox(box, size), attributes);
+    return { group, part, attributes, icon, size, box, art };
+  }
+
+  private scaleBox([x, y, width, height]: Row["box"], scale: number): Row["box"] {
+    return [x * scale, y * scale, width * scale, height * scale];
   }
 }
 

@@ -10,8 +10,6 @@ interface Page {
 
 const SPARE_PAGES = 8; // room for the art an editor adds before an album has to be made anew
 
-const keyOf = ({ markup, left, top, side }: Art): string => `${left} ${top} ${side} ${markup}`;
-
 export class IconAlbum {
   private readonly texture: WebGLTexture;
   private readonly capacity: number;
@@ -36,7 +34,7 @@ export class IconAlbum {
 
   /** Whether it can hold these icons too, in the ink and at least as large */
   suits(arts: readonly Art[], side: number, ink: string): boolean {
-    const added = arts.filter(art => !this.pages.has(keyOf(art)));
+    const added = arts.filter(art => !this.pages.has(this.getKey(art)));
     return this.ink === ink && this.side >= side && this.pages.size + added.length <= this.capacity;
   }
 
@@ -57,8 +55,12 @@ export class IconAlbum {
     this.gl.deleteTexture(this.texture);
   }
 
+  private getKey({ markup, left, top, side }: Art): string {
+    return `${left} ${top} ${side} ${markup}`;
+  }
+
   private add(art: Art): Page {
-    const key = keyOf(art);
+    const key = this.getKey(art);
     const definition = findEl<Element>(art.symbol);
     const known = this.pages.get(key);
     if (known?.definition === definition) return known;

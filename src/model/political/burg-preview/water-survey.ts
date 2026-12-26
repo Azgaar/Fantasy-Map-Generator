@@ -122,7 +122,7 @@ export class WaterSurvey {
       if (!this.isNear(curve, distance)) continue;
       const points = this.cut(curve);
       for (const [i, point] of points.entries())
-        distance = Math.min(distance, Math.hypot(...nearestPoint(points[i - 1] ?? curve[0], point)));
+        distance = Math.min(distance, Math.hypot(...this.nearestPoint(points[i - 1] ?? curve[0], point)));
     }
     return distance;
   }
@@ -169,12 +169,12 @@ export class WaterSurvey {
           continue;
         }
         if (!course) {
-          course = { id: river.i, points: [round(curve[0])], widths: [rn(widths[i], DIGITS)], width: 0 };
+          course = { id: river.i, points: [this.round(curve[0])], widths: [rn(widths[i], DIGITS)], width: 0 };
           this.rivers.push(course);
         }
         const points = this.cut(curve);
         for (const [step, point] of points.entries()) {
-          course.points.push(round(point));
+          course.points.push(this.round(point));
           course.widths.push(rn(lerp(widths[i], widths[i + 1], (step + 1) / points.length), DIGITS));
         }
       }
@@ -196,7 +196,7 @@ export class WaterSurvey {
     edges.sort((a, b) => Math.min(a.a[1], a.b[1]) - Math.min(b.a[1], b.b[1]));
 
     const getX = (shore: Edge | undefined, y: number, side: number) =>
-      shore ? crossLevel(shore, y) : [-radius, radius][side];
+      shore ? this.crossLevel(shore, y) : [-radius, radius][side];
     let flood: WaterBody | undefined;
     let strips: Strip[] = [];
     let active: Edge[] = [];
@@ -219,7 +219,7 @@ export class WaterSurvey {
         for (const [side, shore] of shores.entries()) {
           if (!strip.sides[side].length || strip.shores[side] !== shore) strip.sides[side].push([starts[side], top]);
           if (!shore) continue;
-          const nearest = nearestPoint([starts[side], top], [ends[side], bottom]);
+          const nearest = this.nearestPoint([starts[side], top], [ends[side], bottom]);
           if (Math.hypot(...nearest) < Math.hypot(...body.nearest)) body.nearest = nearest;
         }
         return Object.assign(strip, { shores, ends });
@@ -237,7 +237,7 @@ export class WaterSurvey {
     const windings = features.map(() => 0);
     let lake = this.getLake(features, windings);
     let left: Edge | undefined;
-    const crossings = edges.map(edge => ({ edge, x: crossLevel(edge, y) })).filter(({ x }) => x < radius);
+    const crossings = edges.map(edge => ({ edge, x: this.crossLevel(edge, y) })).filter(({ x }) => x < radius);
     for (const { edge, x } of crossings.sort((a, b) => a.x - b.x)) {
       windings[edge.order] += Math.sign(edge.b[1] - edge.a[1]);
       const beyond = this.getLake(features, windings);
@@ -310,18 +310,22 @@ export class WaterSurvey {
     body.pieces.push(this.polygons.length);
     this.polygons.push(polygon.map(([x, y]): Point => [x / scale, y / scale]));
   }
-}
 
-const round = ([x, y]: Point): Point => [rn(x, DIGITS), rn(y, DIGITS)];
+  // Geometry
 
-/** The point of a segment that is the nearest to the burg */
-function nearestPoint([ax, ay]: Point, [bx, by]: Point): Point {
-  const [dx, dy] = [bx - ax, by - ay];
-  const t = minmax(-(ax * dx + ay * dy) / (dx * dx + dy * dy || 1), 0, 1);
-  return [ax + dx * t, ay + dy * t];
-}
+  private round([x, y]: Point): Point {
+    return [rn(x, DIGITS), rn(y, DIGITS)];
+  }
 
-/** Where an edge is at a level */
-function crossLevel({ a, b }: Edge, y: number): number {
-  return lerp(a[0], b[0], (y - a[1]) / (b[1] - a[1]));
+  /** The point of a segment that is the nearest to the burg */
+  private nearestPoint([ax, ay]: Point, [bx, by]: Point): Point {
+    const [dx, dy] = [bx - ax, by - ay];
+    const t = minmax(-(ax * dx + ay * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    return [ax + dx * t, ay + dy * t];
+  }
+
+  /** Where an edge is at a level */
+  private crossLevel({ a, b }: Edge, y: number): number {
+    return lerp(a[0], b[0], (y - a[1]) / (b[1] - a[1]));
+  }
 }

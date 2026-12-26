@@ -39,7 +39,7 @@ export class FrameOutline implements Outline {
     const edges = this.edges(inset);
     const steps = edges.map(({ from, to, arc }) => {
       if (!arc) return `L${rn(to[0], 2)} ${rn(to[1], 2)}`;
-      const radius = rn(distance(from, arc.center), 2);
+      const radius = rn(this.distance(from, arc.center), 2);
       return `A${radius} ${radius} 0 0 ${arc.turn > 0 ? 1 : 0} ${rn(to[0], 2)} ${rn(to[1], 2)}`;
     });
     return `M${rn(edges[0].from[0], 2)} ${rn(edges[0].from[1], 2)}${steps.join("")}Z`;
@@ -50,17 +50,19 @@ export class FrameOutline implements Outline {
     const outerEdges = this.edges(outer);
     const innerEdges = this.edges(inner);
     const depth = inner - outer;
-    const runs = outerEdges.map((edge, i) => (edge.arc ? arcRun : lineRun)(edge, innerEdges[i], depth));
+    const runs = outerEdges.map((edge, i) =>
+      edge.arc ? this.arcRun(edge, innerEdges[i]) : this.lineRun(edge, innerEdges[i], depth)
+    );
 
     const joints = runs.flatMap((run, i) => {
       const next = runs[(i + 1) % runs.length];
       const [a0, a1, b0, b1] = [run.at(run.length, 0), run.at(run.length, 1), next.at(0, 0), next.at(0, 1)];
-      if (distance(a0, b0) < 0.5 && distance(a1, b1) < 0.5) return []; // the runs flow into each other
-      const isConvex = distance(a0, b0) > distance(a1, b1);
+      if (this.distance(a0, b0) < 0.5 && this.distance(a1, b1) < 0.5) return []; // the runs flow into each other
+      const isConvex = this.distance(a0, b0) > this.distance(a1, b1);
       const [from, to] = isConvex ? [a0, b0] : [a1, b1];
       const [corner, opposite] = [outerEdges[i].to, innerEdges[i].to];
-      const share = distance(from, to) / distance(corner, opposite);
-      return [{ at: bilinear([from, corner, to, opposite]), isSquare: share > 0.85 && share < 1.2 }];
+      const share = this.distance(from, to) / this.distance(corner, opposite);
+      return [{ at: this.bilinear([from, corner, to, opposite]), isSquare: share > 0.85 && share < 1.2 }];
     });
     return { runs, joints };
   }
@@ -123,6 +125,56 @@ export class FrameOutline implements Outline {
     const point = this.place(corner, [inset, inset]);
     return [{ from: point, to: point }];
   }
+
+  private lineRun(outer: Edge, inner: Edge, depth: number): Run {
+    const full = this.distance(outer.from, outer.to) || 1;
+    const [dx, dy] = [(outer.to[0] - outer.from[0]) / full, (outer.to[1] - outer.from[1]) / full];
+    const along = ([x, y]: Point) => (x - outer.from[0]) * dx + (y - outer.from[1]) * dy;
+    const start = Math.max(0, along(inner.from)); // where both edges have the run between them
+    const length = Math.max(Math.min(full, along(inner.to)) - start, 0);
+    return {
+      length,
+      isCorner: Boolean(outer.isCorner),
+      at: (u, v) => [
+        outer.from[0] + dx * (start + u) - dy * v * depth,
+        outer.from[1] + dy * (start + u) + dx * v * depth
+      ]
+    };
+  }
+
+  private arcRun(outer: Edge, inner: Edge): Run {
+    const { center, turn } = outer.arc!;
+    const angle = ([x, y]: Point) => Math.atan2(y - center[1], x - center[0]);
+    const origin = angle(outer.from);
+    const passed = (point: Point) => {
+      const swept = turn * (angle(point) - origin);
+      return Math.atan2(Math.sin(swept), Math.cos(swept));
+    };
+    const [from, to] = [this.distance(outer.from, center), this.distance(inner.from, center)];
+    const start = Math.max(0, passed(inner.from));
+    const sweep = Math.max(Math.min(passed(outer.to), passed(inner.to)) - start, 0);
+    const middle = (from + to) / 2;
+    return {
+      length: sweep * middle,
+      isCorner: true,
+      at: (u, v) => {
+        const a = origin + turn * (start + u / middle);
+        const radius = from + (to - from) * v;
+        return [center[0] + Math.cos(a) * radius, center[1] + Math.sin(a) * radius];
+      }
+    };
+  }
+
+  private distance(a: Point, b: Point): number {
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  }
+
+  private bilinear([a, b, c, d]: Point[]): Joint["at"] {
+    return (u, v) => {
+      const mix = (i: 0 | 1) => a[i] * (1 - u) * (1 - v) + b[i] * u * (1 - v) + c[i] * u * v + d[i] * (1 - u) * v;
+      return [mix(0), mix(1)];
+    };
+  }
 }
 
 /** The outline of a polygon given clockwise */
@@ -140,48 +192,3 @@ export function getPolygon(points: Point[]): Outline {
     });
   return { path: inset => `M${place(inset).join("L")}Z` };
 }
-
-function lineRun(outer: Edge, inner: Edge, depth: number): Run {
-  const full = distance(outer.from, outer.to) || 1;
-  const [dx, dy] = [(outer.to[0] - outer.from[0]) / full, (outer.to[1] - outer.from[1]) / full];
-  const along = ([x, y]: Point) => (x - outer.from[0]) * dx + (y - outer.from[1]) * dy;
-  const start = Math.max(0, along(inner.from)); // where both edges have the run between them
-  const length = Math.max(Math.min(full, along(inner.to)) - start, 0);
-  return {
-    length,
-    isCorner: Boolean(outer.isCorner),
-    at: (u, v) => [outer.from[0] + dx * (start + u) - dy * v * depth, outer.from[1] + dy * (start + u) + dx * v * depth]
-  };
-}
-
-function arcRun(outer: Edge, inner: Edge): Run {
-  const { center, turn } = outer.arc!;
-  const angle = ([x, y]: Point) => Math.atan2(y - center[1], x - center[0]);
-  const origin = angle(outer.from);
-  const passed = (point: Point) => {
-    const swept = turn * (angle(point) - origin);
-    return Math.atan2(Math.sin(swept), Math.cos(swept));
-  };
-  const [from, to] = [distance(outer.from, center), distance(inner.from, center)];
-  const start = Math.max(0, passed(inner.from));
-  const sweep = Math.max(Math.min(passed(outer.to), passed(inner.to)) - start, 0);
-  const middle = (from + to) / 2;
-  return {
-    length: sweep * middle,
-    isCorner: true,
-    at: (u, v) => {
-      const a = origin + turn * (start + u / middle);
-      const radius = from + (to - from) * v;
-      return [center[0] + Math.cos(a) * radius, center[1] + Math.sin(a) * radius];
-    }
-  };
-}
-
-const distance = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
-
-const bilinear =
-  ([a, b, c, d]: Point[]) =>
-  (u: number, v: number): Point => {
-    const mix = (i: 0 | 1) => a[i] * (1 - u) * (1 - v) + b[i] * u * (1 - v) + c[i] * u * v + d[i] * (1 - u) * v;
-    return [mix(0), mix(1)];
-  };

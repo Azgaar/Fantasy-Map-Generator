@@ -4,6 +4,7 @@ import { Burgs } from "@/model/political/burgs-generator";
 import { getKmInDistanceUnit, heightToMeters } from "@/model/units";
 import type { Burg } from "@/types/burg";
 import type { PreviewGenerator } from "@/types/burg-preview";
+import type { Point } from "@/types/global";
 import { SURVEY_ERROR, type WaterBody, WaterSurvey } from "./water-survey";
 
 const LARGE_HARBOR = 5000; // people
@@ -20,7 +21,7 @@ class SettlemakerGenerator implements PreviewGenerator {
   /** From 0.5 KB inland to 25 KB on a broken coast. The part after # is not sent to any server */
   async getLink(burg: Burg): Promise<string> {
     const payload = { v: 1, geometryEncoding: "xy-tuples", burg: this.describe(burg), seed: this.getSeed(burg) };
-    return `https://${this.site}#i=${await compress(JSON.stringify(payload))}`;
+    return `https://${this.site}#i=${await this.compress(JSON.stringify(payload))}`;
   }
 
   getFrameLink(link: string): string {
@@ -34,6 +35,16 @@ class SettlemakerGenerator implements PreviewGenerator {
     return url.href;
   }
 
+  /** Raw deflate as base64url */
+  private async compress(text: string): Promise<string> {
+    const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""))
+      .replaceAll("+", "-")
+      .replaceAll("/", "_")
+      .replaceAll("=", "");
+  }
+
   private getSeed(burg: Burg): number {
     let hash = 0x811c9dc5; // FNV-1a
     for (const char of options.map.seed + String(burg.i).padStart(4, "0"))
@@ -43,7 +54,6 @@ class SettlemakerGenerator implements PreviewGenerator {
 
   private describe(burg: Burg) {
     const population = Math.max(Burgs.getPeople(burg), 1);
-    const { roads, isSeaRoute } = this.getRoutes(burg.cell);
     return {
       name: burg.name || "Unnamed",
       group: burg.group,
@@ -56,8 +66,8 @@ class SettlemakerGenerator implements PreviewGenerator {
       temple: Boolean(burg.temple),
       shanty: Boolean(burg.shanty),
       capital: Boolean(burg.capital),
-      roadBearings: roads,
-      harbourSize: burg.port ? (isSeaRoute && population >= LARGE_HARBOR ? "large" : "small") : undefined,
+      roadBearings: this.getRoads(burg.cell),
+      harbourSize: burg.port ? this.getHarborSize(burg.cell, population) : undefined,
       ...this.getWater(burg, population)
     };
   }
@@ -68,6 +78,11 @@ class SettlemakerGenerator implements PreviewGenerator {
     const isPolar = types?.includes("wetland") && Koppen.is(cell, "E");
     if (!isPolar) return name;
     return Koppen.is(cell, "EF") ? "Glacier" : "Tundra";
+  }
+
+  /** Degrees clockwise from the north */
+  private getBearing([x, y]: Point): number {
+    return ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;
   }
 
   // Water
@@ -90,7 +105,7 @@ class SettlemakerGenerator implements PreviewGenerator {
           kind: this.getKind(body),
           featureId: this.getFeatureId(body),
           distanceM: Math.hypot(...body.nearest),
-          bearingDeg: getBearing(body.nearest),
+          bearingDeg: this.getBearing(body.nearest),
           polygonIndices: body.pieces
         }))
       },
@@ -105,6 +120,11 @@ class SettlemakerGenerator implements PreviewGenerator {
         meander: false
       }))
     };
+  }
+
+  private getHarborSize(cell: number, population: number): "large" | "small" {
+    const isOnSeaRoute = this.getRoutes(cell).some(({ route }) => route.group === "searoutes");
+    return isOnSeaRoute && population >= LARGE_HARBOR ? "large" : "small";
   }
 
   private getKind({ lake }: WaterBody) {
@@ -122,26 +142,32 @@ class SettlemakerGenerator implements PreviewGenerator {
   }
 
   // Roads
+  private getRoads(cell: number) {
+    const { h } = pack.cells;
+    const roads = this.getRoutes(cell).filter(({ next, route }) => route.group !== "searoutes" && h[next] >= 20);
+    return roads
+      .map(({ next, route }) => {
+        const way = this.getWay(route.points, cell, next);
+        const [[x, y], [nextX, nextY]] = way;
+        const isTrail = route.group === "trails";
+        return {
+          bearing_deg: this.getBearing([nextX - x, nextY - y]),
+          route_id: String(route.i),
+          group: isTrail ? "trails" : "roads",
+          kind: isTrail ? "trail" : "main",
+          through: roads.some(other => other.next !== next && other.route === route),
+          ...this.getApproach(way.map(([, , cell]) => cell))
+        };
+      })
+      .sort((a, b) => a.bearing_deg - b.bearing_deg);
+  }
+
+  /** The routes of a cell with the neighbors they go to */
   private getRoutes(cell: number) {
-    const connections = Object.entries(pack.cells.routes[cell] ?? {});
-    const isLand = (id: string) => pack.cells.h[Number(id)] >= 20;
-    const isSeaRoute = connections.some(([, id]) => Routes.byId(id)?.group === "searoutes");
-    const roads = connections.flatMap(([next, id]) => {
+    return Object.entries(pack.cells.routes[cell] ?? {}).flatMap(([next, id]) => {
       const route = Routes.byId(id);
-      if (!route || route.group === "searoutes" || !isLand(next)) return [];
-      const way = this.getWay(route.points, cell, Number(next));
-      const [[x, y], [nextX, nextY]] = way;
-      const isTrail = route.group === "trails";
-      return {
-        bearing_deg: getBearing([nextX - x, nextY - y]),
-        route_id: String(id),
-        group: isTrail ? "trails" : "roads",
-        kind: isTrail ? "trail" : "main",
-        through: connections.some(([other, otherId]) => other !== next && otherId === id && isLand(other)),
-        ...this.getApproach(way.map(([, , cell]) => cell))
-      };
+      return route ? { next: Number(next), route } : [];
     });
-    return { isSeaRoute, roads: roads.sort((a, b) => a.bearing_deg - b.bearing_deg) };
   }
 
   /** The way a route goes from a cell by the neighbor given */
@@ -155,7 +181,7 @@ class SettlemakerGenerator implements PreviewGenerator {
   }
 
   private getApproach(way: number[]) {
-    const { p, g, r } = pack.cells;
+    const { p, r } = pack.cells;
     const km = options.map.units.distance.scale * (getKmInDistanceUnit() || 1);
     const reach = Math.max(APPROACH / km, 2 * grid.spacing);
     const [x, y] = p[way[0]];
@@ -163,32 +189,21 @@ class SettlemakerGenerator implements PreviewGenerator {
     const cells = end === -1 ? way : way.slice(0, end);
     const rivers = cells.map(cell => r[cell]).filter(Boolean);
     return {
-      relief: getRelief(cells.map(cell => heightToMeters(grid.cells.h[g[cell]]))), // river erosion is not saved
+      relief: this.getRelief(cells),
       followsRiver: new Set(rivers).size < rivers.length
     };
+  }
+
+  /** By the grid heights, as river erosion is not saved */
+  private getRelief(cells: number[]): "flat" | "ascent" | "descent" | "valley" | "ridge" {
+    const heights = cells.map(cell => heightToMeters(grid.cells.h[pack.cells.g[cell]]));
+    const [first, last] = [heights[0], heights.at(-1)!];
+    if (Math.min(...heights) < Math.min(first, last) - RELIEF) return "valley";
+    if (Math.max(...heights) > Math.max(first, last) + RELIEF) return "ridge";
+    if (last - first > RELIEF) return "ascent";
+    if (first - last > RELIEF) return "descent";
+    return "flat";
   }
 }
 
 export const Settlemaker = new SettlemakerGenerator();
-
-/** Degrees clockwise from the north */
-const getBearing = ([x, y]: [number, number]): number => ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;
-
-function getRelief(heights: number[]): "flat" | "ascent" | "descent" | "valley" | "ridge" {
-  const [first, last] = [heights[0], heights.at(-1)!];
-  if (Math.min(...heights) < Math.min(first, last) - RELIEF) return "valley";
-  if (Math.max(...heights) > Math.max(first, last) + RELIEF) return "ridge";
-  if (last - first > RELIEF) return "ascent";
-  if (first - last > RELIEF) return "descent";
-  return "flat";
-}
-
-/** Raw deflate as base64url */
-async function compress(text: string): Promise<string> {
-  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("deflate-raw"));
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
-}

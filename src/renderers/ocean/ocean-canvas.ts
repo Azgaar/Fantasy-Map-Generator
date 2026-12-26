@@ -126,7 +126,7 @@ class OceanPainter implements CanvasDrawing {
 
     try {
       for (const region of this.getRegions()) {
-        pictures.push(known.find(taken => covers(taken.region, region)) ?? (await this.take(vectors, region)));
+        pictures.push(known.find(taken => this.covers(taken.region, region)) ?? (await this.take(vectors, region)));
         if (turn !== this.turn) return;
       }
     } catch (error) {
@@ -145,8 +145,8 @@ class OceanPainter implements CanvasDrawing {
   private getRegions(): Region[] {
     const { width, height } = options.map.graph;
     const ratio = window.devicePixelRatio || 1;
-    const map = getRegion({ x0: 0, y0: 0, x1: width, y1: height }, ratio);
-    const view = viewport.scale > 1 && getRegion(ViewportLayers.getVisibleBounds(), viewport.scale * ratio);
+    const map = this.getRegion({ x0: 0, y0: 0, x1: width, y1: height }, ratio);
+    const view = viewport.scale > 1 && this.getRegion(ViewportLayers.getVisibleBounds(), viewport.scale * ratio);
     return [map, view].filter(region => !!region) as Region[];
   }
 
@@ -162,37 +162,37 @@ class OceanPainter implements CanvasDrawing {
     bitmap.getContext("2d")!.drawImage(image, 0, 0);
     return { region, bitmap };
   }
-}
 
-/** The part of the map around a view, in whole pixels; null when the view is off the map */
-export function getRegion(view: Box, scale: number): Region | null {
-  const { width, height } = options.map.graph;
-  const padding = PADDING / scale;
-  const [x0, y0] = [Math.max(0, view.x0 - padding), Math.max(0, view.y0 - padding)];
-  const [x1, y1] = [Math.min(width, view.x1 + padding), Math.min(height, view.y1 + padding)];
-  if (x1 <= x0 || y1 <= y0) return null;
+  /** The part of the map around a view, in whole pixels; null when the view is off the map */
+  private getRegion(view: Box, scale: number): Region | null {
+    const { width, height } = options.map.graph;
+    const padding = PADDING / scale;
+    const [x0, y0] = [Math.max(0, view.x0 - padding), Math.max(0, view.y0 - padding)];
+    const [x1, y1] = [Math.min(width, view.x1 + padding), Math.min(height, view.y1 + padding)];
+    if (x1 <= x0 || y1 <= y0) return null;
 
-  const allowed = Math.min(scale, Math.sqrt(MAX_PIXELS / ((x1 - x0) * (y1 - y0))));
-  const [left, top] = [Math.floor(x0 * allowed) / allowed, Math.floor(y0 * allowed) / allowed];
-  return {
-    x0: left,
-    y0: top,
-    x1: left + Math.ceil((x1 - left) * allowed) / allowed,
-    y1: top + Math.ceil((y1 - top) * allowed) / allowed,
-    scale: allowed
-  };
-}
+    const allowed = Math.min(scale, Math.sqrt(MAX_PIXELS / ((x1 - x0) * (y1 - y0))));
+    const [left, top] = [Math.floor(x0 * allowed) / allowed, Math.floor(y0 * allowed) / allowed];
+    return {
+      x0: left,
+      y0: top,
+      x1: left + Math.ceil((x1 - left) * allowed) / allowed,
+      y1: top + Math.ceil((y1 - top) * allowed) / allowed,
+      scale: allowed
+    };
+  }
 
-/** Whether a picture still serves: taken at the same scale, with the padding half used at most */
-function covers(taken: Region, needed: Region): boolean {
-  const slack = PADDING / 2 / needed.scale;
-  return (
-    Math.abs(taken.scale / needed.scale - 1) < 0.01 &&
-    taken.x0 <= needed.x0 + slack &&
-    taken.y0 <= needed.y0 + slack &&
-    taken.x1 >= needed.x1 - slack &&
-    taken.y1 >= needed.y1 - slack
-  );
+  /** Whether a picture still serves: taken at the same scale, with the padding half used at most */
+  private covers(taken: Region, needed: Region): boolean {
+    const slack = PADDING / 2 / needed.scale;
+    return (
+      Math.abs(taken.scale / needed.scale - 1) < 0.01 &&
+      taken.x0 <= needed.x0 + slack &&
+      taken.y0 <= needed.y0 + slack &&
+      taken.x1 >= needed.x1 - slack &&
+      taken.y1 >= needed.y1 - slack
+    );
+  }
 }
 
 export const OceanCanvas = new OceanPainter();

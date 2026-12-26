@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Layer } from "@/renderers/layer";
 import { viewport } from "@/renderers/viewport/viewport";
-import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
-import { getRegion, OceanCanvas } from "./ocean-canvas";
+import { type Box, ViewportLayers } from "@/renderers/viewport/viewport-renderer";
+import { OceanCanvas } from "./ocean-canvas";
 
 const load = vi.hoisted(() => vi.fn());
 vi.mock("@/renderers/svg-picture", () => ({ loadSvgPicture: load }));
@@ -13,6 +13,8 @@ vi.mock("./ocean-vectors", () => ({
 
 const ocean = new Layer({ id: "ocean", parent: "viewbox", canvas: OceanCanvas });
 const context = { clearRect: vi.fn(), drawImage: vi.fn(), fillRect: vi.fn() };
+// biome-ignore lint/complexity/useLiteralKeys: private test access
+const getRegion = (view: Box, scale: number) => OceanCanvas["getRegion"](view, scale);
 const settle = () => vi.advanceTimersByTimeAsync(200);
 const zoom = async (scale: number, x = 0, y = 0) => {
   viewport.moveTo(scale, x, y);
