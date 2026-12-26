@@ -24,10 +24,10 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Data Charts: Köppen climate classes
 - Exportable Atlas page for states, provinces and burgs
 - State budget: expenses and balance are estimated as you edit
-- Burg preview: Settlemaker by _[barrulus](https://github.com/barrulus)_
-- Burg preview: Magna Urbis by _[dunkean](https://github.com/dunkean)_, can be picked as the generator of a burg group
 - Control points and other editing handles grow with zoom, set in the Style tab
-- Fixed Watabou's cities size preview
+- Burg preview: Settlemaker by _[barrulus](https://github.com/barrulus)_, now default for burg preview
+- Burg preview: Magna Urbis by _[dunkean](https://github.com/dunkean)_
+- Burg preview: fixed Watabou's cities size preview
 - Fixed a crash on maps with overlapping coastal points
 - Fixed origins editing in the culture and religion trees
 
