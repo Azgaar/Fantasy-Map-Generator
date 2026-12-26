@@ -211,6 +211,7 @@ class MapUpdateService {
     if (isOlderThan("1.163.0")) this.v1_163_0();
     if (isOlderThan("1.163.1")) this.v1_163_1();
     if (isOlderThan("1.163.2")) this.v1_163_2();
+    if (isOlderThan("1.164.0")) this.v1_164_0();
   }
 
   // v1.163.0 moved the biomes from their record into the settings
@@ -2639,6 +2640,15 @@ class MapUpdateService {
   private v1_163_2(): void {
     // v1.163.2 lets a coastline be drawn with other curves: the settings a feature has of its own name one too
     for (const feature of pack.features) if (feature?.coastline) feature.coastline.curve ??= "default";
+  }
+
+  private v1_164_0(): void {
+    const { data } = this;
+    // v1.164.0 renames the debug layer to controls
+    const layers: LayersState | undefined = data[50] ? safeParseJSON(data[50]) : undefined;
+    if (!layers) return;
+    layers.order = layers.order.map(id => (id === "debug" ? "controls" : id));
+    data[50] = JSON.stringify(layers);
   }
 
   /** v1.152.0 replaced the pipe-delimited settings string, the options in it and the coordinates record with one object */

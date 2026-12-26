@@ -401,7 +401,7 @@ A constant at the edge of its range is a sign the range is too narrow.
 - **The surplus is real.** Markets buy every unit offered at a falling price, so much of what is made stays unsold. Spending, not supply, limits goods sold.
 - **No route, no trade.** The Routes layer explains most odd trade patterns.
 - **Economy regeneration redraws territories**, discarding hand-painted market cells; Production keeps them.
-- **Most edits apply on the next run.** Apply in the State budget dialog and the good editor offers that run at once.
+- **Most edits apply on the next run.** Apply in the State budget dialog and the good editor offers that run at once. The State budget dialog estimates its expenses and balance until then (`StateOrders.estimate`).
 - **A state's last orders can miss late taxes.** Taxes other states' final orders pay it after its turn count in what it collected, but stay in its treasury that day.
 - **Good values and deposits shape the map**, so retuning defaults can break seed-pinned tests.
 

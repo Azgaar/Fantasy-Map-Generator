@@ -60,6 +60,6 @@ const ZOOM_CURVES: Record<ZoomSize, (scale: number) => number> = {
 export const ZOOMED_LAYERS = ["labels", "markers", "burgIcons", "military"] as const;
 type ZoomedLayer = (typeof ZOOMED_LAYERS)[number];
 
-/** The font size of a zoomed layer at a scale, in px */
-export const zoomFontSize = (layer: ZoomedLayer, scale: number): number =>
+/** The font size of a zoomed layer at a scale, in px: 100 at scale 1. The controls take a hundredth of it for their `--px` */
+export const zoomFontSize = (layer: ZoomedLayer | "controls", scale: number): number =>
   Math.max(Math.round(ZOOM_CURVES[styles[layer].options.zoomSize as ZoomSize](scale) * 100) / 100, 1);

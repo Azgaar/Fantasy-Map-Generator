@@ -97,7 +97,7 @@ function removeCell(cell: number): void {
 }
 
 function drawCells(cells: number[]): void {
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .select("#controlCells")
     .selectAll(`polygon`)
     .data(cells)
@@ -123,7 +123,7 @@ function addRiver(): void {
 }
 
 function closeRiverCreator(): void {
-  select(Layers.get("debug").find()).select("#controlCells").remove();
+  select(Layers.get("controls").find()).select("#controlCells").remove();
   applyDefaultViewboxEvents();
   StatusLine.unpin("riverCreator");
 

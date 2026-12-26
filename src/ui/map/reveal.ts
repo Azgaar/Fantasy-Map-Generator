@@ -89,7 +89,7 @@ export function markEntities(refs: EntityRef[], cover?: DOMRect): boolean {
   if (!located.length) return false;
   const maxScale = Math.min(...located.map(({ ref }) => MapEntities.getDisplay(ref).scale));
   const scale = zoomToFit(getBounds(located.map(({ position }) => position)), maxScale, {}, cover);
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .append("g")
     .attr("id", MARKS)
     .attr("fill", "none")

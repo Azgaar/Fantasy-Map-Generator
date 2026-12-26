@@ -440,6 +440,11 @@
       }
     }
   },
+  "controls": {
+    "options": {
+      "zoomSize": "geometric"
+    }
+  },
   "coordinates": {
     "attrs": {
       "stroke": "#d4d4d4",

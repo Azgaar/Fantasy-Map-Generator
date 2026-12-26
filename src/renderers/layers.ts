@@ -461,7 +461,7 @@ const mapLayers = [
   }),
   new Layer({ id: "journeys", parent: "viewbox", draw: drawJourneys }),
   new Layer({ id: "rulers", parent: "viewbox", draw: drawMeasurers }),
-  new Layer({ id: "debug", parent: "viewbox", permanent: true, keepContent: true }),
+  new Layer({ id: "controls", parent: "viewbox", permanent: true, keepContent: true }),
   new Layer({
     id: "scaleBar",
     parent: "map",

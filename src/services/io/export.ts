@@ -44,7 +44,7 @@ const toGeoCoordinates = (x: number, y: number) =>
   getCoordinates(x, y, options.map.geography.coordinates, options.map.graph.width, options.map.graph.height, 4);
 
 interface GetMapURLOptions {
-  debug?: boolean;
+  controls?: boolean; // keep the controls layer
   noLabels?: boolean;
   noWater?: boolean;
   noScaleBar?: boolean;
@@ -200,7 +200,7 @@ async function exportToPngTiles(): Promise<void> {
   const status = ensureEl("tileStatus");
   status.innerHTML = t("Preparing files...");
 
-  const urlSchema = await getMapURL("tiles", { debug: true, fullMap: true });
+  const urlSchema = await getMapURL("tiles", { controls: true, fullMap: true });
   const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
 
@@ -387,7 +387,7 @@ function setZoomSizes(root: ParentNode, scale: number): void {
 // parse map svg to object url
 async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<string> {
   const {
-    debug = false,
+    controls = false,
     noLabels = false,
     noWater = false,
     noScaleBar = false,
@@ -408,7 +408,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
   document.body.appendChild(cloneEl);
   const clone: MapSelection = select(cloneEl);
   try {
-    if (!debug) clone.selectAll('[data-layer="debug"], #rotationControl').remove();
+    if (!controls) clone.selectAll('[data-layer="controls"], #rotationControl').remove();
     if (fullMap || region) setZoomSizes(cloneEl, view.scale);
     const frame = Layers.get("frame");
     if (!isFramed) frame.find(cloneEl)?.remove();

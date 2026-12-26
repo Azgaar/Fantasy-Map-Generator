@@ -607,7 +607,7 @@ function provinceHighlightOff(event?: Event): void {
   }
 
   if (!Layers.isOn("provinces") || !province) {
-    select(Layers.get("debug").find()).selectAll(".highlight").remove();
+    select(Layers.get("controls").find()).selectAll(".highlight").remove();
     return;
   }
   select(Layers.get("provinces").find())
@@ -615,7 +615,7 @@ function provinceHighlightOff(event?: Event): void {
     .transition()
     .attr("stroke-width", null)
     .attr("stroke", null);
-  select(Layers.get("debug").find()).selectAll(".highlight").remove();
+  select(Layers.get("controls").find()).selectAll(".highlight").remove();
 }
 
 function changeFill(fillBox: FillBoxElement): void {
@@ -1461,7 +1461,7 @@ function mergeProvinces(ids: number[], primary: number): void {
 
   Layers.draw("provinces", "borders", "labels");
   unfog();
-  select(Layers.get("debug").find()).selectAll(".highlight").remove();
+  select(Layers.get("controls").find()).selectAll(".highlight").remove();
   refreshProvincesEditor();
 }
 

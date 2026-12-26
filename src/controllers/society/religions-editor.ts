@@ -578,7 +578,7 @@ const religionHighlightOn = debounce((event: HighlightSource) => {
     .transition(animate)
     .attr("stroke-width", 2.5)
     .attr("stroke", "#d0240f");
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .select(`#religionsCenter${religionId}`)
     .raise()
     .transition(animate)
@@ -596,7 +596,7 @@ function religionHighlightOff(event: HighlightSource): void {
     .transition()
     .attr("stroke-width", null)
     .attr("stroke", null);
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .select(`#religionsCenter${religionId}`)
     .transition()
     .attr("r", "4em")
@@ -611,7 +611,7 @@ function religionChangeColor(this: FillBoxElement): void {
     this.fill = newFill;
     pack.religions[religionId].color = newFill;
     select(Layers.get("religions").find()).select(`#religion${religionId}`).attr("fill", newFill);
-    select(Layers.get("debug").find()).select(`#religionsCenter${religionId}`).attr("fill", newFill);
+    select(Layers.get("controls").find()).select(`#religionsCenter${religionId}`).attr("fill", newFill);
   };
 
   void Controllers.ColorPicker.open(currentFill, callback);
@@ -763,7 +763,7 @@ function religionRemovePrompt(this: HTMLElement): void {
 function removeReligion(religionId: number): void {
   select(Layers.get("religions").find()).select(`#religion${religionId}`).remove();
   select(Layers.get("religions").find()).select(`#religion-gap${religionId}`).remove();
-  select(Layers.get("debug").find()).select(`#religionsCenter${religionId}`).remove();
+  select(Layers.get("controls").find()).select(`#religionsCenter${religionId}`).remove();
 
   Religions.remove(religionId);
 
@@ -771,9 +771,9 @@ function removeReligion(religionId: number): void {
 }
 
 function drawReligionCenters(): void {
-  const debugLayer = select(Layers.get("debug").find());
-  debugLayer.select("#religionCenters").remove();
-  const religionCenters = debugLayer
+  const controlsLayer = select(Layers.get("controls").find());
+  controlsLayer.select("#religionCenters").remove();
+  const religionCenters = controlsLayer
     .append("g")
     .attr("id", "religionCenters")
     .attr("stroke", "#444444")
@@ -1042,7 +1042,7 @@ function recalculateReligions(must?: boolean): void {
 }
 
 function closeReligionsEditor(): void {
-  select(Layers.get("debug").find()).select("#religionCenters").remove();
+  select(Layers.get("controls").find()).select("#religionCenters").remove();
   if (options.app.mode === "addReligion") exitAddReligionMode();
   Controllers.ColorPicker.close();
   Dialog.destroy("religionsEditor");

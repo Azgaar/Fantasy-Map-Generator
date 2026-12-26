@@ -452,7 +452,7 @@ function closeStatesOverview(): void {
   if (options.app.mode === "addState") exitAddStateMode();
   statesAnnex.exit();
   Controllers.ColorPicker.close();
-  select(Layers.get("debug").find()).selectAll(".highlight").remove();
+  select(Layers.get("controls").find()).selectAll(".highlight").remove();
   development = [];
 }
 
@@ -725,7 +725,7 @@ function stateHighlightOn(event: Event): void {
 }
 
 function stateHighlightOff(): void {
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .selectAll(".highlight")
     .each(function () {
       select(this).transition().duration(1000).attr("opacity", 0).remove();
@@ -1244,7 +1244,7 @@ function mergeStates(statesToMerge: number[], rulingStateId: number, asProvinces
   closeEntityDialogs();
 
   unfog();
-  select(Layers.get("debug").find()).selectAll(".highlight").remove();
+  select(Layers.get("controls").find()).selectAll(".highlight").remove();
   Layers.draw("states", "borders", "burgIcons", "labels", "provinces", "military", "emblems");
   if (asProvinces) Layers.show("provinces");
   refreshEditors(); // this one, and the history and relations, which changed too

@@ -556,7 +556,7 @@ function moveCursor(this: SVGElement, event: Event): void {
   if (!pressed) return;
 
   if (pressed.id === "brushLine") {
-    select(Layers.get("debug").find()).select("line").attr("x2", x).attr("y2", y);
+    select(Layers.get("controls").find()).select("line").attr("x2", x).attr("y2", y);
     return;
   }
 
@@ -1004,7 +1004,7 @@ function exitBrushMode(): void {
   applyDefaultViewboxEvents();
   select("#map").on("dblclick.zoom", null);
   select<SVGElement, unknown>("#viewbox").on("touchmove mousemove", moveCursor);
-  select(Layers.get("debug").find()).selectAll("#brushCircle, .lineCircle").remove();
+  select(Layers.get("controls").find()).selectAll("#brushCircle, .lineCircle").remove();
   removeCircle();
   HeightmapMoveTool.stop();
 
@@ -1053,10 +1053,10 @@ function placeLinearFeature(this: SVGElement, event: MouseEvent): void {
   const [x, y] = getMapPoint(event);
   const toCell = Grid.findCell(x, y);
 
-  const lineCircle = select(Layers.get("debug").find()).selectAll(".lineCircle");
+  const lineCircle = select(Layers.get("controls").find()).selectAll(".lineCircle");
   if (!lineCircle.size()) {
     // first click: add 1st control point
-    select(Layers.get("debug").find())
+    select(Layers.get("controls").find())
       .append("line")
       .attr("id", "brushCircle")
       .attr("x1", x)
@@ -1064,7 +1064,7 @@ function placeLinearFeature(this: SVGElement, event: MouseEvent): void {
       .attr("x2", x)
       .attr("y2", y);
 
-    select(Layers.get("debug").find())
+    select(Layers.get("controls").find())
       .append("circle")
       .attr("data-cell", toCell)
       .attr("class", "lineCircle")
@@ -1077,7 +1077,7 @@ function placeLinearFeature(this: SVGElement, event: MouseEvent): void {
 
   // second click: execute operation and remove control points
   const fromCell = +lineCircle.attr("data-cell");
-  select(Layers.get("debug").find()).selectAll("*").remove();
+  select(Layers.get("controls").find()).selectAll("*").remove();
 
   const power = ensureEl<HTMLInputElement>("heightmapLinePower").valueAsNumber;
   if (power === 0) {

@@ -348,11 +348,11 @@ function renderEconomy(): string {
 }
 
 /** The last run's taxes, what each expense took, what officials pocketed, and the day's balance */
-function renderBudget(state: State): string {
-  const { salesTax, tariffs, pollTax, marketFees, adjustments, corruption } = Accounts.getBudget(stateId);
+function renderBudget(current: State): string {
+  const state = StateOrders.atLastRun(current);
+  const { salesTax, tariffs, pollTax, marketFees, corruption } = Accounts.getBudget(stateId);
   const { budget, spent, treasury, collected } = state.economy;
   const accounts = Accounts.ofState(stateId);
-  const revenue = salesTax + tariffs + pollTax + marketFees + adjustments;
   const burden = accounts?.product ? rn((accounts.taxes / accounts.product) * 100, 1) : 0;
   const sources = t(
     "Sales tax: {{sales}}, poll tax: {{poll}}, market licenses: {{fees}}, import tariffs: {{tariffs}}",
@@ -371,7 +371,7 @@ function renderBudget(state: State): string {
   const button = actionButton("budget", "icon-bank", t("Set the state's taxes, budget and tariffs"));
 
   return section("budget", t("Budget"), money(treasury), button, [
-    row(t("Revenue"), money(revenue, "positive"), {
+    row(t("Revenue"), money(collected, "positive"), {
       note: t("Tax burden: {{burden}}%", { burden }),
       tip: sources
     }),
@@ -775,7 +775,7 @@ function remove(id: number): void {
       States.remove(id);
       closeEntityDialogs();
       if (stateId === id) Dialog.close(dialogId);
-      select(Layers.get("debug").find()).selectAll(".highlight").remove();
+      select(Layers.get("controls").find()).selectAll(".highlight").remove();
       Layers.draw("burgIcons", "labels", "military", "borders", "provinces", "states");
       refreshEditors(); // the States Overview, the history and relations, which changed too
     }

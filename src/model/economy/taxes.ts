@@ -1,5 +1,6 @@
 import { sum } from "d3";
-import { EXPENSES } from "@/data/expenses";
+import { EXPENSES, type Expense } from "@/data/expenses";
+import type { State } from "@/model/political/states-generator";
 import type { Deal } from "@/types/economy";
 import { rn } from "@/utils/number-utils";
 import { Corruption } from "./corruption";
@@ -20,7 +21,7 @@ class TaxesModule {
     const marketFees = this.getMarketFees();
     for (const state of states) {
       if (!state.i || state.removed) continue;
-      const { budget, adjustments } = state.economy;
+      const { adjustments, spent } = state.economy;
       const collected = rn(
         (salesTax[state.i] || 0) +
           (tariffs[state.i] || 0) +
@@ -29,13 +30,16 @@ class TaxesModule {
           sum(adjustments, line => line.value),
         2
       );
-      const expenses = sum(EXPENSES.map(expense => budget[expense]));
-      const corruption = Corruption.ofState(state, collected);
-      const pocketed = rn((Math.max(0, collected) * expenses * corruption) / 10000, 2); // officials' cut of each expense
       state.economy.collected = collected;
-      state.economy.pocketed = pocketed;
-      state.economy.treasury = rn(collected - pocketed - sum(Object.values(state.economy.spent)), 2);
+      Object.assign(state.economy, this.settle(state, collected, spent));
     }
+  }
+
+  /** What officials pocket of each expense, and what the state keeps */
+  settle(state: State, collected: number, spent: Record<Expense, number>): { pocketed: number; treasury: number } {
+    const expenses = sum(EXPENSES.map(expense => state.economy.budget[expense]));
+    const pocketed = rn((Math.max(0, collected) * expenses * Corruption.ofState(state, collected)) / 10000, 2);
+    return { pocketed, treasury: rn(collected - pocketed - sum(Object.values(spent)), 2) };
   }
 
   getTaxesByState(): { salesTax: number[]; tariffs: number[] } {

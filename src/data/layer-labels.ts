@@ -52,6 +52,7 @@ export const LAYER_TOGGLES = new Map<LayerId, LayerButton>([
 // the permanent layers have no button, the Style tab still names them
 const PERMANENT_LAYER_LABELS: Record<string, string> = {
   coastline: t("Coastline"),
+  controls: t("Controls"),
   fogging: t("Fogging"),
   landmass: t("Landmass"),
   legend: t("Legend"),

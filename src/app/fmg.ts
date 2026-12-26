@@ -249,7 +249,7 @@ const FMG = {
   copyMapURL,
   cleanupData,
 
-  // debugging aids for the devtools prompt, drawn into the #debug layer
+  // debugging aids for the devtools prompt, drawn into the #controls layer
   drawCellsValue: (data: unknown[], points = pack.cells.p) => drawCellsValue(data, points),
   drawPolygons: (data: number[]) => drawPolygons(data, grid),
   drawRouteConnections: () => drawRouteConnections(pack),

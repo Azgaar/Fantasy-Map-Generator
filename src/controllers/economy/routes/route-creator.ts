@@ -108,7 +108,7 @@ function removePoint(pointString: string): void {
 }
 
 function drawRoute(points: RoutePoint[]): void {
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .select("#controlCells")
     .selectAll("polygon")
     .data(points)
@@ -116,7 +116,7 @@ function drawRoute(points: RoutePoint[]): void {
     .attr("points", (p: number[]) => String(Pack.getPolygon(p[2])))
     .attr("class", "current");
 
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .select("#controlPoints")
     .selectAll("circle")
     .data(points)
@@ -144,8 +144,8 @@ function completeCreation(): void {
 }
 
 function closeRouteCreator(): void {
-  select(Layers.get("debug").find()).select("#controlCells").remove();
-  select(Layers.get("debug").find()).select("#controlPoints").remove();
+  select(Layers.get("controls").find()).select("#controlCells").remove();
+  select(Layers.get("controls").find()).select("#controlPoints").remove();
   setTempRoute(null);
 
   applyDefaultViewboxEvents();

@@ -355,13 +355,13 @@ fieldset {
   border: 1px solid var(--dark-solid);
 }
 
-[data-layer="debug"] path.selected {
+[data-layer="controls"] path.selected {
   stroke-width: 0.8;
   stroke: #da3126;
   fill: none;
 }
 
-[data-layer="debug"] > text {
+[data-layer="controls"] > text {
   font-size: 2px;
   text-anchor: middle;
   dominant-baseline: central;
@@ -471,7 +471,7 @@ div.textual span,
   border: 1px solid var(--header);
 }
 
-[data-layer="debug"] {
+[data-layer="controls"] {
   font-size: 1px;
   opacity: 0.8;
 }

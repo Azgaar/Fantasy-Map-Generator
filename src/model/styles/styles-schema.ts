@@ -594,6 +594,7 @@ export const stylesSchema = z.strictObject({
       )
     })
   }),
+  controls: z.strictObject({ options: zoomOptions("geometric") }),
   coordinates: z.strictObject({
     attrs: z.strictObject({
       stroke,

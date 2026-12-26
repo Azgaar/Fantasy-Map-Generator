@@ -68,7 +68,7 @@ Use them in inline styles: `style="border-bottom: 1px solid var(--dark-solid)"`.
 | `--bg-dialogs`    | dialog background                           |
 | `--sans-serif`, `--serif`, `--monospace` | font stacks          |
 
-Layout variables: `--px` is one screen pixel in map units on the map's control containers
+Layout variables: `--px` is the unit of the map's editing handles and measurers, a screen pixel at scale 1
 ([map layers](./map-layers.md#sizes-under-zoom)); `--table-columns` is an editor table's
 grid tracks, set by `ui/dialog/table.ts`.
 
@@ -168,7 +168,7 @@ table cells. A checkbox input with neither is hidden.
 ### Map editing handles
 
 `ui/map/control-points.ts`: `addControlPoints()` and `addControlCells()` add the path editors'
-draggable points and the cells their path crosses on the debug layer.
+draggable points and the cells their path crosses on the controls layer.
 
 ### Custom elements
 

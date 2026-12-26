@@ -214,14 +214,14 @@ function drawBase(): void {
     .attr("stroke", "#000")
     .attr("cursor", "move")
     .html(
-      // the base and the rotation control keep their screen size; both go with the base
+      // the rotation control is styled here too: it goes with the base
       /* html */ `<style>
     #regimentBase {
-      stroke-width: var(--px);
+      stroke-width: calc(0.5 * var(--px));
     }
 
     #regimentBase circle {
-      r: calc(5 * var(--px));
+      r: calc(4 * var(--px));
     }
 
     #regimentBase .regimentDragLine {
@@ -233,8 +233,8 @@ function drawBase(): void {
     }
 
     #rotationControl {
-      r: calc(4 * var(--px));
-      stroke-width: var(--px);
+      r: calc(2.5 * var(--px));
+      stroke-width: calc(0.5 * var(--px));
       pointer-events: all;
     }
 
@@ -601,7 +601,7 @@ const isInMap = (x: number, y: number) =>
   x >= 0 && y >= 0 && x <= options.map.graph.width && y <= options.map.graph.height;
 
 function closeEditor(): void {
-  select(Layers.get("debug").find()).selectAll("*").remove();
+  select(Layers.get("controls").find()).selectAll("*").remove();
   select("#rotationControl").remove();
   select("#regimentBase").remove();
   const armiesSel = select(Layers.get("military").find());

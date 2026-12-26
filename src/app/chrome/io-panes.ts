@@ -415,7 +415,7 @@ function openExportToPngTiles(): void {
     ],
     onClose: () => {
       for (const input of inputs) input.removeEventListener("input", onTileInput);
-      select(Layers.get("debug").find()).selectAll("*").remove();
+      select(Layers.get("controls").find()).selectAll("*").remove();
     },
     persistent: true
   });
@@ -477,7 +477,7 @@ function updateTilesOptions(): void {
     }
   }
 
-  select(Layers.get("debug").find()).html(/* html */ `<g fill="none" stroke="#000">${rects.join("")}</g>
+  select(Layers.get("controls").find()).html(/* html */ `<g fill="none" stroke="#000">${rects.join("")}</g>
     <g fill="#000" stroke="none" text-anchor="middle" dominant-baseline="central" font-size="18px">${labels.join("")}</g>`);
 }
 

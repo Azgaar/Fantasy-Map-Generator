@@ -556,7 +556,7 @@ class ClimateEditorController {
     if (!openSections.has("winds")) return;
     const { width, height } = options.map.graph;
     const { latN, latT } = options.map.geography.coordinates;
-    const layer = select(Layers.get("debug").getEl()).append("g").attr("id", WINDS_ID);
+    const layer = select(Layers.get("controls").getEl()).append("g").attr("id", WINDS_ID);
     const arrow = "M0,9 V-9 M-4,-4 L0,-9 L4,-4";
     const step = Math.max(80, width / 10);
 
@@ -1032,7 +1032,7 @@ class ClimateEditorController {
 
   private drawOverlay(): void {
     findEl(OVERLAY_ID)?.remove();
-    const overlay = select(Layers.get("debug").getEl()).append("g").attr("id", OVERLAY_ID);
+    const overlay = select(Layers.get("controls").getEl()).append("g").attr("id", OVERLAY_ID);
     overlay.append("g").attr("class", "change");
     this.shaded = "";
     this.drawShade();

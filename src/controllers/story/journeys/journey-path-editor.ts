@@ -489,6 +489,6 @@ function getOverlay(): SVGGElement {
   if (existing) return existing;
 
   const overlay = createEl<SVGGElement>("g", OVERLAY_ID);
-  Layers.get("debug").getEl().after(overlay);
+  Layers.get("controls").getEl().after(overlay);
   return overlay;
 }

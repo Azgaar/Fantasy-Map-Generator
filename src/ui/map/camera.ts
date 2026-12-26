@@ -11,7 +11,14 @@ type Transform = ReturnType<typeof zoomIdentity.scale>;
 
 const DEFAULT_SCALES: [min: number, max: number] = [1, 20];
 const UNSEEN_CHANGE = 0.01; // of a size, while the map is moving
-const CONTROLS = '[data-layer="rulers"], [data-layer="debug"], #regimentBase, #rotationControl, #journeyOverlay';
+/** What is sized in `--px`, and the size of it in map units */
+const CONTROL_UNITS: [selector: string, getSize: () => number][] = [
+  ['[data-layer="rulers"]', () => 1 / viewport.scale],
+  [
+    '[data-layer="controls"], #regimentBase, #rotationControl, #journeyOverlay',
+    () => zoomFontSize("controls", viewport.scale) / 100
+  ]
+];
 
 class MapCamera {
   private readonly behavior = zoom<HTMLElement, unknown>()
@@ -24,7 +31,7 @@ class MapCamera {
   private frameId: number | null = null; // a frame to come
   private shown = { scale: 1, x: 0, y: 0 }; // the view as of the last frame
   private isMoving = false;
-  private controls: CSSStyleRule | null = null;
+  private controls: CSSStyleRule[] = [];
 
   private get map() {
     return select<HTMLElement, unknown>("#map");
@@ -94,6 +101,7 @@ class MapCamera {
   settle(): void {
     FeatureMasks.fit();
     this.sizeLayers();
+    this.sizeControls();
     ViewportLayers.renderNow();
 
     if (!options.app.mode && options.app.performance.stateHalos) {
@@ -163,13 +171,15 @@ class MapCamera {
     }
   }
 
-  /** Handles keep their screen size: `--px` is a screen pixel in map units; a rule restyles only them */
+  /** Rulers keep their screen size, editing handles grow as the `zoomSize` style option says; a rule restyles only them */
   private sizeControls(): void {
-    if (!this.controls) {
+    if (!this.controls.length) {
       const sheet = document.head.appendChild(document.createElement("style")).sheet!;
-      this.controls = sheet.cssRules[sheet.insertRule(`${CONTROLS} {}`)] as CSSStyleRule;
+      for (const [i, [selector]] of CONTROL_UNITS.entries()) sheet.insertRule(`${selector} {}`, i);
+      this.controls = Array.from(sheet.cssRules) as CSSStyleRule[];
     }
-    this.controls.style.setProperty("--px", `${1 / viewport.scale}px`);
+    for (const [i, [, getSize]] of CONTROL_UNITS.entries())
+      this.controls[i].style.setProperty("--px", `${getSize()}px`);
   }
 
   /** The part of the viewport the map frame leaves to the map */

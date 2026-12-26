@@ -9,7 +9,7 @@ function ensureGroup(): SVGGElement {
   const existing = findEl<SVGGElement>(GROUP_ID);
   if (existing) return existing;
   const group = createEl<SVGGElement>("g", GROUP_ID, { "pointer-events": "none" });
-  Layers.get("debug").getEl().after(group);
+  Layers.get("controls").getEl().after(group);
   return group;
 }
 

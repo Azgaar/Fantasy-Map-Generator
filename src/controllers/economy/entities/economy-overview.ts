@@ -181,7 +181,7 @@ function renderStateCards(
 /** What the state collected today, by tax */
 function renderRevenue(stateId: number, accounts: StateAccounts): string {
   const { salesTax, tariffs, pollTax, pollTaxOwed, marketFees } = Accounts.getBudget(stateId);
-  const { economy } = pack.states[stateId];
+  const { economy } = StateOrders.atLastRun(pack.states[stateId]);
   const share = accounts.product ? rn((accounts.taxes / accounts.product) * 100, 1) : 0;
   return `<div><h4 data-tip="${t("What the state collected today")}"><span>${t("Revenue")}</span>${budgetButton()}</h4>
     ${line(t("Sales tax: {{rate}}%", { rate: rn((economy.salesTax || 0) * 100, 1) }), salesTax, "", "positive")}
@@ -196,12 +196,13 @@ function renderRevenue(stateId: number, accounts: StateAccounts): string {
 
 /** Each expense's share with officials' part grayed, then the treasury's */
 function renderExpenses(stateId: number): string {
-  const { economy } = pack.states[stateId];
+  const state = StateOrders.atLastRun(pack.states[stateId]);
+  const { economy } = state;
   const { budget } = economy;
   const balance = 100 - EXPENSES.reduce((total, expense) => total + budget[expense], 0); // below 0 when the state spends beyond its taxes
   const row = (name: string, share: number, bar: string, value: number, tip: string, tone: string) =>
     `<div data-tip="${tip}" class="row budget"><span class="name">${name}</span><span class="right">${share}%</span>${bar}<span class="right ${tone}">${formatPrice(value)}</span></div>`;
-  const corruption = Corruption.ofState(pack.states[stateId], economy.collected);
+  const corruption = Corruption.ofState(state, economy.collected);
   return `<div><h4 data-tip="${EconomyTerms.budget()}"><span>${t("Expenses")}</span>${budgetButton()}</h4>
     ${EXPENSES.map(expense => row(EXPENSE_LABELS[expense], budget[expense], `<div class="bar" style="background: ${budgetBackground(budget[expense], corruption)}"></div>`, -economy.spent[expense], EconomyTerms.expenseTip(expense), "negative")).join("")}
     <div class="total">${row(t("Day Balance"), balance, "<span></span>", economy.treasury, EconomyTerms.stateTreasury(), tone(economy.treasury))}</div>

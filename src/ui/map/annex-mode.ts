@@ -33,7 +33,7 @@ export function createAnnexMode(config: AnnexModeOptions) {
   let parent = 0;
   const staged = new Set<number>();
 
-  const preview = () => select(Layers.get("debug").find()).select("g.annex-preview");
+  const preview = () => select(Layers.get("controls").find()).select("g.annex-preview");
 
   function toggle(): void {
     if (active) finish();
@@ -44,7 +44,7 @@ export function createAnnexMode(config: AnnexModeOptions) {
     active = true;
     options.app.mode = "annex";
     ensureEl(buttonId).classList.add("pressed");
-    select(Layers.get("debug").find()).append("g").attr("class", "annex-preview");
+    select(Layers.get("controls").find()).append("g").attr("class", "annex-preview");
     StatusLine.pin("annex", tips.start);
     select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", onClick);
     setRowsInert(true);
