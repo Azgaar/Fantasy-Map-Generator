@@ -4,25 +4,19 @@ import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
 import { minmax } from "@/utils/number-utils";
 import { parseTransform } from "@/utils/string-utils";
-import { zoomTo } from "./zoom";
+import { Camera } from "./camera";
 
-const debugLayer = () => select(Layers.get("debug").find());
-
-function getBBox(element: Element): DOMRect {
-  const attr = (name: string) => Number.parseFloat(element.getAttribute(name) || "0") || 0;
-  return new DOMRect(attr("x"), attr("y"), attr("width"), attr("height"));
-}
+const controlsLayer = () => select(Layers.get("controls").find());
 
 /** Draw a temporary outline around an element, optionally zooming to it */
 export function highlightElement(target: Element | null, zoom?: number): void {
-  const element = target as SVGGraphicsElement | null;
+  const content = target?.tagName === "svg" ? target.firstElementChild : target; // a nested svg says nothing of its box
+  const element = content as SVGGraphicsElement | null;
   if (!element) return;
-  const nested = element.tagName === "svg"; // its box is in its parent's space
-  const box = nested ? getBBox(element) : element.getBBox();
+  const box = element.getBBox();
   // Ancestors move elements too (burg icon groups centre their icons by CSS): map the box into the outline's layer
-  const space = (nested ? element.parentElement : element) as SVGGraphicsElement | null;
-  const layerMatrix = debugLayer().node()?.getScreenCTM?.();
-  const spaceMatrix = space?.getScreenCTM?.();
+  const layerMatrix = controlsLayer().node()?.getScreenCTM?.();
+  const spaceMatrix = element.getScreenCTM?.();
   if (!layerMatrix || !spaceMatrix) {
     highlightArea(box, zoom, element.getAttribute("transform"));
     return;
@@ -33,14 +27,14 @@ export function highlightElement(target: Element | null, zoom?: number): void {
   highlightArea(box, undefined, `matrix(${a} ${b} ${c} ${d} ${e} ${f})`);
   if (!zoom) return;
   const center = new DOMPoint(box.x + box.width / 2, box.y + box.height / 2).matrixTransform(matrix);
-  zoomTo(center.x, center.y, Math.max(viewport.scale, zoom), 1600);
+  Camera.zoomTo(center.x, center.y, Math.max(viewport.scale, zoom), 1600);
 }
 
 type Box = Pick<DOMRect, "x" | "y" | "width" | "height">;
 
 /** Draw a temporary outline around a map-space box: for content the viewport renderer may have culled */
 export function highlightArea(box: Box, zoom?: number, transformAttr: string | null = null): void {
-  const layer = debugLayer();
+  const layer = controlsLayer();
   if (layer.select(".highlighted").size()) return; // allow only 1 highlighted element simultaneously
 
   const enter = transition().duration(1000).ease(easeBounceOut);
@@ -76,7 +70,7 @@ export function highlightArea(box: Box, zoom?: number, transformAttr: string | n
   const [shiftX, shiftY] = parseTransform(transformAttr || "");
   const x = box.x + box.width / 2 + (Number(shiftX) || 0);
   const y = box.y + box.height / 2 + (Number(shiftY) || 0);
-  zoomTo(x, y, viewport.scale > 2 ? viewport.scale : zoom, 1600);
+  Camera.zoomTo(x, y, viewport.scale > 2 ? viewport.scale : zoom, 1600);
 }
 
 /** Animate the area or place an emblem belongs to */
@@ -85,7 +79,7 @@ type EmblemOwner = { i: number; x?: number; y?: number; pole?: Point; center?: n
 export function highlightEmblemElement(type: string, element: EmblemOwner) {
   const { cells } = pack;
   const animation = transition().duration(1000).ease(easeSinIn);
-  const layer = debugLayer();
+  const layer = controlsLayer();
 
   if (type === "burg") {
     layer
@@ -144,7 +138,7 @@ export function highlightEmblemElement(type: string, element: EmblemOwner) {
 /** Trace a path outline in red, animated along its length. Removed by the callers' highlight-off */
 export function highlightOutline(d: string | null): void {
   if (!d) return;
-  const path = debugLayer()
+  const path = controlsLayer()
     .append("path")
     .attr("class", "highlight")
     .attr("d", d)

@@ -1,5 +1,3 @@
-// The Chronicle: the map's events in order of time. A record is edited in the Chronicle Record Editor. See docs/prd/events.md#the-chronicle
-import { pointer } from "d3";
 import { Controllers } from "@/controllers";
 import { Pack } from "@/model/graph/pack-generator";
 import { Dates } from "@/model/story/dates";
@@ -20,6 +18,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -362,7 +361,7 @@ function pickPlace(buttonId: string, onPick: (place: Place) => void, onStop?: ()
     buttonId,
     mouse => {
       stopMapPlacement();
-      const [x, y] = pointer(mouse, mouse.currentTarget as SVGGElement).map(value => rn(value, 2));
+      const [x, y] = getMapPoint(mouse).map(value => rn(value, 2));
       const cell = Pack.findCell(x, y);
       if (cell !== undefined && findEl(buttonId)) onPick({ cell, x, y });
     },

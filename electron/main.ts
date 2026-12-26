@@ -14,6 +14,7 @@ const RENDERER_DIR = path.join(__dirname, "renderer");
 const ICON_PATH = path.join(__dirname, "icon.png");
 const DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
 const WIKI_URL = "https://github.com/Azgaar/Fantasy-Map-Generator/wiki";
+const DISCORD_URL = "https://discord.gg/X7E84HU";
 
 /**
  * The app is named after `productName`, but its data stays in the folder the name would have
@@ -129,7 +130,8 @@ function serveRenderer(): void {
 /** Keep the app itself in the window, hand every external link to the default browser */
 function routeExternalLinks(window: BrowserWindow): void {
   const openExternal = (url: string) => {
-    if (/^(https?|mailto):/.test(url)) shell.openExternal(url);
+    // only Obsidian's `open` action: its others can write to the vault, and no prompt is shown here
+    if (/^(https?:|mailto:|obsidian:\/\/open\?)/.test(url)) shell.openExternal(url);
   };
 
   window.webContents.setWindowOpenHandler(({ url }) => {
@@ -199,6 +201,7 @@ function buildMenu(): void {
       role: "help",
       submenu: [
         { label: "Wiki", click: () => shell.openExternal(WIKI_URL) },
+        { label: "Discord", click: () => shell.openExternal(DISCORD_URL) },
         ...(isMac ? [] : ([{ type: "separator" }, { role: "about" }] satisfies MenuItemConstructorOptions[]))
       ]
     }

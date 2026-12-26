@@ -1,7 +1,7 @@
 import { sum } from "d3";
 import { EXPENSES, type Expense, noExpenses } from "@/data/expenses";
-import type { Burg } from "@/model/political/burgs-generator";
-import type { State } from "@/model/political/states-generator";
+import type { State, StateBudget, StateFinance } from "@/model/political/states-generator";
+import type { Burg } from "@/types/burg";
 import type { DemandCategory, Good, Market } from "@/types/economy";
 import { rn } from "@/utils/number-utils";
 import { Corruption, type ProvinceCorruption } from "./corruption";
@@ -33,9 +33,11 @@ type StateRun = {
   buyers: Record<Expense, Buyer[]>;
   terms: TradeTerms;
 };
+type Settings = Pick<StateFinance, "salesTax" | "pollTax" | "marketFee" | "adjustments" | "budget">;
 
 class StateOrdersModule {
   private runs: StateRun[] = [];
+  private settings = new WeakMap<StateFinance["spent"], Settings>(); // what a run followed, by what it spent; not saved
   private goodsFor = new Map<DemandCategory, Good[]>(); // by need: the goods covering it, for the run
 
   /** Starts the run, once burgs owe their poll tax: what each state has at dawn and where it buys */
@@ -56,29 +58,12 @@ class StateOrdersModule {
     this.runs = [];
     for (const state of pack.states) {
       if (!state.i || state.removed) continue;
-      const capital = pack.burgs[state.capital];
-      const atCapital = capital?.i && !capital.removed && Markets.ofBurg(capital) ? capital : undefined;
-      const inCapital = (): Buyer[] =>
-        atCapital
-          ? [{ burg: atCapital, share: 1, corruption: this.tendency(state, Corruption.ofCapital(state)), spent: 0 }]
-          : [];
-      // by province, as collection counts officials' cut; one whose capital has no market buys at the state's
-      const inProvinces = (): Buyer[] =>
-        Corruption.getProvinces(state.i).flatMap(province => {
-          const burg = province.burg && Markets.ofBurg(province.burg) ? province.burg : atCapital;
-          return burg ? [{ burg, share: province.share, corruption: this.tendency(state, province), spent: 0 }] : [];
-        });
       const opening = (dawn[state.i] || 0) + (fees[state.i] || 0) + sum(state.economy.adjustments, line => line.value);
       this.runs.push({
         stateId: state.i,
         dawn: opening,
         ruralPollTax: 0,
-        buyers: {
-          court: inCapital(),
-          administration: inProvinces(),
-          infrastructure: inProvinces(),
-          military: inCapital()
-        },
+        buyers: this.getBuyers(state),
         terms: this.exempt(terms, state.i)
       });
     }
@@ -90,13 +75,11 @@ class StateOrdersModule {
     const least = last ? 0.01 : MIN_ORDER;
     for (const run of this.runs) {
       const state = pack.states[run.stateId];
-      const { budget } = state.economy;
       if (last) run.ruralPollTax = ruralPollTax[run.stateId] || 0;
       const collected = this.getCollected(run);
       for (const expense of EXPENSES) {
         for (const buyer of run.buyers[expense]) {
-          const corruption = Corruption.curb(state, collected, buyer.corruption); // officials pocket it of the buyer's allowance
-          const money = (collected * budget[expense] * buyer.share * (100 - corruption)) / 10000 - buyer.spent;
+          const money = this.getAllowance(state, collected, expense, buyer) - buyer.spent;
           if (money < least) continue;
           for (const [need, part] of EXPENSE_NEEDS[expense])
             buyer.spent += this.order(buyer.burg, need, money * part, run.terms, !last);
@@ -115,11 +98,32 @@ class StateOrdersModule {
     for (const run of this.runs) {
       const spent = noExpenses();
       for (const expense of EXPENSES) spent[expense] = rn(sum(run.buyers[expense].map(buyer => buyer.spent)), 2);
-      pack.states[run.stateId].economy.spent = spent;
-      pack.states[run.stateId].economy.collected = rn(this.getCollected(run), 2);
+      const { economy } = pack.states[run.stateId];
+      const { salesTax, pollTax, marketFee, adjustments, budget } = economy;
+      this.settings.set(spent, { salesTax, pollTax, marketFee, adjustments, budget: { ...budget } });
+      economy.spent = spent;
+      economy.collected = rn(this.getCollected(run), 2);
     }
     this.runs = [];
     this.goodsFor.clear();
+  }
+
+  /** The state under the settings its last run followed; as it is when they are not known, as in a loaded map */
+  atLastRun(state: State): State {
+    return { ...state, economy: { ...state.economy, ...this.settings.get(state.economy.spent) } };
+  }
+
+  /** The day's accounts under another budget or collection, going by what last run managed to spend */
+  estimate(state: State, budget: StateBudget, collected: number) {
+    const { economy } = state;
+    const draft = { ...state, economy: { ...economy, budget } };
+    const spent = this.getAllowances(draft, collected);
+    const allowed = this.getAllowances(this.atLastRun(state), economy.collected);
+    for (const expense of EXPENSES) {
+      const used = allowed[expense] ? Math.min(1, economy.spent[expense] / allowed[expense]) : 1; // goods may be scarce
+      spent[expense] = rn(spent[expense] * used, 2);
+    }
+    return { spent, ...Taxes.settle(draft, collected, spent) };
   }
 
   /** How fully last run's infrastructure or court spending served the state's people, 0 to 1 */
@@ -143,6 +147,43 @@ class StateOrdersModule {
       served.set(d.id, need && total ? Math.min(1, (spent * kept[k]) / total / need) : 0);
     });
     return served;
+  }
+
+  /** Where the state buys for each expense */
+  private getBuyers(state: State): Record<Expense, Buyer[]> {
+    const capital = pack.burgs[state.capital];
+    const atCapital = capital?.i && !capital.removed && Markets.ofBurg(capital) ? capital : undefined;
+    const inCapital = (): Buyer[] =>
+      atCapital
+        ? [{ burg: atCapital, share: 1, corruption: this.tendency(state, Corruption.ofCapital(state)), spent: 0 }]
+        : [];
+    // by province, as collection counts officials' cut; one whose capital has no market buys at the state's
+    const inProvinces = (): Buyer[] =>
+      Corruption.getProvinces(state.i).flatMap(province => {
+        const burg = province.burg && Markets.ofBurg(province.burg) ? province.burg : atCapital;
+        return burg ? [{ burg, share: province.share, corruption: this.tendency(state, province), spent: 0 }] : [];
+      });
+    return {
+      court: inCapital(),
+      administration: inProvinces(),
+      infrastructure: inProvinces(),
+      military: inCapital()
+    };
+  }
+
+  private getAllowances(state: State, collected: number): Record<Expense, number> {
+    const buyers = this.getBuyers(state);
+    const allowances = noExpenses();
+    if (collected <= 0) return allowances;
+    for (const expense of EXPENSES)
+      allowances[expense] = sum(buyers[expense].map(buyer => this.getAllowance(state, collected, expense, buyer)));
+    return allowances;
+  }
+
+  /** The buyer's part of the expense, less what officials pocket */
+  private getAllowance(state: State, collected: number, expense: Expense, buyer: Buyer): number {
+    const corruption = Corruption.curb(state, collected, buyer.corruption);
+    return (collected * state.economy.budget[expense] * buyer.share * (100 - corruption)) / 10000;
   }
 
   /** Spends on the need's goods at the buyer's market or the cheapest other; returns what it spent */

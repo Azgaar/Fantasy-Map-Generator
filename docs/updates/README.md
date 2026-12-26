@@ -24,6 +24,16 @@ PNG, reduced to 256 colors:
 ffmpeg -i in.png -vf "scale='min(2000,iw)':-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none" -compression_level 100 out.png
 ```
 
+## Patreon post
+
+Build a page with the images embedded, from the release folder (needs [pandoc](https://pandoc.org)):
+
+```bash
+pandoc *.md -f gfm-implicit_figures --embed-resources --metadata pagetitle="Patreon post" -o ~/Downloads/patreon.html
+```
+
+Open it in Chrome, select everything below the title, copy and paste it into the post body. The images are pasted too. Add the title and the cover (`header.jpg`) by hand, and turn tables into lists, as Patreon has no tables.
+
 ## Format
 
 - First line: `# Azgaar's Fantasy Map Generator v1.155.0: Translations`. The title is a few words naming the headline change.

@@ -5,7 +5,7 @@ import { styleMeta, stylesSchema } from "@/model/styles/styles-schema";
 import { Layers } from "@/renderers/layers";
 import { StyleWriter } from "@/renderers/style-writer";
 import type { StyleEffect, StyleSelection } from "@/types/styles";
-import { invokeActiveZooming } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { SchemaForm } from "./schema-form";
 
 const writeAttr = (path: string[]): void => {
@@ -22,7 +22,7 @@ export function effectAt(path: string[]): StyleEffect {
 export function runEffect(sel: StyleSelection, path: string[]): void {
   const effect = effectAt(path);
   writeAttr(path);
-  if (effect === "zoom") invokeActiveZooming();
+  if (effect === "zoom") Camera.settle();
   if (effect === "regenerateRelief") Relief.generate();
   if ((effect === "draw" || effect === "regenerateRelief") && sel.layer) Layers.draw(sel.layer);
 }

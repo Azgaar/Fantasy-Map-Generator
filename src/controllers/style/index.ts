@@ -14,18 +14,19 @@ import { applyVignetteOptions } from "@/renderers/draw-vignette";
 import { type LayerId, Layers } from "@/renderers/layers";
 import { StyleWriter } from "@/renderers/style-writer";
 import { StylePresetsService } from "@/services/style-presets";
-import type { StyleElement, StyleSelection } from "@/types/styles";
+import type { FrameStyle, StyleElement, StyleSelection } from "@/types/styles";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
-import { invokeActiveZooming } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { t } from "@/utils/i18n";
-import { ensureEl, findEl } from "@/utils/node-utils";
-import { getPath } from "@/utils/object-utils";
+import { ensureEl, findEl, htmlEl } from "@/utils/node-utils";
+import { deepMerge, getPath } from "@/utils/object-utils";
 import { Baseline } from "./baseline";
-import { CUSTOM_CONTROLS, fontSample, updateGridSizeReadout } from "./controls";
-import { destroyControlDialogs, ElementsDialog, PresetSelector } from "./dialogs";
+import { CUSTOM_CONTROLS, fontSample, pickButton, updateGridSizeReadout } from "./controls";
+import { destroyControlDialogs, ElementsDialog, FrameSelector, PresetSelector } from "./dialogs";
 import { runEffect } from "./effects";
 import { type GroupEntry, groupEntriesFor, hasGroups, listElements } from "./elements";
+import { getFrameStyle, getRandomFrame } from "./frames";
 import { cardPreview, NEUTRAL, type PreviewValues, sampleColor } from "./preview";
 import { type FieldSpec, row, SchemaForm, STANDARD_CONTROLS } from "./schema-form";
 
@@ -48,6 +49,7 @@ class StyleEditorController {
   });
   private readonly elementsDialog: ElementsDialog;
   private readonly presetsDialog = new PresetSelector();
+  private readonly framesDialog = new FrameSelector(preset => this.setFrame(preset));
 
   constructor() {
     this.elementsDialog = new ElementsDialog(
@@ -93,6 +95,7 @@ class StyleEditorController {
     destroyControlDialogs();
     this.elementsDialog.close();
     this.presetsDialog.close();
+    this.framesDialog.close();
   }
 
   private wire(): void {
@@ -131,6 +134,7 @@ class StyleEditorController {
     this.renderForm(this.selection());
     this.elementsDialog.refresh();
     this.presetsDialog.refresh();
+    this.framesDialog.refresh();
   }
 
   // the group list comes first: it settles which store node the form reads
@@ -174,12 +178,14 @@ class StyleEditorController {
   }
 
   private renderForm(sel: Resolved): void {
+    const form = ensureEl("styleForm");
+    if (String(sel.path) !== String(this.current?.path)) form.scrollTop = 0;
     this.current = sel;
     this.layer = this.layerOf(sel);
-    const form = ensureEl("styleForm");
     this.detach(); // the rows below are about to be replaced
     form.replaceChildren();
     destroyControlDialogs();
+    if (sel.element !== "frame") this.framesDialog.close();
     if (!sel.value) return;
 
     if (sel.layer && !Layers.isOn(sel.layer)) form.append(this.banner(sel.layer));
@@ -283,13 +289,22 @@ class StyleEditorController {
         if (!preset) return;
         Object.assign(styles.vignette.attrs, preset.attrs);
         Object.assign(styles.vignette.options, preset.options);
-        StyleWriter.write("vignette");
         applyVignetteOptions();
-        this.renderForm(sel);
+        this.redraw(sel);
       });
-      const extra = this.extraRow(t("Preset"), t("Select a precreated vignette"), select);
-      extra.dataset.field = "preset";
-      this.rootBody(form).prepend(extra);
+      this.addPresetRow(form, t("Select a precreated vignette"), select);
+    }
+
+    if (sel.element === "frame") {
+      const gallery = pickButton();
+      gallery.textContent = t("Select a preset…");
+      gallery.addEventListener("click", () => this.framesDialog.open());
+      const shuffle = htmlEl("button", { type: "button", className: "icon-shuffle sideButton" });
+      shuffle.dataset.tip = t("Generate a random frame");
+      shuffle.addEventListener("click", () => this.setFrame(getRandomFrame()));
+      this.addPresetRow(form, t("Select a preset…"), gallery, shuffle);
+      const title = form.querySelector<HTMLInputElement>('[data-field="groups.title.options.text"] input');
+      if (title) title.placeholder = options.map.lore.name;
     }
 
     if (sel.element === "emblems") {
@@ -305,7 +320,7 @@ class StyleEditorController {
         Options.set(options => {
           options.app.emblems.showAll = Boolean(checked);
         });
-        invokeActiveZooming();
+        Camera.settle();
       });
       const extra = this.extraRow(
         t("Show all"),
@@ -342,6 +357,25 @@ class StyleEditorController {
       extra.dataset.field = "month";
       this.rootBody(form).prepend(extra);
     }
+  }
+
+  /** The row of the ready-made looks, on top of the element's own */
+  private addPresetRow(form: HTMLElement, tip: string, ...controls: HTMLElement[]): void {
+    const extra = this.extraRow(t("Preset"), tip, ...controls);
+    extra.dataset.field = "preset";
+    this.rootBody(form).prepend(extra);
+  }
+
+  private setFrame(preset: FrameStyle): void {
+    deepMerge(styles.frame, getFrameStyle(preset));
+    this.redraw({ element: "frame", layer: "frame" });
+  }
+
+  /** Show an element whose style was replaced as a whole */
+  private redraw({ element, layer }: Pick<Resolved, "element" | "layer">): void {
+    StyleWriter.write(element);
+    if (layer) Layers.draw(layer);
+    this.render();
   }
 
   private glow(withGroup: boolean): void {

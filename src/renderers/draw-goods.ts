@@ -3,7 +3,6 @@ import { Output } from "@/model/economy/output";
 import { Production } from "@/model/economy/production-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
-import type { Burg } from "@/model/political/burgs-generator";
 import { buildTraffic, clearTraffic, renderTraffic } from "@/renderers/draw-trade-traffic";
 import type { Layer } from "@/renderers/layer";
 import { Layers } from "@/renderers/layers";
@@ -13,6 +12,7 @@ import {
   ViewportLayers,
   type ViewportRenderContext
 } from "@/renderers/viewport/viewport-renderer";
+import type { Burg } from "@/types/burg";
 import type { PackedGraph } from "@/types/packed-graph";
 import { log } from "@/utils/logger";
 import { getPercentile, normalize, rn } from "@/utils/number-utils";

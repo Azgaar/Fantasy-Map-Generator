@@ -4,12 +4,13 @@ import { Koppen } from "@/model/physical/climate/koppen";
 import { convertTemperature, getHeight } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
 import { pickKoppen } from "@/ui/dialog/koppen-picker";
+import { pickLimitation } from "@/ui/dialog/limitation-picker";
 import { toast } from "@/ui/toasts";
 import { Catalog, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 
-type ParamType = "none" | "number" | "koppen" | "shore" | "featureType";
+type ParamType = "none" | "number" | "koppen" | "biome" | "shore" | "featureType";
 
 interface FnDef {
   id: string;
@@ -25,6 +26,7 @@ interface DistCondition {
   fnId: string;
   negate: boolean;
   koppen: KoppenClass[];
+  biomes: number[];
   shoreValues: string[];
   typeValues: string[];
   numberVal: string;
@@ -47,6 +49,12 @@ const FN_DEFS: FnDef[] = [
     label: t("Köppen"),
     paramType: "koppen",
     description: t("Cells of specific Köppen classes")
+  },
+  {
+    id: "biome",
+    label: t("Biome"),
+    paramType: "biome",
+    description: t("Cells in specific biomes")
   },
   {
     id: "minHeight",
@@ -194,8 +202,10 @@ const FEATURE_TYPE_OPTIONS = [
   { value: "sinkhole", label: t("Sinkhole") }
 ];
 
+const getBiomeName = (id: number) => options.map.biomes[id]?.name ?? String(id);
+
 function createDefaultCondition(): DistCondition {
-  return { fnId: "koppen", negate: false, koppen: [], shoreValues: [], typeValues: [], numberVal: "" };
+  return { fnId: "koppen", negate: false, koppen: [], biomes: [], shoreValues: [], typeValues: [], numberVal: "" };
 }
 
 function open(onApply: (distribution: string) => void, initialExpression = "") {
@@ -223,6 +233,10 @@ function open(onApply: (distribution: string) => void, initialExpression = "") {
         inner = `koppen(${compressKoppen(c.koppen)
           .map(name => `"${name}"`)
           .join(", ")})`;
+        break;
+      case "biome":
+        if (!c.biomes.length) return "";
+        inner = `biome(${c.biomes.join(", ")})`;
         break;
       case "shore":
         if (!c.shoreValues.length) return "";
@@ -268,6 +282,20 @@ function open(onApply: (distribution: string) => void, initialExpression = "") {
       exact: true,
       onApply: codes => {
         cond.koppen = codes;
+        onApplied();
+      }
+    });
+  }
+
+  function openBiomePicker(cond: DistCondition, onApplied: () => void) {
+    pickLimitation({
+      title: t("Biome"),
+      heading: t("Biomes"),
+      items: options.map.biomes.map(biome => ({ ...biome, i: biome.i + 1 })), // the picker skips id 0, the marine biome
+      allowed: cond.biomes.map(id => id + 1),
+      exact: true,
+      onApply: picked => {
+        cond.biomes = picked.map(i => i - 1).sort((a, b) => a - b);
         onApplied();
       }
     });
@@ -379,19 +407,23 @@ function open(onApply: (distribution: string) => void, initialExpression = "") {
       wrap.appendChild(input);
       wrap.appendChild(lbl);
       container.appendChild(wrap);
-    } else if (def.paramType === "koppen") {
+    } else if (def.paramType === "koppen" || def.paramType === "biome") {
+      const isBiome = def.paramType === "biome";
+      const openPicker = isBiome ? openBiomePicker : openKoppenPicker;
       const summary = document.createElement("span");
       summary.className = "ded-picker-summary";
-      const refreshKoppenSummary = () => {
-        summary.textContent = cond.koppen.length ? compressKoppen(cond.koppen).join(", ") : "none";
+      const refreshSummary = () => {
+        const picked = isBiome ? cond.biomes.map(getBiomeName) : compressKoppen(cond.koppen);
+        summary.textContent = picked.join(", ") || "none";
+        if (!isBiome) summary.dataset.tip = picked.map(name => Koppen.getName(name)).join(", ");
       };
-      refreshKoppenSummary();
+      refreshSummary();
       const editBtn = document.createElement("button");
       editBtn.className = "icon-pencil ded-row-edit-btn";
       editBtn.title = t("Click to change");
       editBtn.addEventListener("click", () =>
-        openKoppenPicker(cond, () => {
-          refreshKoppenSummary();
+        openPicker(cond, () => {
+          refreshSummary();
           updateOutput();
         })
       );
@@ -493,6 +525,7 @@ function open(onApply: (distribution: string) => void, initialExpression = "") {
     fnSel.addEventListener("change", () => {
       cond.fnId = fnSel.value;
       cond.koppen = [];
+      cond.biomes = [];
       cond.shoreValues = [];
       cond.typeValues = [];
       const newDef = FN_DEFS.find(f => f.id === cond.fnId);
@@ -582,11 +615,13 @@ function open(onApply: (distribution: string) => void, initialExpression = "") {
         ? ""
         : def.paramType === "koppen"
           ? '"class", ...'
-          : def.paramType === "shore"
-            ? "ring, ..."
-            : def.paramType === "featureType"
-              ? '"type", ...'
-              : "value";
+          : def.paramType === "biome"
+            ? "id, ..."
+            : def.paramType === "shore"
+              ? "ring, ..."
+              : def.paramType === "featureType"
+                ? '"type", ...'
+                : "value";
     return /*html*/ `
       <div class="ded-ref-card">
         <code class="ded-ref-code">${def.id}(${paramSig})</code>
@@ -746,6 +781,9 @@ function parseConditionStr(s: string): DistCondition | null {
     case "koppen":
       cond.koppen = expandKoppen(args.map(a => a.replace(/['"]/g, "")));
       break;
+    case "biome":
+      cond.biomes = args.map(Number);
+      break;
     case "shore":
       cond.shoreValues = args;
       break;
@@ -800,6 +838,7 @@ export function interpretDistribution(dist: string): string {
     .replace(/\s*\|\|\s*/g, ` ${t("OR")} `)
     .replace(/!\s*/g, `${t("NOT")} `)
     .replace(/koppen\(([^)]+)\)/g, (_, raw) => anyOf(args(raw).map(name => Koppen.getName(name))))
+    .replace(/biome\(([^)]+)\)/g, (_, raw) => anyOf(args(raw).map(id => getBiomeName(+id))))
     .replace(/minHeight\((-?\d+(?:\.\d+)?)\)/g, (_, h) =>
       +h === 20 ? t("land") : t("height {{- height}} or above", { height: getHeight(+h) })
     )

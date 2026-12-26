@@ -1,17 +1,17 @@
 ---
-description: Keep the Lore fork on a four-part version such as 1.163.2.2
+description: Keep the Lore fork on a four-part version such as 1.164.0.1
 alwaysApply: true
 ---
 
 # Lore fork version
 
-This repo is the Lore fork of Azgaar's Fantasy Map Generator. Current Azgaar base: **1.163.2**. Current Lore version: **1.163.2.2**.
+This repo is the Lore fork of Azgaar's Fantasy Map Generator. Current Azgaar base: **1.164.0**. Current Lore version: **1.164.0.1**.
 
-We always have fork changes. After merging an Azgaar release, set `VERSION` to that base plus `.1`. Example: Azgaar `1.163.2` is **`1.163.2.1`** for us. A later `master` change or deploy bumps only the fourth number: `1.163.2.2`, `1.163.2.3`, …
+We always have fork changes. After merging an Azgaar release, set `VERSION` to that base plus `.1`. Example: Azgaar `1.164.0` is **`1.164.0.1`** for us. A later `master` change or deploy bumps only the fourth number: `1.164.0.2`, `1.164.0.3`, …
 
 Keep the first three numbers equal to the Azgaar base. Do not leave `VERSION` as a bare three-part Azgaar number.
 
-Edit `VERSION` by hand, then run `npm run sync-version`. `package.json` stays three-part because npm rejects `1.163.2.2`.
+Edit `VERSION` by hand, then run `npm run sync-version`. `package.json` stays three-part because npm rejects `1.164.0.1`.
 
 When merging Azgaar `master`, keep Lore features: Backup/Export, parent save, parent PNG export, `lang`, About credits, and the four-part version.
 

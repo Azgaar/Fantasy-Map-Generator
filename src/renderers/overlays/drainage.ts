@@ -76,7 +76,7 @@ export function drawDrainage(lakesForm: boolean): void {
     const existing = findEl<SVGGElement>("drainage");
     if (existing) return existing;
     const group = createEl<SVGGElement>("g", "drainage", { "pointer-events": "none" });
-    Layers.get("debug").find()?.append(group);
+    Layers.get("controls").find()?.append(group);
     return group;
   };
 

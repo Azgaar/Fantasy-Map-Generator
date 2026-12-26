@@ -1,4 +1,4 @@
-// The Heightmap Move tool's selection on #debug: border, marquee and the floating copy being dragged
+// The Heightmap Move tool's selection on #controls: border, marquee and the floating copy being dragged
 
 import { Grid } from "@/model/graph/grid-generator";
 import { Layers } from "@/renderers/layers";
@@ -23,7 +23,7 @@ function getGroup(): SVGGElement | null {
   addStyle(GROUP_ID, CSS);
   const group = document.createElementNS(SVG_NS, "g");
   group.id = GROUP_ID;
-  Layers.get("debug").find()?.appendChild(group);
+  Layers.get("controls").find()?.appendChild(group);
   return group;
 }
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEAL_KINDS } from "@/model/economy/deals";
-import type { Burg } from "@/model/political/burgs-generator";
+import type { Burg } from "@/types/burg";
 import type { Market } from "@/types/economy";
 import { MarketsModule } from "./markets-generator";
 

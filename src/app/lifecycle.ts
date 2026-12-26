@@ -18,7 +18,7 @@ import { Hatches } from "@/renderers/hatches";
 import { Layers } from "@/renderers/layers";
 import { undraw } from "@/renderers/undraw";
 import { is3dView } from "@/renderers/view-mode";
-import { setViewportSize } from "@/renderers/viewport/viewport";
+import { viewport } from "@/renderers/viewport/viewport";
 import { stashCallbackToken } from "@/services/assistant/azgaar-server/auth";
 import { initiateAutosave } from "@/services/autosave";
 import { declareDefaultFonts } from "@/services/fonts";
@@ -31,9 +31,9 @@ import type { GridGraph } from "@/types/grid-graph";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors, showReports } from "@/ui/dialog/dialog-helpers";
 import { reportUncaughtErrors } from "@/ui/error-dialog";
+import { Camera } from "@/ui/map/camera";
 import { applyGraphSize, fitMapToScreen } from "@/ui/map/canvas";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { invokeActiveZooming, resetZoom } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { debounce, parseError } from "@/utils/common-utils";
@@ -54,7 +54,7 @@ export async function boot(): Promise<void> {
   await Options.fromIndexedDB(); // icons and name bases, needed before the first map draws
   syncOptionInputs();
   restoreUi();
-  setViewportSize(options.map.graph.width, options.map.graph.height);
+  viewport.resize(options.map.graph.width, options.map.graph.height);
   applyDefaultViewboxEvents();
 
   if (!warnIfServerless()) {
@@ -98,7 +98,7 @@ export async function generate(config?: GenerationConfig): Promise<boolean> {
     applyUrlMode(); // randomize() drops session flags, so restore inspect and view-only from the URL
 
     syncOptionInputs();
-    invokeActiveZooming();
+    Camera.settle();
     return true;
   } catch (error) {
     log.error(error);
@@ -143,7 +143,7 @@ export const regenerateMap = debounce(async (config?: GenerationConfig | string)
   Dialog.closeAll("#worldEditor, #options3d", { minimized: true });
   options.app.mode = null;
   await NameBases.loadAll(); // loading amid the generation would paint an empty map
-  resetZoom(1000);
+  Camera.reset(1000);
   undraw();
   const generated = await generate(typeof config === "string" ? undefined : config);
   applyGraphSize();

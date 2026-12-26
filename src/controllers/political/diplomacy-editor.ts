@@ -1,5 +1,5 @@
 // Set relations to a state by clicking or dragging over other states on the map
-import { type D3DragEvent, drag, pointer, select } from "d3";
+import { type D3DragEvent, drag, select } from "d3";
 import { getInverseRelation, RELATIONS } from "@/data/diplomacy";
 import { Pack } from "@/model/graph/pack-generator";
 import { Events } from "@/model/story/events";
@@ -8,6 +8,7 @@ import { removeRelationsMark, showRelations } from "@/renderers/overlays/diploma
 import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
@@ -62,11 +63,7 @@ function open(state = 0, editorOptions?: EditorOptions): void {
     .on("click", null)
     .call(
       drag<SVGGElement, unknown>()
-        .container(() => ensureEl<SVGGElement>("viewbox"))
-        .filter((event: MouseEvent & TouchEvent) => {
-          const at = pointer(event.touches?.[0] ?? event, ensureEl("viewbox")) as Point;
-          return !event.button && getStateAt(at) > 0;
-        })
+        .filter((event: MouseEvent) => !event.button && getStateAt(getMapPoint(event)) > 0)
         .on("start", startStroke)
     );
 
@@ -144,7 +141,7 @@ function getStateAt([x, y]: Point): number {
 
 // a drag starting on a state paints; one starting elsewhere pans the map
 function startStroke(event: D3DragEvent<SVGGElement, unknown, unknown>): void {
-  const origin: Point = [event.x, event.y];
+  const origin = getMapPoint(event);
   if ((event.sourceEvent as MouseEvent).shiftKey) {
     selectState(getStateAt(origin));
     return;
@@ -159,7 +156,7 @@ function startStroke(event: D3DragEvent<SVGGElement, unknown, unknown>): void {
   path.moveTo(...origin);
 
   event
-    .on("drag", ({ x, y }: D3DragEvent<SVGGElement, unknown, unknown>) => path.moveTo(x, y))
+    .on("drag", (event: D3DragEvent<SVGGElement, unknown, unknown>) => path.moveTo(...getMapPoint(event)))
     .on("end", () => {
       activeStroke = null;
       if (!stroke.pairs.length) return;

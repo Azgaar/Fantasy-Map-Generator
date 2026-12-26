@@ -66,6 +66,7 @@ Terms every `ko.json` string uses the same way. Rules for all catalogs are in
 | deity / believers             | 신 / 신자           |                                          |
 | folk / organized religion     | 민속 신앙 / 조직 종교 |                                        |
 | cult / heresy                 | 컬트 / 이단         |                                          |
+| frame / band / trim (map border) | 테두리 / 띠 / 가장자리 장식 | |
 
 ## Politics, military, economy
 

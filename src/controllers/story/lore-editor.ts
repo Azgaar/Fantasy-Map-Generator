@@ -153,6 +153,7 @@ function onLoreChange(event: Event): void {
       if (!value.trim()) return;
       Lore.rename(value);
       Pins.set("mapName", lore.name); // named by hand: the next map keeps it
+      Layers.draw("frame"); // its title is the map's name
       break;
 
     case "loreYear":
@@ -211,6 +212,7 @@ function regenerateMapName(): void {
   Pins.clear("mapName");
   Lore.rename(Toponyms.mapName());
   Options.save();
+  Layers.draw("frame");
   fillInputs();
 }
 

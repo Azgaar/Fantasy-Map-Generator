@@ -4,7 +4,8 @@ import { Pack } from "@/model/graph/pack-generator";
 import { Layers } from "@/renderers/layers";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
-import { ensureEl, getPointer } from "@/utils/node-utils";
+import { ensureEl } from "@/utils/node-utils";
+import { getMapPoint } from "./map-pointer";
 import { applyDefaultViewboxEvents } from "./viewbox-events";
 
 interface AnnexTips {
@@ -32,7 +33,7 @@ export function createAnnexMode(config: AnnexModeOptions) {
   let parent = 0;
   const staged = new Set<number>();
 
-  const preview = () => select(Layers.get("debug").find()).select("g.annex-preview");
+  const preview = () => select(Layers.get("controls").find()).select("g.annex-preview");
 
   function toggle(): void {
     if (active) finish();
@@ -43,14 +44,14 @@ export function createAnnexMode(config: AnnexModeOptions) {
     active = true;
     options.app.mode = "annex";
     ensureEl(buttonId).classList.add("pressed");
-    select(Layers.get("debug").find()).append("g").attr("class", "annex-preview");
+    select(Layers.get("controls").find()).append("g").attr("class", "annex-preview");
     StatusLine.pin("annex", tips.start);
     select<SVGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", onClick);
     setRowsInert(true);
   }
 
-  function onClick(this: SVGElement, event: MouseEvent): void {
-    const [x, y] = getPointer(event, this);
+  function onClick(event: MouseEvent): void {
+    const [x, y] = getMapPoint(event);
     const cell = Pack.findCell(x, y);
     if (cell === undefined || pack.cells.h[cell] < 20) {
       toast(tips.pickLand, "error");

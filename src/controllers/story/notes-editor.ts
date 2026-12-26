@@ -3,14 +3,15 @@ import { Controllers } from "@/controllers";
 import { ENTITY_TYPES, type EntityRef, MapEntities } from "@/model/map-entities";
 import { Options } from "@/model/options/options-model";
 import { type NoteEntry, Notes } from "@/model/story/notes";
+import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { fonts } from "@/services/fonts";
 import { Csv } from "@/services/io/csv";
 import { speak } from "@/services/speech";
 import { Dialog } from "@/ui/dialog/dialog";
 import { speakButton } from "@/ui/dialog/dialog-helpers";
+import { Camera } from "@/ui/map/camera";
 import { highlightElement } from "@/ui/map/highlight";
-import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -260,11 +261,11 @@ function validateHighlightElement(): void {
 
   // the viewport renderers hold only what is on screen, so an off-screen element is not in the dom
   const elementId = MapEntities.getElementId(ref);
-  const element = elementId ? findEl(elementId) : null;
+  const element = elementId ? Layers.findElement(elementId) : null;
   if (element) return void highlightElement(element, 3);
 
   const position = MapEntities.getPosition(ref);
-  if (position) return void zoomTo(position[0], position[1], 8, 1600);
+  if (position) return void Camera.zoomTo(position[0], position[1], 8, 1600);
 
   toast(t("This element is not drawn on the map on its own"), "warn");
 }

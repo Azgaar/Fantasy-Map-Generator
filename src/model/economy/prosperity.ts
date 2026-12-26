@@ -29,6 +29,18 @@ export const PROSPERITY_LEVELS = [
   "Peerless"
 ] as const;
 export type ProsperityLevel = (typeof PROSPERITY_LEVELS)[number];
+export const PROSPERITY_COLORS: Record<ProsperityLevel, string> = {
+  Desolate: "#8a1f1f",
+  Destitute: "#a33",
+  Poor: "#b65e1f",
+  Modest: "#9a7a1a",
+  Comfortable: "#6a8a2a",
+  Thriving: "#3a8a3a",
+  Affluent: "#2a7a6a",
+  Opulent: "#2a5a9a",
+  Splendid: "#5a3a9a",
+  Peerless: "#8a2a8a"
+};
 
 /** needs, infrastructure, prosperity: 0–1; comfort: days of bare needs; variety: effective goods */
 export type Living = { needs: number; comfort: number; variety: number; infrastructure: number; prosperity: number };

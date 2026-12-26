@@ -3,7 +3,7 @@ import { Icons } from "@/model/icons";
 import type { Marker } from "@/model/story/markers-generator";
 import { Markers } from "@/model/story/markers-generator";
 import { Tags } from "@/model/tags";
-import { setMarkersFilter } from "@/renderers/draw-markers";
+import { MarkerIcons } from "@/renderers/icons/marker-icons";
 import { Layers } from "@/renderers/layers";
 import { Csv } from "@/services/io/csv";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -18,9 +18,9 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { Camera } from "@/ui/map/camera";
 import { highlightArea, highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
-import { zoomTo } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -374,8 +374,7 @@ function syncMapToFilter(filteredMarkers: Marker[], anyFilterActive: boolean): v
   if (signature === lastFilterSignature) return;
   lastFilterSignature = signature;
 
-  setMarkersFilter(ids);
-  Layers.draw("markers");
+  MarkerIcons.setFilter(ids);
 }
 
 function invertPin(): void {
@@ -394,7 +393,7 @@ function openEditor(i: number): void {
   if (!marker) return;
 
   const { x, y } = marker;
-  zoomTo(x, y, 8, 2000);
+  Camera.zoomTo(x, y, 8, 2000);
   void Controllers.MarkersEditor.open(i);
 }
 
@@ -403,8 +402,8 @@ function highlightMarker(i: number): void {
   if (!marker) return;
 
   const { x, y } = marker;
-  zoomTo(x, y, 8, 2000);
-  const el = findEl(`marker${i}`);
+  Camera.zoomTo(x, y, 8, 2000);
+  const el = Layers.findElement(`marker${i}`);
   if (el) highlightElement(el);
   else highlightArea({ x: x - 15, y: y - 15, width: 30, height: 30 });
 }
@@ -449,7 +448,7 @@ function changeMarkerType(): void {
 
 function removeMarker(i: number): void {
   pack.markers = pack.markers.filter(marker => marker.i !== i);
-  findEl(`marker${i}`)?.remove();
+  MarkerIcons.redraw();
   markersTable.refresh();
 }
 
@@ -466,13 +465,8 @@ function triggerRemoveAll(): void {
 }
 
 function removeAllMarkers(): void {
-  pack.markers = pack.markers.filter(({ i, lock }) => {
-    if (lock) return true;
-
-    findEl(`marker${i}`)?.remove();
-    return false;
-  });
-
+  pack.markers = pack.markers.filter(({ lock }) => lock);
+  MarkerIcons.redraw();
   markersTable.refresh();
 }
 

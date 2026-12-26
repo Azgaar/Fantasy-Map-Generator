@@ -1,6 +1,7 @@
 import type { LabelGroup, LabelType } from "@/model/annotations/labels-generator";
 import type { LabelData } from "@/renderers/labels/labels";
 import { Layers } from "@/renderers/layers";
+import { viewport } from "@/renderers/viewport/viewport";
 import { Scene, ViewportLayers, type ViewportRenderContext } from "@/renderers/viewport/viewport-renderer";
 import { log } from "@/utils/logger";
 import { findEl } from "@/utils/node-utils";
@@ -114,7 +115,8 @@ function reconcileGroup(labels: Element, textPaths: Element, groupName: string, 
 function isGroupVisible({ group, bounds }: { group: LabelGroup; bounds: ViewportRenderContext["bounds"] }): boolean {
   if (group.active === false) return false;
   if (!options.app.labels.showAll) {
-    if (group.zoom.min !== null && bounds.scale < group.zoom.min) return false;
+    const share = 1 - (viewport.inset * 2) / Math.min(viewport.width, viewport.height); // a framed map is whole below 1
+    if (group.zoom.min !== null && bounds.scale < group.zoom.min * share) return false;
     if (group.zoom.max !== null && bounds.scale > group.zoom.max) return false;
   }
   const dependency = group.layerDependency;

@@ -23,7 +23,7 @@ const graph = {
 
 beforeEach(() => {
   removePaintOverlay();
-  document.body.innerHTML = '<svg><g id="debug" data-layer="debug"></g></svg>';
+  document.body.innerHTML = '<svg><g id="controls" data-layer="controls"></g></svg>';
 });
 
 describe("paint overlay", () => {

@@ -42,7 +42,7 @@ The **Export** dialog offers:
 Open the generator, click on _Load_ and select the file. Or just drag and drop the file onto the Generator window.
 
 ### Can I manually edit a save file?
-`.map` files are plain text, so yes, you can edit them in any text editor. `.gz` files are gzip-compressed and have to be decompressed first. However, if you break the formatting the file won't be loading. The common error is that most text editors automatically split embedded svg into separate lines.
+`.map` files are plain text, so yes, you can edit them in any text editor. `.gz` files are gzip-compressed and have to be decompressed first. However, if you break the formatting the file won't be loading. Line endings changed by the editor are fine since v1.164.0.
 
 ### Can I use the Generator offline?
 Yes. The easiest way is the [desktop app](https://github.com/Azgaar/Fantasy-Map-Generator/releases): download the installer for your system and it works offline out of the box. The web version can also be installed as a PWA — open it once with a connection so the files get cached, after that it works offline. Fonts and textures loaded from external URLs still need a connection.

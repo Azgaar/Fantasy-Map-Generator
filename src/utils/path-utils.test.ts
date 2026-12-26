@@ -1,8 +1,9 @@
 import { curveCatmullRom, curveLinear, curveLinearClosed } from "d3";
 import { describe, expect, it } from "vitest";
 import type { Point } from "@/model/graph/voronoi";
+import { buildHexGraph } from "@/model/graph/voronoi.testing";
 import { getLabelPath } from "../renderers/labels/label-markup";
-import { curveLength, getBoundingBox, meander, parsePathPoints } from "./path-utils";
+import { curveLength, getBoundingBox, getIsolines, getVertexPath, meander, parsePathPoints } from "./path-utils";
 
 describe("parsePathPoints", () => {
   it("restores knots from a natural curve path", () => {
@@ -267,5 +268,22 @@ describe("getBoundingBox", () => {
         [2, 2]
       ])
     ).toEqual({ x0: 0, y0: -1, x1: 3, y1: 4 });
+  });
+});
+
+describe("a cell enclosed by a ring one cell thick", () => {
+  const graph = buildHexGraph(7);
+  const enclosed = 24; // the middle cell
+  const ring = graph.cells.c[enclosed];
+
+  it("is a hole in the isolines", () => {
+    const isolines = getIsolines(graph, cellId => (ring.includes(cellId) ? 1 : 0), { polygons: true });
+    const hole = graph.cells.v[enclosed].map(vertex => graph.vertices.p[vertex]);
+    expect(isolines[1].polygons).toHaveLength(2);
+    expect(new Set(isolines[1].polygons![1])).toEqual(new Set(hole));
+  });
+
+  it("is a hole in the vertex path", () => {
+    expect(getVertexPath(ring, graph as unknown as typeof pack).match(/M/g)).toHaveLength(2);
   });
 });

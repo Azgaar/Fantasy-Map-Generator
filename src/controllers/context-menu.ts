@@ -4,11 +4,12 @@ import { type EntityRef, MapEntities } from "@/model/map-entities";
 import { Layers } from "@/renderers/layers";
 import * as Connection from "@/services/assistant/provider/connection";
 import { canOfferPin, pinKindOf, pinNamedPlace } from "@/services/pin-action";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { resolveTarget } from "@/ui/map/map-targets";
 import { openEntity, revealEntity } from "@/ui/map/reveal";
 import { openEditor } from "@/ui/map/viewbox-events";
 import { t } from "@/utils/i18n";
-import { findEl, getPointer } from "@/utils/node-utils";
+import { findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
@@ -29,10 +30,9 @@ class ContextMenuController {
 
   open(event: MouseEvent): void {
     this.close();
-    const viewbox = findEl("viewbox");
-    if (!viewbox || !pack.cells?.p) return;
+    if (!pack.cells?.p) return;
 
-    const [x, y] = getPointer(event, viewbox);
+    const [x, y] = getMapPoint(event);
     const cell = Pack.findCell(x, y);
     if (cell === undefined) return;
 
@@ -58,6 +58,7 @@ class ContextMenuController {
       const key = MapEntities.key(ref);
       if (!rows.has(key) && MapEntities.get(ref)) rows.set(key, { ref, element });
     };
+    Layers.standIn(this.point);
     for (const element of document.elementsFromPoint(clientX, clientY)) {
       const ref = resolveTarget(element);
       if (ref) add(ref, element);
@@ -248,6 +249,7 @@ class ContextMenuController {
 
     const row = this.rowOf(button);
     this.close();
+    Layers.standIn(this.point); // the pointer may have been elsewhere on its way to the row
     if (!row || (row.element && openEditor(row.element))) return;
     if (!openEntity(row.ref)) revealEntity(row.ref);
   }

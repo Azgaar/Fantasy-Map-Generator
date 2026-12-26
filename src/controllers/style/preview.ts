@@ -1,12 +1,20 @@
 // A style card's header preview:
 
 import { FILTER_LABELS } from "@/data/id-labels";
+import type { FRAME_MOTIF_LABELS, FRAME_ORNAMENTS } from "@/data/style-choices";
 import { Icons } from "@/model/icons";
+import { CORNER_ORNAMENTS, FRAME_MOTIFS } from "@/renderers/frame/frame-motifs";
+import { FrameOutline } from "@/renderers/frame/frame-outline";
+import { CellPaths, getGround, getPattern } from "@/renderers/frame/frame-paths";
+import { getRuneMotif } from "@/renderers/frame/frame-runes";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
 export type PreviewValues = { attrs: Record<string, unknown>; options: Record<string, unknown> };
+
+type MotifId = keyof typeof FRAME_MOTIF_LABELS;
+type OrnamentId = keyof typeof FRAME_ORNAMENTS;
 
 type PreviewContext = {
   sample: string; // the words a font sample shows, read from the map's own labels
@@ -29,6 +37,11 @@ const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
   const node = document.createElementNS(SVG_NS, tag);
   for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
   return node;
+};
+
+const chipSvg = (attrs: Record<string, string | number> = {}): SVGSVGElement => {
+  const viewBox = `0 0 ${CHIP_WIDTH} ${CHIP_HEIGHT}`;
+  return svgEl("svg", { class: "chip", width: CHIP_WIDTH, height: CHIP_HEIGHT, viewBox, ...attrs });
 };
 
 type Read = {
@@ -60,6 +73,8 @@ export function cardPreview(values: PreviewValues, { sample, off, neutral = NEUT
   const icon = read.text("icon");
   const font = read.text("font-family");
   const grid = read.text("type");
+  const motif = read.text("motif");
+  const ornament = read.text("ornament");
   const tile = grid && document.querySelector(`#pattern_${grid}`) ? patternChip(grid, read) : undefined;
 
   if (scheme) preview.push(ramp(scheme));
@@ -67,6 +82,8 @@ export function cardPreview(values: PreviewValues, { sample, off, neutral = NEUT
   else if (icon) preview.push(iconChip(icon, read));
   else if (font) preview.push(textSample(font, read, sample));
   else if (tile) preview.push(tile);
+  else if (motif) preview.push(bandChip(motif as MotifId, read));
+  else if (ornament) preview.push(ornamentChip(ornament as OrnamentId, read));
   else preview.push(...shapePreview(read, live, neutral));
 
   for (const chip of preview) {
@@ -151,12 +168,7 @@ function paintChip(paint: Paint): SVGSVGElement | undefined {
   const width = paint.width > 0 ? Math.max(1, Math.min(paint.width, 6)) : 0;
   if (line && !width) return undefined;
 
-  const chip = svgEl("svg", {
-    class: "chip",
-    width: CHIP_WIDTH,
-    height: CHIP_HEIGHT,
-    viewBox: `0 0 ${CHIP_WIDTH} ${CHIP_HEIGHT}`
-  });
+  const chip = chipSvg();
   const shape = line
     ? svgEl("line", { x1: 4, y1: CHIP_HEIGHT / 2, x2: CHIP_WIDTH - 4, y2: CHIP_HEIGHT / 2 })
     : svgEl("rect", { x: 5, y: 5, width: CHIP_WIDTH - 10, height: CHIP_HEIGHT - 10, rx: 3 });
@@ -174,6 +186,37 @@ function paintChip(paint: Paint): SVGSVGElement | undefined {
   }
   chip.append(shape);
   return chip;
+}
+
+function cellChip(cells: string, read: Read): SVGSVGElement {
+  const paint = { fill: read.text("fill") ?? "none", stroke: read.text("stroke") ?? "none" };
+  const chip = chipSvg({ ...paint, "stroke-width": read.number("stroke-width", 1) });
+  chip.innerHTML = cells;
+  return chip;
+}
+
+// a piece of a frame's pattern, from the middle of a side longer than the chip
+function bandChip(id: MotifId, read: Read): SVGSVGElement {
+  const [width, reach] = [14, 60];
+  const top = (CHIP_HEIGHT - width) / 2;
+  const outline = new FrameOutline(-reach, top, CHIP_WIDTH + reach * 2, reach, "square", 0);
+  const motif = id === "runes" ? getRuneMotif("") : FRAME_MOTIFS[id];
+  const isScale = motif.cells.length > 1 && !motif.isRigid; // its bars are cut to have a few in the chip
+  const longest = isScale ? CHIP_WIDTH / 3 / width / motif.length : 1;
+  const strip = { inset: 0, width, length: Math.min(read.number("length", 1), longest), gap: 0 };
+  const ground = getGround(
+    `M0 ${top}H${CHIP_WIDTH}V${top + width}H0Z`,
+    read.text("ground") ?? "none",
+    read.number("groundOpacity", 1)
+  );
+  return cellChip(ground + getPattern(outline, motif, strip).getMarkup(read.text("accent")), read);
+}
+
+function ornamentChip(ornament: OrnamentId, read: Read): SVGSVGElement {
+  const [left, size] = [(CHIP_WIDTH - CHIP_HEIGHT) / 2, CHIP_HEIGHT];
+  const paths = new CellPaths();
+  paths.add(CORNER_ORNAMENTS[ornament], (u, v) => [left + u * size, v * size]);
+  return cellChip(paths.getMarkup(), read);
 }
 
 // a grid card tiles the map's own pattern geometry over a light patch, stroked as the card says and
@@ -201,12 +244,7 @@ function patternChip(type: string, read: Read): SVGSVGElement | undefined {
   });
   tile.append(shape.cloneNode(true));
 
-  const chip = svgEl("svg", {
-    class: "chip",
-    width: CHIP_WIDTH,
-    height: CHIP_HEIGHT,
-    viewBox: `0 0 ${CHIP_WIDTH} ${CHIP_HEIGHT}`
-  });
+  const chip = chipSvg();
   const patch = { x: 1, y: 1, width: CHIP_WIDTH - 2, height: CHIP_HEIGHT - 2, rx: 2 };
   const defs = svgEl("defs");
   defs.append(tile);

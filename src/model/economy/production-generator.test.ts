@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEAL_KINDS, Deals } from "@/model/economy/deals";
 import { Output } from "@/model/economy/output";
 import { Taxes } from "@/model/economy/taxes";
-import type { Burg } from "@/model/political/burgs-generator";
 import { noFinance } from "@/model/political/states-generator";
+import type { Burg } from "@/types/burg";
 import type { Good, Market } from "@/types/economy";
 import { rn } from "@/utils/number-utils";
 import { EconomyDebug } from "./economy-debug";
@@ -587,6 +587,14 @@ describe("a chain's steps", () => {
     // biome-ignore lint/complexity/useLiteralKeys: private test access
     production["runWorkerLoop"](index, day);
     expect([day.produced[1], day.produced[4]]).toEqual([2, 1]);
+  });
+});
+
+describe("multipliers", () => {
+  it("follow the biome of the cell", () => {
+    Object.assign(pack.cells, { biome: [13, 6], burg: [1, 1], culture: [0, 0], state: [0, 0], religion: [0, 0] });
+    const good = { ...catalogue[0], multipliers: { biome: { 13: 3 } } };
+    expect(Output.getModifiers(good, 0)).toBe(3 * Output.getModifiers(good, 1));
   });
 });
 

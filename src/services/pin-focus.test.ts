@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/ui/map/zoom", () => ({ zoomTo: vi.fn() }));
+vi.mock("@/ui/map/camera", () => ({ Camera: { zoomTo: vi.fn() } }));
 vi.mock("@/renderers/overlays/fogging", () => ({ fog: vi.fn(), unfog: vi.fn() }));
 vi.mock("@/renderers/viewport/viewport", () => ({
   viewport: { width: 1400, height: 900, scale: 1, x: 0, y: 0 }
@@ -16,7 +16,7 @@ vi.mock("@/utils/path-utils", async () => {
 });
 
 import { fog, unfog } from "@/renderers/overlays/fogging";
-import { zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { getIsolines } from "@/utils/path-utils";
 import { applyPinFocus } from "./pin-focus";
 
@@ -49,7 +49,7 @@ describe("applyPinFocus", () => {
   it("zooms a burg and does not fog", () => {
     stubPack();
     expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "everything")).toBe(true);
-    expect(zoomTo).toHaveBeenCalledWith(10, 20, 8, 1600);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(10, 20, 8, 1600);
     expect(fog).not.toHaveBeenCalled();
   });
 
@@ -57,7 +57,7 @@ describe("applyPinFocus", () => {
     stubPack();
     document.body.innerHTML = `<svg><path id="state1" d="M0 0"></path></svg>`;
     expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "state")).toBe(true);
-    expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
     expect(fog).toHaveBeenCalledWith("focusState1", "M0 0");
   });
 
@@ -65,7 +65,7 @@ describe("applyPinFocus", () => {
     stubPack();
     document.body.innerHTML = `<svg><path id="province1" d="M1 1"></path></svg>`;
     expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "province")).toBe(true);
-    expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 4, 1600);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(6.5, 11.5, 4, 1600);
     expect(fog).toHaveBeenCalledWith("focusProvince1", "M1 1");
   });
 
@@ -73,7 +73,7 @@ describe("applyPinFocus", () => {
     stubPack();
     document.body.innerHTML = `<svg><path id="state1" d="M0 0"></path></svg>`;
     expect(applyPinFocus({ kind: "state", name: "Northreach" }, "area", 8)).toBe(true);
-    expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
     expect(fog).toHaveBeenCalled();
   });
 
@@ -81,14 +81,14 @@ describe("applyPinFocus", () => {
     stubPack();
     document.body.innerHTML = `<svg><path id="state1" d="M0 0"></path></svg>`;
     expect(applyPinFocus({ kind: "state", name: "Kingdom of Northreach" }, "area")).toBe(true);
-    expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
     expect(fog).toHaveBeenCalledWith("focusState1", "M0 0");
   });
 
   it("unfogs when an area pin crop is everything", () => {
     stubPack();
     expect(applyPinFocus({ kind: "state", name: "Northreach" }, "everything")).toBe(true);
-    expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
     expect(unfog).toHaveBeenCalled();
     expect(fog).not.toHaveBeenCalled();
   });
@@ -96,7 +96,7 @@ describe("applyPinFocus", () => {
   it("still fits a state pin when the area path is missing", () => {
     stubPack();
     expect(applyPinFocus({ kind: "state", name: "Northreach" }, "area")).toBe(true);
-    expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
     expect(fog).not.toHaveBeenCalled();
   });
 
@@ -126,8 +126,8 @@ describe("applyPinFocus", () => {
       }
     });
     expect(applyPinFocus({ kind: "state", name: "Northreach" }, "area")).toBe(true);
-    expect(zoomTo).toHaveBeenCalledTimes(1);
-    const [x, y, scale, duration] = vi.mocked(zoomTo).mock.calls[0];
+    expect(Camera.zoomTo).toHaveBeenCalledTimes(1);
+    const [x, y, scale, duration] = vi.mocked(Camera.zoomTo).mock.calls[0];
     expect([x, y, duration]).toEqual([1000, 700, 1600]);
     expect(scale).toBeCloseTo((900 * 0.65) / 1400);
   });

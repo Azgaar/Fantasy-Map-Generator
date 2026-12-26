@@ -72,6 +72,7 @@ Terms every `ja.json` string uses the same way. Rules for all catalogs are in
 | deity / believers             | 神格 / 信者               |                                                   |
 | folk / organized religion     | 民間信仰 / 組織宗教       |                                                   |
 | cult / heresy                 | カルト / 異端             |                                                   |
+| frame / band / trim (map border) | 枠 / 帯 / 縁飾り | |
 
 ## Politics, military, economy
 

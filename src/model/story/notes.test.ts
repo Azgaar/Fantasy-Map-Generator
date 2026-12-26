@@ -110,9 +110,16 @@ describe("Notes.write", () => {
     expect(pack.markers[0].note).toBeUndefined();
   });
 
+  it("takes links that open an Obsidian note", () => {
+    const html = '<p><a href="obsidian://open?vault=World&amp;file=Kelmora">Note</a></p>';
+    Notes.write("burg:1", html);
+    expect(pack.burgs[1].note).toBe(html);
+  });
+
   it.each([
     '<p onclick="alert(1)">Bad</p>',
     '<a href="javascript:alert(1)">Bad</a>',
+    '<a href="obsidian://new?file=Kelmora&amp;overwrite=true">Bad</a>',
     "<script>alert(1)</script>",
     '<iframe src="https://example.com"></iframe>',
     '<p style="background:url(javascript:alert(1))">Bad</p>'

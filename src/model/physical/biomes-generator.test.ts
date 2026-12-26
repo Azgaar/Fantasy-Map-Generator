@@ -9,6 +9,11 @@ const place = (koppen: KoppenClass, temp = 10, prec = 8) => {
   vi.stubGlobal("grid", { cells: { temp: [temp], prec: [prec] } });
   vi.spyOn(Koppen, "getGridClass").mockReturnValue(koppen);
 };
+// the biome of a lone cell at a height
+const biomeAt = (height: number) => {
+  Object.assign(pack.cells, { h: [height], g: [0], c: [[]], f: [0], r: [0] });
+  return Biomes.getId(0);
+};
 const addBiome = () => Biomes.add("Fungal forest", "#aa66cc", 20);
 
 beforeEach(() => {
@@ -23,23 +28,23 @@ afterEach(() => {
 it("gives every Köppen class a biome by the default rules", () => {
   for (const code of KOPPEN_CODES) {
     place(code);
-    expect(getDefaultBiomes()[Biomes.getId(0, 30)].rules?.flatMap(rule => rule.koppen)).toContain(code);
+    expect(getDefaultBiomes()[biomeAt(30)].rules?.flatMap(rule => rule.koppen)).toContain(code);
   }
 });
 
 it("gives land the biome of the rule that asks the most, the later one of equals, and water none", () => {
   place("Cfb");
-  expect(Biomes.getId(0, 30)).toBe(6);
-  expect(Biomes.getId(0, 19)).toBe(0);
+  expect(biomeAt(30)).toBe(6);
+  expect(biomeAt(19)).toBe(0);
 
   place("Cfb", 10, 20); // 2000 mm
-  expect(Biomes.getId(0, 30)).toBe(8); // its class and the rain: two rules against one
-  expect(Biomes.getId(0, 21)).toBe(12); // low, wet and not frozen: three
+  expect(biomeAt(30)).toBe(8); // its class and the rain: two rules against one
+  expect(biomeAt(21)).toBe(12); // low, wet and not frozen: three
 
   const custom = addBiome();
   Biomes.setRules(custom, [{ koppen: ["Af"] }, { koppen: ["Cfb"] }]);
   place("Cfb");
-  expect(Biomes.getId(0, 30)).toBe(custom);
+  expect(biomeAt(30)).toBe(custom);
 });
 
 it("leaves land that meets no biome's rules to the first land biome, and a biome without rules to the brush", () => {
@@ -47,7 +52,7 @@ it("leaves land that meets no biome's rules to the first land biome, and a biome
   Biomes.setRules(10, null);
 
   expect(options.map.biomes[10]).not.toHaveProperty("rules");
-  expect(Biomes.getId(0, 30)).toBe(1);
+  expect(biomeAt(30)).toBe(1);
 });
 
 it("keeps only the rules that say something", () => {
@@ -71,11 +76,11 @@ it("drops the rules of a removed biome", () => {
   place("ET");
   const custom = addBiome();
   Biomes.setRules(custom, [{ koppen: ["ET"] }]);
-  expect(Biomes.getId(0, 30)).toBe(custom);
+  expect(biomeAt(30)).toBe(custom);
 
   Biomes.remove(custom);
 
-  expect(Biomes.getId(0, 30)).toBe(10);
+  expect(biomeAt(30)).toBe(10);
 });
 
 it("restores the default biomes and rules, and the cells they cover", () => {
@@ -99,9 +104,9 @@ it("gives water a water biome by its rules, and asks a biome's types", () => {
   Biomes.setTypes(reef, ["water"]);
   Biomes.setRules(reef, [{ height: [15, null] }]);
 
-  expect(Biomes.getId(0, 18)).toBe(reef);
-  expect(Biomes.getId(0, 5)).toBe(0);
-  expect(Biomes.getId(0, 30)).toBe(5);
+  expect(biomeAt(18)).toBe(reef);
+  expect(biomeAt(5)).toBe(0);
+  expect(biomeAt(30)).toBe(5);
   expect(Biomes.is(reef, "water")).toBe(true);
   expect(Biomes.is(5, "forest")).toBe(true);
   expect(() => Biomes.setTypes(reef, ["lava" as never])).toThrow();
@@ -110,4 +115,24 @@ it("gives water a water biome by its rules, and asks a biome's types", () => {
 it("keeps a biome for the water and one for the land", () => {
   expect(() => Biomes.setTypes(0, [])).toThrow();
   expect(() => Biomes.remove(0)).toThrow();
+});
+
+it("gives a rule that asks for water the cells that touch any of it", () => {
+  place("Cfb");
+  const floodplain = addBiome();
+  Biomes.setRules(floodplain, [{ koppen: ["Cfb"], water: ["ocean", "river"] }]);
+  // land by the ocean, land by a lake, land with a river, dry land, ocean, lake
+  const cells = {
+    h: [30, 30, 30, 30, 10, 10],
+    g: [0, 0, 0, 0, 0, 0],
+    c: [[4], [5], [3], [2], [0], [1]],
+    f: [1, 1, 1, 1, 2, 3],
+    r: [0, 0, 7, 0, 0, 0]
+  };
+  vi.stubGlobal("pack", { cells, features: [0, { type: "island" }, { type: "ocean" }, { type: "lake" }] });
+
+  Biomes.define();
+
+  expect([...pack.cells.biome]).toEqual([floodplain, 6, floodplain, 6, 0, 0]);
+  expect(() => Biomes.setRules(4, [{ water: ["swamp" as never] }])).toThrow();
 });

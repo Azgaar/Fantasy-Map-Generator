@@ -2,13 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Options } from "@/model/options/options-model";
 import { Layers } from "@/renderers/layers";
-import {
-  applyPerformancePreset,
-  applyPerformanceSettings,
-  PERFORMANCE_PRESETS,
-  resolvePerformancePreset,
-  setPerformanceSetting
-} from "./performance";
+import { MapPerformance, PERFORMANCE_PRESETS } from "./performance";
 
 vi.mock("@/renderers/layers", async () => ({
   Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
@@ -24,19 +18,19 @@ beforeEach(() => {
 
 describe("presets", () => {
   it("is derived from the fields, so one changed field makes it custom", () => {
-    setPerformanceSetting("stateHalos", true);
-    expect(resolvePerformancePreset(options.app.performance)).toBe("custom");
+    MapPerformance.set("stateHalos", true);
+    expect(MapPerformance.preset).toBe("custom");
     expect("preset" in options.app.performance).toBe(false);
   });
 
   it("writes every field a preset names", () => {
-    applyPerformancePreset("quality");
+    MapPerformance.setPreset("quality");
     expect(options.app.performance).toEqual(PERFORMANCE_PRESETS.quality);
-    expect(resolvePerformancePreset(options.app.performance)).toBe("quality");
+    expect(MapPerformance.preset).toBe("quality");
   });
 
   it("ignores a name that is not a preset", () => {
-    applyPerformancePreset("custom");
+    MapPerformance.setPreset("custom");
     expect(options.app.performance).toEqual(PERFORMANCE_PRESETS.balance);
   });
 });
@@ -45,16 +39,16 @@ describe("applying to the map", () => {
   it("draws the halos once they are wanted and none exist, and hides them otherwise", () => {
     const halo = document.getElementById("statesHalo")!;
 
-    setPerformanceSetting("stateHalos", true);
+    MapPerformance.set("stateHalos", true);
     expect(halo.style.display).toBe("");
     expect(Layers.draw).toHaveBeenCalledWith("states");
 
     halo.innerHTML = "<path/>";
     vi.mocked(Layers.draw).mockClear();
-    applyPerformanceSettings();
+    MapPerformance.apply();
     expect(Layers.draw).not.toHaveBeenCalled();
 
-    setPerformanceSetting("stateHalos", false);
+    MapPerformance.set("stateHalos", false);
     expect(halo.style.display).toBe("none");
   });
 });

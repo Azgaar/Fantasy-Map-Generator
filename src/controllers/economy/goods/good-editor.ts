@@ -17,6 +17,7 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
 import { toast } from "@/ui/toasts";
+import { groupByValue } from "@/utils/array-utils";
 import { getRandomColor } from "@/utils/color-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -37,9 +38,8 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
   };
 
   const koppenOutputSummary = (): string => {
-    const entries = KOPPEN_CODES.filter(code => (koppenOutputState[code] ?? 0) > 0);
-    if (!entries.length) return t("None");
-    return entries.map(code => `${code}: ${koppenOutputState[code]}`).join(", ");
+    const codes = KOPPEN_CODES.filter(code => (koppenOutputState[code] ?? 0) > 0);
+    return listByValue(new Map(codes.map(code => [code, koppenOutputState[code]!])), renderKoppen);
   };
 
   const multipliers: { [K in MultiplierDimKey]?: Partial<Record<string, number>> } = {
@@ -48,14 +48,17 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
     state: { ...(editedGood?.multipliers?.state ?? {}) },
     religion: { ...(editedGood?.multipliers?.religion ?? {}) },
     koppen: { ...(editedGood?.multipliers?.koppen ?? {}) },
+    biome: { ...(editedGood?.multipliers?.biome ?? {}) },
     zone: { ...(editedGood?.multipliers?.zone ?? {}) }
   };
 
   const multiplierSummary = (dim: MultiplierDimKey): string => {
     const vals = multipliers[dim] ?? {};
     const entries = Object.entries(vals).filter(([, v]) => v !== 1);
-    if (!entries.length) return t("None");
-    return entries.map(([id, v]) => `${getMultiplierEntityName(dim, id)} ×${rn(v!, 2)}`).join(", ");
+    const values = new Map(entries.map(([id, v]) => [id, rn(v!, 2)]));
+    if (dim === "koppen") return listByValue(values, id => renderKoppen(id as KoppenClass), "×");
+    if (dim === "biome") return listByValue(values, renderBiome, "×");
+    return listByValue(values, id => escapeHtml(getMultiplierEntityName(dim, id)), "×", ", ");
   };
 
   const renderMultiplierRow = (dim: MultiplierDimKey, label: string) => /*html*/ `
@@ -248,6 +251,9 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
       .ge-color           { width:2.4em; height:1.4em; padding:0; border:none; }
       .ge-edit            { justify-self:end; }
       .ge-summary         { line-height:1.35; }
+      .ge-values          { display:grid; grid-template-columns:auto 1fr; gap:.15em .7em; }
+      .ge-koppen          { display:inline-block; width:3.3em; } /* the codes line up in columns */
+      .ge-biome           { display:inline-block; margin-right:.5em; }
       .ge-dist            { color:#555; line-height:1.35; }
       .ge-note            { color:#777; font-style:italic; font-size:.9em; }
       .ge-error           { color:#b20000; min-height:1.2em; }
@@ -353,6 +359,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
           ${renderMultiplierRow("state", MULTIPLIER_LABELS.state)}
           ${renderMultiplierRow("religion", MULTIPLIER_LABELS.religion)}
           ${renderMultiplierRow("koppen", MULTIPLIER_LABELS.koppen)}
+          ${renderMultiplierRow("biome", MULTIPLIER_LABELS.biome)}
           ${renderMultiplierRow("zone", MULTIPLIER_LABELS.zone)}
         </div>
       </div>
@@ -484,7 +491,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
         openMultiplierPopup(dim, multipliers[dim] ?? {}, values => {
           multipliers[dim] = values;
           const summaryEl = findEl(`mSummary_${dim}`);
-          if (summaryEl) summaryEl.textContent = multiplierSummary(dim);
+          if (summaryEl) summaryEl.innerHTML = multiplierSummary(dim);
         });
       });
     });
@@ -503,7 +510,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
         for (const code of KOPPEN_CODES) delete koppenOutputState[code];
         Object.assign(koppenOutputState, values);
         const summaryEl = findEl("koppenProductionSummary");
-        if (summaryEl) summaryEl.textContent = koppenOutputSummary();
+        if (summaryEl) summaryEl.innerHTML = koppenOutputSummary();
         updateTypeNotes();
       });
     });
@@ -548,7 +555,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
   }
 }
 
-type MultiplierDimKey = "cultureType" | "culture" | "state" | "religion" | "koppen" | "zone";
+type MultiplierDimKey = "cultureType" | "culture" | "state" | "religion" | "koppen" | "biome" | "zone";
 
 const MULTIPLIER_LEGEND = `1 = ${t("no effect")}, 0 = ${t("fully suppressed")}`;
 
@@ -558,6 +565,7 @@ const MULTIPLIER_LABELS: Record<MultiplierDimKey, string> = {
   state: t("State"),
   religion: t("Religion"),
   koppen: t("Köppen"),
+  biome: t("Biome"),
   zone: t("Zone")
 };
 
@@ -566,8 +574,33 @@ function getMultiplierEntityName(dim: MultiplierDimKey, id: string): string {
   if (dim === "culture") return pack.cultures[+id]?.name ?? `Culture ${id}`;
   if (dim === "state") return pack.states[+id]?.name ?? `State ${id}`;
   if (dim === "religion") return pack.religions[+id]?.name ?? `Religion ${id}`;
+  if (dim === "biome") return options.map.biomes[+id]?.name ?? `Biome ${id}`;
   if (dim === "zone") return pack.zones.find(z => z.i === +id)?.name ?? `Zone ${id}`;
   return id;
+}
+
+const colorBox = (color: string) => `<fill-box fill="${escapeHtml(color)}" size=".8em" disabled></fill-box>`;
+
+const renderKoppen = (code: KoppenClass) =>
+  `<span class="ge-koppen" data-tip="${getKoppenLabel(code)}">${colorBox(KOPPEN_CLASSES[code].color)} ${code}</span>`;
+
+function renderBiome(id: string): string {
+  const name = getMultiplierEntityName("biome", id);
+  return `<span class="ge-biome">${colorBox(options.map.biomes[+id]?.color ?? "")} ${escapeHtml(name)}</span>`;
+}
+
+/** A row for each value with the keys that share it, the highest value first */
+function listByValue<K>(
+  values: ReadonlyMap<K, number>,
+  render: (key: K) => string,
+  prefix = "",
+  separator = " "
+): string {
+  if (!values.size) return t("None");
+  const rows = Array.from(groupByValue(values))
+    .sort(([a], [b]) => b - a)
+    .map(([value, keys]) => `<b>${prefix}${value}</b><div>${keys.map(render).join(separator)}</div>`);
+  return `<div class="ge-values">${rows.join("")}</div>`;
 }
 
 function openMultiplierPopup(
@@ -610,6 +643,12 @@ function openMultiplierPopup(
         color: KOPPEN_CLASSES[code].color
       }));
       label = MULTIPLIER_LABELS.koppen;
+      break;
+    case "biome":
+      entities = options.map.biomes
+        .filter(b => !b.removed)
+        .map(b => ({ id: String(b.i), name: b.name, color: b.color }));
+      label = MULTIPLIER_LABELS.biome;
       break;
     case "zone":
       // zone colors are hatch pattern refs (url(#...)); fill-box renders them, a plain dot can't
@@ -698,11 +737,11 @@ function openRuralProductionPopup(
 ) {
   const rows = KOPPEN_CODES.map(code => {
     const val = currentValues[code] ?? 0;
-    return `<span>${getKoppenLabel(code)}</span><input type="number" class="bpPopupInput" data-id="${code}" min="0" step="0.01" style="width:5em;" value="${val}" />`;
+    return `${colorBox(KOPPEN_CLASSES[code].color)}<span>${getKoppenLabel(code)}</span><input type="number" class="bpPopupInput" data-id="${code}" min="0" step="0.01" style="width:5em;" value="${val}" />`;
   }).join("");
 
   const popupEl = document.createElement("div");
-  popupEl.innerHTML = `<div style="max-height:320px;overflow-y:auto;padding:.2em;"><div style="display:grid;grid-template-columns:1fr 5em;gap:.3em .5em;align-items:center;">${rows}</div></div>`;
+  popupEl.innerHTML = `<div style="max-height:320px;overflow-y:auto;padding:.2em;"><div style="display:grid;grid-template-columns:auto 1fr 5em;gap:.3em .5em;align-items:center;">${rows}</div></div>`;
 
   Dialog.message({
     id: "goodRuralProduction",

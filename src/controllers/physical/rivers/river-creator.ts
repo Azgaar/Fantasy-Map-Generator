@@ -5,11 +5,12 @@ import { Rivers } from "@/model/physical/river-generator";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { addControlCells } from "@/ui/map/control-points";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
-import { ensureEl, getPointer } from "@/utils/node-utils";
+import { ensureEl } from "@/utils/node-utils";
 import { errorText } from "@/utils/string-utils";
 
 let creatorCells: number[] = [];
@@ -69,7 +70,7 @@ function onBodyClick(ev: Event): void {
 }
 
 function onCellClick(this: SVGElement, event: MouseEvent): void {
-  const cell = Pack.findCell(...(getPointer(event, this) as [number, number]))!;
+  const cell = Pack.findCell(...getMapPoint(event))!;
 
   if (creatorCells.includes(cell)) removeCell(cell);
   else addCell(cell);
@@ -96,7 +97,7 @@ function removeCell(cell: number): void {
 }
 
 function drawCells(cells: number[]): void {
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .select("#controlCells")
     .selectAll(`polygon`)
     .data(cells)
@@ -122,7 +123,7 @@ function addRiver(): void {
 }
 
 function closeRiverCreator(): void {
-  select(Layers.get("debug").find()).select("#controlCells").remove();
+  select(Layers.get("controls").find()).select("#controlCells").remove();
   applyDefaultViewboxEvents();
   StatusLine.unpin("riverCreator");
 

@@ -1,4 +1,4 @@
-// The brush radius circle, drawn on #debug while a brush tool is active
+// The brush radius circle, drawn on #controls while a brush tool is active
 
 import { Layers } from "@/renderers/layers";
 import { findEl } from "@/utils/node-utils";
@@ -14,7 +14,7 @@ const DASHES = 16; // dashes and gaps around the circle, whatever its radius
  */
 export function moveCircle(x: number, y: number, r = 20): void {
   const circle =
-    findEl("brushCircle") ?? Layers.get("debug").find()?.insertAdjacentElement("afterbegin", createCircle());
+    findEl("brushCircle") ?? Layers.get("controls").find()?.insertAdjacentElement("afterbegin", createCircle());
   if (!circle) return;
 
   circle.setAttribute("cx", String(x));

@@ -1,6 +1,7 @@
 # PRD — Canvas Layers
 
-**Status: draft.**
+**Status: done (v1.164.0, 2026-12-22).** Relief, burg icons, markers and the ocean are canvas layers. What relief alone
+brought: [Results](#results). The other three came with a [second pass](#4-second-pass-done) over the whole zoom frame.
 
 ## Recommended Implementation
 
@@ -13,14 +14,14 @@ What the experiments so far conclude ([Done](#done)), the zoom measurements of
   layer. Never a canvas in a `foreignObject` (#1352, #2066).
 - **Judge by what reaches the screen:** frames shown during the gesture and lag after it. Not GPU time, not CPU
   sums, not frame intervals.
-- **Stop after relief.** Try it by hand; another layer moves only if lag can still be felt.
-- **Cull first, keep SVG where culling works.** Labels, burg icons, markers, routes and rivers stay SVG
-  (barrulus's fork). The ocean `<image>` cache (#1967) stays.
+- **Then one layer at a time.** Another layer moves only if zooming is measurably better with it on a canvas, or its
+  code gets simpler at no cost in speed.
+- **Cull first, keep SVG where culling works.** Labels, routes and rivers stay SVG (barrulus's fork).
 - **GPU from map data, never from SVG bitmaps.** Producing bitmaps from SVG stays slow (raster view); a CSS
   camera only wins when the CPU rasters.
 - **Raw WebGL2 in one small module.** Every working prototype is raw WebGL2; #2066's relief is one instanced
   draw ([R3](#r3-gpu-api-and-library)).
-- **Main thread, in the camera frame.** `zoom.ts` writes the SVG transforms and draws the canvas in the same
+- **Main thread, in the camera frame.** `Camera` writes the SVG transforms and draws the canvases in the same
   callback. No worker-owned canvas, no overscanned pixel cache (#2066).
 - **Precipitation and population stay SVG:** they are cheap there (#2066).
 - **Clicks from data.** Relief icons through #2066's `<use>` stand-ins and `elementFromPoint`, which keep the
@@ -64,10 +65,10 @@ from map data. Relief moves first; any other layer has to earn it.
 ### Saving and export
 
 Since v1.156.0 loading draws every layer from the map data into the live map, and record 5 (the saved SVG) is read
-only by the migrations of older files. So the map's DOM can change shape without migrating a file. Two places still
-clone `#map` as one root and change together with the stack:
+only by the migrations of older files. So the map's DOM can change shape without migrating a file. Two places cloned
+`#map` as one root and changed together with the stack:
 
-- **Saving** writes the clone as record 5, a temporary safety measure no current map reads. It is dropped.
+- **Saving** wrote the clone as record 5, a temporary safety measure no current map reads. It is empty now.
 - **Export** (`getMapURL`) assembles one SVG from the layers, in layer order. The viewport layers, relief
   included, already redraw themselves from data into the clone.
 
@@ -93,6 +94,7 @@ The rest of the FMG 2.0 goal "make world data independent from SVG / DOM manipul
 | Relief, precipitation, population on raw WebGL2                | [#2066](https://github.com/Azgaar/Fantasy-Map-Generator/pull/2066), prototype                  | Works on 30k icons with editing and export; no consistent smoothness win measured; see below                                             |
 | One fragment shader over per-cell data textures                | [khalidibnwalid/map-generator](https://github.com/khalidibnwalid/map-generator), measured live | Feels instant. Main thread about 1 ms a frame, GPU 4–5 ms at 1×; forced to DPR 2, 16–19 ms. The speed comes mostly from rendering at 1×  |
 | Relief on a WebGL2 canvas between SVG roots                    | Local prototype, 2026-12-21, not kept                                                          | Zoom on the default style 24 → 104 frames a second, on Frostbite 7 → 35–40; see below                                                    |
+| One element per layer, relief on WebGL2                        | v1.164.0, kept                                                                                 | [Results](#results)                                                                                                                      |
 
 #### Raster view, in more detail
 
@@ -250,8 +252,7 @@ by one. Milliseconds a frame at 1×, default style, 12,400 relief icons (2026-12
 | Emblems in the default order, relief off                    | 37       | 20                 | not measured       |
 
 - Rivers were the only stall in the default layer order. It is fixed: the land mask sits on the river groups.
-- Emblems and goods wait for phase 1, which removes the cause. Before it, their opacity would have to move from the
-  layer to each icon, with a migration of every saved style.
+- Emblems and goods are fixed by phase 1, which removes the cause.
 - No other layer stalls with relief directly above it, whatever opacity its style sets, and no preset does.
 
 #### Settled
@@ -383,18 +384,66 @@ combinable:
 To measure: GPU time and felt smoothness of each at DPR 2 on the heavy presets; the settle delay
 (khalidibnwalid uses 150 ms); whether the settled frame needs full DPR or a cap.
 
+## Results
+
+Measured 2026-12-22 by [the gesture](#testing-decisions): seed 42, 1600×1000 at DPR 2, headless Chrome 159 on an M1 Pro
+GPU, relief on, one run each. Before is v1.163.2, except for the 100k map.
+
+| Map                               | Zoom in before      | Zoom in after       | Zoom out before     | Zoom out after      |
+| --------------------------------- | ------------------- | ------------------- | ------------------- | ------------------- |
+| Default, 10k cells, 12,400 icons  | 24 frames/s, 0.9 s  | 79 frames/s, 0.03 s | 67 frames/s, 0.11 s | 77 frames/s, 0.10 s |
+| Cinderwood, 10k, 6,700 icons      | 20 frames/s, 1.3 s  | 54 frames/s, 0.05 s | 45 frames/s, 0.65 s | 56 frames/s, 0.14 s |
+| Frostbite, 10k, 19,900 icons      | 9 frames/s, 3.3 s   | 34 frames/s, 0.5 s  | 30 frames/s, 0.74 s | 49 frames/s, 0.09 s |
+| Cinderwood, 100k, 15,000 icons    | 3 frames/s, 13.7 s  | 27 frames/s, 0.7 s  | 16 frames/s, 1.7 s  | 43 frames/s, 0.3 s  |
+
+Seconds are the lag after the last wheel event. The 100k map before is `884247687`, so its gain includes the rivers fix
+of v1.163.2. Its longest freeze went from 2.1 to 0.26 s.
+
+- **Relief costs nothing to zoom any more.** With the layer off, the default style and Frostbite run as fast as with it on
+  (72–83 and 33 frames/s). The prototype's 104 on the default style was not reached with relief off either.
+- **The stall is gone.** Relief dragged above emblems and goods zoomed in at 2.3 frames/s; one root per layer made it 18.6
+  with relief still in SVG.
+- **Phase 1 alone changed nothing else:** 23.8 against 23.7 frames/s on the default style.
+- **Looks the same,** with softer edges on icons of a few pixels: SVG drew them without antialiasing by default. Art is
+  512 px; 256 px was visibly soft at 20×.
+- **Memory:** about 1.4 MB of GPU memory for each symbol in use, some 60 MB for a full set.
+- Relief does not need culling at 100k cells.
+
+What differs on purpose: without WebGL2 relief is not drawn, and a blur or shadow filter on relief keeps its size on the
+screen instead of growing with the zoom.
+
+### After the second pass
+
+The same gesture on the same machine, the median of three rounds (two with the slowed CPU and at 100k). These are whole frames, the
+ones in which the map had moved. The table above also counts partial ones, so its figures are too high and the two do
+not compare. This display shows about 55–60 whole frames a second at most.
+
+| Map, 10k cells if not said | Zoom in before      | Zoom in after       | Zoom out before     | Zoom out after      |
+| -------------------------- | ------------------- | ------------------- | ------------------- | ------------------- |
+| Default                    | 43 frames/s, 0.03 s | 56 frames/s, 0.02 s | 47 frames/s, 0.09 s | 56 frames/s, 0.03 s |
+| Cinderwood                 | 28 frames/s, 0.04 s | 33 frames/s, 0.04 s | 32 frames/s, 0.06 s | 49 frames/s, 0.05 s |
+| Frostbite                  | 17 frames/s, 0.55 s | 31 frames/s, 0.04 s | 28 frames/s, 0.06 s | 46 frames/s, 0.05 s |
+| Default, 100k cells        | 25 frames/s, 0.21 s | 34 frames/s, 0.04 s | 41 frames/s, 0.12 s | 47 frames/s, 0.08 s |
+| Default, CPU 4× slower     | 13 frames/s, 1.3 s  | 40 frames/s, 0.03 s | 22 frames/s, 0.30 s | 50 frames/s, 0.06 s |
+| Frostbite, CPU 4× slower   | 4 frames/s, 5.1 s   | 19 frames/s, 0.36 s | 9 frames/s, 1.5 s   | 42 frames/s, 0.09 s |
+
+Before is the map with relief alone on a canvas. The stop after the gesture, when the view settles, went from 160–880 ms
+to 8–80 ms at full CPU speed. Without WebGL2 burg icons and markers are not drawn, as relief is not.
+
+Not covered: Safari, Firefox and panning on a GPU.
+
 ## Implementation Plan
 
 Each phase ships on its own and leaves the map working. The [100k map](#testing-decisions) is measured before the
 first and after the last.
 
-### 1. One element per layer, all SVG
+### 1. One element per layer, all SVG (done)
 
 - The layers registry creates one SVG root per layer inside one container, keeps their order and toggles them.
   `defs` stay in one place: `url(#…)` references work across the roots of a document.
 - The container takes over from `#map` and `#viewbox`:
   - the d3 zoom, the click, context menu and hover handlers, and the editors' and brushes' own handlers;
-  - the camera: `zoom.ts` writes one transform to every root;
+  - the camera: `Camera` writes one transform to every root;
   - pointer to map coordinates, computed from the camera rather than from an element's matrix;
   - the whole-map style filter.
 - An empty part of a root lets the pointer through to the layers under it.
@@ -404,7 +453,7 @@ first and after the last.
   longer [stalls](#stalls-between-layers). No pixel changes, so a regression here is
   a structure problem, not a rendering one.
 
-### 2. Relief on WebGL2
+### 2. Relief on WebGL2 (done)
 
 - The relief layer's element becomes a canvas. One instanced draw takes every icon (position, size, texture
   layer) from a buffer that changes only when relief or its style does; the camera is a uniform.
@@ -418,13 +467,31 @@ first and after the last.
 - Done when relief looks the same at a settled view, edits as before, and the frames shown match the table
   [above](#relief-canvas-in-the-layer-stack).
 
-### 3. Stop and try it by hand
+### 3. Stop and try it by hand (done)
 
 - Zoom and pan the default style, Cinderwood and Frostbite on a real screen, and measure the 100k map.
 - If it feels right, the work ends here.
 - If lag can still be felt, find the layer by hiding layers one at a time in the same gesture (R1), and move only that
   one. Cell textures, the coast distance field, a shared terrain pass and gesture frames (R8) are built only for a
   layer that needs them.
+
+### 4. Second pass (done)
+
+What was left in a zoom frame after relief, each step timed against the build before it:
+
+- **Hit testing** took half of the main thread's time: with every wheel tick the browser looks for the element under the
+  pointer through all the layers. A [shield](../architecture/map-layers.md#the-shield) covers them while the map moves.
+- **Burg icons and markers** share the painter relief had to itself. Markers gain nothing on a map with a hundred of them;
+  with 500 they no longer cost anything.
+- **The ocean** is a canvas alone: it paints pictures of an svg that is never in the page, in place of the `<image>` that
+  held the waves and bands inside the layer's svg (#1967). The base, the pattern and the outline rings moved too, for
+  one structure rather than speed. No picture is taken while the map moves; there were up to four in one zoom.
+- **A colour filter on relief** (Frostbite) goes into the icons: over the canvas it was a pass over the whole screen.
+- **Population bars** are one path for each group, not 6,400 lines.
+- **Sizes that follow the zoom** are written once they are 1% off: a write lays out all the labels again.
+
+Emblems, goods, regiments and labels stay SVG: each is a drawing of its own, with nothing to share. With any one layer
+hidden, Cinderwood gains 5 frames a second at best, so no layer dominates any more.
 
 ## User Stories
 
@@ -446,10 +513,10 @@ first and after the last.
 
 - **The layers registry decides the element.** A layer declares whether it is drawn as SVG or on the GPU. The
   registry creates the element, keeps the order and toggles visibility; nothing else touches the stack.
-- **The camera** stays in `zoom.ts`. Per frame it writes the SVG transforms and asks the GPU layers to draw.
+- **The camera** is one object, `Camera`. Per frame it writes the SVG transforms and asks the canvas layers to draw.
   Input handlers only update the camera; drawing happens once per animation frame.
-- **No shared GPU renderer yet.** Relief owns its context, program and textures in one module. What a second GPU
-  layer would share is taken out of it when there is one.
+- **One icon painter, one context for each layer.** `IconPainter` draws any layer of icons on that layer's own canvas, so
+  layers keep any order. That is three WebGL contexts; Chrome allows about 16.
 - **No migration.** Nothing in a `.map` describes the DOM, so old files open through the same data path as new ones.
 - **A GPU layer keeps an SVG renderer** for SVG export only. That is the one place two renderers of a layer
   coexist, and export tests keep them visually aligned.
@@ -459,8 +526,9 @@ first and after the last.
 
 - **The gesture.** Real wheel input on a GPU at DPR 2, zooming in from 1×, where all relief is in view: 80 wheel events
   of 20 px, one every 8 ms, sent on time whether or not the page keeps up. Input that waits for the page hides the lag.
-- **The measure.** Frames that reached the screen a second (`PipelineReporter` in a Chrome trace) and lag: the time from
-  the last event sent to the last one handled. Main-thread and GPU time explain a result, they never decide it.
+- **The measure.** Whole frames that reached the screen a second (`PipelineReporter` in a Chrome trace) and lag: the time
+  from the last event sent to the last one handled. A partial frame shows the map where it was, so it does not count;
+  the phase 2 figures still count them. Main-thread and GPU time explain a result, they never decide it.
 - **The maps.** 10k cells on the default style, Cinderwood and Frostbite, relief on, against the SVG path in the same
   run.
 - **100k cells, twice only:** once before any of this work (`884247687`) and once after all of it, on Cinderwood with
@@ -477,8 +545,7 @@ first and after the last.
 
 - Raster caching of SVG in any form, and textures made from SVG bitmaps of the map. Icon artwork rasterized
   once into sprite textures is not caching and stays in scope.
-- GPU labels and burg icons, unless they are the lag that is left after relief.
-- A GPU ocean, terrain fills and data textures, unless phase 3 finds one of them to be the lag.
+- GPU labels, terrain fills and data textures: none of them is what a zoom waits for.
 - Rendering the 3D view with the same renderer. Planned later, not in this work.
 
 ## Further Notes

@@ -1,7 +1,7 @@
 import { Pack } from "@/model/graph/pack-generator";
-import type { Burg } from "@/model/political/burgs-generator";
 import type { State } from "@/model/political/states-generator";
 import { getDecima } from "@/model/units";
+import type { Burg } from "@/types/burg";
 
 /** What sets a province's corruption apart from its state's: its distance from the capital and its minorities */
 export type ProvinceCorruption = {

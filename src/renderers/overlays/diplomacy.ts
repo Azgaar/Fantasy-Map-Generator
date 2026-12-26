@@ -36,7 +36,7 @@ function markState(stateId: number): void {
   const d = getVertexPath(stateCells, pack);
   if (!d) return;
 
-  Layers.get("debug")
+  Layers.get("controls")
     .find()
     ?.insertAdjacentHTML(
       "beforeend",

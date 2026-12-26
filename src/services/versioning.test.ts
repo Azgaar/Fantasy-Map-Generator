@@ -10,15 +10,15 @@ describe("fork version", () => {
   });
 
   it("treats a four-part fork revision as a valid app version", () => {
-    expect(isValidVersion("1.163.2.1")).toBe(true);
-    expect(isValidVersion("1.163.2")).toBe(true);
-    expect(isValidVersion("1.163.2.1.2")).toBe(false);
+    expect(isValidVersion("1.164.0.1")).toBe(true);
+    expect(isValidVersion("1.164.0")).toBe(true);
+    expect(isValidVersion("1.164.0.1.2")).toBe(false);
   });
 
   it("compares maps on the three-part Azgaar base", () => {
-    expect(parseMapVersion("1.163.2.1")).toBe("1.163.2");
-    expect(mapFormatVersion("1.163.2.6")).toBe("1.163.2");
-    expect(compareVersions("1.163.2", "1.163.2.3").isEqual).toBe(true);
-    expect(compareVersions("1.163.0", "1.163.2.1").isOlder).toBe(true);
+    expect(parseMapVersion("1.164.0.1")).toBe("1.164.0");
+    expect(mapFormatVersion("1.164.0.6")).toBe("1.164.0");
+    expect(compareVersions("1.164.0", "1.164.0.3").isEqual).toBe(true);
+    expect(compareVersions("1.163.2", "1.164.0.1").isOlder).toBe(true);
   });
 });

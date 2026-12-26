@@ -15,7 +15,7 @@ import { StyleWriter } from "@/renderers/style-writer";
 import type { ChangeRow, Proposal } from "@/services/assistant/chats";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
-import { invokeActiveZooming } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { findEl } from "@/utils/node-utils";
 import { getPath } from "@/utils/object-utils";
 import { errorText } from "@/utils/string-utils";
@@ -186,7 +186,7 @@ class ProposalLifecycle {
       if (effect === "draw" && Layers.has(path[0])) layers.add(path[0]);
     }
     Layers.draw(...layers);
-    if (zoom) invokeActiveZooming();
+    if (zoom) Camera.settle();
     if (findEl("styleForm")?.childElementCount) void Controllers.StyleEditor.refresh();
   }
 

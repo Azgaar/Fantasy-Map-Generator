@@ -55,6 +55,7 @@ Terms every `da.json` string uses the same way. Rules for all catalogs are in
 | note / legend                   | notat / signaturforklaring       |                                               |
 | submap                          | delkort                          |                                               |
 | neutrals / wildlands            | not translated                   | map content                                   |
+| frame / band / trim (map border) | Ramme / Bånd / Kantbort | |
 
 ## Politics, military, economy
 

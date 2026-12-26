@@ -1,53 +1,44 @@
-import { easeSinIn, extent, hsl, select, transition } from "d3";
+import { easeSinIn, extent, hsl, select } from "d3";
 import { getCellPopulation } from "@/model/units";
 import type { Layer } from "@/renderers/layer";
 import { log } from "@/utils/logger";
+import { rn } from "@/utils/number-utils";
 import { getIsolines } from "@/utils/path-utils";
 import { buildFillPaths } from "./isoline-fills";
 
-type Bar = [x: number, base: number, top: number];
+type Bar = [x: number, y: number, height: number];
 
 export function drawPopulation(layer: Layer): void {
-  select(layer.getEl()).selectAll("line").remove();
-  layer.getChild("populationCells").innerHTML = "";
-
+  for (const { id } of layer.children) layer.getChild(id).replaceChildren();
   if (styles.population.options.type === "cells") drawCells(layer);
   else drawBars(layer);
 }
 
 function drawBars(layer: Layer): void {
   const { cells, burgs } = pack;
-  const show = transition().duration(2000).ease(easeSinIn);
-  const modifier = styles.population.options.barHeight ?? 1;
+  const scale = (styles.population.options.barHeight ?? 1) / 5;
+  const { rate } = options.map.units.population.urbanization;
 
-  const rural: Bar[] = Array.from(cells.i as ArrayLike<number>)
+  const rural = Array.from(cells.i as ArrayLike<number>)
     .filter(i => cells.pop[i] > 0)
-    .map(i => [cells.p[i][0], cells.p[i][1], cells.p[i][1] - (cells.pop[i] / 5) * modifier]);
-  appendBars(layer.getChild("rural"), rural, show, 0);
-
-  const urban: Bar[] = burgs
+    .map((i): Bar => [...cells.p[i], cells.pop[i] * scale]);
+  const urban = burgs
     .filter(burg => burg.i && !burg.removed)
-    .map(burg => [
-      burg.x!,
-      burg.y!,
-      burg.y! - (burg.population! / 5) * options.map.units.population.urbanization.rate * modifier
-    ]);
-  appendBars(layer.getChild("urban"), urban, show, 500);
+    .map((burg): Bar => [burg.x, burg.y, burg.population! * rate * scale]);
+  growBars(layer.getChild("rural"), rural, 0);
+  growBars(layer.getChild("urban"), urban, 500);
 }
 
-function appendBars(element: SVGGElement, bars: Bar[], show: ReturnType<typeof transition>, delay: number): void {
+/** All in one path: thousands of lines are slow to zoom */
+function growBars(element: SVGGElement, bars: Bar[], delay: number): void {
+  const toPath = (share: number) => bars.map(([x, y, height]) => `M${x} ${y}v${rn(-height * share, 2)}`).join("");
   select(element)
-    .selectAll("line")
-    .data(bars)
-    .enter()
-    .append("line")
-    .attr("x1", ([x]) => x)
-    .attr("y1", ([, base]) => base)
-    .attr("x2", ([x]) => x)
-    .attr("y2", ([, base]) => base)
-    .transition(show)
+    .append("path")
+    .transition()
     .delay(delay)
-    .attr("y2", ([, , top]) => top);
+    .duration(2000)
+    .ease(easeSinIn)
+    .attrTween("d", () => toPath);
 }
 
 // hue goes from blue (rural) to red (urban) by the urban share; the denser, the darker (log scale from the least to the most populated cell)

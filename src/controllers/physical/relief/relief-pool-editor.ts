@@ -7,7 +7,7 @@ import { Biomes } from "@/model/physical/biomes-generator";
 import type { ReliefPool } from "@/model/physical/relief-generator";
 import { Relief } from "@/model/physical/relief-generator";
 import { getHeight } from "@/model/units";
-import { redrawRelief } from "@/renderers/draw-relief-icons";
+import { ReliefIcons } from "@/renderers/icons/relief-icons";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 
@@ -331,7 +331,7 @@ export function confirmReplace(place: string, covers: (cell: number) => boolean,
       before?.();
       // an ungenerated layer places everything when it is first drawn
       if (pack.relief?.length) Relief.regenerate(covers);
-      if (Layers.isOn("relief")) redrawRelief();
+      if (Layers.isOn("relief")) ReliefIcons.redraw();
       else Layers.show("relief");
     }
   });

@@ -21,6 +21,7 @@ class PackModule {
     const splitDistance =
       Lattice.getSteps(sampling, spacing).neighborDistance * (1 + (DEFAULT_JITTER - options.map.graph.jitter));
     const splitDistance2 = splitDistance ** 2;
+    const midpoints = new Set<string>();
 
     const addNewPoint = (gridCellId: number, x: number, y: number, height: number) => {
       newCells.p.push([x, y]);
@@ -48,7 +49,14 @@ class PackModule {
 
           const dist2 = (y - points[e][1]) ** 2 + (x - points[e][0]) ** 2;
           if (dist2 < splitDistance2) continue; // too close to each other
-          addNewPoint(i, rn((x + points[e][0]) / 2, 1), rn((y + points[e][1]) / 2, 1), height);
+
+          // Delaunator drops duplicate points, leaving the second cell without a polygon.
+          const mx = rn((x + points[e][0]) / 2, 1);
+          const my = rn((y + points[e][1]) / 2, 1);
+          const key = `${mx},${my}`;
+          if (midpoints.has(key)) continue;
+          midpoints.add(key);
+          addNewPoint(i, mx, my, height);
         }
       }
     }

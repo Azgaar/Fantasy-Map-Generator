@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
 """Repair a Fantasy Map Generator .map file whose line endings were normalized.
 
-FMG .map files are sections joined by CRLF (\\r\\n), while the embedded SVG
-section contains bare LF (\\n) newlines inside it. Text editors and git
+FMG .map files are sections joined by CRLF (\\r\\n). Text editors and git
 (core.autocrlf, .gitattributes text rules, VSCode "files.eol") often strip or
-rewrite the CR bytes, after which the loader's split on \\r\\n yields a single
-giant section and the map fails to load as "invalid file". The reverse also
-happens (LF converted to CRLF on Windows checkout), which splits the SVG into
-many sections.
+rewrite the CR bytes, and versions before 1.164.0 then report an "invalid file".
+Later versions open such files themselves.
 
-This script rebuilds the section structure. It works because every section
-except the SVG is a single line: the sections before the SVG map one-to-one
-onto lines, the SVG block (first line starting with "<svg" through the line
-ending "</svg>") is re-joined with bare LF into one section, and every line
-after it is one section. The result is re-joined with CRLF.
+This script rebuilds the section structure. It works because every section is a
+single line, except for the SVG of the map: section 5, empty since 1.164.0, with
+bare LF (\\n) newlines inside it. All lines up to the grid section, which starts
+with {"spacing", are re-joined with bare LF into that section. The result is
+re-joined with CRLF.
 
 Usage:
     python3 repair-map-line-endings.py Lendeia.map
@@ -34,6 +31,7 @@ from pathlib import Path
 from typing import NoReturn
 
 GZIP_MAGIC = b"\x1f\x8b"
+SVG = 5  # the section of the map's svg, empty since 1.164.0
 
 
 def fail(message) -> NoReturn:
@@ -43,33 +41,29 @@ def fail(message) -> NoReturn:
 def parse_sections(text):
     """Split normalized (LF-only) map text into FMG sections."""
     lines = text.split("\n")
+    grid = next((i for i, line in enumerate(lines) if is_grid(line)), None)
+    if grid is None or grid <= SVG:
+        fail("no grid section found — this does not look like an FMG .map file")
 
-    svg_start = next((i for i, line in enumerate(lines) if line.lstrip().startswith("<svg")), None)
-    if svg_start is None:
-        fail("no '<svg' line found — this does not look like an FMG .map file")
+    sections = lines[:SVG] + ["\n".join(lines[SVG:grid])] + lines[grid:]
+    if not is_svg(sections[SVG]):
+        fail(f"SVG section (lines {SVG + 1}-{grid}) is not a whole '<svg>…</svg>'")
+    return sections
 
-    # gridGeneral is the section right after the SVG and always starts with {"spacing"
-    svg_end = None
-    for i in range(svg_start + 1, len(lines)):
-        if lines[i].startswith('{"spacing"'):
-            svg_end = i - 1
-            break
-    if svg_end is None:
-        # fallback for hypothetical older formats: last line closing the svg
-        svg_end = max((i for i, line in enumerate(lines) if line.rstrip().endswith("</svg>")), default=None)
-    if svg_end is None or svg_end < svg_start:
-        fail("could not locate the end of the SVG section")
-    if not lines[svg_end].rstrip().endswith("</svg>"):
-        fail(f"SVG section (lines {svg_start + 1}-{svg_end + 1}) does not end with '</svg>'")
 
-    svg_section = "\n".join(lines[svg_start : svg_end + 1])
-    return lines[:svg_start] + [svg_section] + lines[svg_end + 1 :]
+def is_grid(section):
+    return section.startswith('{"spacing"')
+
+
+def is_svg(section):
+    """True for a whole svg and for the empty section of a file saved since 1.164.0."""
+    svg = section.strip()
+    return not svg or (svg.startswith("<svg") and svg.endswith("</svg>"))
 
 
 def is_intact(sections):
-    """True if the SVG section is a single CRLF-delimited section."""
-    svg = next((s for s in sections if s.lstrip().startswith("<svg")), None)
-    return svg is not None and svg.rstrip().endswith("</svg>")
+    """True if the SVG and the grid are where CRLF-delimited sections put them."""
+    return len(sections) > SVG + 1 and is_svg(sections[SVG]) and is_grid(sections[SVG + 1])
 
 
 def validate(sections):
@@ -80,7 +74,7 @@ def validate(sections):
         fail("first section has no '|' delimiters — not an FMG .map file")
 
     for i, section in enumerate(sections):
-        if section.startswith(("{", "[")) and i != 5:  # 5 is the SVG slot in modern files, never JSON
+        if section.startswith(("{", "[")) and i != SVG:
             try:
                 json.loads(section)
             except json.JSONDecodeError as e:
@@ -107,7 +101,7 @@ def main():
 
     crlf_sections = text.split("\r\n")
     if is_intact(crlf_sections):
-        print(f"{args.input}: SVG section is intact ({len(crlf_sections)} sections) — no repair needed")
+        print(f"{args.input}: the {len(crlf_sections)} sections are intact — no repair needed")
         return
 
     # normalize whatever mix of endings is present, then rebuild
@@ -119,8 +113,7 @@ def main():
         fail("output path equals input path; refusing to overwrite the original")
     output.write_bytes("\r\n".join(sections).encode("utf-8"))
 
-    svg_lines = sections[5].count("\n") + 1
-    print(f"{args.input}: rebuilt {len(sections)} sections (SVG block spans {svg_lines} lines)")
+    print(f"{args.input}: rebuilt {len(sections)} sections")
     print(f"wrote {output}")
 
 

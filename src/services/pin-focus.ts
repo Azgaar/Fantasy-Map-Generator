@@ -4,7 +4,7 @@ import { fog, unfog } from "@/renderers/overlays/fogging";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { ApplyRequest, MapPin, NamedPinKind } from "@/services/io/parent-pin";
 import type { Point } from "@/types/global";
-import { zoomTo } from "@/ui/map/zoom";
+import { Camera } from "@/ui/map/camera";
 import { getBounds, getIsolines, getVertexPath } from "@/utils/path-utils";
 
 const DEFAULT_ZOOM = 8;
@@ -95,12 +95,12 @@ function zoomArea(kind: "province" | "state" | "zone", id: number): void {
       (viewport.width * 0.65) / Math.max(1, x1 - x0),
       (viewport.height * 0.65) / Math.max(1, y1 - y0)
     );
-    // zoomTo already clamps to the map's cover scale, which can sit below 1 in a small iframe
-    zoomTo((x0 + x1) / 2, (y0 + y1) / 2, fit, 1600);
+    // Camera.zoomTo already clamps to the map's cover scale, which can sit below 1 in a small iframe
+    Camera.zoomTo((x0 + x1) / 2, (y0 + y1) / 2, fit, 1600);
     return;
   }
   const point = areaPoint(kind, id);
-  if (point) zoomTo(point[0], point[1], AREA_MAX_SCALE[kind], 1600);
+  if (point) Camera.zoomTo(point[0], point[1], AREA_MAX_SCALE[kind], 1600);
 }
 
 function fogArea(kind: "province" | "state" | "zone", id: number): void {
@@ -118,12 +118,12 @@ export function applyPinFocus(pin: MapPin | null | undefined, crop?: string, zoo
   if (pin.kind === "cell") {
     const point = pack.cells.p[pin.id];
     if (!point) return false;
-    zoomTo(point[0], point[1], zoom, 1600);
+    Camera.zoomTo(point[0], point[1], zoom, 1600);
     return true;
   }
 
   if (pin.kind === "point") {
-    zoomTo(pin.x, pin.y, zoom, 1600);
+    Camera.zoomTo(pin.x, pin.y, zoom, 1600);
     return true;
   }
 
@@ -134,7 +134,7 @@ export function applyPinFocus(pin: MapPin | null | undefined, crop?: string, zoo
     if (area) {
       zoomArea(area.kind, area.id);
       fogArea(area.kind, area.id);
-    } else zoomTo(burg.x, burg.y, zoom, 1600);
+    } else Camera.zoomTo(burg.x, burg.y, zoom, 1600);
     return true;
   }
 

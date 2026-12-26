@@ -17,8 +17,8 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { Camera } from "@/ui/map/camera";
 import { highlightElement } from "@/ui/map/highlight";
-import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
@@ -308,7 +308,7 @@ function highlightLabel(element: HTMLElement, id?: string): void {
   if (labelEl) highlightElement(labelEl, 2);
   else {
     const label = getLineLabel(element);
-    if (label) zoomTo(...label.anchor, 6, 2000);
+    if (label) Camera.zoomTo(...label.anchor, 6, 2000);
   }
 }
 

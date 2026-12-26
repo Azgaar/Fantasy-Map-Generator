@@ -1,11 +1,13 @@
 import Alea from "alea";
 import type { LabelType } from "@/model/annotations/labels-generator";
+import { BurgIcons } from "@/renderers/icons/burg-icons";
 import { getGroupStyle, writeGroupStyle } from "@/renderers/labels/label-groups";
 import { createLabelElements } from "@/renderers/labels/label-markup";
 import type { LabelData } from "@/renderers/labels/labels";
 import { getVisibleLabels } from "@/renderers/labels/labels-renderer";
 import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
+import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import type { Point } from "@/types/global";
 
 type PathLabelType = Extract<LabelType, "river" | "route">;
@@ -352,42 +354,18 @@ function getPatches(labels: LabelData[], selected: Map<string, LabelPlacementCan
   return patches;
 }
 
+/** The boxes of the burg and port icons in view, one per burg */
 function getDisplayedBurgIconBounds(): Map<number, LabelBounds> {
-  const mapRect = document.querySelector<SVGSVGElement>("#map")?.getBoundingClientRect();
-  const viewbox = document.querySelector<SVGGraphicsElement>("#viewbox");
-  const screenMatrix = viewbox?.getScreenCTM();
-  if (!mapRect || !screenMatrix) return new Map();
-
-  const inverse = screenMatrix.inverse();
+  const { x0, y0, x1, y1 } = ViewportLayers.getVisibleBounds();
+  const view: LabelBounds = { x1: x0, y1: y0, x2: x1, y2: y1 };
   const boundsByBurg = new Map<number, LabelBounds>();
-  const icons = Layers.get("burgIcons").find()?.querySelectorAll<SVGGraphicsElement>("use[data-id]") ?? [];
-  for (const icon of icons) {
-    const id = Number(icon.dataset.id);
-    const rect = icon.getBoundingClientRect();
-    if (!Number.isInteger(id) || !intersectsScreenRect(rect, mapRect)) continue;
-
-    const burg = pack.burgs[id];
-    if (burg?.i !== id || burg.removed) continue;
-    const bounds = screenRectToMapBounds(rect, inverse);
-    if (!isDrawnOn(bounds, burg.x, burg.y)) continue;
-
-    const existing = boundsByBurg.get(id);
-    boundsByBurg.set(id, existing ? unionBounds(existing, bounds) : bounds);
+  for (const { burg, box } of BurgIcons.getBoxes()) {
+    const bounds: LabelBounds = { x1: box.x0, y1: box.y0, x2: box.x1, y2: box.y1 };
+    if (!boundsIntersect(bounds, view)) continue;
+    const known = boundsByBurg.get(burg);
+    boundsByBurg.set(burg, known ? unionBounds(known, bounds) : bounds);
   }
   return boundsByBurg;
-}
-
-/**
- * The icons layer can lag behind the world state, and then a `data-id` still resolves to an icon
- * left over from an earlier map. Anchoring a name to one of those throws it clear across the map,
- * so an icon only counts as a Burg's own when it is actually drawn on that Burg. The tolerance
- * leaves room for symbols whose artwork hangs off the point they are placed at.
- */
-function isDrawnOn(bounds: LabelBounds, x: number, y: number): boolean {
-  const tolerance = Math.max(bounds.x2 - bounds.x1, bounds.y2 - bounds.y1);
-  return (
-    x >= bounds.x1 - tolerance && x <= bounds.x2 + tolerance && y >= bounds.y1 - tolerance && y <= bounds.y2 + tolerance
-  );
 }
 
 function getBurgIconObstacles(boundsByBurg: Map<number, LabelBounds>): LabelPlacementItem[] {
@@ -396,23 +374,6 @@ function getBurgIconObstacles(boundsByBurg: Map<number, LabelBounds>): LabelPlac
     obstacle: true,
     candidates: [{ placement: {}, bounds, collisionBounds: bounds, preference: 0 }]
   }));
-}
-
-function intersectsScreenRect(rect: DOMRect, mapRect: DOMRect): boolean {
-  return (
-    rect.width > 0 &&
-    rect.height > 0 &&
-    rect.right > mapRect.left &&
-    rect.left < mapRect.right &&
-    rect.bottom > mapRect.top &&
-    rect.top < mapRect.bottom
-  );
-}
-
-function screenRectToMapBounds(rect: DOMRect, inverse: DOMMatrix): LabelBounds {
-  const topLeft = new DOMPoint(rect.left, rect.top).matrixTransform(inverse);
-  const bottomRight = new DOMPoint(rect.right, rect.bottom).matrixTransform(inverse);
-  return { x1: topLeft.x, y1: topLeft.y, x2: bottomRight.x, y2: bottomRight.y };
 }
 
 function unionBounds(first: LabelBounds, second: LabelBounds): LabelBounds {
@@ -1023,7 +984,6 @@ function nextFrame(): Promise<void> {
 /** Internal seam for focused geometry tests. Production callers use calculateLabelSpread. */
 export const labelSpreadInternals = {
   getBurgLabelCandidates,
-  isDrawnOn,
   getPathStartOffsetCandidates,
   getPathStartOffsetPreference,
   isPathTextUpright,

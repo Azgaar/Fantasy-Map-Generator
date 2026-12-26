@@ -125,7 +125,6 @@ class AccountsModule {
     pollTaxOwed: number;
     marketFees: number;
     markets: number;
-    adjustments: number;
     corruption: number;
   } {
     const { salesTax, tariffs } = Taxes.getTaxesByState();
@@ -137,7 +136,6 @@ class AccountsModule {
       pollTaxOwed: owed[stateId] || 0,
       marketFees: Taxes.getMarketFees()[stateId] || 0,
       markets: pack.markets.filter(market => Markets.getState(market) === stateId).length,
-      adjustments: sum(pack.states[stateId]?.economy.adjustments ?? [], line => line.value),
       corruption: pack.states[stateId]?.economy.pocketed || 0
     };
   }

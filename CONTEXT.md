@@ -59,7 +59,7 @@
 
 # Workflow Rules
 
-- **Lore fork version**: Current version is `1.163.2.2`. We always keep a fourth number, so Azgaar `1.163.2` is `1.163.2.1` for us. See `docs/lore-fork.md`.
+- **Lore fork version**: Current version is `1.164.0.1`. We always keep a fourth number, so Azgaar `1.164.0` is `1.164.0.1` for us. See `docs/lore-fork.md`.
 - **Run Locally**: `npm run dev`
 - **Build**: `npm run build`
 - **Lint**: `npm run lint`
@@ -76,7 +76,7 @@
 - **Model and helpers**: every model singleton (`FMG.Burgs`, `FMG.States`, `FMG.Rivers`…), `FMG.Layers`, `FMG.Controllers`, `FMG.Services` and the `utils/` helpers (`FMG.rn`, `FMG.P`…).
 - **Wait for a map**: the boot generates one; `FMG.mapHistory.length > 0` means it is on screen. A new one with a fixed seed: `await new Promise(done => { addEventListener("map:generated", done, { once: true }); FMG.regenerateMap({ seed: "42" }); })`.
 - **Drive the UI**: `await FMG.Controllers.BurgsOverview.open()`, `FMG.Layers.show("relief")`, `FMG.Layers.drawAll()`, `FMG.zoomTo(x, y, scale, 0)`, `FMG.Dialog.closeAll()`.
-- **Debug drawing**: `FMG.drawCellsValue(FMG.pack.cells.h)`, `FMG.drawPolygons(values)`, `FMG.drawPoint([x, y], {})` draw into the `#debug` layer.
+- **Debug drawing**: `FMG.drawCellsValue(FMG.pack.cells.h)`, `FMG.drawPolygons(values)`, `FMG.drawPoint([x, y], {})` draw into the `controls` layer.
 - **Anything not on FMG**: in dev, import the module by its served path, `await import("/Fantasy-Map-Generator/model/physical/coastline-generator.ts")` (the path under `src/`, without `src/`); it is the same instance the app uses.
 - **Logging**: `FMG.log.enabled.time = false` silences a level (`time`, `info`, `warn`, `error`); the Debugging section of the Advanced options (`options.app.debug`) turns on a feature's diagnostics.
 - **Viewport**: a browser pane can open at zero width, and then the map fails to generate. Resize the window and reload before trusting a result.

@@ -64,6 +64,7 @@ Terms every `cs.json` string uses the same way. Rules for all catalogs are in
 | neutral lands                   | neutrální území                         |                                                   |
 | expansionism                    | expanzionismus                          |                                                   |
 | deity / believers               | božstvo / vyznavači                     |                                                   |
+| frame / band / trim (map border) | Rám / Pás / Lem | |
 
 ## Politics, military, economy
 

@@ -288,7 +288,7 @@ function renderSection(
   ctx: Ctx,
   meta: FieldMeta<string>
 ): HTMLElement {
-  const { details, summary, preview, body } = section(meta.label ?? key, path.join("."));
+  const { details, summary, preview, body } = section(meta.label ?? key, path.join("."), !meta.folded);
   const gateKeys = meta.gate?.split(".");
   const gateSchema = gateKeys && fieldAt(schema, gateKeys);
   if (gateKeys && gateSchema) {
@@ -311,8 +311,8 @@ function renderSection(
   return details;
 }
 
-function section(title: string, id: string) {
-  const details = htmlEl("details", { open: true });
+function section(title: string, id: string, open = true) {
+  const details = htmlEl("details", { open });
   details.dataset.section = id;
   const summary = htmlEl("summary");
   const preview = htmlEl("span", { className: "preview" });

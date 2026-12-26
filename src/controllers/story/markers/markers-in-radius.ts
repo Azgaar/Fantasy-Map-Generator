@@ -3,14 +3,14 @@ import { Icons } from "@/model/icons";
 import type { Marker } from "@/model/story/markers-generator";
 import { Markers } from "@/model/story/markers-generator";
 import { clearMarkerRadius, drawMarkerRadius } from "@/renderers/draw-marker-radius";
-import { setMarkersFilter } from "@/renderers/draw-markers";
+import { MarkerIcons } from "@/renderers/icons/marker-icons";
 import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { Csv } from "@/services/io/csv";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { Camera } from "@/ui/map/camera";
 import { highlightElement } from "@/ui/map/highlight";
-import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -96,8 +96,7 @@ function applyRadius(distance: number): void {
   drawMarkerRadius(center.x, center.y, radiusPx);
 
   const inRange = pack.markers.filter(marker => Math.hypot(marker.x - center!.x, marker.y - center!.y) <= radiusPx);
-  setMarkersFilter(inRange.map(marker => marker.i));
-  Layers.draw("markers");
+  MarkerIcons.setFilter(inRange.map(marker => marker.i));
   renderMarkersList(inRange);
 }
 
@@ -133,16 +132,15 @@ function onMarkerListClick(event: MouseEvent): void {
   if (!marker) return;
 
   if (target.classList.contains("icon-pencil")) {
-    zoomTo(marker.x, marker.y, 8, 1600);
+    Camera.zoomTo(marker.x, marker.y, 8, 1600);
     return void Controllers.MarkersEditor.open(i);
   }
   if (target.classList.contains("icon-pin")) return void togglePin(marker, target);
   if (target.classList.contains("locks")) return void toggleLock(marker, target);
   if (target.classList.contains("icon-trash-empty")) return void confirmRemove(marker);
 
-  zoomTo(marker.x, marker.y, 8, 1600);
-  const el = findEl(`marker${i}`);
-  if (el) highlightElement(el, 2);
+  Camera.zoomTo(marker.x, marker.y, 8, 1600);
+  highlightElement(Layers.findElement(`marker${i}`), 2);
 }
 
 function togglePin(marker: Marker, el: HTMLElement): void {
@@ -163,7 +161,6 @@ function confirmRemove(marker: Marker): void {
     confirm: t("Remove"),
     onConfirm: () => {
       Markers.remove(marker.i);
-      findEl(`marker${marker.i}`)?.remove();
       refreshEditors();
       applyRadius(getRadius());
     }
@@ -196,13 +193,12 @@ function exportInRange(): void {
 }
 
 function locateCenter(): void {
-  if (center) zoomTo(center.x, center.y, 8, 1600);
+  if (center) Camera.zoomTo(center.x, center.y, 8, 1600);
 }
 
 function closeMarkersInRadius(): void {
   clearMarkerRadius();
-  setMarkersFilter(null);
-  Layers.draw("markers");
+  MarkerIcons.setFilter(null);
   inRangeMarkers = [];
   center = null;
   Dialog.destroy("markersInRadius");

@@ -8,10 +8,44 @@ import { log } from "@/utils/logger";
 import { ensureEl } from "@/utils/node-utils";
 
 const DEFAULT_PRESETS: Record<string, LayerId[]> = {
-  political: ["borders", "burgIcons", "ice", "labels", "lakes", "rivers", "routes", "scaleBar", "states", "vignette"],
-  cultural: ["borders", "burgIcons", "cultures", "labels", "lakes", "rivers", "routes", "scaleBar", "vignette"],
-  religions: ["borders", "burgIcons", "labels", "lakes", "religions", "rivers", "routes", "scaleBar", "vignette"],
-  provinces: ["borders", "burgIcons", "labels", "lakes", "provinces", "rivers", "scaleBar", "vignette"],
+  political: [
+    "borders",
+    "burgIcons",
+    "frame",
+    "ice",
+    "labels",
+    "lakes",
+    "rivers",
+    "routes",
+    "scaleBar",
+    "states",
+    "vignette"
+  ],
+  cultural: [
+    "borders",
+    "burgIcons",
+    "cultures",
+    "frame",
+    "labels",
+    "lakes",
+    "rivers",
+    "routes",
+    "scaleBar",
+    "vignette"
+  ],
+  religions: [
+    "borders",
+    "burgIcons",
+    "frame",
+    "labels",
+    "lakes",
+    "religions",
+    "rivers",
+    "routes",
+    "scaleBar",
+    "vignette"
+  ],
+  provinces: ["borders", "burgIcons", "frame", "labels", "lakes", "provinces", "rivers", "scaleBar", "vignette"],
   heightmap: ["heightmap", "lakes", "rivers", "vignette"],
   physical: ["coordinates", "heightmap", "ice", "lakes", "rivers", "scaleBar", "vignette"],
   koppen: ["koppen", "rivers", "scaleBar"],
@@ -26,6 +60,7 @@ const DEFAULT_PRESETS: Record<string, LayerId[]> = {
   military: [
     "borders",
     "burgIcons",
+    "frame",
     "labels",
     "lakes",
     "military",
@@ -35,7 +70,19 @@ const DEFAULT_PRESETS: Record<string, LayerId[]> = {
     "states",
     "vignette"
   ],
-  emblems: ["borders", "burgIcons", "emblems", "ice", "lakes", "rivers", "routes", "scaleBar", "states", "vignette"],
+  emblems: [
+    "borders",
+    "burgIcons",
+    "emblems",
+    "frame",
+    "ice",
+    "lakes",
+    "rivers",
+    "routes",
+    "scaleBar",
+    "states",
+    "vignette"
+  ],
   landmass: ["scaleBar"]
 };
 
@@ -47,9 +94,10 @@ function restoreCustomPresets(): void {
   if (!stored) return;
 
   for (const name in stored) {
+    if (name in DEFAULT_PRESETS) continue; // stored along with the custom ones, maybe outdated
     if (!stored[name].every(id => Layers.has(id))) continue;
     presets[name] = stored[name];
-    if (!DEFAULT_PRESETS[name]) ensureEl<HTMLSelectElement>("layersPreset").add(new Option(name, name));
+    ensureEl<HTMLSelectElement>("layersPreset").add(new Option(name, name));
   }
 }
 

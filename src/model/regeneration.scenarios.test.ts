@@ -295,3 +295,20 @@ describe("generated zones", () => {
     for (const zone of pack.zones) expect(new Set(zone.cells).size).toBe(zone.cells.length);
   });
 });
+
+describe("States on the map", () => {
+  it("drops a province whose only cell a new state takes", async () => {
+    await generateMap({ seed: "found-state" });
+    const { cells, burgs, provinces, states } = pack;
+    const isCapital = (id: number) => living(burgs).some(({ capital, cell }) => capital && cells.province[cell] === id);
+    const [taken, cut] = living(provinces).filter(({ i }) => !isCapital(i));
+    for (const { i, center } of [taken, cut])
+      for (const cell of cells.i) if (cells.province[cell] === i && cell !== center) cells.province[cell] = 0;
+    cells.province[cells.i.find(cell => cells.state[cell] === cut.state && !cells.province[cell])!] = cut.i;
+
+    for (const { center } of [taken, cut]) States.add(...cells.p[center]);
+    expect(provinces[taken.i]).toEqual({ i: taken.i, removed: true });
+    expect(states[taken.state].provinces).not.toContain(taken.i);
+    expect(provinces[cut.i].removed).toBeUndefined(); // it has a cell left
+  });
+});

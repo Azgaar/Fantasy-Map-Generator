@@ -123,6 +123,7 @@ export async function askProvider(
   try {
     // Earlier questions keep only their answers
     for (const result of toolResults(chat.messages.slice(0, start))) result.content = TRIMMED;
+    dropThinking(chat.messages.slice(0, start));
     for (let step = 0; step < MAX_STEPS; step++) {
       signal.throwIfAborted();
       onStatus?.(step ? `Thinking · step ${step + 1}` : "Thinking");
@@ -246,9 +247,17 @@ function trimToBudget(messages: Message[]): void {
   let total = results.reduce((sum, result) => sum + resultSize(result), 0);
   for (const result of results.slice(0, results.length - latest)) {
     if (total <= RESULTS_BUDGET) return;
+    if (result.content === TRIMMED) continue;
     total -= resultSize(result) - TRIMMED.length;
     result.content = TRIMMED;
+    dropThinking(messages);
   }
+}
+
+/** Claude rejects its own thoughts once anything before them has changed */
+function dropThinking(messages: Message[]): void {
+  for (const message of messages)
+    message.content = message.content.filter(block => block.type !== "thinking" && block.type !== "redacted_thinking");
 }
 
 /** Replace every image in the history with a note; "attached" when the user's were among them, false when none */
@@ -268,5 +277,6 @@ function dropImages(messages: Message[]): "attached" | "tool" | false {
       return { type: "text", text: NO_VISION };
     });
   }
+  if (dropped) dropThinking(messages);
   return dropped;
 }

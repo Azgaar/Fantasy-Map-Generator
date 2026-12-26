@@ -54,6 +54,7 @@ Terms every `it.json` string uses the same way. Rules for all catalogs are in
 | note / legend                   | nota / legenda                 |                                           |
 | submap                          | sottomappa                     |                                           |
 | neutrals / wildlands            | not translated                 | map content                               |
+| frame / band / trim (map border) | Cornice / Fascia / Bordino | |
 
 ## Politics, military, economy
 

@@ -1693,6 +1693,13 @@ describe("v1.163.1 Köppen layer order", () => {
   });
 });
 
+it("v1.164.0 keeps the place of the debug layer for the controls one", async () => {
+  const data: string[] = [];
+  data[50] = JSON.stringify({ order: ["rulers", "landmass", "biomes", "debug"], active: [] });
+  await MapUpdate.resolveVersionConflicts("1.163.2", data);
+  expect(JSON.parse(data[50]).order.at(-1)).toBe("controls");
+});
+
 it("v1.163.2 gives the map's coastline settings and a feature's own ones the default curve", async () => {
   const { curve, ...old } = Options.getDefaultOptions().map.coastline;
   const data = ["", JSON.stringify({ coastline: old })];

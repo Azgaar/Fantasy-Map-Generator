@@ -1,14 +1,18 @@
 // Every dialog the Style tab opens
 import { interpolateRgb, interpolateRgbBasis, scaleSequential } from "d3";
 import { Controllers } from "@/controllers";
+import { FRAME_PRESETS } from "@/data/frame-presets";
 import { Grid } from "@/model/graph/grid-generator";
+import { stylesSchema } from "@/model/styles/styles-schema";
+import { getFrameTitle } from "@/renderers/frame/draw-frame-title";
+import { type FramePart, type FramePlace, getFrameParts } from "@/renderers/frame/frame-parts";
 import { drawHeights } from "@/renderers/heightmap/draw-heightmap";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
 import { addGoogleFont, addLocalFont, addWebFont, fonts } from "@/services/fonts";
 import { StylePresetsService, SYSTEM_PRESETS } from "@/services/style-presets";
 import { VERSION } from "@/services/versioning";
-import type { StyleElement, StyleSelection } from "@/types/styles";
+import type { FrameStyle, StyleElement, StyleSelection } from "@/types/styles";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { toast } from "@/ui/toasts";
@@ -18,6 +22,7 @@ import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, htmlEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
 import { groupEntriesFor, hasGroups, listElements } from "./elements";
+import { getFrameStyle } from "./frames";
 
 const controlDialogs = new Set<string>(); // opened by a form control: they go with the form
 
@@ -207,17 +212,17 @@ export class ElementsDialog {
 // --- the preset gallery ----------------------------------------------------------------------------
 
 const PRESETS_ID = "presetSelector";
-const PRESETS_STYLE = /* css */ `
-  #${PRESETS_ID} { padding: .4em .5em; }
-  #${PRESETS_ID} > .grid { width: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4em; }
-  #${PRESETS_ID} .pc { min-width: 0; border: 2px solid transparent; border-radius: 4px; padding: 2px; text-align: center; font-size: .9em; cursor: pointer; overflow: hidden; }
-  #${PRESETS_ID} .pc:hover { background: rgba(255, 255, 255, .15); }
-  #${PRESETS_ID} .pc.on { border-color: var(--dark-solid); background: rgba(255, 255, 255, .25); }
-  #${PRESETS_ID} .pc .img { position: relative; aspect-ratio: 16 / 10; border-radius: 2px; background: #888; display: flex; align-items: center; justify-content: center; color: #eee; font-style: italic; overflow: hidden; }
-  #${PRESETS_ID} .pc .img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  #${PRESETS_ID} .pc .remove { position: absolute; top: 2px; right: 2px; margin: 0; padding: .1em .2em; font-size: .9em; opacity: 0; }
-  #${PRESETS_ID} .pc:hover .remove { opacity: 1; }
-  #${PRESETS_ID} .pc .name { display: block; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+const getGalleryStyle = (id: string, columns: number) => /* css */ `
+  #${id} { padding: .4em .5em; }
+  #${id} > .grid { width: auto; display: grid; grid-template-columns: repeat(${columns}, minmax(0, 1fr)); gap: .4em; }
+  #${id} .pc { min-width: 0; border: 2px solid transparent; border-radius: 4px; padding: 2px; text-align: center; font-size: .9em; cursor: pointer; overflow: hidden; }
+  #${id} .pc:hover { background: rgba(255, 255, 255, .15); }
+  #${id} .pc.on { border-color: var(--dark-solid); background: rgba(255, 255, 255, .25); }
+  #${id} .pc .img { position: relative; aspect-ratio: 16 / 10; border-radius: 2px; background: #888; display: flex; align-items: center; justify-content: center; color: #eee; font-style: italic; overflow: hidden; }
+  #${id} .pc .img :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #${id} .pc .remove { position: absolute; top: 2px; right: 2px; margin: 0; padding: .1em .2em; font-size: .9em; opacity: 0; }
+  #${id} .pc:hover .remove { opacity: 1; }
+  #${id} .pc .name { display: block; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 `;
 
 /** One screenshot per preset, the current one outlined; a click applies through the confirmed path. Custom presets can be removed */
@@ -229,7 +234,7 @@ export class PresetSelector {
     dialog.id = PRESETS_ID;
     dialog.className = "dialog";
     dialog.style.display = "none";
-    dialog.innerHTML = /* html */ `<style>${PRESETS_STYLE}</style><div class="grid"></div>`;
+    dialog.innerHTML = /* html */ `<style>${getGalleryStyle(PRESETS_ID, 3)}</style><div class="grid"></div>`;
     ensureEl("dialogs").append(dialog);
     dialog.querySelector(".grid")!.addEventListener("click", event => {
       const target = event.target as HTMLElement;
@@ -296,6 +301,70 @@ export class PresetSelector {
     card.append(image, label);
     return card;
   }
+}
+
+const FRAMES_ID = "frameSelector";
+
+/** A corner of every ready-made frame. Picking one leaves the gallery open, to try them one after another */
+export class FrameSelector {
+  private looks = new Map<string, string>(); // the frames as they are stored, to tell which one is on
+
+  constructor(private readonly onPick: (preset: FrameStyle) => void) {}
+
+  open(): void {
+    const dialog = findEl(FRAMES_ID) ?? htmlEl("div", { id: FRAMES_ID, className: "dialog", style: "display: none" });
+    const frames = Object.entries(FRAME_PRESETS).map(([name, preset]) => [name, getFrameStyle(preset)] as const);
+    this.looks = new Map(frames.map(([name, frame]) => [name, this.print(frame)]));
+    const cards = frames.map(([name, frame]) => this.card(name, frame)).join("");
+    dialog.innerHTML = /* html */ `<style>${getGalleryStyle(FRAMES_ID, 4)}</style><div class="grid">${cards}</div>`;
+    ensureEl("dialogs").append(dialog);
+
+    dialog.querySelector(".grid")!.addEventListener("click", event => {
+      const name = (event.target as Element).closest<HTMLElement>(".pc")?.dataset.name;
+      if (name) this.onPick(FRAME_PRESETS[name]);
+    });
+    this.refresh();
+
+    Dialog.open(FRAMES_ID, {
+      title: t("Frame presets"),
+      width: 640,
+      maxHeight: Math.round(window.innerHeight * 0.75),
+      position: { my: "left top", at: "right+10 top", of: "#options" },
+      onClose: () => this.close()
+    });
+  }
+
+  /** Outline the frame that is on now, if it is one of these */
+  refresh(): void {
+    const current = this.print(styles.frame);
+    for (const card of findEl(FRAMES_ID)?.querySelectorAll<HTMLElement>(".pc") ?? [])
+      card.classList.toggle("on", this.looks.get(card.dataset.name!) === current);
+  }
+
+  close(): void {
+    this.looks.clear();
+    Dialog.destroy(FRAMES_ID);
+  }
+
+  /** The parsed style has its keys in one order */
+  private print(frame: FrameStyle): string {
+    return JSON.stringify(stylesSchema.shape.frame.parse(frame));
+  }
+
+  private card(name: string, frame: FrameStyle): string {
+    const place = { width: 900, height: 600, title: getFrameTitle(), id: `preview-${name}` };
+    return /* html */ `<div class="pc" data-name="${name}"><div class="img">${getFramePreview(frame, place)}</div></div>`;
+  }
+}
+
+/** The top left corner of a frame over the color of the sea */
+function getFramePreview(frame: FrameStyle, place: FramePlace): string {
+  const parts = Object.entries(getFrameParts(frame, place)).map(([part, content]) => {
+    const attrs = Object.entries(part === "paper" ? {} : frame.groups[part as Exclude<FramePart, "paper">].attrs);
+    const written = attrs.filter(([, value]) => value !== null).map(([name, value]) => `${name}="${value}"`);
+    return `<g ${written.join(" ")}>${content}</g>`;
+  });
+  return `<svg viewBox="0 0 208 130" style="background: #a9c6cf">${parts.join("")}</svg>`;
 }
 
 // --- the controls' dialogs --------------------------------------------------------------------------

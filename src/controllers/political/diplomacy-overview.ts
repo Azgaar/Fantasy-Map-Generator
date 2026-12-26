@@ -20,11 +20,12 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
-import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
+import { ensureEl, findEl } from "@/utils/node-utils";
 
 const dialogId = "diplomacyOverview" as const;
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
@@ -219,7 +220,7 @@ function stateHighlightOn(event: Event): void {
   if (options.app.mode || !state) return;
   const d = select(Layers.get("states").find()).select(`#state${state}`).attr("d");
 
-  const path = select(Layers.get("debug").find())
+  const path = select(Layers.get("controls").find())
     .append("path")
     .attr("class", "highlight")
     .attr("d", d)
@@ -239,7 +240,7 @@ function stateHighlightOn(event: Event): void {
 }
 
 function stateHighlightOff(): void {
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .selectAll<SVGElement, unknown>(".highlight")
     .each(function () {
       select(this).transition().duration(1000).attr("opacity", 0).remove();
@@ -247,7 +248,7 @@ function stateHighlightOff(): void {
 }
 
 function selectStateOnMapClick(this: SVGElement, event: MouseEvent): void {
-  const [x, y] = getPointer(event, this);
+  const [x, y] = getMapPoint(event);
   const cell = Pack.findCell(x, y);
   const stateId = cell === undefined ? 0 : pack.cells.state[cell];
   if (pack.states[stateId] && !pack.states[stateId].removed) selectState(stateId);
@@ -354,7 +355,7 @@ function closeDiplomacyOverview(): void {
   StatusLine.unpin("diplomacy");
   const selected = ensureEl("diplomacyBodySection").querySelector("div.Self");
   if (selected) selected.classList.remove("Self");
-  select(Layers.get("debug").find()).selectAll(".highlight").remove();
+  select(Layers.get("controls").find()).selectAll(".highlight").remove();
   removeRelationsMark();
   Layers.draw("states");
   Dialog.destroy(dialogId);

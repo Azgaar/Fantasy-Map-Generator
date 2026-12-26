@@ -12,6 +12,25 @@ Check out [Dev board](https://github.com/users/Azgaar/projects/3/views/1?sumFiel
 
 Current version of the Fantasy Map Generator is the latest `master` branch. You can download it here: https://github.com/Azgaar/Fantasy-Map-Generator/archive/refs/heads/master.zip. Also see [the wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Q&A#can-i-use-the-generator-offline).
 
+**[1.164.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.164.0) - 2026-12-26**:
+
+- Faster zoom: relief, ocean, icons and markers are drawn on the GPU
+- Smaller files: .map doesn't contain rendered map anymore
+- Frame layer: a decorative border around the map
+- Fifteen new style presets
+- Biome rules can ask for land by an ocean, a lake or a river
+- Goods: distribution and multipliers can be set by biome again
+- Notes: links can open Obsidian notes
+- Data Charts: Köppen climate classes
+- Exportable Atlas page for states, provinces and burgs
+- State budget: expenses and balance are estimated as you edit
+- Control points and other editing handles grow with zoom, set in the Style tab
+- Burg preview: Settlemaker by _[barrulus](https://github.com/barrulus)_, now default for burg preview
+- Burg preview: Magna Urbis by _[dunkean](https://github.com/dunkean)_
+- Burg preview: fixed Watabou's cities size preview
+- Fixed a crash on maps with overlapping coastal points
+- Fixed origins editing in the culture and religion trees
+
 **[1.163.2](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.163.2) - 2026-12-21**:
 
 - Coastline Editor: choose the curve, including straight lines
@@ -37,7 +56,6 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Azgaar Assistant can change climate
 - Lore Editor: day of the year
 - Data Charts: sort grouped segments along the x-axis by value, name, or natural order
-- Relief and goods icons: restore the lines lost on maps made before v1.150.0, such as the invisible wetland icons [1.162.1]
 
 **[1.162.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.162.0) - 2026-12-12**:
 

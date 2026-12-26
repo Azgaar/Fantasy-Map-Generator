@@ -9,8 +9,8 @@ import { parentOrigin } from "@/services/io/parent-save";
 import { ARROW_TIP_KEY } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 
+import { Camera } from "@/ui/map/camera";
 import { fitMapToScreen } from "@/ui/map/canvas";
-import { resetZoom } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { isElectron, isLocalhost } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
@@ -81,7 +81,7 @@ function onResize(): void {
   fitMapToScreen();
   // an embedded map stays fitted to its frame, including when that frame shrinks
   if (parentOrigin()) {
-    resetZoom(0);
+    Camera.reset(0);
     Dialog.fitToViewport();
     fitEmbeddedOptionsPanel();
   }

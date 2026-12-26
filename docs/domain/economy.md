@@ -76,7 +76,7 @@ The catalogue (`GOODS_DATA`, [data/goods.ts](../../src/data/goods.ts)) is map da
 - **`recipes`**: alternative input sets, each making one unit.
 - **`demandCoverage`**: how much of each need one unit covers, kept low enough that price, not coverage, decides what people buy. The cheapest coverage of each need must stay well below what townspeople earn. Pure ingredients cover no need, so only the trades that use them buy them.
 - **`carriage`**: the price of carrying one unit one decima. Bulky cheap goods stay local; dear goods pay more for guards and insurance, but still travel.
-- **`multipliers`**: production factors by culture type, culture, state, religion, biome and zone, multiplied together (`getModifiers`), on rural output, deposits and manufacture. For a burg the culture type is its own, so ways of life favor some trades and lack others.
+- **`multipliers`**: production factors by culture type, culture, state, religion, Köppen class, biome and zone, multiplied together (`getModifiers`), on rural output, deposits and manufacture. For a burg the culture type is its own, so ways of life favor some trades and lack others.
 
 ### Needs and wants
 
@@ -401,7 +401,7 @@ A constant at the edge of its range is a sign the range is too narrow.
 - **The surplus is real.** Markets buy every unit offered at a falling price, so much of what is made stays unsold. Spending, not supply, limits goods sold.
 - **No route, no trade.** The Routes layer explains most odd trade patterns.
 - **Economy regeneration redraws territories**, discarding hand-painted market cells; Production keeps them.
-- **Most edits apply on the next run.** Apply in the State budget dialog and the good editor offers that run at once.
+- **Most edits apply on the next run.** Apply in the State budget dialog and the good editor offers that run at once. The State budget dialog estimates its expenses and balance until then (`StateOrders.estimate`).
 - **A state's last orders can miss late taxes.** Taxes other states' final orders pay it after its turn count in what it collected, but stay in its treasury that day.
 - **Good values and deposits shape the map**, so retuning defaults can break seed-pinned tests.
 

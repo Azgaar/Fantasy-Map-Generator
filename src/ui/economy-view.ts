@@ -7,13 +7,13 @@ import { DEAL_KINDS, Deals } from "@/model/economy/deals";
 import { DEMAND_PRIORITY, DEMAND_TARGET_FACTORS } from "@/model/economy/demand";
 import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
-import { type Living, Prosperity, type ProsperityLevel } from "@/model/economy/prosperity";
+import { type Living, PROSPERITY_COLORS, Prosperity } from "@/model/economy/prosperity";
 import { StateOrders } from "@/model/economy/state-orders";
 import { Taxes } from "@/model/economy/taxes";
 import { Trade } from "@/model/economy/trade";
-import type { Burg } from "@/model/political/burgs-generator";
 import { Stability } from "@/model/political/stability";
 import { formatPrice, getDecima, getDistance } from "@/model/units";
+import type { Burg } from "@/types/burg";
 import type { Deal, DealKind, Good, Transaction } from "@/types/economy";
 import { wiki } from "@/utils/common-utils";
 import { Catalog, sentences, t } from "@/utils/i18n";
@@ -83,19 +83,6 @@ export const economyWikiButton = (id: string) =>
 
 /** Call once the button is in the page */
 export const bindEconomyWiki = (id: string) => ensureEl(id).addEventListener("click", () => wiki("Economy"));
-
-const PROSPERITY_COLORS: Record<ProsperityLevel, string> = {
-  Desolate: "#8a1f1f",
-  Destitute: "#a33",
-  Poor: "#b65e1f",
-  Modest: "#9a7a1a",
-  Comfortable: "#6a8a2a",
-  Thriving: "#3a8a3a",
-  Affluent: "#2a7a6a",
-  Opulent: "#2a5a9a",
-  Splendid: "#5a3a9a",
-  Peerless: "#8a2a8a"
-};
 
 export const prosperityLevel = (prosperity: number) => PROSPERITY_LEVEL_LABELS[Prosperity.getLevel(prosperity)];
 export const prosperityColor = (prosperity: number) => PROSPERITY_COLORS[Prosperity.getLevel(prosperity)];

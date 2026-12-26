@@ -15,8 +15,8 @@ import { round } from "@/utils/string-utils";
  * @param {Point[]} points - Array of points representing the positions of each cell
  */
 export const drawCellsValue = (data: unknown[], points: Point[]): void => {
-  select(Layers.get("debug").find()).selectAll("text").remove();
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find()).selectAll("text").remove();
+  select(Layers.get("controls").find())
     .selectAll("text")
     .data(data)
     .enter()
@@ -36,8 +36,8 @@ export const drawPolygons = (data: number[], grid: GridGraph): void => {
   const scheme = HeightmapColorSchemes.get(styles.heightmap.groups.landHeights.options.scheme);
 
   data = data.map(d => 1 - normalize(d, minimum, maximum));
-  select(Layers.get("debug").find()).selectAll("polygon").remove();
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find()).selectAll("polygon").remove();
+  select(Layers.get("controls").find())
     .selectAll("polygon")
     .data(data)
     .enter()
@@ -52,8 +52,8 @@ export const drawPolygons = (data: number[], grid: GridGraph): void => {
  * @param packedGraph - The packed graph object containing cell positions and routes
  */
 export const drawRouteConnections = (packedGraph: PackedGraph): void => {
-  select(Layers.get("debug").find()).select("#connections").remove();
-  const routes = select(Layers.get("debug").find()).append("g").attr("id", "connections").attr("stroke-width", 0.8);
+  select(Layers.get("controls").find()).select("#connections").remove();
+  const routes = select(Layers.get("controls").find()).append("g").attr("id", "connections").attr("stroke-width", 0.8);
 
   const points = packedGraph.cells.p;
   const links = packedGraph.cells.routes;
@@ -85,7 +85,12 @@ export const drawRouteConnections = (packedGraph: PackedGraph): void => {
  * @param {number} options.radius - Radius of the point
  */
 export const drawPoint = ([x, y]: [number, number], { color = "red", radius = 0.5 }): void => {
-  select(Layers.get("debug").find()).append("circle").attr("cx", x).attr("cy", y).attr("r", radius).attr("fill", color);
+  select(Layers.get("controls").find())
+    .append("circle")
+    .attr("cx", x)
+    .attr("cy", y)
+    .attr("r", radius)
+    .attr("fill", color);
 };
 
 /**
@@ -97,7 +102,7 @@ export const drawPoint = ([x, y]: [number, number], { color = "red", radius = 0.
  */
 export const drawPath = (points: [number, number][], { color = "red", width = 0.5 }): void => {
   const lineGen = line().curve(curveBundle);
-  select(Layers.get("debug").find())
+  select(Layers.get("controls").find())
     .append("path")
     .attr("d", round(lineGen(points) as string))
     .attr("stroke", color)

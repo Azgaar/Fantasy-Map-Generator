@@ -1,5 +1,6 @@
 import { easeSinIn, select, transition } from "d3";
 import { Controllers } from "@/controllers";
+import { eraName } from "@/data/id-labels";
 import { Development } from "@/model/society/development-generator";
 import { getArea, getAreaUnit } from "@/model/units";
 import { Layers } from "@/renderers/layers";
@@ -12,7 +13,7 @@ import {
 import { Csv } from "@/services/io/csv";
 import type { LegendItem } from "@/types/legend";
 import type { PackedGraph } from "@/types/packed-graph";
-import { eraLabel, eraName } from "@/ui/development-view";
+import { eraLabel } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { applyLineHighlighting } from "@/ui/dialog/highlighting";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";

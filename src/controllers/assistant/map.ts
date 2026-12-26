@@ -16,6 +16,7 @@ import {
   getPrecipitation
 } from "@/model/units";
 import { Layers } from "@/renderers/layers";
+import { frameRegion } from "@/renderers/region";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { ChangeRow, ChartRow, Chat, Choice, Widget } from "@/services/assistant/chats";
 import type { Tool } from "@/services/assistant/provider/answerer";
@@ -28,7 +29,6 @@ import { rn, si } from "@/utils/number-utils";
 import { getBounds } from "@/utils/path-utils";
 import { ProposalCard } from "./proposal-card";
 import { Proposals } from "./proposals";
-import { frameRegion } from "./region";
 
 // The open map as the Assistant sees it: identity, per-question context and tools
 
