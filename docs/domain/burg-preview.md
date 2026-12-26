@@ -46,6 +46,8 @@ kept until it changes, as tables make the links of all burgs.
 
 ## Gotchas
 
+- **Magna Urbis gives no picture to an Atlas page** (`noAtlas`), so the Atlas skips it rather than wait for the timeout. Once
+  the site can send its drawing, give it a `getAtlasLink` instead.
 - **Watabou City reads only `tags`.** Old links with switches (`walls=1&size=17`) still open, but always as a medium city.
 - **Some pages zoom by themselves** (`resetMessage`). Their frame takes the pointer, and the reset button sends them the
   message. Frames of all other pages are zoomed by the Burg Editor, those drawn on a `canvas` without a resize.

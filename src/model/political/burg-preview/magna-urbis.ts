@@ -22,6 +22,7 @@ class MagnaUrbisGenerator implements PreviewGenerator {
   readonly name = "Magna Urbis";
   readonly site = "magna-urbis.org";
   readonly canvas = true;
+  readonly noAtlas = true;
 
   /** About 1 KB. The part after # is not sent to any server */
   getLink(burg: Burg): string {

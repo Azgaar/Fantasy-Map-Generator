@@ -104,7 +104,7 @@ class AtlasRendererModule {
     const { type, id, title, burg } = atlas;
     const page = atlas.has("preview") ? await BurgPreview.get(burg!) : null;
     const svg = page?.generator?.getAtlasLink?.(page.frame);
-    const link = svg ?? page?.frame;
+    const link = page?.generator?.noAtlas ? undefined : (svg ?? page?.frame);
     const [preview, emblems] = await Promise.all([
       link ? this.getPreview(link, !!svg).catch(() => null) : null,
       this.drawEmblems(atlas, pictures.emblem),
