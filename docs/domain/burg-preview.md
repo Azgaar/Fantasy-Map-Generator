@@ -3,7 +3,7 @@
 A burg is drawn by an outside generator, opened by a link that describes the burg. All generators are used the same way:
 
 ```
-Burg Editor, Burgs Overview, Atlas  →  BurgPreview.get(burg)  →  PreviewGenerator  ←  Settlemaker, Watabou…
+Burg Editor, Burgs Overview, Atlas  →  BurgPreview.get(burg)  →  PreviewGenerator  ←  Settlemaker, Watabou, Magna Urbis…
 ```
 
 - `PreviewGenerator` ([`types/burg-preview.ts`](../../src/types/burg-preview.ts)) is the contract: a link for a burg, the
@@ -19,6 +19,7 @@ Burg Editor, Burgs Overview, Atlas  →  BurgPreview.get(burg)  →  PreviewGene
 | ---------------- | -------------------------------------------------------------------------------- |
 | `watabou.ts`     | The City, Village and Dwellings generators, a few tags each                      |
 | `settlemaker.ts` | A link with all that shapes the town: buildings, roads and water, up to 25 KB    |
+| `magna-urbis.ts` | A link with the buildings, climate and culture, and the ways of the shore, river and roads, about 1 KB |
 | `water-survey.ts`| The sea, lakes and rivers round a burg as the map draws them, in metres          |
 
 ## Settlemaker

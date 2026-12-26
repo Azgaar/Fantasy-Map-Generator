@@ -26,6 +26,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - State budget: expenses and balance are estimated as you edit
 - Burg preview: Settlemaker by _[barrulus](https://github.com/barrulus)_
 - Control points and other editing handles grow with zoom, set in the Style tab
+- Burg preview: Magna Urbis can be picked as the generator of a burg group
 - Fixed Watabou's cities size preview
 - Fixed a crash on maps with overlapping coastal points
 - Fixed origins editing in the culture and religion trees
