@@ -155,7 +155,7 @@ class SettlemakerGenerator implements PreviewGenerator {
   }
 
   private getApproach(way: number[]) {
-    const { p, h, r } = pack.cells;
+    const { p, g, r } = pack.cells;
     const km = options.map.units.distance.scale * (getKmInDistanceUnit() || 1);
     const reach = Math.max(APPROACH / km, 2 * grid.spacing);
     const [x, y] = p[way[0]];
@@ -163,7 +163,7 @@ class SettlemakerGenerator implements PreviewGenerator {
     const cells = end === -1 ? way : way.slice(0, end);
     const rivers = cells.map(cell => r[cell]).filter(Boolean);
     return {
-      relief: getRelief(cells.map(cell => heightToMeters(h[cell]))),
+      relief: getRelief(cells.map(cell => heightToMeters(grid.cells.h[g[cell]]))), // river erosion is not saved
       followsRiver: new Set(rivers).size < rivers.length
     };
   }

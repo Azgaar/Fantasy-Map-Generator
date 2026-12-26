@@ -42,3 +42,14 @@ it("exports rare burg previews without strips flattened by shoreline rounding", 
     expect(pieces.sort((a: number, b: number) => a - b)).toEqual(Object.keys(coastlineGeometry).map(Number));
   }
 });
+
+it("draws the same town once the map is loaded, though the file does not keep river erosion", async () => {
+  await generateMap({ seed: "settlemaker-1", template: "highIsland", points: 2000 });
+  const burgs = living(pack.burgs).filter((_, i) => i % 5 === 0);
+  const getLinks = () => Promise.all(burgs.map(burg => Settlemaker.getLink(burg)));
+  const links = await getLinks();
+  const loaded = Uint8Array.from(pack.cells.g, cell => grid.cells.h[cell]);
+  expect(loaded).not.toEqual(pack.cells.h);
+  pack.cells.h = loaded;
+  expect(await getLinks()).toEqual(links);
+});

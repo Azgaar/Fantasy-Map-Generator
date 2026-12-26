@@ -115,6 +115,22 @@ test("the pictures of one draw are taken once, and a late one does not replace a
   expect(shown).toHaveBeenCalledTimes(1);
 });
 
+test("a picture that could not be taken is tried again with the next frame", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  load.mockRejectedValueOnce(new Error("no memory"));
+  const shown = vi.fn();
+  document.getElementById("oceanCanvas")!.addEventListener("drawn", shown);
+  OceanCanvas.draw(ocean);
+  await settle();
+  expect(load).toHaveBeenCalledTimes(1);
+  expect(shown).not.toHaveBeenCalled();
+
+  OceanCanvas.paint();
+  await settle();
+  expect(load).toHaveBeenCalledTimes(2);
+  expect(shown).toHaveBeenCalledTimes(1);
+});
+
 test("an erased map leaves a sea without a coast, in the picture and in a copy of the map", async () => {
   OceanCanvas.draw(ocean);
   await settle();

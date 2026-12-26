@@ -680,6 +680,10 @@ class AtlasRendererModule {
 
   // The picture of a burg by its link
 
+  forgetPreview(): void {
+    this.preview = undefined;
+  }
+
   /** Rejects when the site is out of reach or lets no other site read it, null when the page draws nothing */
   private async getPreview(link: string, svg: boolean): Promise<Preview | null> {
     if (this.preview?.link !== link) this.preview = { link, picture: await this.loadPreview(link, svg) };

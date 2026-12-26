@@ -1081,7 +1081,9 @@ function enterAddStateMode(this: HTMLElement): void {
 
 function addState(this: SVGElement, event: MouseEvent): void {
   const [x, y] = getMapPoint(event);
-  const hadBurg = pack.cells.burg[Pack.findCell(x, y)!];
+  const cell = Pack.findCell(x, y)!;
+  const hadBurg = pack.cells.burg[cell];
+  const provinceId = pack.cells.province[cell];
   let stateId: number;
   try {
     stateId = States.add(x, y);
@@ -1093,6 +1095,7 @@ function addState(this: SVGElement, event: MouseEvent): void {
 
   if (!hadBurg) redrawEmblem("burg", pack.states[stateId].capital);
   redrawEmblem("state", stateId);
+  if (provinceId) redrawEmblem("province", provinceId); // it is gone if this was its only cell
   Layers.hide("provinces");
   Layers.draw("burgIcons", "labels", "routes", "states", "borders");
   statesTable.refresh();

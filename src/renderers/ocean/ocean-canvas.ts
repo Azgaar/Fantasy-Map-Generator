@@ -25,6 +25,7 @@ class OceanPainter implements CanvasDrawing {
   private vectors: string | null = null; // null for a sea without a coast
   private pictures: Picture[] = []; // all of the map and, once it is zoomed in, the part on screen in its sharpness
   private isStale = false; // the pictures are of what the ocean was before
+  private isFailed = false; // the last ones could not be taken, the next frame tries again
   private turn = 0; // pictures that are late give way to later ones
   private timer = 0;
   private outlines: MutationObserver | null = null;
@@ -64,7 +65,7 @@ class OceanPainter implements CanvasDrawing {
   /** A picture takes longer than a frame, so the sharp one waits for the camera to rest */
   paint(): void {
     this.show();
-    if (!this.isStale) this.schedule(SETTLE_MS);
+    if (!this.isStale || this.isFailed) this.schedule(SETTLE_MS);
   }
 
   /** Put the pictures where the camera is, the colour of the sea until there are any */
@@ -110,6 +111,7 @@ class OceanPainter implements CanvasDrawing {
   }
 
   private schedule(delay: number): void {
+    this.isFailed = false;
     window.clearTimeout(this.timer);
     this.timer = window.setTimeout(() => void this.takePictures(), delay);
   }
@@ -128,6 +130,7 @@ class OceanPainter implements CanvasDrawing {
         if (turn !== this.turn) return;
       }
     } catch (error) {
+      this.isFailed = turn === this.turn;
       return void log.error("Cannot draw the ocean", error);
     }
 

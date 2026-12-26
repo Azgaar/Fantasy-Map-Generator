@@ -95,8 +95,8 @@ const OPTIONAL: Record<AtlasType, AtlasPart[]> = {
   burg: []
 };
 
-const ROWS = 5; // of a list, and how many where there is room
-const MAX_ROWS = 8;
+const LIST_ROWS = 5; // and how many where there is room
+const MAX_LIST_ROWS = 8;
 const STANCES = ["Enemy", "Rival", "Ally", "Friendly", "Suzerain", "Vassal"];
 const BURG_FEATURES = {
   capital: t("Capital"),
@@ -470,7 +470,7 @@ export class Atlas {
 
   /** The first rows of a list, some of them for where there is room */
   private trim(rows: AtlasRow[]): AtlasRow[] {
-    return rows.slice(0, MAX_ROWS).map((row, i) => ({ ...row, spare: i >= ROWS }));
+    return rows.slice(0, MAX_LIST_ROWS).map((row, i) => ({ ...row, spare: i >= LIST_ROWS }));
   }
 
   private percent(share: number): string {

@@ -60,12 +60,18 @@ class AtlasExporterController {
         this.listEntities(this.id);
         void this.draw();
       },
-      onClose: () => {
-        const clear = () => null;
-        this.page = this.page.then(clear, clear);
-      }
+      onClose: () => this.clear()
     });
     void this.draw();
+  }
+
+  /** Forget the page and the picture of its burg, after the drawing under way */
+  private clear(): void {
+    const clear = () => {
+      AtlasRenderer.forgetPreview();
+      return null;
+    };
+    this.page = this.page.then(clear, clear);
   }
 
   private renderDialog(): void {
@@ -117,7 +123,10 @@ class AtlasExporterController {
     this.fitPreview();
 
     ensureEl(DIALOG_ID).addEventListener("change", ({ target }) => this.change(target as HTMLInputElement));
-    ensureEl("atlasPageRefresh").addEventListener("click", () => void this.draw());
+    ensureEl("atlasPageRefresh").addEventListener("click", () => {
+      this.clear();
+      void this.draw();
+    });
     ensureEl("atlasPageConfigure").addEventListener("click", () =>
       ensureEl("atlasPageSettings").toggleAttribute("hidden")
     );
@@ -152,8 +161,13 @@ class AtlasExporterController {
     );
     filter.style.display = type === "state" ? "none" : "";
 
+    const { cells } = pack;
+    const land = Array.from(cells.i).filter(cell => cells.h[cell] >= 20);
+    const owners = type !== "burg" && new Set(land.map(cell => cells[type][cell]));
     const isListed = (id: number) =>
-      id && (state === undefined || (type === "burg" ? pack.burgs : pack.provinces)[id].state === state);
+      id &&
+      (!owners || owners.has(id)) && // no land, no page
+      (state === undefined || (type === "burg" ? pack.burgs : pack.provinces)[id].state === state);
     const entities = MapEntities.collect(type, { located: true })
       .filter(({ ref }) => isListed(ref.id))
       .map(({ ref }) => new Option(MapEntities.getName(ref), String(ref.id), false, ref.id === id))
@@ -304,7 +318,8 @@ class AtlasExporterController {
         files.push(await this.toFile(await this.drawPage(type, +value), format));
         if (isCancelled) return null;
       }
-      return await this.bind(title, format, files);
+      const file = await this.bind(title, format, files);
+      return isCancelled ? null : file;
     } finally {
       Dialog.close(message.parentElement!.id);
     }

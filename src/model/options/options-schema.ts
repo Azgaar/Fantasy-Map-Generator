@@ -198,8 +198,8 @@ export const mapSchema = z.strictObject({
     width: positive,
     height: positive,
     points: positive,
-    sampling: z.enum(SAMPLINGS),
-    jitter: ratio.max(MAX_JITTER)
+    sampling: z.enum(SAMPLINGS), // the lattice the grid points sit on
+    jitter: ratio.max(MAX_JITTER) // how far a grid point may move off its lattice slot
   }),
   geography,
   climate,
@@ -277,20 +277,25 @@ export const mapSchema = z.strictObject({
       icon: z.string().optional()
     })
   ),
+  /** absent in older maps, which take the defaults */
   eras: z.preprocess(
     value => value ?? [],
     z.array(z.strictObject({ level: z.number().int().min(1).max(100), name: z.string().min(1) }))
   ),
+  /** a broken icon is dropped on its own, so it never costs the map its other icons; absent in older maps */
   customIcons: z.preprocess(value => {
     if (!Array.isArray(value)) return [];
     const valid = value.filter(icon => customIcon.safeParse(icon).success);
     if (valid.length < value.length) log.warn(`Dropped ${value.length - valid.length} invalid custom icon(s)`);
     return valid;
   }, z.array(customIcon)),
+  /** a broken good is dropped on its own; absent in older maps, which keep goods outside the settings */
   goods: z.preprocess(
     value => (Array.isArray(value) ? value.filter(item => good.safeParse(item).success) : []),
     z.array(good)
   ),
+  /** a biome's id is its place: a broken one is marked removed, never dropped; broken rules and types are dropped and their biome kept.
+   * The land and the water each need a biome. Absent in older maps, which keep biomes in a record */
   biomes: z.preprocess(
     value =>
       (Array.isArray(value) ? value : []).map((item, i): Biome => {
@@ -310,6 +315,7 @@ export const mapSchema = z.strictObject({
         return {
           ...rest,
           ...(z.array(z.enum(BIOME_TYPES)).min(1).safeParse(types).success && { types }),
+          // the land the biome is given at generation: one rule or another; null is an open bound
           ...(z
             .array(
               z.strictObject({
@@ -333,10 +339,12 @@ export const mapSchema = z.strictObject({
       return !set.length || (water > 0 && water < living.length);
     })
   ),
+  /** a broken base is dropped on its own; absent in older maps, which keep bases outside the settings */
   nameBases: z.preprocess(
     value => (Array.isArray(value) ? value.filter(item => nameBase.safeParse(item).success) : []),
     z.array(nameBase)
   ),
+  /** read at render time to build every feature outline */
   coastline: z.strictObject({
     enabled: z.boolean(),
     maxDepth: count,
@@ -390,6 +398,7 @@ export const optionsSchema = z.strictObject({
 
   /** how the app itself behaves: applied at once, generating nothing, describing no map */
   app: z.strictObject({
+    /** the map edit modes: while one is on, other editors, saving and regeneration stay off */
     mode: z
       .enum([
         "heightmap",

@@ -1291,13 +1291,17 @@ class StatesModule {
     diplomacy.push("x");
 
     const owned = new Set(stateCells);
+    const losing = new Set(stateCells.map(cell => cells.province[cell]));
     for (const cell of owned) {
       cells.state[cell] = i;
       cells.province[cell] = 0;
     }
     for (const burg of burgs) if (burg?.i && !burg.removed && owned.has(burg.cell)) burg.state = i;
-    for (const province of pack.provinces ?? [])
-      if (province.i && !province.removed && province.burg === capitalId) Burgs.seatProvince(province); // it left them
+    for (const province of pack.provinces ?? []) {
+      if (!province.i || province.removed) continue;
+      if (losing.has(province.i) && !cells.province.includes(province.i)) Provinces.remove(province.i);
+      else if (province.burg === capitalId) Burgs.seatProvince(province); // it left them
+    }
     capital.capital = 1;
     Burgs.changeGroup(capital, null);
 
