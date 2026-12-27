@@ -22,7 +22,7 @@ export interface Box {
   y1: number;
 }
 
-interface ViewportBounds extends Box {
+export interface ViewportBounds extends Box {
   scale: number;
 }
 

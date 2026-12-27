@@ -8,8 +8,8 @@ import { toggleAssistant } from "@/ui/assistant-bubble";
 import { Dialog } from "@/ui/dialog/dialog";
 import { Camera } from "@/ui/map/camera";
 
-vi.mock("@/renderers/layers", async () => ({
-  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
+vi.mock("@/renderers/layers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers/layers.testing")).layerLookup, draw: vi.fn() }
 }));
 vi.mock("@/ui/map/camera", () => ({
   Camera: { constrain: vi.fn(), setScale: vi.fn(), setTranslateExtent: vi.fn(), setScaleExtent: vi.fn() }

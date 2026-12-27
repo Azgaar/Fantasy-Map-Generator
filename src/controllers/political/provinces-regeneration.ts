@@ -1,6 +1,6 @@
 import { Provinces } from "@/model/political/provinces-generator";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { unfog } from "@/renderers/overlays/fogging";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, refreshEditors } from "@/ui/dialog/dialog-helpers";

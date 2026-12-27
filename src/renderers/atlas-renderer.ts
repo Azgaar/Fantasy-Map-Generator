@@ -1,4 +1,5 @@
 // Draws the pages of the atlas: a page is one HTML string with its own styles
+
 import { group, interpolateOrRd, interpolateYlGnBu, lab, least, line, max, rollups, scaleLinear, sum, ticks } from "d3";
 import { GOODS_ICON_SET } from "@/data/goods";
 import { ATLAS_LABELS, eraName, PROSPERITY_LEVEL_LABELS } from "@/data/id-labels";
@@ -23,18 +24,18 @@ import { BurgPreview } from "@/model/political/burg-preview/burg-preview";
 import { Development } from "@/model/society/development-generator";
 import { Dates } from "@/model/story/dates";
 import { convertTemperature, getArea, getAreaUnit, getCellPopulation, getDistance, getHeight } from "@/model/units";
-import type { Region } from "@/services/io/export";
 import type { Emblem } from "@/types/emblems";
+import type { Region } from "@/types/global";
 import { getBase64 } from "@/utils/file-utils";
 import { t } from "@/utils/i18n";
 import { distanceSquared, minmax, rn, si } from "@/utils/number-utils";
 import { getIsolines } from "@/utils/path-utils";
 import { capitalize, escapeHtml } from "@/utils/string-utils";
-import { goodBadge } from "./draw-goods";
-import { getTemperatureColor } from "./draw-temperature";
 import { Hatches } from "./hatches";
-import { HeightmapColorSchemes } from "./heightmap/heightmap-color-schemes";
-import { buildFillPaths } from "./isoline-fills";
+import { goodBadge } from "./layers/draw-goods";
+import { getTemperatureColor } from "./layers/draw-temperature";
+import { HeightmapColorSchemes } from "./layers/heightmap/heightmap-color-schemes";
+import { buildFillPaths } from "./layers/isoline-fills";
 import { getEraColor } from "./overlays/development-overlay";
 import { frameRegion } from "./region";
 import { addDefinitions, loadSvgPicture } from "./svg-picture";

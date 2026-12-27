@@ -14,8 +14,8 @@ import {
   regimentContent,
   regimentTransform,
   updateRegimentIcon
-} from "@/renderers/draw-military";
-import { Layers } from "@/renderers/layers";
+} from "@/renderers/layers/draw-military";
+import { Layers } from "@/renderers/layers/layers";
 import { speak } from "@/services/speech";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteButton, refreshEditors, speakButton } from "@/ui/dialog/dialog-helpers";

@@ -3,7 +3,7 @@ import { Controllers } from "@/controllers";
 import { ENTITY_TYPES, type EntityRef, MapEntities } from "@/model/map-entities";
 import { Options } from "@/model/options/options-model";
 import { type NoteEntry, Notes } from "@/model/story/notes";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { fonts } from "@/services/fonts";
 import { Csv } from "@/services/io/csv";

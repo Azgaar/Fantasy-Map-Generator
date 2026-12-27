@@ -1,7 +1,7 @@
 // The Heightmap Move tool's selection on #controls: border, marquee and the floating copy being dragged
 
 import { Grid } from "@/model/graph/grid-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import type { Point } from "@/types/global";
 import { addStyle } from "@/utils/node-utils";
 

@@ -12,6 +12,11 @@ Check out [Dev board](https://github.com/users/Azgaar/projects/3/views/1?sumFiel
 
 Current version of the Fantasy Map Generator is the latest `master` branch. You can download it here: https://github.com/Azgaar/Fantasy-Map-Generator/archive/refs/heads/master.zip. Also see [the wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Q&A#can-i-use-the-generator-offline).
 
+**[1.164.1](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.164.1) - 2026-12-28**:
+
+- Labels rendered on the GPU for faster zoom and pan
+- State halo: faster rendering, enabled by default
+
 **[1.164.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.164.0) - 2026-12-26**:
 
 - Faster zoom: relief, ocean, icons and markers are drawn on the GPU

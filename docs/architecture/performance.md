@@ -39,9 +39,19 @@ reflow. **Minimising element count is the single biggest rendering lever.**
   scales, `quadtree`).
 - **Fewer, bigger paths.** Merge adjacent same-valued cells into a few region polygons /
   isolines instead of one path per cell.
+- **But a dashed path is cut into dashes whole**, in every frame, however little of it is in view. The borders of a 100k
+  map as one path took 8 of the 19 ms of GPU time a frame. Give each line its own path, so those out of view are
+  skipped; in one group their opacity and filter still apply to all of them at once.
+- **A clip path per shape is dear, one mask for all of them is not.** The state halos, each clipped by its state, took 3 ms
+  of GPU time a frame on a 100k map, and up to 13 in some styles. As the states in a darker color under one mask of all
+  their borders (`draw-states.ts`) they take about 1.
 - **Reuse, don't duplicate.** Define a glyph once in `<defs>` and stamp it with
   `<use href>`; share gradients, filters, and clip-paths by id. The DOM keeps one
   definition, not N copies.
+- **No svg text on the map.** Chrome caches letters per angle and scale, so in a zoom every letter is drawn anew in each
+  frame: labels took up to 600 ms a frame on a 100k map. They are [drawn on a canvas](./map-layers.md#labels).
+- **A `<g>` with `display: none` still has its text laid out**, at every new scale: Chrome keeps the group as a hidden
+  container. Hide the `text` elements, or the whole `<svg>`.
 - **Many copies of a few drawings go on a canvas**: see [canvas layers](./map-layers.md#canvas-layers).
 - **Off costs nothing.** A hidden layer is hidden with `display: none` on its group and its content
   is dropped, not kept as thousands of hidden nodes — the registry does both. Only content that is

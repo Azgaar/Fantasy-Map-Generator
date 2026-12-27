@@ -882,7 +882,11 @@ Pick Ink, Cinderwood or Frostbite in the preset select at the top of the Style t
 
 ### What do Quality, Balance and Speed change?
 
-They are Performance presets in the Options tab. Quality looks best; Speed is fastest, as it hides state halos and redraws the map only after you stop zooming; Balance sits between. They change only the display, not the map
+They are Performance presets in the Options tab. Quality looks best; Speed is fastest, as it redraws the map only after you stop zooming; Balance sits between. They change only the display, not the map
+
+### How do I remove the glow along state borders?
+
+In the Style tab select the States element and untick States halo
 
 ### How do i customize heightmap color?
 

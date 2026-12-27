@@ -2,7 +2,7 @@ import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
 import type { Marker } from "@/model/story/markers-generator";
 import { Markers } from "@/model/story/markers-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";
 import { getMapPoint } from "@/ui/map/map-pointer";

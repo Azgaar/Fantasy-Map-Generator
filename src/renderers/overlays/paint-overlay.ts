@@ -1,5 +1,5 @@
 import { Pack } from "@/model/graph/pack-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import type { PackedGraph } from "@/types/packed-graph";
 
 interface PaintOverlayValue {

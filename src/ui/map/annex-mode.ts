@@ -1,7 +1,7 @@
 // Map mode shared by the states and provinces editors: click the annexing entity, then the ones it absorbs
 import { select } from "d3";
 import { Pack } from "@/model/graph/pack-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { ensureEl } from "@/utils/node-utils";

@@ -1,10 +1,11 @@
 import { select } from "d3";
 import { Options } from "@/model/options/options-model";
-import { fitLegendBox } from "@/renderers/draw-legend";
 import { FeatureMasks } from "@/renderers/feature-masks";
-import { getFrameCover } from "@/renderers/frame/draw-frame";
-import { Layers } from "@/renderers/layers";
+import { getFrameCover } from "@/renderers/layers/frame/draw-frame";
+import { Layers } from "@/renderers/layers/layers";
+import { fitLegendBox } from "@/renderers/layers/legend/draw-legend";
 import { viewport } from "@/renderers/viewport/viewport";
+import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { Camera } from "@/ui/map/camera";
 import { findEl } from "@/utils/node-utils";
 
@@ -68,6 +69,7 @@ export function setViewport(width: number, height: number): void {
   Layers.setCamera(viewport); // a canvas takes the size of the window
   Layers.draw("scaleBar", "frame");
   fitLegendBox();
+  ViewportLayers.schedule(); // a larger window shows more of the map
 }
 
 /**

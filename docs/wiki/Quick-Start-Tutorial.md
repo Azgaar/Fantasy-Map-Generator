@@ -78,7 +78,7 @@ Interface settings:
 * _Azgaar Assistant_: show or hide the call bubble in the bottom right corner. The Assistant answers questions about using the Generator. Connect your own AI key or local model to ask about the open map and get note and name changes proposed for you to apply.
 * _Viewport size_: the size of the map window on screen in pixels. The button on the left fits it back to the browser window.
 * _Zoom extent_: minimal and maximal zoom levels. Click on the button on the right to restore the default values.
-* _Performance_: a rendering preset trading visual quality for speed. Pick _Speed_ if the map feels slow. The cog button opens the detailed settings: shape rendering, state halos and redraw on zoom, each set on its own.
+* _Performance_: a rendering preset trading visual quality for speed. Pick _Speed_ if the map feels slow. The cog button opens the detailed settings: shape rendering and redraw on zoom, each set on its own.
 * _Language_: the interface language (English, Russian, Ukrainian, German, French, Spanish, Portuguese (Portugal and Brazil), Italian, Dutch, Polish, Czech, Hungarian, Swedish, Danish, Afrikaans, Turkish, Indonesian, Vietnamese, Thai, Chinese (Simplified), Japanese and Korean). It applies after a page reload. Map names and notes are not translated.
 
 Below the tables, the _Configure_ row has four buttons. _Climate_ opens the climate and globe position dialog (see the next section). _Lore_ opens the Lore Editor, where you name the map, set the current year and era (used to date state history and battle reports) and write a description of the world. _Advanced_ opens the Advanced Options dialog (see below). _Reset_ cancels all user changes and refreshes the page; it asks for confirmation first.

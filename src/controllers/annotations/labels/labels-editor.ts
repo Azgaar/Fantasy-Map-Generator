@@ -9,11 +9,11 @@ import type { Point } from "@/model/graph/voronoi";
 import { MapEntities } from "@/model/map-entities";
 import { Names } from "@/model/society/names/names-generator";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
-import { createLabelArc } from "@/renderers/labels/label-arc";
-import { getLabelPath } from "@/renderers/labels/label-markup";
-import type { LabelData } from "@/renderers/labels/labels";
-import { getSceneLabel, redrawLabel } from "@/renderers/labels/labels-renderer";
-import { Layers } from "@/renderers/layers";
+import { createLabelArc } from "@/renderers/layers/labels/label-arc";
+import { getLabelPath } from "@/renderers/layers/labels/label-markup";
+import type { LabelData } from "@/renderers/layers/labels/labels";
+import { MapLabels } from "@/renderers/layers/labels/map-labels";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
 import { Tooltip } from "@/ui/hover-tooltip";
@@ -34,12 +34,10 @@ function open(type: LabelType, id: number): void {
   Dialog.closeAll(".stable");
   Layers.show("labels");
 
-  const textEl = Layers.get("labels")
-    .find()
-    ?.querySelector<SVGTextElement>(`text[data-label-type='${type}'][data-id='${id}']`);
+  const textEl = Layers.findElement(`${type}Label${id}`);
   if (!textEl) return;
 
-  const cachedLabel = getSceneLabel(type, id);
+  const cachedLabel = MapLabels.get(type, id);
   if (!cachedLabel) return;
   label = { ...cachedLabel }; // the editor owns its copy and hands it back to the renderer on every change
 
@@ -345,9 +343,10 @@ function dragLabel(this: SVGElement, event: D3DragEvent<SVGGElement, unknown, un
   event.on("drag", (dragEvent: D3DragEvent<SVGGElement, unknown, unknown>) => {
     label.dx = rn(dx0 + dragEvent.x, 2);
     label.dy = rn(dy0 + dragEvent.y, 2);
-    const transform = `translate(${label.dx}, ${label.dy})`;
-    this.setAttribute("transform", transform);
-    select(Layers.get("controls").find()).select("#controlPoints").attr("transform", transform);
+    MapLabels.redraw(label);
+    select(Layers.get("controls").find())
+      .select("#controlPoints")
+      .attr("transform", `translate(${label.dx}, ${label.dy})`);
   });
 
   event.on("end", () => applyLabelChanges());
@@ -542,13 +541,12 @@ function applyLabelChanges(): void {
   if (!entity) return;
 
   entity.label = getLabelOverride();
-  redrawLabel(label);
-  makeLabelDraggable(label.id);
+  MapLabels.redraw(label);
   updateControls();
 }
 
 function makeLabelDraggable(id: string): void {
-  select<SVGElement, unknown>(`#${id}`)
+  select<SVGElement, unknown>(Layers.findElement(id) as SVGElement)
     .call(drag<SVGElement, unknown>().on("start", dragLabel))
     .classed("draggable", true);
 }
@@ -558,7 +556,7 @@ function resetSelectedLabel(): void {
   Labels.reset(type, entityId);
 
   Layers.draw("labels");
-  label = { ...(getSceneLabel(type, entityId) ?? label) };
+  label = { ...(MapLabels.get(type, entityId) ?? label) };
   makeLabelDraggable(label.id);
   selectLabelGroup(label.group);
   updateValues();

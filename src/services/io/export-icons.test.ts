@@ -6,12 +6,12 @@ import { viewport } from "@/renderers/viewport/viewport";
 import "@/model/political/burgs-generator"; // the models own the set definitions the export resolves ids against
 import "@/model/economy/goods-generator";
 import "@/model/physical/relief-generator";
-import "@/renderers/icons/relief-icons"; // registers the relief an export draws
+import "@/renderers/layers/icons/relief-icons"; // registers the relief an export draws
 import { ExportMap } from "./export";
 
-vi.mock("@/renderers/layers", async () => ({
+vi.mock("@/renderers/layers/layers", async () => ({
   Layers: {
-    ...(await import("@/renderers/layers.testing")).layerLookup,
+    ...(await import("@/renderers/layers/layers.testing")).layerLookup,
     isOn: (id: string) => id === "relief",
     toSvg: () => Object.assign(document.getElementById("map")!.cloneNode(true), { id: "fantasyMap" }),
     draw: vi.fn()

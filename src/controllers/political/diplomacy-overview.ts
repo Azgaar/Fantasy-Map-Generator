@@ -5,7 +5,7 @@ import { Pack } from "@/model/graph/pack-generator";
 import type { State } from "@/model/political/states-generator";
 import { States } from "@/model/political/states-generator";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { removeRelationsMark, showRelations } from "@/renderers/overlays/diplomacy";
 import { Csv } from "@/services/io/csv";
 import { Dialog } from "@/ui/dialog/dialog";

@@ -49,9 +49,9 @@ import { Notes } from "@/model/story/notes";
 import { Styles } from "@/model/styles/styles";
 import { getHeightUnitRatio, heightToMeters } from "@/model/units";
 import { Hatches } from "@/renderers/hatches";
-import { getContourInterval } from "@/renderers/heightmap/heightmap-contours";
-import { getGroupStyle } from "@/renderers/labels/label-groups";
-import { Layers, type LayersState } from "@/renderers/layers";
+import { getContourInterval } from "@/renderers/layers/heightmap/heightmap-contours";
+import { getGroupStyle } from "@/renderers/layers/labels/label-groups";
+import { Layers, type LayersState } from "@/renderers/layers/layers";
 import { Csv } from "@/services/io/csv";
 import { StylePresetsService } from "@/services/style-presets";
 import { compareVersions } from "@/services/versioning";
@@ -212,6 +212,7 @@ class MapUpdateService {
     if (isOlderThan("1.163.1")) this.v1_163_1();
     if (isOlderThan("1.163.2")) this.v1_163_2();
     if (isOlderThan("1.164.0")) this.v1_164_0();
+    if (isOlderThan("1.165.0")) this.v1_165_0();
   }
 
   // v1.163.0 moved the biomes from their record into the settings
@@ -2649,6 +2650,17 @@ class MapUpdateService {
     if (!layers) return;
     layers.order = layers.order.map(id => (id === "debug" ? "controls" : id));
     data[50] = JSON.stringify(layers);
+  }
+
+  private v1_165_0(): void {
+    const { data } = this;
+    // v1.165.0 draws labels on a canvas: their groups have no filter
+    const record = data[48] ? safeParseJSON(data[48]) : undefined;
+    if (!record?.labels?.groups) return;
+    for (const { attrs } of Object.values<{ attrs?: Record<string, unknown> }>(record.labels.groups)) {
+      delete attrs?.filter;
+    }
+    data[48] = JSON.stringify(record);
   }
 
   /** v1.152.0 replaced the pipe-delimited settings string, the options in it and the coordinates record with one object */

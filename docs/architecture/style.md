@@ -52,7 +52,7 @@ mirrors the DOM tree: every `groups` entry addresses one `data-group` child of i
   "states": {
     "groups": {
       "statesBody": { "attrs": { "opacity": 0.4 } },
-      "statesHalo": { "attrs": { "stroke-width": 10, "filter": "blur(3.5px)" } }
+      "statesHalo": { "attrs": { "stroke-width": 8, "filter": "blur(3px)" }, "options": { "render": true } }
     }
   },
   "burgIcons": {
@@ -85,9 +85,8 @@ mirrors the DOM tree: every `groups` entry addresses one `data-group` child of i
   `labels.resizeOnZoom` and `markers.options.rescale` were retired with v1.154.
   An `options` size (`markets.options.iconSize`, `military.options.boxSize`) is a renderer
   input, not a font; the regiment font follows the box.
-- **A zoom-derived attr keeps its base in the store.** The zoom writes what it derives — the halo
-  `stroke-width` scaled to the viewport, the coordinates `font-size` on redraw — over the stored
-  base; the store never holds the derived value.
+- **A zoom-derived attr keeps its base in the store.** The coordinates `font-size` and the width and blur
+  of the states halo are written over the stored base; the store never holds the derived value.
 - `attrs` and `options` are the store's convention, not the UI's: the form flattens them and renders
   every `groups` entry as a card — a user group's entries drive the group select, a fixed group's
   entries render inline.
@@ -173,11 +172,9 @@ StyleWriter.writeAttr(path); // set or remove the one attribute at [element, …
   stands in as the template.
 - **`write` skips `options`** — they are renderer inputs. Renderers read `styles.<element>.options`
   directly when they draw (`draw-grid` reads `styles.grid.options`, `draw-legend` the columns).
-- **`writeAttr` is the edit path.** The zoom (`Camera.settle`) rewrites a few attrs on every
-  zoom step — the states halo `stroke-width` — so rewriting a whole layer after
-  one edit would snap those back to the stored value. An edit writes exactly one attribute;
-  `StyleWriter.write` of whole elements is the preset-apply and load path, and both are followed by
-  `Camera.settle`.
+- **`writeAttr` is the edit path.** An edit writes exactly one attribute; `StyleWriter.write` of whole
+  elements is the preset-apply and load path, and both are followed by `Camera.settle`, as the zoom
+  sizes some layers.
 - **Defs resources are renderer-owned.** The vignette mask rect and the heightmap colour schemes
   are shaped from the store by their renderer's applier (`applyVignetteOptions`,
   `HeightmapColorSchemes.ensure`), called after a wholesale `set`.
@@ -327,7 +324,7 @@ above it — and falls back to the store convention:
 
 The declared ones: `draw` on an attr whose renderer bakes it into the drawing (the grid, rulers,
 ocean waves and scale bar attrs, the legend and coordinates fonts, a label group's typography); `zoom`
-on an attr the zoom derives from (the halo width): written, then the zoom re-run;
+on what the zoom derives sizes from (`zoomSize`, the states halo): the zoom is re-run;
 `regenerateRelief` for the relief icons (the icon size is a plain `draw`—it is a render multiplier).
 A vignette option takes the
 same `draw`: the renderer reshapes the defs mask and redraws the layer.

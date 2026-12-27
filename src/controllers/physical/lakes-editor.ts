@@ -5,7 +5,7 @@ import { type Feature, Features, LAKE_SUBTYPES } from "@/model/physical/features
 import { Styles } from "@/model/styles/styles";
 import { Tags } from "@/model/tags";
 import { getArea, getAreaUnit, getHeight } from "@/model/units";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
 import { toast } from "@/ui/toasts";

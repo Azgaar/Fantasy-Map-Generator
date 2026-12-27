@@ -1,9 +1,9 @@
 import { interpolateTurbo } from "d3";
 import { Development } from "@/model/society/development-generator";
-import { Layers } from "@/renderers/layers";
+import { buildFillPaths } from "@/renderers/layers/isoline-fills";
+import { Layers } from "@/renderers/layers/layers";
 import { findEl } from "@/utils/node-utils";
 import { getIsolines } from "@/utils/path-utils";
-import { buildFillPaths } from "../isoline-fills";
 
 const overlayId = "developmentOverlay";
 

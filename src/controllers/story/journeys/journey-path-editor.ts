@@ -5,7 +5,7 @@ import type { CellKind } from "@/model/story/journeys/journeys-generator";
 import { Journeys } from "@/model/story/journeys/journeys-generator";
 import type { TransportDomain } from "@/model/story/journeys/transports-generator";
 import { Transports } from "@/model/story/journeys/transports-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import type { Journey, JourneyPoint, JourneySegment } from "@/types/journey";
 import { Dialog } from "@/ui/dialog/dialog";
 import { getMapPoint } from "@/ui/map/map-pointer";

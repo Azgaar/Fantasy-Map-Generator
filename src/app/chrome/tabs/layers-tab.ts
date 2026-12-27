@@ -2,8 +2,8 @@
 
 import { Controllers } from "@/controllers";
 import { LAYER_TOGGLES, underlineHotkey } from "@/data/layer-labels";
-import type { LayerId } from "@/renderers/layers";
-import { Layers } from "@/renderers/layers";
+import type { LayerId } from "@/renderers/layers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { isCtrlClick } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";

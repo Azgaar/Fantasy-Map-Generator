@@ -4,13 +4,18 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Pack } from "@/model/graph/pack-generator";
 import type { State } from "@/model/political/states-generator";
 import { Events } from "@/model/story/events";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { toast } from "@/ui/toasts";
 import { DiplomacyEditor } from "./diplomacy-editor";
 
-vi.mock("@/renderers/layers", async () => ({
-  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, show: vi.fn(), hide: vi.fn(), draw: vi.fn() }
+vi.mock("@/renderers/layers/layers", async () => ({
+  Layers: {
+    ...(await import("@/renderers/layers/layers.testing")).layerLookup,
+    show: vi.fn(),
+    hide: vi.fn(),
+    draw: vi.fn()
+  }
 }));
 vi.mock("@/utils/path-utils", async importOriginal => ({
   ...(await importOriginal<typeof import("@/utils/path-utils")>()),

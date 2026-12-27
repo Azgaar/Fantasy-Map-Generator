@@ -9,8 +9,8 @@ import { Relief } from "@/model/physical/relief-generator";
 import { Styles } from "@/model/styles/styles";
 import { stylesSchema } from "@/model/styles/styles-schema";
 import { getHeightUnitRatio, heightToMeters } from "@/model/units";
-import { getContourInterval } from "@/renderers/heightmap/heightmap-contours";
-import { type LayerId, Layers } from "@/renderers/layers";
+import { getContourInterval } from "@/renderers/layers/heightmap/heightmap-contours";
+import { type LayerId, Layers } from "@/renderers/layers/layers";
 import type { StylesData } from "@/types/styles";
 import { toColorHex } from "@/utils/color-utils";
 import { isImageIcon } from "@/utils/file-utils";
@@ -589,8 +589,7 @@ class StylesUpdateService {
         "font-style": this.oneOf(bag["font-style"], FONT_STYLE_VALUES),
         "font-weight": this.oneOf(this.numOr(bag["font-weight"], null), FONT_WEIGHTS),
         "text-decoration": this.oneOf(bag["text-decoration"], TEXT_DECORATION_VALUES),
-        style: this.labelStyleFromLegacy(bag),
-        filter: this.strOr(bag.filter, null)
+        style: this.labelStyleFromLegacy(bag)
       }
     };
   }
@@ -792,6 +791,7 @@ class StylesUpdateService {
     if (military?.attrs) delete military.attrs["font-size"];
     const labels = this.asNode(root.labels);
     if (labels) delete labels.attrs; // the zoom sets the layer font the groups size from
+    for (const group of Object.values(labels?.groups ?? {})) delete this.asNode(group)?.attrs?.filter; // a canvas has none
     toAttr(root.coordinates, "fontSize", "font-size", px);
     toAttr(root.rulers, "fontSize", "font-size", px);
     toAttr(root.legend, "fontSize", "font-size", px);

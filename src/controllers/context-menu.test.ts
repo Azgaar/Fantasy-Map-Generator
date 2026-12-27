@@ -5,8 +5,8 @@ const mocks = vi.hoisted(() => ({
   openEditor: vi.fn((_element: Element) => true),
   reveal: vi.fn()
 }));
-vi.mock("@/renderers/layers", async () => ({
-  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => true }
+vi.mock("@/renderers/layers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers/layers.testing")).layerLookup, isOn: () => true }
 }));
 vi.mock("@/ui/map/reveal", () => ({ openEntity: () => undefined, revealEntity: mocks.reveal }));
 vi.mock("@/ui/map/viewbox-events", () => ({ openEditor: mocks.openEditor }));

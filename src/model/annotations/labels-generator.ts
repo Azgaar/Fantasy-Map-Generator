@@ -1,4 +1,4 @@
-import type { LayerId } from "@/renderers/layers";
+import type { LayerId } from "@/renderers/layers/layers";
 import type { Point } from "@/types/global";
 import { safeParseJSON } from "@/utils/string-utils";
 import { requireOneOf } from "@/utils/validation-utils";

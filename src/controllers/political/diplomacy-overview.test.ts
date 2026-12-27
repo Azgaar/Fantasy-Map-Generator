@@ -8,9 +8,9 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { dialogButton } from "@/ui/dialog/dialog-testing";
 import { DiplomacyOverview } from "./diplomacy-overview";
 
-vi.mock("@/renderers/layers", async () => ({
+vi.mock("@/renderers/layers/layers", async () => ({
   Layers: {
-    ...(await import("@/renderers/layers.testing")).layerLookup,
+    ...(await import("@/renderers/layers/layers.testing")).layerLookup,
     show: vi.fn(),
     hide: vi.fn(),
     draw: vi.fn(),

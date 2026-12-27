@@ -5,19 +5,20 @@ import { type IconSetId, IconSets } from "@/model/icon-sets";
 import { Icons } from "@/model/icons";
 import { Rivers } from "@/model/physical/river-generator";
 import { getCellPopulation, getFriendlyHeight } from "@/model/units";
-import { renderEmblemDefinitions } from "@/renderers/draw-emblems";
-import { drawFlowLines } from "@/renderers/draw-flows";
-import { drawScaleBar } from "@/renderers/draw-scalebar";
 import { FeatureMasks } from "@/renderers/feature-masks";
-import { drawFrame, getFrameCover } from "@/renderers/frame/draw-frame";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
-import { Layers } from "@/renderers/layers";
+import { renderEmblemDefinitions } from "@/renderers/layers/draw-emblems";
+import { drawFlowLines } from "@/renderers/layers/draw-flows";
+import { drawScaleBar } from "@/renderers/layers/draw-scalebar";
+import { sizeHalo } from "@/renderers/layers/draw-states";
+import { drawFrame, getFrameCover } from "@/renderers/layers/frame/draw-frame";
+import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
+import { Layers } from "@/renderers/layers/layers";
 import { type View, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
-import type { Point } from "@/types/global";
+import type { Point, Region } from "@/types/global";
 import { showError } from "@/ui/error-dialog";
 import { toast } from "@/ui/toasts";
 import { unique } from "@/utils/array-utils";
@@ -54,16 +55,6 @@ interface GetMapURLOptions {
   region?: Region;
   hidden?: string; // selector of what to leave out
   noViewbox?: boolean; // accepted by some callers (view-3d); currently unused here
-}
-
-/** A map-space box drawn into an image of the given pixel size */
-export interface Region {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  width: number;
-  height: number;
 }
 
 async function exportToSvg(): Promise<void> {
@@ -379,6 +370,7 @@ function setZoomSizes(root: ParentNode, scale: number): void {
       .find(root)
       ?.setAttribute("font-size", `${zoomFontSize(layer, scale)}px`);
   }
+  sizeHalo(Layers.get("states").find(root, "statesHalo"), scale);
   const rulers = Layers.get("rulers").find(root);
   rulers?.style.setProperty("--px", `${1 / scale}px`);
   for (const points of rulers?.querySelectorAll<SVGGElement>(".rulerPoints") ?? [])
@@ -427,7 +419,6 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     if (hidden) clone.selectAll(hidden).remove();
     if (noLabels) {
       clone.selectAll('[data-layer="labels"] [data-label-type]').remove();
-      clone.selectAll("#textPaths [data-label-type]").remove();
       clone.selectAll('[data-layer="burgIcons"] [data-group="icons"]').remove();
     }
     if (noWater) {
@@ -545,8 +536,6 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
 
     const fogMask = cloneEl.getElementById("fog");
     if (!fogMask?.querySelector("path")) fogMask?.remove(); // the fog mask is unused until an area is revealed
-    if (!Layers.get("states").find(cloneEl)) cloneEl.getElementById("statePaths")?.remove(); // removed unused statePaths
-    if (!Layers.get("labels").find(cloneEl)) cloneEl.getElementById("textPaths")?.remove(); // removed unused textPaths
 
     // add military style
     if (Layers.get("military").find(cloneEl)) {

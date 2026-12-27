@@ -1,4 +1,4 @@
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { createEl } from "@/utils/node-utils";
 
 const SVG_NS = "http://www.w3.org/2000/svg";

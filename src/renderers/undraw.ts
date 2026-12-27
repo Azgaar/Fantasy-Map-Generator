@@ -1,9 +1,9 @@
 // Clearing the map: everything drawn for the previous world has to go before the next one is drawn.
 // A leaf on purpose - the editors that erase a map must not have to pull in the whole app lifecycle
 
-import { removeLakeEmbellishments } from "@/renderers/draw-lakes";
-import { Layers } from "@/renderers/layers";
-import { legendPositions } from "@/renderers/legend-positions";
+import { Legends } from "@/model/annotations/legends";
+import { removeLakeEmbellishments } from "@/renderers/layers/draw-lakes";
+import { Layers } from "@/renderers/layers/layers";
 import { unfog } from "@/renderers/overlays/fogging";
 import { ensureEl } from "@/utils/node-utils";
 
@@ -14,5 +14,5 @@ export function undraw(): void {
   removeLakeEmbellishments();
   ensureEl("coas").innerHTML = ""; // auto-generated emblems are re-created on demand
   unfog();
-  legendPositions.releaseAll(); // the boxes of the next map stack afresh
+  Legends.releasePositions(); // the boxes of the next map stack afresh
 }

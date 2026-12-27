@@ -2,9 +2,9 @@
 import { drag, select } from "d3";
 import { Controllers } from "@/controllers";
 import type { LabelType } from "@/model/annotations/labels-generator";
-import { dragLegendBox, legendBoxFromEvent } from "@/renderers/draw-legend";
-import { Layers } from "@/renderers/layers";
-import { LegendBoxes } from "@/renderers/legend-boxes";
+import { Layers } from "@/renderers/layers/layers";
+import { dragLegendBox, legendBoxFromEvent } from "@/renderers/layers/legend/draw-legend";
+import { LegendBoxes } from "@/renderers/layers/legend/legend-boxes";
 import type { Deal } from "@/types/economy";
 import { StatusLine } from "@/ui/status-line";
 import { debounce } from "@/utils/common-utils";

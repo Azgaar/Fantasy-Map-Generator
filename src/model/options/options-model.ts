@@ -121,9 +121,10 @@ class OptionsModel {
         notesPinned: false,
         emblems: { showAll: false, shape: "culture" },
         labels: { showAll: false },
+        legends: {},
         climate: { mode: "date" },
         heightmapEditor: { renderOcean: false, showDrainage: false, allowErosion: true },
-        performance: { shapeRendering: "optimizeSpeed", stateHalos: false, viewportRedraw: "continuous" }, // "balance"
+        performance: { shapeRendering: "optimizeSpeed", viewportRedraw: "continuous" }, // "balance"
         onLoad: "random",
         debug: [],
         language: "",

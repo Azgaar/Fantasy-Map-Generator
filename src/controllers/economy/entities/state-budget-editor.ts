@@ -15,8 +15,8 @@ import {
   type TariffRule
 } from "@/model/political/states-generator";
 import { formatPrice } from "@/model/units";
-import { stateEmblemIcon } from "@/renderers/draw-emblems";
-import { goodBadge } from "@/renderers/draw-goods";
+import { stateEmblemIcon } from "@/renderers/layers/draw-emblems";
+import { goodBadge } from "@/renderers/layers/draw-goods";
 import type { Good } from "@/types/economy";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";

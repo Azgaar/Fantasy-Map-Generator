@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/renderers/layers", async () => ({
-  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, show: vi.fn(), draw: vi.fn() }
+vi.mock("@/renderers/layers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers/layers.testing")).layerLookup, show: vi.fn(), draw: vi.fn() }
 }));
-vi.mock("@/renderers/icons/marker-icons", () => ({ MarkerIcons: { setFilter: vi.fn(), redraw: vi.fn() } }));
+vi.mock("@/renderers/layers/icons/marker-icons", () => ({ MarkerIcons: { setFilter: vi.fn(), redraw: vi.fn() } }));
 vi.mock("@/controllers", () => ({
   Controllers: {
     MarkerCreator: { toggle: vi.fn() },

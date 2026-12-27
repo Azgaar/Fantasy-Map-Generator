@@ -2,7 +2,7 @@
 import { lab } from "d3";
 import { frame, line, ornament, pattern, sheet, title } from "@/data/frame-builder";
 import type { FRAME_CORNER_STYLES, FRAME_LINES, FRAME_MOTIF_LABELS, FRAME_TITLE_SHAPES } from "@/data/style-choices";
-import { FRAME_MOTIFS } from "@/renderers/frame/frame-motifs";
+import { FRAME_MOTIFS } from "@/renderers/layers/frame/frame-motifs";
 import type { FrameStyle } from "@/types/styles";
 import { P, ra, rw } from "@/utils/probability-utils";
 

@@ -2,7 +2,7 @@
 
 import { layerLabel } from "@/data/layer-labels";
 import { stylesSchema } from "@/model/styles/styles-schema";
-import { getLabelsData } from "@/renderers/labels/label-data";
+import { getLabelsData } from "@/renderers/layers/labels/label-data";
 import type { StyleElement } from "@/types/styles";
 import { t } from "@/utils/i18n";
 

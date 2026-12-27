@@ -25,7 +25,9 @@ vi.mock("@/ui/map/reveal", () => ({
   markEntities: mocks.mark,
   clearEntityMarks: mocks.clear
 }));
-vi.mock("@/renderers/draw-goods", () => ({ goodBadge: ({ icon }: { icon: string }) => `<use href="#${icon}"/>` }));
+vi.mock("@/renderers/layers/draw-goods", () => ({
+  goodBadge: ({ icon }: { icon: string }) => `<use href="#${icon}"/>`
+}));
 vi.mock("@/services/io/export", () => ({ ExportMap: { getRegionImage: mocks.image } }));
 
 import type { Widget } from "@/services/assistant/chats";

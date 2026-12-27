@@ -832,8 +832,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.45em)",
-          "filter": null
+          "style": "transform: translate(0em, -0.45em)"
         }
       },
       "city": {
@@ -852,8 +851,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.45em)",
-          "filter": null
+          "style": "transform: translate(0em, -0.45em)"
         }
       },
       "town": {
@@ -872,8 +870,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.45em)",
-          "filter": null
+          "style": "transform: translate(0em, -0.45em)"
         }
       },
       "village": {
@@ -892,8 +889,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.45em)",
-          "filter": null
+          "style": "transform: translate(0em, -0.45em)"
         }
       },
       "hamlet": {
@@ -912,8 +908,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.45em)",
-          "filter": null
+          "style": "transform: translate(0em, -0.45em)"
         }
       },
       "fort": {
@@ -932,8 +927,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.45em)",
-          "filter": null
+          "style": "transform: translate(0em, -0.45em)"
         }
       },
       "monastery": {
@@ -952,8 +946,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.45em)",
-          "filter": null
+          "style": "transform: translate(0em, -0.45em)"
         }
       },
       "caravanserai": {
@@ -972,8 +965,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.45em)",
-          "filter": null
+          "style": "transform: translate(0em, -0.45em)"
         }
       },
       "trading_post": {
@@ -992,8 +984,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "transform: translate(0em, -0.45em)",
-          "filter": null
+          "style": "transform: translate(0em, -0.45em)"
         }
       },
       "state": {
@@ -1012,8 +1003,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 3,
-          "style": "text-shadow: white 0px 0px 4px; text-transform: uppercase",
-          "filter": null
+          "style": "text-shadow: white 0px 0px 4px; text-transform: uppercase"
         }
       },
       "province": {
@@ -1032,8 +1022,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0.2,
-          "style": "text-shadow: white 0px 0px 4px; text-transform: uppercase",
-          "filter": null
+          "style": "text-shadow: white 0px 0px 4px; text-transform: uppercase"
         }
       },
       "route": {
@@ -1052,8 +1041,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": null,
-          "filter": null
+          "style": null
         }
       },
       "river": {
@@ -1072,8 +1060,7 @@
           "font-style": "italic",
           "font-weight": null,
           "letter-spacing": 0,
-          "style": null,
-          "filter": null
+          "style": null
         }
       },
       "added": {
@@ -1092,8 +1079,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 2,
-          "style": null,
-          "filter": null
+          "style": null
         }
       }
     }
@@ -1599,9 +1585,12 @@
       },
       "statesHalo": {
         "attrs": {
-          "opacity": 0.25,
-          "stroke-width": 8,
-          "filter": "blur(4px)"
+          "opacity": 0.3,
+          "stroke-width": 6,
+          "filter": "blur(2.5px)"
+        },
+        "options": {
+          "render": true
         }
       }
     }

@@ -1,8 +1,8 @@
 import { select } from "d3";
 import { Controllers } from "@/controllers";
 import { type EntityRef, MapEntities } from "@/model/map-entities";
-import type { LayerId } from "@/renderers/layers";
-import { Layers } from "@/renderers/layers";
+import type { LayerId } from "@/renderers/layers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
 import { Camera } from "@/ui/map/camera";

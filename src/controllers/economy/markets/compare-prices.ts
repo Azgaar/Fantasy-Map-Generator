@@ -2,7 +2,7 @@ import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
 import { Icons } from "@/model/icons";
 import { formatPrice, getMoneyUnit } from "@/model/units";
-import { goodBadge } from "@/renderers/draw-goods";
+import { goodBadge } from "@/renderers/layers/draw-goods";
 import { Csv } from "@/services/io/csv";
 import type { Market } from "@/types/economy";
 import { Dialog } from "@/ui/dialog/dialog";

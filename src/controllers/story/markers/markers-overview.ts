@@ -3,8 +3,8 @@ import { Icons } from "@/model/icons";
 import type { Marker } from "@/model/story/markers-generator";
 import { Markers } from "@/model/story/markers-generator";
 import { Tags } from "@/model/tags";
-import { MarkerIcons } from "@/renderers/icons/marker-icons";
-import { Layers } from "@/renderers/layers";
+import { MarkerIcons } from "@/renderers/layers/icons/marker-icons";
+import { Layers } from "@/renderers/layers/layers";
 import { Csv } from "@/services/io/csv";
 import { Dialog } from "@/ui/dialog/dialog";
 

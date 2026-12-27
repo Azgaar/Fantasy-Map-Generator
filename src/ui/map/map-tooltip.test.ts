@@ -2,14 +2,14 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MapEntities } from "@/model/map-entities";
 
-vi.mock("@/renderers/layers", async () => ({
-  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: vi.fn(() => false) }
+vi.mock("@/renderers/layers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers/layers.testing")).layerLookup, isOn: vi.fn(() => false) }
 }));
 vi.mock("@/ui/status-line", () => ({ StatusLine: { readout: vi.fn() }, loadingTip: { start: vi.fn(), end: vi.fn() } }));
 vi.mock("@/ui/map/highlight", () => ({ highlightEmblemElement: vi.fn() }));
 vi.mock("@/ui/hover-tooltip", () => ({ getDataTip: () => "" }));
 
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { StatusLine } from "@/ui/status-line";
 import { showMapTooltip, showNotes } from "./map-tooltip";
 

@@ -2,7 +2,7 @@
 import { select } from "d3";
 import { Controllers } from "@/controllers";
 import { Options } from "@/model/options/options-model";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Services } from "@/services";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";

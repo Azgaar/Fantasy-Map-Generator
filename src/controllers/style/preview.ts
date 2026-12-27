@@ -3,11 +3,11 @@
 import { FILTER_LABELS } from "@/data/id-labels";
 import type { FRAME_MOTIF_LABELS, FRAME_ORNAMENTS } from "@/data/style-choices";
 import { Icons } from "@/model/icons";
-import { CORNER_ORNAMENTS, FRAME_MOTIFS } from "@/renderers/frame/frame-motifs";
-import { FrameOutline } from "@/renderers/frame/frame-outline";
-import { CellPaths, getGround, getPattern } from "@/renderers/frame/frame-paths";
-import { getRuneMotif } from "@/renderers/frame/frame-runes";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
+import { CORNER_ORNAMENTS, FRAME_MOTIFS } from "@/renderers/layers/frame/frame-motifs";
+import { FrameOutline } from "@/renderers/layers/frame/frame-outline";
+import { CellPaths, getGround, getPattern } from "@/renderers/layers/frame/frame-paths";
+import { getRuneMotif } from "@/renderers/layers/frame/frame-runes";
+import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import { t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 

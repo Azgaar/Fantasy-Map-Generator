@@ -1,4 +1,5 @@
-import { type LayerId, Layers } from "@/renderers/layers";
+import type { Layer } from "@/renderers/layers/layer";
+import { type LayerId, Layers } from "@/renderers/layers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { Dialog } from "@/ui/dialog/dialog";
 
@@ -110,7 +111,9 @@ function minimapClickToPan(event: MouseEvent): void {
 
 /** The layers that are on, each mirrored live: the camera is above their groups, so they show the whole map */
 function drawLayers(): void {
-  const shown = Layers.all.filter(layer => layer.parent === "viewbox" && Layers.isOn(layer.id));
+  const isShown = ({ id, parent, canvas }: Layer) =>
+    parent === "viewbox" && Layers.isOn(id as LayerId) && (!canvas || !!canvas.getPicture);
+  const shown = Layers.all.filter(isShown);
   const { width, height } = options.map.graph;
   ensureEl("minimapLayers").innerHTML = shown
     .map(({ id, canvas }) =>
@@ -125,7 +128,8 @@ function drawPictures(): void {
   const { width, height } = options.map.graph;
   for (const image of ensureEl("minimapLayers").querySelectorAll<SVGImageElement>("[data-canvas]")) {
     const layer = Layers.get(image.dataset.canvas as LayerId);
-    image.setAttribute("href", layer.canvas!.getPicture(PICTURE_WIDTH, Math.round((PICTURE_WIDTH * height) / width)));
+    const picture = layer.canvas!.getPicture!(PICTURE_WIDTH, Math.round((PICTURE_WIDTH * height) / width));
+    image.setAttribute("href", picture);
     image.setAttribute("style", layer.getCanvas().getAttribute("style") ?? ""); // its opacity and filter
   }
 }

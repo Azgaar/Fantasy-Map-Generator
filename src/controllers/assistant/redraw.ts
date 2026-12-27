@@ -1,4 +1,4 @@
-import type { LayerId } from "@/renderers/layers";
+import type { LayerId } from "@/renderers/layers/layers";
 import type { ChangeRow } from "@/services/assistant/chats";
 import { CELL_FIELDS, PROVINCES, TERRITORY } from "./fields";
 

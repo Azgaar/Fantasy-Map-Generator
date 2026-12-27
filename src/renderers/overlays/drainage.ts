@@ -3,7 +3,7 @@
 import { Grid } from "@/model/graph/grid-generator";
 import { Climate } from "@/model/physical/climate/climate";
 import { MIN_FLUX_TO_FORM_RIVER } from "@/model/physical/river-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { FlatQueue } from "@/utils/flat-queue";
 import { SEA_LEVEL } from "@/utils/height-utils";
 import { createEl, findEl } from "@/utils/node-utils";

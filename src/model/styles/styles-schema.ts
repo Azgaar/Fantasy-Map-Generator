@@ -860,8 +860,7 @@ export const stylesSchema = z.strictObject({
             control: "labelStyle",
             label: t("Style"),
             tip: t("Set text shadow, case and shift")
-          }).nullable(),
-          filter
+          }).nullable()
         })
       })
     )
@@ -1148,16 +1147,16 @@ export const stylesSchema = z.strictObject({
   states: z.strictObject({
     groups: z.strictObject({
       statesBody: meta(z.strictObject({ attrs: z.strictObject({ opacity, filter }) }), { label: t("States body") }),
-      // rendered only when performance is set to best quality; the zoom scales the width it writes
       statesHalo: meta(
         z.strictObject({
           attrs: z.strictObject({
             opacity,
             "stroke-width": variant(strokeWidth, { range: [0, 30], step: 0.1, effect: "zoom" }),
-            filter: blurFilter
-          })
+            filter: variant(blurFilter, { effect: "zoom" })
+          }),
+          options: z.strictObject({ render: flag({ label: t("States halo") }).default(true) }).default({ render: true })
         }),
-        { label: t("States halo") }
+        { gate: "options.render", label: t("States halo") }
       )
     })
   }),

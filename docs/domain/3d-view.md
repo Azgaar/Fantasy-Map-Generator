@@ -10,8 +10,8 @@ It is a **presentation-only** feature: nothing it does ever mutates map data. It
 
 Implementation lives in [src/controllers/view-3d.ts](../../src/controllers/view-3d.ts),
 reached through `Controllers.View3d`. The erosion bake and satellite texture pipelines are
-separate modules: [src/renderers/erosion-bake.ts](../../src/renderers/erosion-bake.ts) and
-[src/renderers/draw-satellite-texture.ts](../../src/renderers/draw-satellite-texture.ts).
+separate modules: [src/renderers/view-3d/erosion-bake.ts](../../src/renderers/view-3d/erosion-bake.ts) and
+[src/renderers/view-3d/draw-satellite-texture.ts](../../src/renderers/view-3d/draw-satellite-texture.ts).
 
 ## Entry points
 

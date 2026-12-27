@@ -2,7 +2,7 @@
 
 import { Relief } from "@/model/physical/relief-generator";
 import { styleMeta, stylesSchema } from "@/model/styles/styles-schema";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { StyleWriter } from "@/renderers/style-writer";
 import type { StyleEffect, StyleSelection } from "@/types/styles";
 import { Camera } from "@/ui/map/camera";

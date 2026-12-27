@@ -4,7 +4,7 @@ import { Labels } from "@/model/annotations/labels-generator";
 import { Options } from "@/model/options/options-model";
 import { PREVIEW_GENERATORS } from "@/model/political/burg-preview/burg-preview";
 import { Burgs } from "@/model/political/burgs-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { StylePresetsService } from "@/services/style-presets";
 import type { BurgGroup } from "@/types/burg-groups";
 import { Dialog } from "@/ui/dialog/dialog";

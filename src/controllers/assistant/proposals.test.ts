@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/renderers/layers", async () => ({
-  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn(), has: () => true }
+vi.mock("@/renderers/layers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers/layers.testing")).layerLookup, draw: vi.fn(), has: () => true }
 }));
 vi.mock("@/ui/map/camera", () => ({ Camera: { settle: vi.fn() } }));
 vi.mock("@/controllers/style/style-preset", () => ({ ensureGroupStyles: vi.fn() }));
@@ -37,7 +37,7 @@ import { Options } from "@/model/options/options-model";
 import { updateClimate } from "@/model/physical/climate/update-climate";
 import { Ice } from "@/model/physical/ice-generator";
 import { Zones } from "@/model/political/zones-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import type { Proposal } from "@/services/assistant/chats";
 import { Proposals } from "./proposals";
 

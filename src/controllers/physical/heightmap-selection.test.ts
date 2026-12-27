@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { generate } from "@/app/lifecycle";
 import { GenerationPipeline } from "@/model/generation-pipeline";
 import { Pins } from "@/model/options/pins";
-import { drawHeights } from "@/renderers/heightmap/draw-heightmap";
+import { drawHeights } from "@/renderers/layers/heightmap/draw-heightmap";
 import "@/model/graph/grid-generator";
 import "@/model/physical/heightmap-generator";
 import { Grid } from "@/model/graph/grid-generator";
@@ -26,7 +26,7 @@ vi.mock("@/data/heightmap-templates", () => ({
   heightmapTemplates: { test: { name: "Test", probability: 1, template: "Hill 1 40 75-75 75-75" } }
 }));
 vi.mock("@/data/precreated-heightmaps", () => ({ precreatedHeightmaps: {} }));
-vi.mock("@/renderers/heightmap/draw-heightmap", () => ({
+vi.mock("@/renderers/layers/heightmap/draw-heightmap", () => ({
   drawHeightmap: vi.fn(),
   drawHeights: vi.fn(() => "data:image/png;base64,")
 }));

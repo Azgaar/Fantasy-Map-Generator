@@ -8,7 +8,7 @@ import { PROSPERITY_LEVELS } from "@/model/economy/prosperity";
 import { StateOrders } from "@/model/economy/state-orders";
 import { Stability } from "@/model/political/stability";
 import { formatPrice } from "@/model/units";
-import { goodBadge } from "@/renderers/draw-goods";
+import { goodBadge } from "@/renderers/layers/draw-goods";
 import { Csv } from "@/services/io/csv";
 import { Dialog } from "@/ui/dialog/dialog";
 import {

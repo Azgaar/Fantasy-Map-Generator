@@ -1,9 +1,9 @@
 import type { MapCommand } from "@/app/map-commands";
 import { ENTITY_TYPES, type EntityDisplay, type EntityTarget, MapEntities } from "@/model/map-entities";
 import { Tags } from "@/model/tags";
-import { getLabelsIndex, type LabelIndexEntry } from "@/renderers/labels/label-data";
-import type { LayerId } from "@/renderers/layers";
-import { Layers } from "@/renderers/layers";
+import { getLabelsIndex, type LabelIndexEntry } from "@/renderers/layers/labels/label-data";
+import type { LayerId } from "@/renderers/layers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { App } from "@/ui/app-commands";
 import { openEntity, reveal, revealEntity } from "@/ui/map/reveal";
 import { toast } from "@/ui/toasts";

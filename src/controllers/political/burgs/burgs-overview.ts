@@ -7,8 +7,8 @@ import { Burgs } from "@/model/political/burgs-generator";
 import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
 import { convertTemperature, getHeight, getTemperatureLikeness } from "@/model/units";
-import { removeEmblem } from "@/renderers/draw-emblems";
-import { Layers } from "@/renderers/layers";
+import { removeEmblem } from "@/renderers/layers/draw-emblems";
+import { Layers } from "@/renderers/layers/layers";
 import { Csv } from "@/services/io/csv";
 import type { Burg } from "@/types/burg";
 import { developmentTip } from "@/ui/development-view";
@@ -568,8 +568,7 @@ function burgChangeTags(this: HTMLInputElement): void {
 
 function burgHighlightOn(event: Event): void {
   const burg = +(event.target as HTMLElement).dataset.id!;
-  const label = select(Layers.get("labels").find()).select(`[data-label-type='burg'][data-id='${burg}']`);
-  if (label.size()) label.classed("drag", true);
+  Layers.findElement(`burgLabel${burg}`)?.classList.add("drag");
 }
 
 function burgHighlightOff(): void {

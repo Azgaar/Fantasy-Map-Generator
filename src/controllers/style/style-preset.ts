@@ -3,7 +3,7 @@
 import { Controllers } from "@/controllers";
 import { CustomIcons } from "@/model/icons";
 import { Options } from "@/model/options/options-model";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { IconsArchive } from "@/services/io/icons-archive";
 import { CUSTOM_PREFIX, LEGACY_PREFIX, StylePresetsService } from "@/services/style-presets";
 import { Dialog } from "@/ui/dialog/dialog";

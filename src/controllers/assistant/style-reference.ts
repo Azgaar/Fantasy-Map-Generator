@@ -4,7 +4,7 @@ import { type FieldSpec, SchemaForm } from "@/controllers/style/schema-form";
 import { layerLabel } from "@/data/layer-labels";
 import { TEXTURES } from "@/data/textures";
 import { styleMeta, stylesSchema } from "@/model/styles/styles-schema";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
+import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import { fonts } from "@/services/fonts";
 import { SYSTEM_PRESETS } from "@/services/style-presets";
 import type { StyleElement } from "@/types/styles";

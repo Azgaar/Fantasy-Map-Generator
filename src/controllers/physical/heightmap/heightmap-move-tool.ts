@@ -3,7 +3,7 @@
 import { type D3DragEvent, drag, polygonContains, select } from "d3";
 import { Grid } from "@/model/graph/grid-generator";
 import { Lattice, type LatticeShift } from "@/model/graph/lattice";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
+import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import { drawFloat, drawMarquee, drawSelection, moveFloat, removeSelection } from "@/renderers/overlays/cell-selection";
 import type { Point } from "@/types/global";
 import { getMapPoint } from "@/ui/map/map-pointer";

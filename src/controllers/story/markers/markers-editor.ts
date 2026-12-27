@@ -4,7 +4,8 @@ import { Icons } from "@/model/icons";
 import type { Marker, MarkerAppearance } from "@/model/story/markers-generator";
 import { Markers } from "@/model/story/markers-generator";
 import { Tags } from "@/model/tags";
-import { MarkerIcons } from "@/renderers/icons/marker-icons";
+import { MarkerIcons } from "@/renderers/layers/icons/marker-icons";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteButton, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { stopMapPlacement } from "@/ui/map/map-placement";
@@ -25,6 +26,7 @@ function open(markerI?: number, target?: Element): void {
   if (!marker) return;
   selectedMarker = marker;
   MarkerIcons.setEdited(marker);
+  Layers.findElement(`marker${marker.i}`)?.classList.add("draggable");
 
   select<SVGElement, unknown>("#viewbox").call(
     drag<SVGElement, unknown>()
@@ -324,6 +326,7 @@ function deleteMarker(): void {
 
 function closeMarkerEditor(): void {
   select("#viewbox").on(".drag", null);
+  findEl<Element>(`marker${selectedMarker.i}`)?.classList.remove("draggable");
   MarkerIcons.setEdited(null);
   if (ensureEl("addMarker").classList.contains("pressed")) stopMapPlacement();
   Dialog.destroy("markerEditor");

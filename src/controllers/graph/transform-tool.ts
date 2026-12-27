@@ -3,7 +3,7 @@ import { registerMap } from "@/model/map-history";
 import { MapRestoration } from "@/model/map-restoration";
 import { Options } from "@/model/options/options-model";
 import { Resample } from "@/model/resample";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { undraw } from "@/renderers/undraw";
 import { Services } from "@/services";
 import { App } from "@/ui/app-commands";

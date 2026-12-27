@@ -5,7 +5,7 @@ import { Pack } from "@/model/graph/pack-generator";
 import type { ReliefIcon, ReliefIconType } from "@/model/physical/relief-generator";
 import { Relief } from "@/model/physical/relief-generator";
 import { Styles } from "@/model/styles/styles";
-import { ReliefIcons } from "@/renderers/icons/relief-icons";
+import { ReliefIcons } from "@/renderers/layers/icons/relief-icons";
 import { dialogButton } from "@/ui/dialog/dialog-testing";
 import { ReliefEditor } from "./relief-editor";
 
@@ -24,10 +24,10 @@ const { Controllers } = vi.hoisted(() => ({
 }));
 vi.mock("@/controllers", () => ({ Controllers }));
 vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }));
-vi.mock("@/renderers/layers", async () => ({
-  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, show: vi.fn(), draw: vi.fn() }
+vi.mock("@/renderers/layers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers/layers.testing")).layerLookup, show: vi.fn(), draw: vi.fn() }
 }));
-vi.mock("@/renderers/icons/relief-icons", () => ({ ReliefIcons: { redraw: vi.fn(), getIcon: vi.fn() } }));
+vi.mock("@/renderers/layers/icons/relief-icons", () => ({ ReliefIcons: { redraw: vi.fn(), getIcon: vi.fn() } }));
 
 /** One fast swipe along y=50: mousedown at x0, a single mousemove to x1, mouseup */
 async function swipe(x0: number, x1: number, target = document.getElementById("viewbox")!): Promise<void> {

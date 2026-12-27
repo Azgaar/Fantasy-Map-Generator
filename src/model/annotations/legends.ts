@@ -1,5 +1,6 @@
 // Legend boxes: the titled color keys editors put on the map. The legend layer draws them
-import type { LegendItem } from "@/types/legend";
+import { Options } from "@/model/options/options-model";
+import type { LegendItem, LegendPosition } from "@/types/legend";
 
 class LegendsModule {
   initiate(): void {
@@ -19,6 +20,23 @@ class LegendsModule {
 
   remove(name: string): void {
     pack.legends = pack.legends.filter(legend => legend.name !== name);
+    this.releasePositions([name]);
+  }
+
+  /** Where the box sits: this browser's own, never saved with the map */
+  getPosition(name: string): LegendPosition | undefined {
+    return options.app.legends[name];
+  }
+
+  setPosition(name: string, position: LegendPosition): void {
+    Options.set(({ app }) => (app.legends[name] = position));
+  }
+
+  /** Forget where auto-placed boxes sit, so the next ones can have their slots; a dragged box keeps its spot */
+  releasePositions(names = Object.keys(options.app.legends)): void {
+    Options.set(({ app }) => {
+      for (const name of names) if (!app.legends[name]?.dragged) delete app.legends[name];
+    });
   }
 }
 

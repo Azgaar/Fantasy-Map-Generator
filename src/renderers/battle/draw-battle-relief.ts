@@ -5,7 +5,7 @@ import { contours } from "d3";
 import { COLS } from "@/model/political/battle/battle-scale";
 import { type Battlefield, Battlefields } from "@/model/political/battle/battlefield";
 import { getHeightUnitRatio } from "@/model/units";
-import { getContourLabels } from "@/renderers/heightmap/heightmap-contours";
+import { getContourLabels } from "@/renderers/layers/heightmap/heightmap-contours";
 import type { Point } from "@/types/global";
 import { rn } from "@/utils/number-utils";
 import { walkLine } from "@/utils/path-utils";

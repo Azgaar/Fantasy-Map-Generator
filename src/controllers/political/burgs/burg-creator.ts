@@ -1,6 +1,6 @@
 import { Burgs } from "@/model/political/burgs-generator";
-import { redrawEmblem } from "@/renderers/draw-emblems";
-import { Layers } from "@/renderers/layers";
+import { redrawEmblem } from "@/renderers/layers/draw-emblems";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { stopMapPlacement, toggleMapPlacement } from "@/ui/map/map-placement";

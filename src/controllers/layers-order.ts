@@ -1,6 +1,6 @@
 // The map layers, the topmost first, one per row: drag a row to raise or lower its layer
 import { LAYER_TOGGLES } from "@/data/layer-labels";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { sortableList } from "@/ui/sortable-list";
 import { t } from "@/utils/i18n";

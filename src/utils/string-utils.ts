@@ -38,6 +38,13 @@ export const escapeHtml = (inputString: string): string =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
+/** Attributes as markup, a space before each; the ones without a value are left out */
+export const toAttributes = (attributes: object): string =>
+  Object.entries(attributes)
+    .filter(([, value]) => value !== null && value !== undefined)
+    .map(([name, value]) => ` ${name}="${escapeHtml(String(value))}"`)
+    .join("");
+
 /**
  * Parse an SVG transform string into an array of numbers
  * @param {string} string - The SVG transform string

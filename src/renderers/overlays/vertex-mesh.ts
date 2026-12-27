@@ -1,7 +1,7 @@
 // The cell structure under a vertex brush, drawn on #controls while the tool is active
 
 import { Pack } from "@/model/graph/pack-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { unique } from "@/utils/array-utils";
 import { createEl, findEl } from "@/utils/node-utils";
 

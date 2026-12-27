@@ -3,8 +3,8 @@ import { Controllers } from "@/controllers";
 import { eraName } from "@/data/id-labels";
 import { Development } from "@/model/society/development-generator";
 import { getArea, getAreaUnit } from "@/model/units";
-import { Layers } from "@/renderers/layers";
-import { LegendBoxes } from "@/renderers/legend-boxes";
+import { Layers } from "@/renderers/layers/layers";
+import { LegendBoxes } from "@/renderers/layers/legend/legend-boxes";
 import {
   drawDevelopmentOverlay,
   getEraColor,

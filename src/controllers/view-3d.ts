@@ -19,12 +19,12 @@ import { notify } from "@/utils/notices";
 // Configuration lives on the global `options.app.threeD` (not in this controller);
 // the heavy WebGL renderer is loaded lazily on first use.
 
-type Renderer = typeof import("@/renderers/view-3d-renderer");
+type Renderer = typeof import("@/renderers/view-3d/view-3d-renderer");
 let renderer: Renderer | null = null;
 const loadRenderer = (): Promise<Renderer> =>
   renderer
     ? Promise.resolve(renderer)
-    : import("@/renderers/view-3d-renderer").then(m => {
+    : import("@/renderers/view-3d/view-3d-renderer").then(m => {
         m.setMapImageSource((type, options) => Services.ExportMap.getMapURL(type, options));
         m.setBuildListener(building => (building ? showLoading() : hideLoading()));
         renderer = m;
