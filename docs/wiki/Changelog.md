@@ -16,6 +16,8 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 
 - Labels rendered on the GPU for faster zoom and pan
 - State halo: faster rendering, enabled by default
+- 3D view: faster labels rendering
+- 3D view: borders, rivers and routes improvement
 
 **[1.164.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.164.0) - 2026-12-26**:
 
