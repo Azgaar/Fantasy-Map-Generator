@@ -74,8 +74,8 @@ Key points for users and future work:
   result instead of re-baking.
 - **Fallback**: if the GPU bake fails (very old/limited GPUs, context loss), the view silently
   falls back to the classic mesh with a warning tip — nothing crashes.
-- 3D labels and burg icons sample the baked height field directly (not raycasting) when the
-  eroded mesh is active, since the dense mesh has no BVH to raycast efficiently.
+- 3D labels and burg icons sample the baked height field when the eroded mesh is active, and the
+  mesh vertices otherwise. Never raycast per label: it scans every triangle.
 - OBJ export of the eroded mesh works but produces large files (tens of MB).
 
 ### Satellite texture
@@ -112,6 +112,7 @@ river drops).
 - **"Show labels as sprites"**: renders state and burg name labels as billboard sprites floating above
   the terrain (using the same fonts/sizes/colors as the 2D label styling), plus small burg
   icon markers with connector lines down to the terrain surface.
+- A label is drawn on its own canvas texture when it first comes within its visible distance.
 
 ### Export
 

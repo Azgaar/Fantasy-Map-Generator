@@ -24,6 +24,7 @@ import {
   generateSatelliteTexture
 } from "./draw-satellite-texture";
 import * as ErosionBake from "./erosion-bake";
+import { getSurfaceHeight } from "./surface-height";
 
 export { heightAt, isCached } from "./erosion-bake";
 
@@ -52,11 +53,13 @@ type LabelOptions = {
   font: string;
   size: number;
   color: string;
-  quality: number;
   letterSpacing: number;
 };
 
-type LabeledSprite = THREE.Sprite & { size: number };
+type ConnectorLine = THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
+type LabeledSprite = THREE.Sprite & { size: number; label: LabelOptions; line?: ConnectorLine };
+
+const LETTER_SIZE = 96; // px of a font size: a label is hidden before it gets much larger on screen
 
 // set variables
 let Renderer!: THREE.WebGLRenderer,
@@ -72,12 +75,11 @@ let Renderer!: THREE.WebGLRenderer,
   spotLight!: THREE.SpotLight,
   waterPlane!: THREE.PlaneGeometry,
   waterMaterial!: THREE.MeshBasicMaterial,
-  waterMesh!: THREE.Mesh,
-  raycaster!: THREE.Raycaster;
+  waterMesh!: THREE.Mesh;
 
 let labels: LabeledSprite[] = [];
 let icons: Array<THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhongMaterial>> = [];
-let lines: Array<THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>> = [];
+let lines: ConnectorLine[] = [];
 let gridToPackCellMap = new Map<number, number>(); // grid cell index -> pack cell index
 let erosionBakeActive = false; // dense eroded mesh is displayed
 let erosionBakeData: ErosionBake.ErosionBakeResult | null = null; // last bake, kept to re-generate the satellite texture
@@ -86,8 +88,6 @@ let isAnimating = false; // one animation chain at a time
 let active = false; // the scene is alive between create() and stop()
 let sceneBuild = 0; // bumped by every rebuild: an async step that finds it changed is stale and stops
 const waterTime = { value: 0 }; // uTime uniform shared with the mesh material
-
-const context2d = document.createElement("canvas").getContext("2d")!;
 
 // initiate 3d scene
 const create = async (canvas: HTMLCanvasElement, type = "viewMesh") => {
@@ -146,8 +146,6 @@ const stop = () => {
   erosionBakeData = null;
   deleteLabels();
   gridToPackCellMap.clear();
-  context2d.canvas.width = 0; // release the label-measuring backing store
-  context2d.canvas.height = 0;
 
   Renderer.renderLists.dispose();
   Renderer.dispose();
@@ -234,11 +232,11 @@ const toggleLabels = () => {
   Options.set(o => (o.app.threeD.labels3d = !o.app.threeD.labels3d));
 
   if (options.app.threeD.labels3d) {
-    createLabels().then(() => update());
+    createLabels();
   } else {
     deleteLabels();
-    update();
   }
+  update();
 };
 
 const toggle3dSubdivision = () => {
@@ -397,66 +395,65 @@ async function newMesh(canvas: HTMLCanvasElement) {
   return true;
 }
 
-function textureToSprite(texture: string, width: number, height: number) {
-  const map = new THREE.TextureLoader().load(texture);
-  map.anisotropy = Renderer.capabilities.getMaxAnisotropy();
-  const material = new THREE.SpriteMaterial({ map });
-
-  const sprite = new THREE.Sprite(material);
-  sprite.scale.set(width, height, 1);
+function createTextLabel(label: LabelOptions, [x, y, z]: number[]) {
+  const sprite = new THREE.Sprite() as LabeledSprite;
+  sprite.label = label;
+  sprite.size = label.size;
+  sprite.position.set(x, y, z);
   sprite.renderOrder = 1;
-  return sprite as LabeledSprite;
+  sprite.visible = false;
+  labels.push(sprite);
+  scene.add(sprite);
+  return sprite;
 }
 
-async function createTextLabel({ text, font, size, color, quality, letterSpacing }: LabelOptions) {
+// done when the label first comes into view: a map has thousands of them
+function drawLabel(sprite: LabeledSprite) {
+  const { text, font, size, color, letterSpacing } = sprite.label;
+  const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  const { canvas } = context;
   const lines = text.split("|");
-  const fontSize = size * quality;
-  const lineHeight = fontSize * 1.25;
+  const quality = LETTER_SIZE / size;
+  const lineHeight = LETTER_SIZE * 1.25;
   const setFont = () => {
-    context2d.font = `${fontSize}px ${font}`;
-    context2d.letterSpacing = `${letterSpacing * quality}px`;
+    context.font = `${LETTER_SIZE}px ${font}`;
+    context.letterSpacing = `${letterSpacing * quality}px`;
   };
 
   setFont();
-  context2d.canvas.width = Math.max(1, ...lines.map(line => Math.ceil(context2d.measureText(line).width)));
-  context2d.canvas.height = Math.max(1, Math.ceil(lineHeight * lines.length));
-  context2d.clearRect(0, 0, context2d.canvas.width, context2d.canvas.height);
+  canvas.width = Math.max(1, ...lines.map(line => Math.ceil(context.measureText(line).width)));
+  canvas.height = Math.ceil(lineHeight * lines.length);
 
-  setFont();
-  context2d.fillStyle = color;
+  setFont(); // resizing resets it
+  context.fillStyle = color;
   lines.forEach((line, index) => {
-    context2d.fillText(line, 0, fontSize + lineHeight * index);
+    context.fillText(line, 0, LETTER_SIZE + lineHeight * index);
   });
 
-  return textureToSprite(
-    context2d.canvas.toDataURL(),
-    context2d.canvas.width / quality,
-    context2d.canvas.height / quality
-  );
+  sprite.material.map = new THREE.CanvasTexture(canvas);
+  sprite.material.needsUpdate = true;
+  sprite.scale.set(canvas.width / quality, canvas.height / quality, 1);
 }
 
-function get3dCoords(baseX: number, baseY: number) {
-  const x = baseX - options.map.graph.width / 2;
-  const z = baseY - options.map.graph.height / 2;
+// height of the terrain mesh at map coordinates
+function getTerrainHeight(): (x: number, y: number) => number {
+  if (erosionBakeActive) return (x, y) => ErosionBake.heightAt(x, y, options.app.threeD.scale);
 
-  // eroded mesh is too dense to raycast per label (three has no BVH):
-  // sample the baked height field instead
-  if (erosionBakeActive) {
-    const y = ErosionBake.heightAt(baseX, baseY, options.app.threeD.scale);
-    return [x, y, z];
-  }
-
-  if (!raycaster || !mesh) return [x, 0, z];
-
-  raycaster.ray.origin.x = x;
-  raycaster.ray.origin.z = z;
-  const y = raycaster.intersectObject(mesh)[0].point.y;
-  return [x, y, z];
+  const { width, height } = options.map.graph;
+  const raster = Grid.getRaster();
+  const split = options.app.threeD.subdivide ? 2 : 1; // smoothing halves every edge
+  return getSurfaceHeight(geometry, width, height, (raster.width - 1) * split + 1, (raster.height - 1) * split + 1);
 }
 
-async function createLabels() {
-  raycaster = new THREE.Raycaster();
-  raycaster.set(new THREE.Vector3(0, 1000, 0), new THREE.Vector3(0, -1, 0));
+function createLabels() {
+  if (!geometry) return; // the pending build adds them
+  deleteLabels(); // toggled during a rebuild
+  const terrainHeight = getTerrainHeight();
+  const get3dCoords = (x: number, y: number) => [
+    x - options.map.graph.width / 2,
+    terrainHeight(x, y),
+    y - options.map.graph.height / 2
+  ];
 
   // Cache icon materials and geometries by group to avoid recreating them
   const iconMaterials: Record<string, THREE.MeshPhongMaterial> = {};
@@ -475,8 +472,7 @@ async function createLabels() {
       letterSpacing,
       elevation: Math.max(5, size * 0.5),
       iconSize: Math.max(0.3, size * 0.08),
-      iconColor: "#666",
-      quality: 40
+      iconColor: "#666"
     };
   }
 
@@ -491,8 +487,7 @@ async function createLabels() {
       size,
       color: groupStyle.attrs.fill || "#000",
       letterSpacing,
-      elevation: 20,
-      quality: 80
+      elevation: 20
     };
   }
 
@@ -531,14 +526,10 @@ async function createLabels() {
     const burgOptions = getBurgLabelOptions(burg);
     const [x, y, z] = get3dCoords(burg.x, burg.y);
 
+    let label: LabeledSprite | undefined;
     if (Layers.isOn("labels") && !burg.label?.hidden) {
-      const burgSprite = await createTextLabel({ text: burg.label?.text ?? burg.name ?? "", ...burgOptions });
-
-      burgSprite.position.set(x, y + burgOptions.elevation, z);
-      burgSprite.size = burgOptions.size;
-
-      labels.push(burgSprite);
-      scene.add(burgSprite);
+      const text = burg.label?.text ?? burg.name ?? "";
+      label = createTextLabel({ text, ...burgOptions }, [x, y + burgOptions.elevation, z]);
     }
 
     // icons
@@ -551,6 +542,7 @@ async function createLabels() {
       icons.push(iconMesh);
       scene.add(iconMesh);
 
+      if (!label) continue; // nothing to connect to
       const line_material = getLineMaterial(burg.group!, burgOptions.iconColor);
       // Line starts from top of icon (iconSize/2 above ground) and goes to just below label
       const lineStart = y + burgOptions.iconSize / 2;
@@ -559,6 +551,7 @@ async function createLabels() {
       const line_geometry = new THREE.BufferGeometry().setFromPoints(points);
       const line = new THREE.Line(line_geometry, line_material);
 
+      label.line = line;
       lines.push(line);
       scene.add(line);
     }
@@ -572,12 +565,7 @@ async function createLabels() {
 
       const [x, y, z] = get3dCoords(state.pole![0], state.pole![1]);
       const stateOptions = getStateLabelOptions(state);
-      const stateSprite = await createTextLabel(stateOptions);
-      stateSprite.position.set(x, y + stateOptions.elevation, z);
-      stateSprite.size = stateOptions.size;
-
-      labels.push(stateSprite);
-      scene.add(stateSprite);
+      createTextLabel(stateOptions, [x, y + stateOptions.elevation, z]);
     }
   }
 
@@ -818,7 +806,7 @@ async function buildMesh(build: number, width: number, height: number) {
   render();
 
   if (options.app.threeD.labels3d) {
-    await createLabels();
+    createLabels();
     render();
   }
 }
@@ -1008,11 +996,12 @@ function render() {
 
 function doWorkOnRender() {
   if (!camera) return;
-  for (const [i, label] of labels.entries()) {
+  for (const label of labels) {
     const dist = label.position.distanceTo(camera.position);
     const isVisible = dist < 100 * label.size && dist > label.size * 6;
+    if (isVisible && !label.material.map) drawLabel(label);
     label.visible = isVisible;
-    if (lines[i]) lines[i].visible = isVisible;
+    if (label.line) label.line.visible = isVisible;
   }
 }
 
