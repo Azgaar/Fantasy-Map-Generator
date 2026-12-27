@@ -54,6 +54,7 @@ class RiverModule {
   private LENGTH_FACTOR = 200;
   private LENGTH_STEP_WIDTH = 1 / this.LENGTH_FACTOR;
   private LENGTH_PROGRESSION = [1, 1, 2, 3, 5, 8, 13, 21, 34].map(n => n / this.LENGTH_FACTOR);
+  readonly CURVE = curveCatmullRom.alpha(0.1);
   private lineGen = line().curve(curveBasis);
 
   riverTypes = {
@@ -781,25 +782,27 @@ class RiverModule {
     return rn(Math.min(flux ** 0.9 / this.FLUX_FACTOR, this.MAX_FLUX_WIDTH), 2);
   }
 
+  /** half-width at every point of a meandered course */
+  getOffsets(points: [number, number, number][], widthFactor: number, startingWidth: number): number[] {
+    let flux = 0;
+    return points.map(([, , pointFlux], pointIndex) => {
+      if (pointFlux > flux) flux = pointFlux;
+      return this.getOffset({ flux, pointIndex, widthFactor, startingWidth });
+    });
+  }
+
   // build polygon from a list of points and calculated offset (width)
   getRiverPath(points: [number, number, number][], widthFactor: number, startingWidth: number) {
-    this.lineGen.curve(curveCatmullRom.alpha(0.1));
+    this.lineGen.curve(this.CURVE);
+    const offsets = this.getOffsets(points, widthFactor, startingWidth);
     const riverPointsLeft: [number, number][] = [];
     const riverPointsRight: [number, number][] = [];
-    let flux = 0;
 
     for (let pointIndex = 0; pointIndex < points.length; pointIndex++) {
       const [x0, y0] = points[pointIndex - 1] || points[pointIndex];
-      const [x1, y1, pointFlux] = points[pointIndex];
+      const [x1, y1] = points[pointIndex];
       const [x2, y2] = points[pointIndex + 1] || points[pointIndex];
-      if (pointFlux > flux) flux = pointFlux;
-
-      const offset = this.getOffset({
-        flux,
-        pointIndex,
-        widthFactor,
-        startingWidth
-      });
+      const offset = offsets[pointIndex];
       const angle = Math.atan2(y0 - y2, x0 - x2);
       const sinOffset = Math.sin(angle) * offset;
       const cosOffset = Math.cos(angle) * offset;

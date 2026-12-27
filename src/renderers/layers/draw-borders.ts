@@ -1,12 +1,25 @@
 import type { Layer } from "@/renderers/layers/layer";
+import type { Point } from "@/types/global";
 import { log } from "@/utils/logger";
 
 const bordersRenderer = (layer: Layer) => {
   log.time("drawBorders");
+  const { stateBorders, provinceBorders } = getBorders();
+  // a path per border: Chrome cuts a whole path into dashes in every frame, the part out of view too
+  const buildPaths = (borders: Point[][]) =>
+    borders.map(points => /* html */ `<path d="M${points.join(" ")}"/>`).join("");
+  layer.getEl().setAttribute("fill", "none");
+  layer.getChild("stateBorders").innerHTML = buildPaths(stateBorders);
+  layer.getChild("provinceBorders").innerHTML = buildPaths(provinceBorders);
+  log.timeEnd("drawBorders");
+};
+
+/** The lines between states and between provinces of a state, on land */
+export function getBorders(): { stateBorders: Point[][]; provinceBorders: Point[][] } {
   const { cells, vertices } = pack;
 
-  const statePaths: string[] = [];
-  const provincePaths: string[] = [];
+  const stateBorders: Point[][] = [];
+  const provinceBorders: Point[][] = [];
   const checked: { [key: string]: boolean } = {};
 
   const isLand = (cellId: number) => cells.h[cellId] >= 20;
@@ -40,7 +53,7 @@ const bordersRenderer = (layer: Layer) => {
         });
 
         if (border) {
-          provincePaths.push(border);
+          provinceBorders.push(border);
           cellId--; // check the same cell again
           continue;
         }
@@ -65,17 +78,13 @@ const bordersRenderer = (layer: Layer) => {
       });
 
       if (border) {
-        statePaths.push(border);
+        stateBorders.push(border);
         cellId--; // check the same cell again
       }
     }
   }
 
-  // a path per border: Chrome cuts a whole path into dashes in every frame, the part out of view too
-  const buildPaths = (borders: string[]) => borders.map(d => /* html */ `<path d="${d}"/>`).join("");
-  layer.getEl().setAttribute("fill", "none");
-  layer.getChild("stateBorders").innerHTML = buildPaths(statePaths);
-  layer.getChild("provinceBorders").innerHTML = buildPaths(provincePaths);
+  return { stateBorders, provinceBorders };
 
   function getBorder({
     type,
@@ -87,7 +96,7 @@ const bordersRenderer = (layer: Layer) => {
     fromCell: number;
     toCell: number;
     addToChecked: (cellId: number) => void;
-  }): string | null {
+  }): Point[] | null {
     const getType = (cellId: number) => cells[type][cellId];
     const isTypeFrom = (cellId: number) => cellId < cells.i.length && getType(cellId) === getType(fromCell);
     const isTypeTo = (cellId: number) => cellId < cells.i.length && getType(cellId) === getType(toCell);
@@ -105,7 +114,7 @@ const bordersRenderer = (layer: Layer) => {
       checkVertex,
       addToChecked
     });
-    if (chain.length > 1) return `M${chain.map(cellId => vertices.p[cellId]).join(" ")}`;
+    if (chain.length > 1) return chain.map(vertex => vertices.p[vertex]);
 
     return null;
   }
@@ -159,8 +168,6 @@ const bordersRenderer = (layer: Layer) => {
 
     return chain;
   }
-
-  log.timeEnd("drawBorders");
-};
+}
 
 export { bordersRenderer as drawBorders };

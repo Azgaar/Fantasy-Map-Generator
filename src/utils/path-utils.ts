@@ -645,24 +645,39 @@ const BEZIER_STEPS = 16;
 
 /** Length of the curve `line().curve(curve)` draws through the points, measured without an SVG element */
 export function curveLength(points: [number, number][], curve: CurveFactory): number {
+  const vertices = flattenCurve(points, curve);
   let length = 0;
+  for (let i = 1; i < vertices.length; i++) {
+    length += Math.hypot(vertices[i][0] - vertices[i - 1][0], vertices[i][1] - vertices[i - 1][1]);
+  }
+  return length;
+}
+
+/** The curve `line().curve(curve)` draws through the points as straight pieces, `steps` per curved segment */
+export function flattenCurve(
+  points: [number, number][],
+  curve: CurveFactory,
+  steps = BEZIER_STEPS
+): [number, number][] {
+  const vertices: [number, number][] = [];
   let x = 0;
   let y = 0;
   let [startX, startY] = [0, 0];
   const lineTo = (nx: number, ny: number) => {
-    length += Math.hypot(nx - x, ny - y);
+    vertices.push([nx, ny]);
     x = nx;
     y = ny;
   };
   const context: Pick<CanvasPath, "moveTo" | "lineTo" | "bezierCurveTo" | "closePath"> = {
     moveTo(nx, ny) {
+      vertices.push([nx, ny]);
       [x, y, startX, startY] = [nx, ny, nx, ny];
     },
     lineTo,
     bezierCurveTo(x1, y1, x2, y2, ex, ey) {
       const [x0, y0] = [x, y];
-      for (let step = 1; step <= BEZIER_STEPS; step++) {
-        const t = step / BEZIER_STEPS;
+      for (let step = 1; step <= steps; step++) {
+        const t = step / steps;
         const u = 1 - t;
         const [a, b, c, d] = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
         lineTo(a * x0 + b * x1 + c * x2 + d * ex, a * y0 + b * y1 + c * y2 + d * ey);
@@ -675,7 +690,7 @@ export function curveLength(points: [number, number][], curve: CurveFactory): nu
   line()
     .curve(curve)
     .context(context as CanvasRenderingContext2D)(points);
-  return length;
+  return vertices;
 }
 
 export function getBoundingBox(points: Iterable<ArrayLike<number>>): {

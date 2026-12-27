@@ -24,7 +24,8 @@ import {
   generateSatelliteTexture
 } from "./draw-satellite-texture";
 import * as ErosionBake from "./erosion-bake";
-import { getSurfaceHeight } from "./surface-height";
+import { createMapLines, getLineLayers } from "./map-lines";
+import { getSurface, type Surface } from "./surface-height";
 
 export { heightAt, isCached } from "./erosion-bake";
 
@@ -32,7 +33,7 @@ export { heightAt, isCached } from "./erosion-bake";
 THREE.ColorManagement.enabled = false;
 const LEGACY_LIGHT_SCALE = Math.PI;
 
-type MapImage = (type: "mesh", options: Record<string, boolean>) => Promise<string>;
+type MapImage = (type: "mesh", options: Record<string, boolean | string>) => Promise<string>;
 let mapImage: MapImage = () => Promise.reject(new Error("The 3D view has no map image source"));
 
 /** The controller passes the map export the scene textures are drawn from */
@@ -59,6 +60,7 @@ type LabelOptions = {
 type ConnectorLine = THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
 type LabeledSprite = THREE.Sprite & { size: number; label: LabelOptions; line?: ConnectorLine };
 
+const GROUND_LAYERS = ["coastline", "ice"]; // part of the terrain wherever they are in the stack
 const LETTER_SIZE = 96; // px of a font size: a label is hidden before it gets much larger on screen
 
 // set variables
@@ -69,6 +71,8 @@ let Renderer!: THREE.WebGLRenderer,
   animationFrame = 0,
   material!: THREE.MeshLambertMaterial | THREE.MeshBasicMaterial,
   texture: THREE.Texture | null = null,
+  overlayTexture: THREE.Texture | null = null, // layers above the lines
+  surface: Surface | null = null,
   geometry!: THREE.BufferGeometry,
   mesh!: THREE.Mesh,
   ambientLight!: THREE.AmbientLight,
@@ -80,6 +84,7 @@ let Renderer!: THREE.WebGLRenderer,
 let labels: LabeledSprite[] = [];
 let icons: Array<THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhongMaterial>> = [];
 let lines: ConnectorLine[] = [];
+let mapLines: THREE.Mesh[] = []; // rivers, borders and routes, with the layers above them
 let gridToPackCellMap = new Map<number, number>(); // grid cell index -> pack cell index
 let erosionBakeActive = false; // dense eroded mesh is displayed
 let erosionBakeData: ErosionBake.ErosionBakeResult | null = null; // last bake, kept to re-generate the satellite texture
@@ -87,6 +92,7 @@ let waterAnimationFrame: number | null = null; // render loop for the satellite 
 let isAnimating = false; // one animation chain at a time
 let active = false; // the scene is alive between create() and stop()
 let sceneBuild = 0; // bumped by every rebuild: an async step that finds it changed is stale and stops
+let textureRefresh = 0; // the same for a texture refresh, as layers are toggled in a row
 const waterTime = { value: 0 }; // uTime uniform shared with the mesh material
 
 // initiate 3d scene
@@ -108,6 +114,7 @@ const create = async (canvas: HTMLCanvasElement, type = "viewMesh") => {
 const redraw = () => {
   if (!active) return;
   deleteLabels();
+  deleteLines();
   scene.remove(mesh);
   Renderer.setSize(Renderer.domElement.width, Renderer.domElement.height);
   if (isGlobeView()) updateGlobeTexure(true);
@@ -131,7 +138,8 @@ const stop = () => {
   if (!Renderer) return; // never started, or stopped already
   if (controls) controls.dispose();
   stopAnimation();
-  if (texture) texture.dispose();
+  setMapTextures({ ground: null, overlay: null });
+  deleteLines();
   if (geometry) geometry.dispose();
   if (material) material.dispose();
   if (waterPlane) waterPlane.dispose();
@@ -156,7 +164,7 @@ const stop = () => {
   scene.remove(waterMesh);
 
   // dispose() frees GPU memory only: drop the scene graph so geometry arrays, texture images and the canvas can be collected
-  texture = null;
+  surface = null;
   Renderer = undefined!;
   scene = undefined!;
   camera = undefined!;
@@ -435,23 +443,12 @@ function drawLabel(sprite: LabeledSprite) {
   sprite.scale.set(canvas.width / quality, canvas.height / quality, 1);
 }
 
-// height of the terrain mesh at map coordinates
-function getTerrainHeight(): (x: number, y: number) => number {
-  if (erosionBakeActive) return (x, y) => ErosionBake.heightAt(x, y, options.app.threeD.scale);
-
-  const { width, height } = options.map.graph;
-  const raster = Grid.getRaster();
-  const split = options.app.threeD.subdivide ? 2 : 1; // smoothing halves every edge
-  return getSurfaceHeight(geometry, width, height, (raster.width - 1) * split + 1, (raster.height - 1) * split + 1);
-}
-
 function createLabels() {
-  if (!geometry) return; // the pending build adds them
+  if (!surface) return; // the pending build adds them
   deleteLabels(); // toggled during a rebuild
-  const terrainHeight = getTerrainHeight();
   const get3dCoords = (x: number, y: number) => [
     x - options.map.graph.width / 2,
-    terrainHeight(x, y),
+    surface!.heightAt(x, y),
     y - options.map.graph.height / 2
   ];
 
@@ -494,7 +491,7 @@ function createLabels() {
   // Helper function to get or create icon material for a group
   function getIconMaterial(groupName: string, iconColor: string) {
     if (!iconMaterials[groupName]) {
-      const material = new THREE.MeshPhongMaterial({ color: iconColor });
+      const material = new THREE.MeshPhongMaterial({ color: iconColor, transparent: true }); // sorted after the roads
       material.wireframe = options.app.threeD.wireframe;
       iconMaterials[groupName] = material;
     }
@@ -538,6 +535,7 @@ function createLabels() {
       const material = getIconMaterial(burg.group!, burgOptions.iconColor);
       const iconMesh = new THREE.Mesh(geometry, material);
       iconMesh.position.set(x, y, z);
+      iconMesh.renderOrder = 0.99;
 
       icons.push(iconMesh);
       scene.add(iconMesh);
@@ -599,12 +597,30 @@ function deleteLabels() {
   lines = [];
 }
 
-async function createMeshTextureUrl(): Promise<string> {
+/** Map layers drawn as lines on the terrain, and the ones above them: these take a texture of their own */
+function getLayerSplit(): { lines: string[]; above: string[] } {
+  const lines = getLineLayers();
+  if (!lines.length) return { lines, above: [] };
+
+  const { order } = Layers.state;
+  const above = order.slice(order.indexOf(lines.at(-1)!) + 1).filter(id => {
+    const layer = Layers.has(id) && Layers.get(id);
+    return layer && layer.parent === "viewbox" && !GROUND_LAYERS.includes(id);
+  });
+  // structural layers are always on and alone are not worth a texture
+  const isWorthy = above.some(id => Layers.state.active.includes(id));
+  return { lines, above: isWorthy ? above : [] };
+}
+
+const toSelector = (layers: string[]) => layers.map(id => `[data-layer="${id}"]`).join(",");
+
+async function createMeshTextureUrl(hidden: string[]): Promise<string> {
   const url = await mapImage("mesh", {
     noLabels: options.app.threeD.labels3d,
     noWater: options.app.threeD.extendedWater,
     noViewbox: true,
-    fullMap: true
+    fullMap: true,
+    hidden: toSelector(hidden)
   });
 
   return new Promise(resolve => {
@@ -629,17 +645,73 @@ async function createMeshTextureUrl(): Promise<string> {
   });
 }
 
-// the 2D map render as a texture; the caller adopts it with setMapTexture or disposes it
-async function loadMapTexture(): Promise<THREE.Texture | null> {
-  const url = await createMeshTextureUrl();
-  const loaded = await new THREE.TextureLoader().loadAsync(url).catch(() => null);
-  if (loaded && Renderer) loaded.anisotropy = Renderer.capabilities.getMaxAnisotropy();
-  return loaded;
+type MapTextures = { ground: THREE.Texture | null; overlay: THREE.Texture | null };
+
+// the 2D map render as textures; the caller adopts them with setMapTextures or disposes them
+async function loadMapTextures(): Promise<MapTextures> {
+  const { lines, above } = getLayerSplit();
+  const load = async (hidden: string[], premultiplyAlpha = false) => {
+    const url = await createMeshTextureUrl(hidden);
+    const loaded = await new THREE.TextureLoader().loadAsync(url).catch(() => null);
+    if (!loaded) return null;
+    loaded.premultiplyAlpha = premultiplyAlpha;
+    if (Renderer) loaded.anisotropy = Renderer.capabilities.getMaxAnisotropy();
+    return loaded;
+  };
+
+  const ground = await load([...lines, ...above]);
+  if (!above.length) return { ground, overlay: null };
+  const below = Layers.state.order.filter(id => !above.includes(id));
+  return { ground, overlay: await load(below, true) };
 }
 
-function setMapTexture(next: THREE.Texture | null) {
-  if (texture) texture.dispose();
-  texture = next;
+function disposeTextures({ ground, overlay }: MapTextures) {
+  ground?.dispose();
+  overlay?.dispose();
+}
+
+function setMapTextures(next: MapTextures) {
+  disposeTextures({ ground: texture, overlay: overlayTexture });
+  texture = next.ground;
+  overlayTexture = next.overlay;
+}
+
+// lines of the map as geometry, and the layers above them as a second skin of the terrain
+function drawLines() {
+  deleteLines();
+  const { satellite, wireframe } = options.app.threeD;
+  if (!surface || wireframe || (satellite && material.map !== texture)) return;
+
+  mapLines = createMapLines(surface);
+  if (overlayTexture) {
+    const skin = new THREE.MeshLambertMaterial({
+      map: overlayTexture,
+      transparent: true,
+      depthWrite: false,
+      fog: false
+    });
+    skin.blending = THREE.CustomBlending; // the texture is premultiplied, or light labels get dark edges
+    skin.blendSrc = THREE.OneFactor;
+    skin.blendDst = THREE.OneMinusSrcAlphaFactor;
+    const overlay = new THREE.Mesh(geometry, skin);
+    overlay.receiveShadow = true;
+    mapLines.push(overlay);
+  }
+
+  for (const [i, line] of mapLines.entries()) {
+    line.rotation.x = -Math.PI / 2;
+    line.renderOrder = (i + 1) / (mapLines.length + 2); // over the terrain, under the burg icons and label sprites
+    scene.add(line);
+  }
+}
+
+function deleteLines() {
+  for (const line of mapLines) {
+    scene?.remove(line);
+    if (line.geometry !== geometry) line.geometry.dispose();
+    (line.material as THREE.Material).dispose();
+  }
+  mapLines = [];
 }
 
 // create a mesh from pixel data
@@ -681,9 +753,9 @@ async function buildMesh(build: number, width: number, height: number) {
   // render entirely, so the render is only loaded when satellite is off
   const useSatellite = Boolean(options.app.threeD.satellite && !isGlobeView() && !options.app.threeD.wireframe);
   if (!options.app.threeD.wireframe && !useSatellite) {
-    const mapTexture = await loadMapTexture();
-    if (build !== sceneBuild) return mapTexture?.dispose();
-    setMapTexture(mapTexture);
+    const textures = await loadMapTextures();
+    if (build !== sceneBuild) return disposeTextures(textures);
+    setMapTextures(textures);
   }
 
   if (material) material.dispose();
@@ -747,6 +819,7 @@ async function buildMesh(build: number, width: number, height: number) {
       vertices.setZ(i, ErosionBake.heightAt(mapX, mapY, options.app.threeD.scale));
     }
     geometry.computeVertexNormals();
+    surface = getSurface(geometry, width, height, segX, segY);
     mesh = new THREE.Mesh(geometry, material); // geometry is dense already, subdivision is ignored
   } else {
     const raster = Grid.getRaster(); // a vertex per raster pixel: square spacing on every sampling
@@ -770,10 +843,10 @@ async function buildMesh(build: number, width: number, height: number) {
       const smoothGeometry = LoopSubdivision.modify(geometry, 1, subdivideParams);
       geometry.dispose();
       geometry = smoothGeometry; // tracked so the next rebuild or stop() disposes it
-      mesh = new THREE.Mesh(geometry, material);
-    } else {
-      mesh = new THREE.Mesh(geometry, material);
     }
+    mesh = new THREE.Mesh(geometry, material);
+    const split = options.app.threeD.subdivide ? 4 : 1; // smoothing cuts the edges in up to four
+    surface = getSurface(geometry, width, height, (raster.width - 1) * split + 1, (raster.height - 1) * split + 1);
   }
 
   // satellite mode: the baked procedural texture is the only material map —
@@ -791,9 +864,9 @@ async function buildMesh(build: number, width: number, height: number) {
       applyWaterAnimation(material as THREE.MeshLambertMaterial, generateRiverFlowTexture());
       startWaterAnimation();
     } else {
-      const mapTexture = await loadMapTexture();
-      if (build !== sceneBuild) return mapTexture?.dispose();
-      setMapTexture(mapTexture);
+      const textures = await loadMapTextures();
+      if (build !== sceneBuild) return disposeTextures(textures);
+      setMapTextures(textures);
       material.map = texture;
       material.transparent = true;
     }
@@ -803,6 +876,7 @@ async function buildMesh(build: number, width: number, height: number) {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   scene.add(mesh);
+  drawLines();
   render();
 
   if (options.app.threeD.labels3d) {
@@ -869,11 +943,13 @@ async function update3dTexture() {
   }
 
   const build = sceneBuild;
-  const url = await createMeshTextureUrl();
-  window.setTimeout(() => window.URL.revokeObjectURL(url), 4000);
-  if (build !== sceneBuild) return;
-  setMapTexture(new THREE.TextureLoader().load(url, render));
+  const refresh = ++textureRefresh;
+  const textures = await loadMapTextures();
+  if (build !== sceneBuild || refresh !== textureRefresh) return disposeTextures(textures);
+  setMapTextures(textures);
   material.map = texture;
+  drawLines();
+  render();
 }
 
 async function newGlobe(canvas: HTMLCanvasElement) {
@@ -959,7 +1035,7 @@ async function updateGlobeTexure(addMesh?: boolean) {
   img2.onload = () => {
     if (build !== sceneBuild) return;
     ctx.drawImage(img2, dx, dy, mapWidth, mapHeight);
-    setMapTexture(new THREE.CanvasTexture(ctx.canvas));
+    setMapTextures({ ground: new THREE.CanvasTexture(ctx.canvas), overlay: null });
     material.map = texture;
     if (!addMesh) return;
     addGlobe3dMesh();
