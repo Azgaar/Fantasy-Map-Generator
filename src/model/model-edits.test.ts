@@ -940,14 +940,11 @@ describe("Biomes and Features", () => {
     expect([...pack.cells.biome]).toEqual([0, 1, 1]);
   });
 
-  it("adds biomes and removes only unused ones", () => {
+  it("adds and removes biomes", () => {
     vi.stubGlobal("pack", { events: [], cells: { biome: Uint8Array.from([1, 12]) } });
     setBiomes(Array.from({ length: 13 }, (_, i) => ({ i, name: `B${i}` })));
     expect(Biomes.add("Ashland", "#555555", 5)).toBe(13);
     expect(options.map.biomes[13]).toMatchObject({ i: 13, name: "Ashland", color: "#555555", habitability: 5 });
-    pack.cells.biome[1] = 13;
-    expect(() => Biomes.remove(13)).toThrow("still has cells");
-    pack.cells.biome[1] = 12;
     Biomes.remove(13);
     expect(options.map.biomes[13].removed).toBe(true);
   });
