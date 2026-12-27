@@ -186,6 +186,15 @@ describe("GoodsModule", () => {
     expect(Array.from(globalThis.pack.cells.good)).toEqual([0, 1, 1, 0]);
   });
 
+  it("places deposits on dead land only where the rule names its biome", () => {
+    globalThis.pack.cells.biome = Uint8Array.from([11, 11, 6, 6]);
+    globalThis.options.map.goods[0].distribution = "biome(11)";
+    globalThis.options.map.goods[1].deposits = [4, 4];
+    goodsModule.generate({ randomSeed: 2 });
+
+    expect(Array.from(globalThis.pack.cells.good)).toEqual([1, 1, 2, 2]);
+  });
+
   it("places deposits by rural population", () => {
     globalThis.pack.cells.pop = Float32Array.from([1, 8, 8, 3]);
     globalThis.options.map.goods[0].distribution = "minPop(5)";
