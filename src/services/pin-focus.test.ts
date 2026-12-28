@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/ui/map/camera", () => ({ Camera: { zoomTo: vi.fn() } }));
 vi.mock("@/renderers/overlays/fogging", () => ({ fog: vi.fn(), unfog: vi.fn() }));
+vi.mock("@/controllers", () => ({ Controllers: { BurgEditor: { open: vi.fn() } } }));
 vi.mock("@/renderers/viewport/viewport", () => ({
   viewport: { width: 1400, height: 900, scale: 1, x: 0, y: 0 }
 }));
@@ -15,12 +16,14 @@ vi.mock("@/utils/path-utils", async () => {
   };
 });
 
+import { Controllers } from "@/controllers";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { Camera } from "@/ui/map/camera";
 import { getIsolines } from "@/utils/path-utils";
-import { applyPinFocus } from "./pin-focus";
+import { applyPinFocus, reapplyPinFocus } from "./pin-focus";
 
 afterEach(() => {
+  applyPinFocus(null);
   vi.clearAllMocks();
   document.body.innerHTML = "";
 });
@@ -46,19 +49,33 @@ function stubPack(): void {
 }
 
 describe("applyPinFocus", () => {
-  it("zooms a burg and does not fog", () => {
+  it("zooms a burg and does not fog", async () => {
     stubPack();
     expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "everything")).toBe(true);
     expect(Camera.zoomTo).toHaveBeenCalledWith(10, 20, 8, 1600);
     expect(fog).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(Controllers.BurgEditor.open).toHaveBeenCalledWith(1));
   });
 
-  it("fits a burg crop to the containing state and fogs the other states", () => {
+  it("keeps the burg pin view after an embedded resize", async () => {
+    stubPack();
+    expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "everything")).toBe(true);
+    await vi.waitFor(() => expect(Controllers.BurgEditor.open).toHaveBeenCalledWith(1));
+    vi.mocked(Camera.zoomTo).mockClear();
+    vi.mocked(Controllers.BurgEditor.open).mockClear();
+
+    expect(reapplyPinFocus()).toBe(true);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(10, 20, 8, 0);
+    expect(Controllers.BurgEditor.open).not.toHaveBeenCalled();
+  });
+
+  it("fits a burg crop to the containing state and fogs the other states", async () => {
     stubPack();
     document.body.innerHTML = `<svg><path id="state1" d="M0 0"></path></svg>`;
     expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "state")).toBe(true);
     expect(Camera.zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
     expect(fog).toHaveBeenCalledWith("focusState1", "M0 0");
+    await vi.waitFor(() => expect(Controllers.BurgEditor.open).toHaveBeenCalledWith(1));
   });
 
   it("fits a burg crop to the containing province and fogs the other provinces", () => {

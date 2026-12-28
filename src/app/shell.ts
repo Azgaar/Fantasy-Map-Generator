@@ -6,9 +6,9 @@ import { Pins } from "@/model/options/pins";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
 import { parentOrigin } from "@/services/io/parent-save";
+import { reapplyPinFocus } from "@/services/pin-focus";
 import { ARROW_TIP_KEY } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { Camera } from "@/ui/map/camera";
 import { fitMapToScreen } from "@/ui/map/canvas";
 import { StatusLine } from "@/ui/status-line";
@@ -79,9 +79,9 @@ function onResize(): void {
     if (Pins.rolls("mapHeight") && window.innerHeight > 0) config.generation.graph.height = window.innerHeight;
   });
   fitMapToScreen();
-  // an embedded map stays fitted to its frame, including when that frame shrinks
+  // an embedded map stays fitted to its frame, unless a location pin is holding the view
   if (parentOrigin()) {
-    Camera.reset(0);
+    if (!reapplyPinFocus()) Camera.reset(0);
     Dialog.fitToViewport();
     fitEmbeddedOptionsPanel();
   }

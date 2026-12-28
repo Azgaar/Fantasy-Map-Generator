@@ -10,6 +10,11 @@ import { getBounds, getIsolines, getVertexPath } from "@/utils/path-utils";
 const DEFAULT_ZOOM = 8;
 const AREA_MAX_SCALE = { province: 4, state: 2, zone: 3 } as const;
 
+type FocusMemory = { pin: MapPin; crop?: string; zoom: number };
+type FocusOptions = { duration?: number; openBurg?: boolean };
+
+let focused: FocusMemory | undefined;
+
 function namedRow<T extends { i: number; name?: string; fullName?: string; removed?: boolean }>(
   rows: T[] | undefined,
   token: string
@@ -121,7 +126,7 @@ function areaPoints(kind: "province" | "state" | "zone", id: number): Point[] {
   return points;
 }
 
-function zoomArea(kind: "province" | "state" | "zone", id: number): void {
+function zoomArea(kind: "province" | "state" | "zone", id: number, duration: number): void {
   const points = areaPoints(kind, id);
   if (points.length) {
     const [x0, y0, x1, y1] = getBounds(points);
@@ -131,11 +136,15 @@ function zoomArea(kind: "province" | "state" | "zone", id: number): void {
       (viewport.height * 0.65) / Math.max(1, y1 - y0)
     );
     // Camera.zoomTo already clamps to the map's cover scale, which can sit below 1 in a small iframe
-    Camera.zoomTo((x0 + x1) / 2, (y0 + y1) / 2, fit, 1600);
+    Camera.zoomTo((x0 + x1) / 2, (y0 + y1) / 2, fit, duration);
     return;
   }
   const point = areaPoint(kind, id);
-  if (point) Camera.zoomTo(point[0], point[1], AREA_MAX_SCALE[kind], 1600);
+  if (point) Camera.zoomTo(point[0], point[1], AREA_MAX_SCALE[kind], duration);
+}
+
+function openPinnedBurg(id: number): void {
+  void import("@/controllers").then(({ Controllers }) => Controllers.BurgEditor.open(id));
 }
 
 function fogArea(kind: "province" | "state" | "zone", id: number): void {
@@ -146,19 +155,29 @@ function fogArea(kind: "province" | "state" | "zone", id: number): void {
 }
 
 /** Zoom and fog for a stored pin. A missing place leaves the default view. */
-export function applyPinFocus(pin: MapPin | null | undefined, crop?: string, zoom = DEFAULT_ZOOM): boolean {
+export function applyPinFocus(
+  pin: MapPin | null | undefined,
+  crop?: string,
+  zoom = DEFAULT_ZOOM,
+  { duration = 1600, openBurg = true }: FocusOptions = {}
+): boolean {
   unfog();
-  if (!pin) return false;
+  if (!pin) {
+    focused = undefined;
+    return false;
+  }
 
   if (pin.kind === "cell") {
     const point = pack.cells.p[pin.id];
     if (!point) return false;
-    Camera.zoomTo(point[0], point[1], zoom, 1600);
+    Camera.zoomTo(point[0], point[1], zoom, duration);
+    focused = { pin, crop, zoom };
     return true;
   }
 
   if (pin.kind === "point") {
-    Camera.zoomTo(pin.x, pin.y, zoom, 1600);
+    Camera.zoomTo(pin.x, pin.y, zoom, duration);
+    focused = { pin, crop, zoom };
     return true;
   }
 
@@ -167,9 +186,11 @@ export function applyPinFocus(pin: MapPin | null | undefined, crop?: string, zoo
     if (!burg) return false;
     const area = crop && crop !== "everything" ? containingArea(pin.name, crop) : undefined;
     if (area) {
-      zoomArea(area.kind, area.id);
+      zoomArea(area.kind, area.id, duration);
       fogArea(area.kind, area.id);
-    } else Camera.zoomTo(burg.x, burg.y, zoom, 1600);
+    } else Camera.zoomTo(burg.x, burg.y, zoom, duration);
+    focused = { pin, crop, zoom };
+    if (openBurg && burg.i) openPinnedBurg(burg.i);
     return true;
   }
 
@@ -186,9 +207,16 @@ export function applyPinFocus(pin: MapPin | null | undefined, crop?: string, zoo
       : pin.kind === "province" || pin.kind === "state"
         ? (containingFromArea(pin.kind, row.i, crop) ?? { kind: pin.kind, id: row.i })
         : { kind: pin.kind, id: row.i };
-  zoomArea(focus.kind, focus.id);
+  zoomArea(focus.kind, focus.id, duration);
   if ((crop ?? "area") !== "everything") fogArea(focus.kind, focus.id);
+  focused = { pin, crop, zoom };
   return true;
+}
+
+/** Keep the stored pin view after an embedded iframe changes size. */
+export function reapplyPinFocus(): boolean {
+  if (!focused) return false;
+  return applyPinFocus(focused.pin, focused.crop, focused.zoom, { duration: 0, openBurg: false });
 }
 
 export function applyRequest(request: ApplyRequest, zoom = DEFAULT_ZOOM): boolean {
