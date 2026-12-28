@@ -8,17 +8,29 @@ let opening: Promise<IDBDatabase> | undefined;
 const isSupported = (): boolean => typeof indexedDB !== "undefined";
 
 function openDatabase(): Promise<IDBDatabase> {
-  opening ??= open()
-    .then(db => {
-      if (isCurrent(db)) return db;
+  if (opening) return opening;
+  const pending = openCurrent();
+  opening = pending;
+  const reset = () => invalidate(pending);
+  pending.then(db => {
+    db.onclose = reset;
+    db.onversionchange = () => {
+      reset();
       db.close();
-      return open(db.version + 1);
-    })
-    .catch(error => {
-      opening = undefined;
-      throw error;
-    });
-  return opening;
+    };
+  }, reset);
+  return pending;
+}
+
+function invalidate(pending: Promise<IDBDatabase>): void {
+  if (opening === pending) opening = undefined;
+}
+
+async function openCurrent(): Promise<IDBDatabase> {
+  const db = await open();
+  if (isCurrent(db)) return db;
+  db.close();
+  return open(db.version + 1);
 }
 
 function open(version?: number): Promise<IDBDatabase> {
@@ -41,11 +53,25 @@ function isCurrent(db: IDBDatabase): boolean {
   return db.transaction(STORE_NAME).objectStore(STORE_NAME).keyPath === KEY_PATH;
 }
 
+// A connection can start closing before its close event reaches us.
+async function startTransaction(mode: "readonly" | "readwrite", retry = true): Promise<IDBTransaction> {
+  const pending = openDatabase();
+  const db = await pending;
+  try {
+    return db.transaction(STORE_NAME, mode);
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === "InvalidStateError")) throw error;
+    invalidate(pending);
+    if (!retry) throw error;
+    return startTransaction(mode, false);
+  }
+}
+
 /** Any value IndexedDB can clone; null when the key is missing */
 async function get<T = Blob>(key: string): Promise<T | null> {
-  const db = await openDatabase();
+  const transaction = await startTransaction("readonly");
   return new Promise((resolve, reject) => {
-    const request = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(key);
+    const request = transaction.objectStore(STORE_NAME).get(key);
     request.onsuccess = () => resolve(request.result?.value || null);
     request.onerror = () => reject(request.error);
   });
@@ -53,9 +79,8 @@ async function get<T = Blob>(key: string): Promise<T | null> {
 
 /** Settles once the write is committed: a full storage aborts the transaction after the request has passed */
 async function set(key: string, value: unknown): Promise<void> {
-  const db = await openDatabase();
+  const transaction = await startTransaction("readwrite");
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE_NAME, "readwrite");
     transaction.objectStore(STORE_NAME).put({ key, value });
     transaction.oncomplete = () => resolve();
     transaction.onabort = transaction.onerror = () => reject(transaction.error ?? new Error("IndexedDB write aborted"));
@@ -63,9 +88,9 @@ async function set(key: string, value: unknown): Promise<void> {
 }
 
 async function remove(key: string): Promise<void> {
-  const db = await openDatabase();
+  const transaction = await startTransaction("readwrite");
   return new Promise((resolve, reject) => {
-    const request = db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).delete(key);
+    const request = transaction.objectStore(STORE_NAME).delete(key);
     request.onsuccess = () => resolve();
     request.onerror = () => reject(request.error);
   });
