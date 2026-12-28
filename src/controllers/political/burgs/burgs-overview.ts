@@ -7,7 +7,7 @@ import { Burgs } from "@/model/political/burgs-generator";
 import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
 import { convertTemperature, getHeight, getTemperatureLikeness } from "@/model/units";
-import { removeEmblem } from "@/renderers/layers/draw-emblems";
+import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
 import { Layers } from "@/renderers/layers/layers";
 import { Csv } from "@/services/io/csv";
 import type { Burg } from "@/types/burg";
@@ -620,7 +620,7 @@ function triggerBurgRemove(this: HTMLElement): void {
     onConfirm: () => {
       Burgs.remove(burgId);
       closeEntityDialogs();
-      removeEmblem("burg", burgId);
+      MapEmblems.redraw();
       burgsTable.refresh();
       Layers.draw("burgIcons", "labels", "goods", "trade");
     }
@@ -913,11 +913,9 @@ function triggerAllBurgsRemove(): void {
     message: `${t("Are you sure you want to remove all unlocked burgs except for capitals and market centers?")}<br><i>${t("To remove a capital you have to remove its state first")}</i>`,
     confirm: t("Remove"),
     onConfirm: () => {
-      for (const burg of removable()) {
-        Burgs.remove(burg.i);
-        removeEmblem("burg", burg.i);
-      }
+      for (const burg of removable()) Burgs.remove(burg.i);
       closeEntityDialogs();
+      MapEmblems.redraw();
       burgsTable.refresh();
       Layers.draw("burgIcons", "labels", "goods", "trade");
     }

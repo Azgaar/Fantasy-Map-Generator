@@ -6,7 +6,7 @@ vi.mock("@/renderers/layers/layers", async () => ({
 }));
 vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));
-vi.mock("@/renderers/layers/draw-emblems", () => ({ removeEmblem: vi.fn() }));
+vi.mock("@/renderers/layers/emblems/map-emblems", () => ({ MapEmblems: { redraw: vi.fn() } }));
 vi.mock("@/renderers/emblems/renderer", () => ({ EmblemRenderer: { trigger: vi.fn() } }));
 vi.mock("@/ui/dialog/dialog-helpers", async importActual => {
   const { noteButton, nameEditButton } = await importActual<typeof import("@/ui/dialog/dialog-helpers")>();

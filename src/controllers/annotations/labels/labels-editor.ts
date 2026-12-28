@@ -343,7 +343,7 @@ function dragLabel(this: SVGElement, event: D3DragEvent<SVGGElement, unknown, un
   event.on("drag", (dragEvent: D3DragEvent<SVGGElement, unknown, unknown>) => {
     label.dx = rn(dx0 + dragEvent.x, 2);
     label.dy = rn(dy0 + dragEvent.y, 2);
-    MapLabels.redraw(label);
+    MapLabels.replace(label);
     select(Layers.get("controls").find())
       .select("#controlPoints")
       .attr("transform", `translate(${label.dx}, ${label.dy})`);
@@ -541,7 +541,7 @@ function applyLabelChanges(): void {
   if (!entity) return;
 
   entity.label = getLabelOverride();
-  MapLabels.redraw(label);
+  MapLabels.replace(label);
   updateControls();
 }
 

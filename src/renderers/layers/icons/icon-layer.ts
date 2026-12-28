@@ -15,13 +15,9 @@ interface LayerStyle {
   mask?: string | null;
 }
 
-// These filters look beyond a pixel, so they need the whole layer; any other goes into the pictures, as a screen is slow to filter
-const NEIGHBOURLY = /url|blur|shadow/;
-
 export abstract class IconLayer<Icon extends Sprite = Sprite> extends CanvasLayer<Icon> {
   private painter: IconPainter | null = null;
   private turn = 0; // a draw waiting for its icon sets gives way to a later one
-  private frameId: number | null = null;
 
   constructor(id: "relief" | "burgIcons" | "markers") {
     super(id);
@@ -65,14 +61,6 @@ export abstract class IconLayer<Icon extends Sprite = Sprite> extends CanvasLaye
     log.timeEnd(`draw ${this.id}`);
   }
 
-  /** Draw again on the next frame, however many times it is asked for until then */
-  redraw(): void {
-    this.frameId ??= requestAnimationFrame(() => {
-      this.frameId = null;
-      if (this.layer) void this.draw(this.layer);
-    });
-  }
-
   clear(): void {
     this.turn++;
     super.clear();
@@ -104,14 +92,10 @@ export abstract class IconLayer<Icon extends Sprite = Sprite> extends CanvasLaye
 
   /** The canvas takes the style of the layer as a whole, the painter what goes into the pictures */
   private applyStyle(layer: Layer): IconLook {
-    const { opacity, filter, mask } = this.getStyle();
+    const { mask, ...style } = this.getStyle();
     const { stroke, color, fontFamily } = getComputedStyle(layer.getEl());
-    const isPaint = filter && !NEIGHBOURLY.test(filter);
-    const canvas = layer.getCanvas();
-    canvas.style.opacity = String(opacity ?? 1);
-    canvas.style.filter = isPaint ? "" : (filter ?? "");
     return {
-      ink: `stroke:${stroke};color:${color};font-family:${fontFamily}${isPaint ? `;filter:${filter}` : ""}`,
+      ink: `stroke:${stroke};color:${color};font-family:${fontFamily}${this.styleCanvas(layer, style)}`,
       clip: mask === "url(#land)" ? "land" : mask === "url(#water)" ? "water" : null
     };
   }

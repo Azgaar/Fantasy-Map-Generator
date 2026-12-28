@@ -20,11 +20,7 @@ vi.mock("@/ui/map/annex-mode", () => ({ createAnnexMode: () => ({ toggle: vi.fn(
 vi.mock("@/model/story/notes", () => ({ Notes: {} }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));
 vi.mock("@/model/political/emblems-generator", () => ({ Emblems: {} }));
-vi.mock("@/renderers/layers/draw-emblems", () => ({
-  redrawEmblem: vi.fn(),
-  redrawEmblems: vi.fn(),
-  removeEmblem: vi.fn()
-}));
+vi.mock("@/renderers/layers/emblems/map-emblems", () => ({ MapEmblems: { redraw: vi.fn() } }));
 vi.mock("@/renderers/emblems/renderer", () => ({ EmblemRenderer: { trigger: vi.fn() } }));
 vi.mock("@/renderers/overlays/fogging", () => ({ fog: vi.fn(), unfog: vi.fn() }));
 vi.mock("@/ui/map/highlight", () => ({ highlightElement: vi.fn(), highlightOutline: vi.fn() }));

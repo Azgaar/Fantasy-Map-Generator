@@ -1,5 +1,6 @@
 // The icons of a layer on its canvas: every icon is an instance of one square
 import { max } from "d3";
+import { announceDrawn } from "@/renderers/canvas/timing";
 import { CAMERA, getCameraUniforms, Mesh, openFrame, WebGlPainter } from "@/renderers/canvas/webgl";
 import { type View, viewport } from "@/renderers/viewport/viewport";
 import { type CoastSide, CoastStencil } from "./coast-stencil";
@@ -130,7 +131,7 @@ export class IconPainter extends WebGlPainter<Stage> {
 
   private refresh(): void {
     this.paint();
-    this.canvas.dispatchEvent(new Event("drawn"));
+    announceDrawn(this.canvas);
   }
 
   /** The album in use while it suits the icons, a new one otherwise */

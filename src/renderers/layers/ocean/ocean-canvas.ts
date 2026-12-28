@@ -1,4 +1,5 @@
 // The ocean is too heavy to draw with every frame, so the canvas shows pictures of its vectors
+import { announceDrawn, RestTask } from "@/renderers/canvas/timing";
 import type { CanvasDrawing, Layer } from "@/renderers/layers/layer";
 import { loadSvgPicture } from "@/renderers/svg-picture";
 import { fitCanvas, viewport } from "@/renderers/viewport/viewport";
@@ -27,7 +28,7 @@ class OceanPainter implements CanvasDrawing {
   private isStale = false; // the pictures are of what the ocean was before
   private isFailed = false; // the last ones could not be taken, the next frame tries again
   private turn = 0; // pictures that are late give way to later ones
-  private timer = 0;
+  private readonly taking = new RestTask(() => void this.takePictures(), SETTLE_MS);
   private outlines: MutationObserver | null = null;
 
   constructor() {
@@ -39,11 +40,11 @@ class OceanPainter implements CanvasDrawing {
     this.canvas = layer.getCanvas();
     this.vectors = getOceanVectors({ hasCoast: true });
     const features = findEl("featurePaths"); // the vectors refer to them
-    this.outlines ??= new MutationObserver(() => this.redraw());
+    this.outlines ??= new MutationObserver(() => this.retake());
     this.outlines.disconnect();
     if (features) this.outlines.observe(features, { subtree: true, childList: true, attributes: true });
     this.show();
-    this.redraw();
+    this.retake();
   }
 
   /** Leave the sea without a coast */
@@ -52,11 +53,11 @@ class OceanPainter implements CanvasDrawing {
     this.pictures = [];
     this.outlines?.disconnect();
     this.show();
-    this.redraw();
+    this.retake();
   }
 
-  /** Take the pictures anew, once for all that changes at a time */
-  redraw(): void {
+  /** Take the pictures of the ocean anew, once for all that changes at a time */
+  retake(): void {
     this.turn++;
     this.isStale = true;
     this.schedule(0);
@@ -65,7 +66,7 @@ class OceanPainter implements CanvasDrawing {
   /** A picture takes longer than a frame, so the sharp one waits for the camera to rest */
   paint(): void {
     this.show();
-    if (!this.isStale || this.isFailed) this.schedule(SETTLE_MS);
+    if (!this.isStale || this.isFailed) this.schedule();
   }
 
   /** Put the pictures where the camera is, the colour of the sea until there are any */
@@ -107,10 +108,9 @@ class OceanPainter implements CanvasDrawing {
     return this.vectors ?? getOceanVectors({ hasCoast: false });
   }
 
-  private schedule(delay: number): void {
+  private schedule(delay?: number): void {
     this.isFailed = false;
-    window.clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => void this.takePictures(), delay);
+    this.taking.request(delay);
   }
 
   /** Take the pictures the view needs and does not have */
@@ -135,8 +135,8 @@ class OceanPainter implements CanvasDrawing {
     this.show();
     if (!this.isStale) return;
     this.isStale = false;
-    this.schedule(SETTLE_MS); // the camera may have moved meanwhile
-    this.canvas.dispatchEvent(new Event("drawn"));
+    this.schedule(); // the camera may have moved meanwhile
+    announceDrawn(this.canvas);
   }
 
   private getRegions(): Region[] {

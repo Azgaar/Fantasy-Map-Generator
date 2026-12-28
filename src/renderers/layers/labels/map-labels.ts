@@ -25,8 +25,8 @@ class LabelsLayer extends CanvasLayer<LabelData> {
     log.timeEnd("draw labels");
   }
 
-  /** Draw a label as it is edited, the others stay */
-  redraw(label: LabelData): void {
+  /** Show a label as it is edited, the others stay */
+  replace(label: LabelData): void {
     this.setItems(this.items.map(item => (item.id === label.id ? { ...label } : item)));
   }
 

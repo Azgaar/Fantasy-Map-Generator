@@ -1,5 +1,6 @@
 // The labels in view as letters on a canvas, drawn the same whether the map moves or rests: a stop changes nothing
 
+import { FrameTask, RestTask } from "@/renderers/canvas/timing";
 import type { LabelData } from "@/renderers/layers/labels/labels";
 import { viewport } from "@/renderers/viewport/viewport";
 import { type Box, boundsIntersect } from "@/renderers/viewport/viewport-renderer";
@@ -31,8 +32,8 @@ export class LabelCanvas {
   private composedScale = 0;
   private detail = DETAIL; // less when the letters are too large for the atlas
   private ratio = 0; // of the screen the letters are for
-  private restTimer = 0; // of a move that leaves letters to draw
-  private frameId: number | null = null;
+  private readonly finishing = new FrameTask(() => this.finish());
+  private readonly resting = new RestTask(() => this.finishing.request(), REST_DELAY); // after a move that leaves letters to draw
 
   constructor(canvas: HTMLCanvasElement) {
     this.painter = new LetterPainter(canvas, () => this.startAnew());
@@ -46,7 +47,7 @@ export class LabelCanvas {
     this.ratio = viewport.ratio;
     this.detail = DETAIL;
     this.isOutdated = true;
-    if (!this.restTimer) this.finish(); // or the camera draws them
+    if (!this.resting.isPending) this.finishing.request(); // or the camera draws them
   }
 
   /** Follow the css of these groups: a style edit writes to them */
@@ -62,8 +63,8 @@ export class LabelCanvas {
     if (this.isOutdated || this.composedScale !== scale)
       this.compose(new FrameBudget(isPrinting ? Infinity : MOVING_TIME));
     this.painter.paint();
-    window.clearTimeout(this.restTimer);
-    this.restTimer = this.isOutdated ? window.setTimeout(() => this.finish(), REST_DELAY) : 0;
+    if (this.isOutdated) this.resting.request();
+    else this.resting.cancel();
   }
 
   /** The labels that may be at a map point */
@@ -94,14 +95,10 @@ export class LabelCanvas {
 
   /** Draw the letters there was no time for, over as many frames as it takes */
   private finish(): void {
-    this.restTimer = 0;
-    this.frameId ??= requestAnimationFrame(() => {
-      this.frameId = null;
-      if (this.restTimer || !this.isOutdated) return; // the camera draws them, or has
-      this.compose(new FrameBudget(RESTING_TIME));
-      this.painter.paint();
-      if (this.isOutdated) this.finish();
-    });
+    if (this.resting.isPending || !this.isOutdated) return; // the camera draws them, or has
+    this.compose(new FrameBudget(RESTING_TIME));
+    this.painter.paint();
+    if (this.isOutdated) this.finishing.request();
   }
 
   private compose(budget: FrameBudget): void {

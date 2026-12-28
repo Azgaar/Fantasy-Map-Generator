@@ -1,5 +1,5 @@
 import { Burgs } from "@/model/political/burgs-generator";
-import { redrawEmblem } from "@/renderers/layers/draw-emblems";
+import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
 import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
@@ -31,14 +31,13 @@ function toggle(): void {
 
 function addOnClick(event: MouseEvent): void {
   const point = getMapPoint(event);
-  let burgId: number;
   try {
-    burgId = Burgs.add(...point);
+    Burgs.add(...point);
   } catch (error) {
     toast(errorText(error), "error");
     return;
   }
-  redrawEmblem("burg", burgId);
+  MapEmblems.redraw();
   refreshEditors();
   Layers.draw("burgIcons", "labels", "routes");
 

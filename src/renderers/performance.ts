@@ -46,7 +46,7 @@ class MapPerformanceSettings {
     const viewbox = findEl("viewbox");
     if (!viewbox || viewbox.style.shapeRendering === shapeRendering) return;
     viewbox.style.shapeRendering = shapeRendering;
-    OceanCanvas.redraw();
+    OceanCanvas.retake();
   }
 
   private change(write: (o: OptionsData) => void): void {

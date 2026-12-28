@@ -11,12 +11,18 @@ interface LayerParams<Id extends string = string> {
   permanent?: boolean; // structural layer: on from the start, never turned off and never saved as state
   keepContent?: boolean; // keep the content in the DOM when the layer is turned off
   icons?: () => IconSetId[]; // icon sets the renderer draws with
-  canvas?: CanvasDrawing; // what a canvas draws of the layer
+  canvas?: CanvasDrawing; // draws the layer on a canvas: `icons`, `draw` and `erase` are its own
   draw?: (layer: Layer) => void; // renderer function
   erase?: (layer: Layer) => void; // custom teardown, defaults to erasing the content down to the declared children
 }
 
 export interface CanvasDrawing {
+  /** draw the layer from the map data */
+  draw(layer: Layer): void;
+  /** the layer is off, or its map is gone */
+  clear(): void;
+  /** the icon sets it draws with */
+  getIconSets?(): IconSetId[];
   /** draw one frame at the current camera */
   paint(): void;
   /** the whole map's drawing as an image url; a layer that cannot be made out at a small size has none */
@@ -32,13 +38,23 @@ export class Layer<Id extends string = string> {
   readonly parent: "viewbox" | "map";
   readonly children: ChildParams[] = [];
   readonly canvas?: CanvasDrawing;
+  readonly params: LayerParams<Id>;
 
   /** the registry reads `params`; consumers use the fields above and the lookups */
-  constructor(readonly params: LayerParams<Id>) {
+  constructor(params: LayerParams<Id>) {
+    const { canvas } = params;
+    this.params = canvas
+      ? {
+          icons: () => canvas.getIconSets?.() ?? [],
+          draw: layer => canvas.draw(layer),
+          erase: () => canvas.clear(),
+          ...params
+        }
+      : params;
     this.id = params.id;
     this.parent = params.parent;
     this.children = params.children ?? [];
-    this.canvas = params.canvas;
+    this.canvas = canvas;
   }
 
   /** The layer's element in the stack, created on the first call; the markup is in docs/architecture/map-layers.md */

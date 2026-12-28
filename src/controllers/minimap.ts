@@ -1,3 +1,4 @@
+import { onDrawn } from "@/renderers/canvas/timing";
 import type { Layer } from "@/renderers/layers/layer";
 import { type LayerId, Layers } from "@/renderers/layers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
@@ -17,12 +18,14 @@ function open(): void {
   drawLayers();
   updateMinimap();
   stopFollowing?.();
-  const unsubscribes = [Camera.onMove(updateMinimap), Layers.subscribe(drawLayers)];
   const canvases = Layers.all.filter(layer => layer.canvas).map(layer => layer.getCanvas());
-  for (const canvas of canvases) canvas.addEventListener("drawn", drawPictures);
+  const unsubscribes = [
+    Camera.onMove(updateMinimap),
+    Layers.subscribe(drawLayers),
+    ...canvases.map(canvas => onDrawn(canvas, drawPictures))
+  ];
   stopFollowing = () => {
     for (const unsubscribe of unsubscribes) unsubscribe();
-    for (const canvas of canvases) canvas.removeEventListener("drawn", drawPictures);
   };
 
   Dialog.open("minimap", {

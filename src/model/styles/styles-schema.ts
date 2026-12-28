@@ -620,7 +620,10 @@ export const stylesSchema = z.strictObject({
   }),
   cultures: z.strictObject({ attrs: z.strictObject({ opacity, ...strokeGroup, filter }) }),
   emblems: z.strictObject({
-    attrs: z.strictObject({ opacity, "stroke-width": variant(strokeWidth, { label: t("Stroke width") }), filter }),
+    attrs: meta(
+      z.strictObject({ opacity, "stroke-width": variant(strokeWidth, { label: t("Stroke width") }), filter }),
+      { effect: "draw" } // on a canvas
+    ),
     groups: z.strictObject({
       stateEmblems: variant(emblemGroup, { label: t("State emblems") }),
       provinceEmblems: variant(emblemGroup, { label: t("Province emblems") }),

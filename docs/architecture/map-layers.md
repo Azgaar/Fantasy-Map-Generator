@@ -70,12 +70,18 @@ or paints the same large picture again, is drawn on a canvas:
   layer says which icons it has, how large they are and what they look like as svg. Buffers change only
   in `draw`; a camera frame is one draw call. A layer filter that only changes colours goes into the
   pictures of the icons: over the canvas it is a pass over the whole screen in every frame.
+- **Emblems** (`renderers/layers/emblems/map-emblems.ts`), as pictures on a 2D canvas: each is a drawing of its own, so there
+  is nothing for WebGL to share. `EmblemPictures` draws the ones in view, a step larger than needed, and draws them for
+  a new size once the map is at rest. The drawings themselves stay in `#coas`, for exports and dialogs to link.
+  `MapEmblems` is the only way in: after an edit of the data, `redraw` follows it and the other emblems keep their places.
 - **The ocean** (`renderers/layers/ocean/ocean-canvas.ts`), as pictures: the whole map, and a sharp one of the view
   once the camera rests. They are taken of the svg that `getOceanVectors` writes, which is never in the page.
 - **[Labels](#labels)** (`renderers/layers/labels/`), with WebGL2, letter by letter.
 
-A layer declares `canvas` for that, with what the rest of the app needs from it:
+A layer declares `canvas` for that, and nothing else about its drawing. A `CanvasDrawing` is what the rest of the app needs
+from it:
 
+- `draw` draws the layer from the map data, `clear` turns it off, `getIconSets` names the icons to load first.
 - `paint` draws a frame; `Layers.setCamera` calls it.
 - `getPicture` gives the minimap an image of the whole map; a layer without it, as labels, is not on the minimap.
 - `standIn` puts svg copies of what is drawn at a point, or under an id, into the layer's group, unseen,
@@ -89,6 +95,12 @@ which items it has at a point and in a part of the map, and writes any of them a
 - **Stand-ins** (`StandIns`). An item keeps its element while its data changes, so an editor can hold on to it. An element
   of the class `draggable` or `drag` stays wherever the pointer goes; the editor that adds the class removes it.
 - **Exports.** They assemble one svg from all the layers (`Layers.toSvg`); the layer writes its items into that copy.
+
+- **`redraw`.** After an edit of the data, it means the same on every layer: the layer shows the data as it is by the next frame.
+  It does nothing while the layer is off. `draw` belongs to `Layers`.
+
+A canvas is drawn at three times, all in `renderers/canvas/timing.ts`: with the camera (`paint`), on the next frame after a
+change (`FrameTask`), and once the map is at rest (`RestTask`). `announceDrawn` tells the minimap that a canvas shows something new.
 
 `WebGlPainter` (`renderers/canvas/webgl.ts`) is the base of what draws with WebGL2: it starts again after a lost context.
 `viewport.ratio` and `fitCanvas` size every canvas over the map.

@@ -14,6 +14,7 @@ import { Notes } from "@/model/story/notes";
 import { convertTemperature, getCellPopulation, getFriendlyHeight, getFriendlyPrecipitation } from "@/model/units";
 import { ClimateDisplay } from "@/renderers/climate-display";
 import { goodBadge } from "@/renderers/layers/draw-goods";
+import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
 import { Layers } from "@/renderers/layers/layers";
 import { isDevelopmentOverlayShown } from "@/renderers/overlays/development-overlay";
 import type { Good } from "@/types/economy";
@@ -257,8 +258,7 @@ function getEmblemTip(target: SVGElement, parent: SVGElement, event: Event): str
   const element = elements[Number(target.dataset.i)];
   if ((event as MouseEvent).shiftKey) highlightEmblemElement(type, element);
 
-  select(target).raise();
-  select(parent).raise();
+  MapEmblems.raise(type, element.i);
 
   const name = "fullName" in element ? element.fullName || element.name : element.name;
   const emblem =

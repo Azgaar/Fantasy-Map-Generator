@@ -105,6 +105,12 @@ class EmblemRendererModule {
   private versions = new Map<string, number>();
   private pending = new Map<string, { coa: string; promise: Promise<unknown> }>();
   private paths?: Record<string, string>;
+  private readonly listeners = new Set<(id: string) => void>();
+
+  /** For what shows emblems on a canvas: a `<use>` follows its shield by itself */
+  subscribe(listener: (id: string) => void): void {
+    this.listeners.add(listener);
+  }
 
   get shieldPaths(): Record<string, string> {
     this.paths ??= Object.fromEntries(Object.entries(shieldShapes).map(([name, { path }]) => [name, path]));
@@ -121,10 +127,7 @@ class EmblemRendererModule {
     const content = shape ? `<g clip-path="url(#shield_${id})">${picture}</g>` : picture;
     const overlay = shape ? `<path d="${shape.path}" fill="url(#backlight_${id})" stroke="#333"/>` : "";
     const svg = `<svg id="${id}" width="200" height="200" viewBox="${shape?.box ?? DEFAULT_SHIELD_BOX}"><defs>${clip}${backlight}</defs>${content}${overlay}</svg>`;
-    const coas = ensureEl("coas");
-    findEl(id)?.remove();
-    coas.insertAdjacentHTML("beforeend", svg);
-    (coas.lastElementChild as SVGElement).dataset.coa = JSON.stringify(coa);
+    this.insert(id, svg, coa);
   }
 
   /** a charge definition: the charge set's symbol placed in shield space, or a small shield for inescutcheons */
@@ -327,13 +330,17 @@ class EmblemRendererModule {
 
     if (this.versions.get(id) !== version) return false;
 
-    // insert coa svg to defs
+    this.insert(id, svg, coa);
+    return true;
+  }
+
+  private insert(id: string, svg: string, coa: Emblem): void {
     const coas = ensureEl("coas");
     findEl(id)?.remove();
     coas.insertAdjacentHTML("beforeend", svg);
     // the cache key travels with the rendered shield, so clearing #coas clears the cache with it
     (coas.lastElementChild as SVGElement).dataset.coa = JSON.stringify(coa);
-    return true;
+    for (const listener of this.listeners) listener(id);
   }
 
   /** render the coa unless the rendered one is already up to date: a reassigned coa replaces its shield */
@@ -359,6 +366,13 @@ class EmblemRendererModule {
     );
     this.pending.set(id, { coa: serialized, promise });
     return promise;
+  }
+
+  /** Inline icon of a state emblem for dialogs, rendering the emblem if needed */
+  getStateIcon(i: number): string {
+    const coa = pack.states[i]?.coa;
+    if (coa) void this.trigger(`stateCOA${i}`, coa);
+    return `<svg class="coaIcon" style="width: 1.2em; height: 1.2em" viewBox="0 0 200 200"><use href="#stateCOA${i}"></use></svg>`;
   }
 
   remove(id: string): void {

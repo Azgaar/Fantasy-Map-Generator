@@ -6,7 +6,6 @@ import { drawCells } from "@/renderers/layers/draw-cells";
 import { drawCoastline } from "@/renderers/layers/draw-coastline";
 import { drawCoordinates } from "@/renderers/layers/draw-coordinates";
 import { drawCultures } from "@/renderers/layers/draw-cultures";
-import { drawEmblems, removeEmblems } from "@/renderers/layers/draw-emblems";
 import { drawFlow, removeFlow } from "@/renderers/layers/draw-flows";
 import { drawGoods, removeGoods } from "@/renderers/layers/draw-goods";
 import { drawGrid } from "@/renderers/layers/draw-grid";
@@ -30,6 +29,7 @@ import { drawTemperature } from "@/renderers/layers/draw-temperature";
 import { drawTexture } from "@/renderers/layers/draw-texture";
 import { drawVignette } from "@/renderers/layers/draw-vignette";
 import { drawZones } from "@/renderers/layers/draw-zones";
+import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
 import { drawFrame, fitInFrame, removeFrame } from "@/renderers/layers/frame/draw-frame";
 import { drawHeightmap } from "@/renderers/layers/heightmap/draw-heightmap";
 import { BurgIcons } from "@/renderers/layers/icons/burg-icons";
@@ -292,14 +292,7 @@ export class LayersRegistry<Id extends string = string> {
 
 // this order is the z-order, the init order and the draw order
 const mapLayers = [
-  new Layer({
-    id: "ocean",
-    parent: "viewbox",
-    permanent: true,
-    canvas: OceanCanvas,
-    draw: layer => OceanCanvas.draw(layer),
-    erase: () => OceanCanvas.clear()
-  }),
+  new Layer({ id: "ocean", parent: "viewbox", permanent: true, canvas: OceanCanvas }),
   new Layer({ id: "landmass", parent: "viewbox", permanent: true, keepContent: true, draw: drawLandmass }),
   new Layer({ id: "texture", parent: "viewbox", draw: drawTexture }),
   new Layer({
@@ -346,14 +339,7 @@ const mapLayers = [
     children: [{ id: "compassRose", tag: "use", attrs: { href: "#defs-compass-rose" } }]
   }),
   new Layer({ id: "rivers", parent: "viewbox", draw: drawRivers, erase: removeRivers }),
-  new Layer({
-    id: ReliefIcons.id,
-    parent: "viewbox",
-    icons: () => ReliefIcons.getIconSets(),
-    canvas: ReliefIcons,
-    draw: layer => void ReliefIcons.draw(layer),
-    erase: () => ReliefIcons.clear()
-  }),
+  new Layer({ id: ReliefIcons.id, parent: "viewbox", canvas: ReliefIcons }),
   new Layer({ id: "religions", parent: "viewbox", draw: drawReligions }),
   new Layer({ id: "cultures", parent: "viewbox", draw: drawCultures }),
   new Layer({
@@ -428,38 +414,12 @@ const mapLayers = [
     children: ["rural", "urban", "populationCells"].map(id => ({ id, tag: "g" })),
     draw: drawPopulation
   }),
-  new Layer({
-    id: "emblems",
-    parent: "viewbox",
-    children: ["burgEmblems", "provinceEmblems", "stateEmblems"].map(id => ({ id, tag: "g" })),
-    draw: drawEmblems,
-    erase: removeEmblems
-  }),
-  new Layer({
-    id: BurgIcons.id,
-    parent: "viewbox",
-    icons: () => BurgIcons.getIconSets(),
-    canvas: BurgIcons,
-    draw: layer => void BurgIcons.draw(layer),
-    erase: () => BurgIcons.clear()
-  }),
-  new Layer({
-    id: "labels",
-    parent: "viewbox",
-    canvas: MapLabels,
-    draw: layer => MapLabels.draw(layer),
-    erase: () => MapLabels.clear()
-  }),
+  new Layer({ id: "emblems", parent: "viewbox", canvas: MapEmblems }),
+  new Layer({ id: BurgIcons.id, parent: "viewbox", canvas: BurgIcons }),
+  new Layer({ id: "labels", parent: "viewbox", canvas: MapLabels }),
   new Layer({ id: "military", parent: "viewbox", draw: drawMilitary }),
   new Layer({ id: "fogging", parent: "viewbox", attrs: { mask: "url(#fog)" }, permanent: true, draw: drawFogging }),
-  new Layer({
-    id: MarkerIcons.id,
-    parent: "viewbox",
-    icons: () => MarkerIcons.getIconSets(),
-    canvas: MarkerIcons,
-    draw: layer => void MarkerIcons.draw(layer),
-    erase: () => MarkerIcons.clear()
-  }),
+  new Layer({ id: MarkerIcons.id, parent: "viewbox", canvas: MarkerIcons }),
   new Layer({ id: "journeys", parent: "viewbox", draw: drawJourneys }),
   new Layer({ id: "rulers", parent: "viewbox", draw: drawMeasurers }),
   new Layer({ id: "controls", parent: "viewbox", permanent: true, keepContent: true }),

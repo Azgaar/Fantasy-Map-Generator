@@ -490,7 +490,8 @@ What was left in a zoom frame after relief, each step timed against the build be
 - **Population bars** are one path for each group, not 6,400 lines.
 - **Sizes that follow the zoom** are written once they are 1% off: a write lays out all the labels again.
 
-Emblems, goods, regiments and labels stay SVG: each is a drawing of its own, with nothing to share. With any one layer
+Emblems, goods, regiments and labels stayed SVG here: each is a drawing of its own, with nothing to share (labels and
+emblems moved to canvases later, see [map layers](../architecture/map-layers.md#canvas-layers)). With any one layer
 hidden, Cinderwood gains 5 frames a second at best, so no layer dominates any more.
 
 ## User Stories

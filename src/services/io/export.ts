@@ -6,10 +6,10 @@ import { Icons } from "@/model/icons";
 import { Rivers } from "@/model/physical/river-generator";
 import { getCellPopulation, getFriendlyHeight } from "@/model/units";
 import { FeatureMasks } from "@/renderers/feature-masks";
-import { renderEmblemDefinitions } from "@/renderers/layers/draw-emblems";
 import { drawFlowLines } from "@/renderers/layers/draw-flows";
 import { drawScaleBar } from "@/renderers/layers/draw-scalebar";
 import { sizeHalo } from "@/renderers/layers/draw-states";
+import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
 import { drawFrame, getFrameCover } from "@/renderers/layers/frame/draw-frame";
 import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers/layers";
@@ -26,7 +26,7 @@ import { getCoordinates } from "@/utils/common-utils";
 import { downloadFile, getBase64 } from "@/utils/file-utils";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
-import { ensureEl, findEl } from "@/utils/node-utils";
+import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { getIsolines } from "@/utils/path-utils";
 import { errorText } from "@/utils/string-utils";
@@ -460,20 +460,8 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
       symbols[i].remove();
     }
 
-    // viewport layers only keep visible emblems live; full-map rendering materializes all of them into the clone
-    const cloneEmblems = Layers.get("emblems").find(cloneEl)?.querySelectorAll("use") ?? [];
-    if (Layers.isOn("emblems") && cloneEmblems.length) {
-      const releaseDefinitions = await renderEmblemDefinitions(cloneEl);
-      cloneEmblems.forEach(el => {
-        const href = el.getAttribute("href") || el.getAttribute("xlink:href");
-        if (!href) return;
-        const id = href.slice(1);
-        const emblem = findEl(id);
-        if (!emblem) return;
-        cloneEl.getElementById(id)?.remove();
-        cloneDefs.append(emblem.cloneNode(true));
-      });
-      releaseDefinitions(); // the clone owns its copies now, so the map keeps only the emblems it shows
+    if (Layers.get("emblems").find(cloneEl)?.querySelector("use")) {
+      await MapEmblems.copyDrawings(cloneEl, cloneDefs);
     } else {
       cloneDefs.querySelector("#defs-emblems")?.remove();
     }
