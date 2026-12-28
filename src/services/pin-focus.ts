@@ -1,4 +1,5 @@
 // Apply a location pin: zoom a burg, fit and fog an area, and honor the stored focus.
+// A burg pin always zooms to the burg; a containing Focus still fogs the rest.
 
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { viewport } from "@/renderers/viewport/viewport";
@@ -184,11 +185,9 @@ export function applyPinFocus(
   if (pin.kind === "burg") {
     const burg = burgByName(pin.name);
     if (!burg) return false;
+    Camera.zoomTo(burg.x, burg.y, zoom, duration);
     const area = crop && crop !== "everything" ? containingArea(pin.name, crop) : undefined;
-    if (area) {
-      zoomArea(area.kind, area.id, duration);
-      fogArea(area.kind, area.id);
-    } else Camera.zoomTo(burg.x, burg.y, zoom, duration);
+    if (area) fogArea(area.kind, area.id);
     focused = { pin, crop, zoom };
     if (openBurg && burg.i) openPinnedBurg(burg.i);
     return true;

@@ -17,7 +17,7 @@ describe("fork version", () => {
 
   it("compares maps on the three-part Azgaar base", () => {
     expect(parseMapVersion("1.164.0.1")).toBe("1.164.0");
-    expect(mapFormatVersion("1.164.0.6")).toBe("1.164.0");
+    expect(mapFormatVersion("1.164.0.7")).toBe("1.164.0");
     expect(compareVersions("1.164.0", "1.164.0.3").isEqual).toBe(true);
     expect(compareVersions("1.163.2", "1.164.0.1").isOlder).toBe(true);
   });

@@ -69,20 +69,34 @@ describe("applyPinFocus", () => {
     expect(Controllers.BurgEditor.open).not.toHaveBeenCalled();
   });
 
-  it("fits a burg crop to the containing state and fogs the other states", async () => {
+  it("zooms a burg crop to the burg and fogs the other states", async () => {
     stubPack();
     document.body.innerHTML = `<svg><path id="state1" d="M0 0"></path></svg>`;
     expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "state")).toBe(true);
-    expect(Camera.zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(10, 20, 8, 1600);
     expect(fog).toHaveBeenCalledWith("focusState1", "M0 0");
     await vi.waitFor(() => expect(Controllers.BurgEditor.open).toHaveBeenCalledWith(1));
   });
 
-  it("fits a burg crop to the containing province and fogs the other provinces", () => {
+  it("keeps the burg zoom after a resize when the crop is the containing state", async () => {
+    stubPack();
+    document.body.innerHTML = `<svg><path id="state1" d="M0 0"></path></svg>`;
+    expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "state")).toBe(true);
+    await vi.waitFor(() => expect(Controllers.BurgEditor.open).toHaveBeenCalledWith(1));
+    vi.mocked(Camera.zoomTo).mockClear();
+    vi.mocked(Controllers.BurgEditor.open).mockClear();
+
+    expect(reapplyPinFocus()).toBe(true);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(10, 20, 8, 0);
+    expect(fog).toHaveBeenCalledWith("focusState1", "M0 0");
+    expect(Controllers.BurgEditor.open).not.toHaveBeenCalled();
+  });
+
+  it("zooms a burg crop to the burg and fogs the other provinces", () => {
     stubPack();
     document.body.innerHTML = `<svg><path id="province1" d="M1 1"></path></svg>`;
     expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "province")).toBe(true);
-    expect(Camera.zoomTo).toHaveBeenCalledWith(6.5, 11.5, 4, 1600);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(10, 20, 8, 1600);
     expect(fog).toHaveBeenCalledWith("focusProvince1", "M1 1");
   });
 
