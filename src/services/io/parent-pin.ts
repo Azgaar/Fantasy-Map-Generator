@@ -7,7 +7,13 @@ export const PARENT_CATALOG_TYPE = "lore-n-roll:azgaar-catalog";
 export const PARENT_PIN_TYPE = "lore-n-roll:azgaar-pin";
 export const PARENT_APPLY_TYPE = "lore-n-roll:azgaar-apply";
 
-export type CatalogPlace = { id: number; name: string };
+export type CatalogPlaceRef = { id: number; name: string };
+export type CatalogPlace = CatalogPlaceRef & {
+  province?: CatalogPlaceRef;
+  state?: CatalogPlaceRef;
+  zone?: CatalogPlaceRef;
+  zones?: CatalogPlaceRef[];
+};
 export type Catalog = {
   burgs: CatalogPlace[];
   provinces: CatalogPlace[];
@@ -28,23 +34,104 @@ type ApplyHandler = (request: ApplyRequest) => void;
 let applyHandler: ApplyHandler | undefined;
 let listening = false;
 
-function namedPlaces(
-  rows: Array<{ i?: number; name?: string; fullName?: string; removed?: boolean }> | undefined
-): CatalogPlace[] {
+type NamedRow = {
+  i?: number;
+  name?: string;
+  fullName?: string;
+  removed?: boolean;
+  state?: number;
+  province?: number;
+  cell?: number;
+  cells?: number[];
+};
+
+function placeName(row: NamedRow | undefined): string {
+  return String(row?.fullName || row?.name || "").trim();
+}
+
+function placeRef(row: NamedRow | undefined): CatalogPlaceRef | undefined {
+  const name = placeName(row);
+  if (!row || row.removed || !name || row.i == null || row.i <= 0) return;
+  return { id: row.i, name };
+}
+
+function namedPlaces(rows: NamedRow[] | undefined): CatalogPlace[] {
   if (!Array.isArray(rows)) return [];
   return rows.flatMap(row => {
-    if (!row || row.removed) return [];
-    const name = String(row.fullName || row.name || "").trim();
-    if (!name || row.i == null) return [];
-    return [{ id: row.i, name }];
+    const place = placeRef(row);
+    return place ? [place] : [];
+  });
+}
+
+function rowById(rows: NamedRow[] | undefined, id: number | undefined): NamedRow | undefined {
+  if (!Array.isArray(rows) || id == null || id <= 0) return;
+  return rows.find(row => row?.i === id) ?? rows[id];
+}
+
+function zonesForCells(cells: number[]): CatalogPlaceRef[] {
+  if (!Array.isArray(pack?.zones) || cells.length === 0) return [];
+  return pack.zones.flatMap(zone => {
+    const place = placeRef(zone);
+    if (!place || !zone.cells?.some(cell => cells.includes(cell))) return [];
+    return [place];
+  });
+}
+
+function withZones(place: CatalogPlace, cells: number[]): CatalogPlace {
+  const zones = zonesForCells(cells);
+  if (!zones.length) return place;
+  return { ...place, zones, ...(zones.length === 1 ? { zone: zones[0] } : {}) };
+}
+
+function cellsWithId(ids: number[] | undefined, placeId: number): number[] {
+  if (!Array.isArray(ids)) return [];
+  return ids.flatMap((id, cell) => (id === placeId ? [cell] : []));
+}
+
+function catalogBurgs(): CatalogPlace[] {
+  if (!Array.isArray(pack?.burgs)) return [];
+  return pack.burgs.flatMap(burg => {
+    const place = placeRef(burg);
+    if (!place) return [];
+    const cell = burg.cell;
+    const provinceId = burg.province || (cell != null ? pack.cells?.province?.[cell] : 0);
+    const province = placeRef(rowById(pack.provinces, provinceId));
+    const stateId =
+      burg.state || (cell != null ? pack.cells?.state?.[cell] : 0) || rowById(pack.provinces, provinceId)?.state;
+    const state = placeRef(rowById(pack.states, stateId));
+    return [
+      withZones(
+        { ...place, ...(province ? { province } : {}), ...(state ? { state } : {}) },
+        cell != null ? [cell] : []
+      )
+    ];
+  });
+}
+
+function catalogProvinces(): CatalogPlace[] {
+  if (!Array.isArray(pack?.provinces)) return [];
+  return pack.provinces.flatMap(province => {
+    const place = placeRef(province);
+    if (!place) return [];
+    const state = placeRef(rowById(pack.states, province.state));
+    return [withZones({ ...place, ...(state ? { state } : {}) }, cellsWithId(pack.cells?.province, place.id))];
+  });
+}
+
+function catalogStates(): CatalogPlace[] {
+  if (!Array.isArray(pack?.states)) return [];
+  return pack.states.flatMap(state => {
+    const place = placeRef(state);
+    if (!place) return [];
+    return [withZones(place, cellsWithId(pack.cells?.state, place.id))];
   });
 }
 
 export function readCatalog(): Catalog {
   return {
-    burgs: namedPlaces(pack?.burgs),
-    provinces: namedPlaces(pack?.provinces),
-    states: namedPlaces(pack?.states),
+    burgs: catalogBurgs(),
+    provinces: catalogProvinces(),
+    states: catalogStates(),
     zones: namedPlaces(pack?.zones)
   };
 }

@@ -59,7 +59,7 @@
 
 # Workflow Rules
 
-- **Lore fork version**: Current version is `1.164.0.1`. We always keep a fourth number, so Azgaar `1.164.0` is `1.164.0.1` for us. See `docs/lore-fork.md`.
+- **Lore fork version**: Current version is `1.164.0.2`. We always keep a fourth number, so Azgaar `1.164.0` is `1.164.0.1` for us. See `docs/lore-fork.md`.
 - **Run Locally**: `npm run dev`
 - **Build**: `npm run build`
 - **Lint**: `npm run lint`

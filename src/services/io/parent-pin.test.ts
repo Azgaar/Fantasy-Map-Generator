@@ -25,18 +25,43 @@ describe("readCatalog", () => {
     vi.stubGlobal("pack", {
       burgs: [
         { i: 0, name: "" },
-        { i: 1, name: "Thornhallow" },
+        { i: 1, name: "Thornhallow", province: 1, state: 1, cell: 3 },
         { i: 2, name: "Gone", removed: true }
       ],
-      provinces: [{ i: 1, name: "Highvale", fullName: "County of Highvale" }],
+      provinces: [{ i: 1, name: "Highvale", fullName: "County of Highvale", state: 1 }],
       states: [{ i: 1, name: "Northreach", fullName: "Kingdom of Northreach" }],
-      zones: [{ i: 1, name: "Oldwood" }]
+      zones: [{ i: 1, name: "Oldwood", cells: [3] }],
+      cells: { province: [0, 0, 0, 1], state: [0, 0, 0, 1] }
     });
 
     expect(readCatalog()).toEqual({
-      burgs: [{ id: 1, name: "Thornhallow" }],
-      provinces: [{ id: 1, name: "County of Highvale" }],
-      states: [{ id: 1, name: "Kingdom of Northreach" }],
+      burgs: [
+        {
+          id: 1,
+          name: "Thornhallow",
+          province: { id: 1, name: "County of Highvale" },
+          state: { id: 1, name: "Kingdom of Northreach" },
+          zone: { id: 1, name: "Oldwood" },
+          zones: [{ id: 1, name: "Oldwood" }]
+        }
+      ],
+      provinces: [
+        {
+          id: 1,
+          name: "County of Highvale",
+          state: { id: 1, name: "Kingdom of Northreach" },
+          zone: { id: 1, name: "Oldwood" },
+          zones: [{ id: 1, name: "Oldwood" }]
+        }
+      ],
+      states: [
+        {
+          id: 1,
+          name: "Kingdom of Northreach",
+          zone: { id: 1, name: "Oldwood" },
+          zones: [{ id: 1, name: "Oldwood" }]
+        }
+      ],
       zones: [{ id: 1, name: "Oldwood" }]
     });
   });
