@@ -1,4 +1,4 @@
-// The emblems in use as pictures. The browser takes milliseconds to make one, so a moving map does with those it has
+// Drawings of the page, as emblems, as pictures. The browser takes milliseconds to make one, so a moving map does with those it has
 import { IconSets } from "@/model/icon-sets";
 import { Icons } from "@/model/icons";
 import { loadSvgPicture } from "@/renderers/svg-picture";
@@ -7,7 +7,7 @@ import { createEl, findEl } from "@/utils/node-utils";
 import { minmax } from "@/utils/number-utils";
 
 interface Picture {
-  look: string; // the emblem and the ink it is drawn in
+  look: string; // the drawing and the ink it is in
   ink: string;
   side: number; // px
   bitmap: ImageBitmap | null; // the one before it, until it is drawn
@@ -24,7 +24,7 @@ const SPARE = 2; // drawn larger than needed, to stay sharp for a part of a zoom
 const LANES = 4; // drawn at a time, for the map to move on meanwhile
 const MAX_PIXELS = 32_000_000; // the pictures out of view go beyond that
 
-export class EmblemPictures {
+export class SvgPictures {
   private readonly pictures = new Map<string, Picture>(); // by the id of the drawing
   private readonly waiting = new Map<string, Picture>();
   private busy = 0;
@@ -102,7 +102,7 @@ export class EmblemPictures {
         picture.bitmap = bitmap;
       }
     } catch (error) {
-      log.error(`Cannot draw emblem ${id}`, error);
+      log.error(`Cannot draw ${id}`, error);
     }
   }
 

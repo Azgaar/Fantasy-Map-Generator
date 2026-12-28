@@ -1,12 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./draw-trade-animation", () => ({
-  draw: vi.fn(() => Promise.resolve()),
-  clear: vi.fn(),
-  highlight: vi.fn(),
-  clearHighlight: vi.fn()
-}));
-
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Markets } from "@/model/economy/markets-generator";
 import { Routes } from "@/model/economy/routes-generator";
@@ -46,21 +39,11 @@ function makePack(
 
 let ta: TradeAnimationModule;
 
-let isTradeLayerOn = true;
-
-vi.mock("@/renderers/layers/layers", async () => ({
-  Layers: {
-    ...(await import("@/renderers/layers/layers.testing")).layerLookup,
-    isOn: (id: string) => id === "trade" && isTradeLayerOn
-  }
-}));
-
 beforeEach(() => {
   globalThis.grid = { spacing: 10 } as never;
   vi.clearAllMocks();
   ta = new TradeAnimationModule();
   globalThis.pack = makePack() as any;
-  isTradeLayerOn = true;
   Object.assign(Markets, {
     get: vi.fn((id: number) => {
       if (id === 1) return { centerBurgId: 1 } as any;

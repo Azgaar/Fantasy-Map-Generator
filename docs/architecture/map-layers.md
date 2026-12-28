@@ -71,9 +71,11 @@ or paints the same large picture again, is drawn on a canvas:
   in `draw`; a camera frame is one draw call. A layer filter that only changes colours goes into the
   pictures of the icons: over the canvas it is a pass over the whole screen in every frame.
 - **Emblems** (`renderers/layers/emblems/map-emblems.ts`), as pictures on a 2D canvas: each is a drawing of its own, so there
-  is nothing for WebGL to share. `EmblemPictures` draws the ones in view, a step larger than needed, and draws them for
+  is nothing for WebGL to share. `SvgPictures` draws the ones in view, a step larger than needed, and draws them for
   a new size once the map is at rest. The drawings themselves stay in `#coas`, for exports and dialogs to link.
   `MapEmblems` is the only way in: after an edit of the data, `redraw` follows it and the other emblems keep their places.
+- **Trade** (`renderers/layers/trade/trade-markers.ts`), as pictures of a ship and a wagon on a 2D canvas: markers that move in
+  svg have the whole map painted again with every frame. `TradeMarkers` moves them, `TradeAnimation` finds the deals and their ways.
 - **The ocean** (`renderers/layers/ocean/ocean-canvas.ts`), as pictures: the whole map, and a sharp one of the view
   once the camera rests. They are taken of the svg that `getOceanVectors` writes, which is never in the page.
 - **[Labels](#labels)** (`renderers/layers/labels/`), with WebGL2, letter by letter.

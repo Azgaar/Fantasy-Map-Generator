@@ -39,13 +39,13 @@ import { INDEXES_ATTRS } from "@/renderers/layers/indexes";
 import { MapLabels } from "@/renderers/layers/labels/map-labels";
 import { redrawLegend } from "@/renderers/layers/legend/draw-legend";
 import { OceanCanvas } from "@/renderers/layers/ocean/ocean-canvas";
-import { TradeAnimation } from "@/renderers/layers/trade/trade-animation";
 import { drawFogging } from "@/renderers/overlays/fogging";
 import type { Point } from "@/types/global";
 import { log } from "@/utils/logger";
 import { createEl, ensureEl, findEl } from "@/utils/node-utils";
 import { Layer } from "./layer";
 import { LegendBoxes } from "./legend/legend-boxes";
+import { TradeMarkers } from "./trade/trade-markers";
 
 export interface LayersState {
   order: string[];
@@ -385,13 +385,7 @@ const mapLayers = [
     draw: drawMarkets,
     erase: removeMarkets
   }),
-  new Layer({
-    id: "trade",
-    parent: "viewbox",
-    keepContent: true,
-    draw: () => TradeAnimation.start(),
-    erase: () => TradeAnimation.stop()
-  }),
+  new Layer({ id: "trade", parent: "viewbox", canvas: TradeMarkers }),
   new Layer({ id: "temperature", parent: "viewbox", draw: drawTemperature }),
   new Layer({ id: "precipitation", parent: "viewbox", draw: drawPrecipitation }),
   new Layer({

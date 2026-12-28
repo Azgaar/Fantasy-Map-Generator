@@ -14,7 +14,7 @@ export class FrameTask {
   }
 
   cancel(): void {
-    cancelAnimationFrame(this.id);
+    if (this.id) cancelAnimationFrame(this.id);
     this.id = 0;
   }
 }

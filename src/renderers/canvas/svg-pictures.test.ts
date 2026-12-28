@@ -5,21 +5,21 @@ const loadIcons = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("@/model/icons", () => ({ Icons: { loadAll: loadIcons } }));
 vi.mock("@/renderers/svg-picture", () => ({ loadSvgPicture: async (_svg: unknown, side: number) => side }));
 
-import { EmblemPictures } from "./emblem-pictures";
+import { SvgPictures } from "./svg-pictures";
 
 const close = vi.fn();
 const settle = () => new Promise(resolve => setTimeout(resolve));
 const needs = (side: number, atRest = false) => ({ side, ink: "", atRest });
 const addDrawing = (id: string, coa = "{}") =>
   document.body.insertAdjacentHTML("beforeend", `<svg id="${id}" data-coa='${coa}'></svg>`);
-let pictures: EmblemPictures;
+let pictures: SvgPictures;
 const side = (id: string) => pictures.get(id)?.width;
 
 beforeEach(() => {
   document.body.innerHTML = "";
   close.mockClear();
   Object.assign(globalThis, { createImageBitmap: async (width: number) => ({ width, close }) });
-  pictures = new EmblemPictures(() => {});
+  pictures = new SvgPictures(() => {});
 });
 
 describe("emblem pictures", () => {

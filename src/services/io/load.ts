@@ -18,7 +18,7 @@ import { zonesFilter } from "@/renderers/layers/draw-zones";
 import { FlowAnimation } from "@/renderers/layers/flow/flow-animation";
 import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers/layers";
-import { TradeAnimation } from "@/renderers/layers/trade/trade-animation";
+import { TradeMarkers } from "@/renderers/layers/trade/trade-markers";
 import { MapPerformance } from "@/renderers/performance";
 import { StyleWriter } from "@/renderers/style-writer";
 import { undraw } from "@/renderers/undraw";
@@ -376,7 +376,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     Goods.sync();
     Markets.sync();
     Routes.sync();
-    TradeAnimation.sync();
+    TradeMarkers.clear();
     FlowAnimation.keepOnly(Layers.state.active);
     Journeys.sync();
 

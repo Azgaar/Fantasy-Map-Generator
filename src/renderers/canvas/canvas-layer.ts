@@ -32,7 +32,7 @@ export abstract class CanvasLayer<Item extends CanvasItem> implements CanvasDraw
     if (this.layer) this.follow(this.layer);
   });
 
-  constructor(readonly id: "relief" | "burgIcons" | "emblems" | "labels" | "markers") {
+  constructor(readonly id: "relief" | "burgIcons" | "emblems" | "labels" | "markers" | "trade") {
     ViewportLayers.register({ id, render: context => this.render(context) });
   }
 

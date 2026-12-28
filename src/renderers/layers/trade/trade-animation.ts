@@ -1,84 +1,36 @@
-import { DEFAULT_TRADE_ANIMATION } from "@/data/trade-animation-options";
+// Who trades with whom on the trade layer, and which way the goods go
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Markets } from "@/model/economy/markets-generator";
 import type { RoutePoint } from "@/model/economy/routes-generator";
 import { TradeRoutes } from "@/model/economy/trade-routes";
 import type { Point } from "@/model/graph/voronoi";
-import { Layers } from "@/renderers/layers/layers";
 import type { Deal } from "@/types/economy";
-import { log } from "@/utils/logger";
 import { ra } from "@/utils/probability-utils";
-import { clear, draw } from "./draw-trade-animation";
 
-type TradePath = { points: Point[]; segments: { type: "land" | "water"; points: Point[] }[] };
+export type TradeSegment = { type: "land" | "water"; points: Point[] };
+type TradePath = { points: Point[]; segments: TradeSegment[] };
 
 export class TradeAnimationModule {
-  private activeCount = 0;
-  private generation = 0;
-  private cachedDeals: Deal[] | null = null;
+  private deals: Deal[] = []; // that may be shown
   private pathCache = new Map<string, TradePath | null>();
   private routeById: Map<number, { points: RoutePoint[] }> | null = null; // for the paths of the animation's run
 
-  start(): void {
-    if (!Layers.isOn("trade")) return;
-    this.stop();
-    const deals = pack.deals.filter(deal => this.getEnds(deal));
-    if (!deals.length) return;
-    this.cachedDeals = deals;
-    this.topUp();
-  }
-
-  stop(): void {
-    this.generation++;
-    this.activeCount = 0;
-    this.cachedDeals = null;
+  /** Follow the deals and the routes of the map as they are now */
+  reset(): void {
+    this.deals = pack.deals.filter(deal => this.getEnds(deal));
     this.pathCache.clear();
     this.routeById = null;
-    clear();
   }
 
-  sync(): void {
-    if (Layers.isOn("trade")) this.start();
-    else this.stop();
-  }
-
-  private topUp(): void {
-    if (!Layers.isOn("trade") || !this.cachedDeals) return;
-    const target = options.app.trade.animation.concurrent ?? DEFAULT_TRADE_ANIMATION.concurrent;
-    while (this.activeCount < target) {
-      if (!this.spawnOne(this.cachedDeals)) break;
-    }
-  }
-
-  private spawnOne(deals: Deal[]): boolean {
-    while (deals.length) {
-      const deal = ra(deals);
-
+  /** Any deal and its way; null when there is none to show */
+  getTrip(): { deal: Deal; segments: TradeSegment[] } | null {
+    while (this.deals.length) {
+      const deal = ra(this.deals);
       const path = this.getPath(deal);
-      if (!path) {
-        const idx = deals.indexOf(deal);
-        if (idx !== -1) deals.splice(idx, 1);
-        continue;
-      }
-
-      const gen = this.generation;
-      this.activeCount++;
-      void draw(
-        deal,
-        path.segments,
-        () => {
-          if (gen !== this.generation) return;
-          this.activeCount--;
-          this.topUp();
-        },
-        () => gen !== this.generation
-      ).catch(error => {
-        log.warn("Trade animation", error);
-        if (gen === this.generation) this.activeCount--; // the next draw of the layer tries again
-      });
-      return true;
+      if (path?.segments.length) return { deal, segments: path.segments };
+      this.deals.splice(this.deals.indexOf(deal), 1);
     }
-    return false;
+    return null;
   }
 
   /** Burgs the goods travel between: the market's center and the burg, in the deal's direction */

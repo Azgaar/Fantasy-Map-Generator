@@ -4,6 +4,7 @@ import { CustomIcons } from "@/model/icons";
 import type { Province } from "@/model/political/provinces-generator";
 import type { State } from "@/model/political/states-generator";
 import { CanvasLayer } from "@/renderers/canvas/canvas-layer";
+import { SvgPictures } from "@/renderers/canvas/svg-pictures";
 import { announceDrawn, FrameTask, RestTask } from "@/renderers/canvas/timing";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import type { Layer } from "@/renderers/layers/layer";
@@ -15,7 +16,6 @@ import type { Point } from "@/types/global";
 import { log } from "@/utils/logger";
 import { findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
-import { EmblemPictures } from "./emblem-pictures";
 
 export type EmblemType = "state" | "province" | "burg";
 type Owner = Burg | Province | State;
@@ -48,7 +48,7 @@ const REST_MS = 100;
 const SPARE_DRAWINGS = 200; // out of view, before it is worth a scan of the document to free them
 
 class EmblemsLayer extends CanvasLayer<EmblemItem> {
-  private readonly pictures = new EmblemPictures(() => this.refresh());
+  private readonly pictures = new SvgPictures(() => this.refresh());
   private readonly sizes = { burg: 0, province: 0, state: 0 };
   private visible: EmblemItem[] = [];
   private raised = ""; // the id of the emblem over the others

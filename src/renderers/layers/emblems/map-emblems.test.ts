@@ -11,8 +11,8 @@ const mocks = vi.hoisted(() => ({
   renderer: { remove: vi.fn(), trigger: vi.fn(async () => {}), subscribe: vi.fn() }
 }));
 vi.mock("@/renderers/emblems/renderer", () => ({ EmblemRenderer: mocks.renderer }));
-vi.mock("./emblem-pictures", () => ({
-  EmblemPictures: class {
+vi.mock("@/renderers/canvas/svg-pictures", () => ({
+  SvgPictures: class {
     request = mocks.request;
     get = () => null;
     trim = vi.fn();
