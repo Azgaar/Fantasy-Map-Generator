@@ -1,10 +1,12 @@
 // Live pin lists and pin/crop messages between the embedded fork and the Lore page.
 
+import { Layers } from "@/renderers/layers";
 import { canPinFromMap, isViewOnly } from "@/services/map-mode";
 import { parentOrigin } from "./parent-save";
 
 export const PARENT_CATALOG_TYPE = "lore-n-roll:azgaar-catalog";
 export const PARENT_PIN_TYPE = "lore-n-roll:azgaar-pin";
+export const PARENT_LAYERS_TYPE = "lore-n-roll:azgaar-layers";
 export const PARENT_APPLY_TYPE = "lore-n-roll:azgaar-apply";
 
 export type CatalogPlaceRef = { id: number; name: string };
@@ -33,6 +35,8 @@ type ApplyHandler = (request: ApplyRequest) => void;
 
 let applyHandler: ApplyHandler | undefined;
 let listening = false;
+let watchingLayers = false;
+let layersTimer: ReturnType<typeof setTimeout> | undefined;
 
 type NamedRow = {
   i?: number;
@@ -145,16 +149,39 @@ function post(message: unknown): void {
   }
 }
 
+/** Layer ids currently on, excluding permanent chrome. */
+export function activeLayerIds(): string[] {
+  return [...Layers.state.active];
+}
+
 /** After the map is ready, send the live lists to the parent. */
 export function publishCatalog(): void {
   if (!parentOrigin()) return;
   post({ type: PARENT_CATALOG_TYPE, ...readCatalog() });
+  watchParentLayers();
+}
+
+/** Later layer toggles and presets, not the layers the map opened with. */
+export function watchParentLayers(): void {
+  if (!parentOrigin() || watchingLayers) return;
+  watchingLayers = true;
+  Layers.subscribe(() => {
+    if (!canPinFromMap() || isViewOnly()) return;
+    if (layersTimer) clearTimeout(layersTimer);
+    layersTimer = setTimeout(() => publishLayers(), 300);
+  });
+}
+
+/** The Layers tab the parent should store on this location. */
+export function publishLayers(): void {
+  if (!parentOrigin() || !canPinFromMap() || isViewOnly()) return;
+  post({ type: PARENT_LAYERS_TYPE, layers: activeLayerIds() });
 }
 
 /** A pin action on an editable embedded map. Inspect and view-only stay quiet. */
 export function publishPin(pin: MapPin, crop?: string): void {
   if (!canPinFromMap() || isViewOnly()) return;
-  post({ type: PARENT_PIN_TYPE, pin, crop });
+  post({ type: PARENT_PIN_TYPE, pin, crop, layers: activeLayerIds() });
 }
 
 export function onParentApply(handler: ApplyHandler): void {

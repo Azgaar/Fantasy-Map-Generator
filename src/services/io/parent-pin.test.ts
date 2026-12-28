@@ -1,12 +1,30 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+const layerState = { active: ["provinces", "borders"] };
+const layerListeners: Array<() => void> = [];
+
+vi.mock("@/renderers/layers", () => ({
+  Layers: {
+    get state() {
+      return layerState;
+    },
+    subscribe: (listener: () => void) => {
+      layerListeners.push(listener);
+      return () => undefined;
+    }
+  }
+}));
+
 import {
   listenForParentApply,
   onParentApply,
   PARENT_APPLY_TYPE,
   PARENT_CATALOG_TYPE,
+  PARENT_LAYERS_TYPE,
   PARENT_PIN_TYPE,
   publishCatalog,
+  publishLayers,
   publishPin,
   readCatalog
 } from "./parent-pin";
@@ -101,7 +119,12 @@ describe("publishPin", () => {
     publishPin({ kind: "burg", name: "Thornhallow" }, "everything");
 
     expect(post).toHaveBeenCalledExactlyOnceWith(
-      { type: PARENT_PIN_TYPE, pin: { kind: "burg", name: "Thornhallow" }, crop: "everything" },
+      {
+        type: PARENT_PIN_TYPE,
+        pin: { kind: "burg", name: "Thornhallow" },
+        crop: "everything",
+        layers: ["provinces", "borders"]
+      },
       "https://app.loreandroll.com"
     );
   });
@@ -128,9 +151,41 @@ describe("publishPin", () => {
     publishPin({ kind: "state", name: "Kingdom of Northreach" }, "area");
 
     expect(post).toHaveBeenCalledExactlyOnceWith(
-      { type: PARENT_PIN_TYPE, pin: { kind: "state", name: "Kingdom of Northreach" }, crop: "area" },
+      {
+        type: PARENT_PIN_TYPE,
+        pin: { kind: "state", name: "Kingdom of Northreach" },
+        crop: "area",
+        layers: ["provinces", "borders"]
+      },
       "https://app.loreandroll.com"
     );
+  });
+});
+
+describe("publishLayers", () => {
+  it("posts the current layer ids from an embedded map that can pin", () => {
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    const post = vi.spyOn(window.parent, "postMessage");
+
+    publishLayers();
+
+    expect(post).toHaveBeenCalledExactlyOnceWith(
+      { type: PARENT_LAYERS_TYPE, layers: ["provinces", "borders"] },
+      "https://app.loreandroll.com"
+    );
+  });
+
+  it("stays quiet in inspect without pin and in view-only", () => {
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    const post = vi.spyOn(window.parent, "postMessage");
+
+    options.map.inspect = true;
+    publishLayers();
+    options.map.inspect = false;
+    options.map.viewOnly = true;
+    publishLayers();
+
+    expect(post).not.toHaveBeenCalled();
   });
 });
 
