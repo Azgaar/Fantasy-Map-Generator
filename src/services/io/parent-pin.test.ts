@@ -25,7 +25,7 @@ describe("readCatalog", () => {
     vi.stubGlobal("pack", {
       burgs: [
         { i: 0, name: "" },
-        { i: 1, name: "Thornhallow", province: 1, state: 1, cell: 3 },
+        { i: 1, name: "Thornhallow", state: 1, cell: 3 },
         { i: 2, name: "Gone", removed: true }
       ],
       provinces: [{ i: 1, name: "Highvale", fullName: "County of Highvale", state: 1 }],

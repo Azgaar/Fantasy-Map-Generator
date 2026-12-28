@@ -39,10 +39,6 @@ type NamedRow = {
   name?: string;
   fullName?: string;
   removed?: boolean;
-  state?: number;
-  province?: number;
-  cell?: number;
-  cells?: number[];
 };
 
 function placeName(row: NamedRow | undefined): string {
@@ -63,7 +59,7 @@ function namedPlaces(rows: NamedRow[] | undefined): CatalogPlace[] {
   });
 }
 
-function rowById(rows: NamedRow[] | undefined, id: number | undefined): NamedRow | undefined {
+function rowById<T extends { i?: number }>(rows: T[] | undefined, id: number | undefined): T | undefined {
   if (!Array.isArray(rows) || id == null || id <= 0) return;
   return rows.find(row => row?.i === id) ?? rows[id];
 }
@@ -83,9 +79,13 @@ function withZones(place: CatalogPlace, cells: number[]): CatalogPlace {
   return { ...place, zones, ...(zones.length === 1 ? { zone: zones[0] } : {}) };
 }
 
-function cellsWithId(ids: number[] | undefined, placeId: number): number[] {
-  if (!Array.isArray(ids)) return [];
-  return ids.flatMap((id, cell) => (id === placeId ? [cell] : []));
+function cellsWithId(ids: ArrayLike<number> | undefined, placeId: number): number[] {
+  if (!ids || typeof ids.length !== "number") return [];
+  const cells: number[] = [];
+  for (let cell = 0; cell < ids.length; cell++) {
+    if (ids[cell] === placeId) cells.push(cell);
+  }
+  return cells;
 }
 
 function catalogBurgs(): CatalogPlace[] {
@@ -94,10 +94,9 @@ function catalogBurgs(): CatalogPlace[] {
     const place = placeRef(burg);
     if (!place) return [];
     const cell = burg.cell;
-    const provinceId = burg.province || (cell != null ? pack.cells?.province?.[cell] : 0);
+    const provinceId = pack.cells?.province?.[cell] || 0;
     const province = placeRef(rowById(pack.provinces, provinceId));
-    const stateId =
-      burg.state || (cell != null ? pack.cells?.state?.[cell] : 0) || rowById(pack.provinces, provinceId)?.state;
+    const stateId = burg.state || pack.cells?.state?.[cell] || rowById(pack.provinces, provinceId)?.state;
     const state = placeRef(rowById(pack.states, stateId));
     return [
       withZones(
