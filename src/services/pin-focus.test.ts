@@ -28,7 +28,7 @@ afterEach(() => {
 function stubPack(): void {
   vi.stubGlobal("pack", {
     burgs: [{ i: 0 }, { i: 1, name: "Thornhallow", x: 10, y: 20, province: 1, state: 1, cell: 3 }],
-    provinces: [{ i: 0 }, { i: 1, name: "Highvale", pole: [30, 40], center: 3 }],
+    provinces: [{ i: 0 }, { i: 1, name: "Highvale", state: 1, pole: [30, 40], center: 3 }],
     states: [{ i: 0 }, { i: 1, name: "Northreach", fullName: "Kingdom of Northreach", pole: [50, 60], center: 3 }],
     zones: [{ i: 1, name: "Oldwood", cells: [3] }],
     cells: {
@@ -105,6 +105,18 @@ describe("applyPinFocus", () => {
     vi.mocked(getIsolines).mockReturnValue({ 1: { fill: "M1 1" } });
     expect(applyPinFocus({ kind: "state", name: "Northreach" }, "area")).toBe(true);
     expect(fog).toHaveBeenCalledWith("focusState1", "M1 1");
+  });
+
+  it("fits a province pin to its state and a state pin to its zone", () => {
+    stubPack();
+    document.body.innerHTML = `<svg><path id="state1" d="M0 0"></path><path id="zone1" d="M2 2"></path></svg>`;
+    expect(applyPinFocus({ kind: "province", name: "Highvale" }, "state")).toBe(true);
+    expect(Camera.zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
+    expect(fog).toHaveBeenCalledWith("focusState1", "M0 0");
+
+    vi.clearAllMocks();
+    expect(applyPinFocus({ kind: "state", name: "Northreach" }, "zone")).toBe(true);
+    expect(fog).toHaveBeenCalledWith("focusZone1", "M2 2");
   });
 
   it("fits a large state below scale 1 so a small map window can show the whole area", () => {

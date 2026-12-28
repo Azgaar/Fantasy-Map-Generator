@@ -66,10 +66,45 @@ function containingArea(
   if (crop === "province" && province) return { kind: "province", id: province };
   if (crop === "state" && burg.state) return { kind: "state", id: burg.state };
   if (crop === "zone") {
-    const zone = pack.zones.find(row => row.cells?.includes(burg.cell));
-    if (zone) return { kind: "zone", id: zone.i };
+    const zone = zoneForCells([burg.cell], burg.cell);
+    if (zone) return { kind: "zone", id: zone };
   }
   return;
+}
+
+function cellsForArea(kind: "province" | "state" | "zone", id: number): number[] {
+  if (kind === "zone") return pack.zones[id]?.cells ?? [];
+  const membership = kind === "state" ? pack.cells.state : pack.cells.province;
+  const cells = pack.cells.i ?? pack.cells.p.map((_, index) => index);
+  return cells.filter(cell => membership[cell] === id);
+}
+
+function zoneForCells(cells: number[], preferCell?: number): number | undefined {
+  if (!Array.isArray(pack.zones) || cells.length === 0) return;
+  if (preferCell != null) {
+    const preferred = pack.zones.find(row => row.cells?.includes(preferCell));
+    if (preferred) return preferred.i;
+  }
+  return pack.zones.find(row => row.cells?.some(cell => cells.includes(cell)))?.i;
+}
+
+function containingFromArea(
+  kind: "province" | "state",
+  id: number,
+  crop: string
+): { kind: "province" | "state" | "zone"; id: number } | undefined {
+  if (crop === "everything") return;
+  if (crop === "area" || crop === kind) return { kind, id };
+  if (kind === "province" && crop === "state") {
+    const state = pack.provinces[id]?.state;
+    if (state) return { kind: "state", id: state };
+  }
+  if (crop === "zone") {
+    const prefer = kind === "province" ? pack.provinces[id]?.center : pack.states[id]?.center;
+    const zone = zoneForCells(cellsForArea(kind, id), prefer);
+    if (zone) return { kind: "zone", id: zone };
+  }
+  return { kind, id };
 }
 
 function areaPoints(kind: "province" | "state" | "zone", id: number): Point[] {
@@ -145,8 +180,14 @@ export function applyPinFocus(pin: MapPin | null | undefined, crop?: string, zoo
         ? namedRow(pack.states, pin.name)
         : namedRow(pack.zones, pin.name);
   if (!row?.i) return false;
-  zoomArea(pin.kind, row.i);
-  if ((crop ?? "area") === "area") fogArea(pin.kind, row.i);
+  const focus =
+    pin.kind === "zone" || !crop || crop === "everything"
+      ? { kind: pin.kind, id: row.i }
+      : pin.kind === "province" || pin.kind === "state"
+        ? (containingFromArea(pin.kind, row.i, crop) ?? { kind: pin.kind, id: row.i })
+        : { kind: pin.kind, id: row.i };
+  zoomArea(focus.kind, focus.id);
+  if ((crop ?? "area") !== "everything") fogArea(focus.kind, focus.id);
   return true;
 }
 

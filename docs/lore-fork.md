@@ -4,7 +4,7 @@ This repository is the Lore and Roll fork of Azgaar's Fantasy Map Generator. It 
 
 ## Current version
 
-The Azgaar base is **1.164.0**. Our `VERSION` is **1.164.0.3** in `src/services/versioning.ts`.
+The Azgaar base is **1.164.0**. Our `VERSION` is **1.164.0.4** in `src/services/versioning.ts`.
 
 We always have fork changes. A new Azgaar release is never left as the bare three-part number:
 
@@ -16,9 +16,9 @@ We always have fork changes. A new Azgaar release is never left as the bare thre
 | `1.163.2` | `1.163.2.1` |
 | later `1.163.2` Lore change or deploy | `1.163.2.2` |
 | `1.164.0` | `1.164.0.1` |
-| later `1.164.0` Lore change or deploy | `1.164.0.2`, `1.164.0.3` |
+| later `1.164.0` Lore change or deploy | `1.164.0.2`, `1.164.0.3`, `1.164.0.4` |
 
-Edit `VERSION` by hand. The pre-commit hook runs `scripts/sync-version.js`, which copies the three-part base into `package.json` and `package-lock.json`. npm rejects a fourth part, so those files stay at `1.164.0` while the app and `.map` files report `1.164.0.3`.
+Edit `VERSION` by hand. The pre-commit hook runs `scripts/sync-version.js`, which copies the three-part base into `package.json` and `package-lock.json`. npm rejects a fourth part, so those files stay at `1.164.0` while the app and `.map` files report `1.164.0.4`.
 
 Map load compares the first three numbers. A fork revision does not auto-update an existing `.map`.
 
