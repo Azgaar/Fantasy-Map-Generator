@@ -18,6 +18,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - State halo: faster rendering, enabled by default
 - 3D view: faster labels rendering
 - 3D view: borders, rivers and routes improvement
+- Compass: customizable rose with ready-made and random looks, own rose for each style preset
 
 **[1.164.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.164.0) - 2026-12-26**:
 

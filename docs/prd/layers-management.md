@@ -143,7 +143,7 @@ Decisions:
   `Layer<LayerId>`; a `Layer<Id>` parameter would make the callback contravariant.
 - **`draw` receives its own layer**, so a renderer never imports the layer constant it belongs to.
 - **Skeleton vs content.** `children` declares permanent sub-elements — the route groups, the state
-  body and halo, the compass `<use>`. Anything else is content produced by the renderer and is not
+  body and halo, the compass rose. Anything else is content produced by the renderer and is not
   the registry's business.
 - **`draw` is idempotent.** The registry redraws an active layer whenever anything upstream changes
   (a style preset calls `drawAll`), so a renderer replaces its content rather than appending to it.

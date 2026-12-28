@@ -586,7 +586,11 @@ Follow the steps. 1. Save the map to the browser (F6). 2. Go to Options -> Confi
 
 ### How the map is rendered? Is it on GPU or CPU?
 
-The browser draws the map as SVG, which is not fully GPU-accelerated, so big maps can lag. If it does, set the Performance preset in the Options tab to Speed
+On both. Labels, relief, burg icons and markers are drawn on the GPU with WebGL2. The ocean, emblems and moving trade markers are pictures on a canvas. The rest, such as states, rivers, borders and routes, is SVG drawn by the browser, so big maps can still lag. If yours does, set the Performance preset in the Options tab to Speed
+
+### Labels, relief, burg icons and markers are not shown on the map, what should I do?
+
+First check that the layers are on in the Layers tab. If they are, your browser may not provide WebGL2, which draws them. Turn on graphics acceleration in the browser settings (in Chrome: Settings -> System -> Use graphics acceleration when available) and restart the browser. If it doesn't help, update the browser and the graphics driver. Virtual machines, remote desktops and strict privacy modes can block WebGL2 too
 
 ### If I've changed a setting, how do I generate a new map without changing the seed number?
 

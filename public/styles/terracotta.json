@@ -447,13 +447,30 @@
     "attrs": {
       "opacity": 0.85,
       "transform": null,
-      "filter": "sepia(1) saturate(2.2) hue-rotate(-18deg) brightness(1.1)",
+      "filter": null,
       "mask": "url(#water)"
     },
     "groups": {
       "compassRose": {
         "attrs": {
           "transform": "translate(80 80) scale(.25)"
+        },
+        "options": {
+          "points": 8,
+          "shape": "straight",
+          "width": 0.22,
+          "overhang": false,
+          "center": "circles",
+          "ring": "dots",
+          "lines": false,
+          "fleur": false,
+          "letters": "none",
+          "font-family": "Cagliostro",
+          "stroke": "#d07b46",
+          "light": "#f3dfbd",
+          "dark": "#7d2418",
+          "accent": "#d07b46",
+          "ringColor": "#d07b46"
         }
       }
     }

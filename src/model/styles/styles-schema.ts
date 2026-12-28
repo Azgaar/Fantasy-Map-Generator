@@ -7,6 +7,11 @@ import { GRID_TYPES } from "@/data/grid-types";
 import { OCEAN_OUTLINES, OCEAN_PATTERNS } from "@/data/ocean-patterns";
 import {
   CLIPS,
+  COMPASS_CENTERS,
+  COMPASS_LETTERS,
+  COMPASS_POINTS,
+  COMPASS_RINGS,
+  COMPASS_SHAPES,
   CONTOUR_INTERVALS,
   CONTOUR_MODES,
   FLOW_DISPLAYS,
@@ -588,6 +593,23 @@ export const stylesSchema = z.strictObject({
               label: t("Placement"),
               tip: t("Set wind (compass) rose shift and size")
             }).nullable()
+          }),
+          options: z.strictObject({
+            points: meta(z.literal(COMPASS_POINTS), { group: t("Points"), label: t("Count") }),
+            shape: choice(COMPASS_SHAPES, { group: t("Points"), label: t("Shape") }),
+            width: range(0.08, 0.4, { group: t("Points"), label: t("Width"), step: 0.01 }),
+            overhang: flag({ group: t("Points"), label: t("Overhang"), tip: t("Let the points go over the ring") }),
+            center: choice(COMPASS_CENTERS, { label: t("Center") }),
+            ring: choice(COMPASS_RINGS, { label: t("Ring") }),
+            lines: flag({ label: t("Rhumb lines") }),
+            fleur: flag({ label: t("Fleur-de-lis") }),
+            letters: choice(COMPASS_LETTERS, { label: t("Letters") }),
+            "font-family": variant(fontFamily, { label: t("Font") }),
+            stroke: solidColor({ group: t("Color"), label: t("Outline") }),
+            light: solidColor({ group: t("Color"), label: t("Light side") }),
+            dark: solidColor({ group: t("Color"), label: t("Dark side") }),
+            accent: solidColor({ group: t("Color"), label: t("Small points") }),
+            ringColor: solidColor({ group: t("Color"), label: t("Ring") })
           })
         }),
         { label: t("Compass rose") }

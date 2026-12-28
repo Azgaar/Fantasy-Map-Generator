@@ -341,7 +341,7 @@ runs), gives each card header a preview of its own rows by `style-editor/preview
 which cards the user folded for the session. The preview slot has a fixed height, so a header does not
 move with what it shows: one chip carries the card's fill and stroke together, a card that sets a font
 shows the map's own words in it, a colour scheme its ramp, a texture its image, an icon slot
-its icon, a grid its own pattern tile, a part of the frame its pattern or ornament, and a card that
+its icon, a grid its own pattern tile, a part of the frame its pattern or ornament, the compass rose itself, and a card that
 sets no colour of its own is sampled in the theme's darkest tone at the card's opacity and width. A filter the card sets is applied to whatever the
 preview draws and named in its tip, and a card whose gate is off is dimmed. A value written by a
 control's own dialog (a font, an icon) refreshes the previews too. Edits update the marks in place;
@@ -362,8 +362,9 @@ they share with the editor. A dialog a control opens registers itself, and `clos
 ### The rows that are not fields
 
 A handful of extras the editor appends by hand: the grid "Cell size" readout under `options.scale`,
-the vignette preset select, the frame preset gallery and the random frame button (each assigns a whole look into its
-element's styles and re-renders; `controllers/style/frames.ts` makes the random one), and
+the vignette preset select, the preset gallery and the random button of the frame and of the compass rose (each assigns
+a whole look into its element's styles and re-renders; `controllers/style/frames.ts` and `compasses.ts` make the random
+ones), and
 `options.app.emblems.showAll` under emblems — an app preference, not style, but users look for it there.
 
 ### Invariants and lifecycle

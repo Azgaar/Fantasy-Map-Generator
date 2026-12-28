@@ -3898,6 +3898,7 @@
   "Try risk mode to change the coastline and keep the data. The data will be restored as much as possible, but it can cause unpredictable errors.": "リスクモードを試すと、データを残したまま海岸線を変更できます。データはできる限り復元されますが、予期しないエラーが起きる場合があります。",
   "Turbulence": "乱流",
   "Turn on": "オンにする",
+  "Turn on graphics acceleration in your browser to see labels and icons": "ラベルとアイコンを表示するには、ブラウザーでグラフィック アクセラレーションをオンにしてください",
   "Tutorial": "チュートリアル",
   "Tweet": "ツイート",
   "Type": "種類",

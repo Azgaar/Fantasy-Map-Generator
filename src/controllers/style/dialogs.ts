@@ -1,9 +1,12 @@
 // Every dialog the Style tab opens
 import { interpolateRgb, interpolateRgbBasis, scaleSequential } from "d3";
+import type { z } from "zod";
 import { Controllers } from "@/controllers";
+import { COMPASS_PRESETS } from "@/data/compass-presets";
 import { FRAME_PRESETS } from "@/data/frame-presets";
 import { Grid } from "@/model/graph/grid-generator";
 import { stylesSchema } from "@/model/styles/styles-schema";
+import { getRose } from "@/renderers/layers/draw-compass";
 import { getFrameTitle } from "@/renderers/layers/frame/draw-frame-title";
 import { type FramePart, type FramePlace, getFrameParts } from "@/renderers/layers/frame/frame-parts";
 import { drawHeights } from "@/renderers/layers/heightmap/draw-heightmap";
@@ -12,7 +15,7 @@ import { Layers } from "@/renderers/layers/layers";
 import { addGoogleFont, addLocalFont, addWebFont, fonts } from "@/services/fonts";
 import { StylePresetsService, SYSTEM_PRESETS } from "@/services/style-presets";
 import { VERSION } from "@/services/versioning";
-import type { FrameStyle, StyleElement, StyleSelection } from "@/types/styles";
+import type { CompassRose, FrameStyle, StyleElement, StyleSelection } from "@/types/styles";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { toast } from "@/ui/toasts";
@@ -303,30 +306,44 @@ export class PresetSelector {
   }
 }
 
-const FRAMES_ID = "frameSelector";
+type Looks<Look> = {
+  id: string;
+  title: string;
+  schema: z.ZodType<Look>;
+  presets: () => Record<string, Look>;
+  current: () => Look;
+  preview: (look: Look, name: string) => string; // svg markup
+};
 
-/** A corner of every ready-made frame. Picking one leaves the gallery open, to try them one after another */
-export class FrameSelector {
-  private looks = new Map<string, string>(); // the frames as they are stored, to tell which one is on
+/** Every ready-made look of an element. Picking one leaves the gallery open, to try them one after another */
+export class LookSelector<Look> {
+  private looks = new Map<string, string>(); // as they are stored, to tell which one is on
 
-  constructor(private readonly onPick: (preset: FrameStyle) => void) {}
+  constructor(
+    private readonly params: Looks<Look>,
+    private readonly onPick: (look: Look) => void
+  ) {}
 
   open(): void {
-    const dialog = findEl(FRAMES_ID) ?? htmlEl("div", { id: FRAMES_ID, className: "dialog", style: "display: none" });
-    const frames = Object.entries(FRAME_PRESETS).map(([name, preset]) => [name, getFrameStyle(preset)] as const);
-    this.looks = new Map(frames.map(([name, frame]) => [name, this.print(frame)]));
-    const cards = frames.map(([name, frame]) => this.card(name, frame)).join("");
-    dialog.innerHTML = /* html */ `<style>${getGalleryStyle(FRAMES_ID, 4)}</style><div class="grid">${cards}</div>`;
+    const { id, title, presets, preview } = this.params;
+    const dialog = findEl(id) ?? htmlEl("div", { id, className: "dialog", style: "display: none" });
+    const looks = presets();
+    this.looks = new Map(Object.entries(looks).map(([name, look]) => [name, this.print(look)]));
+    const cards = Object.entries(looks).map(
+      ([name, look]) =>
+        /* html */ `<div class="pc" data-name="${name}"><div class="img">${preview(look, name)}</div></div>`
+    );
+    dialog.innerHTML = /* html */ `<style>${getGalleryStyle(id, 4)}</style><div class="grid">${cards.join("")}</div>`;
     ensureEl("dialogs").append(dialog);
 
     dialog.querySelector(".grid")!.addEventListener("click", event => {
       const name = (event.target as Element).closest<HTMLElement>(".pc")?.dataset.name;
-      if (name) this.onPick(FRAME_PRESETS[name]);
+      if (name) this.onPick(looks[name]);
     });
     this.refresh();
 
-    Dialog.open(FRAMES_ID, {
-      title: t("Frame presets"),
+    Dialog.open(id, {
+      title,
       width: 640,
       maxHeight: Math.round(window.innerHeight * 0.75),
       position: { my: "left top", at: "right+10 top", of: "#options" },
@@ -334,28 +351,44 @@ export class FrameSelector {
     });
   }
 
-  /** Outline the frame that is on now, if it is one of these */
+  /** Outline the look that is on now, if it is one of these */
   refresh(): void {
-    const current = this.print(styles.frame);
-    for (const card of findEl(FRAMES_ID)?.querySelectorAll<HTMLElement>(".pc") ?? [])
-      card.classList.toggle("on", this.looks.get(card.dataset.name!) === current);
+    const cards = findEl(this.params.id)?.querySelectorAll<HTMLElement>(".pc");
+    if (!cards) return;
+    const current = this.print(this.params.current());
+    for (const card of cards) card.classList.toggle("on", this.looks.get(card.dataset.name!) === current);
   }
 
   close(): void {
     this.looks.clear();
-    Dialog.destroy(FRAMES_ID);
+    Dialog.destroy(this.params.id);
   }
 
-  /** The parsed style has its keys in one order */
-  private print(frame: FrameStyle): string {
-    return JSON.stringify(stylesSchema.shape.frame.parse(frame));
-  }
-
-  private card(name: string, frame: FrameStyle): string {
-    const place = { width: 900, height: 600, title: getFrameTitle(), id: `preview-${name}` };
-    return /* html */ `<div class="pc" data-name="${name}"><div class="img">${getFramePreview(frame, place)}</div></div>`;
+  /** The parsed look has its keys in one order */
+  private print(look: Look): string {
+    return JSON.stringify(this.params.schema.parse(look));
   }
 }
+
+export const FRAME_LOOKS: Looks<FrameStyle> = {
+  id: "frameSelector",
+  title: t("Frame presets"),
+  schema: stylesSchema.shape.frame,
+  presets: () =>
+    Object.fromEntries(Object.entries(FRAME_PRESETS).map(([name, preset]) => [name, getFrameStyle(preset)])),
+  current: () => styles.frame,
+  preview: (frame, name) =>
+    getFramePreview(frame, { width: 900, height: 600, title: getFrameTitle(), id: `preview-${name}` })
+};
+
+export const COMPASS_LOOKS: Looks<CompassRose> = {
+  id: "compassSelector",
+  title: t("Compass presets"),
+  schema: stylesSchema.shape.compass.shape.groups.shape.compassRose.shape.options,
+  presets: () => COMPASS_PRESETS,
+  current: () => styles.compass.groups.compassRose.options,
+  preview: rose => `<svg viewBox="-496 -325 992 620" fill="none" style="background: #a9c6cf">${getRose(rose)}</svg>`
+};
 
 /** The top left corner of a frame over the color of the sea */
 function getFramePreview(frame: FrameStyle, place: FramePlace): string {

@@ -436,6 +436,23 @@
       "compassRose": {
         "attrs": {
           "transform": "translate(80 80) scale(.25)"
+        },
+        "options": {
+          "points": 4,
+          "shape": "straight",
+          "width": 0.18,
+          "overhang": false,
+          "center": "none",
+          "ring": "none",
+          "lines": false,
+          "fleur": false,
+          "letters": "north",
+          "font-family": "Arial",
+          "stroke": "#1a1a1a",
+          "light": "#ffffff",
+          "dark": "#1a1a1a",
+          "accent": "#1a1a1a",
+          "ringColor": "#1a1a1a"
         }
       }
     }

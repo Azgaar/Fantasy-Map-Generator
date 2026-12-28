@@ -3900,6 +3900,7 @@
   "Try risk mode to change the coastline and keep the data. The data will be restored as much as possible, but it can cause unpredictable errors.": "উপকূলরেখা বদলাতে ও তথ্য রাখতে ঝুঁকি মোড চেষ্টা করুন। যতটা সম্ভব তথ্য ফিরিয়ে আনা হবে, তবে অপ্রত্যাশিত ত্রুটি হতে পারে।",
   "Turbulence": "অশান্তি",
   "Turn on": "চালু করুন",
+  "Turn on graphics acceleration in your browser to see labels and icons": "লেবেল ও আইকন দেখতে আপনার ব্রাউজারে গ্রাফিক্স অ্যাক্সিলারেশন চালু করুন",
   "Tutorial": "টিউটোরিয়াল",
   "Tweet": "টুইট",
   "Type": "ধরন",

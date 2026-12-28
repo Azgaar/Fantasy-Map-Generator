@@ -477,6 +477,23 @@
       "compassRose": {
         "attrs": {
           "transform": "translate(80 80) scale(.25)"
+        },
+        "options": {
+          "points": 4,
+          "shape": "straight",
+          "width": 0.16,
+          "overhang": true,
+          "center": "none",
+          "ring": "single",
+          "lines": false,
+          "fleur": false,
+          "letters": "cardinal",
+          "font-family": "Gloria Hallelujah",
+          "stroke": "#1f3da0",
+          "light": "#fbfbf4",
+          "dark": "#1f3da0",
+          "accent": "#d2382f",
+          "ringColor": "#1f3da0"
         }
       }
     }

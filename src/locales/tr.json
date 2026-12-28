@@ -3900,6 +3900,7 @@
   "Try risk mode to change the coastline and keep the data. The data will be restored as much as possible, but it can cause unpredictable errors.": "Kıyı çizgisini değiştirip veriyi korumak için risk modunu dene. Veri mümkün olduğunca geri yüklenir ama öngörülemeyen hatalara yol açabilir.",
   "Turbulence": "Türbülans",
   "Turn on": "Aç",
+  "Turn on graphics acceleration in your browser to see labels and icons": "Etiketleri ve simgeleri görmek için tarayıcınızda grafik hızlandırmayı açın",
   "Tutorial": "Eğitim",
   "Tweet": "Tweetle",
   "Type": "Tür",

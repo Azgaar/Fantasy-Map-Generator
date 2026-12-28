@@ -459,6 +459,23 @@
       "compassRose": {
         "attrs": {
           "transform": "translate(80 80) scale(0.25)"
+        },
+        "options": {
+          "points": 16,
+          "shape": "ornate",
+          "width": 0.25,
+          "overhang": true,
+          "center": "circles",
+          "ring": "band",
+          "lines": true,
+          "fleur": false,
+          "letters": "none",
+          "font-family": "IM Fell English",
+          "stroke": "#1b1b1b",
+          "light": "#47a3d1",
+          "dark": "#000000",
+          "accent": "#c2390f",
+          "ringColor": "#008000"
         }
       }
     }

@@ -427,15 +427,32 @@
   },
   "compass": {
     "attrs": {
-      "opacity": 0.5,
+      "opacity": 0.7,
       "transform": null,
-      "filter": "url(#filter-sepia)",
+      "filter": null,
       "mask": "url(#water)"
     },
     "groups": {
       "compassRose": {
         "attrs": {
           "transform": "translate(80 80) scale(0.25)"
+        },
+        "options": {
+          "points": 16,
+          "shape": "straight",
+          "width": 0.3,
+          "overhang": false,
+          "center": "circles",
+          "ring": "none",
+          "lines": true,
+          "fleur": true,
+          "letters": "cardinal",
+          "font-family": "Cinzel",
+          "stroke": "#4a3526",
+          "light": "#eae5dc",
+          "dark": "#4a3526",
+          "accent": "#8d502a",
+          "ringColor": "#8d502a"
         }
       }
     }

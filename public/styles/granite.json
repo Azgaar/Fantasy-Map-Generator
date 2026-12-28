@@ -477,6 +477,23 @@
       "compassRose": {
         "attrs": {
           "transform": "translate(80 80) scale(.25)"
+        },
+        "options": {
+          "points": 4,
+          "shape": "straight",
+          "width": 0.3,
+          "overhang": false,
+          "center": "disc",
+          "ring": "band",
+          "lines": false,
+          "fleur": false,
+          "letters": "cardinal",
+          "font-family": "Kelly Slab",
+          "stroke": "#d9d6d0",
+          "light": "#d9d6d0",
+          "dark": "#5a5956",
+          "accent": "#a12313",
+          "ringColor": "#a12313"
         }
       }
     }

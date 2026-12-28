@@ -3898,6 +3898,7 @@
   "Try risk mode to change the coastline and keep the data. The data will be restored as much as possible, but it can cause unpredictable errors.": "尝试风险模式以更改海岸线并保留数据。数据将尽可能恢复，但可能导致不可预测的错误。",
   "Turbulence": "湍流",
   "Turn on": "开启",
+  "Turn on graphics acceleration in your browser to see labels and icons": "请在浏览器中开启图形加速，以显示标签和图标",
   "Tutorial": "教程",
   "Tweet": "推文",
   "Type": "类型",

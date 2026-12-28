@@ -3898,6 +3898,7 @@
   "Try risk mode to change the coastline and keep the data. The data will be restored as much as possible, but it can cause unpredictable errors.": "위험 모드로 해안선을 바꾸고 데이터를 유지해 보세요. 데이터는 최대한 복원되지만 예측할 수 없는 오류가 생길 수 있습니다.",
   "Turbulence": "난기류",
   "Turn on": "켜기",
+  "Turn on graphics acceleration in your browser to see labels and icons": "라벨과 아이콘을 보려면 브라우저에서 그래픽 가속을 켜세요",
   "Tutorial": "튜토리얼",
   "Tweet": "트윗",
   "Type": "유형",

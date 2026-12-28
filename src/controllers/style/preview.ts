@@ -3,11 +3,13 @@
 import { FILTER_LABELS } from "@/data/id-labels";
 import type { FRAME_MOTIF_LABELS, FRAME_ORNAMENTS } from "@/data/style-choices";
 import { Icons } from "@/model/icons";
+import { getRose } from "@/renderers/layers/draw-compass";
 import { CORNER_ORNAMENTS, FRAME_MOTIFS } from "@/renderers/layers/frame/frame-motifs";
 import { FrameOutline } from "@/renderers/layers/frame/frame-outline";
 import { CellPaths, getGround, getPattern } from "@/renderers/layers/frame/frame-paths";
 import { getRuneMotif } from "@/renderers/layers/frame/frame-runes";
 import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
+import type { CompassRose } from "@/types/styles";
 import { t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
@@ -75,9 +77,11 @@ export function cardPreview(values: PreviewValues, { sample, off, neutral = NEUT
   const grid = read.text("type");
   const motif = read.text("motif");
   const ornament = read.text("ornament");
+  const isRose = read.has("fleur");
   const tile = grid && document.querySelector(`#pattern_${grid}`) ? patternChip(grid, read) : undefined;
 
-  if (scheme) preview.push(ramp(scheme));
+  if (isRose) preview.push(roseChip(values.options as CompassRose));
+  else if (scheme) preview.push(ramp(scheme));
   else if (image) preview.push(thumbnail(image));
   else if (icon) preview.push(iconChip(icon, read));
   else if (font) preview.push(textSample(font, read, sample));
@@ -217,6 +221,12 @@ function ornamentChip(ornament: OrnamentId, read: Read): SVGSVGElement {
   const paths = new CellPaths();
   paths.add(CORNER_ORNAMENTS[ornament], (u, v) => [left + u * size, v * size]);
   return cellChip(paths.getMarkup(), read);
+}
+
+function roseChip(rose: CompassRose): SVGSVGElement {
+  const chip = chipSvg({ viewBox: "-443 -240 886 480", fill: "none" });
+  chip.innerHTML = getRose({ ...rose, lines: false, fleur: false, letters: "none" });
+  return chip;
 }
 
 // a grid card tiles the map's own pattern geometry over a light patch, stroked as the card says and

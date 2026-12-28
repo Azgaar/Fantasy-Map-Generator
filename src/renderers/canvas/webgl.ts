@@ -1,6 +1,10 @@
 // What the WebGL drawings of the map share: a painter with its context, a frame, and a mesh for each draw call
 import { fitCanvas, type View } from "@/renderers/viewport/viewport";
+import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
+import { notify } from "@/utils/notices";
+
+const NOTICE_KEY = "fmg-webgl-notice"; // set once the user is told that WebGL2 is missing
 
 /** What a vertex shader starts with: `project` puts a map point where the camera sees it */
 export const CAMERA = /* glsl */ `#version 300 es
@@ -48,11 +52,18 @@ export abstract class WebGlPainter<Stage extends object> {
 
   private open(): void {
     const gl = this.canvas.getContext("webgl2", { depth: false, antialias: false, ...this.options });
-    if (!gl) return void log.error("Map icons and labels need WebGL2, which this browser does not provide");
+    if (!gl) return void reportNoWebGl();
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); // the colors are premultiplied
     this.stage = { gl, ...this.createStage(gl) };
   }
+}
+
+function reportNoWebGl(): void {
+  log.error("Map icons and labels need WebGL2, which this browser does not provide");
+  if (localStorage.getItem(NOTICE_KEY)) return;
+  localStorage.setItem(NOTICE_KEY, "true");
+  notify(t("Turn on graphics acceleration in your browser to see labels and icons"), "error"); // stays until clicked
 }
 
 /** Start a frame: a blank canvas as large as the view, `ratio` px to a css one */

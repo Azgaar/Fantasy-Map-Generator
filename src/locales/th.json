@@ -3898,6 +3898,7 @@
   "Try risk mode to change the coastline and keep the data. The data will be restored as much as possible, but it can cause unpredictable errors.": "ลองโหมดเสี่ยงเพื่อเปลี่ยนแนวชายฝั่งและเก็บข้อมูล ข้อมูลจะถูกกู้คืนให้มากที่สุดเท่าที่เป็นไปได้ แต่อาจเกิดข้อผิดพลาดที่คาดเดาไม่ได้",
   "Turbulence": "ความปั่นป่วน",
   "Turn on": "เปิด",
+  "Turn on graphics acceleration in your browser to see labels and icons": "เปิดการเร่งกราฟิกในเบราว์เซอร์เพื่อดูป้ายชื่อและไอคอน",
   "Tutorial": "บทแนะนำ",
   "Tweet": "ทวีต",
   "Type": "ประเภท",

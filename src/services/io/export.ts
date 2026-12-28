@@ -499,12 +499,6 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
       }
     }
 
-    // add wind rose
-    if (Layers.get("compass").find(cloneEl)) {
-      const rose = svgDefs.getElementById("defs-compass-rose");
-      if (rose) cloneDefs.appendChild(rose.cloneNode(true));
-    }
-
     // add journey markers
     if (Layers.get("journeys").find(cloneEl)?.hasChildNodes()) {
       for (const id of ["journey-start", "journey-arrow"]) {

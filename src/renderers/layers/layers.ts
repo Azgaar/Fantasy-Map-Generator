@@ -4,6 +4,7 @@ import { drawBiomes } from "@/renderers/layers/draw-biomes";
 import { drawBorders } from "@/renderers/layers/draw-borders";
 import { drawCells } from "@/renderers/layers/draw-cells";
 import { drawCoastline } from "@/renderers/layers/draw-coastline";
+import { drawCompass } from "@/renderers/layers/draw-compass";
 import { drawCoordinates } from "@/renderers/layers/draw-coordinates";
 import { drawCultures } from "@/renderers/layers/draw-cultures";
 import { drawFlow, removeFlow } from "@/renderers/layers/draw-flows";
@@ -336,7 +337,8 @@ const mapLayers = [
   new Layer({
     id: "compass",
     parent: "viewbox",
-    children: [{ id: "compassRose", tag: "use", attrs: { href: "#defs-compass-rose" } }]
+    children: [{ id: "compassRose", tag: "g" }],
+    draw: drawCompass
   }),
   new Layer({ id: "rivers", parent: "viewbox", draw: drawRivers, erase: removeRivers }),
   new Layer({ id: ReliefIcons.id, parent: "viewbox", canvas: ReliefIcons }),

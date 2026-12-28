@@ -126,6 +126,7 @@ function ensureGroupStyles(): void {
 }
 
 let applied = ""; // the store as the last preset left it
+let placement: string | null | undefined; // of the compass rose in the last preset; another one is the user's own
 
 /** Put a preset record into the store and onto the map */
 function apply(presetJson: unknown): void {
@@ -136,8 +137,12 @@ function apply(presetJson: unknown): void {
   }
 
   const { text } = styles.frame.groups.title.options; // the map's own words, not a part of the look
+  const { transform } = styles.compass.groups.compassRose.attrs;
+  const isRoseMoved = placement !== undefined && transform !== placement;
   Styles.set(parsed);
   styles.frame.groups.title.options.text = text;
+  placement = styles.compass.groups.compassRose.attrs.transform;
+  if (isRoseMoved) styles.compass.groups.compassRose.attrs.transform = transform;
   ensureGroupStyles();
   applied = JSON.stringify(styles);
 

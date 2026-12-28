@@ -3902,6 +3902,7 @@
   "Try risk mode to change the coastline and keep the data. The data will be restored as much as possible, but it can cause unpredictable errors.": "Essayez le mode risqué pour modifier le trait de côte et garder les données. Les données seront restaurées autant que possible, mais cela peut provoquer des erreurs imprévisibles.",
   "Turbulence": "Turbulence",
   "Turn on": "Activer",
+  "Turn on graphics acceleration in your browser to see labels and icons": "Activez l’accélération graphique dans votre navigateur pour voir les étiquettes et les icônes",
   "Tutorial": "Tutoriel",
   "Tweet": "Tweeter",
   "Type": "Type",
