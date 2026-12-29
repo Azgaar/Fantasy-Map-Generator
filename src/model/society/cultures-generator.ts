@@ -1944,7 +1944,7 @@ class CulturesGenerator {
         if (totalCost > maxExpansionCost) return;
 
         if (!cost[neibCellId] || totalCost < cost[neibCellId]) {
-          if (cells.pop[neibCellId] > 0) cells.culture[neibCellId] = cultureId; // assign culture to populated cell
+          if (cells.s[neibCellId] > 0) cells.culture[neibCellId] = cultureId; // assign culture to populated cell
           cost[neibCellId] = totalCost;
           queue.push({ cellId: neibCellId, cultureId, priority: totalCost }, totalCost);
         }
