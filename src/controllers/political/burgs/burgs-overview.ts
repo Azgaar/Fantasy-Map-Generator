@@ -205,6 +205,42 @@ const columns: EditorColumn<Burg>[] = [
     sortBy: b => (getCenteredMarket(b) ? 1 : 0)
   },
   {
+    key: "citadel",
+    label: t("Citadel"),
+    icon: "icon-chess-rook",
+    width: "2.2em",
+    hidden: true,
+    mobileHidden: true,
+    sortBy: b => (b.citadel ? 1 : 0)
+  },
+  {
+    key: "walls",
+    label: t("Walls"),
+    icon: "icon-fort-awesome",
+    width: "2.2em",
+    hidden: true,
+    mobileHidden: true,
+    sortBy: b => (b.walls ? 1 : 0)
+  },
+  {
+    key: "temple",
+    label: t("Temple"),
+    icon: "icon-chess-bishop",
+    width: "2.2em",
+    hidden: true,
+    mobileHidden: true,
+    sortBy: b => (b.temple ? 1 : 0)
+  },
+  {
+    key: "shanty",
+    label: t("Shanty town"),
+    icon: "icon-campground",
+    width: "2.2em",
+    hidden: true,
+    mobileHidden: true,
+    sortBy: b => (b.shanty ? 1 : 0)
+  },
+  {
     key: "tags",
     label: t("Tags"),
     width: "10em",
@@ -501,6 +537,14 @@ function renderBurgsPage(view: TableView<Burg>): void {
         <span data-col="market"
           data-tip="${market ? t("Center of the {{market}} market. Click to open", { market: Markets.getName(market) }) : t("This burg is NOT a market center")}"
           class="icon-store${market ? " pointer" : " inactive"}" data-market="${market?.i ?? ""}"></span>
+        <span data-col="citadel" data-tip="${t("Shows whether the burg has a citadel (castle)")}"
+          class="icon-chess-rook${b.citadel ? "" : " inactive"}"></span>
+        <span data-col="walls" data-tip="${t("Shows whether the burg is walled")}"
+          class="icon-fort-awesome${b.walls ? "" : " inactive"}"></span>
+        <span data-col="temple" data-tip="${t("Shows whether the burg is a religious center")}"
+          class="icon-chess-bishop${b.temple ? "" : " inactive"}"></span>
+        <span data-col="shanty" data-tip="${t("Shows whether the burg has a shanty town")}"
+          class="icon-campground${b.shanty ? "" : " inactive"}"></span>
         <div data-col="tags">
           <input
             data-tip="${t("Tags (comma-separated)")}"
