@@ -54,11 +54,14 @@ class SettlemakerGenerator implements PreviewGenerator {
 
   private describe(burg: Burg) {
     const population = Math.max(Burgs.getPeople(burg), 1);
+    const gridCell = pack.cells.g[burg.cell];
+    const hasClimate = Number.isFinite(grid.cells.temp?.[gridCell]) && Number.isFinite(grid.cells.prec?.[gridCell]);
     return {
       name: burg.name || "Unnamed",
       group: burg.group,
       population,
-      biome: this.getBiome(burg.cell),
+      koppen: hasClimate ? Koppen.getClass(burg.cell) : undefined,
+      biome: options.map.biomes[pack.cells.biome[burg.cell]].name,
       port: Boolean(burg.port),
       citadel: Boolean(burg.citadel),
       walls: Boolean(burg.walls),
@@ -70,14 +73,6 @@ class SettlemakerGenerator implements PreviewGenerator {
       harbourSize: burg.port ? this.getHarborSize(burg.cell, population) : undefined,
       ...this.getWater(burg, population)
     };
-  }
-
-  /** Settlemaker draws wetlands as warm ones */
-  private getBiome(cell: number): string {
-    const { name, types } = options.map.biomes[pack.cells.biome[cell]];
-    const isPolar = types?.includes("wetland") && Koppen.is(cell, "E");
-    if (!isPolar) return name;
-    return Koppen.is(cell, "EF") ? "Glacier" : "Tundra";
   }
 
   /** Degrees clockwise from the north */
