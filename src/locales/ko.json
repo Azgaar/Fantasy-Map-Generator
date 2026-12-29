@@ -1097,6 +1097,7 @@
   "Drag a box to pick troops, drag them to move, turn them by the handle, then start the battle": "상자를 드래그하여 병력을 선택하고, 드래그하여 옮기고, 손잡이로 방향을 돌린 뒤 전투를 시작하세요",
   "Drag control points to change the river course": "제어점을 드래그하여 강의 흐름 변경",
   "Drag control points to change the route": "제어점을 드래그하여 경로 변경",
+  "Drag over the map to draw a box around the area to keep, click to reset": "지도 위를 드래그하여 남길 영역을 상자로 표시, 클릭하면 초기화",
   "Drag points to move, click the path to add, double-click a point to remove. Esc to finish.": "점을 드래그하여 이동, 경로를 클릭하여 추가, 점을 더블 클릭하여 삭제. 완료하려면 Esc.",
   "Drag the measurer or its points to edit": "자 또는 그 점을 드래그하여 편집",
   "Drag to change the position": "드래그하여 위치 변경",

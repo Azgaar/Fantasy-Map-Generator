@@ -1097,6 +1097,7 @@
   "Drag a box to pick troops, drag them to move, turn them by the handle, then start the battle": "ลากกรอบเพื่อเลือกกองทหาร ลากเพื่อย้าย หมุนด้วยที่จับ แล้วเริ่มการรบ",
   "Drag control points to change the river course": "ลากจุดควบคุมเพื่อเปลี่ยนเส้นทางของแม่น้ำ",
   "Drag control points to change the route": "ลากจุดควบคุมเพื่อเปลี่ยนเส้นทาง",
+  "Drag over the map to draw a box around the area to keep, click to reset": "ลากบนแผนที่เพื่อวาดกรอบรอบพื้นที่ที่จะเก็บไว้ คลิกเพื่อรีเซ็ต",
   "Drag points to move, click the path to add, double-click a point to remove. Esc to finish.": "ลากจุดเพื่อย้าย คลิกเส้นทางเพื่อเพิ่ม ดับเบิลคลิกที่จุดเพื่อลบ กด Esc เพื่อจบ",
   "Drag the measurer or its points to edit": "ลากเครื่องมือวัดหรือจุดของมันเพื่อแก้ไข",
   "Drag to change the position": "ลากเพื่อเปลี่ยนตำแหน่ง",

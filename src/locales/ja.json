@@ -1097,6 +1097,7 @@
   "Drag a box to pick troops, drag them to move, turn them by the handle, then start the battle": "枠をドラッグして部隊を選択、ドラッグで移動、ハンドルで向きを変えてから戦闘を開始",
   "Drag control points to change the river course": "制御点をドラッグして川の流路を変更",
   "Drag control points to change the route": "制御点をドラッグして経路を変更",
+  "Drag over the map to draw a box around the area to keep, click to reset": "地図上をドラッグして残す範囲を枠で囲みます。クリックでリセット",
   "Drag points to move, click the path to add, double-click a point to remove. Esc to finish.": "点をドラッグして移動、パスをクリックして追加、点をダブルクリックして削除。完了は Esc。",
   "Drag the measurer or its points to edit": "定規または点をドラッグして編集",
   "Drag to change the position": "ドラッグして位置を変更",

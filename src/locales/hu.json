@@ -1098,6 +1098,7 @@
   "Drag a box to pick troops, drag them to move, turn them by the handle, then start the battle": "Húzzon keretet a csapatok kijelöléséhez, húzza őket az áthelyezéshez, a fogantyúval forgassa el őket, majd indítsa el a csatát",
   "Drag control points to change the river course": "Húzza a vezérlőpontokat a folyó medrének módosításához",
   "Drag control points to change the route": "Húzza a vezérlőpontokat az útvonal módosításához",
+  "Drag over the map to draw a box around the area to keep, click to reset": "Húzza az egeret a térképen, hogy keretet rajzoljon a megtartandó terület köré, kattintson az alaphelyzethez",
   "Drag points to move, click the path to add, double-click a point to remove. Esc to finish.": "Húzza a pontokat az áthelyezéshez, kattintson az útvonalra pont hozzáadásához, kattintson duplán egy pontra az eltávolításhoz. Esc — befejezés.",
   "Drag the measurer or its points to edit": "Húzza a mérőt vagy a pontjait a szerkesztéshez",
   "Drag to change the position": "Húzza a pozíció módosításához",

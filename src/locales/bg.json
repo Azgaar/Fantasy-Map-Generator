@@ -1098,6 +1098,7 @@
   "Drag a box to pick troops, drag them to move, turn them by the handle, then start the battle": "Очертайте рамка, за да изберете войски, влачете ги, за да ги преместите, завъртете ги с дръжката и започнете битката",
   "Drag control points to change the river course": "Влачете контролните точки, за да промените течението на реката",
   "Drag control points to change the route": "Влачете контролните точки, за да промените маршрута",
+  "Drag over the map to draw a box around the area to keep, click to reset": "Влачете върху картата, за да очертаете с рамка областта, която да се запази, щракнете, за да нулирате",
   "Drag points to move, click the path to add, double-click a point to remove. Esc to finish.": "Влачете точките, за да ги преместите; щракнете пътя, за да добавите; щракнете двукратно точка, за да я премахнете. Esc за край.",
   "Drag the measurer or its points to edit": "Влачете измервателното средство или точките му, за да редактирате",
   "Drag to change the position": "Влачете, за да промените позицията",

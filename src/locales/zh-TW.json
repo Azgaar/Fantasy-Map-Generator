@@ -1097,6 +1097,7 @@
   "Drag a box to pick troops, drag them to move, turn them by the handle, then start the battle": "拖曳框選部隊，拖曳以移動，用控制點轉向，然後開始戰鬥",
   "Drag control points to change the river course": "拖曳控制點以改變河道",
   "Drag control points to change the route": "拖曳控制點以更改路線",
+  "Drag over the map to draw a box around the area to keep, click to reset": "在地圖上拖曳，框選要保留的區域，點選即可重設",
   "Drag points to move, click the path to add, double-click a point to remove. Esc to finish.": "拖曳點以移動，點選路徑以新增，按兩下點以刪除。按 Esc 完成。",
   "Drag the measurer or its points to edit": "拖曳測量工具或其點以編輯",
   "Drag to change the position": "拖曳以更改位置",

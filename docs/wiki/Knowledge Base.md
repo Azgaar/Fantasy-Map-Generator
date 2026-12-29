@@ -282,7 +282,7 @@ Azgaar's Fantasy Map Generator (FMG) and Roblox Studio are two separate tools th
 
 ### Is there any way for me to take a small snippet of a map and make that a new map?
 
-Yes, you can use Submap tool for that. Submap is a tool that generates a new map out of a part of the current one. Menu -> Tools -> Submap
+Yes, you can use Submap tool for that. Submap is a tool that generates a new map out of a part of the current one. Menu -> Tools -> Submap. While its dialog is open, drag over the map to draw a box around the land you need: the submap shows all of the box as large as it fits. The box is widened to the proportions of the map, the dashed outline and the preview show what the new map will hold. Draw again to change it, click on the map to take what is on screen instead. To move around use the mouse wheel and the arrow keys
 
 ### Is there a way to generate heightmap based on current one? Basically I want to keep roughly same shape of continents but regenerate details \ add more islands
 
@@ -494,7 +494,7 @@ The state does not consume enough of its units' goods, such as arms, horses, art
 
 ### Is there any way I can, after making a map, select a specific state and only work on that state as a seperate map?
 
-No, but you could visually fog the other states by pinning the State you want on the Sates Editor window, or make a submap that mostly encompasses the territory of the desired state (zoom in until your state is occupying most of the screen and then use the Submap tool)
+No, but you could visually fog the other states by pinning the State you want on the Sates Editor window, or make a submap that mostly encompasses the territory of the desired state (open the Submap tool and drag over the map to draw a box around the state)
 
 ### How to increase the map size?
 

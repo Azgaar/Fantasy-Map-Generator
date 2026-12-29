@@ -1098,6 +1098,7 @@
   "Drag a box to pick troops, drag them to move, turn them by the handle, then start the battle": "Birlik seçmek için kutu çiz, taşımak için sürükle, tutamaçla döndür, sonra savaşı başlat",
   "Drag control points to change the river course": "Nehir akışını değiştirmek için kontrol noktalarını sürükle",
   "Drag control points to change the route": "Rotayı değiştirmek için kontrol noktalarını sürükle",
+  "Drag over the map to draw a box around the area to keep, click to reset": "Korunacak alanın etrafına çerçeve çizmek için haritada sürükle, sıfırlamak için tıkla",
   "Drag points to move, click the path to add, double-click a point to remove. Esc to finish.": "Noktaları taşımak için sürükle, eklemek için yola tıkla, kaldırmak için noktaya çift tıkla. Bitirmek için Esc.",
   "Drag the measurer or its points to edit": "Düzenlemek için ölçüm aracını veya noktalarını sürükle",
   "Drag to change the position": "Konumu değiştirmek için sürükle",
