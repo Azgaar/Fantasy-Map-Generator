@@ -209,6 +209,7 @@ const columns: EditorColumn<Burg>[] = [
     label: t("Citadel"),
     icon: "icon-chess-rook",
     width: "2.2em",
+    hidden: true,
     mobileHidden: true,
     sortBy: b => (b.citadel ? 1 : 0)
   },
@@ -217,6 +218,7 @@ const columns: EditorColumn<Burg>[] = [
     label: t("Walls"),
     icon: "icon-fort-awesome",
     width: "2.2em",
+    hidden: true,
     mobileHidden: true,
     sortBy: b => (b.walls ? 1 : 0)
   },
@@ -225,6 +227,7 @@ const columns: EditorColumn<Burg>[] = [
     label: t("Temple"),
     icon: "icon-chess-bishop",
     width: "2.2em",
+    hidden: true,
     mobileHidden: true,
     sortBy: b => (b.temple ? 1 : 0)
   },
@@ -233,6 +236,7 @@ const columns: EditorColumn<Burg>[] = [
     label: t("Shanty town"),
     icon: "icon-campground",
     width: "2.2em",
+    hidden: true,
     mobileHidden: true,
     sortBy: b => (b.shanty ? 1 : 0)
   },
