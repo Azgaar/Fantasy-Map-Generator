@@ -79,6 +79,7 @@ Terms every `hu.json` string uses the same way. Rules for all catalogs are in
 | folk / organized religion       | népi vallás / szervezett vallás         |                                                   |
 | cult / heresy                   | kultusz / eretnekség                    |                                                   |
 | frame / band / trim (map border) | Keret / Sáv / Szegély | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Ágak / Loxodromák / Liliom | |
 
 ## Politics, military, economy
 

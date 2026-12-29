@@ -63,6 +63,7 @@ Terms every `uk.json` string uses the same way. Rules for all catalogs are in
 | folk / organized religion     | народна / організована релігія |                                          |
 | cult / heresy                 | культ / єресь             |                                                   |
 | frame / band / trim (map border) | Рамка / Смуга / Кант | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Промені / Лінії румбів / Лілія | |
 
 ## Politics, military, economy
 

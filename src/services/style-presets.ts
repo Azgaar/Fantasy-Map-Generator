@@ -1,6 +1,7 @@
 import { STYLE_PRESET_LABELS } from "@/data/id-labels";
 import { Labels } from "@/model/annotations/labels-generator";
 import { Routes } from "@/model/economy/routes-generator";
+import { MapFrames } from "@/model/map-frames";
 import { Options } from "@/model/options/options-model";
 import { Lakes } from "@/model/physical/lakes";
 import { Rivers } from "@/model/physical/river-generator";
@@ -126,7 +127,6 @@ function ensureGroupStyles(): void {
 }
 
 let applied = ""; // the store as the last preset left it
-let placement: string | null | undefined; // of the compass rose in the last preset; another one is the user's own
 
 /** Put a preset record into the store and onto the map */
 function apply(presetJson: unknown): void {
@@ -136,13 +136,8 @@ function apply(presetJson: unknown): void {
     return;
   }
 
-  const { text } = styles.frame.groups.title.options; // the map's own words, not a part of the look
-  const { transform } = styles.compass.groups.compassRose.attrs;
-  const isRoseMoved = placement !== undefined && transform !== placement;
+  MapFrames.keepTitle(parsed);
   Styles.set(parsed);
-  styles.frame.groups.title.options.text = text;
-  placement = styles.compass.groups.compassRose.attrs.transform;
-  if (isRoseMoved) styles.compass.groups.compassRose.attrs.transform = transform;
   ensureGroupStyles();
   applied = JSON.stringify(styles);
 

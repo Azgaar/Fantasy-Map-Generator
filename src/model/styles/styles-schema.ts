@@ -8,7 +8,9 @@ import { OCEAN_OUTLINES, OCEAN_PATTERNS } from "@/data/ocean-patterns";
 import {
   CLIPS,
   COMPASS_CENTERS,
+  COMPASS_CORNERS,
   COMPASS_LETTERS,
+  COMPASS_LINES,
   COMPASS_POINTS,
   COMPASS_RINGS,
   COMPASS_SHAPES,
@@ -584,32 +586,61 @@ export const stylesSchema = z.strictObject({
   }),
   compass: z.strictObject({
     attrs: z.strictObject({ opacity, transform, filter, mask: clip }),
+    options: z.strictObject({
+      corner: choice(COMPASS_CORNERS, { group: t("Placement"), label: t("Position") }),
+      x: number({
+        group: t("Placement"),
+        label: t("Shift x"),
+        range: [0, 1000],
+        step: 1,
+        tip: t("Shift by x axis in pixels")
+      }),
+      y: number({
+        group: t("Placement"),
+        label: t("Shift y"),
+        range: [0, 1000],
+        step: 1,
+        tip: t("Shift by y axis in pixels")
+      }),
+      size: number({
+        group: t("Placement"),
+        label: t("Size"),
+        range: [0.02, 1],
+        step: 0.01,
+        tip: t("Scale the rose")
+      })
+    }),
     groups: z.strictObject({
       compassRose: meta(
         z.strictObject({
-          attrs: z.strictObject({
-            transform: meta(z.string().regex(FORMATS.compassTransform), {
-              control: "transform",
-              label: t("Placement"),
-              tip: t("Set wind (compass) rose shift and size")
-            }).nullable()
-          }),
           options: z.strictObject({
             points: meta(z.literal(COMPASS_POINTS), { group: t("Points"), label: t("Count") }),
             shape: choice(COMPASS_SHAPES, { group: t("Points"), label: t("Shape") }),
             width: range(0.08, 0.4, { group: t("Points"), label: t("Width"), step: 0.01 }),
-            overhang: flag({ group: t("Points"), label: t("Overhang"), tip: t("Let the points go over the ring") }),
-            center: choice(COMPASS_CENTERS, { label: t("Center") }),
+            overhang: range(0, 0.6, {
+              group: t("Points"),
+              label: t("Overhang"),
+              tip: t("How far the points go over the ring"),
+              step: 0.05
+            }),
+            smallPoints: range(0.5, 1, {
+              group: t("Points"),
+              label: t("Small points"),
+              tip: t("Length of the small points compared to the main ones"),
+              step: 0.05
+            }),
+            center: choice(COMPASS_CENTERS, { label: t("Center", { context: "middle" }) }),
             ring: choice(COMPASS_RINGS, { label: t("Ring") }),
-            lines: flag({ label: t("Rhumb lines") }),
-            fleur: flag({ label: t("Fleur-de-lis") }),
+            lines: choice(COMPASS_LINES, { label: t("Rhumb lines") }),
+            fleur: range(0, 1.2, { label: t("Fleur-de-lis"), step: 0.05 }),
             letters: choice(COMPASS_LETTERS, { label: t("Letters") }),
             "font-family": variant(fontFamily, { label: t("Font") }),
             stroke: solidColor({ group: t("Color"), label: t("Outline") }),
             light: solidColor({ group: t("Color"), label: t("Light side") }),
             dark: solidColor({ group: t("Color"), label: t("Dark side") }),
             accent: solidColor({ group: t("Color"), label: t("Small points") }),
-            ringColor: solidColor({ group: t("Color"), label: t("Ring") })
+            ringColor: solidColor({ group: t("Color"), label: t("Ring") }),
+            hatching: flag({ group: t("Color"), label: t("Hatching"), tip: t("Engrave the dark side with thin lines") })
           })
         }),
         { label: t("Compass rose") }

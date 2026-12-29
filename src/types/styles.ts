@@ -28,7 +28,6 @@ export type StyleControl =
   | "font"
   | "blur"
   | "dash"
-  | "transform"
   | "labelStyle"
   | "scheme"
   | "texture"

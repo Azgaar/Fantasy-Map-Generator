@@ -1,5 +1,5 @@
 import { geoEquirectangular, geoGraticule, geoPath, select } from "d3";
-import { getFrameInset } from "@/renderers/layers/frame/draw-frame";
+import { FrameView } from "@/renderers/layers/frame/draw-frame";
 import type { Layer } from "@/renderers/layers/layer";
 import { viewport } from "@/renderers/viewport/viewport";
 import { rn } from "@/utils/number-utils";
@@ -38,7 +38,7 @@ export function drawCoordinates(layer: Layer): void {
   const projection = geoEquirectangular().fitSize([options.map.graph.width, options.map.graph.height], graticule());
 
   // labels are placed at the top left corner of the screen, inside the frame, in map coordinates
-  const inset = viewport.scale + getFrameInset().side;
+  const inset = viewport.scale + FrameView.getInset().side;
   const [cornerX, cornerY] = viewport.toMapPoint(inset + desiredSize + 2, inset + desiredSize / 2);
 
   const labels = graticule.lines().map(line => {

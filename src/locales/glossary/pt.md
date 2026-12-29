@@ -60,6 +60,7 @@ Terms every `pt.json` string uses the same way. Rules for all catalogs are in
 | submap                          | submapa                             |                                        |
 | neutrals / wildlands            | not translated                      | map content                            |
 | frame / band / trim (map border) | Moldura / Faixa / Friso | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Pontas / Rumos / Flor-de-lis | |
 
 ## Politics, military, economy
 

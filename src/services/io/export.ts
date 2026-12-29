@@ -6,11 +6,12 @@ import { Icons } from "@/model/icons";
 import { Rivers } from "@/model/physical/river-generator";
 import { getCellPopulation, getFriendlyHeight } from "@/model/units";
 import { FeatureMasks } from "@/renderers/feature-masks";
+import { CompassView } from "@/renderers/layers/draw-compass";
 import { drawFlowLines } from "@/renderers/layers/draw-flows";
 import { drawScaleBar } from "@/renderers/layers/draw-scalebar";
 import { sizeHalo } from "@/renderers/layers/draw-states";
 import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
-import { drawFrame, getFrameCover } from "@/renderers/layers/frame/draw-frame";
+import { FrameView } from "@/renderers/layers/frame/draw-frame";
 import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers/layers";
 import { type View, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
@@ -392,7 +393,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
   } = config;
   const { width, height } = options.map.graph;
   const isFramed = !noVignette && (!fullMap || type === "svg"); // not the tiles of the map or its picture on the 3D ground
-  const border = isFramed ? getFrameCover() : 0; // the frame goes around the whole map
+  const border = isFramed ? FrameView.getCover() : 0; // the frame goes around the whole map
   const whole = { x: border, y: border, scale: 1, width: width + border * 2, height: height + border * 2 };
   // the whole map, a part of it or what is on screen
   const view = fullMap ? whole : region ? fitRegion(region) : viewport;
@@ -405,7 +406,8 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     if (fullMap || region) setZoomSizes(cloneEl, view.scale);
     const frame = Layers.get("frame");
     if (!isFramed) frame.find(cloneEl)?.remove();
-    else if (fullMap) drawFrame(frame, cloneEl, view.width, view.height);
+    else if (fullMap) FrameView.draw(frame, cloneEl, view.width, view.height);
+    if (fullMap) CompassView.place(Layers.get("compass"), cloneEl, options.map.graph); // nothing is cut off here
     if (fullMap && !noScaleBar) drawScaleBar(cloneEl, 1, view.width, view.height); // keeps clear of the frame title
 
     const cloneDefs = cloneEl.getElementsByTagName("defs")[0];

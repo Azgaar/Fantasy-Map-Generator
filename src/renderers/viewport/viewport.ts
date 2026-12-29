@@ -4,6 +4,8 @@ import type { Point } from "@/types/global";
 /** A window of the given size, and the map as it is moved and scaled in it */
 export type View = Readonly<Record<"width" | "height" | "scale" | "x" | "y", number>>;
 
+type Size = Readonly<Record<"width" | "height", number>>;
+
 const PRINT_RATIO = 3; // 300 dpi
 const MAX_PRINT_PIXELS = 16_000_000; // of a canvas
 
@@ -48,6 +50,19 @@ class MapViewport implements View {
 
   moveTo(scale: number, x: number, y: number): void {
     this.transform = { scale, x, y };
+  }
+
+  /** The least scale at which a map has no edge in sight, with a frame of the given depth around it */
+  getCoverScale(map: Size, inset = this.inset): number {
+    return Math.max((this.width - inset * 2) / map.width, (this.height - inset * 2) / map.height);
+  }
+
+  /** The size of a map without what the frame cuts off its right or bottom side: the room inside is of another shape */
+  getFramedSize(map: Size): Size {
+    if (!this.inset) return map;
+    const [open, framed] = [this.getCoverScale(map, 0), this.getCoverScale(map)];
+    const getCut = (side: number) => Math.max(side / open - (side - this.inset * 2) / framed, 0);
+    return { width: map.width - getCut(this.width), height: map.height - getCut(this.height) };
   }
 
   /** The map point under a point of the map window */

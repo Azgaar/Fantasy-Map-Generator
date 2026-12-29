@@ -18,8 +18,6 @@ export const FORMATS = {
   /** an absolute font size: `8px` */
   fontSizePx: /^\d+(\.\d+)?px$/,
   percentage: /^-?\d+(\.\d+)?%$/,
-  /** the compass rose placement: `translate(80 80) scale(0.25)` */
-  compassTransform: /^translate\(-?\d*\.?\d+ -?\d*\.?\d+\) scale\(\d*\.?\d+\)$/,
   /** one cssText declaration a label group may carry: shadow, letter case, small caps, the em shift */
   labelStyleDeclaration:
     /^(text-shadow\s*:\s*[^;]+|text-transform\s*:\s*(none|uppercase|lowercase|capitalize)|font-variant\s*:\s*[^;]+|transform\s*:\s*translate\(\s*-?\d*\.?\d+em\s*,\s*-?\d*\.?\d+em\s*\))$/

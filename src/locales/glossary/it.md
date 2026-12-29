@@ -55,6 +55,7 @@ Terms every `it.json` string uses the same way. Rules for all catalogs are in
 | submap                          | sottomappa                     |                                           |
 | neutrals / wildlands            | not translated                 | map content                               |
 | frame / band / trim (map border) | Cornice / Fascia / Bordino | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Punte / Lossodromie / Giglio | |
 
 ## Politics, military, economy
 

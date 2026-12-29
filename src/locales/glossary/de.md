@@ -56,6 +56,7 @@ Terms every `de.json` string uses the same way. Rules for all catalogs are in
 | submap                       | Teilkarte                       |                                          |
 | neutrals / wildlands         | not translated                  | map content                              |
 | frame / band / trim (map border) | Rahmen / Band / Zierleiste | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Zacken / Rumbenlinien / Lilie | |
 
 ## Politics, military, economy
 

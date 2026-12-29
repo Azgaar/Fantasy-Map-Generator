@@ -1,16 +1,15 @@
 // The parts of a frame from the window's edge in (line, trim, band, trim, line, scale) and its corner ornaments, as
 // markup for the group of each. The title is apart: its text has to be measured, see draw-frame-title.ts
 
+import { type Cell, FrameMotifs } from "@/model/frame-motifs";
 import type { FrameStyle } from "@/types/styles";
-import { type Cell, CORNER_ORNAMENTS, CORNER_PLATES, FRAME_MOTIFS } from "./frame-motifs";
 import { FrameOutline } from "./frame-outline";
 import { CellPaths, getGround, getLines, getPattern, getShading, getTornEdge } from "./frame-paths";
-import { getRuneMotif } from "./frame-runes";
 
 type Pattern = FrameStyle["groups"]["band" | "scale"];
 
 /** What the frame is drawn for; the size is in its own units */
-export type FramePlace = { width: number; height: number; title: string; id: string };
+type FramePlace = { width: number; height: number; title: string; id: string };
 export type FramePart = Exclude<keyof FrameStyle["groups"], "title"> | "paper";
 
 export function getFrameParts(frame: FrameStyle, { width, height, title, id }: FramePlace): Record<FramePart, string> {
@@ -34,7 +33,7 @@ export function getFrameParts(frame: FrameStyle, { width, height, title, id }: F
     const { motif, width, accent, shading, ground, groundOpacity } = options;
     if (inset === null) return "";
     const strip = { ...options, inset, isFlipped };
-    const paths = getPattern(outline, motif === "runes" ? getRuneMotif(title) : FRAME_MOTIFS[motif], strip);
+    const paths = getPattern(outline, FrameMotifs.get(motif, title), strip);
     return [
       getGround(outline.path(inset) + outline.path(inset + width), ground, groundOpacity),
       paths.getMarkup(accent),
@@ -95,7 +94,7 @@ export function getOrnamentReach(frame: FrameStyle): number {
   if (!show) return 0;
   const { depth } = getStack(frame);
   const across = getOrnamentSize(depth, size);
-  if (CORNER_ORNAMENTS[ornament].isInside) return across;
+  if (FrameMotifs.getOrnament(ornament).isInside) return across;
   return frame.options.corners === "square" ? Math.max((across - depth) / 2, 0) : 0;
 }
 
@@ -108,7 +107,7 @@ function drawCorners(
 ): string {
   const { show, plate, ground, groundOpacity } = options;
   if (!show) return "";
-  const ornament = CORNER_ORNAMENTS[options.ornament];
+  const ornament = FrameMotifs.getOrnament(options.ornament);
   const size = getOrnamentSize(depth, options.size);
   const place = (cell: Cell, start: number, size: number): string => {
     const paths = new CellPaths();
@@ -121,7 +120,7 @@ function drawCorners(
   const start = Math.max(getOrnamentMiddle(outline, depth) - size / 2, -outline.x); // not past the window's edge
   if (plate === "none") return place(ornament, start, size);
   return [
-    `<g fill="${ground}" fill-opacity="${groundOpacity}">${place(CORNER_PLATES[plate], start, size)}</g>`,
+    `<g fill="${ground}" fill-opacity="${groundOpacity}">${place(FrameMotifs.getPlate(plate), start, size)}</g>`,
     place(ornament, start + size * 0.15, size * 0.7)
   ].join("");
 }

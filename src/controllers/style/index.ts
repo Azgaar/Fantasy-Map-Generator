@@ -14,15 +14,14 @@ import { applyVignetteOptions } from "@/renderers/layers/draw-vignette";
 import { type LayerId, Layers } from "@/renderers/layers/layers";
 import { StyleWriter } from "@/renderers/style-writer";
 import { StylePresetsService } from "@/services/style-presets";
-import type { CompassRose, FrameStyle, StyleElement, StyleSelection } from "@/types/styles";
+import type { StyleElement, StyleSelection } from "@/types/styles";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
 import { Camera } from "@/ui/map/camera";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl, htmlEl } from "@/utils/node-utils";
-import { deepMerge, getPath } from "@/utils/object-utils";
+import { getPath } from "@/utils/object-utils";
 import { Baseline } from "./baseline";
-import { getRandomRose } from "./compasses";
 import { CUSTOM_CONTROLS, fontSample, pickButton, updateGridSizeReadout } from "./controls";
 import {
   COMPASS_LOOKS,
@@ -34,9 +33,11 @@ import {
 } from "./dialogs";
 import { runEffect } from "./effects";
 import { type GroupEntry, groupEntriesFor, hasGroups, listElements } from "./elements";
-import { getFrameStyle, getRandomFrame } from "./frames";
 import { cardPreview, NEUTRAL, type PreviewValues, sampleColor } from "./preview";
 import { type FieldSpec, row, SchemaForm, STANDARD_CONTROLS } from "./schema-form";
+
+/** What the editor needs of a gallery, whatever its looks are of */
+type Looks = Pick<LookSelector<unknown>, "open" | "close" | "refresh" | "shuffle" | "shuffleTip">;
 
 class StyleEditorController {
   private wired = false;
@@ -57,8 +58,10 @@ class StyleEditorController {
   });
   private readonly elementsDialog: ElementsDialog;
   private readonly presetsDialog = new PresetSelector();
-  private readonly framesDialog = new LookSelector(FRAME_LOOKS, preset => this.setFrame(preset));
-  private readonly compassesDialog = new LookSelector(COMPASS_LOOKS, preset => this.setRose(preset));
+  private readonly looks: Partial<Record<StyleElement, Looks>> = {
+    frame: new LookSelector(FRAME_LOOKS, () => this.redraw({ element: "frame", layer: "frame" })),
+    compass: new LookSelector(COMPASS_LOOKS, () => this.redraw({ element: "compass", layer: "compass" }))
+  };
 
   constructor() {
     this.elementsDialog = new ElementsDialog(
@@ -104,8 +107,12 @@ class StyleEditorController {
     destroyControlDialogs();
     this.elementsDialog.close();
     this.presetsDialog.close();
-    this.framesDialog.close();
-    this.compassesDialog.close();
+    this.closeLooks();
+  }
+
+  /** Close the galleries, but for that of the given element */
+  private closeLooks(except?: StyleElement): void {
+    for (const [element, looks] of Object.entries(this.looks)) if (element !== except) looks.close();
   }
 
   private wire(): void {
@@ -144,8 +151,7 @@ class StyleEditorController {
     this.renderForm(this.selection());
     this.elementsDialog.refresh();
     this.presetsDialog.refresh();
-    this.framesDialog.refresh();
-    this.compassesDialog.refresh();
+    for (const looks of Object.values(this.looks)) looks.refresh();
   }
 
   // the group list comes first: it settles which store node the form reads
@@ -196,8 +202,7 @@ class StyleEditorController {
     this.detach(); // the rows below are about to be replaced
     form.replaceChildren();
     destroyControlDialogs();
-    if (sel.element !== "frame") this.framesDialog.close();
-    if (sel.element !== "compass") this.compassesDialog.close();
+    this.closeLooks(sel.element);
     if (!sel.value) return;
 
     if (sel.layer && !Layers.isOn(sel.layer)) form.append(this.banner(sel.layer));
@@ -307,14 +312,12 @@ class StyleEditorController {
       this.addPresetRow(form, t("Select a precreated vignette"), select);
     }
 
+    const looks = this.looks[sel.element];
+    if (looks) this.addLooksRow(form, looks);
+
     if (sel.element === "frame") {
-      this.addLooksRow(form, this.framesDialog, t("Generate a random frame"), () => this.setFrame(getRandomFrame()));
       const title = form.querySelector<HTMLInputElement>('[data-field="groups.title.options.text"] input');
       if (title) title.placeholder = options.map.lore.name;
-    }
-
-    if (sel.element === "compass") {
-      this.addLooksRow(form, this.compassesDialog, t("Generate a random compass"), () => this.setRose(getRandomRose()));
     }
 
     if (sel.element === "emblems") {
@@ -377,24 +380,14 @@ class StyleEditorController {
   }
 
   /** A gallery of ready-made looks and a button that makes a random one */
-  private addLooksRow(form: HTMLElement, looks: { open(): void }, shuffleTip: string, onShuffle: () => void): void {
+  private addLooksRow(form: HTMLElement, looks: Looks): void {
     const gallery = pickButton();
     gallery.textContent = t("Select a preset…");
     gallery.addEventListener("click", () => looks.open());
     const shuffle = htmlEl("button", { type: "button", className: "icon-shuffle sideButton" });
-    shuffle.dataset.tip = shuffleTip;
-    shuffle.addEventListener("click", onShuffle);
+    shuffle.dataset.tip = looks.shuffleTip;
+    shuffle.addEventListener("click", () => looks.shuffle());
     this.addPresetRow(form, t("Select a preset…"), gallery, shuffle);
-  }
-
-  private setFrame(preset: FrameStyle): void {
-    deepMerge(styles.frame, getFrameStyle(preset));
-    this.redraw({ element: "frame", layer: "frame" });
-  }
-
-  private setRose(rose: CompassRose): void {
-    Object.assign(styles.compass.groups.compassRose.options, rose);
-    this.redraw({ element: "compass", layer: "compass" });
   }
 
   /** Show an element whose style was replaced as a whole */

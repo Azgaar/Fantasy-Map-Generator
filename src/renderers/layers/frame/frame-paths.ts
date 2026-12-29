@@ -2,10 +2,10 @@
 // however many cells it repeats: no <pattern> or <use> an export would have to carry
 import Alea from "alea";
 import type { FRAME_TITLE_LINES } from "@/data/style-choices";
+import type { Cell, Motif } from "@/model/frame-motifs";
 import type { Point } from "@/types/global";
 import { minmax, rn } from "@/utils/number-utils";
 import { mapPathPoints } from "@/utils/path-utils";
-import { BOXED_DIAMOND, type Cell, FULL_CELL, type Motif } from "./frame-motifs";
 import type { FrameOutline, Outline, Run } from "./frame-outline";
 
 type LineStyle = { type: keyof typeof FRAME_TITLE_LINES; width: number };
@@ -14,6 +14,7 @@ type LineStyle = { type: keyof typeof FRAME_TITLE_LINES; width: number };
 type Strip = { inset: number; width: number; length: number; gap: number; isFlipped?: boolean };
 
 const SHADES = 12; // of a shaded strip
+const WHOLE_CELL = "M0 0L1 0L1 1L0 1Z";
 
 /** The strokes of a line type, [start, width] in shares of its whole width */
 const STROKES: Record<LineStyle["type"], [number, number][]> = {
@@ -113,16 +114,14 @@ export function getPattern(outline: FrameOutline, motif: Motif, strip: Strip): C
     }
   }
 
-  const corner = motif.corner ?? BOXED_DIAMOND;
-  const wedge = corner.fill ? FULL_CELL : {};
+  const wedge = motif.corner.fill ? { fill: WHOLE_CELL } : {};
   for (const joint of joints) {
-    paths.add(joint.isSquare ? corner : wedge, (u, v) => (isFlipped ? joint.at(v, u) : joint.at(u, v)));
+    paths.add(joint.isSquare ? motif.corner : wedge, (u, v) => (isFlipped ? joint.at(v, u) : joint.at(u, v)));
   }
 
   const edges = (motif.edges ?? []).map(edge => across(edge === "outer" ? 0 : 1));
   if (!gap) paths.lines += edges.map(v => outline.path(inset + v * width)).join("");
-  else if (edges.length)
-    for (const run of runs) paths.add({ line: FULL_CELL.fill }, (u, v) => run.at(u * run.length, v));
+  else if (edges.length) for (const run of runs) paths.add({ line: WHOLE_CELL }, (u, v) => run.at(u * run.length, v));
   return paths;
 }
 

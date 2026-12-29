@@ -67,6 +67,7 @@ Terms every `id.json` string uses the same way. Rules for all catalogs are in
 | folk / organized religion  | agama rakyat / agama terorganisasi |                                |
 | cult / heresy              | sekte / bidah          |                                            |
 | frame / band / trim (map border) | Bingkai / Pita utama / Lis | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Ujung / Loksodrom / Bunga lili | |
 
 ## Politics, military, economy
 

@@ -65,6 +65,7 @@ Terms every `cs.json` string uses the same way. Rules for all catalogs are in
 | expansionism                    | expanzionismus                          |                                                   |
 | deity / believers               | božstvo / vyznavači                     |                                                   |
 | frame / band / trim (map border) | Rám / Pás / Lem | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Cípy / Loxodromy / Lilie | |
 
 ## Politics, military, economy
 

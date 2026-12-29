@@ -1,14 +1,11 @@
 // Every dialog the Style tab opens
 import { interpolateRgb, interpolateRgbBasis, scaleSequential } from "d3";
-import type { z } from "zod";
 import { Controllers } from "@/controllers";
-import { COMPASS_PRESETS } from "@/data/compass-presets";
-import { FRAME_PRESETS } from "@/data/frame-presets";
+import { CompassRoses } from "@/model/compass-roses";
 import { Grid } from "@/model/graph/grid-generator";
-import { stylesSchema } from "@/model/styles/styles-schema";
-import { getRose } from "@/renderers/layers/draw-compass";
-import { getFrameTitle } from "@/renderers/layers/frame/draw-frame-title";
-import { type FramePart, type FramePlace, getFrameParts } from "@/renderers/layers/frame/frame-parts";
+import { MapFrames } from "@/model/map-frames";
+import { CompassView } from "@/renderers/layers/draw-compass";
+import { FrameView } from "@/renderers/layers/frame/draw-frame";
 import { drawHeights } from "@/renderers/layers/heightmap/draw-heightmap";
 import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers/layers";
@@ -25,7 +22,6 @@ import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, htmlEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
 import { groupEntriesFor, hasGroups, listElements } from "./elements";
-import { getFrameStyle } from "./frames";
 
 const controlDialogs = new Set<string>(); // opened by a form control: they go with the form
 
@@ -306,30 +302,42 @@ export class PresetSelector {
   }
 }
 
+/** What the gallery needs of the owner of the looks */
+type LooksModel<Look> = {
+  readonly presets: Readonly<Record<string, Look>>;
+  readonly preset: string | undefined; // the one that is on
+  set(look: Look): void;
+  shuffle(): void;
+};
+
 type Looks<Look> = {
   id: string;
   title: string;
-  schema: z.ZodType<Look>;
-  presets: () => Record<string, Look>;
-  current: () => Look;
+  shuffleTip: string;
+  model: LooksModel<Look>;
   preview: (look: Look, name: string) => string; // svg markup
 };
 
-/** Every ready-made look of an element. Picking one leaves the gallery open, to try them one after another */
+/** Every ready-made look of an element, and random ones. Picking one leaves the gallery open, to try them one after another */
 export class LookSelector<Look> {
-  private looks = new Map<string, string>(); // as they are stored, to tell which one is on
-
   constructor(
     private readonly params: Looks<Look>,
-    private readonly onPick: (look: Look) => void
+    private readonly onChange: () => void
   ) {}
 
+  get shuffleTip(): string {
+    return this.params.shuffleTip;
+  }
+
+  shuffle(): void {
+    this.params.model.shuffle();
+    this.onChange();
+  }
+
   open(): void {
-    const { id, title, presets, preview } = this.params;
+    const { id, title, model, preview } = this.params;
     const dialog = findEl(id) ?? htmlEl("div", { id, className: "dialog", style: "display: none" });
-    const looks = presets();
-    this.looks = new Map(Object.entries(looks).map(([name, look]) => [name, this.print(look)]));
-    const cards = Object.entries(looks).map(
+    const cards = Object.entries(model.presets).map(
       ([name, look]) =>
         /* html */ `<div class="pc" data-name="${name}"><div class="img">${preview(look, name)}</div></div>`
     );
@@ -338,7 +346,9 @@ export class LookSelector<Look> {
 
     dialog.querySelector(".grid")!.addEventListener("click", event => {
       const name = (event.target as Element).closest<HTMLElement>(".pc")?.dataset.name;
-      if (name) this.onPick(looks[name]);
+      if (!name) return;
+      model.set(model.presets[name]);
+      this.onChange();
     });
     this.refresh();
 
@@ -355,50 +365,30 @@ export class LookSelector<Look> {
   refresh(): void {
     const cards = findEl(this.params.id)?.querySelectorAll<HTMLElement>(".pc");
     if (!cards) return;
-    const current = this.print(this.params.current());
-    for (const card of cards) card.classList.toggle("on", this.looks.get(card.dataset.name!) === current);
+    const { preset } = this.params.model;
+    for (const card of cards) card.classList.toggle("on", card.dataset.name === preset);
   }
 
   close(): void {
-    this.looks.clear();
     Dialog.destroy(this.params.id);
-  }
-
-  /** The parsed look has its keys in one order */
-  private print(look: Look): string {
-    return JSON.stringify(this.params.schema.parse(look));
   }
 }
 
 export const FRAME_LOOKS: Looks<FrameStyle> = {
   id: "frameSelector",
   title: t("Frame presets"),
-  schema: stylesSchema.shape.frame,
-  presets: () =>
-    Object.fromEntries(Object.entries(FRAME_PRESETS).map(([name, preset]) => [name, getFrameStyle(preset)])),
-  current: () => styles.frame,
-  preview: (frame, name) =>
-    getFramePreview(frame, { width: 900, height: 600, title: getFrameTitle(), id: `preview-${name}` })
+  shuffleTip: t("Generate a random frame"),
+  model: MapFrames,
+  preview: (frame, name) => FrameView.getPicture(frame, `preview-${name}`)
 };
 
 export const COMPASS_LOOKS: Looks<CompassRose> = {
   id: "compassSelector",
   title: t("Compass presets"),
-  schema: stylesSchema.shape.compass.shape.groups.shape.compassRose.shape.options,
-  presets: () => COMPASS_PRESETS,
-  current: () => styles.compass.groups.compassRose.options,
-  preview: rose => `<svg viewBox="-496 -325 992 620" fill="none" style="background: #a9c6cf">${getRose(rose)}</svg>`
+  shuffleTip: t("Generate a random compass"),
+  model: CompassRoses,
+  preview: rose => CompassView.getPicture(rose)
 };
-
-/** The top left corner of a frame over the color of the sea */
-function getFramePreview(frame: FrameStyle, place: FramePlace): string {
-  const parts = Object.entries(getFrameParts(frame, place)).map(([part, content]) => {
-    const attrs = Object.entries(part === "paper" ? {} : frame.groups[part as Exclude<FramePart, "paper">].attrs);
-    const written = attrs.filter(([, value]) => value !== null).map(([name, value]) => `${name}="${value}"`);
-    return `<g ${written.join(" ")}>${content}</g>`;
-  });
-  return `<svg viewBox="0 0 208 130" style="background: #a9c6cf">${parts.join("")}</svg>`;
-}
 
 // --- the controls' dialogs --------------------------------------------------------------------------
 

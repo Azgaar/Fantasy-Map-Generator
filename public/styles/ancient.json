@@ -432,27 +432,32 @@
       "filter": null,
       "mask": "url(#water)"
     },
+    "options": {
+      "corner": "bottom-left",
+      "x": 112,
+      "y": 112,
+      "size": 0.29
+    },
     "groups": {
       "compassRose": {
-        "attrs": {
-          "transform": "translate(80 80) scale(0.25)"
-        },
         "options": {
           "points": 16,
           "shape": "straight",
           "width": 0.3,
-          "overhang": false,
+          "overhang": 0,
+          "smallPoints": 0.8,
           "center": "circles",
           "ring": "none",
-          "lines": true,
-          "fleur": true,
+          "lines": "solid",
+          "fleur": 0.4,
           "letters": "cardinal",
           "font-family": "Cinzel",
           "stroke": "#4a3526",
           "light": "#eae5dc",
           "dark": "#4a3526",
           "accent": "#8d502a",
-          "ringColor": "#8d502a"
+          "ringColor": "#8d502a",
+          "hatching": false
         }
       }
     }

@@ -106,7 +106,6 @@ composes it back. The store never holds a half-written string.
 | `stroke-dasharray`      | `none` or space-separated lengths                                                                    |
 | label group `font-size` | `22%` — relative to the labels layer font size, which the zoom scales                                |
 | other `font-size`       | `8px`                                                                                                |
-| compass `transform`     | `translate(x y) scale(s)`                                                                            |
 | label group `style`     | cssText limited to `text-shadow`, `text-transform`, `font-variant`, `transform: translate(…em, …em)` |
 
 Colours are `#rrggbb`; `stroke-linecap`, `stroke-linejoin`, `font-style` and every choice with a
@@ -306,8 +305,7 @@ The standard controls are checkbox, select, slider (`<slider-input>`), number, t
 `style-editor/controls.ts` adds the controls that need map knowledge or a format, each owning its
 option source; the dialogs they open live in `dialogs.ts`: `filter` (the map's `<defs>` filters), `font` (loaded
 families plus the add-font dialog), `blur`, `dash` (a dash array the schema format is checked
-against), `transform` (the compass placement as three sliders), `labelStyle` (shadow, letter case and
-shift as four rows), `scheme` (heightmap colour schemes plus a gradient builder), `texture` (bundled
+against), `labelStyle` (shadow, letter case and shift as four rows), `scheme` (heightmap colour schemes plus a gradient builder), `texture` (bundled
 textures plus a URL dialog) and `icon` (any icon slot — burg groups, ports, the market marker —
 through the shared icon picker). A composed control parses the stored string into parts and calls
 `set` with the whole string back. `close` destroys whatever dialogs they opened.
@@ -362,9 +360,9 @@ they share with the editor. A dialog a control opens registers itself, and `clos
 ### The rows that are not fields
 
 A handful of extras the editor appends by hand: the grid "Cell size" readout under `options.scale`,
-the vignette preset select, the preset gallery and the random button of the frame and of the compass rose (each assigns
-a whole look into its element's styles and re-renders; `controllers/style/frames.ts` and `compasses.ts` make the random
-ones), and
+the vignette preset select, the preset gallery and the random button of the frame and of the compass rose (one
+`LookSelector`, which asks the model class that owns the looks to set a preset or a random one, then re-renders:
+`MapFrames` and `CompassRoses` in `model/`), and
 `options.app.emblems.showAll` under emblems — an app preference, not style, but users look for it there.
 
 ### Invariants and lifecycle

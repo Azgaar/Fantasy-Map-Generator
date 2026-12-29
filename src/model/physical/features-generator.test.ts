@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildHexGraph } from "@/model/graph/voronoi.testing";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { Features } from "./features-generator";
 
@@ -59,4 +60,24 @@ describe("feature naming", () => {
     expect(pack.features[3]).toMatchObject(sea);
     expect(pack.features[4].name).toBe("Kept Sea");
   });
+});
+
+it("outlines a lake by its outer shore when its first cell also touches an inner island", () => {
+  const SIZE = 9;
+  const graph = buildHexGraph(SIZE);
+  const island = 4 * SIZE + 4;
+  const lake = [...graph.cells.c[island]];
+  graph.cells.h = graph.cells.h.map((height, cell) => (lake.includes(cell) ? 19 : height));
+  const area = graph.cells.h.map(() => 100);
+  const b = graph.cells.h.map(() => 0);
+  globalThis.pack = { ...graph, cells: { ...graph.cells, area, b } } as unknown as typeof pack;
+  globalThis.options = { map: { graph: { width: 100, height: 100 } } } as unknown as typeof options;
+
+  Features.markupPack();
+
+  const feature = pack.features[pack.cells.f[lake[0]]];
+  expect(feature).toMatchObject({ type: "lake", cells: 6 });
+  expect(feature.area).toBeGreaterThan(600); // the lake and the island within it
+  expect(feature.shoreline).toHaveLength(12);
+  expect(feature.shoreline).not.toContain(island);
 });

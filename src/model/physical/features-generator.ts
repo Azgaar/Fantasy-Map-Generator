@@ -1,5 +1,5 @@
 import Alea from "alea";
-import { polygonArea } from "d3";
+import { greatest, polygonArea } from "d3";
 import { COASTLINE_CURVES } from "@/model/options/options-schema";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
 import type { Meaning, Named } from "@/types/names";
@@ -193,16 +193,18 @@ class FeatureModule {
         return startCell;
       }
 
+      // the start cell can touch an inner lake or island too, the outer ring is the largest one
       function getFeatureVertices(startCell: number) {
-        const startingVertex = cells.v[startCell].find((v: number) => vertices.c[v].some(ofDifferentType));
-        if (startingVertex === undefined) throw new Error(`Markup: startingVertex for cell ${startCell} is not found`);
+        const rings: number[][] = [];
+        for (const startingVertex of cells.v[startCell]) {
+          if (!vertices.c[startingVertex].some(ofDifferentType)) continue;
+          if (rings.some(ring => ring.includes(startingVertex))) continue;
+          rings.push(connectVertices({ vertices, startingVertex, ofSameType, closeRing: false }));
+        }
 
-        return connectVertices({
-          vertices,
-          startingVertex,
-          ofSameType,
-          closeRing: false
-        });
+        const outerRing = greatest(rings, ring => Math.abs(polygonArea(ring.map(vertex => vertices.p[vertex]))));
+        if (!outerRing) throw new Error(`Markup: startingVertex for cell ${startCell} is not found`);
+        return outerRing;
       }
     };
 

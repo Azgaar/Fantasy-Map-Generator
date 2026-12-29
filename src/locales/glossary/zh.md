@@ -73,6 +73,7 @@ Terms every `zh.json` string uses the same way. Rules for all catalogs are in
 | folk / organized religion     | 民间信仰 / 有组织宗教   |                                                   |
 | cult / heresy                 | 教派 / 异端             |                                                   |
 | frame / band / trim (map border) | 边框 / 带饰 / 镶边 | |
+| points / rhumb lines / fleur-de-lis (compass rose) | 尖角 / 恒向线 / 鸢尾花饰 | |
 
 ## Politics, military, economy
 

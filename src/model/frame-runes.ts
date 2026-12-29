@@ -1,7 +1,7 @@
 // A frame band spelling a text in the elder futhark; the letters it lacks have later medieval runes
 import { rn } from "@/utils/number-utils";
 import { mapPathPoints } from "@/utils/path-utils";
-import type { Cell, Motif } from "./frame-motifs";
+import type { Cell } from "./frame-motifs";
 
 // on a 0.6 × 1 box: a stave and its twigs
 const RUNES: Record<string, string> = {
@@ -37,23 +37,25 @@ const RUNES: Record<string, string> = {
 const LATIN: Record<string, string> = { æ: "ae", œ: "oe", ø: "o", ß: "ss", ł: "l", đ: "d", ð: "d", þ: "th", ı: "i" };
 const WORD_BREAK = "M.3 .26L.3 .34M.3 .66L.3 .74"; // two dots
 
-/** The motif whose cells spell the text, with a break before every word */
-export function getRuneMotif(text: string): Motif {
-  const signs = getWords(text).flatMap(word => [WORD_BREAK, ...word.map(letter => RUNES[letter])]);
-  return { length: 0.85, cells: signs.map(toCell), isRigid: true };
+class FrameRunesModule {
+  /** Cells that spell the text, with a break before every word */
+  spell(text: string): Cell[] {
+    const signs = this.getWords(text).flatMap(word => [WORD_BREAK, ...word.map(letter => RUNES[letter])]);
+    return signs.map(sign => ({
+      line: mapPathPoints(sign, ([x, y]) => [rn(x + 0.125, 3), rn(0.08 + y * 0.84, 3)])
+    }));
+  }
+
+  private getWords(text: string): string[][] {
+    const letters = text
+      .normalize("NFD")
+      .toLowerCase()
+      .replace(/[æœøßłđðþı]/g, letter => LATIN[letter])
+      .replace(/[^a-z\s]/g, "")
+      .trim();
+    const words = (letters || "futhark").split(/\s+/); // a name in another script has no runes
+    return words.map(word => word.match(/th|ng|[a-z]/g) ?? []);
+  }
 }
 
-function getWords(text: string): string[][] {
-  const letters = text
-    .normalize("NFD")
-    .toLowerCase()
-    .replace(/[æœøßłđðþı]/g, letter => LATIN[letter])
-    .replace(/[^a-z\s]/g, "")
-    .trim();
-  const words = (letters || "futhark").split(/\s+/); // a name in another script has no runes
-  return words.map(word => word.match(/th|ng|[a-z]/g) ?? []);
-}
-
-function toCell(sign: string): Cell {
-  return { line: mapPathPoints(sign, ([x, y]) => [rn(x + 0.125, 3), rn(0.08 + y * 0.84, 3)]) };
-}
+export const FrameRunes = new FrameRunesModule();

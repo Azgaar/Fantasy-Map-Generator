@@ -130,24 +130,6 @@ describe("StylePresets.apply", () => {
     StylePresetsService.apply(night);
     expect(styles.frame.groups.title.options).toMatchObject({ text: "The Known World", shape: "round" });
   });
-
-  test("a new style places the compass rose, but not one the user has moved", () => {
-    vi.stubGlobal("pack", {});
-    const place = () => styles.compass.groups.compassRose.attrs.transform;
-    const getStyle = (transform: string) => {
-      const style = structuredClone(Styles.defaults) as typeof styles;
-      style.compass.groups.compassRose.attrs.transform = transform;
-      return style;
-    };
-    StylePresetsService.apply(getStyle("translate(80 80) scale(0.25)"));
-    StylePresetsService.apply(getStyle("translate(90 90) scale(0.3)"));
-    expect(place()).toBe("translate(90 90) scale(0.3)");
-    styles.compass.groups.compassRose.attrs.transform = "translate(400 200) scale(0.5)";
-    for (let change = 0; change < 2; change++) {
-      StylePresetsService.apply(getStyle("translate(80 80) scale(0.25)"));
-      expect(place()).toBe("translate(400 200) scale(0.5)");
-    }
-  });
 });
 
 describe("custom presets", () => {

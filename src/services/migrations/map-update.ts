@@ -1016,7 +1016,7 @@ class MapUpdateService {
       selectInSvg("#compass")
         .append("use")
         .attr("xlink:href", "#defs-compass-rose")
-        .attr("transform", styles.compass.groups.compassRose.attrs.transform);
+        .attr("transform", "translate(80 80) scale(0.25)");
     }
   }
 
@@ -2654,12 +2654,13 @@ class MapUpdateService {
 
   private v1_165_0(): void {
     const { data } = this;
-    // v1.165.0 draws labels on a canvas: their groups have no filter
     const record = data[48] ? safeParseJSON(data[48]) : undefined;
-    if (!record?.labels?.groups) return;
-    for (const { attrs } of Object.values<{ attrs?: Record<string, unknown> }>(record.labels.groups)) {
+    if (!record) return;
+    // v1.165.0 draws labels on a canvas: their groups have no filter
+    for (const { attrs } of Object.values<{ attrs?: Record<string, unknown> }>(record.labels?.groups ?? {})) {
       delete attrs?.filter;
     }
+    StylesUpdate.placeCompassRose(record);
     data[48] = JSON.stringify(record);
   }
 

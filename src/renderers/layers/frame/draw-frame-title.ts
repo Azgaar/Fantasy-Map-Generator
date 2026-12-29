@@ -1,4 +1,5 @@
 // The title of the map frame: its text is measured on the page, its box is cut to it
+import { MapFrames } from "@/model/map-frames";
 import type { Layer } from "@/renderers/layers/layer";
 import { redrawWithFont } from "@/renderers/layers/redraw-with-font";
 import { rn } from "@/utils/number-utils";
@@ -10,19 +11,9 @@ type Room = { width: number; height: number; middle: number; corner: number };
 
 const CORNER_GAP = 12; // between a corner and the title next to it
 
-/** The text of the title: the map's name unless the style has its own */
-export function getFrameTitle(): string {
-  const { text, case: letterCase } = styles.frame.groups.title.options;
-  const title = text || options.map.lore.name;
-  if (letterCase === "uppercase") return title.toUpperCase();
-  if (letterCase === "lowercase") return title.toLowerCase();
-  if (letterCase === "capitalize") return title.replace(/(^|[\s-])\p{L}/gu, start => start.toUpperCase());
-  return title;
-}
-
 export function drawFrameTitle(root: SVGGElement, layer: Layer, room: Room): void {
   const { attrs, options } = styles.frame.groups.title;
-  const title = getFrameTitle();
+  const { title } = MapFrames;
   root.innerHTML = options.show ? `<g><text text-anchor="middle" dy=".34em">${escapeHtml(title)}</text></g>` : "";
   const text = root.querySelector("text"); // the shift puts the middle of the capitals on y, alike in every renderer
   if (!text) return;

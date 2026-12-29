@@ -43,7 +43,7 @@ div#map                              zoom, the whole-map filter
 - An event does not travel from one layer's root to another's: listen on the containers. An empty part
   of a layer lets the pointer through.
 - What stays on the screen (the scale bar, legend boxes, coordinate labels) keeps inside the frame:
-  `getFrameInset()` (`renderers/layers/frame/draw-frame.ts`), zero when that layer is off.
+  `FrameView.getInset()` (`renderers/layers/frame/draw-frame.ts`), zero when that layer is off.
 - No element carries the map's coordinates: `getMapPoint(event)` (`ui/map/map-pointer.ts`) takes them
   from the camera.
 - An opacity, a mask or a filter on one layer cannot slow the ones above it down, as it does within a

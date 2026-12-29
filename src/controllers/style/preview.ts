@@ -3,11 +3,8 @@
 import { FILTER_LABELS } from "@/data/id-labels";
 import type { FRAME_MOTIF_LABELS, FRAME_ORNAMENTS } from "@/data/style-choices";
 import { Icons } from "@/model/icons";
-import { getRose } from "@/renderers/layers/draw-compass";
-import { CORNER_ORNAMENTS, FRAME_MOTIFS } from "@/renderers/layers/frame/frame-motifs";
-import { FrameOutline } from "@/renderers/layers/frame/frame-outline";
-import { CellPaths, getGround, getPattern } from "@/renderers/layers/frame/frame-paths";
-import { getRuneMotif } from "@/renderers/layers/frame/frame-runes";
+import { CompassView } from "@/renderers/layers/draw-compass";
+import { FrameView } from "@/renderers/layers/frame/draw-frame";
 import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import type { CompassRose } from "@/types/styles";
 import { t } from "@/utils/i18n";
@@ -199,33 +196,24 @@ function cellChip(cells: string, read: Read): SVGSVGElement {
   return chip;
 }
 
-// a piece of a frame's pattern, from the middle of a side longer than the chip
-function bandChip(id: MotifId, read: Read): SVGSVGElement {
-  const [width, reach] = [14, 60];
-  const top = (CHIP_HEIGHT - width) / 2;
-  const outline = new FrameOutline(-reach, top, CHIP_WIDTH + reach * 2, reach, "square", 0);
-  const motif = id === "runes" ? getRuneMotif("") : FRAME_MOTIFS[id];
-  const isScale = motif.cells.length > 1 && !motif.isRigid; // its bars are cut to have a few in the chip
-  const longest = isScale ? CHIP_WIDTH / 3 / width / motif.length : 1;
-  const strip = { inset: 0, width, length: Math.min(read.number("length", 1), longest), gap: 0 };
-  const ground = getGround(
-    `M0 ${top}H${CHIP_WIDTH}V${top + width}H0Z`,
-    read.text("ground") ?? "none",
-    read.number("groundOpacity", 1)
-  );
-  return cellChip(ground + getPattern(outline, motif, strip).getMarkup(read.text("accent")), read);
+function bandChip(motif: MotifId, read: Read): SVGSVGElement {
+  const band = {
+    motif,
+    length: read.number("length", 1),
+    accent: read.text("accent") ?? "none",
+    ground: read.text("ground") ?? "none",
+    groundOpacity: read.number("groundOpacity", 1)
+  };
+  return cellChip(FrameView.getBandSample(band, CHIP_WIDTH, CHIP_HEIGHT), read);
 }
 
 function ornamentChip(ornament: OrnamentId, read: Read): SVGSVGElement {
-  const [left, size] = [(CHIP_WIDTH - CHIP_HEIGHT) / 2, CHIP_HEIGHT];
-  const paths = new CellPaths();
-  paths.add(CORNER_ORNAMENTS[ornament], (u, v) => [left + u * size, v * size]);
-  return cellChip(paths.getMarkup(), read);
+  return cellChip(FrameView.getOrnamentSample(ornament, CHIP_WIDTH, CHIP_HEIGHT), read);
 }
 
 function roseChip(rose: CompassRose): SVGSVGElement {
-  const chip = chipSvg({ viewBox: "-443 -240 886 480", fill: "none" });
-  chip.innerHTML = getRose({ ...rose, lines: false, fleur: false, letters: "none" });
+  const chip = chipSvg();
+  chip.innerHTML = CompassView.getIcon(rose);
   return chip;
 }
 

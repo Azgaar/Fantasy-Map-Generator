@@ -4,7 +4,7 @@ import { drawBiomes } from "@/renderers/layers/draw-biomes";
 import { drawBorders } from "@/renderers/layers/draw-borders";
 import { drawCells } from "@/renderers/layers/draw-cells";
 import { drawCoastline } from "@/renderers/layers/draw-coastline";
-import { drawCompass } from "@/renderers/layers/draw-compass";
+import { CompassView } from "@/renderers/layers/draw-compass";
 import { drawCoordinates } from "@/renderers/layers/draw-coordinates";
 import { drawCultures } from "@/renderers/layers/draw-cultures";
 import { drawFlow, removeFlow } from "@/renderers/layers/draw-flows";
@@ -31,7 +31,7 @@ import { drawTexture } from "@/renderers/layers/draw-texture";
 import { drawVignette } from "@/renderers/layers/draw-vignette";
 import { drawZones } from "@/renderers/layers/draw-zones";
 import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
-import { drawFrame, fitInFrame, removeFrame } from "@/renderers/layers/frame/draw-frame";
+import { FrameView } from "@/renderers/layers/frame/draw-frame";
 import { drawHeightmap } from "@/renderers/layers/heightmap/draw-heightmap";
 import { BurgIcons } from "@/renderers/layers/icons/burg-icons";
 import { MarkerIcons } from "@/renderers/layers/icons/marker-icons";
@@ -338,7 +338,7 @@ const mapLayers = [
     id: "compass",
     parent: "viewbox",
     children: [{ id: "compassRose", tag: "g" }],
-    draw: drawCompass
+    draw: layer => CompassView.draw(layer)
   }),
   new Layer({ id: "rivers", parent: "viewbox", draw: drawRivers, erase: removeRivers }),
   new Layer({ id: ReliefIcons.id, parent: "viewbox", canvas: ReliefIcons }),
@@ -442,12 +442,12 @@ const mapLayers = [
       attrs: { "data-group": group, ...(group === "title" && { "pointer-events": "all", cursor: "pointer" }) }
     })),
     draw: layer => {
-      drawFrame(layer);
-      fitInFrame();
+      FrameView.draw(layer);
+      FrameView.makeRoom();
     },
     erase: layer => {
-      removeFrame(layer);
-      fitInFrame();
+      FrameView.remove(layer);
+      FrameView.makeRoom();
     }
   }),
   new Layer({ id: "legend", parent: "map", permanent: true, keepContent: true, draw: redrawLegend })

@@ -1,7 +1,7 @@
 import { select } from "d3";
 import { Options } from "@/model/options/options-model";
 import { FeatureMasks } from "@/renderers/feature-masks";
-import { getFrameCover } from "@/renderers/layers/frame/draw-frame";
+import { FrameView } from "@/renderers/layers/frame/draw-frame";
 import { Layers } from "@/renderers/layers/layers";
 import { fitLegendBox } from "@/renderers/layers/legend/draw-legend";
 import { viewport } from "@/renderers/viewport/viewport";
@@ -29,10 +29,8 @@ export function applyGraphSize(): void {
  * Rounded up, so the rounding itself cannot leave a hairline of canvas at the edge
  */
 export function applyZoomExtent(): void {
-  const { width, height } = options.map.graph;
-  viewport.inset = getFrameCover();
-  const [across, down] = [viewport.width - viewport.inset * 2, viewport.height - viewport.inset * 2];
-  const cover = Math.ceil(Math.max(across / width, down / height) * 1000) / 1000;
+  viewport.inset = FrameView.getCover();
+  const cover = Math.ceil(viewport.getCoverScale(options.map.graph) * 1000) / 1000;
 
   Options.set(o => (o.app.zoomExtent.min = cover));
   const input = findEl<HTMLInputElement>("zoomExtentMin");
@@ -40,11 +38,12 @@ export function applyZoomExtent(): void {
 
   Camera.setScaleExtent(cover, options.app.zoomExtent.max);
   Camera.constrain(); // d3 applies a new extent to gestures only; the current view has to be pulled in
+  Layers.draw("compass"); // the rose keeps clear of the frame
 }
 
 /** Refit the map when its frame comes, goes or changes its depth; a map shown whole stays whole */
 export function fitToFrame(): void {
-  if (viewport.inset === getFrameCover()) return;
+  if (viewport.inset === FrameView.getCover()) return;
   const isWhole = viewport.scale <= options.app.zoomExtent.min;
   applyZoomExtent();
   if (isWhole) Camera.reset(0);

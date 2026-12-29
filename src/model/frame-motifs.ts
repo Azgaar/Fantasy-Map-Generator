@@ -4,7 +4,8 @@
 import type { FRAME_MOTIF_LABELS, FRAME_ORNAMENTS, FRAME_PLATES } from "@/data/style-choices";
 import { rn } from "@/utils/number-utils";
 import { mapPathPoints } from "@/utils/path-utils";
-import { getKnot } from "./frame-knots";
+import { FrameKnots } from "./frame-knots";
+import { FrameRunes } from "./frame-runes";
 
 export interface Cell {
   length?: number; // its own, if not the motif's
@@ -17,7 +18,7 @@ export interface Cell {
 export interface Motif {
   length: number; // of a cell, before it is fitted to the side
   cells: Cell[]; // taken in turn; a side starts and ends with the first one
-  corner?: Cell; // on a 1 × 1 square where two sides meet, [1, 0] is its outer corner; a framed diamond when missing
+  corner: Cell; // on a 1 × 1 square where two sides meet, [1, 0] is its outer corner
   edges?: ("outer" | "inner")[]; // the band's edges it draws a line along
   isDirected?: boolean; // points along the band, so it is mirrored in the middle of each side
   isRigid?: boolean; // keeps its proportions: a longer cell gets room around the figure
@@ -27,12 +28,12 @@ export interface Motif {
 type Ornament = Cell & { isInside?: boolean };
 
 type XY = [number, number];
-type MotifId = Exclude<keyof typeof FRAME_MOTIF_LABELS, "none" | "runes">; // runes spell the title, see frame-runes.ts
-type OrnamentId = Exclude<keyof typeof FRAME_ORNAMENTS, "none" | "rune">; // the rune is the first of the title
+type MotifId = keyof typeof FRAME_MOTIF_LABELS;
+type OrnamentId = keyof typeof FRAME_ORNAMENTS;
 type PlateId = Exclude<keyof typeof FRAME_PLATES, "none">;
 
-export const FULL_CELL = { fill: rect(0, 0, 1, 1) } satisfies Cell;
-export const BOXED_DIAMOND: Cell = {
+const FULL_CELL = { fill: rect(0, 0, 1, 1) } satisfies Cell;
+const BOXED_DIAMOND: Cell = {
   shape: `${rect(0.06, 0.06, 0.88, 0.88)}${hole(0.18, 0.18, 0.64, 0.64)}${poly([0.5, 0.24], [0.76, 0.5], [0.5, 0.76], [0.24, 0.5])}`
 };
 
@@ -40,11 +41,12 @@ const SQUARE: Cell = { shape: rect(0.16, 0.16, 0.68, 0.68) };
 const X_CROSS = `${poly([0.2, 0.26], [0.26, 0.2], [0.8, 0.74], [0.74, 0.8])}${poly([0.74, 0.2], [0.8, 0.26], [0.26, 0.8], [0.2, 0.74])}`;
 const ARROWHEAD =
   "M.12 .5C.1 .3 .16 .14 .3 .12C.7 .2 1.1 .36 1.4 .5C1.1 .64 .7 .8 .3 .88C.16 .86 .1 .7 .12 .5ZM.34 .5C.34 .6 .36 .7 .42 .72C.66 .66 .84 .58 1 .5C.84 .42 .66 .34 .42 .28C.36 .3 .34 .4 .34 .5Z";
-const KNOT_TILE = getKnot({ columns: 2, rows: 2 });
+const KNOT_TILE = FrameKnots.get({ columns: 2, rows: 2 });
 const LEAF =
   "M0 0C-.08 -.05 -.2 -.02 -.2 -.12C-.2 -.22 -.1 -.22 -.09 -.2C-.14 -.3 -.06 -.38 0 -.42C.06 -.38 .14 -.3 .09 -.2C.1 -.22 .2 -.22 .2 -.12C.2 -.02 .08 -.05 0 0Z";
 
-export const FRAME_MOTIFS: Record<MotifId, Motif> = {
+/** All but the runes: they spell a text */
+const MOTIFS: Record<Exclude<MotifId, "runes">, Motif> = {
   plain: { length: 1, cells: [{}], corner: {} },
   bars: { length: 3, cells: [{}, { fill: rect(0, 0, 3, 1) }], corner: FULL_CELL, edges: ["outer", "inner"] },
   coloredBars: {
@@ -207,6 +209,7 @@ export const FRAME_MOTIFS: Record<MotifId, Motif> = {
         line: "M0 .96L.9 .06L1.8 .96"
       }
     ],
+    corner: BOXED_DIAMOND,
     edges: ["outer", "inner"]
   },
   chevrons: {
@@ -319,16 +322,21 @@ export const FRAME_MOTIFS: Record<MotifId, Motif> = {
   rope: {
     length: 0.75,
     cells: [{ fill: rect(0, 0, 0.75, 1), line: "M0 1C.45 1 .3 0 .75 0" }],
+    corner: BOXED_DIAMOND,
     edges: ["outer", "inner"]
   },
-  braid: { length: 1, cells: [crossing(braidStrand(1), braidStrand(-1)), crossing(braidStrand(-1), braidStrand(1))] },
-  weave: { length: 1, cells: [getKnot({ columns: 1, rows: 2, isOpen: true })], corner: KNOT_TILE },
+  braid: {
+    length: 1,
+    cells: [crossing(braidStrand(1), braidStrand(-1)), crossing(braidStrand(-1), braidStrand(1))],
+    corner: BOXED_DIAMOND
+  },
+  weave: { length: 1, cells: [FrameKnots.get({ columns: 1, rows: 2, isOpen: true })], corner: KNOT_TILE },
   knots: {
     length: 1,
     cells: [
-      getKnot({ columns: 5, rows: 2, breaks: [[5, 2, "along"]] }),
-      getKnot({ columns: 4, rows: 2 }),
-      getKnot({
+      FrameKnots.get({ columns: 5, rows: 2, breaks: [[5, 2, "along"]] }),
+      FrameKnots.get({ columns: 4, rows: 2 }),
+      FrameKnots.get({
         columns: 5,
         rows: 2,
         breaks: [
@@ -336,13 +344,13 @@ export const FRAME_MOTIFS: Record<MotifId, Motif> = {
           [7, 2, "across"]
         ]
       }),
-      getKnot({ columns: 4, rows: 2 })
+      FrameKnots.get({ columns: 4, rows: 2 })
     ],
     corner: KNOT_TILE
   },
   knotPanels: {
     length: 1.1,
-    cells: [{ shape: diamond(0.55, 0.5, 0.2, 0.4) }, getPanel(getKnot({ columns: 6, rows: 2, height: 0.7 }))],
+    cells: [{ shape: diamond(0.55, 0.5, 0.2, 0.4) }, getPanel(FrameKnots.get({ columns: 6, rows: 2, height: 0.7 }))],
     corner: { shape: diamond(0.5, 0.5, 0.2, 0.4) }
   },
   laurel: {
@@ -438,7 +446,7 @@ export const FRAME_MOTIFS: Record<MotifId, Motif> = {
 const CURL =
   "M.02 .02C.1 .3 .3 .42 .46 .34C.6 .26 .58 .08 .44 .1C.34 .12 .36 .24 .44 .22M.02 .02C.3 .02 .5 .02 .66 .1C.82 .18 1 .14 .98 .02C.96 -.06 .84 -.02 .88 .06";
 
-export const CORNER_ORNAMENTS: Record<OrnamentId, Ornament> = {
+const ORNAMENTS: Record<OrnamentId, Ornament> = {
   plain: {},
   diamond: { shape: poly([0.5, 0.05], [0.95, 0.5], [0.5, 0.95], [0.05, 0.5]), line: ellipse(0.5, 0.5, 0.14) },
   star: { shape: star(0.5, 0.5, 4, 0.5, 0.13), line: star(0.5, 0.5, 4, 0.34, 0.16, 0.125) },
@@ -450,10 +458,28 @@ export const CORNER_ORNAMENTS: Record<OrnamentId, Ornament> = {
 };
 
 /** What an ornament stands on */
-export const CORNER_PLATES: Record<PlateId, Cell> = {
+const PLATES: Record<PlateId, Cell> = {
   square: { shape: rect(0, 0, 1, 1), line: rect(0.08, 0.08, 0.84, 0.84) },
   disc: { shape: ellipse(0.5, 0.5, 0.5), line: ellipse(0.5, 0.5, 0.43) }
 };
+
+class FrameMotifsModule {
+  /** The pattern of a band; the runes spell the given text */
+  get(id: MotifId, text = ""): Motif {
+    if (id === "runes") return { length: 0.85, cells: FrameRunes.spell(text), corner: BOXED_DIAMOND, isRigid: true };
+    return MOTIFS[id];
+  }
+
+  getOrnament(id: OrnamentId): Ornament {
+    return ORNAMENTS[id];
+  }
+
+  getPlate(id: PlateId): Cell {
+    return PLATES[id];
+  }
+}
+
+export const FrameMotifs = new FrameMotifsModule();
 
 function poly(...points: XY[]): string {
   return `${line(points)}Z`;

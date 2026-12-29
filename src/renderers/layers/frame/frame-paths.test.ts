@@ -1,17 +1,18 @@
 import { describe, expect, test } from "vitest";
-import { FRAME_CORNERS } from "@/data/style-choices";
+import { FRAME_CORNERS, FRAME_MOTIF_LABELS } from "@/data/style-choices";
+import { FrameMotifs, type Motif } from "@/model/frame-motifs";
 import type { Point } from "@/types/global";
-import { FRAME_MOTIFS } from "./frame-motifs";
 import { type CornerShape, FrameOutline } from "./frame-outline";
 import { getPattern } from "./frame-paths";
-import { getRuneMotif } from "./frame-runes";
 
 const [WIDTH, HEIGHT, INSET, BAND] = [900, 560, 12, 20];
-const MOTIFS = Object.entries({ ...FRAME_MOTIFS, runes: getRuneMotif("The big quick jinxes fled Yvorn Zwamping") });
+const TEXT = "The big quick jinxes fled Yvorn Zwamping"; // all the runes
+const IDS = Object.keys(FRAME_MOTIF_LABELS) as (keyof typeof FRAME_MOTIF_LABELS)[];
+const MOTIFS = IDS.map((id): [string, Motif] => [id, FrameMotifs.get(id, TEXT)]);
 const ONE_WAY = ["rope", "braid", "weave", "knots", "knotPanels", "runes", "moons", "phases", "hatching", "patches"];
 const SHAPES = Object.keys(FRAME_CORNERS) as CornerShape[];
 
-const draw = (motif: (typeof MOTIFS)[number][1], shape: CornerShape, { isFlipped = false, length = 1, gap = 0 } = {}) =>
+const draw = (motif: Motif, shape: CornerShape, { isFlipped = false, length = 1, gap = 0 } = {}) =>
   getPattern(new FrameOutline(0, 0, WIDTH, HEIGHT, shape, 60), motif, {
     inset: INSET,
     width: BAND,
@@ -55,13 +56,13 @@ describe("getPattern", () => {
   });
 
   test("a gap keeps the pattern off the corners", () => {
-    for (const [x, y] of getShapes(draw(FRAME_MOTIFS.bars, "square", { gap: 40 })).flat()) {
+    for (const [x, y] of getShapes(draw(FrameMotifs.get("bars"), "square", { gap: 40 })).flat()) {
       expect(Math.max(Math.min(x, WIDTH - x), Math.min(y, HEIGHT - y))).toBeGreaterThan(INSET + BAND + 39.9);
     }
   });
 
   test("a stretched pattern spaces its figures out and keeps them round", () => {
-    const circles = getShapes(draw(FRAME_MOTIFS.dots, "square", { length: 3 }));
+    const circles = getShapes(draw(FrameMotifs.get("dots"), "square", { length: 3 }));
     expect(circles.length).toBeGreaterThan(20);
     for (const points of circles) {
       const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];

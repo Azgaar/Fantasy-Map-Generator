@@ -3,7 +3,7 @@
 
 import { type D3DragEvent, select } from "d3";
 import { Legends } from "@/model/annotations/legends";
-import { getFrameInset } from "@/renderers/layers/frame/draw-frame";
+import { FrameView } from "@/renderers/layers/frame/draw-frame";
 import { Layers } from "@/renderers/layers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { LegendItem, LegendPosition } from "@/types/legend";
@@ -20,7 +20,7 @@ const getBBox = (node: SVGGElement) => node.getBBox();
 
 /** The canvas inside the map frame, where the boxes stand */
 function getArea(): { left: number; top: number; width: number; height: number } {
-  const { side, corner } = getFrameInset();
+  const { side, corner } = FrameView.getInset();
   return { left: corner, top: side, width: viewport.width - corner * 2, height: viewport.height - side * 2 };
 }
 

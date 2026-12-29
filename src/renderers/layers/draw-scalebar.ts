@@ -1,5 +1,5 @@
 import { range, select } from "d3";
-import { getFrameInset } from "@/renderers/layers/frame/draw-frame";
+import { FrameView } from "@/renderers/layers/frame/draw-frame";
 import { Layers } from "@/renderers/layers/layers";
 import { redrawWithFont } from "@/renderers/layers/redraw-with-font";
 import { viewport } from "@/renderers/viewport/viewport";
@@ -93,7 +93,7 @@ export function drawScaleBar(
     const [backWidth, backHeight] = [bbox.width + paddingRight, bbox.height + paddingBottom];
     scaleBarBack.attr("x", -paddingLeft).attr("y", -paddingTop).attr("width", backWidth).attr("height", backHeight);
 
-    const { side, corner } = getFrameInset();
+    const { side, corner } = FrameView.getInset();
     const x = rn(corner + ((width - corner * 2) * posX) / 100 - backWidth + 10);
     const y = rn(side + ((height - side * 2) * posY) / 100 - backHeight + 20);
     scaleBar.attr("transform", `translate(${x},${y})`);

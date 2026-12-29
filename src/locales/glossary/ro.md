@@ -54,6 +54,7 @@ Terms every `ro.json` string uses the same way. Rules for all catalogs are in
 | note / legend                   | notă / legendă                   |                                               |
 | submap                          | sub-hartă                        |                                               |
 | frame / band / trim (map border) | Chenar / Bandă / Bordură | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Raze / Linii de rumb / Crin | |
 
 ## Politics, military, economy
 

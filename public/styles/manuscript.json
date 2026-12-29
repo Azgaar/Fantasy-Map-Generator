@@ -468,32 +468,37 @@
   },
   "compass": {
     "attrs": {
-      "opacity": 0.85,
+      "opacity": 1,
       "transform": null,
       "filter": null,
       "mask": "url(#water)"
     },
+    "options": {
+      "corner": "bottom-left",
+      "x": 108,
+      "y": 108,
+      "size": 0.25
+    },
     "groups": {
       "compassRose": {
-        "attrs": {
-          "transform": "translate(80 80) scale(.25)"
-        },
         "options": {
-          "points": 16,
+          "points": 8,
           "shape": "straight",
-          "width": 0.26,
-          "overhang": true,
-          "center": "circles",
-          "ring": "band",
-          "lines": true,
-          "fleur": true,
+          "width": 0.33,
+          "overhang": 0.5,
+          "smallPoints": 1,
+          "center": "none",
+          "ring": "bands",
+          "lines": "dotted",
+          "fleur": 1,
           "letters": "none",
           "font-family": "Uncial Antiqua",
           "stroke": "#f2e2bb",
-          "light": "#f2e2bb",
-          "dark": "#b3201a",
-          "accent": "#d9a52f",
-          "ringColor": "#b98a2a"
+          "light": "#e8bd4a",
+          "dark": "#142c58",
+          "accent": "#142c58",
+          "ringColor": "#c22a20",
+          "hatching": true
         }
       }
     }
