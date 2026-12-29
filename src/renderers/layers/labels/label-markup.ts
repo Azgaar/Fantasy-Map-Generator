@@ -2,7 +2,9 @@ import { curveNatural, line } from "d3";
 import type { LabelGroup } from "@/model/annotations/labels-generator";
 import type { LabelData } from "@/renderers/layers/labels/labels";
 import type { Point } from "@/types/global";
+import { getSegmentId } from "@/utils/common-utils";
 import { rn } from "@/utils/number-utils";
+import { cutCurve, parseCurves } from "@/utils/path-utils";
 import { escapeHtml, toAttributes } from "@/utils/string-utils";
 import { estimateLabelLength } from "./label-arc";
 import { getGroupStyle } from "./label-groups";
@@ -10,6 +12,7 @@ import { snapAngles } from "./snap-angles";
 
 const lineGen = line<[number, number]>().curve(curveNatural);
 const FIT_MARGIN = 1.7; // the length estimate is typeface-blind: a wide face runs up to half over it
+const CURVE_STEPS = 16; // straight pieces a curve is cut into to find the point set on it
 
 /** A label group as svg, with the labels it shows */
 export function getGroupMarkup(group: LabelGroup, labels: LabelData[]): string {
@@ -68,6 +71,15 @@ export function getLabelPath(label: PathSource): string {
   const length = points.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - points[i][0], y - points[i][1]), 0);
   const shortfall = estimateLabelLength(label as LabelData) * FIT_MARGIN - length;
   return shortfall > 0 ? extendEnds(d, shortfall / 2) : d;
+}
+
+/** Where a point set on the label's path goes among its points: one on a tail extends the path */
+export function getNewPointIndex(label: PathSource, point: Point): number {
+  const curves = parseCurves(getLabelPath(label));
+  const vertices = [curves[0][0], ...curves.flatMap(curve => cutCurve(curve, CURVE_STEPS))];
+  const index = Math.floor((getSegmentId(vertices, point, 0.1) - 1) / CURVE_STEPS);
+  const hasTails = curves.length > label.pathPoints!.length;
+  return hasTails ? index : index + 1;
 }
 
 // text past the end of its path is not drawn, and the text is centered: equal tails keep it in place

@@ -1,4 +1,4 @@
-import { curveNatural, type D3DragEvent, drag, line, select } from "d3";
+import { type D3DragEvent, drag, select } from "d3";
 import { Controllers } from "@/controllers";
 import { AddedLabels } from "@/model/annotations/added-labels";
 import type { Label, LabelType } from "@/model/annotations/labels-generator";
@@ -10,7 +10,7 @@ import { MapEntities } from "@/model/map-entities";
 import { Names } from "@/model/society/names/names-generator";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { createLabelArc } from "@/renderers/layers/labels/label-arc";
-import { getLabelPath } from "@/renderers/layers/labels/label-markup";
+import { getLabelPath, getNewPointIndex } from "@/renderers/layers/labels/label-markup";
 import type { LabelData } from "@/renderers/layers/labels/labels";
 import { MapLabels } from "@/renderers/layers/labels/map-labels";
 import { Layers } from "@/renderers/layers/layers";
@@ -24,7 +24,6 @@ import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
-import { round } from "@/utils/string-utils";
 
 let lastSelectedGroup = ""; // the default group for newly added labels
 let label: LabelData;
@@ -290,10 +289,8 @@ function redrawLabelPath(): void {
       const y = rn(+this.getAttribute("cy")!, 2);
       points.push([x, y]);
     });
-  const lineGen = line<[number, number]>().curve(curveNatural);
-  const d = round(lineGen(points) || "");
-  select(Layers.get("controls").find()).select("#controlPoints > path").attr("d", d);
   label.pathPoints = points;
+  select(Layers.get("controls").find()).select("#controlPoints > path").attr("d", getLabelPath(label));
   applyLabelChanges();
   if (!points.length) drawControlPointsAndLine(); // last control point removed, the label became a plain text
 }
@@ -304,36 +301,11 @@ function clickControlPoint(this: SVGCircleElement): void {
 }
 
 function addInterimControlPoint(this: SVGPathElement, event: MouseEvent): void {
-  const point = getPointer(event, this);
-
-  const dists: number[] = [];
-  select(Layers.get("controls").find())
-    .select("#controlPoints")
-    .selectAll<SVGCircleElement, unknown>("circle")
-    .each(function () {
-      const x = +this.getAttribute("cx")!;
-      const y = +this.getAttribute("cy")!;
-      dists.push((point[0] - x) ** 2 + (point[1] - y) ** 2);
-    });
-
-  let index = dists.length;
-  if (dists.length > 1) {
-    const sorted = dists.slice(0).sort((a, b) => a - b);
-    const closest = dists.indexOf(sorted[0]);
-    const next = dists.indexOf(sorted[1]);
-    index = closest <= next ? closest + 1 : next + 1;
-  }
-
-  const before = `:nth-child(${index + 2})`;
-  select(Layers.get("controls").find())
-    .select("#controlPoints")
-    .insert("circle", before)
-    .attr("cx", point[0])
-    .attr("cy", point[1])
-    .call(drag<SVGCircleElement, unknown>().on("drag", dragControlPoint))
-    .on("click", clickControlPoint);
-
-  redrawLabelPath();
+  const [x, y] = getPointer(event, this);
+  const point: Point = [rn(x, 2), rn(y, 2)];
+  label.pathPoints = label.pathPoints!.toSpliced(getNewPointIndex(label, point), 0, point);
+  applyLabelChanges();
+  drawControlPointsAndLine();
 }
 
 function dragLabel(this: SVGElement, event: D3DragEvent<SVGGElement, unknown, unknown>) {
