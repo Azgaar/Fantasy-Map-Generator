@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "@/model/annotations/added-labels";
 import "@/model/physical/biomes-generator"; // the 1.139 step reads the default biomes
-import "@/model/physical/features-generator"; // migrations call the Features module through its global
+import { Features } from "@/model/physical/features-generator";
 import "@/model/political/burgs-generator"; // the burg sets that tell style icon references from text
 import { Goods } from "@/model/economy/goods-generator"; // also the goods icon namespace the 1.154 step migrates into
 import "@/model/physical/relief-generator"; // the relief set namespace the 1.154 step migrates into
@@ -12,6 +12,7 @@ import { GOODS_DATA } from "@/data/goods";
 import { NAME_BASES, readNameBase } from "@/data/name-bases";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Pack } from "@/model/graph/pack-generator";
+import { buildHexGraph } from "@/model/graph/voronoi.testing";
 import { Options } from "@/model/options/options-model";
 import { Military } from "@/model/political/military-generator";
 import { getDefaultMilitaryUnits } from "@/model/political/military-units";
@@ -1488,7 +1489,7 @@ describe("v1.160 name bases migration", () => {
   const legacyRecord = (edit: (fields: (string | number)[], index: number) => (string | number)[] = fields => fields) =>
     shipped.map((base, index) => edit([base.name, 4, 12, "lt", 0, ""], index).join("|")).join("/");
   const setCultures = (...bases: (number | string)[]) => {
-    globalThis.pack = { cultures: bases.map((base, i) => ({ i, base })) } as unknown as typeof pack;
+    globalThis.pack = { cultures: bases.map((base, i) => ({ i, base })), features: [] } as unknown as typeof pack;
   };
   const cultureBases = () => pack.cultures.map(culture => culture.base);
   const migrate = (record?: string) => {
@@ -1558,7 +1559,6 @@ describe("v1.160 name bases migration", () => {
     setCultures(1);
     await MapUpdate.resolveVersionConflicts(VERSION, []);
     expect(cultureBases()).toEqual([1]);
-    pack.features = [];
     await MapUpdate.resolveVersionConflicts("1.158.0", []);
     expect(cultureBases()).toEqual(["english"]);
   });
@@ -1710,6 +1710,26 @@ it("v1.163.2 gives the map's coastline settings and a feature's own ones the def
   await MapUpdate.resolveVersionConflicts("1.163.1", data);
   expect(pack.features[1].coastline).toBeUndefined();
   expect(pack.features[2].coastline).toEqual({ ...old, curve: "default" });
+});
+
+it("v1.165.0 outlines a lake by its outer shore, not by the island within it", async () => {
+  const SIZE = 9;
+  const graph = buildHexGraph(SIZE);
+  const island = 4 * SIZE + 4;
+  const lakeCells = graph.cells.c[island];
+  const h = graph.cells.h.map((height, cell) => (lakeCells.includes(cell) ? 19 : height));
+  const cells = { ...graph.cells, h, area: h.map(() => 100), b: h.map(() => 0) };
+  globalThis.pack = { ...graph, cells } as unknown as typeof pack;
+  Features.markupPack();
+  const sound = structuredClone(pack.features);
+
+  const lake = pack.features[pack.cells.f[lakeCells[0]]];
+  const { vertices, area } = pack.features[pack.cells.f[island]];
+  Object.assign(lake, { vertices, area, shoreline: [island], name: "Mere" });
+  await MapUpdate.resolveVersionConflicts("1.164.0", []);
+
+  sound[lake.i].name = "Mere";
+  expect(pack.features).toEqual(sound);
 });
 
 describe("v1.163.0 biome references", () => {
