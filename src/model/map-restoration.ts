@@ -1,5 +1,5 @@
 // Carries a map's data over to a rebuilt graph: every stored cell id is found again by its position
-import { quadtree } from "d3";
+import { least, quadtree } from "d3";
 import { clipPolyline } from "lineclip";
 import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
@@ -26,7 +26,7 @@ import type { JourneyPoint, JourneySegment } from "@/types/journey";
 import type { PackedGraph, TypedArray } from "@/types/packed-graph";
 import { isWater } from "@/utils/height-utils";
 import { log } from "@/utils/logger";
-import { rn } from "@/utils/number-utils";
+import { distanceSquared, rn } from "@/utils/number-utils";
 import { getPolesOfInaccessibility } from "@/utils/path-utils";
 import type { Label } from "./annotations/labels-generator";
 import { GraphOverride } from "./graph/graph-override";
@@ -314,13 +314,18 @@ class MapRestorationModule {
     return cell !== -1 && owner[cell] === id ? cell : this.findPoleCell(owner, id, pole);
   }
 
-  /** a culture or religion keeps its origin while it is land on the map, else it moves to the pole */
-  private findOrigin(parent: PackedGraph, projection: Projection, center: number | undefined, pole: () => number) {
-    const point = this.projectPoint(parent, center, projection);
-    if (!point || !this.isInMap(...point)) return pole();
-    const [x, y] = point;
-    const cell = this.findCell(x, y);
-    return isWater(cell, pack) ? pole() : cell;
+  /** a culture or religion keeps its origin while it is land on the map, else moves to its pole; landless, to the nearest land */
+  private createOriginFinder(parent: PackedGraph, projection: Projection, owner: TypedArray) {
+    const poles = getPolesOfInaccessibility(pack, cell => owner[cell]);
+    const land = Array.from(pack.cells.i).filter(cell => !isWater(cell, pack));
+    return (id: number, center?: number): number => {
+      const point = this.projectPoint(parent, center, projection);
+      const under = point && this.isInMap(...point) ? this.findCell(...point) : -1;
+      if (under !== -1 && !isWater(under, pack)) return under;
+      const own = this.findPoleCell(owner, id, poles[id]);
+      if (own !== -1) return own;
+      return (point && least(land, cell => distanceSquared(pack.cells.p[cell], point))) ?? land[0] ?? 0;
+    };
   }
 
   /** a culture that left the map falls back to the wildlands, as when it is removed */
@@ -655,15 +660,12 @@ class MapRestorationModule {
 
   private restoreCultures(parent: PackedGraph, projection: Projection) {
     const { culture } = pack.cells;
-    const present = new Set(culture);
-    const poles = getPolesOfInaccessibility(pack, cell => culture[cell]);
+    const isLost = createLossCheck(parent.cells.culture, culture);
+    const findOrigin = this.createOriginFinder(parent, projection, culture);
     pack.cultures = parent.cultures.map(item => {
       if (!item.i || item.removed) return item;
-      if (!present.has(item.i)) return { ...item, removed: true, lock: false };
-      const center = this.findOrigin(parent, projection, item.center, () =>
-        this.findPoleCell(culture, item.i, poles[item.i])
-      );
-      return { ...item, center };
+      if (isLost(item.i)) return { ...item, removed: true, lock: false };
+      return { ...item, center: findOrigin(item.i, item.center) };
     });
     forgetRemovedOrigins(pack.cultures);
   }
@@ -860,15 +862,12 @@ class MapRestorationModule {
 
   private restoreReligions(parent: PackedGraph, projection: Projection) {
     const { religion } = pack.cells;
-    const present = new Set(religion);
-    const poles = getPolesOfInaccessibility(pack, cell => religion[cell]);
+    const isLost = createLossCheck(parent.cells.religion, religion);
+    const findOrigin = this.createOriginFinder(parent, projection, religion);
     pack.religions = parent.religions.map(item => {
       if (!item.i || item.removed) return item;
-      if (!present.has(item.i)) return { ...item, removed: true, lock: false };
-      const center = this.findOrigin(parent, projection, item.center, () =>
-        this.findPoleCell(religion, item.i, poles[item.i])
-      );
-      return { ...item, center, culture: this.keptCulture(item.culture) };
+      if (isLost(item.i)) return { ...item, removed: true, lock: false };
+      return { ...item, center: findOrigin(item.i, item.center), culture: this.keptCulture(item.culture) };
     });
     forgetRemovedOrigins(pack.religions);
   }
@@ -1058,6 +1057,12 @@ function cutLoops(course: [number, number, number][]): [number, number, number][
     } else for (const [, , cell] of cut.splice(index + 1)) indexOf.delete(cell);
   }
   return cut;
+}
+
+/** whether an id held cells before and holds none now; one that never held any is not lost */
+function createLossCheck(before: TypedArray, now: TypedArray): (id: number) => boolean {
+  const [held, present] = [new Set(before), new Set(now)];
+  return id => held.has(id) && !present.has(id);
 }
 
 /** origins that left the map are forgotten, as when they are removed */

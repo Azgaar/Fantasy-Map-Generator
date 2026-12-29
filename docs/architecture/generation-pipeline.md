@@ -226,7 +226,8 @@ and each one is a site that can silently fall behind when a generation step is a
 - **Centers**: states and provinces center on their capital. One whose capital left the map takes its
   most populous burg as the new capital. A state with no burg left founds one at its center; a province
   with none keeps its center while it is its own, else moves to its pole. Cultures and religions
-  keep their origin while it is land on the map. An entity left without cells is removed.
+  keep their origin while it is land on the map. An entity left without cells is removed, but a culture
+  or religion that held none before stays, its origin moved to the nearest land if it is not on land.
 - **Paths**: route and journey points keep the cell they were routed through while it is under or next
   to the point, else they take the cell under it. Where two consecutive cells are no longer neighbors,
   the cells between are filled in, on the line the path is drawn along where it crosses them. Rivers keep
