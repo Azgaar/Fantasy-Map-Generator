@@ -20,6 +20,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { checkbox } from "@/ui/elements/checkbox";
 import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
@@ -28,7 +29,11 @@ import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 
 const dialogId = "diplomacyOverview" as const;
+const settingsDialogId = "diplomacySettingsDialog" as const;
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
+
+let stickyLabels = true;
+let abbreviationsOnly = false;
 
 const columns: EditorColumn<State>[] = [
   {
@@ -109,6 +114,7 @@ function renderDialog(): void {
         <button id="diplomacyRegenerate" data-tip="${t("Regenerate diplomatical relations")}" class="icon-retweet"></button>
         <button id="diplomacyHistory" data-tip="${t("Chronicle")}" class="icon-hourglass-1"></button>
         <button id="diplomacyShowMatrix" data-tip="${t("Show relations matrix")}" class="icon-list-bullet"></button>
+        <button id="diplomacySettings" data-tip="${t("Diplomacy settings")}" class="icon-cog"></button>
         <button
           id="diplomacyExport"
           data-tip="${t("Save data as a CSV file")}"
@@ -130,6 +136,7 @@ function renderDialog(): void {
   ensureEl("diplomacyShowMatrix").addEventListener("click", showMatrix);
   ensureEl("diplomacyHistory").addEventListener("click", () => void Controllers.Chronicle.open());
   ensureEl("diplomacyEditRelations").addEventListener("click", editRelations);
+  ensureEl("diplomacySettings").addEventListener("click", openSettings);
   ensureEl("diplomacyExport").addEventListener("click", exportCsv);
 
   ensureEl("diplomacyBodySection").addEventListener("click", ev => {
@@ -277,11 +284,21 @@ function regenerateRelations(): void {
 
 function showMatrix(): void {
   renderMatrix();
+  refreshMatrixSettings();
+  Dialog.open("diplomacyMatrix", {
+    title: t("Relations matrix"),
+    position: { my: "center", at: "center", of: "svg" },
+    onClose: closeDiplomacyMatrix,
+    buttons: []
+  });
+}
+
+function renderMatrixTable(): void {
   const states = pack.states.filter(s => s.i && !s.removed);
   const diplomacyMatrixBody = ensureEl("diplomacyMatrixBody");
 
   let table = `<table><thead><tr><th data-tip='&#8205;'></th>`;
-  table += `${states.map(state => `<th data-tip="${t("Relations to {{state}}", { state: state.fullName })}">${state.name}</th>`).join("")}</tr>`;
+  table += `${states.map(state => `<th data-tip="${t("Relations to {{state}}", { state: state.fullName })}">${formatMatrixLabel(state.name)}</th>`).join("")}</tr>`;
   table += `<tbody>`;
 
   states.forEach(state => {
@@ -290,22 +307,50 @@ function showMatrix(): void {
         if (state.i === objectState.i) return `<td class="x">x</td>`;
         const relation = state.diplomacy?.[objectState.i] ?? "x";
         if (!isRelation(relation)) {
-          return `<td data-tip="${t("Invalid relation")}" class="Unknown">${t("Invalid")}</td>`;
+          return `<td data-tip="${t("Invalid relation")}" class="Unknown">${formatMatrixLabel(t("Invalid"))}</td>`;
         }
         const { describe, label } = RELATIONS[relation];
-        return `<td data-tip="${describe(state.fullName!, objectState.fullName!)}" class="${relation}">${label}</td>`;
+        return `<td data-tip="${describe(state.fullName!, objectState.fullName!)}" class="${relation}">${formatMatrixLabel(label)}</td>`;
       })
       .join("")}</tr>`;
   });
 
   table += `</tbody></table>`;
   diplomacyMatrixBody.innerHTML = table;
+}
 
-  Dialog.open("diplomacyMatrix", {
-    title: t("Relations matrix"),
+function formatMatrixLabel(label: string): string {
+  return abbreviationsOnly ? (Array.from(label)[0] ?? "") : label;
+}
+
+function refreshMatrixSettings(): void {
+  const matrix = findEl("diplomacyMatrix");
+  if (!matrix) return;
+  matrix.classList.toggle("stickyLabels", stickyLabels);
+  renderMatrixTable();
+}
+
+function openSettings(): void {
+  Dialog.destroy(settingsDialogId);
+  ensureEl("dialogs").insertAdjacentHTML(
+    "beforeend",
+    `<div id="${settingsDialogId}" class="dialog">
+      <div>${checkbox("diplomacyStickyLabels", t("Sticky state labels"), stickyLabels ? "checked" : "", `data-tip="${t("Keep row and column state labels visible while scrolling")}"`)}</div>
+      <div>${checkbox("diplomacyAbbreviationsOnly", t("Show abbreviations only"), abbreviationsOnly ? "checked" : "")}</div>
+    </div>`
+  );
+  ensureEl<HTMLInputElement>("diplomacyStickyLabels").addEventListener("change", event => {
+    stickyLabels = (event.currentTarget as HTMLInputElement).checked;
+    refreshMatrixSettings();
+  });
+  ensureEl<HTMLInputElement>("diplomacyAbbreviationsOnly").addEventListener("change", event => {
+    abbreviationsOnly = (event.currentTarget as HTMLInputElement).checked;
+    refreshMatrixSettings();
+  });
+  Dialog.open(settingsDialogId, {
+    title: t("Diplomacy settings"),
     position: { my: "center", at: "center", of: "svg" },
-    onClose: closeDiplomacyMatrix,
-    buttons: []
+    buttons: [{ label: t("Close"), onClick: () => Dialog.close(settingsDialogId) }]
   });
 }
 
@@ -320,6 +365,9 @@ function renderMatrix(): void {
         #diplomacyMatrixBody > table th,
         #diplomacyMatrixBody > table td { border: 1px solid var(--dark-solid); height: 2em; padding: 0.2em; position: relative }
         #diplomacyMatrixBody > table th { background-color: #302a2a; color: #ffffff }
+        #diplomacyMatrix.stickyLabels #diplomacyMatrixBody > table thead th { position: sticky; top: 0; z-index: 2 }
+        #diplomacyMatrix.stickyLabels #diplomacyMatrixBody > table tbody th { position: sticky; left: 0; z-index: 1 }
+        #diplomacyMatrix.stickyLabels #diplomacyMatrixBody > table thead th:first-child { left: 0; z-index: 3 }
         #diplomacyMatrixBody > table td:hover { outline: 2px solid var(--dark-solid); outline-offset: -1px; z-index: 1 }
         #diplomacyMatrixBody > table td.Ally { background-color: #73ec73; color: #000000 }
         #diplomacyMatrixBody > table td.Friendly { background-color: #d4f8aa }
@@ -351,6 +399,7 @@ function exportCsv(): void {
 
 function closeDiplomacyOverview(): void {
   if (isEditing()) void Controllers.DiplomacyEditor.close();
+  Dialog.destroy(settingsDialogId);
   applyDefaultViewboxEvents();
   StatusLine.unpin("diplomacy");
   const selected = ensureEl("diplomacyBodySection").querySelector("div.Self");

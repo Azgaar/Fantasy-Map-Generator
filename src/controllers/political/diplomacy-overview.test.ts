@@ -207,6 +207,32 @@ describe("selected state", () => {
   });
 });
 
+describe("matrix settings", () => {
+  test("toggles sticky labels and abbreviates column labels and relations", () => {
+    element<HTMLElement>("#diplomacyShowMatrix").click();
+    expect(element("#diplomacyMatrix").classList.contains("stickyLabels")).toBe(true);
+
+    element<HTMLElement>("#diplomacySettings").click();
+    const stickyLabels = element<HTMLInputElement>("#diplomacyStickyLabels");
+    const abbreviationsOnly = element<HTMLInputElement>("#diplomacyAbbreviationsOnly");
+    expect(stickyLabels.checked).toBe(true);
+    expect(abbreviationsOnly.checked).toBe(false);
+
+    stickyLabels.click();
+    expect(element("#diplomacyMatrix").classList.contains("stickyLabels")).toBe(false);
+    abbreviationsOnly.click();
+    expect(element("#diplomacyMatrix thead th:nth-child(2)").textContent).toBe("O");
+    expect(element('#diplomacyMatrix tr[data-id="1"] th').textContent).toBe("One");
+    expect(element('#diplomacyMatrix tr[data-id="1"] td:nth-of-type(2)').textContent).toBe("R");
+
+    abbreviationsOnly.click();
+    stickyLabels.click();
+    expect(element("#diplomacyMatrix thead th:nth-child(2)").textContent).toBe("One");
+    expect(element('#diplomacyMatrix tr[data-id="1"] td:nth-of-type(2)').textContent).toBe("Rival");
+    expect(element("#diplomacyMatrix").classList.contains("stickyLabels")).toBe(true);
+  });
+});
+
 describe("invalid diplomacy", () => {
   function showInvalidPair(): void {
     states[1].diplomacy![2] = states[2].diplomacy![1] = "x";
