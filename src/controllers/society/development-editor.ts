@@ -32,7 +32,7 @@ import { rn, si } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
 const dialogId = "developmentEditor" as const;
-const CSV_COLUMNS = ["Era", "From", "To", "Cells", "Area", "Population", "Burgs"];
+const CSV_COLUMNS = ["Era", "From", "To", "Population Factor", "Cells", "Area", "Population", "Burgs"];
 const LEGEND_NAME = "Development";
 const NO_DEVELOPMENT_COLOR = "#d3d3d3"; // the brush's color for cells it clears
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
@@ -339,7 +339,16 @@ function downloadCsv(): void {
     .filter(era => statistics.eras[era.i]?.cells)
     .map(era => {
       const { cells, area, burgs } = statistics.eras[era.i];
-      return [era.name, era.from, era.to, cells, getArea(area), getPopulation(statistics.eras[era.i]), burgs];
+      return [
+        era.name,
+        era.from,
+        era.to,
+        era.popfactor,
+        cells,
+        getArea(area),
+        getPopulation(statistics.eras[era.i]),
+        burgs
+      ];
     });
   Csv.download(
     "Development",
