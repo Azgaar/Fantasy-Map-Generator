@@ -2003,6 +2003,10 @@ class CulturesGenerator {
     this.living(cultureId).development = development;
   }
 
+  getPopFactor(cultureId: number): number {
+    return this.living(cultureId).popfactor ?? 1.0;
+  }
+
   /** Set a culture's population scaling factor, a positive number */
   setPopFactor(cultureId: number, popFactor: number): void {
     if (!Number.isFinite(popFactor) || popFactor <= +0)

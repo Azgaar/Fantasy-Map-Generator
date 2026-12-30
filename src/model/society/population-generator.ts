@@ -2,6 +2,7 @@ import { mean, sum } from "d3";
 import { Pack } from "@/model/graph/pack-generator";
 import { MIN_FLUX_TO_FORM_RIVER } from "@/model/physical/river-generator";
 import { Burgs } from "@/model/political/burgs-generator";
+import { Cultures } from "@/model/society/cultures-generator";
 import { Development } from "@/model/society/development-generator";
 import type { Burg } from "@/types/burg";
 import { isWater } from "@/utils/height-utils";
@@ -74,10 +75,11 @@ class PopulationModule {
     cells.pop = new Float32Array(cells.i.length); // cell population array
 
     for (const i of cells.i) {
-      // cell rural population is suitability adjusted by cell area
+      // cell rural population is suitability adjusted by cell area, culture, and development
       const baseline = cells.s[i] > 0 ? (cells.s[i] * cells.area[i]) / meanArea : 0;
+      const culture_factor = Cultures.getPopFactor(cells.culture[i]);
       const development_factor = Development.getPopFactor(cells.development[i]);
-      cells.pop[i] = baseline * development_factor;
+      cells.pop[i] = baseline * culture_factor * development_factor;
     }
   }
 
