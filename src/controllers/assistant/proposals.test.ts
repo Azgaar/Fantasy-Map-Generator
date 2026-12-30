@@ -73,7 +73,7 @@ beforeEach(() => {
 it("records development changes per cell, and undo restores them", async () => {
   await import("@/model/society/development-generator");
   const development = Uint8Array.from([10, 20]);
-  pack.cells = { i: [0, 1], h: [30, 30], pop: [1, 1], burg: [0, 0], development } as never;
+  pack.cells = { i: [0, 1], h: [30, 30], s: [1, 1], burg: [0, 0], development } as never;
   const proposal = propose("Develop", [{ op: "Development.setCells", args: [50, [1]] }], 1, MAP) as Proposal;
   expect(proposal.change).toEqual([expect.objectContaining({ field: "development", after: { 1: 50 } })]);
   expect(apply(proposal, MAP)).toBeTruthy();
@@ -92,7 +92,7 @@ it("prunes a removed burg's deals on apply, restores them on undo, and renews th
     deals,
     markets: [],
     provinces: [],
-    cells: { i: [0, 1], burg: [1, 2], development: [0, 0], h: [30, 30], pop: [1, 1] }
+    cells: { i: [0, 1], burg: [1, 2], development: [0, 0], h: [30, 30], s: [1, 1] }
   });
   Object.assign(pack.burgs[2] as object, { cell: 1 });
   const proposal = propose("Remove", [{ op: "Burgs.remove", args: [2] }], 1, MAP) as Proposal;
