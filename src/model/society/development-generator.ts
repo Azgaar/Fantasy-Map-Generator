@@ -23,7 +23,7 @@ class DevelopmentGenerator {
   }
 
   getDefaultEras(): Era[] {
-    return DEFAULT_ERAS.map(era => ({ ...era }));
+    return DEFAULT_ERAS.map(era => ({ ...era, popfactor: 1.0 }));
   }
 
   /** Make development again from the cultures and land; custom levels are lost */
