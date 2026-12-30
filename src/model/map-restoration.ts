@@ -1004,6 +1004,7 @@ class MapRestorationModule {
     for (const cell of cells.i) {
       const source = links.sameType[cell];
       if (source === -1 || !Development.isPeopled(cell)) continue;
+      if (!parent.cells.s[source] && !parent.cells.burg[source]) continue; // its 0 is no people, not a painted level
       cells.development[cell] = from[source];
       if (cells.burg[cell] && !parent.cells.burg[source]) Development.settle(cell);
     }
