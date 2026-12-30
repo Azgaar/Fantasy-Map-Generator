@@ -249,13 +249,13 @@ describe("a file describes its map", () => {
     });
 
     it("carries the era names to a new map, and a loaded map brings its own", () => {
-      const eras = [{ level: 1, name: "Age of Ash" }];
+      const eras = [{ level: 1, name: "Age of Ash", popfactor: 0.01 }];
       options.map.eras = eras;
       Options.randomize();
       expect(options.map.eras).toEqual(eras);
 
-      load(savedFile(map => (map.eras = [{ level: 1, name: "Age of Salt" }])));
-      expect(options.map.eras).toEqual([{ level: 1, name: "Age of Salt" }]);
+      load(savedFile(map => (map.eras = [{ level: 1, name: "Age of Salt", popfactor: 0.01 }])));
+      expect(options.map.eras).toEqual([{ level: 1, name: "Age of Salt", popfactor: 0.01 }]);
     });
 
     it("opens a file saved before the eras with the defaults and no warning", () => {
