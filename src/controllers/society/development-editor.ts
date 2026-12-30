@@ -37,7 +37,7 @@ const LEGEND_NAME = "Development";
 const NO_DEVELOPMENT_COLOR = "#d3d3d3"; // the brush's color for cells it clears
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 
-type Era = { i: number; name: string; label: string; from: number; to: number; color: string }; // name is the data's, label the interface's
+type Era = { i: number; name: string; label: string; from: number; to: number; color: string; popfactor: number }; // name is the data's, label the interface's
 type EraStatistics = { cells: number; area: number; rural: number; urban: number; burgs: number };
 type DevelopmentStatistics = { eras: EraStatistics[]; cells: number; mean: number; min: number; max: number };
 
@@ -48,8 +48,9 @@ let painting = false; // the brush is open over the overlay
 let overlayShown = true; // the user's choice, kept between openings
 
 const columns: EditorColumn<Era>[] = [
-  { key: "name", label: t("Era"), width: "13em", permanent: true, sortBy: era => era.from, defaultSort: "asc" },
+  { key: "name", label: t("Eraq"), width: "13em", permanent: true, sortBy: era => era.from, defaultSort: "asc" },
   { key: "levels", label: t("Levels"), width: "5em", sortBy: era => era.from },
+  { key: "popfactor", label: t("Pop. Factor"), width: "6em", sortBy: era => era.popfactor },
   { key: "cells", label: t("Cells"), width: "5em", sortBy: era => statistics.eras[era.i]?.cells ?? 0 },
   { key: "area", label: t("Area"), width: "7em", mobileHidden: true, sortBy: era => statistics.eras[era.i]?.area ?? 0 },
   {
@@ -76,10 +77,11 @@ const erasTable = initEditorTable<Era>({
 
 function getEras(): Era[] {
   const { eras } = Development;
-  return eras.map(({ level, name }, i) => ({
+  return eras.map(({ level, name, popfactor }, i) => ({
     i,
     name,
     label: eraName(name),
+    popfactor,
     from: level,
     to: (eras[i + 1]?.level ?? 101) - 1,
     color: getEraColor(i)
@@ -251,6 +253,7 @@ function addLines(view: TableView<Era>): void {
           <span class="developmentEra">${escapeHtml(era.label)}</span>
         </div>
         <div data-col="levels" class="hide" data-tip="${t("Development levels of the era")}">${era.from === era.to ? era.from : `${era.from}-${era.to}`}</div>
+        <div data-col="popfactor" class="hide" data-tip="${t("Population scaling factor")}">${rn(era.popfactor * 100.0, 1)}%</div>
         <div data-col="cells" class="hide"><span data-tip="${t("Number of cells")}" class="icon-check-empty"></span><span data-tip="${t("Number of cells")}">${shown.cells}</span></div>
         <div data-col="area" class="hide"><span data-tip="${t("Area")}" class="icon-map-o" style="padding-right: 2px"></span><span data-tip="${t("Area")}">${shown.area}</span></div>
         <div data-col="population" class="hide"><span data-tip="${populationTip}" class="icon-male"></span><span data-tip="${populationTip}">${shown.population}</span></div>
