@@ -45,7 +45,7 @@ class DevelopmentGenerator {
 
     const development = new Uint8Array(n);
     for (let cell = 0; cell < n; cell++) {
-      if (cells.h[cell] < 20 || (!cells.pop[cell] && !cells.burg[cell])) continue; // no people, no development
+      if (cells.h[cell] < 20 || (!cells.s[cell] && !cells.burg[cell])) continue; // no people, no development
       const least = cells.burg[cell] ? MIN_BURG : 1;
       development[cell] = Math.max(least, Math.min(100, Math.round(smooth[cell] + noise(cell))));
     }
@@ -91,7 +91,7 @@ class DevelopmentGenerator {
   /** Whether people live in the cell: only peopled land has development, 0 is none */
   isPeopled(cell: number): boolean {
     const { cells } = pack;
-    return cells.h[cell] >= 20 && (cells.pop[cell] > 0 || cells.burg[cell] > 0);
+    return cells.h[cell] >= 20 && (cells.s[cell] > 0 || cells.burg[cell] > 0);
   }
 
   /** Set the development of peopled land cells, a whole number from 0 to 100: 0 is none. Empty land and water are skipped */

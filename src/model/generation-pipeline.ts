@@ -56,6 +56,7 @@ const generationPipelineSteps = [
   { id: "rankCells", run: () => Population.rankCells() },
   { id: "cultures", run: () => Cultures.generate() },
   { id: "culturesExpand", run: () => Cultures.expand() },
+  { id: "populateCells", run: () => Population.populateCells() },
   { id: "nameBases", run: () => NameBases.loadUsed() },
   { id: "cultureNames", run: () => Cultures.defineNames() },
   { id: "lore", run: () => Lore.generate() },

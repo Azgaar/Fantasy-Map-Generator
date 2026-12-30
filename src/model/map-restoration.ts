@@ -559,6 +559,7 @@ class MapRestorationModule {
     // land far from the snapshot land is ranked as generation does
     const { s, pop } = cells;
     Population.rankCells();
+    Population.populateCells();
     const [ranked, rankedPop] = [cells.s, cells.pop];
     [cells.s, cells.pop] = [s, pop];
     for (const cell of unlinked) {

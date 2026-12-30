@@ -33,7 +33,6 @@ class PopulationModule {
     cells.s = new Int16Array(cells.i.length); // cell suitability array
     cells.pop = new Float32Array(cells.i.length); // cell population array
 
-    const meanArea = mean(cells.area)!; // to adjust population by cell area
     const goodScores: number[] = [];
     for (const { i, value } of options.map.goods)
       goodScores[i] = Math.min(GOOD_SCORE * Math.log2(1 + Math.max(value, 0)), MAX_GOOD_SCORE);
@@ -66,7 +65,15 @@ class PopulationModule {
         const land = MIN_GOOD_LAND + (1 - MIN_GOOD_LAND) * Math.min(biomes[cells.biome[i]].habitability / 100, 1);
         cells.s[i] += goods * land;
       }
+    }
+  }
 
+  /** assign population to cells based on suitability and scaled for area **/
+  populateCells(): void {
+    const { cells } = pack;
+    const meanArea = mean(cells.area)!; // to adjust population by cell area
+
+    for (const i of cells.i) {
       // cell rural population is suitability adjusted by cell area
       cells.pop[i] = cells.s[i] > 0 ? (cells.s[i] * cells.area[i]) / meanArea : 0;
     }
@@ -77,6 +84,7 @@ class PopulationModule {
     const wasPeopled = Array.from(pack.cells.i, cell => Development.isPeopled(cell));
     this.rankCells();
     Development.resettle(wasPeopled);
+    this.populateCells();
 
     for (const burg of pack.burgs) if (burg.i && !burg.removed && !burg.lock) Burgs.definePopulation(burg);
   }
