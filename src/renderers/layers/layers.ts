@@ -306,6 +306,7 @@ const mapLayers = [
       LegendBoxes.refreshAltitude();
     }
   }),
+  new Layer({ id: "plates", parent: "viewbox", attrs: { "pointer-events": "none" }, draw: drawPlates }),
   new Layer({
     id: "lakes",
     parent: "viewbox",
@@ -405,7 +406,6 @@ const mapLayers = [
     draw: drawFlow,
     erase: removeFlow
   }),
-  new Layer({ id: "plates", parent: "viewbox", attrs: { "pointer-events": "none" }, draw: drawPlates }),
   new Layer({
     id: "population",
     parent: "viewbox",

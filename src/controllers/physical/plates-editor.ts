@@ -59,7 +59,7 @@ const COLUMNS: EditorColumn<Row>[] = [
   { key: "area", label: t("Area"), width: "7em", sortBy: getPlateArea, defaultSort: "desc" },
   { key: "land", label: t("Land"), width: "4.5em", sortBy: getLandShare },
   { key: "direction", label: t("Direction"), width: "6.5em", sortBy: getBearing },
-  { key: "speed", label: t("Speed"), width: "4.5em", sortBy: row => row.speed },
+  { key: "speed", label: t("Speed"), width: "5.8em", sortBy: row => row.speed },
   ...BORDER_TYPES.map(
     (type): EditorColumn<Row> => ({
       key: type,

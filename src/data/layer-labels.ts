@@ -12,6 +12,7 @@ interface LayerButton {
 export const LAYER_TOGGLES = new Map<LayerId, LayerButton>([
   ["texture", { label: t("Texture"), shortcut: "KeyX" }],
   ["heightmap", { label: t("Heightmap"), shortcut: "KeyH" }],
+  ["plates", { label: t("Plates") }],
   ["lakes", { label: t("Lakes"), shortcut: "KeyQ" }],
   ["koppen", { label: t("Köppen") }],
   ["biomes", { label: t("Biomes"), shortcut: "KeyB" }],
@@ -36,7 +37,6 @@ export const LAYER_TOGGLES = new Map<LayerId, LayerButton>([
   ["precipitation", { label: t("Precipitation"), shortcut: "KeyA" }],
   ["winds", { label: t("Winds"), shortcut: "KeyW" }],
   ["currents", { label: t("Currents") }],
-  ["plates", { label: t("Plates") }],
   ["population", { label: t("Population"), shortcut: "KeyN" }],
   ["emblems", { label: t("Emblems"), shortcut: "KeyY" }],
   ["burgIcons", { label: t("Icons"), shortcut: "KeyI" }],
