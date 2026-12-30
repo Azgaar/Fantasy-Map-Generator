@@ -1,6 +1,6 @@
 # Development
 
-A cell's technological **development**: how advanced its people are, from hunter-gatherers to a post-human civilization. It is set by the cultures and varies over the land, and it decides what the land can produce and how much, who picks a trade first in the economy's day, and whether a state is a kingdom or a tribe. The user guide is the [Development wiki page](../wiki/Development.md).
+A cell's technological **development**: how advanced its people are, from hunter-gatherers to a post-human civilization. It is set by the cultures and varies over the land, and it decides what the land can produce and how much, who picks a trade first in the economy's day, and whether a state is a kingdom or a tribe. Technological development can also influence population generation. The user guide is the [Development wiki page](../wiki/Development.md).
 
 Development is a world-building lever, not a simulation: it does not grow over time. The culture set decides a map's development: a medieval set gives a medieval world with a few leaders and a few laggards, the Antique set a classical one.
 
@@ -12,6 +12,7 @@ Development is a world-building lever, not a simulation: it does not grow over t
 | Culture levels                     | `Cultures.getDefault` ([cultures-generator.ts](../../src/model/society/cultures-generator.ts))                          | `culture.development`                       |
 | Biome offsets                      | `Biomes.getDefault` ([biomes-generator.ts](../../src/model/physical/biomes-generator.ts))                               | `biome.development`                         |
 | The cell field                     | `Development` ([development-generator.ts](../../src/model/society/development-generator.ts))                            | `pack.cells.development` (`.map` record 55) |
+| Population scaling factors         | `Population` ([population-generator.ts](../../src/model/society/population-generator.ts)), `Burgs` ([burgs-generator.ts](../../src/model/political/burgs-generator.ts)) | nothing; used during population genration
 | Goods' tiers                       | `GOODS_DATA` ([data/goods.ts](../../src/data/goods.ts))                                                                 | `good.development`                          |
 | Tiers, productivity and turn order | `Production` ([production-generator.ts](../../src/model/economy/production-generator.ts))                               | nothing                                     |
 | Overlay, colored by era            | `drawDevelopmentOverlay`, `getEraColor` ([development-overlay.ts](../../src/renderers/overlays/development-overlay.ts)) | nothing: drawn while the editor is open     |
@@ -85,6 +86,7 @@ The States, Provinces and Cultures editors and the Burgs Overview each have a De
 
 ## What it does
 
+- **Population**. The population density scaling factor `popfactor` for an era is multiplied by the rural population, computed during population generation, and the urban population, computed during burg specification. Notably, burg generation places burgs on the map prior to development generation, and burgs influence development. Then, development levels are used in burg specification, which determines the population of the burg, among many other features.
 - **Technology tiers**. `good.development` is the least development a cell needs to produce the good, raw or made. In `getModifiers`, a cell below it gets a multiplier of 0 (a water cell's deposit is worked from the shore and takes the best level of the land around it, `Development.ofCell`): it gathers none of the good, and a burg there neither makes it nor works its deposit. A good without a tier needs none. Tiers follow the era the good was first traded in, anywhere. Foragers below 6 live on game, fish, honey and furs. A backward region sells raw goods and buys what it cannot make.
 - **Productivity**. Past the High Middle Ages a cell makes more of every good it can: `getModifiers` multiplies by development ÷ 30 (`PRODUCTIVITY_START`), ×1.5 at 45 and ×2 at 60, for rural output, deposits and a burg's workers alike. Below 30 it is 1, so laggards lose nothing twice: the tiers already hold them back. The extra supply makes goods cheaper everywhere.
 - **Turn order**. Burgs take their turns in the economy's day by √population × development, the most first (`getTurnOrder`): the advanced pick the best trades first, and size counts less than development.
