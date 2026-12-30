@@ -277,6 +277,16 @@ function regenerateRelations(): void {
 
 function showMatrix(): void {
   renderMatrix();
+  renderMatrixTable();
+  Dialog.open("diplomacyMatrix", {
+    title: t("Relations matrix"),
+    position: { my: "center", at: "center", of: "svg" },
+    onClose: closeDiplomacyMatrix,
+    buttons: []
+  });
+}
+
+function renderMatrixTable(): void {
   const states = pack.states.filter(s => s.i && !s.removed);
   const diplomacyMatrixBody = ensureEl("diplomacyMatrixBody");
 
@@ -300,13 +310,6 @@ function showMatrix(): void {
 
   table += `</tbody></table>`;
   diplomacyMatrixBody.innerHTML = table;
-
-  Dialog.open("diplomacyMatrix", {
-    title: t("Relations matrix"),
-    position: { my: "center", at: "center", of: "svg" },
-    onClose: closeDiplomacyMatrix,
-    buttons: []
-  });
 }
 
 function renderMatrix(): void {
@@ -320,6 +323,9 @@ function renderMatrix(): void {
         #diplomacyMatrixBody > table th,
         #diplomacyMatrixBody > table td { border: 1px solid var(--dark-solid); height: 2em; padding: 0.2em; position: relative }
         #diplomacyMatrixBody > table th { background-color: #302a2a; color: #ffffff }
+        #diplomacyMatrixBody > table thead th { position: sticky; top: 0; z-index: 2 }
+        #diplomacyMatrixBody > table tbody th { position: sticky; left: 0; z-index: 1 }
+        #diplomacyMatrixBody > table thead th:first-child { left: 0; z-index: 3 }
         #diplomacyMatrixBody > table td:hover { outline: 2px solid var(--dark-solid); outline-offset: -1px; z-index: 1 }
         #diplomacyMatrixBody > table td.Ally { background-color: #73ec73; color: #000000 }
         #diplomacyMatrixBody > table td.Friendly { background-color: #d4f8aa }
