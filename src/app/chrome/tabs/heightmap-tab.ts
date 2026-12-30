@@ -28,27 +28,6 @@ const TEMPLATE = /* html */ `
     >
       ${checkbox("allowErosion", t("Allow water erosion"))}
     </div>
-    <div
-      data-tip="${t("Maximum number of iterations to fill depressions. Increase if rivers end without reaching a lake or the sea")}"
-    >
-      <div>${t("Maximum depression filling iterations")}:</div>
-      <input
-        id="resolveDepressionsStepsInput"
-        data-option="resolveDepressionsSteps"
-        type="range"
-        min="0"
-        max="500"
-        value="250"
-      />
-      <input
-        id="resolveDepressionsStepsOutput"
-        data-option="resolveDepressionsSteps"
-        type="number"
-        min="0"
-        max="1000"
-        value="250"
-      />
-    </div>
     <div data-tip="${t("Depression depth needed to form a new lake. Increase to reduce the number of generated lakes")}">
       <div>${t("Depression depth threshold")}:</div>
       <input

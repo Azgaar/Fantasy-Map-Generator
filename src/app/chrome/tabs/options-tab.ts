@@ -83,12 +83,6 @@ const OPTION_BINDINGS: Record<string, OptionBinding> = {
     parse: String,
     pin: "template"
   }),
-  resolveDepressionsSteps: option({
-    read: o => o.generation.resolveDepressionsSteps,
-    write: (o, value) => (o.generation.resolveDepressionsSteps = value),
-    parse: Number,
-    pin: "resolveDepressionsSteps"
-  }),
   lakeElevationLimit: option({
     read: o => o.generation.lakeElevationLimit,
     write: (o, value) => (o.generation.lakeElevationLimit = value),

@@ -382,7 +382,6 @@ export const optionsSchema = z.strictObject({
       longitude: geography.shape.longitude.nullable()
     }), // null asks the generator to choose from the terrain and template
     template: z.string(), // ids include the user's own precreated heightmaps, so no enum
-    resolveDepressionsSteps: count,
     lakeElevationLimit: nonNegative,
     cultures: z.strictObject({
       limit: count,
@@ -500,7 +499,6 @@ export const pinSchemas: Record<string, z.ZodType> = {
   mapHeight: generation.graph.shape.height,
   points: generation.graph.shape.density,
   template: generation.template,
-  resolveDepressionsSteps: generation.resolveDepressionsSteps,
   lakeElevationLimit: generation.lakeElevationLimit,
   statesNumber: generation.states.shape.limit,
   provincesRatio: generation.provinces.shape.ratio,

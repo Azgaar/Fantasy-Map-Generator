@@ -20,6 +20,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - 3D view: borders, rivers and routes improvement
 - Compass: customizable wind rose
 - Submap and Transform: draw a box around the area to select
+- River generator: rivers no longer stop inland in depressions
 - Settlemaker previews and links now carry the burg’s Köppen climate class and original biome name separately
 - Autosave now reconnects if the browser closes the database connection
 
