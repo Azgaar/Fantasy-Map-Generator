@@ -48,7 +48,7 @@ let painting = false; // the brush is open over the overlay
 let overlayShown = true; // the user's choice, kept between openings
 
 const columns: EditorColumn<Era>[] = [
-  { key: "name", label: t("Eraq"), width: "13em", permanent: true, sortBy: era => era.from, defaultSort: "asc" },
+  { key: "name", label: t("Era"), width: "13em", permanent: true, sortBy: era => era.from, defaultSort: "asc" },
   { key: "levels", label: t("Levels"), width: "5em", sortBy: era => era.from },
   { key: "popfactor", label: t("Pop. Factor"), width: "6em", sortBy: era => era.popfactor },
   { key: "cells", label: t("Cells"), width: "5em", sortBy: era => statistics.eras[era.i]?.cells ?? 0 },
@@ -366,4 +366,4 @@ function togglePercentage(): void {
   erasTable.refresh();
 }
 
-export const DevelopmentEditor = { open, refreshNames: () => erasTable.refresh() };
+export const DevelopmentEditor = { open, refreshEras: () => erasTable.refresh() };

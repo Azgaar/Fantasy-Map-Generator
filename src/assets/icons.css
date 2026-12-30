@@ -27,6 +27,10 @@
 }
 
 /* Font Awesome icons */
+/* .icon-arrows-left-right:before {content:'\f07e';} */
+/* .icon-arrow-trend-up:before {content:'\e098';} */
+.icon-arrows-left-right:before {content:'\e80c';}
+.icon-arrow-trend-up:before {content:'\e80b';}
 .icon-pencil:before {content:'\e800';} /* '' */
 .icon-font:before {content:'\e801';} /* '' */
 .icon-arrows-cw:before {content:'\e802';} /* '' */
