@@ -366,7 +366,7 @@ class BurgModule {
 
   definePopulation(burg: Burg) {
     const cellId = burg.cell;
-    let population = pack.cells.s[cellId] / 5;
+    let population = (pack.cells.s[cellId] / 5) * Development.getPopFactor(pack.cells.development[cellId]);
     if (burg.capital) population *= 1.5;
     const connectivityRate = Routes.getConnectivityRate(cellId);
     if (connectivityRate) population *= connectivityRate;

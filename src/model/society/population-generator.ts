@@ -31,7 +31,6 @@ class PopulationModule {
     const { cells, features } = pack;
     const biomes = options.map.biomes;
     cells.s = new Int16Array(cells.i.length); // cell suitability array
-    cells.pop = new Float32Array(cells.i.length); // cell population array
 
     const goodScores: number[] = [];
     for (const { i, value } of options.map.goods)
@@ -72,10 +71,13 @@ class PopulationModule {
   populateCells(): void {
     const { cells } = pack;
     const meanArea = mean(cells.area)!; // to adjust population by cell area
+    cells.pop = new Float32Array(cells.i.length); // cell population array
 
     for (const i of cells.i) {
       // cell rural population is suitability adjusted by cell area
-      cells.pop[i] = cells.s[i] > 0 ? (cells.s[i] * cells.area[i]) / meanArea : 0;
+      const baseline = cells.s[i] > 0 ? (cells.s[i] * cells.area[i]) / meanArea : 0;
+      const development_factor = Development.getPopFactor(cells.development[i]);
+      cells.pop[i] = baseline * development_factor;
     }
   }
 

@@ -64,6 +64,10 @@ class DevelopmentGenerator {
     return this.eras[this.getEraIndex(level)].name;
   }
 
+  getPopFactor(level: number): number {
+    return this.eras[this.getEraIndex(level)].popfactor;
+  }
+
   /** A level and its era as shown, as "34, Commercial Revolution" */
   describe(level: number): string {
     return rn(level) ? `${rn(level)}, ${eraName(this.getEra(rn(level)))}` : t("No development");
