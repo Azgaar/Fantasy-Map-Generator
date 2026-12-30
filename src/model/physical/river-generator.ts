@@ -17,6 +17,7 @@ import { Lakes } from "./lakes";
 
 export const MIN_FLUX_TO_FORM_RIVER = 30;
 export const MIN_NAVIGABLE_FLUX = 100;
+const RAIN_SHARE = 0.7; // of the rain that gets to rivers: new maps are rolled at about 170% of Earth's rain
 export const DEFAULT_RIVER_GROUP = "regular";
 
 export interface River {
@@ -93,6 +94,11 @@ class RiverModule {
     return cells.r[cell];
   }
 
+  /** the rain of a cell that gets to rivers, in flux units */
+  private getRain(cell: number): number {
+    return grid.cells.prec[pack.cells.g[cell]] * RAIN_SHARE;
+  }
+
   addDownhill(initialCell: number): { error?: string } {
     const { cells, rivers } = pack;
     let cell = initialCell;
@@ -100,7 +106,7 @@ class RiverModule {
     let riverId = this.getNextId(rivers);
     let parent = riverId;
 
-    cells.fl[cell] = grid.cells.prec[cells.g[cell]];
+    cells.fl[cell] = this.getRain(cell);
     const heights = this.alterHeights();
     this.resolveDepressions(heights);
 
@@ -154,7 +160,7 @@ class RiverModule {
       oldRiverCells.forEach(oldCell => {
         if (heights[oldCell] > heights[nextCell]) {
           cells.r[oldCell] = 0;
-          cells.fl[oldCell] = grid.cells.prec[cells.g[oldCell]];
+          cells.fl[oldCell] = this.getRain(oldCell);
         } else {
           riverCells.push(oldCell);
           cells.fl[oldCell] += cells.fl[cell];
@@ -240,20 +246,19 @@ class RiverModule {
       else riversData[riverId].push(cellId);
     };
 
-    // rivers carry all the rain; lakes are fed only by the runoff, carried alongside
+    // rivers carry a fixed share of the rain; lakes are fed only by the runoff, carried alongside
     const runoff = new Float32Array(cells.i.length);
     let lakeWater = new Float64Array(0); // the flux each lake gets, to pass on what does not evaporate
 
     const drainWater = () => {
       const cellsNumberModifier = (options.map.graph.points / 10000) ** 0.25;
 
-      const prec = grid.cells.prec;
       const land = cells.i.filter((i: number) => h[i] >= 20).sort((a: number, b: number) => h[b] - h[a]);
       const { outCells: lakeOutCells, water } = Lakes.defineClimateData(h);
-      lakeWater = water;
+      lakeWater = water.map(rain => rain * RAIN_SHARE);
 
       for (const i of land) {
-        cells.fl[i] += prec[cells.g[i]] / cellsNumberModifier; // add flux from precipitation
+        cells.fl[i] += this.getRain(i) / cellsNumberModifier; // add flux from precipitation
         runoff[i] += Lakes.getRunoff(i) / cellsNumberModifier;
 
         // create lake outlet if lake is not in deep depression and its supply exceeds evaporation
@@ -1007,7 +1012,7 @@ class RiverModule {
     cells.r.forEach((owner, cell) => {
       if (owner !== river.i || course.has(cell)) return;
       cells.r[cell] = 0;
-      cells.fl[cell] = grid.cells.prec[cells.g[cell]];
+      cells.fl[cell] = this.getRain(cell);
       cells.conf[cell] = 0;
     });
 
@@ -1032,7 +1037,7 @@ class RiverModule {
     cells.r.forEach((r, i) => {
       if (!r || !riversToRemove.includes(r)) return;
       cells.r[i] = 0;
-      cells.fl[i] = grid.cells.prec[cells.g[i]];
+      cells.fl[i] = this.getRain(i);
       cells.conf[i] = 0;
     });
     pack.rivers = pack.rivers.filter(r => !riversToRemove.includes(r.i));

@@ -21,6 +21,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Compass: customizable wind rose
 - Submap and Transform: draw a box around the area to select
 - River generator: rivers no longer stop inland in depressions
+- River generator: fewer rivers on new maps, closer to the number before the climate update
 - Settlemaker previews and links now carry the burg’s Köppen climate class and original biome name separately
 - Autosave now reconnects if the browser closes the database connection
 
