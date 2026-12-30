@@ -34,6 +34,7 @@ import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { notify } from "@/utils/notices";
 import { rn } from "@/utils/number-utils";
+import { getBlends } from "@/utils/raster-utils";
 import { round } from "@/utils/string-utils";
 import {
   type ContourLabel,
@@ -310,32 +311,35 @@ export const drawHeightmap = (layer: Layer): void => {
   log.timeEnd("drawHeightmap");
 };
 
-/** heightmap preview image as a data URL: per-cell heights drawn over the grid raster */
+/** per-cell heights as an image data URL, a pixel per raster cell; `width` asks for a larger one, blended between cells */
 export const drawHeights = ({
   heights: cellHeights,
   raster,
   scheme,
-  renderOcean
+  renderOcean,
+  width = raster.width
 }: {
   heights: Uint8Array<ArrayBufferLike>;
   raster: GridRaster;
   scheme: (value: number) => string;
   renderOcean: boolean;
+  width?: number;
 }) => {
-  const { width, height } = raster;
-  const heights = Grid.rasterize(cellHeights, raster);
+  const height = Math.round((width * raster.height) / raster.width);
+  const heights = enlarge(Grid.rasterize(cellHeights, raster), raster, width, height);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d")!;
   const imageData = ctx.createImageData(width, height);
 
-  const getHeight = (height: number) => (height < 20 ? (renderOcean ? height : 0) : height);
+  const colors = range(101).map(level => {
+    const shown = level < SEA_LEVEL && !renderOcean ? 0 : level;
+    return color(scheme(1 - shown / 100))?.rgb() ?? { r: 0, g: 0, b: 0 };
+  });
 
   for (let i = 0; i < heights.length; i++) {
-    const colorScheme = scheme(1 - getHeight(heights[i]) / 100);
-    const { r, g, b } = color(colorScheme)?.rgb() ?? { r: 0, g: 0, b: 0 };
-
+    const { r, g, b } = colors[heights[i]];
     const n = i * 4;
     imageData.data[n] = r;
     imageData.data[n + 1] = g;
@@ -346,3 +350,23 @@ export const drawHeights = ({
   ctx.putImageData(imageData, 0, 0);
   return canvas.toDataURL("image/png");
 };
+
+/** raster pixels blended into a larger image */
+function enlarge(pixels: Uint8Array, raster: GridRaster, width: number, height: number): Uint8Array {
+  if (width === raster.width && height === raster.height) return pixels;
+
+  const enlarged = new Uint8Array(width * height);
+  const columns = getBlends(width, raster.width);
+  let i = 0;
+  for (const { from: top, to: bottom, share: down } of getBlends(height, raster.height)) {
+    for (const { from: left, to: right, share: across } of columns) {
+      const blendRow = (row: number) => {
+        const start = pixels[row * raster.width + left];
+        return start + (pixels[row * raster.width + right] - start) * across;
+      };
+      const upper = blendRow(top);
+      enlarged[i++] = Math.round(upper + (blendRow(bottom) - upper) * down);
+    }
+  }
+  return enlarged;
+}

@@ -59,6 +59,18 @@ map implicitly. A grid explicitly selected in the heightmap gallery is used as s
 heights cleared before terrain generation. The map and its era are named in the `lore` step, in the
 bases the cultures use; a pinned name stays.
 
+The `heightmap` step runs a template, reads a precreated image, or builds the terrain from tectonic
+plates ([`tectonics/`](../../src/model/physical/tectonics/tectonics.ts)): plates carry continents
+grown from crust blocks, their borders raise ranges, arcs and rifts, and rivers erode the result. It
+is a pure function of the graph, the seed and `options.generation.tectonics`, where `null` lets the
+seed roll the settings and `customPlates` replaces the rolled plates.
+Random maps pick it and the templates by the chances in [`heightmap-templates.ts`](../../src/data/heightmap-templates.ts).
+
+Volcanoes, hot springs, faults, earthquakes and tsunamis are placed by plate borders. The tectonic
+heightmap leaves its plates with the grid; for any other one
+[`Plates`](../../src/model/physical/tectonics/map-plates.ts) estimates them on the first need.
+Edited plates ([`PlateDraft`](../../src/model/physical/tectonics/plate-draft.ts)) reshape the heights the map has.
+
 `generate(config)` in `app/lifecycle.ts` resolves what the pipeline doesn't own (`setSeed`, `Options.randomize`, `applyGraphSize`), calls `await GenerationPipeline.run({graph})`, then registers the map (`registerMap` logs its summary and fires `map:generated`,
 `TOTAL` timing) or shows the generation error dialog.
 

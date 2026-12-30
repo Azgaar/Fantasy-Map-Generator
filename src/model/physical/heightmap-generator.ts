@@ -3,6 +3,8 @@ import { leastIndex, mean } from "d3";
 import { heightmapTemplates } from "@/data/heightmap-templates";
 import { Lattice } from "@/model/graph/lattice";
 import type { MapData } from "@/model/options/options-schema";
+import { Plates } from "@/model/physical/tectonics/map-plates";
+import { TECTONICS_ID, Tectonics } from "@/model/physical/tectonics/tectonics";
 import type { GridGraph } from "@/types/grid-graph";
 import { log } from "@/utils/logger";
 import { lim, minmax } from "@/utils/number-utils";
@@ -428,16 +430,23 @@ class HeightmapModule {
     }
   }
 
-  /** heightmap template or precreated heightmap selected in the options */
+  /** heightmap template, precreated heightmap or the tectonics selected in the options */
   getSelectedId(): string {
     return options.generation.template;
   }
 
-  /** build the heightmap from the selected template or image and store it as the graph cell heights */
+  /** build the heightmap from the selected template, image or tectonics and store it as the graph cell heights */
   async generate(graph: GridGraph = grid, id: string = this.getSelectedId()): Promise<Uint8Array> {
     Math.random = Alea(options.map.seed); // reset PRNG
-    const isTemplate = id in heightmapTemplates;
-    const heights = isTemplate ? this.fromTemplate(graph, id) : await this.fromPrecreated(graph, id);
+    const { seed, graph: size } = options.map;
+    Plates.clear(graph);
+    let heights: Uint8Array;
+    if (id === TECTONICS_ID) {
+      const world = Tectonics.generate(graph, seed, options.generation.tectonics, size);
+      Plates.set(graph, world);
+      heights = world.heights;
+    } else if (id in heightmapTemplates) heights = this.fromTemplate(graph, id);
+    else heights = await this.fromPrecreated(graph, id);
 
     this.clearData();
     graph.cells.h = heights;

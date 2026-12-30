@@ -9,6 +9,7 @@ import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { LANGUAGE_CODES } from "@/data/languages";
 import { MAX_JITTER, SAMPLINGS } from "@/model/graph/lattice";
 import { Icons } from "@/model/icons";
+import { TECTONIC_LAYOUTS } from "@/model/physical/tectonics/plates";
 import type { LayerId } from "@/renderers/layers/layers";
 import type { Good } from "@/types/economy";
 import type { HeraldicEmblem } from "@/types/emblems";
@@ -362,6 +363,29 @@ export const mapSchema = z.strictObject({
   viewOnly: z.boolean().optional()
 });
 
+const plate = z.strictObject({
+  id: z.number().int().nonnegative(),
+  x: ratio,
+  y: ratio,
+  angle: z.number(),
+  speed: ratio,
+  weight: ratio,
+  continental: z.boolean()
+});
+
+/** what the Tectonics heightmap is built from */
+const tectonics = z.strictObject({
+  plates: count.min(3).max(20),
+  continental: ratio, // share of the plates that carry land
+  land: ratio, // share of the map
+  mountains: z.number().min(0).max(2),
+  roughness: ratio, // of the plate borders
+  age: ratio, // 0 is young and sharp, 1 is old and worn
+  layout: z.enum(["auto", ...TECTONIC_LAYOUTS]),
+  edges: z.enum(["auto", "closed", "open"]), // whether land may run off the map
+  customPlates: z.array(plate).min(1).optional() // plates placed by hand, taken instead of the rolled ones
+});
+
 export const optionsSchema = z.strictObject({
   /** what is true about the map on screen, and what a `.map` file stores */
   map: mapSchema,
@@ -382,6 +406,7 @@ export const optionsSchema = z.strictObject({
       longitude: geography.shape.longitude.nullable()
     }), // null asks the generator to choose from the terrain and template
     template: z.string(), // ids include the user's own precreated heightmaps, so no enum
+    tectonics: tectonics.nullable(), // null lets the map seed roll them
     lakeElevationLimit: nonNegative,
     cultures: z.strictObject({
       limit: count,
@@ -491,6 +516,7 @@ export type OptionsData = z.infer<typeof optionsSchema>;
 /** What a `.map` file stores, and what every generator, renderer and editor reads */
 export type MapData = z.infer<typeof mapSchema>;
 export type ReliefRule = z.infer<typeof reliefRule>;
+export type TectonicSettings = z.infer<typeof tectonics>;
 
 // Stable lock ids use the same validators as the options they pin.
 const generation = optionsSchema.shape.generation.shape;

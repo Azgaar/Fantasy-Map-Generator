@@ -16,25 +16,21 @@ import {
 import RgbQuant from "rgbquant";
 import { Controllers } from "@/controllers";
 import { HeightmapMoveTool } from "@/controllers/physical/heightmap/heightmap-move-tool";
+import { HeightmapUpdate, type HeightmapUpdateMode } from "@/controllers/physical/heightmap/heightmap-update";
 import { placeImage } from "@/controllers/physical/image-placement";
 import { heightmapTemplates } from "@/data/heightmap-templates";
-import { ErasePipeline } from "@/model/generation-pipeline";
 import { Grid } from "@/model/graph/grid-generator";
-import { MapRestoration } from "@/model/map-restoration";
 import { Options } from "@/model/options/options-model";
 import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
 import { getHeightUnitRatio, heightToMeters } from "@/model/units";
 import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers/layers";
-import { OceanCanvas } from "@/renderers/layers/ocean/ocean-canvas";
 import { moveCircle, removeCircle } from "@/renderers/overlays/brush-circle";
 import { drawDrainage, removeDrainage } from "@/renderers/overlays/drainage";
-import { undraw } from "@/renderers/undraw";
 import { viewport } from "@/renderers/viewport/viewport";
 import { Services } from "@/services";
 import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
-import { refreshEditors, showReports } from "@/ui/dialog/dialog-helpers";
 import { dialogState } from "@/ui/dialog/state";
 import { Camera } from "@/ui/map/camera";
 import { getMapPoint } from "@/ui/map/map-pointer";
@@ -63,7 +59,7 @@ const historyLimit = 100;
 let filterState: FilterState;
 let edits: Uint8Array[] & { n: number } = Object.assign([], { n: 0 });
 let templateInput: HTMLInputElement | null = null;
-let riskBaseHeights: Uint8Array | null = null; // the heights of the map when Risk editing began
+let baseHeights: Uint8Array | null = null; // the heights of the map when the editing began
 let converterInput: HTMLInputElement | null = null;
 let stopTracing: (() => void) | undefined;
 
@@ -78,7 +74,7 @@ function open(options?: { mode?: string; tool?: string }): void {
   Layers.get("landmass").getEl().after(createEl("g", "heights")); // the heightmap layer itself is off while its cells are edited
 
   if (!mode) showModeDialog(tool);
-  else enterHeightmapEditMode(mode, tool);
+  else enterHeightmapEditMode(mode as HeightmapUpdateMode, tool);
 }
 
 addToolbarListeners();
@@ -459,7 +455,7 @@ function showModeDialog(tool?: string): void {
   ensureEl("modeDialogSave").addEventListener("click", () => Services.Save.toMachine());
 }
 
-function enterHeightmapEditMode(mode: string, tool?: string): void {
+function enterHeightmapEditMode(mode: HeightmapUpdateMode, tool?: string): void {
   storedLayers = Layers.state.active;
   Layers.set([]); // turn off all layers
 
@@ -478,24 +474,9 @@ function enterHeightmapEditMode(mode: string, tool?: string): void {
   ensureEl("heightmapEditMode").innerHTML = mode;
   for (const key of EDITOR_OPTIONS) ensureEl<HTMLInputElement>(key).checked = options.app.heightmapEditor[key];
 
-  if (mode === "erase") {
-    undraw();
-    filterState.cellType = "all";
-  } else if (mode === "keep") {
-    Layers.get("landmass").getEl().replaceChildren();
-    filterState.cellType = "land";
-  } else if (mode === "risk") {
-    riskBaseHeights = grid.cells.h.slice();
-    select<SVGElement, unknown>("#deftemp").selectAll("#land, #water, #sea").selectAll("path").remove();
-    select<SVGElement, unknown>("#deftemp").select("#featurePaths").selectAll("path").remove();
-    for (const [layer, selector] of [
-      ["coastline", "use"],
-      ["lakes", "path"]
-    ] as const)
-      for (const el of Array.from(Layers.get(layer).find()?.querySelectorAll(selector) ?? [])) el.remove();
-    OceanCanvas.clear();
-    filterState.cellType = "all";
-  }
+  baseHeights = grid.cells.h.slice();
+  HeightmapUpdate.clearDrawing(mode);
+  filterState.cellType = mode === "keep" ? "land" : "all";
   const cellTypeFilterEl = findEl<HTMLSelectElement>("cellTypeFilter");
   if (cellTypeFilterEl) cellTypeFilterEl.value = filterState.cellType;
   dialogState.set(dialogId, "filters", filterState);
@@ -602,55 +583,18 @@ async function finalizeHeightmap(): Promise<void> {
     void Controllers.View3d.enterStandard();
   }
 
-  const mode = ensureEl("heightmapEditMode").innerHTML;
-  let regenerated = false; // only a finished erase run has reports to show
-
-  try {
-    if (mode === "erase") {
-      await regenerateErasedData();
-      regenerated = true;
-    } else if (mode === "keep") restoreKeptData();
-    else if (mode === "risk") restoreRiskedData();
-  } catch (error) {
-    // the editor is exited anyway, so the user isn't stuck in it; a Risk edit leaves the map as it was
-    log.error(error);
-    const failed = t("Failed to apply the edited heightmap: {{error}}", { error: (error as Error).message });
-    toast(mode === "risk" ? sentences(failed, t("The map is unchanged")) : failed, "error");
-  }
-  riskBaseHeights = null;
-
+  const heights = grid.cells.h;
+  const previousHeights = baseHeights!;
+  baseHeights = null;
   findEl("heights")?.remove();
   removeDrainage();
-  Layers.draw("ocean", "landmass", "lakes", "coastline");
-  Layers.set(storedLayers);
-  if (regenerated) showReports();
-}
-
-async function regenerateErasedData(): Promise<void> {
-  pack.cultures = [];
-  pack.burgs = [];
-  pack.states = [];
-  pack.provinces = [];
-  pack.religions = [];
-  pack.relief = [];
-  pack.zones = [];
-
-  const erosionAllowed = options.app.heightmapEditor.allowErosion;
-  await ErasePipeline.run({ erosion: erosionAllowed });
-}
-
-function restoreKeptData(): void {
-  for (const i of pack.cells.i) {
-    pack.cells.h[i] = grid.cells.h[pack.cells.g[i]];
-  }
-}
-
-function restoreRiskedData(): void {
-  const edited = grid.cells.h;
-  grid.cells.h = riskBaseHeights!; // the map is consistent again, so a failed edit can roll back to it
-  MapRestoration.applyHeights(edited, { erosion: options.app.heightmapEditor.allowErosion });
-  refreshEditors();
-  select(Layers.get("ice").find()).selectAll("*").remove();
+  const mode = ensureEl("heightmapEditMode").innerHTML as HeightmapUpdateMode;
+  await HeightmapUpdate.apply(mode, {
+    heights,
+    previousHeights,
+    erosion: options.app.heightmapEditor.allowErosion,
+    layers: storedLayers
+  });
 }
 
 /** The mode's hint, with the number of cells the last edit changed */

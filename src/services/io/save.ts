@@ -94,8 +94,8 @@ function prepareMapData(viewOnly = false): string {
   const layers = JSON.stringify(Layers.state);
   const graphOverride = JSON.stringify(GraphOverride.state);
 
-  const { spacing, cellsX, cellsY, boundary, points, features } = grid;
-  const gridGeneral = JSON.stringify({ spacing, cellsX, cellsY, boundary, points, features });
+  const { spacing, cellsX, cellsY, boundary, points, features, plates } = grid;
+  const gridGeneral = JSON.stringify({ spacing, cellsX, cellsY, boundary, points, features, plates });
   const packFeatures = JSON.stringify(pack.features);
   const cultures = JSON.stringify(pack.cultures);
   const states = JSON.stringify(pack.states);
@@ -175,7 +175,8 @@ function prepareMapData(viewOnly = false): string {
     legends,
     pack.cells.prosperity,
     pack.cells.development,
-    events
+    events,
+    grid.cells.plate ?? "" // none until something needs the plates
   ].join("\r\n");
   return mapData;
 }

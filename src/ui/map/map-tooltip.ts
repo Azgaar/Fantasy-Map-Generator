@@ -9,6 +9,7 @@ import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { MapEntities } from "@/model/map-entities";
 import { Koppen } from "@/model/physical/climate/koppen";
+import { Plates } from "@/model/physical/tectonics/map-plates";
 import { Development } from "@/model/society/development-generator";
 import { Notes } from "@/model/story/notes";
 import { convertTemperature, getCellPopulation, getFriendlyHeight, getFriendlyPrecipitation } from "@/model/units";
@@ -400,6 +401,7 @@ function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: b
   if (isDevelopmentOverlayShown() && cells.development?.[cellId]) {
     return developmentTip(cells.development[cellId]);
   }
+  if (Layers.isOn("plates")) return `${t("Plate")} ${Plates.getShown().plateOf[gridCellId] + 1}`;
   if (Layers.isOn("koppen") && isLand) return `${t("Climate")}: ${Koppen.getLabel(Koppen.getClass(cellId))}`;
   if (Layers.isOn("biomes") && isLand) {
     const biomeId = cells.biome[cellId];

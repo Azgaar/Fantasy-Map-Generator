@@ -14,11 +14,15 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 
 **[1.165.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.165.0) - 2026-12-30**:
 
+- Tectonics: heightmap source that builds heightmap from drifting plates
 - Labels, Emblems and Trade animation: rendered on the GPU for faster zoom and pan
 - State halo: faster rendering, enabled by default
 - 3D view: faster labels rendering
 - 3D view: borders, rivers and routes improvement
 - Compass: customizable wind rose
+- Layer: tectonic plates with their borders and drift
+- Plates Editor: move and turn the plates of a map to reshape its land
+- Volcanoes, hot springs, faults, earthquakes and tsunamis follow tectonic plates
 - Submap and Transform: draw a box around the area to select
 - River generator: rivers no longer stop inland in depressions
 - River generator: fewer rivers on new maps, closer to the number before the climate update

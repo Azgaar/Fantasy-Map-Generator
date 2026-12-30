@@ -4,6 +4,7 @@ import { DEAL_KINDS } from "@/model/economy/deals";
 import { Goods } from "@/model/economy/goods-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Climate } from "@/model/physical/climate/climate";
+import { Plates } from "@/model/physical/tectonics/map-plates";
 import { Stability, type StabilityPart } from "@/model/political/stability";
 import { Names } from "@/model/society/names/names-generator";
 import { Population } from "@/model/society/population-generator";
@@ -633,7 +634,7 @@ class ZonesModule {
         Tornadoes: 2 * ease(fronts, 1, 3) * windy * hot * wet * lowland,
         Wildfires: hot * dry * fertile,
         Blight: mild * wet,
-        Earthquake: 0.2
+        Earthquake: 0.05 + 0.3 * Plates.getSeismicity(cells.g[cellId])
       };
     };
 
@@ -767,10 +768,13 @@ class ZonesModule {
   private addFault(usedCells: Uint8Array) {
     const cells = pack.cells;
 
-    const elevatedCells = cells.i.filter(i => !usedCells[i] && cells.h[i] > 50 && cells.h[i] < 70);
-    if (!elevatedCells.length) return;
+    const candidates = Array.from(
+      cells.i.filter(i => !usedCells[i] && cells.h[i] >= 20 && Plates.isOnFault(cells.g[i]))
+    );
+    const weights = candidates.map(i => Plates.getSeismicity(cells.g[i]));
+    if (!weights.some(Boolean)) return;
 
-    const startCell = ra(elevatedCells);
+    const startCell = pickWeighted(candidates, weights);
     usedCells[startCell] = 1;
 
     const cellsArray: number[] = [];
@@ -783,7 +787,7 @@ class ZonesModule {
       if (cellsArray.length >= maxCells) break;
 
       cells.c[cellId].forEach(neibCellId => {
-        if (usedCells[neibCellId] || cells.r[neibCellId]) return;
+        if (usedCells[neibCellId] || cells.r[neibCellId] || !Plates.isOnFault(cells.g[neibCellId])) return;
         usedCells[neibCellId] = 1;
         queue.push(neibCellId);
       });
@@ -852,12 +856,13 @@ class ZonesModule {
   private addTsunami(usedCells: Uint8Array) {
     const { cells, features } = pack;
 
-    const coastalCells = cells.i.filter(
-      i => !usedCells[i] && cells.t[i] === -1 && features[cells.f[i]].type !== "lake"
+    const coastalCells = Array.from(
+      cells.i.filter(i => !usedCells[i] && cells.t[i] === -1 && features[cells.f[i]].type !== "lake")
     );
     if (!coastalCells.length) return;
 
-    const startCell = ra(coastalCells);
+    const weights = coastalCells.map(i => 0.1 + Plates.getTsunamiRisk(cells.g[i]));
+    const startCell = pickWeighted(coastalCells, weights);
     usedCells[startCell] = 1;
 
     const cellsArray: number[] = [];

@@ -8,6 +8,7 @@ import { Climate } from "@/model/physical/climate/climate";
 import { Coordinates } from "@/model/physical/coordinates";
 import { Features } from "@/model/physical/features-generator";
 import { Ice } from "@/model/physical/ice-generator";
+import { Plates } from "@/model/physical/tectonics/map-plates";
 import type { GridGraph } from "@/types/grid-graph";
 import type { PackedGraph } from "@/types/packed-graph";
 import { isWater, SEA_LEVEL } from "@/utils/height-utils";
@@ -32,13 +33,14 @@ class Resampler {
   private resamplePrimaryGridData(
     parentGrid: GridGraph,
     parentPack: PackedGraph,
-    inverse: (x: number, y: number) => [number, number],
-    scale: number,
+    { projection, inverse, scale }: ResamplerProcessOptions,
     parentExtent: { width: number; height: number }
   ) {
     grid.cells.h = new Uint8Array(grid.points.length);
     grid.cells.temp = new Int8Array(grid.points.length);
     grid.cells.prec = new Uint8Array(grid.points.length);
+
+    const parentCells = new Uint32Array(grid.points.length);
 
     const entries = parentPack.cells.p.map(([x, y], i) => [x, y, i]);
     const parentPackQ = quadtree(entries);
@@ -58,8 +60,10 @@ class Resampler {
       grid.cells.h[newGridCell] = outside ? depth : parentGrid.cells.h[parentGridCell];
       grid.cells.temp[newGridCell] = parentGrid.cells.temp[parentGridCell];
       grid.cells.prec[newGridCell] = parentGrid.cells.prec[parentGridCell];
+      parentCells[newGridCell] = parentGridCell;
     });
 
+    Plates.carryOver(parentGrid, parentCells, projection);
     if (scale >= 2) this.smoothHeightmap();
   }
 
@@ -76,7 +80,7 @@ class Resampler {
     grid = Grid.generate(options.map.seed);
     pack = {} as PackedGraph;
 
-    this.resamplePrimaryGridData(parentGrid, snapshot.pack, inverse, scale, parentExtent);
+    this.resamplePrimaryGridData(parentGrid, snapshot.pack, config, parentExtent);
 
     Features.markupGrid();
     Grid.addDeepDepressionLakes();

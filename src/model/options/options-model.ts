@@ -108,6 +108,7 @@ class OptionsModel {
         graph: { width: 1280, height: 800, density: DEFAULT_DENSITY, sampling: "square", jitter: DEFAULT_JITTER },
         geography: { mapSize: null, latitude: null, longitude: null },
         template: "",
+        tectonics: null,
         lakeElevationLimit: 20,
         cultures: { limit: 12, set: "world", sizeVariety: 4, growthRate: 1 },
         states: { limit: 18, sizeVariety: 4, growthRate: 1 },

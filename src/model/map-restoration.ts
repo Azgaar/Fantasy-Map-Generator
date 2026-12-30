@@ -14,6 +14,8 @@ import { Features } from "@/model/physical/features-generator";
 import { Ice } from "@/model/physical/ice-generator";
 import { Relief } from "@/model/physical/relief-generator";
 import { Rivers } from "@/model/physical/river-generator";
+import { Plates } from "@/model/physical/tectonics/map-plates";
+import type { PlateMap } from "@/model/physical/tectonics/plates";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Provinces } from "@/model/political/provinces-generator";
 import { States } from "@/model/political/states-generator";
@@ -66,7 +68,7 @@ class MapRestorationModule {
    * Rebuild a map for new grid heights and carry its data over (the Risk heightmap edit). Land under a burg is not
    * sunk. Water erosion generates the rivers anew around the locked ones, else the rivers are kept
    */
-  applyHeights(heights: Uint8Array, { erosion }: { erosion: boolean }): void {
+  applyHeights(heights: Uint8Array, { erosion, plates }: { erosion: boolean; plates?: PlateMap }): void {
     this.transaction(() => {
       for (const burg of pack.burgs) {
         if (!burg.i || burg.removed) continue;
@@ -90,6 +92,8 @@ class MapRestorationModule {
         previousHeights: erosion ? undefined : previousHeights
       });
       Ice.generate();
+      if (plates) Plates.set(grid, plates);
+      else Plates.clearIfReworked(previousHeights);
     });
   }
 

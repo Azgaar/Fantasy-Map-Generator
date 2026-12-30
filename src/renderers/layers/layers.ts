@@ -18,6 +18,7 @@ import { drawLandmass } from "@/renderers/layers/draw-landmass";
 import { drawMarkets, removeMarkets } from "@/renderers/layers/draw-markets";
 import { drawMeasurers } from "@/renderers/layers/draw-measurers";
 import { drawMilitary } from "@/renderers/layers/draw-military";
+import { drawPlates } from "@/renderers/layers/draw-plates";
 import { drawPopulation } from "@/renderers/layers/draw-population";
 import { drawPrecipitation } from "@/renderers/layers/draw-precipitation";
 import { drawProvinces } from "@/renderers/layers/draw-provinces";
@@ -404,6 +405,7 @@ const mapLayers = [
     draw: drawFlow,
     erase: removeFlow
   }),
+  new Layer({ id: "plates", parent: "viewbox", attrs: { "pointer-events": "none" }, draw: drawPlates }),
   new Layer({
     id: "population",
     parent: "viewbox",

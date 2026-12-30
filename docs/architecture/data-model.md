@@ -57,11 +57,12 @@ Features represent separate locked areas like islands, lakes and oceans.
 
 ### Grid object
 
+- `grid.plates`: `object[]` - tectonic plates, optional. Each has `angle` - drift direction in radians, and `speed` - `0-1`
 - `grid.features`: `object[]` - array containing objects for all enclosed entities of original graph: islands, lakes and oceans. Feature object structure:
 - - `i`: `number` - feature id starting from `1`
 - - `land`: `boolean` - `true` if feature is land (height >= `20`)
 - - `border`: `boolean` - `true` if feature touches map border (used to separate lakes from oceans)
-- - `type`: `string` - feature type, can be `ocean`, `island` or `lake
+- - `type`: `string` - feature type, can be `ocean`, `island` or `lake`
 
 ### Pack object
 
@@ -93,6 +94,7 @@ World data is mainly stored in typed arrays within `cells` object in both `grid`
 - `grid.cells.t`: `number[]` - [distance field](https://prideout.net/blog/distance_fields/) from water level. `1, 2, ...` - land cells, `-1, -2, ...` - water cells, `0` - unmarked cell. `Uint8Array`
 - `grid.cells.temp`: `number[]` - cells annual mean temperature in Celsius. `Int8Array`
 - `grid.cells.prec`: `number[]` - cells annual precipitation in units of 100 mm. `Uint8Array`. The climate of a date, winds and currents are not stored: `Climate` derives them from `options.map.climate`, see [climate](../prd/climate.md)
+- `grid.cells.plate`: `number[]` - indexes in `grid.plates`, optional as they are. `Uint8Array`
 
 ### Pack object
 

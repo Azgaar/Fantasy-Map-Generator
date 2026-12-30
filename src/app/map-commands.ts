@@ -198,6 +198,13 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.FeaturesOverview.open()
   },
   {
+    id: "editPlatesButton",
+    name: t("Plates Editor"),
+    link: true,
+    aliases: "tectonics tectonic plates drift",
+    run: () => Controllers.PlatesEditor.open()
+  },
+  {
     id: "overviewKoppenButton",
     name: t("Köppen Classes Overview"),
     link: true,

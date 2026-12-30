@@ -1036,6 +1036,17 @@ export const stylesSchema = z.strictObject({
     }),
     { effect: "draw" } // on a canvas
   ),
+  plates: z.strictObject({
+    attrs: z.strictObject({ opacity, filter }),
+    options: z.strictObject({
+      fill: range(0, 1, { group: t("Fill"), label: t("Opacity") }),
+      width: range(0.2, 4, { group: t("Borders"), label: t("Width"), step: 0.1 }),
+      colliding: solidColor({ group: t("Borders"), label: t("Colliding") }),
+      parting: solidColor({ group: t("Borders"), label: t("Parting") }),
+      sliding: solidColor({ group: t("Borders"), label: t("Sliding") }),
+      arrows: flag({ label: t("Show arrows") })
+    })
+  }),
   population: z.strictObject({
     attrs: z.strictObject({ opacity, ...dashGroup, filter, mask: clip }),
     options: z

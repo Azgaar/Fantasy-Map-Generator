@@ -73,6 +73,10 @@ The heightmap editor offers three different modes to choose from. Its recommende
 
 </details>
 
+### Tectonics
+
+_Options_ → _Heightmap_ opens the Select Heightmap dialog. Its first section, **Tectonics**, builds the land from drifting plates: ranges rise where plates collide, seas open where they part. Drag the plates or change the settings to get the land you want, see [Tectonics](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Tectonics).
+
 ### Heightmap Editor Features
 
 The Heightmap Editor includes tools to help you create and customize your map. Below is a detailed list of all available features:

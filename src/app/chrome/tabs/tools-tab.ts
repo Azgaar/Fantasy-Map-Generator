@@ -76,6 +76,7 @@ const TEMPLATE = /* html */ `
       ${t("Namesbase")}
     </button>
     <button id="editNotesButton" data-tip="${t("Notes Editor")}" data-shortcut="Shift + O">${t("Notes")}</button>
+    <button id="editPlatesButton" data-tip="${t("Plates Editor")}">${t("Plates")}</button>
     <button id="editProvincesButton" data-tip="${t("Provinces Editor")}" data-shortcut="Shift + P">
       ${t("Provinces")}
     </button>

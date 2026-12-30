@@ -36,6 +36,7 @@ const TEMPLATE_POSITIONS: Record<string, SizeAndPosition> = {
 const WHOLE_WORLD_CHANCE: Record<string, number> = {
   pangea: 1,
   shattered: 0.7,
+  tectonics: 0.6,
   continents: 0.5,
   archipelago: 0.35,
   highIsland: 0.25,
@@ -45,6 +46,7 @@ const WHOLE_WORLD_CHANCE: Record<string, number> = {
 // size distribution [expected, deviation, min, max] for a random template
 const RANDOM_SIZE: Record<string, [number, number, number, number]> = {
   pangea: [70, 20, 30, 100],
+  tectonics: [65, 20, 30, 100],
   volcano: [20, 20, 10, 100],
   mediterranean: [25, 30, 15, 80],
   peninsula: [15, 15, 5, 80],

@@ -267,6 +267,8 @@ Religion, Cultures, States, and Temperature are generally semi-opaque overlays a
 
 **Winds** and **Currents** are animated: moving trails show where the wind blows and how the sea currents run. Winds, Currents, Temperature and Precipitation show the map's current date by default, or the year or any month, picked under **Month** in the Style panel of any of them; of a current only the drift with the wind changes with the month. The line at the bottom says what each value is for: _Year_, a month or the date. The colour tells what a flow carries: a wind is wet (it brings rain) or dry, a current warm or cold for its latitude, or neutral where it is neither; the colours are set in the Style panel, where **Color by** can also colour the winds by their force. **Shading** in the Currents style also shades the sea in these colours, deeper the more the currents change it; it is off by default. **Shading** in the Winds style shades the stormiest parts of the map, storms and hurricanes each in its own colour, and the calm seas in a third; it is on by default. While Winds is on, the line at the bottom names the wind under the pointer: where it comes from and its force on the Beaufort scale, and with the shading on also _Storms_, _Hurricanes_ or _Calms_ over a shaded place. The animation pauses in the 3D view and while a map is edited, and exported images show the flows as lines with arrows. To see the arrows on screen instead of the animation, set **Display** to **Arrows** in the Style panel of each layer. The four _Climate_ presets show Temperature, Precipitation, Winds and Currents one at a time.
 
+**Plates** shows the tectonic plates, what they do at their borders and where they drift. Tools → **Plates** lists and edits them, see [Tectonics](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Tectonics).
+
 These layers are drawn on the entire map, but they do not completely hide the above 3 layers, and they can work with each other without full hiding.
 
 ## Presets
@@ -275,7 +277,7 @@ A dropdown that displays a set of predefined layers.
 
 For example, the group of layers called "political map", contains (and toggle) the layers of the states, borders, rivers, etc.
 
-Available presets: Political map, Cultural map, Religions map, Provinces map, Heightmap, Physical map, Climate: Köppen classes, Climate: Biomes, Climate: Temperature, Climate: Precipitation, Climate: Winds, Climate: Currents, Places of interest, Goods and production, Trade map, Military map, Emblems and Pure landmass.
+Available presets: Political map, Cultural map, Religions map, Provinces map, Heightmap, Physical map, Tectonic plates, Climate: Köppen classes, Climate: Biomes, Climate: Temperature, Climate: Precipitation, Climate: Winds, Climate: Currents, Places of interest, Goods and production, Trade map, Military map, Emblems and Pure landmass.
 
 ## Biomes
 

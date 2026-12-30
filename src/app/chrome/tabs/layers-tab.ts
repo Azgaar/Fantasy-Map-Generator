@@ -17,6 +17,7 @@ export const LAYER_PRESETS: Record<string, string> = {
   provinces: t("Provinces map"),
   heightmap: t("Heightmap"),
   physical: t("Physical map"),
+  plates: t("Tectonic plates"),
   koppen: `${t("Climate")}: ${t("Köppen classes")}`,
   biomes: `${t("Climate")}: ${t("Biomes")}`,
   temperature: `${t("Climate")}: ${t("Temperature")}`,

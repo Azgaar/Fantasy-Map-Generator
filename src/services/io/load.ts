@@ -313,6 +313,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     grid.cells.f = Uint16Array.from(data[9].split(","), Number);
     grid.cells.t = Int8Array.from(data[10].split(","), Number);
     grid.cells.temp = Int8Array.from(data[11].split(","), Number);
+    if (data[57]) grid.cells.plate = Uint8Array.from(data[57].split(","), Number); // Plates estimates the missing ones
     const coastlineRepairs = MapRepair.repairCoastline();
     Pack.generate();
     Features.markupPack();
