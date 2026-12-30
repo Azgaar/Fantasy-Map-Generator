@@ -538,7 +538,7 @@ class MapRestorationModule {
       // tiny boundary cells may store a zero area
       const ratio = cells.area[cell] / (from.area[source] || 1) / scale;
       cells.biome[cell] = from.biome[source];
-      cells.s[cell] = from.s[source] * ratio;
+      cells.s[cell] = from.s[source];
       cells.pop[cell] = from.pop[source] * ratio;
       cells.culture[cell] = from.culture[source];
       cells.state[cell] = from.state[source];
