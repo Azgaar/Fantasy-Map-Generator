@@ -160,8 +160,8 @@ class Vault {
       ...this.totals.state[id],
       allies: this.links("state", others("Ally")),
       enemies: this.links("state", others("Enemy")),
-      suzerain: this.links("state", others("Suzerain")),
-      vassals: this.links("state", others("Vassal")),
+      suzerain: this.links("state", others("Vassal")), // a stance says what this state is to the other
+      vassals: this.links("state", others("Suzerain")),
       meaning: meaning && Meanings.gloss(meaning)
     };
   }
