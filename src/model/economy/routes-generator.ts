@@ -1080,10 +1080,13 @@ class RoutesModule {
     default: curveCatmullRom.alpha(0.1)
   };
 
+  getCurve(group: string): CurveFactory {
+    return this.ROUTE_CURVES[group] || this.ROUTE_CURVES.default;
+  }
+
   getPath({ group, points }: { group: string; points: RoutePoint[] }): string {
     const lineGen = line();
-    const curve = this.ROUTE_CURVES[group] || this.ROUTE_CURVES.default;
-    lineGen.curve(curve);
+    lineGen.curve(this.getCurve(group));
     const path = round(lineGen(points.map(p => [p[0], p[1]]))!, 1);
     return path;
   }
@@ -1092,7 +1095,7 @@ class RoutesModule {
     const route = this.byId(routeId);
     if (!route) return 0;
 
-    const curve = this.ROUTE_CURVES[route.group] || this.ROUTE_CURVES.default;
+    const curve = this.getCurve(route.group);
     return curveLength(
       route.points.map(([x, y]) => [x, y]),
       curve

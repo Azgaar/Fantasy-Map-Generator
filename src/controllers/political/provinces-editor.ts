@@ -19,9 +19,9 @@ import { Development } from "@/model/society/development-generator";
 import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
 import { getArea, getAreaUnit } from "@/model/units";
-import { redrawEmblem, redrawEmblems, removeEmblem } from "@/renderers/draw-emblems";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
-import { Layers } from "@/renderers/layers";
+import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
+import { Layers } from "@/renderers/layers/layers";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { Csv } from "@/services/io/csv";
 import { speak } from "@/services/speech";
@@ -56,7 +56,7 @@ import { getMapPoint } from "@/ui/map/map-pointer";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
-import { groupByValue, unique } from "@/utils/array-utils";
+import { groupByValue } from "@/utils/array-utils";
 import { getRandomColor } from "@/utils/color-utils";
 import { isLand } from "@/utils/height-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -643,32 +643,26 @@ function triggerIndependencePromps(p: number): void {
     message: `${t("Are you sure you want to declare province independence?")}<br>${t("It will turn province into a new state")}`,
     confirm: t("Declare"),
     onConfirm: () => {
-      const result = declareProvinceIndependence(p);
-      if (!result) return;
-      const [oldStateId, newStateId] = result;
-      updateStatesPostRelease([oldStateId], [newStateId]);
+      if (declareProvinceIndependence(p)) updateStatesPostRelease();
     }
   });
 }
 
-function declareProvinceIndependence(provinceId: number): [number, number] | undefined {
-  const oldStateId = pack.provinces[provinceId].state;
+function declareProvinceIndependence(provinceId: number): boolean {
   try {
-    const newStateId = Provinces.declareIndependence(provinceId);
-    removeEmblem("province", provinceId);
-    return [oldStateId, newStateId];
+    Provinces.declareIndependence(provinceId);
+    return true;
   } catch (error) {
     toast(errorText(error), "error");
+    return false;
   }
 }
 
-function updateStatesPostRelease(oldStates: number[], newStates: number[]): void {
-  const allStates = unique([...oldStates, ...newStates]);
-
+function updateStatesPostRelease(): void {
   Layers.hide("provinces");
   Layers.show("states", "borders");
   Layers.draw("burgIcons", "labels");
-  redrawEmblems(allStates.map(stateId => ["state", stateId] as const));
+  MapEmblems.redraw();
 
   unfog();
   Dialog.closeAll();
@@ -746,7 +740,7 @@ function removeProvince(p: number): void {
       Provinces.remove(p);
       closeEntityDialogs();
       unfog(`focusProvince${p}`);
-      removeEmblem("province", p);
+      MapEmblems.redraw();
 
       const g = select(Layers.get("provinces").find()).select("#provincesBody");
       g.select(`#province${p}`).remove();
@@ -1125,21 +1119,15 @@ function triggerProvincesRelease(): void {
     message: `${t("Are you sure you want to release all provinces?")}<br>${t("It will turn all separable provinces into independent states.")}<br>${t("Capital province and provinces without any burgs will state as they are")}`,
     confirm: t("Release"),
     onConfirm: () => {
-      const oldStateIds: number[] = [];
-      const newStateIds: number[] = [];
-
       getProvincesData().forEach(province => {
         if (!province.burg) return;
         if (province.burg === pack.states[province.state].capital) return;
         if (province.burgs!.some(burgId => pack.burgs[burgId].capital)) return;
 
-        const result = declareProvinceIndependence(province.i);
-        if (!result) return;
-        oldStateIds.push(result[0]);
-        newStateIds.push(result[1]);
+        declareProvinceIndependence(province.i);
       });
 
-      updateStatesPostRelease(unique(oldStateIds), newStateIds);
+      updateStatesPostRelease();
     }
   });
 }
@@ -1206,7 +1194,7 @@ function addProvince(this: SVGElement, event: MouseEvent): void {
   }
   if (event.shiftKey === false) exitAddProvinceMode();
 
-  redrawEmblem("province", province);
+  MapEmblems.redraw();
   Layers.draw("borders", "provinces", "labels");
 
   collectStatistics();
@@ -1275,17 +1263,12 @@ function removeAllProvinces(): void {
     message: `${t("Are you sure you want to remove all provinces?")}<br>${t("This action cannot be reverted")}`,
     confirm: t("Remove"),
     onConfirm: () => {
-      // remove emblems
-      pack.provinces.forEach(province => {
-        if (province.i) removeEmblem("province", province.i);
-      });
-
-      // remove data
       pack.provinces = [0] as unknown as Province[];
       pack.cells.province = new Uint16Array(pack.cells.i.length);
       pack.states.forEach(s => {
         s.provinces = [];
       });
+      MapEmblems.redraw();
 
       unfog();
       Layers.draw("borders");
@@ -1447,16 +1430,10 @@ function highlightProvinceOnMergeHover(event: Event): void {
   highlightOutline(d);
 }
 
-function cleanupMergedProvince(provinceId: number): void {
-  // Clean up UI artifacts for a province being merged (similar to removeProvince cleanup)
-  unfog(`focusProvince${provinceId}`);
-
-  removeEmblem("province", provinceId);
-}
-
 function mergeProvinces(ids: number[], primary: number): void {
-  for (const id of ids) if (id !== primary) cleanupMergedProvince(id);
+  for (const id of ids) if (id !== primary) unfog(`focusProvince${id}`);
   Provinces.merge(primary, ids);
+  MapEmblems.redraw();
   collectStatistics();
 
   Layers.draw("provinces", "borders", "labels");

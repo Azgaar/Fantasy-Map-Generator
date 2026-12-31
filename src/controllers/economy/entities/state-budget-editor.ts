@@ -15,8 +15,8 @@ import {
   type TariffRule
 } from "@/model/political/states-generator";
 import { formatPrice } from "@/model/units";
-import { stateEmblemIcon } from "@/renderers/draw-emblems";
-import { goodBadge } from "@/renderers/draw-goods";
+import { EmblemRenderer } from "@/renderers/emblems/renderer";
+import { goodBadge } from "@/renderers/layers/draw-goods";
 import type { Good } from "@/types/economy";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -262,7 +262,7 @@ const MAX_ICONS = 4;
 function pickButton(type: "states" | "goods", ids: number[] | "all"): string {
   const name = (id: number) => (type === "states" ? pack.states[id]?.name : Goods.get(id)?.name) || String(id);
   const icon = (id: number) => {
-    if (type === "states") return stateEmblemIcon(id);
+    if (type === "states") return EmblemRenderer.getStateIcon(id);
     const good = Goods.get(id);
     return good ? `<svg width="1.2em" height="1.2em">${goodBadge(good)}</svg>` : "";
   };
@@ -347,7 +347,7 @@ function pickStates(rule: TariffRule): void {
     heading: t("States"),
     items: pack.states.filter(state => state.i !== stateId),
     allowed: Array.isArray(rule.states) ? rule.states : [],
-    badge: item => `<span style="color:${escapeHtml(item.color ?? "")}">⬤</span>${stateEmblemIcon(item.i)}`,
+    badge: item => `<span style="color:${escapeHtml(item.color ?? "")}">⬤</span>${EmblemRenderer.getStateIcon(item.i)}`,
     onApply: ids => {
       rule.states = ids.length ? ids : "all";
       drawRules();

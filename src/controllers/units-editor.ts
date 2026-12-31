@@ -4,8 +4,8 @@ import { updateGridSizeReadout } from "@/controllers/style/controls";
 import { Options } from "@/model/options/options-model";
 import { Pins } from "@/model/options/pins";
 import { Climate } from "@/model/physical/climate/climate";
-import { Layers } from "@/renderers/layers";
-import { LegendBoxes } from "@/renderers/legend-boxes";
+import { Layers } from "@/renderers/layers/layers";
+import { LegendBoxes } from "@/renderers/layers/legend/legend-boxes";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 

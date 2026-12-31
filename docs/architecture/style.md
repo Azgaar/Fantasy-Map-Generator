@@ -52,7 +52,7 @@ mirrors the DOM tree: every `groups` entry addresses one `data-group` child of i
   "states": {
     "groups": {
       "statesBody": { "attrs": { "opacity": 0.4 } },
-      "statesHalo": { "attrs": { "stroke-width": 10, "filter": "blur(3.5px)" } }
+      "statesHalo": { "attrs": { "stroke-width": 8, "filter": "blur(3px)" }, "options": { "render": true } }
     }
   },
   "burgIcons": {
@@ -85,9 +85,8 @@ mirrors the DOM tree: every `groups` entry addresses one `data-group` child of i
   `labels.resizeOnZoom` and `markers.options.rescale` were retired with v1.154.
   An `options` size (`markets.options.iconSize`, `military.options.boxSize`) is a renderer
   input, not a font; the regiment font follows the box.
-- **A zoom-derived attr keeps its base in the store.** The zoom writes what it derives — the halo
-  `stroke-width` scaled to the viewport, the coordinates `font-size` on redraw — over the stored
-  base; the store never holds the derived value.
+- **A zoom-derived attr keeps its base in the store.** The coordinates `font-size` and the width and blur
+  of the states halo are written over the stored base; the store never holds the derived value.
 - `attrs` and `options` are the store's convention, not the UI's: the form flattens them and renders
   every `groups` entry as a card — a user group's entries drive the group select, a fixed group's
   entries render inline.
@@ -107,7 +106,6 @@ composes it back. The store never holds a half-written string.
 | `stroke-dasharray`      | `none` or space-separated lengths                                                                    |
 | label group `font-size` | `22%` — relative to the labels layer font size, which the zoom scales                                |
 | other `font-size`       | `8px`                                                                                                |
-| compass `transform`     | `translate(x y) scale(s)`                                                                            |
 | label group `style`     | cssText limited to `text-shadow`, `text-transform`, `font-variant`, `transform: translate(…em, …em)` |
 
 Colours are `#rrggbb`; `stroke-linecap`, `stroke-linejoin`, `font-style` and every choice with a
@@ -173,11 +171,9 @@ StyleWriter.writeAttr(path); // set or remove the one attribute at [element, …
   stands in as the template.
 - **`write` skips `options`** — they are renderer inputs. Renderers read `styles.<element>.options`
   directly when they draw (`draw-grid` reads `styles.grid.options`, `draw-legend` the columns).
-- **`writeAttr` is the edit path.** The zoom (`Camera.settle`) rewrites a few attrs on every
-  zoom step — the states halo `stroke-width` — so rewriting a whole layer after
-  one edit would snap those back to the stored value. An edit writes exactly one attribute;
-  `StyleWriter.write` of whole elements is the preset-apply and load path, and both are followed by
-  `Camera.settle`.
+- **`writeAttr` is the edit path.** An edit writes exactly one attribute; `StyleWriter.write` of whole
+  elements is the preset-apply and load path, and both are followed by `Camera.settle`, as the zoom
+  sizes some layers.
 - **Defs resources are renderer-owned.** The vignette mask rect and the heightmap colour schemes
   are shaped from the store by their renderer's applier (`applyVignetteOptions`,
   `HeightmapColorSchemes.ensure`), called after a wholesale `set`.
@@ -309,8 +305,7 @@ The standard controls are checkbox, select, slider (`<slider-input>`), number, t
 `style-editor/controls.ts` adds the controls that need map knowledge or a format, each owning its
 option source; the dialogs they open live in `dialogs.ts`: `filter` (the map's `<defs>` filters), `font` (loaded
 families plus the add-font dialog), `blur`, `dash` (a dash array the schema format is checked
-against), `transform` (the compass placement as three sliders), `labelStyle` (shadow, letter case and
-shift as four rows), `scheme` (heightmap colour schemes plus a gradient builder), `texture` (bundled
+against), `labelStyle` (shadow, letter case and shift as four rows), `scheme` (heightmap colour schemes plus a gradient builder), `texture` (bundled
 textures plus a URL dialog) and `icon` (any icon slot — burg groups, ports, the market marker —
 through the shared icon picker). A composed control parses the stored string into parts and calls
 `set` with the whole string back. `close` destroys whatever dialogs they opened.
@@ -327,7 +322,7 @@ above it — and falls back to the store convention:
 
 The declared ones: `draw` on an attr whose renderer bakes it into the drawing (the grid, rulers,
 ocean waves and scale bar attrs, the legend and coordinates fonts, a label group's typography); `zoom`
-on an attr the zoom derives from (the halo width): written, then the zoom re-run;
+on what the zoom derives sizes from (`zoomSize`, the states halo): the zoom is re-run;
 `regenerateRelief` for the relief icons (the icon size is a plain `draw`—it is a render multiplier).
 A vignette option takes the
 same `draw`: the renderer reshapes the defs mask and redraws the layer.
@@ -344,7 +339,7 @@ runs), gives each card header a preview of its own rows by `style-editor/preview
 which cards the user folded for the session. The preview slot has a fixed height, so a header does not
 move with what it shows: one chip carries the card's fill and stroke together, a card that sets a font
 shows the map's own words in it, a colour scheme its ramp, a texture its image, an icon slot
-its icon, a grid its own pattern tile, a part of the frame its pattern or ornament, and a card that
+its icon, a grid its own pattern tile, a part of the frame its pattern or ornament, the compass rose itself, and a card that
 sets no colour of its own is sampled in the theme's darkest tone at the card's opacity and width. A filter the card sets is applied to whatever the
 preview draws and named in its tip, and a card whose gate is off is dimmed. A value written by a
 control's own dialog (a font, an icon) refreshes the previews too. Edits update the marks in place;
@@ -365,8 +360,9 @@ they share with the editor. A dialog a control opens registers itself, and `clos
 ### The rows that are not fields
 
 A handful of extras the editor appends by hand: the grid "Cell size" readout under `options.scale`,
-the vignette preset select, the frame preset gallery and the random frame button (each assigns a whole look into its
-element's styles and re-renders; `controllers/style/frames.ts` makes the random one), and
+the vignette preset select, the preset gallery and the random button of the frame and of the compass rose (one
+`LookSelector`, which asks the model class that owns the looks to set a preset or a random one, then re-renders:
+`MapFrames` and `CompassRoses` in `model/`), and
 `options.app.emblems.showAll` under emblems — an app preference, not style, but users look for it there.
 
 ### Invariants and lifecycle

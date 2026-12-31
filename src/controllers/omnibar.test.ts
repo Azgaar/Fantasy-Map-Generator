@@ -12,9 +12,9 @@ const mocks = vi.hoisted(() => ({
   labels: vi.fn(() => []),
   toast: vi.fn()
 }));
-vi.mock("@/renderers/layers", async () => ({
+vi.mock("@/renderers/layers/layers", async () => ({
   Layers: {
-    ...(await import("@/renderers/layers.testing")).layerLookup,
+    ...(await import("@/renderers/layers/layers.testing")).layerLookup,
     draw: vi.fn(),
     show: mocks.show,
     toggle: mocks.toggle,
@@ -40,9 +40,9 @@ vi.mock("@/ui/map/highlight", () => ({
   highlightElement: mocks.highlight,
   highlightArea: mocks.highlightArea
 }));
-vi.mock("@/ui/map/camera", () => ({ Camera: { zoomTo: mocks.zoom } }));
+vi.mock("@/ui/map/camera", () => ({ Camera: { zoomTo: mocks.zoom, minScale: 1 } }));
 vi.mock("@/renderers/viewport/viewport", () => ({ viewport: { width: 1000, height: 800, scale: 1 } }));
-vi.mock("@/renderers/labels/label-data", () => ({ getLabelsIndex: mocks.labels }));
+vi.mock("@/renderers/layers/labels/label-data", () => ({ getLabelsIndex: mocks.labels }));
 vi.mock("@/ui/dialog/dialog-helpers", () => ({ closeEntityDialogs: vi.fn(), refreshEditors: vi.fn() }));
 vi.mock("@/ui/toasts", () => ({ toast: mocks.toast }));
 vi.mock("@/controllers", () => ({

@@ -2,10 +2,10 @@
 import { drag, select } from "d3";
 import { Controllers } from "@/controllers";
 import type { LabelType } from "@/model/annotations/labels-generator";
-import { dragLegendBox, legendBoxFromEvent } from "@/renderers/draw-legend";
-import { Layers } from "@/renderers/layers";
-import { LegendBoxes } from "@/renderers/legend-boxes";
-import type { Deal } from "@/types/economy";
+import { Layers } from "@/renderers/layers/layers";
+import { dragLegendBox, legendBoxFromEvent } from "@/renderers/layers/legend/draw-legend";
+import { LegendBoxes } from "@/renderers/layers/legend/legend-boxes";
+import { TradeMarkers } from "@/renderers/layers/trade/trade-markers";
 import { StatusLine } from "@/ui/status-line";
 import { debounce } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -73,7 +73,10 @@ const GRAND_EDITORS: Record<string, Opener> = {
   goodsIcons: () => Controllers.GoodsEditor.open(),
   goodsBurgs: (_target, parent) => Controllers.BurgEconomyOverview.open(Number(parent.dataset.id)),
   lakes: target => Controllers.LakesEditor.open(target),
-  trade: (_target, parent) => Controllers.TradeDetails.open(select<SVGElement, Deal>(parent).datum()),
+  trade: (_target, parent) => {
+    const deal = TradeMarkers.getDeal(parent.id);
+    if (deal) Controllers.TradeDetails.open(deal);
+  },
   markets: (target, parent) => {
     if (target.classList.contains("pin")) Controllers.MarketOverview.open(Number(parent.dataset.id));
   }

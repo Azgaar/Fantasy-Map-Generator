@@ -1,7 +1,7 @@
 // Layer presets: named sets of layers the user can switch between, stored in localStorage
 
 import { LAYER_TOGGLES } from "@/data/layer-labels";
-import { type LayerId, Layers } from "@/renderers/layers";
+import { type LayerId, Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
@@ -48,6 +48,7 @@ const DEFAULT_PRESETS: Record<string, LayerId[]> = {
   provinces: ["borders", "burgIcons", "frame", "labels", "lakes", "provinces", "rivers", "scaleBar", "vignette"],
   heightmap: ["heightmap", "lakes", "rivers", "vignette"],
   physical: ["coordinates", "heightmap", "ice", "lakes", "rivers", "scaleBar", "vignette"],
+  plates: ["heightmap", "lakes", "plates", "scaleBar", "vignette"],
   koppen: ["koppen", "rivers", "scaleBar"],
   biomes: ["biomes", "ice", "lakes", "rivers", "scaleBar", "vignette"],
   temperature: ["rivers", "scaleBar", "temperature"],

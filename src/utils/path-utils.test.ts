@@ -2,7 +2,7 @@ import { curveCatmullRom, curveLinear, curveLinearClosed } from "d3";
 import { describe, expect, it } from "vitest";
 import type { Point } from "@/model/graph/voronoi";
 import { buildHexGraph } from "@/model/graph/voronoi.testing";
-import { getLabelPath } from "../renderers/labels/label-markup";
+import { getLabelPath } from "@/renderers/layers/labels/label-markup";
 import { curveLength, getBoundingBox, getIsolines, getVertexPath, meander, parsePathPoints } from "./path-utils";
 
 describe("parsePathPoints", () => {

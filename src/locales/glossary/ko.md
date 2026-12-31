@@ -67,6 +67,7 @@ Terms every `ko.json` string uses the same way. Rules for all catalogs are in
 | folk / organized religion     | 민속 신앙 / 조직 종교 |                                        |
 | cult / heresy                 | 컬트 / 이단         |                                          |
 | frame / band / trim (map border) | 테두리 / 띠 / 가장자리 장식 | |
+| points / rhumb lines / fleur-de-lis (compass rose) | 뿔 / 항정선 / 백합 문양 | |
 
 ## Politics, military, economy
 

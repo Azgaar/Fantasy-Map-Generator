@@ -589,7 +589,7 @@ Names follow one pattern: `rename`, `recolor`, `set<Field>`, `add`, `create` or 
 | ------------------------------------------------- | ----------------------------------------------------- | ---------------------- |
 | Name, color, habitability                         | `Biomes.rename`, `recolor`, `setHabitability`         | Registered             |
 | Add a custom biome                                | `Biomes.add(name, color, habitability)`               | Registered             |
-| Remove a custom biome no cell uses                | `Biomes.remove(biomeId)`                              | Registered             |
+| Remove a biome; its cells follow the other rules  | `Biomes.remove(biomeId)`                              | Registered             |
 | Paint cells, restore the generated biomes         | `Biomes.setCells(biomeId, cells)`, `Biomes.restore()` | Registered             |
 | Biome rules, and the cells defined by them        | `Biomes.setRules(biomeId, rules)`, `restoreRules()`, `define()`                           | Registered |
 | Relief icon pool and density (Relief pool editor) | `Biomes.setReliefPool(biomeId, pool, density)`        | Snapshot: relief icons |

@@ -8,7 +8,7 @@ import { Appropriation } from "@/model/society/names/appropriation";
 import { isRoot, Meanings } from "@/model/society/names/meanings";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { speak } from "@/services/speech";
 import type { Meaning, NameBase, Named, Pattern, PlaceRef, PlaceType, Token } from "@/types/names";
 import { Dialog } from "@/ui/dialog/dialog";

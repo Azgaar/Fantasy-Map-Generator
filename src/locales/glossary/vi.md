@@ -56,6 +56,7 @@ Terms every `vi.json` string uses the same way. Rules for all catalogs are in
 | submap                          | bản đồ con                       |                                               |
 | neutrals / wildlands            | not translated                   | map content                                   |
 | frame / band / trim (map border) | Khung / Dải / Viền | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Cánh / Đường tà hành / Hoa bách hợp | |
 
 ## Politics, military, economy
 

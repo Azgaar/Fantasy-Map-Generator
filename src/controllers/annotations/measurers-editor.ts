@@ -3,7 +3,7 @@ import { type Measurer, Measurers, type MeasurerType } from "@/model/annotations
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { Dialog } from "@/ui/dialog/dialog";
 import { Camera } from "@/ui/map/camera";

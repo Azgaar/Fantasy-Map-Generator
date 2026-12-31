@@ -67,10 +67,10 @@ export function showSeedHistoryDialog(): void {
   }
 }
 
-/** Generate a map with a seed from this session's history, restoring the size and template it used */
+/** Generate a map with a seed from this session's history, restoring the size, template and tectonics it used */
 export function restoreSeed(index: number): void {
-  const { seed, width, height, template, templatePinned } = mapHistory[index];
-  Options.set(o => (o.generation.template = template));
+  const { seed, width, height, template, templatePinned, tectonics } = mapHistory[index];
+  Options.set(o => Object.assign(o.generation, { template, tectonics: structuredClone(tectonics) }));
 
   if (templatePinned) Pins.set("template", template);
   else if (Pins.has("template")) Pins.clear("template");

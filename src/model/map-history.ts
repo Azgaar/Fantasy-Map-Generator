@@ -1,3 +1,4 @@
+import type { TectonicSettings } from "@/model/options/options-schema";
 import { Pins } from "@/model/options/pins";
 import { log } from "@/utils/logger";
 
@@ -7,6 +8,7 @@ interface MapHistoryEntry {
   height: number;
   template: string;
   templatePinned: boolean; // a pin skips the template's roll, so a seed restores only with it
+  tectonics: TectonicSettings | null;
   created: number;
   /** when this entry was put on screen in this session, unlike `created` never backdated to a loaded file's own timestamp */
   registeredAt: number;
@@ -24,6 +26,7 @@ export function registerMap(created: number = Date.now()): void {
     height: options.map.graph.height,
     template: options.generation.template,
     templatePinned: Pins.has("template"),
+    tectonics: structuredClone(options.generation.tectonics),
     created: created,
     registeredAt: Date.now()
   });

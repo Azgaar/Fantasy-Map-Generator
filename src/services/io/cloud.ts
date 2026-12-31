@@ -68,6 +68,17 @@ const getRefreshToken = (provider: string) => localStorage.getItem(`${lSKey(prov
 const setTokenExpiry = (provider: string, ts: number) => localStorage.setItem(`${lSKey(provider)}-expires`, String(ts));
 const getTokenExpiry = (provider: string) => Number(localStorage.getItem(`${lSKey(provider)}-expires`)) || undefined;
 
+/** The SDK error names only the status code, the reason is in the response body */
+function withReason(error: Error & { status?: number; error?: { error_summary?: string } | string }): Error {
+  const reason = typeof error.error === "string" ? error.error : error.error?.error_summary;
+  if (!reason) return error;
+  const message = reason.includes("insufficient_space") ? t("Not enough space in your Dropbox") : `Dropbox: ${reason}`;
+  return Object.assign(new Error(message, { cause: error }), { status: error.status });
+}
+
+/** Slashes would make folders or a malformed path */
+const toDropboxPath = (fileName: string) => `/${fileName.replace(/[/\\\p{Cc}]/gu, "-")}`;
+
 const dropbox: DropboxProvider = {
   name: "dropbox",
   clientId: "pdr9ae64ip0qno4",
@@ -77,7 +88,10 @@ const dropbox: DropboxProvider = {
 
   call(name, param) {
     type Result = Awaited<ReturnType<Dropbox[typeof name]>>;
-    const request = () => (this.api![name] as (arg: typeof param) => Promise<Result>)(param);
+    const request = () =>
+      (this.api![name] as (arg: typeof param) => Promise<Result>)(param).catch(error => {
+        throw withReason(error);
+      });
     const ready = this.api ? Promise.resolve() : this.initialize();
     return ready.then(request).catch(async (e: { status?: number }): Promise<Result> => {
       // only an expired or revoked token is fixed by signing in again
@@ -106,7 +120,11 @@ const dropbox: DropboxProvider = {
   },
 
   async save(fileName, contents) {
-    const resp = await this.call("filesUpload", { path: `/${fileName}`, contents, mode: { ".tag": "overwrite" } });
+    const resp = await this.call("filesUpload", {
+      path: toDropboxPath(fileName),
+      contents,
+      mode: { ".tag": "overwrite" }
+    });
     log.debug.cloud && log.info("Dropbox response:", resp);
     return true;
   },

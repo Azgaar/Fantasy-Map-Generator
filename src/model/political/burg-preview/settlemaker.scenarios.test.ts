@@ -48,19 +48,26 @@ it("keeps the wetland name in previews and links with or without polar climate d
   expect(input.biome).toBe(wetland.name);
 });
 
-it("exports rare burg previews without strips flattened by shoreline rounding", async () => {
+it("exports coastlines without strips flattened by shoreline rounding", async () => {
   await generateMap({ seed: "rare-mediterranean", template: "mediterranean", points: 4000 });
-  const burg = pack.burgs[35];
-  for (const group of ["fort", "monastery", "caravanserai", "trading_post"]) {
-    const page = await BurgPreview.get({ ...burg, group });
-    expect(page?.generator).toBe(Settlemaker);
-    const link = Settlemaker.getAtlasLink(page!.frame)!;
-    const { group: exported, coastlineGeometry, waterContext } = await decode(link);
-    expect(exported).toBe(group);
-    expect(coastlineGeometry.length).toBeGreaterThan(0);
+  let coastal = 0;
+  for (const burg of living(pack.burgs).filter(({ port }) => port)) {
+    const { coastlineGeometry, waterContext } = await decode(await Settlemaker.getLink(burg));
+    if (coastlineGeometry.length) coastal++; // river ports may have none
     for (const polygon of coastlineGeometry) expect(Math.abs(polygonArea(polygon))).toBeGreaterThan(1e-8);
     const pieces = waterContext.bodies.flatMap((body: { polygonIndices: number[] }) => body.polygonIndices);
     expect(pieces.sort((a: number, b: number) => a - b)).toEqual(Object.keys(coastlineGeometry).map(Number));
+  }
+  expect(coastal).toBeGreaterThan(0);
+});
+
+it("sends rare burg groups to Settlemaker", async () => {
+  await generateMap({ seed: "settlemaker-1", template: "archipelago", points: 2000 });
+  const burg = living(pack.burgs)[0];
+  for (const group of ["fort", "monastery", "caravanserai", "trading_post"]) {
+    const page = await BurgPreview.get({ ...burg, group });
+    expect(page?.generator).toBe(Settlemaker);
+    expect((await decode(Settlemaker.getAtlasLink(page!.frame)!)).group).toBe(group);
   }
 });
 

@@ -1,11 +1,11 @@
+import { drag, select } from "d3";
 import { cellsDensityColor, POINTS_BY_DENSITY } from "@/data/graph-density";
 import { registerMap } from "@/model/map-history";
 import { MapRestoration } from "@/model/map-restoration";
 import { Options } from "@/model/options/options-model";
 import { Resample } from "@/model/resample";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { undraw } from "@/renderers/undraw";
-import { Services } from "@/services";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
@@ -14,21 +14,23 @@ import { applyGraphSize, fitMapToScreen, redrawMap } from "@/ui/map/canvas";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
-import { ensureEl, findEl } from "@/utils/node-utils";
+import { ensureEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
+import { type Box, getBounds } from "@/utils/path-utils";
+import { drawPreview, getPreviewScale, pickArea, renderIntro, renderPreview, showNewMap, stopPicking } from "./new-map";
 
-let mouseIsDown = false;
-let mouseX = 0;
-let mouseY = 0;
+const SCALE_STEP = 1.0965; // the slider's -25 to 25 is [0.1, 10]x
 
 function open(): void {
+  Dialog.closeAll(".stable", { minimized: true });
   renderDialog();
   addListeners();
-  void loadPreview();
+  handleInput();
+  void drawPreview();
 
   Dialog.open("transformTool", {
     title: t("Transform Map"),
-    position: { my: "center", at: "center", of: "svg" },
+    position: { my: "right top", at: "right-10 top+10", of: "svg" },
     onClose: cleanup,
     buttons: [
       {
@@ -56,9 +58,7 @@ function renderDialog(): void {
   const { width, height } = options.map.graph;
 
   const html = /* html */ `<div id="transformTool" class="dialog">
-    <div style="padding-top: 0.5em; width: 40em; font-weight: bold">
-      ${t("This operation is destructive and irreversible. It will create a completely new map based on the current one. Don't forget to save the .map file to your machine first!")}
-    </div>
+    ${renderIntro()}
     <div
       id="transformToolBody"
       style="
@@ -92,7 +92,7 @@ function renderDialog(): void {
       </div>
       <div>${t("Scale")}</div>
       <div>
-        <input id="transformScaleInput" type="range" min="-25" max="25" value="0" />
+        <input id="transformScaleInput" type="range" min="-25" max="25" step="any" value="0" />
         <output id="transformScaleResult">1</output>x
       </div>
       <div>${t("Mirror")}</div>
@@ -101,77 +101,33 @@ function renderDialog(): void {
         ${checkbox("transformMirrorV", t("vertically"))}
       </div>
     </div>
-    <div id="transformPreview" style="position: relative; overflow: hidden; outline: 1px solid #666">
-      <canvas id="transformPreviewCanvas" style="position: absolute; transform-origin: center"></canvas>
-    </div>
+    ${renderPreview()}
   </div>`;
   ensureEl("dialogs").insertAdjacentHTML("beforeend", html);
 }
 
 function addListeners(): void {
   ensureEl("transformToolBody").addEventListener("input", handleInput);
-  ensureEl<HTMLInputElement>("transformPointsInput").oninput = handlePointsInput;
+  getInput("transformPointsInput").oninput = handlePointsInput;
+  pickArea(fitArea);
 
-  const preview = ensureEl("transformPreview");
-  preview.addEventListener("mousedown", handleMousedown);
-  preview.addEventListener("mouseup", handleMouseup);
-  preview.addEventListener("mousemove", handleMousemove);
-  preview.addEventListener("wheel", handleWheel);
+  ensureEl("newMapPreview").addEventListener("wheel", handleWheel);
+  const dragPreview = drag<HTMLElement, unknown>().subject(getPreviewShift).on("drag", handlePreviewDrag);
+  select<HTMLElement, unknown>("#newMapPreview").call(dragPreview);
 }
 
 function cleanup(): void {
-  mouseIsDown = false;
+  stopPicking();
   Dialog.destroy("transformTool");
 }
 
 /** The new map extent; values under an input's minimum are read as the minimum */
 function getSize(): [width: number, height: number] {
   const read = (id: string) => {
-    const input = ensureEl<HTMLInputElement>(id);
+    const input = getInput(id);
     return Math.max(Math.round(+input.value || 0), +input.min);
   };
   return [read("transformWidth"), read("transformHeight")];
-}
-
-/** Preview pixels per map pixel: the new extent fits the preview box */
-function getPreviewScale(): number {
-  const [width, height] = getSize();
-  return Math.min(400, window.innerWidth * 0.5) / Math.max(width, height);
-}
-
-/** The frame shows the new extent, the current map centered in it */
-function layoutPreview(): void {
-  const [width, height] = getSize();
-  const previewScale = getPreviewScale();
-  const frame = ensureEl("transformPreview").style;
-  frame.width = `${width * previewScale}px`;
-  frame.height = `${height * previewScale}px`;
-
-  const canvas = ensureEl("transformPreviewCanvas").style;
-  canvas.width = `${options.map.graph.width * previewScale}px`;
-  canvas.height = `${options.map.graph.height * previewScale}px`;
-  canvas.left = `${((width - options.map.graph.width) * previewScale) / 2}px`;
-  canvas.top = `${((height - options.map.graph.height) * previewScale) / 2}px`;
-}
-
-async function loadPreview(): Promise<void> {
-  layoutPreview();
-  const width = Math.min(400, window.innerWidth * 0.5);
-  const height = (options.map.graph.height * width) / options.map.graph.width;
-
-  const urlOptions = { noWater: true, fullMap: true, noLabels: true, noScaleBar: true, noVignette: true, noIce: true };
-  const url = await Services.ExportMap.getMapURL("png", urlOptions);
-  const SCALE = 4;
-
-  const img = new Image();
-  img.src = url;
-  img.onload = () => {
-    const $canvas = findEl<HTMLCanvasElement>("transformPreviewCanvas");
-    if (!$canvas) return; // closed before the preview loaded
-    $canvas.width = width * SCALE;
-    $canvas.height = height * SCALE;
-    $canvas.getContext("2d")?.drawImage(img, 0, 0, width * SCALE, height * SCALE);
-  };
 }
 
 function handlePointsInput(e: Event): void {
@@ -182,56 +138,68 @@ function handlePointsInput(e: Event): void {
 }
 
 function handleInput(): void {
-  layoutPreview();
-  const previewScale = getPreviewScale();
+  ensureEl<HTMLOutputElement>("transformAngleOutput").value = getInput("transformAngleInput").value;
+  ensureEl<HTMLOutputElement>("transformScaleResult").value = String(getScale());
 
-  const angleDegrees = ensureEl<HTMLInputElement>("transformAngleInput").value;
-  ensureEl<HTMLOutputElement>("transformAngleOutput").value = angleDegrees;
-  const angle = (+angleDegrees / 180) * Math.PI;
-  const shiftX = +ensureEl<HTMLInputElement>("transformShiftX").value;
-  const shiftY = +ensureEl<HTMLInputElement>("transformShiftY").value;
-  const mirrorH = ensureEl<HTMLInputElement>("transformMirrorH").checked;
-  const mirrorV = ensureEl<HTMLInputElement>("transformMirrorV").checked;
-
-  const EXP = 1.0965;
-  const scale = rn(EXP ** +ensureEl<HTMLInputElement>("transformScaleInput").value, 2); // [0.1, 10]x
-  ensureEl<HTMLOutputElement>("transformScaleResult").value = String(scale);
-
-  ensureEl<HTMLCanvasElement>("transformPreviewCanvas").style.transform = `
-    translate(${shiftX * previewScale}px, ${shiftY * previewScale}px)
-    scale(${mirrorH ? -scale : scale}, ${mirrorV ? -scale : scale})
-    rotate(${angle}rad)
-  `;
+  const [width, height] = getSize();
+  showNewMap({ width, height, ...getProjection(width, height) });
 }
 
-function handleMousedown(e: MouseEvent): void {
-  const previewScale = getPreviewScale();
+/** Scale and shift the map until the area fills the new one; without an area, show the map whole */
+function fitArea(area: Box | null): void {
+  const scaleInput = getInput("transformScaleInput");
+  if (!area) {
+    scaleInput.value = "0";
+    setShift(0, 0);
+    return;
+  }
 
-  mouseIsDown = true;
-  const shiftX = +ensureEl<HTMLInputElement>("transformShiftX").value;
-  const shiftY = +ensureEl<HTMLInputElement>("transformShiftY").value;
-  mouseX = shiftX - e.clientX / previewScale;
-  mouseY = shiftY - e.clientY / previewScale;
+  const [width, height] = getSize();
+  const [left, top, right, bottom] = area;
+  const { projection } = getProjection(width, height);
+  const corners = [projection(left, top), projection(right, top), projection(right, bottom), projection(left, bottom)];
+  const [x0, y0, x1, y1] = getBounds(corners);
+  const fit = getScale() * Math.min(width / (x1 - x0), height / (y1 - y0));
+  scaleInput.value = String(Math.log(Math.floor(fit * 100) / 100) / Math.log(SCALE_STEP)); // rounded up it would cut the area
+
+  const [shiftX, shiftY] = getShift();
+  const [x, y] = getProjection(width, height).projection((left + right) / 2, (top + bottom) / 2);
+  setShift(shiftX + width / 2 - x, shiftY + height / 2 - y);
 }
 
-function handleMouseup(): void {
-  mouseIsDown = false;
+function getInput(id: string): HTMLInputElement {
+  return ensureEl<HTMLInputElement>(id);
 }
 
-function handleMousemove(e: MouseEvent): void {
-  if (!mouseIsDown) return;
-  e.preventDefault();
+function getScale(): number {
+  return rn(SCALE_STEP ** +getInput("transformScaleInput").value, 2);
+}
 
-  const previewScale = getPreviewScale();
+function getShift(): [x: number, y: number] {
+  return [+getInput("transformShiftX").value, +getInput("transformShiftY").value];
+}
 
-  ensureEl<HTMLInputElement>("transformShiftX").value = String(Math.round(mouseX + e.clientX / previewScale));
-  ensureEl<HTMLInputElement>("transformShiftY").value = String(Math.round(mouseY + e.clientY / previewScale));
+function setShift(x: number, y: number): void {
+  getInput("transformShiftX").value = String(Math.round(x));
+  getInput("transformShiftY").value = String(Math.round(y));
   handleInput();
 }
 
+/** The shift in preview pixels, for the drag to add to */
+function getPreviewShift(): { x: number; y: number } {
+  const scale = getPreviewScale(...getSize());
+  const [x, y] = getShift();
+  return { x: x * scale, y: y * scale };
+}
+
+function handlePreviewDrag({ x, y }: { x: number; y: number }): void {
+  const scale = getPreviewScale(...getSize());
+  setShift(x / scale, y / scale);
+}
+
 function handleWheel(e: WheelEvent): void {
-  const $scaleInput = ensureEl<HTMLInputElement>("transformScaleInput");
-  $scaleInput.value = String($scaleInput.valueAsNumber - Math.sign(e.deltaY));
+  const scaleInput = getInput("transformScaleInput");
+  scaleInput.value = String(+scaleInput.value - Math.sign(e.deltaY));
   handleInput();
 }
 
@@ -240,16 +208,16 @@ function transformMap(): void {
 
   try {
     MapRestoration.transaction(() => {
-      const transformPointsValue = ensureEl<HTMLInputElement>("transformPointsInput").value;
+      const transformPointsValue = getInput("transformPointsInput").value;
       const globalPointsValue = String(options.generation.graph.density);
       if (transformPointsValue !== globalPointsValue) App.changeCellsDensity(+transformPointsValue);
 
       const [width, height] = getSize();
-      const [projection, inverse] = getProjection(width, height);
+      const newMap = { width, height, ...getProjection(width, height) };
       relocateGeography(width, height);
 
       undraw();
-      Resample.process({ projection, inverse, scale: 1, width, height });
+      Resample.process({ ...newMap, scale: 1 });
       Options.save();
       applyGraphSize();
       fitMapToScreen();
@@ -291,24 +259,20 @@ function relocateGeography(width: number, height: number): void {
   geography.longitude = shift(360 - newLonT, 180 - centerLon - newLonT / 2);
 }
 
-function getProjection(
-  width: number,
-  height: number
-): [(x: number, y: number) => [number, number], (x: number, y: number) => [number, number]] {
+function getProjection(width: number, height: number) {
   const centerX = options.map.graph.width / 2;
   const centerY = options.map.graph.height / 2;
   const newCenterX = width / 2;
   const newCenterY = height / 2;
-  const shiftX = +ensureEl<HTMLInputElement>("transformShiftX").value;
-  const shiftY = +ensureEl<HTMLInputElement>("transformShiftY").value;
-  const angle = (+ensureEl<HTMLInputElement>("transformAngleInput").value / 180) * Math.PI;
+  const [shiftX, shiftY] = getShift();
+  const angle = (+getInput("transformAngleInput").value / 180) * Math.PI;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
-  const scale = +ensureEl<HTMLOutputElement>("transformScaleResult").value;
-  const mirrorH = ensureEl<HTMLInputElement>("transformMirrorH").checked;
-  const mirrorV = ensureEl<HTMLInputElement>("transformMirrorV").checked;
+  const scale = getScale();
+  const mirrorH = getInput("transformMirrorH").checked;
+  const mirrorV = getInput("transformMirrorV").checked;
 
-  function project(x: number, y: number): [number, number] {
+  function projection(x: number, y: number): [number, number] {
     // center the point
     x -= centerX;
     y -= centerY;
@@ -352,7 +316,7 @@ function getProjection(
     return [x + centerX, y + centerY];
   }
 
-  return [project, inverse];
+  return { projection, inverse };
 }
 
 export const TransformTool = { open };

@@ -49,6 +49,7 @@ import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
 import { Biomes } from "@/model/physical/biomes-generator";
 import { Koppen } from "@/model/physical/climate/koppen";
+import { Plates } from "@/model/physical/tectonics/map-plates";
 import { Names } from "@/model/society/names/names-generator";
 import { Dates } from "@/model/story/dates";
 import { Events, type WarEvent } from "@/model/story/events";
@@ -355,9 +356,10 @@ class MarkersModule {
         dx: 52,
         px: 13,
         min: 10,
-        each: 500,
+        each: 1000,
         multiplier: 1,
         list: this.listVolcanoes.bind(this),
+        weight: this.weighVolcano.bind(this),
         add: this.addVolcano.bind(this)
       },
       {
@@ -368,6 +370,7 @@ class MarkersModule {
         each: 1200,
         multiplier: 1,
         list: this.listHotSprings.bind(this),
+        weight: this.weighHotSpring.bind(this),
         add: this.addHotSpring.bind(this)
       },
       {
@@ -907,7 +910,15 @@ class MarkersModule {
   }
 
   private listVolcanoes({ cells }: PackedGraph) {
-    return cells.i.filter(i => !this.occupied[i] && cells.h[i] >= 70);
+    return cells.i.filter(
+      i => !this.occupied[i] && (cells.h[i] >= 70 || (cells.h[i] >= 30 && Plates.getVolcanism(cells.g[i]) > 0.4))
+    );
+  }
+
+  /** Volcanoes follow plate borders; one far from any stands over a hotspot */
+  private weighVolcano(cell: number): number {
+    const { h, g } = pack.cells;
+    return (0.15 + Plates.getVolcanism(g[cell])) * h[cell];
   }
 
   private addVolcano(marker: Marker, cell: number) {
@@ -921,7 +932,16 @@ class MarkersModule {
   }
 
   private listHotSprings({ cells }: PackedGraph) {
-    return cells.i.filter(i => !this.occupied[i] && cells.h[i] > 50 && cells.culture[i]);
+    return cells.i.filter(
+      i =>
+        !this.occupied[i] &&
+        cells.culture[i] &&
+        (cells.h[i] > 50 || (cells.h[i] > 25 && Plates.getVolcanism(cells.g[i]) > 0.5))
+    );
+  }
+
+  private weighHotSpring(cell: number): number {
+    return 0.05 + Plates.getVolcanism(pack.cells.g[cell]);
   }
 
   private addHotSpring(marker: Marker, cell: number) {

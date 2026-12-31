@@ -1,5 +1,5 @@
 import { GraphOverride } from "@/model/graph/graph-override";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { drawMesh, removeMesh } from "@/renderers/overlays/vertex-mesh";
 import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";

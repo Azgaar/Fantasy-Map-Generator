@@ -42,6 +42,7 @@ catalog's terms are in [zh.md](zh.md); this file lists where Taiwan usage differ
 | living standards             | 生活水平         | 生活水準                     |
 | Gini coefficient             | 基尼系数         | 吉尼係數                     |
 | frame / band / trim (map border) | 边框 / 带饰 / 镶边 | 邊框 / 帶飾 / 鑲邊        |
+| points / rhumb lines / fleur-de-lis (compass rose) | 尖角 / 恒向线 / 鸢尾花饰 | 尖角 / 恆向線 / 鳶尾花飾 |
 
 Terms that match Simplified in Taiwan too (生成, 更改, 配置, 文件 for documentation, 單元格 for cell)
 are kept as in `zh.md`.

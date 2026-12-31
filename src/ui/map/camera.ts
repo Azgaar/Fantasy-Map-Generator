@@ -1,11 +1,12 @@
 // The view of the map: it moves on a gesture or when asked, and takes every layer with it
 import { type D3ZoomEvent, interpolateZoom, select, type ZoomView, zoom, zoomIdentity, zoomTransform } from "d3";
 import { FeatureMasks } from "@/renderers/feature-masks";
-import { Layers } from "@/renderers/layers";
+import { sizeHalo } from "@/renderers/layers/draw-states";
+import { Layers } from "@/renderers/layers/layers";
 import { viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { ensureEl, findEl } from "@/utils/node-utils";
-import { minmax, rn } from "@/utils/number-utils";
+import { minmax } from "@/utils/number-utils";
 
 type Transform = ReturnType<typeof zoomIdentity.scale>;
 
@@ -77,6 +78,10 @@ class MapCamera {
     this.behavior.scaleBy(this.map, factor);
   }
 
+  get minScale(): number {
+    return this.behavior.scaleExtent()[0];
+  }
+
   setScaleExtent(min: number, max: number): void {
     this.behavior.scaleExtent([min, max]);
   }
@@ -103,13 +108,6 @@ class MapCamera {
     this.sizeLayers();
     this.sizeControls();
     ViewportLayers.renderNow();
-
-    if (!options.app.mode && options.app.performance.stateHalos) {
-      const statesHalo = select(Layers.get("states").find(document, "statesHalo"));
-      const desired = styles.states.groups.statesHalo.attrs["stroke-width"] ?? 0;
-      const haloSize = rn(desired / viewport.scale ** 0.8, 2);
-      statesHalo.attr("stroke-width", haloSize).style("display", haloSize > 0.1 ? "block" : "none");
-    }
   }
 
   private move(transform: Transform, duration: number): void {
@@ -169,6 +167,7 @@ class MapCamera {
       const applied = Number.parseFloat(group?.getAttribute("font-size") ?? "0");
       if (Math.abs(size - applied) > applied * slack) group?.setAttribute("font-size", `${size}px`);
     }
+    sizeHalo(Layers.get("states").find(document, "statesHalo"), viewport.scale);
   }
 
   /** Ruler lines and labels keep their screen size, editing handles grow as the `zoomSize` style option says; a rule restyles only them */

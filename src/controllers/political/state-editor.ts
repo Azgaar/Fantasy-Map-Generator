@@ -16,10 +16,10 @@ import { Development } from "@/model/society/development-generator";
 import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
 import { formatPrice, getArea, getAreaUnit } from "@/model/units";
-import { removeEmblem } from "@/renderers/draw-emblems";
-import { drawRegiment } from "@/renderers/draw-military";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
-import { Layers } from "@/renderers/layers";
+import { drawRegiment } from "@/renderers/layers/draw-military";
+import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
+import { Layers } from "@/renderers/layers/layers";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { speak } from "@/services/speech";
 import { eraLabel } from "@/ui/development-view";
@@ -770,9 +770,8 @@ function remove(id: number): void {
     confirm: t("Remove"),
     onConfirm: () => {
       unfog(`focusState${id}`);
-      removeEmblem("state", id);
-      for (const province of pack.states[id].provinces || []) removeEmblem("province", province);
       States.remove(id);
+      MapEmblems.redraw();
       closeEntityDialogs();
       if (stateId === id) Dialog.close(dialogId);
       select(Layers.get("controls").find()).selectAll(".highlight").remove();

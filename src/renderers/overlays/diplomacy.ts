@@ -1,7 +1,7 @@
 // Diplomacy view: states colored by their relation to one state
-import { color as d3Color } from "d3";
 import { NO_RELATION_COLOR, RELATIONS } from "@/data/diplomacy";
-import { Layers } from "@/renderers/layers";
+import { getHaloColor } from "@/renderers/layers/draw-states";
+import { Layers } from "@/renderers/layers/layers";
 import { findEl } from "@/utils/node-utils";
 import { getVertexPath } from "@/utils/path-utils";
 
@@ -18,7 +18,7 @@ export function showRelations(stateId: number): void {
 
     findEl(`state${state.i}`)?.setAttribute("fill", color);
     findEl(`state-gap${state.i}`)?.setAttribute("stroke", color);
-    findEl(`state-border${state.i}`)?.setAttribute("stroke", d3Color(color)!.darker().hex());
+    findEl(`state-halo${state.i}`)?.setAttribute("fill", getHaloColor(color));
   }
 
   markState(stateId);

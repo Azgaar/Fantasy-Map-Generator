@@ -432,10 +432,32 @@
       "filter": null,
       "mask": "url(#water)"
     },
+    "options": {
+      "corner": "top-left",
+      "x": 105,
+      "y": 105,
+      "size": 0.25
+    },
     "groups": {
       "compassRose": {
-        "attrs": {
-          "transform": "translate(80 80) scale(0.25)"
+        "options": {
+          "points": 8,
+          "shape": "wavy",
+          "width": 0.24,
+          "overhang": 0,
+          "smallPoints": 0.8,
+          "center": "circles",
+          "ring": "single",
+          "lines": "none",
+          "fleur": 0,
+          "letters": "cardinal",
+          "font-family": "Forum",
+          "stroke": "#e3d5a6",
+          "light": "#e3d5a6",
+          "dark": "#1c2440",
+          "accent": "#5f8fb8",
+          "ringColor": "#5f8fb8",
+          "hatching": false
         }
       }
     }
@@ -832,8 +854,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)"
         }
       },
       "city": {
@@ -852,8 +873,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)"
         }
       },
       "fort": {
@@ -872,8 +892,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)"
         }
       },
       "monastery": {
@@ -892,8 +911,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)"
         }
       },
       "caravanserai": {
@@ -912,8 +930,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)"
         }
       },
       "trading_post": {
@@ -932,8 +949,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)"
         }
       },
       "village": {
@@ -952,8 +968,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)"
         }
       },
       "hamlet": {
@@ -972,8 +987,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)"
         }
       },
       "town": {
@@ -992,8 +1006,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0; transform: translate(0em, -0.4em)"
         }
       },
       "state": {
@@ -1012,8 +1025,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0"
         }
       },
       "province": {
@@ -1032,8 +1044,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0"
         }
       },
       "route": {
@@ -1052,8 +1063,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0"
         }
       },
       "river": {
@@ -1072,8 +1082,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0"
         }
       },
       "added": {
@@ -1092,8 +1101,7 @@
           "font-style": null,
           "font-weight": null,
           "letter-spacing": 0,
-          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0",
-          "filter": null
+          "style": "text-shadow: #ffffff 1px 1px 0, #ffffff -1px 1px 0, #ffffff 1px -1px 0, #ffffff -1px -1px 0"
         }
       }
     }
@@ -1366,6 +1374,20 @@
       }
     }
   },
+  "plates": {
+    "attrs": {
+      "opacity": null,
+      "filter": null
+    },
+    "options": {
+      "fill": 0.15,
+      "width": 1,
+      "colliding": "#c0504d",
+      "parting": "#3f6fa8",
+      "sliding": "#8a8a8a",
+      "arrows": true
+    }
+  },
   "population": {
     "attrs": {
       "opacity": null,
@@ -1599,9 +1621,12 @@
       },
       "statesHalo": {
         "attrs": {
-          "opacity": 0,
-          "stroke-width": 0,
-          "filter": null
+          "opacity": 0.4,
+          "stroke-width": 6,
+          "filter": "blur(1.5px)"
+        },
+        "options": {
+          "render": true
         }
       }
     }

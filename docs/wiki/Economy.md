@@ -240,7 +240,7 @@ Every good with a distribution has a **deposits** range: how many deposits it ge
 
 Goods are placed one by one in random order. The first deposit of a good lands on a random cell where its distribution is `true`. Each next one lands next to the previous deposit with the chance set by the good's **clustering** (0.5 by default), if the distribution allows one of its neighbours; otherwise it lands on another random cell where the distribution is `true`. Deposits therefore form clusters: mining districts and fishing grounds rather than single scattered cells.
 
-A cell holds at most one good. Glacier cells are skipped entirely while the Glacier biome habitability is `0`.
+A cell holds at most one good. Land of a biome with habitability `0`, such as Glacier, is skipped unless the distribution names that biome: `biome(11)`.
 
 A deposit yields its cell's population in units a day, counting up to 10 population points, times the good's multipliers. Because the counts are per map, a deposit yields more on a bigger map: the yield is multiplied by the map's cells ÷ 5,000. Deposits raise their cells' attraction for settlers, so people tend to live near them: more on fertile land, little in deserts or tundra, and only up to a limit however valuable the good. A deposit on an empty cell yields nothing.
 

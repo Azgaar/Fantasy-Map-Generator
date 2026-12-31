@@ -1,0 +1,9 @@
+{
+  "id": "fantasy-map-generator",
+  "name": "Fantasy Map Generator",
+  "version": "0.3.0",
+  "minAppVersion": "1.9.0",
+  "description": "Browse a map from Azgaar's Fantasy Map Generator beside its notes: click a place to open its page.",
+  "author": "Azgaar",
+  "isDesktopOnly": true
+}

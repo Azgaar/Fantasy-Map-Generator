@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/renderers/layers", async () => ({
-  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn(), setCamera: vi.fn() }
+vi.mock("@/renderers/layers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers/layers.testing")).layerLookup, draw: vi.fn(), setCamera: vi.fn() }
 }));
 vi.mock("@/renderers/viewport/viewport-renderer", () => ({
   ViewportLayers: { schedule: vi.fn(), renderNow: vi.fn() }
@@ -17,6 +17,7 @@ beforeEach(() => {
   document.body.innerHTML = /* html */ `
     <div id="map">
       <svg id="viewbox">
+        <g id="states"><g data-group="statesHalo"></g></g>
         <g id="burgIcons"></g>
         <g id="markers"></g>
         <g id="labels"></g>
@@ -37,7 +38,6 @@ beforeEach(() => {
         mode: null,
         performance: {
           shapeRendering: "optimizeSpeed",
-          stateHalos: false,
           viewportRedraw: "continuous"
         }
       }
@@ -106,4 +106,15 @@ describe("viewport redraw during zoom", () => {
     expect(ViewportLayers.schedule).not.toHaveBeenCalled();
     expect(ViewportLayers.renderNow).toHaveBeenCalledTimes(1);
   });
+});
+
+it("narrows the states halo and its blur on zoom, but not in the style", () => {
+  const { attrs } = styles.states.groups.statesHalo;
+  Object.assign(attrs, { "stroke-width": 8, filter: "blur(3px)" });
+  Camera.setScale(4);
+
+  const halo = document.querySelector("[data-group=statesHalo]")!;
+  expect(halo.getAttribute("stroke-width")).toBe("4");
+  expect(halo.getAttribute("filter")).toBe("blur(1.5px)");
+  expect(attrs).toMatchObject({ "stroke-width": 8, filter: "blur(3px)" });
 });

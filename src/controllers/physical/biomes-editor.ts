@@ -10,8 +10,8 @@ import { Biomes } from "@/model/physical/biomes-generator";
 import { States } from "@/model/political/states-generator";
 import { Population } from "@/model/society/population-generator";
 import { getArea, getAreaUnit } from "@/model/units";
-import { Layers } from "@/renderers/layers";
-import { LegendBoxes } from "@/renderers/legend-boxes";
+import { Layers } from "@/renderers/layers/layers";
+import { LegendBoxes } from "@/renderers/layers/legend/legend-boxes";
 import { Csv } from "@/services/io/csv";
 import type { LegendItem } from "@/types/legend";
 import type { PackedGraph } from "@/types/packed-graph";
@@ -223,7 +223,7 @@ function renderDialog(): void {
     if (el.tagName === "FILL-BOX") biomeChangeColor(el as FillBoxElement);
     else if (cl.contains("icon-book")) editBiomeNote(el);
     else if (cl.contains("icon-info-circled")) openWiki(el);
-    else if (cl.contains("icon-trash-empty")) removeCustomBiomeLine(el);
+    else if (cl.contains("icon-trash-empty")) promptBiomeRemoval(el);
     else if (el.closest(".biomeRelief")) editReliefPool(el);
     else if (el.closest(".biomeTypes")) editBiomeTypes(el);
   });
@@ -320,7 +320,7 @@ function biomesEditorAddLines(view: TableView<Biome>, statistics: BiomeStatistic
         <div data-col="population" class="hide"><span data-tip="${populationTip}" class="icon-male"></span><span data-tip="${populationTip}" class="biomePopulation">${si(population)}</span></div>
         ${noteIcon(t("Edit free text notes (legend)"))}
         <span data-col="wiki" data-tip="${t("Open Wikipedia article about the biome")}" class="icon-info-circled pointer"></span>
-        <span data-col="remove" ${!cells ? `data-tip="${t("Remove")}" class="icon-trash-empty"` : ""}></span>
+        <span data-col="remove" ${Biomes.isOnly(i) ? "" : `data-tip="${t("Remove")}" class="icon-trash-empty"`}></span>
       </div>
     `;
   }
@@ -520,16 +520,30 @@ function addCustomBiome(): void {
   biomesTable.refresh();
 }
 
-function removeCustomBiomeLine(el: HTMLElement): void {
-  const line = el.closest<HTMLElement>(".biomes")!;
-  const biome = +line.dataset.id!;
-  try {
+function promptBiomeRemoval(el: HTMLElement): void {
+  const biome = +el.closest<HTMLElement>(".biomes")!.dataset.id!;
+  const cells = biomesCollectStatistics()[biome].cells;
+  if (!cells) {
     Biomes.remove(biome);
-  } catch {
+    refreshBiomesEditor();
     return;
   }
-  currentBiomeStatistics = biomesCollectStatistics();
-  biomesTable.refresh();
+
+  Dialog.confirm({
+    title: t("Remove"),
+    message: [
+      t("Are you sure you want to remove the biome?"),
+      t("Its cells ({{cells}}) will get other biomes by the biome rules", { cells }),
+      t("This action cannot be reverted")
+    ].join("<br>"),
+    confirm: t("Remove"),
+    onConfirm: () => {
+      Biomes.remove(biome);
+      Layers.draw("biomes");
+      regeneratePopulation();
+      if (findEl(dialogId)) refreshBiomesEditor();
+    }
+  });
 }
 
 function downloadBiomesData(): void {

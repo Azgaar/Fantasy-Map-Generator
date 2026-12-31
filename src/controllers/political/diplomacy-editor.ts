@@ -3,7 +3,7 @@ import { type D3DragEvent, drag, select } from "d3";
 import { getInverseRelation, RELATIONS } from "@/data/diplomacy";
 import { Pack } from "@/model/graph/pack-generator";
 import { Events } from "@/model/story/events";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { removeRelationsMark, showRelations } from "@/renderers/overlays/diplomacy";
 import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";

@@ -1,6 +1,6 @@
 // The brush radius circle, drawn on #controls while a brush tool is active
 
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 

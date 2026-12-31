@@ -7,8 +7,8 @@ import { TEXT_CASES } from "@/data/style-choices";
 import { TEXTURES } from "@/data/textures";
 import { Icons } from "@/model/icons";
 import { FORMATS, isLabelStyle } from "@/model/styles/styles-formats";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
-import { getLabelsIndex } from "@/renderers/labels/label-data";
+import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
+import { getLabelsIndex } from "@/renderers/layers/labels/label-data";
 import type { StandardControl, StyleControl } from "@/types/styles";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl, htmlEl } from "@/utils/node-utils";
@@ -119,21 +119,6 @@ const withTip = <T extends HTMLElement>(node: T, tip: string): T => {
 type Slider = HTMLElement & { value: string };
 const sliderOf = (spec: FieldSpec, bounds: Partial<FieldSpec>, value: number, onInput: () => void): Slider =>
   STANDARD_CONTROLS.slider!({ ...spec, kind: "slider", ...bounds }, value, onInput) as Slider;
-
-// translate(x y) scale(s) for the compass rose: a slider per part, the shifts reach across the map
-const transform: ControlFactory = (spec, value, set) => {
-  const match = String(value ?? "").match(/translate\((-?[\d.]+) (-?[\d.]+)\) scale\(([\d.]+)\)/);
-  const emit = () => set(`translate(${x.value} ${y.value}) scale(${scale.value})`);
-  const { width, height } = options.map.graph;
-  const x = sliderOf(spec, { min: 0, max: width, step: 1 }, match ? Number(match[1]) : 80, emit);
-  const y = sliderOf(spec, { min: 0, max: height, step: 1 }, match ? Number(match[2]) : 80, emit);
-  const scale = sliderOf(spec, { min: 0.02, max: 1, step: 0.01 }, match ? Number(match[3]) : 0.25, emit);
-  return rows(
-    withTip(row(t("Shift x"), x), t("Shift by x axis in pixels")),
-    withTip(row(t("Shift y"), y), t("Shift by y axis in pixels")),
-    withTip(row(t("Size"), scale), t("Scale the rose"))
-  );
-};
 
 type LabelStyle = { shadow: string; transform: string; dx: number; dy: number; rest: string[] };
 
@@ -278,7 +263,6 @@ export const CUSTOM_CONTROLS: Record<Exclude<StyleControl, StandardControl>, Con
   font,
   blur,
   dash,
-  transform,
   labelStyle,
   scheme,
   texture,

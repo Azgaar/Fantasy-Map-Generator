@@ -9,12 +9,14 @@ import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { MapEntities } from "@/model/map-entities";
 import { Koppen } from "@/model/physical/climate/koppen";
+import { Plates } from "@/model/physical/tectonics/map-plates";
 import { Development } from "@/model/society/development-generator";
 import { Notes } from "@/model/story/notes";
 import { convertTemperature, getCellPopulation, getFriendlyHeight, getFriendlyPrecipitation } from "@/model/units";
 import { ClimateDisplay } from "@/renderers/climate-display";
-import { goodBadge } from "@/renderers/draw-goods";
-import { Layers } from "@/renderers/layers";
+import { goodBadge } from "@/renderers/layers/draw-goods";
+import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
+import { Layers } from "@/renderers/layers/layers";
 import { isDevelopmentOverlayShown } from "@/renderers/overlays/development-overlay";
 import type { Good } from "@/types/economy";
 import type { Point } from "@/types/global";
@@ -257,8 +259,7 @@ function getEmblemTip(target: SVGElement, parent: SVGElement, event: Event): str
   const element = elements[Number(target.dataset.i)];
   if ((event as MouseEvent).shiftKey) highlightEmblemElement(type, element);
 
-  select(target).raise();
-  select(parent).raise();
+  MapEmblems.raise(type, element.i);
 
   const name = "fullName" in element ? element.fullName || element.name : element.name;
   const emblem =
@@ -400,6 +401,7 @@ function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: b
   if (isDevelopmentOverlayShown() && cells.development?.[cellId]) {
     return developmentTip(cells.development[cellId]);
   }
+  if (Layers.isOn("plates")) return `${t("Plate")} ${Plates.getShown().plateOf[gridCellId] + 1}`;
   if (Layers.isOn("koppen") && isLand) return `${t("Climate")}: ${Koppen.getLabel(Koppen.getClass(cellId))}`;
   if (Layers.isOn("biomes") && isLand) {
     const biomeId = cells.biome[cellId];

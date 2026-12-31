@@ -79,6 +79,7 @@ Terms every `pl.json` string uses the same way. Rules for all catalogs are in
 | folk / organized religion       | religia ludowa / zorganizowana          |                                                   |
 | cult / heresy                   | kult / herezja                          |                                                   |
 | frame / band / trim (map border) | Ramka / Pas / Lamówka | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Ramiona / Linie rumbów / Lilia | |
 
 ## Politics, military, economy
 

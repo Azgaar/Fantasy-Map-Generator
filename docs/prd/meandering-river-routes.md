@@ -160,7 +160,7 @@ Sharp-angle resolution stays disabled for `searoutes` (its existing guard) — t
 
 ### Trade animation integration
 
-[TradeAnimationModule.buildPathResult](../../src/renderers/trade-animation.ts:196) reconstructs an array of cell ids from the A\* result, then maps each cell to a point via `getPoint(cellId)`. Replace that with a call to a shared meander pass:
+[TradeAnimationModule.buildPathResult](../../src/renderers/layers/trade/trade-animation.ts:196) reconstructs an array of cell ids from the A\* result, then maps each cell to a point via `getPoint(cellId)`. Replace that with a call to a shared meander pass:
 
 ```ts
 const anchors = cells.map(cellId => getPoint(cellId));

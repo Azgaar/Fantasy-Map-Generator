@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/renderers/layers", async () => ({
+vi.mock("@/renderers/layers/layers", async () => ({
   Layers: {
-    ...(await import("@/renderers/layers.testing")).layerLookup,
+    ...(await import("@/renderers/layers/layers.testing")).layerLookup,
     show: vi.fn(),
     hide: vi.fn(),
     isOn: () => false
@@ -23,7 +23,7 @@ vi.mock("@/controllers", () => ({
     NotesEditor: { open: vi.fn() }
   }
 }));
-vi.mock("@/renderers/draw-emblems", () => ({ redrawEmblem: vi.fn(), removeEmblem: vi.fn() }));
+vi.mock("@/renderers/layers/emblems/map-emblems", () => ({ MapEmblems: { redraw: vi.fn() } }));
 vi.mock("@/renderers/emblems/renderer", () => ({ EmblemRenderer: { trigger: vi.fn() } }));
 vi.mock("@/renderers/overlays/fogging", () => ({ fog: vi.fn(), unfog: vi.fn() }));
 vi.mock("@/ui/map/highlight", () => ({ highlightElement: vi.fn(), highlightOutline: vi.fn() }));

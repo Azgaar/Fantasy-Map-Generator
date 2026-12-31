@@ -11,8 +11,8 @@ import type {
   ReliefType
 } from "@/model/physical/relief-generator";
 import { Relief } from "@/model/physical/relief-generator";
-import { ReliefIcons } from "@/renderers/icons/relief-icons";
-import { Layers } from "@/renderers/layers";
+import { ReliefIcons } from "@/renderers/layers/icons/relief-icons";
+import { Layers } from "@/renderers/layers/layers";
 import { moveCircle, removeCircle } from "@/renderers/overlays/brush-circle";
 import { Dialog } from "@/ui/dialog/dialog";
 import { getMapPoint, getMapTarget } from "@/ui/map/map-pointer";

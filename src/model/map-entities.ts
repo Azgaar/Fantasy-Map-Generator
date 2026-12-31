@@ -5,7 +5,7 @@ import type { Regiment } from "@/model/political/military-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Dates } from "@/model/story/dates";
 import { Events } from "@/model/story/events";
-import type { LayerId } from "@/renderers/layers";
+import type { LayerId } from "@/renderers/layers/layers";
 import type { Burg } from "@/types/burg";
 import type { Point } from "@/types/global";
 import { t } from "@/utils/i18n";

@@ -1,6 +1,6 @@
 import { hideOptions, toggleOptions } from "@/app/chrome/options-panel";
 import { Controllers } from "@/controllers";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Services } from "@/services";
 import { toggleSaveReminder } from "@/services/autosave";
 import { Dialog } from "@/ui/dialog/dialog";

@@ -1,7 +1,7 @@
 import { Controllers } from "@/controllers";
 import { DEFAULT_RIVER_GROUP } from "@/model/physical/river-generator";
 import { Styles } from "@/model/styles/styles";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";

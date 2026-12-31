@@ -30,6 +30,7 @@ To report a problem or propose a feature, see [Reporting bugs and suggesting ide
 **Terrain**
 [Heightmap customization](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Heightmap-customization) ·
 [Heightmap template editor](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Heightmap-template-editor) ·
+[Tectonics](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Tectonics) ·
 [Heightmap image overlay](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Heightmap-image-overlay) ·
 [River Editor](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/River-Editor) ·
 [Coastline Editor](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Coastline-Editor) ·

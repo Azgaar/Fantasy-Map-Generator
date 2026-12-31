@@ -15,7 +15,7 @@ import {
   getPeople,
   getPrecipitation
 } from "@/model/units";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { frameRegion } from "@/renderers/region";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { ChangeRow, ChartRow, Chat, Choice, Widget } from "@/services/assistant/chats";
@@ -23,8 +23,8 @@ import type { Tool } from "@/services/assistant/provider/answerer";
 import { WIKI_PAGES } from "@/services/assistant/provider/knowledge";
 import { imageBlock, type ToolDefinition, type ToolInput } from "@/services/assistant/provider/providers";
 import { runScript } from "@/services/assistant/provider/runtime";
-import type { Region } from "@/services/io/export";
 import type { Emblem } from "@/types/emblems";
+import type { Region } from "@/types/global";
 import { rn, si } from "@/utils/number-utils";
 import { getBounds } from "@/utils/path-utils";
 import { ProposalCard } from "./proposal-card";

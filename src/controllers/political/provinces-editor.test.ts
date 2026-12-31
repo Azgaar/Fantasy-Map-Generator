@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/renderers/layers", async () => ({
+vi.mock("@/renderers/layers/layers", async () => ({
   Layers: {
-    ...(await import("@/renderers/layers.testing")).layerLookup,
+    ...(await import("@/renderers/layers/layers.testing")).layerLookup,
     show: vi.fn(),
     hide: vi.fn(),
     draw: vi.fn(),
@@ -20,7 +20,7 @@ vi.mock("@/ui/map/annex-mode", () => ({ createAnnexMode: () => ({ toggle: vi.fn(
 vi.mock("@/model/story/notes", () => ({ Notes: {} }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));
 vi.mock("@/model/political/emblems-generator", () => ({ Emblems: {} }));
-vi.mock("@/renderers/draw-emblems", () => ({ redrawEmblem: vi.fn(), redrawEmblems: vi.fn(), removeEmblem: vi.fn() }));
+vi.mock("@/renderers/layers/emblems/map-emblems", () => ({ MapEmblems: { redraw: vi.fn() } }));
 vi.mock("@/renderers/emblems/renderer", () => ({ EmblemRenderer: { trigger: vi.fn() } }));
 vi.mock("@/renderers/overlays/fogging", () => ({ fog: vi.fn(), unfog: vi.fn() }));
 vi.mock("@/ui/map/highlight", () => ({ highlightElement: vi.fn(), highlightOutline: vi.fn() }));
@@ -28,7 +28,7 @@ vi.mock("@/ui/map/highlight", () => ({ highlightElement: vi.fn(), highlightOutli
 import { Meanings } from "@/model/society/names/meanings";
 
 import { Toponyms } from "@/model/society/names/toponyms-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { DIALOGS_MARKUP } from "@/ui/dialog/dialog-testing";
 import { dialogState } from "@/ui/dialog/state";

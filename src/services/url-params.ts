@@ -1,9 +1,9 @@
 // Everything the app reads from, or writes to, its own URL: what to load on start-up, where to focus,
 // and the shareable link. Deep links come from the wiki, from shared maps and from MFCG
-import { leastIndex, select } from "d3";
+import { leastIndex } from "d3";
 import type { GenerationConfig } from "@/app/lifecycle";
 import { registerMap } from "@/model/map-history";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Services } from "@/services";
 import { getRequestedMapSize } from "@/services/map-size";
 import { StylePresetsService } from "@/services/style-presets";
@@ -25,6 +25,7 @@ const searchParams = () => new URL(window.location.href).searchParams;
 /** Decide what to put on screen on start-up: a linked map, a stored map, or a fresh one */
 export async function checkLoadParameters(): Promise<void> {
   const params = searchParams();
+  if (params.get("app") === "obsidian") return Services.Obsidian.start();
 
   // a linked map is generated at the size the link asks for, whatever the window measures
   const size = getRequestedMapSize(params);
@@ -165,18 +166,10 @@ function findBurgForMFCG(params: URLSearchParams): void {
   if (name && name !== "null") burg.name = name;
 
   // highlight the renamed label until the user notices it
-  const label = select(Layers.get("labels").find()).select<SVGTextElement>(
-    `[data-label-type='burg'][data-id='${burgId}']`
-  );
-  if (!label.empty()) {
-    label
-      .text(burg.name ?? "")
-      .classed("drag", true)
-      .on("mouseover", function () {
-        select(this).classed("drag", false);
-        label.on("mouseover", null);
-      });
-  }
+  Layers.draw("labels");
+  const label = Layers.findElement(`burgLabel${burgId}`);
+  label?.classList.add("drag");
+  label?.addEventListener("mouseover", () => label.classList.remove("drag"), { once: true });
 
   Camera.zoomTo(burg.x, burg.y, 8, 1600);
   toast(t("Here stands the glorious city of {{burg}}", { burg: burg.name }), "success");

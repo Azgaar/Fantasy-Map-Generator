@@ -8,8 +8,9 @@ import { Grid } from "@/model/graph/grid-generator";
 import { Options } from "@/model/options/options-model";
 import { Pins } from "@/model/options/pins";
 import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
-import { drawHeights } from "@/renderers/heightmap/draw-heightmap";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
+import { TECTONICS_ID } from "@/model/physical/tectonics/tectonics";
+import { drawHeights } from "@/renderers/layers/heightmap/draw-heightmap";
+import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import type { GridGraph } from "@/types/grid-graph";
 import { App } from "@/ui/app-commands";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -17,6 +18,7 @@ import { checkbox } from "@/ui/elements/checkbox";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { generateSeed } from "@/utils/probability-utils";
+import { TectonicsSection } from "./heightmap/tectonics-section";
 
 const initialSeed = generateSeed();
 type GraphConfig = ReturnType<typeof getGraphConfig>;
@@ -36,7 +38,6 @@ function open(): void {
     "--preview-aspect-ratio",
     `${graphConfig.width}/${graphConfig.height}`
   );
-  redrawAll();
 
   Dialog.open("heightmapSelection", {
     title: t("Select Heightmap"),
@@ -54,10 +55,7 @@ function open(): void {
         onClick: () => {
           const id = getSelected();
           if (!id) return;
-          Options.set(o => (o.generation.template = id));
-          App.syncOptionInputs();
-          Pins.set("template", options.generation.template);
-
+          applySelection(id);
           Dialog.close("heightmapSelection");
         }
       },
@@ -66,10 +64,7 @@ function open(): void {
         onClick: () => {
           const id = getSelected();
           if (!id) return;
-          Options.set(o => (o.generation.template = id));
-          App.syncOptionInputs();
-          Pins.set("template", options.generation.template);
-
+          applySelection(id);
           const seed = getSeed();
           const previewGraph = graph;
           const previewConfig = graphConfig;
@@ -79,6 +74,13 @@ function open(): void {
       }
     ]
   });
+  redrawAll(); // the previews are drawn at their size on screen
+}
+
+function applySelection(id: string): void {
+  Options.set(o => Object.assign(o.generation, { template: id, tectonics: TectonicsSection.getSettings() }));
+  App.syncOptionInputs();
+  Pins.set("template", options.generation.template);
 }
 
 function onClose(): void {
@@ -86,6 +88,7 @@ function onClose(): void {
   findEl("heightmapSelectionStyle")?.remove();
   graph = null;
   graphConfig = null;
+  TectonicsSection.clear();
   HeightmapGenerator.clearData(); // the generator pins the preview graph it last measured
 }
 
@@ -211,6 +214,7 @@ function insertHtml(): void {
 
   const heightmapSelectionHtml = /* html */ `<div id="heightmapSelection" class="dialog stable">
     <div class="heightmap-selection">
+      ${TectonicsSection.getHtml(initialSeed)}
       <section data-tip="${t("Select heightmap template – template provides unique, but similar-looking maps on generation")}">
         <header><h1>${t("Heightmap templates")}</h1></header>
         <div class="heightmap-selection_container"></div>
@@ -249,6 +253,7 @@ function insertHtml(): void {
   const sections = document.getElementsByClassName("heightmap-selection_container");
 
   sections[0].innerHTML = Object.keys(heightmapTemplates)
+    .filter(key => key !== TECTONICS_ID) // has its own section
     .map(key => {
       const name = heightmapTemplates[key].name;
       Math.random = Alea(initialSeed);
@@ -285,8 +290,14 @@ function addListeners(): void {
 
     const id = article.dataset.id;
     if (!id) return;
-    if (target.matches("span.icon-cw")) regeneratePreview(article, id);
+    if (target.matches("span.icon-cw")) regeneratePreview(article);
     setSelected(id);
+  });
+
+  const tectonics = ensureEl("heightmapSelection").querySelector<HTMLElement>(`[data-id="${TECTONICS_ID}"]`)!;
+  TectonicsSection.addListeners(() => {
+    setSelected(TECTONICS_ID);
+    drawPreview(tectonics);
   });
 
   ensureEl("heightmapSelectionRenderOcean").addEventListener("change", redrawAll);
@@ -354,14 +365,21 @@ async function drawPrecreatedHeightmap(id: string): Promise<void> {
   article?.querySelector("img")?.setAttribute("src", dataUrl);
 }
 
-function regeneratePreview(article: HTMLElement, id: string): void {
+function regeneratePreview(article: HTMLElement): void {
   if (!graph) return;
 
   Grid.resetHeights(graph);
-  const seed = generateSeed();
-  article.dataset.seed = seed;
+  article.dataset.seed = generateSeed();
+  drawPreview(article);
+}
+
+function drawPreview({ dataset: { id, seed } }: HTMLElement): void {
+  if (!id || !seed || !graph || !graphConfig) return;
   Math.random = Alea(seed);
-  drawTemplatePreview(id);
+
+  if (id === TECTONICS_ID) TectonicsSection.draw(graph, graphConfig, seed, getHeightmapPreview);
+  else if (id in heightmapTemplates) drawTemplatePreview(id);
+  else drawPrecreatedHeightmap(id);
 }
 
 function redrawAll(): void {
@@ -369,15 +387,7 @@ function redrawAll(): void {
 
   Grid.resetHeights(graph);
   const articles = ensureEl("heightmapSelection").querySelectorAll<HTMLElement>("article");
-  for (const article of articles) {
-    const { id, seed } = article.dataset;
-    if (!id || !seed) continue;
-    Math.random = Alea(seed);
-
-    const isTemplate = id in heightmapTemplates;
-    if (isTemplate) drawTemplatePreview(id);
-    else drawPrecreatedHeightmap(id);
-  }
+  for (const article of articles) drawPreview(article);
 }
 
 function confirmHeightmapEdit(el: HTMLElement): void {
@@ -392,7 +402,7 @@ function confirmHeightmapEdit(el: HTMLElement): void {
   });
 }
 
-function getHeightmapPreview(heights: Uint8Array | null): string {
+function getHeightmapPreview(heights: Uint8Array | null, width?: number): string {
   if (!graph || !graphConfig || !heights?.length) return "";
 
   const scheme = HeightmapColorSchemes.get(ensureEl<HTMLSelectElement>("heightmapSelectionColorScheme").value);
@@ -401,7 +411,8 @@ function getHeightmapPreview(heights: Uint8Array | null): string {
     heights,
     raster: Grid.getRaster(graph, graphConfig.width, graphConfig.height),
     scheme,
-    renderOcean
+    renderOcean,
+    width
   });
   return dataUrl;
 }

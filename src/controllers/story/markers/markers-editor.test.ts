@@ -5,7 +5,7 @@ vi.mock("@/model/icons", () => ({
   Icons: { paint: () => ({ fill: "#000000", stroke: "#000000" }), html: () => "" },
   CustomIcons: { subscribe: vi.fn() }
 }));
-vi.mock("@/renderers/icons/marker-icons", () => ({ MarkerIcons: { redraw: vi.fn(), setEdited: vi.fn() } }));
+vi.mock("@/renderers/layers/icons/marker-icons", () => ({ MarkerIcons: { redraw: vi.fn(), setEdited: vi.fn() } }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));
 vi.mock("@/ui/dialog/dialog-helpers", async importActual => ({
   noteButton: (await importActual<typeof import("@/ui/dialog/dialog-helpers")>()).noteButton,

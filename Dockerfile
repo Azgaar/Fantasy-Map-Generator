@@ -12,6 +12,10 @@ RUN npm ci
 # Copy source code
 COPY ./src ./src
 COPY ./public ./public
+# Bundled via ?raw imports and the latest-update plugin
+COPY ./docs ./docs
+COPY ./obsidian-plugin ./obsidian-plugin
+COPY ./scripts ./scripts
 COPY tsconfig.json .
 COPY vite.config.ts .
 

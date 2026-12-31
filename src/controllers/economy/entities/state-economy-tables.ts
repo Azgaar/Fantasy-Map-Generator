@@ -2,7 +2,7 @@ import { Accounts } from "@/model/economy/accounts";
 import { Goods } from "@/model/economy/goods-generator";
 import { Prosperity } from "@/model/economy/prosperity";
 import { formatPrice } from "@/model/units";
-import { goodBadge } from "@/renderers/draw-goods";
+import { goodBadge } from "@/renderers/layers/draw-goods";
 import { Csv } from "@/services/io/csv";
 import { Dialog } from "@/ui/dialog/dialog";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";

@@ -1,7 +1,7 @@
-// The Heightmap Move tool's selection on #controls: border, marquee and the floating copy being dragged
+// The Heightmap Move tool's selection on #controls: border, marquee and the floating copy being dragged. The Submap and Transform tools outline the new map with the marquee
 
 import { Grid } from "@/model/graph/grid-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import type { Point } from "@/types/global";
 import { addStyle } from "@/utils/node-utils";
 
@@ -10,9 +10,10 @@ const GROUP_ID = "cellSelection";
 
 const CSS = /* css */ `
   #cellSelection { pointer-events: none; }
-  #cellSelection .ants, #cellSelection .halo { fill: none; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  #cellSelection .dashes, #cellSelection .halo { fill: none; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
   #cellSelection .halo { stroke: #fff; }
-  #cellSelection .ants { stroke: #000; stroke-dasharray: 4 4; animation: cell-selection-ants 0.5s linear infinite; }
+  #cellSelection .dashes { stroke: #000; stroke-dasharray: 4 4; }
+  #cellSelection .ants { animation: cell-selection-ants 0.5s linear infinite; }
   #cellSelection .hole { fill: #000; fill-opacity: 0.3; }
   @keyframes cell-selection-ants { to { stroke-dashoffset: -8; } }
 `;
@@ -34,9 +35,12 @@ function create<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<stri
 }
 
 /** a dashed outline over a white halo, so it reads on any color */
-function createOutline(d: string): DocumentFragment {
+function createOutline(d: string, animated = true): DocumentFragment {
   const outline = document.createDocumentFragment();
-  outline.append(create("path", { class: "halo", d }), create("path", { class: "ants", d }));
+  outline.append(
+    create("path", { class: "halo", d }),
+    create("path", { class: animated ? "dashes ants" : "dashes", d })
+  );
   return outline;
 }
 
@@ -68,11 +72,11 @@ export function drawSelection(cells: number[]): void {
   if (cells.length) group.append(createOutline(getBorderPath(cells)));
 }
 
-/** the rectangle or lasso being drawn */
-export function drawMarquee(polygon: Point[]): void {
+/** the rectangle or lasso being drawn; an animated one redraws the map in every frame, so one that stays should not be */
+export function drawMarquee(polygon: Point[], animated = true): void {
   const group = getGroup();
   if (!group) return;
-  group.replaceChildren(createOutline(`M${polygon.join("L")}Z`));
+  group.replaceChildren(createOutline(`M${polygon.join("L")}Z`, animated));
 }
 
 /** the selected cells lifted off the map: the area they leave shaded when cut, a copy over it to drag */

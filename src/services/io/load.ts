@@ -12,15 +12,15 @@ import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Journeys } from "@/model/story/journeys/journeys-generator";
 import { Styles } from "@/model/styles/styles";
-import { applyVignetteOptions } from "@/renderers/draw-vignette";
-import { zonesFilter } from "@/renderers/draw-zones";
-import { FlowAnimation } from "@/renderers/flow/flow-animation";
 import { Hatches } from "@/renderers/hatches";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
-import { Layers } from "@/renderers/layers";
+import { applyVignetteOptions } from "@/renderers/layers/draw-vignette";
+import { zonesFilter } from "@/renderers/layers/draw-zones";
+import { FlowAnimation } from "@/renderers/layers/flow/flow-animation";
+import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
+import { Layers } from "@/renderers/layers/layers";
+import { TradeMarkers } from "@/renderers/layers/trade/trade-markers";
 import { MapPerformance } from "@/renderers/performance";
 import { StyleWriter } from "@/renderers/style-writer";
-import { TradeAnimation } from "@/renderers/trade-animation";
 import { undraw } from "@/renderers/undraw";
 import { Services } from "@/services";
 import { declareFont, fonts } from "@/services/fonts";
@@ -313,6 +313,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     grid.cells.f = Uint16Array.from(data[9].split(","), Number);
     grid.cells.t = Int8Array.from(data[10].split(","), Number);
     grid.cells.temp = Int8Array.from(data[11].split(","), Number);
+    if (data[57]) grid.cells.plate = Uint8Array.from(data[57].split(","), Number); // Plates estimates the missing ones
     const coastlineRepairs = MapRepair.repairCoastline();
     Pack.generate();
     Features.markupPack();
@@ -376,7 +377,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     Goods.sync();
     Markets.sync();
     Routes.sync();
-    TradeAnimation.sync();
+    TradeMarkers.clear();
     FlowAnimation.keepOnly(Layers.state.active);
     Journeys.sync();
 

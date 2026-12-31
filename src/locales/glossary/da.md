@@ -56,6 +56,7 @@ Terms every `da.json` string uses the same way. Rules for all catalogs are in
 | submap                          | delkort                          |                                               |
 | neutrals / wildlands            | not translated                   | map content                                   |
 | frame / band / trim (map border) | Ramme / Bånd / Kantbort | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Spidser / Kompaslinjer / Fransk lilje | |
 
 ## Politics, military, economy
 

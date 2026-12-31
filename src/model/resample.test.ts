@@ -62,3 +62,36 @@ it("fills a wider extent beyond the old map with sea, keeping the old land", () 
     vi.unstubAllGlobals();
   }
 });
+
+it("turns the plate drifts with a mirrored map", () => {
+  options = Options.getDefaultOptions();
+  options.map.graph = { width: 400, height: 300, points: 500, sampling: "square", jitter: 0.9 };
+  options.generation.graph.density = 1;
+  const parent = Grid.generate("old");
+  parent.cells.h.fill(50);
+  parent.cells.temp = new Int8Array(parent.points.length);
+  parent.cells.prec = new Uint8Array(parent.points.length);
+  parent.cells.plate = Uint8Array.from(parent.points, ([x]) => (x < 200 ? 0 : 1));
+  parent.plates = [
+    { angle: 0, speed: 1 },
+    { angle: Math.PI / 2, speed: 0.5 }
+  ];
+  const points = parent.points.map(([x, y]) => [x, y]);
+  vi.stubGlobal("grid", parent);
+  vi.stubGlobal("pack", { cells: { p: points, g: points.map((_, i) => i) }, rivers: [] });
+  Object.assign(Features, {
+    markupGrid: () => {
+      throw new Error("stop after resampling");
+    }
+  });
+  const mirror = (x: number, y: number): [number, number] => [400 - x, y];
+
+  try {
+    expect(() => Resampler.process({ projection: mirror, inverse: mirror, scale: 1 })).toThrow("stop after resampling");
+    expect(Math.cos(grid.plates![0].angle)).toBeCloseTo(-1);
+    expect(Math.sin(grid.plates![1].angle)).toBeCloseTo(1);
+    expect(grid.cells.plate![Grid.findCell(350, 150)]).toBe(0);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

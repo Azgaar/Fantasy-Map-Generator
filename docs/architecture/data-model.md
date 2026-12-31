@@ -57,11 +57,12 @@ Features represent separate locked areas like islands, lakes and oceans.
 
 ### Grid object
 
+- `grid.plates`: `object[]` - tectonic plates, optional. Each has `angle` - drift direction in radians, and `speed` - `0-1`
 - `grid.features`: `object[]` - array containing objects for all enclosed entities of original graph: islands, lakes and oceans. Feature object structure:
 - - `i`: `number` - feature id starting from `1`
 - - `land`: `boolean` - `true` if feature is land (height >= `20`)
 - - `border`: `boolean` - `true` if feature touches map border (used to separate lakes from oceans)
-- - `type`: `string` - feature type, can be `ocean`, `island` or `lake
+- - `type`: `string` - feature type, can be `ocean`, `island` or `lake`
 
 ### Pack object
 
@@ -79,7 +80,7 @@ Features represent separate locked areas like islands, lakes and oceans.
 - - `name`: `string` - generated for every feature. Islands are named in the base of the culture on their first land cell and lakes on a shore cell; see [semantic names](../domain/semantic-names.md). Oceans belong to no culture: their meaning is a describing word or the map side they lie on, said in Human Generic (_Misty_, _West_); the subtype noun is shown separately. Any feature can be renamed in the Features Overview. Empty shows as _Unnamed_
 - - `note`: `string` - optional. The user's note (legend) about the feature, as html. Removed with it
 - - `meaning`: `object` - what an island's or a lake's name says. Optional. See [Name meanings](#name-meanings)
-- - `flux`, `evaporation`: `number` - a lake's water supply and its evaporation, in `prec` units (100 mm a year) summed over cells. The supply is the rain on the lake and the runoff of its shores and inlets: rain less what land evaporates (Fu's form of the Budyko curve), so dry land feeds a lake little while its rivers, which carry all the rain, stay as they are. A lake gets an outlet when its supply exceeds evaporation and it is not in a deep depression; without one it is `salt`, or `dry` when evaporation is over 4 times the supply. Lakes only
+- - `flux`, `evaporation`: `number` - a lake's water supply and its evaporation, in `prec` units (100 mm a year) summed over cells. The supply is the rain on the lake and the runoff of its shores and inlets: rain less what land evaporates (Fu's form of the Budyko curve), so dry land feeds a lake little while its rivers, which carry a fixed share of the rain (`RAIN_SHARE`), stay as they are. A lake gets an outlet when its supply exceeds evaporation and it is not in a deep depression; without one it is `salt`, or `dry` when evaporation is over 4 times the supply. Lakes only
 - - `coastline`: `object` - optional. The feature's own coastline settings (same shape as `options.map.coastline`), set in the Coastline Editor; the map-level settings no longer apply to it. Islands and lakes only
 
 ## Specific cells data
@@ -93,6 +94,7 @@ World data is mainly stored in typed arrays within `cells` object in both `grid`
 - `grid.cells.t`: `number[]` - [distance field](https://prideout.net/blog/distance_fields/) from water level. `1, 2, ...` - land cells, `-1, -2, ...` - water cells, `0` - unmarked cell. `Uint8Array`
 - `grid.cells.temp`: `number[]` - cells annual mean temperature in Celsius. `Int8Array`
 - `grid.cells.prec`: `number[]` - cells annual precipitation in units of 100 mm. `Uint8Array`. The climate of a date, winds and currents are not stored: `Climate` derives them from `options.map.climate`, see [climate](../prd/climate.md)
+- `grid.cells.plate`: `number[]` - indexes in `grid.plates`, optional as they are. `Uint8Array`
 
 ### Pack object
 
@@ -599,7 +601,7 @@ A journey segment is one leg: a stretch of travel, or a halt:
 
 ## Legends
 
-The legend boxes shown on the map are stored in `pack.legends: Legend[]`, in display order. A generated map has none. Where a box sits on the canvas is the viewer's own (`legendPositions`), not map data. Object structure:
+The legend boxes shown on the map are stored in `pack.legends: Legend[]`, in display order. A generated map has none. Where a box sits on the canvas is the viewer's own (`options.app.legends`), not map data. Object structure:
 
 - `name`: `string` - box title, unique among the boxes. Editors address their box by it
 - `items`: `[id, color, label][]` - the rows, each a swatch color and its label

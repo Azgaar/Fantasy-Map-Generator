@@ -3,7 +3,7 @@ import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
 import { Icons } from "@/model/icons";
 import { formatPrice } from "@/model/units";
-import { goodBadge } from "@/renderers/draw-goods";
+import { goodBadge } from "@/renderers/layers/draw-goods";
 import { Csv } from "@/services/io/csv";
 import type { Deal, Good } from "@/types/economy";
 import { Dialog } from "@/ui/dialog/dialog";

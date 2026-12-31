@@ -76,6 +76,7 @@ Terms every `be.json` string uses the same way. Rules for all catalogs are in
 | folk / organized religion     | народная / арганізаваная рэлігія   |                                                       |
 | cult / heresy                 | культ / ерась                      |                                                       |
 | frame / band / trim (map border) | Рамка / Паласа / Кант | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Прамяні / Лініі румбаў / Лілея | |
 
 ## Politics, military, economy
 

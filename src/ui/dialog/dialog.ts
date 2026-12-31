@@ -36,7 +36,7 @@ type DialogOptions = {
   closeOnEscape?: boolean;
   persistent?: boolean; // hidden on close instead of removed, for markup built once
   rememberPosition?: boolean; // false for message windows reused by unrelated callers
-  beforeClose?: () => boolean | undefined;
+  beforeClose?: (byUser: boolean) => boolean | undefined; // `byUser` is false when closed along with others
   onClose?: () => void;
   onResize?: () => void;
   onRefresh?: () => void; // brings the content up to date after the map data changed
@@ -132,9 +132,9 @@ class DialogManager {
   }
 
   /** Close the dialog unless its `beforeClose` vetoes; a non-persistent dialog is removed with its content */
-  close(id: string): void {
+  close(id: string, byUser = true): void {
     const instance = this.#get(id);
-    if (!instance || instance.options.beforeClose?.() === false) return;
+    if (!instance || instance.options.beforeClose?.(byUser) === false) return;
     const { window: element, content, options, overlay, opener } = instance;
 
     overlay?.remove();
@@ -159,7 +159,7 @@ class DialogManager {
       if (byEscape && options.closeOnEscape === false) continue;
       if (keepMessages && content.classList.contains("message")) continue;
       if (!minimized && element.classList.contains("dialog-minimized")) continue;
-      this.close(id);
+      this.close(id, false);
     }
   }
 

@@ -8,8 +8,8 @@ import { toggleAssistant } from "@/ui/assistant-bubble";
 import { Dialog } from "@/ui/dialog/dialog";
 import { Camera } from "@/ui/map/camera";
 
-vi.mock("@/renderers/layers", async () => ({
-  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, draw: vi.fn() }
+vi.mock("@/renderers/layers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers/layers.testing")).layerLookup, draw: vi.fn() }
 }));
 vi.mock("@/ui/map/camera", () => ({
   Camera: { constrain: vi.fn(), setScale: vi.fn(), setTranslateExtent: vi.fn(), setScaleExtent: vi.fn() }
@@ -109,12 +109,12 @@ describe("options tab bindings", () => {
   });
 
   it("writes and pins the heightmap controls outside the tab", () => {
-    const inputs = document.querySelectorAll<HTMLInputElement>('[data-option="resolveDepressionsSteps"]');
-    edit(inputs[1], "300", "change");
+    const inputs = document.querySelectorAll<HTMLInputElement>('[data-option="lakeElevationLimit"]');
+    edit(inputs[1], "30", "change");
 
-    expect(options.generation.resolveDepressionsSteps).toBe(300);
-    expect(inputs[0].value).toBe("300");
-    expect(Pins.valueOr("resolveDepressionsSteps", 0)).toBe(300);
+    expect(options.generation.lakeElevationLimit).toBe(30);
+    expect(inputs[0].value).toBe("30");
+    expect(Pins.valueOr("lakeElevationLimit", 0)).toBe(30);
   });
 
   it("handles the slider's forwarded event once and persists its final value", () => {

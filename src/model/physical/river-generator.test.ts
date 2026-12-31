@@ -187,7 +187,7 @@ describe("RiverModule.syncCells", () => {
     Rivers.syncCells(river);
 
     expect([...pack.cells.r]).toEqual([1, 0, 1, 1, 2]);
-    expect([...pack.cells.fl]).toEqual([120, 5, 200, 120, 300]);
+    expect([...pack.cells.fl]).toEqual([120, 3, 200, 120, 300]);
   });
 });
 

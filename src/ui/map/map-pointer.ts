@@ -1,4 +1,4 @@
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
 import { ensureEl, getPointer } from "@/utils/node-utils";

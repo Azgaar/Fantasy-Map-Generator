@@ -5,9 +5,9 @@ import { Options } from "@/model/options/options-model";
 import { Military } from "@/model/political/military-generator";
 import { FOOT_SPEED, getDefaultMilitaryUnits, getUnitPower } from "@/model/political/military-units";
 import { convertSpeed, formatLength, getLengthUnits, getSpeedUnit } from "@/model/units";
-import { stateEmblemIcon } from "@/renderers/draw-emblems";
-import { goodBadge } from "@/renderers/draw-goods";
-import { Layers } from "@/renderers/layers";
+import { EmblemRenderer } from "@/renderers/emblems/renderer";
+import { goodBadge } from "@/renderers/layers/draw-goods";
+import { Layers } from "@/renderers/layers/layers";
 import type { Good } from "@/types/economy";
 import type { MilitaryUnit } from "@/types/military";
 import { App } from "@/ui/app-commands";
@@ -292,7 +292,7 @@ function onCellClick(event: Event): void {
       allowed: row.unit[type] ?? [],
       badge:
         type === "states"
-          ? item => `<span style="color:${escapeHtml(item.color ?? "")}">⬤</span>${stateEmblemIcon(item.i)}`
+          ? item => `<span style="color:${escapeHtml(item.color ?? "")}">⬤</span>${EmblemRenderer.getStateIcon(item.i)}`
           : undefined,
       onApply: allowed => updateUnit(row, { [type]: allowed })
     });
@@ -396,7 +396,7 @@ function getValueTip(tips: ReturnType<typeof getTips>, key: NumberField, value: 
 
 const getLimitText = (allowed: number[] | undefined, type: Limit): string => {
   if (!allowed?.length) return `<span class="unset" style="color: #999999">${t("all")}</span>`;
-  return type === "states" ? allowed.map(stateEmblemIcon).join("") : String(allowed.length);
+  return type === "states" ? allowed.map(i => EmblemRenderer.getStateIcon(i)).join("") : String(allowed.length);
 };
 
 const getGoodBadge = (good: Good): string =>

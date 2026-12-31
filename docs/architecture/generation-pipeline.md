@@ -59,6 +59,18 @@ map implicitly. A grid explicitly selected in the heightmap gallery is used as s
 heights cleared before terrain generation. The map and its era are named in the `lore` step, in the
 bases the cultures use; a pinned name stays.
 
+The `heightmap` step runs a template, reads a precreated image, or builds the terrain from tectonic
+plates ([`tectonics/`](../../src/model/physical/tectonics/tectonics.ts)): plates carry continents
+grown from crust blocks, their borders raise ranges, arcs and rifts, and rivers erode the result. It
+is a pure function of the graph, the seed and `options.generation.tectonics`, where `null` lets the
+seed roll the settings and `customPlates` replaces the rolled plates.
+Random maps pick it and the templates by the chances in [`heightmap-templates.ts`](../../src/data/heightmap-templates.ts).
+
+Volcanoes, hot springs, faults, earthquakes and tsunamis are placed by plate borders. The tectonic
+heightmap leaves its plates with the grid; for any other one
+[`Plates`](../../src/model/physical/tectonics/map-plates.ts) estimates them on the first need.
+Edited plates ([`PlateDraft`](../../src/model/physical/tectonics/plate-draft.ts)) reshape the heights the map has.
+
 `generate(config)` in `app/lifecycle.ts` resolves what the pipeline doesn't own (`setSeed`, `Options.randomize`, `applyGraphSize`), calls `await GenerationPipeline.run({graph})`, then registers the map (`registerMap` logs its summary and fires `map:generated`,
 `TOTAL` timing) or shows the generation error dialog.
 
@@ -226,7 +238,8 @@ and each one is a site that can silently fall behind when a generation step is a
 - **Centers**: states and provinces center on their capital. One whose capital left the map takes its
   most populous burg as the new capital. A state with no burg left founds one at its center; a province
   with none keeps its center while it is its own, else moves to its pole. Cultures and religions
-  keep their origin while it is land on the map. An entity left without cells is removed.
+  keep their origin while it is land on the map. An entity left without cells is removed, but a culture
+  or religion that held none before stays, its origin moved to the nearest land if it is not on land.
 - **Paths**: route and journey points keep the cell they were routed through while it is under or next
   to the point, else they take the cell under it. Where two consecutive cells are no longer neighbors,
   the cells between are filled in, on the line the path is drawn along where it crosses them. Rivers keep

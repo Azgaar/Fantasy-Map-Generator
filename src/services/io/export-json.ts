@@ -1,6 +1,7 @@
 import { mapHistory } from "@/model/map-history";
 import { Climate } from "@/model/physical/climate/climate";
 import { Koppen } from "@/model/physical/climate/koppen";
+import { Plates } from "@/model/physical/tectonics/map-plates";
 import { NameBases } from "@/model/society/names/name-bases";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
@@ -229,6 +230,7 @@ function getGridCellsData() {
     temp: Array.from(grid.cells.temp),
     prec: Array.from(grid.cells.prec)
   };
+  const { plateOf, plates } = Plates.get();
   const getMonths = Climate.getMonthsReader();
 
   const gridData = {
@@ -244,6 +246,7 @@ function getGridCellsData() {
         h: dataArrays.h[cellId],
         temp: dataArrays.temp[cellId],
         prec: dataArrays.prec[cellId],
+        plate: plateOf[cellId],
         // the twelve months the Köppen class is told from, °C and mm: derived, never stored
         monthTemp: temperature.map(value => rn(value, 1)),
         monthPrec: precipitation.map(value => rn(value, 1))
@@ -262,7 +265,8 @@ function getGridCellsData() {
     points: grid.points,
     boundary: grid.boundary,
     seed: options.map.seed,
-    features: pack.features
+    features: pack.features,
+    plates
   };
   return gridData;
 }

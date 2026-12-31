@@ -4,6 +4,8 @@ import { Production } from "@/model/economy/production-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Features } from "@/model/physical/features-generator";
 import { Rivers } from "@/model/physical/river-generator";
+import { Cultures } from "@/model/society/cultures-generator";
+import { Religions } from "@/model/society/religions-generator";
 import { Events } from "@/model/story/events";
 import type { IntegrityRule } from "./map-integrity";
 import { circle, generateMap, living, newViolations, riskEdit, violations } from "./real-map.testing";
@@ -244,8 +246,12 @@ describe("Submap and Transform", () => {
     await generateMap({ seed: "transform-roads" });
     const mirror: Projection = (x, y) => [width - x, y];
     resample(mirror, mirror, 1);
-    for (const burg of living(pack.burgs))
-      expect(Object.keys(pack.cells.routes[burg.cell] ?? {}).length).toBeGreaterThan(0);
+    const { f, routes } = pack.cells;
+    const burgs = living(pack.burgs);
+    for (const burg of burgs) {
+      const isAlone = !burgs.some(other => other !== burg && f[other.cell] === f[burg.cell]); // on an islet cut off by the new cells
+      if (!isAlone) expect(Object.keys(routes[burg.cell] ?? {}).length).toBeGreaterThan(0);
+    }
     for (const state of living(pack.states))
       for (const regiment of state.military ?? [])
         if (!regiment.n) expect(pack.cells.h[regiment.cell]).toBeGreaterThanOrEqual(20);
@@ -280,6 +286,38 @@ describe("Submap and Transform", () => {
     expect(newViolations(before)).toEqual([]);
     expect(pack.burgs[burg.i].x).toBeCloseTo(width - x - 20, 2);
     expect(pack.burgs[burg.i].y).toBeCloseTo(y, 2);
+  });
+
+  it("keeps cultures and religions that held no land, and removes those that lost it", async () => {
+    await generateMap({ seed: "transform-landless" });
+    const shift = 300; // the west of the map goes off its edge
+    const { cells } = pack;
+    const land = Array.from(cells.i).filter(cell => cells.h[cell] >= 20);
+    const west = land.find(cell => cells.p[cell][0] < shift - 50)!;
+    const east = land.findLast(cell => cells.p[cell][0] > shift + 50)!;
+    const landless = [west, east].map(cell => {
+      const [culture, religion] = [Cultures.add(...cells.p[cell]), Religions.add(...cells.p[cell])];
+      cells.religion[cell] = 0;
+      pack.cultures[culture].lock = true;
+      return { culture, religion };
+    });
+    const lost = Cultures.add(...cells.p[land.find(cell => cell !== west && cells.p[cell][0] < shift - 50)!]);
+    cells.culture[pack.cultures[lost].center!] = lost;
+    const before = violations();
+
+    resample(
+      (x, y) => [x - shift, y],
+      (x, y) => [x + shift, y],
+      1
+    );
+
+    for (const { culture, religion } of landless) {
+      expect(pack.cultures[culture]).toMatchObject({ i: culture, lock: true });
+      expect(pack.cultures[culture].removed).toBeFalsy();
+      expect(pack.religions[religion].removed).toBeFalsy();
+    }
+    expect(pack.cultures[lost].removed).toBe(true);
+    expect(newViolations(before)).toEqual([]); // their origins are land on the new map
   });
 
   it("a rotated transform keeps route and journey paths continuous", async () => {

@@ -1,13 +1,14 @@
 import { STYLE_PRESET_LABELS } from "@/data/id-labels";
 import { Labels } from "@/model/annotations/labels-generator";
 import { Routes } from "@/model/economy/routes-generator";
+import { MapFrames } from "@/model/map-frames";
 import { Options } from "@/model/options/options-model";
 import { Lakes } from "@/model/physical/lakes";
 import { Rivers } from "@/model/physical/river-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Styles } from "@/model/styles/styles";
-import { applyVignetteOptions } from "@/renderers/draw-vignette";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
+import { applyVignetteOptions } from "@/renderers/layers/draw-vignette";
+import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
 import { StyleWriter } from "@/renderers/style-writer";
 import { StylesUpdate } from "@/services/migrations/styles-update";
 import { VERSION } from "@/services/versioning";
@@ -135,9 +136,8 @@ function apply(presetJson: unknown): void {
     return;
   }
 
-  const { text } = styles.frame.groups.title.options; // the map's own words, not a part of the look
+  MapFrames.keepTitle(parsed);
   Styles.set(parsed);
-  styles.frame.groups.title.options.text = text;
   ensureGroupStyles();
   applied = JSON.stringify(styles);
 

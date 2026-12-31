@@ -4,7 +4,7 @@ import { MapRestoration } from "@/model/map-restoration";
 import { Options } from "@/model/options/options-model";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Resample } from "@/model/resample";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { undraw } from "@/renderers/undraw";
 import { viewport } from "@/renderers/viewport/viewport";
 import { App } from "@/ui/app-commands";
@@ -18,15 +18,24 @@ import { sentences, t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { ensureEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
+import type { Box } from "@/utils/path-utils";
+import { drawPreview, pickArea, renderIntro, renderPreview, showNewMap, stopPicking } from "./new-map";
+
+type Region = { x0: number; y0: number; scale: number };
+
+let area: Box | null = null; // the box drawn, in map units; what is on screen when none
+let stopFollowing: (() => void) | null = null;
 
 function open(): void {
+  Dialog.closeAll(".stable", { minimized: true });
   renderDialog();
   addListeners();
+  showSubmap();
+  void drawPreview();
 
   Dialog.open("submapTool", {
     title: t("Create Submap"),
-    width: "32em",
-    position: { my: "center", at: "center", of: "svg" },
+    position: { my: "right top", at: "right-10 top+10", of: "svg" },
     onClose: cleanup,
     buttons: [
       {
@@ -53,10 +62,8 @@ function renderDialog(): void {
   const cells = POINTS_BY_DENSITY[+pointsValue];
 
   const html = /* html */ `<div id="submapTool" class="dialog">
-    <p style="font-weight: bold">
-      ${t("This operation is destructive and irreversible. It will create a completely new map based on the current one. Don't forget to save the .map file to your machine first!")}
-    </p>
-    <div style="display: flex; flex-direction: column; gap: 0.5em">
+    ${renderIntro()}
+    <div style="display: flex; flex-direction: column; gap: 0.5em; padding-bottom: 0.5em">
       <div data-tip="${t("Set points (cells) number of the submap")}" style="display: flex; gap: 1em">
         <div>${t("Points number")}</div>
         <div>
@@ -68,15 +75,24 @@ function renderDialog(): void {
         ${checkbox("submapRescaleBurgStyles", t("Rescale burg styles"), "checked")}
       </div>
     </div>
+    ${renderPreview()}
   </div>`;
   ensureEl("dialogs").insertAdjacentHTML("beforeend", html);
 }
 
 function addListeners(): void {
   ensureEl<HTMLInputElement>("submapPointsInput").oninput = handlePointsInput;
+  pickArea(picked => {
+    area = picked;
+    showSubmap();
+  });
+  stopFollowing = Camera.onMove(showSubmap);
 }
 
 function cleanup(): void {
+  stopFollowing?.();
+  stopPicking();
+  area = null;
   Dialog.destroy("submapTool");
 }
 
@@ -87,10 +103,15 @@ function handlePointsInput(e: Event): void {
   output.style.color = cellsDensityColor(cells);
 }
 
+function showSubmap(): void {
+  const { width, height } = options.map.graph;
+  showNewMap({ width, height, ...getProjection(getRegion()) });
+}
+
 function generateSubmap(): void {
   log.group("generateSubmap");
 
-  const { x0, y0, scale } = getSubmapRegion();
+  const { x0, y0, scale } = getRegion();
   try {
     MapRestoration.transaction(() => {
       recalculateMapSize(x0, y0, scale);
@@ -99,14 +120,11 @@ function generateSubmap(): void {
       const globalPointsValue = String(options.generation.graph.density);
       if (submapPointsValue !== globalPointsValue) App.changeCellsDensity(+submapPointsValue);
 
-      const projection = (x: number, y: number): [number, number] => [(x - x0) * scale, (y - y0) * scale];
-      const inverse = (x: number, y: number): [number, number] => [x / scale + x0, y / scale + y0];
-
       applyGraphSize();
       fitMapToScreen();
       Camera.reset(0);
       undraw();
-      Resample.process({ projection, inverse, scale });
+      Resample.process({ ...getProjection({ x0, y0, scale }), scale });
     });
   } catch (error) {
     log.error(error);
@@ -125,21 +143,28 @@ function generateSubmap(): void {
 }
 
 /**
- * The part of the map that becomes the submap: what is on screen, widened along one axis to the canvas
- * proportions and kept inside the map. `scale` is the parent-to-submap factor, as the canvas is kept
+ * The part of the map that becomes the submap: the area drawn or what is on screen, widened along one axis to the
+ * canvas proportions and kept inside the map. `scale` is the parent-to-submap factor, as the canvas is kept
  */
-function getSubmapRegion(): { x0: number; y0: number; scale: number } {
+function getRegion(): Region {
   const { width, height } = options.map.graph;
-  const { x, y, scale: zoom, inset } = viewport;
-  const visibleWidth = (viewport.width - inset * 2) / zoom;
-  const visibleHeight = (viewport.height - inset * 2) / zoom;
-  const scale = Math.min(width / visibleWidth, height / visibleHeight);
+  const { min, max } = options.app.zoomExtent;
+  const [left, top, right, bottom] = area ?? getVisibleArea();
 
-  const regionWidth = width / scale;
-  const regionHeight = height / scale;
-  const x0 = minmax((inset - x) / zoom - (regionWidth - visibleWidth) / 2, 0, width - regionWidth);
-  const y0 = minmax((inset - y) / zoom - (regionHeight - visibleHeight) / 2, 0, height - regionHeight);
-  return { x0, y0, scale };
+  const scale = Math.min(width / (right - left), height / (bottom - top), max / min); // not over the deepest zoom
+  const getStart = (middle: number, size: number) => minmax(middle - size / scale / 2, 0, size - size / scale);
+  return { x0: getStart((left + right) / 2, width), y0: getStart((top + bottom) / 2, height), scale };
+}
+
+function getVisibleArea(): Box {
+  const { width, height, inset } = viewport;
+  return [...viewport.toMapPoint(inset, inset), ...viewport.toMapPoint(width - inset, height - inset)];
+}
+
+function getProjection({ x0, y0, scale }: Region) {
+  const projection = (x: number, y: number): [number, number] => [(x - x0) * scale, (y - y0) * scale];
+  const inverse = (x: number, y: number): [number, number] => [x / scale + x0, y / scale + y0];
+  return { projection, inverse };
 }
 
 function recalculateMapSize(x0: number, y0: number, scale: number): void {

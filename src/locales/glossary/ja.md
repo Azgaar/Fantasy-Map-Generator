@@ -73,6 +73,7 @@ Terms every `ja.json` string uses the same way. Rules for all catalogs are in
 | folk / organized religion     | 民間信仰 / 組織宗教       |                                                   |
 | cult / heresy                 | カルト / 異端             |                                                   |
 | frame / band / trim (map border) | 枠 / 帯 / 縁飾り | |
+| points / rhumb lines / fleur-de-lis (compass rose) | 尖端 / 航程線 / 百合の紋章 | |
 
 ## Politics, military, economy
 

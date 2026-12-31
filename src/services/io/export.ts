@@ -5,19 +5,21 @@ import { type IconSetId, IconSets } from "@/model/icon-sets";
 import { Icons } from "@/model/icons";
 import { Rivers } from "@/model/physical/river-generator";
 import { getCellPopulation, getFriendlyHeight } from "@/model/units";
-import { renderEmblemDefinitions } from "@/renderers/draw-emblems";
-import { drawFlowLines } from "@/renderers/draw-flows";
-import { drawScaleBar } from "@/renderers/draw-scalebar";
 import { FeatureMasks } from "@/renderers/feature-masks";
-import { drawFrame, getFrameCover } from "@/renderers/frame/draw-frame";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
-import { Layers } from "@/renderers/layers";
+import { CompassView } from "@/renderers/layers/draw-compass";
+import { drawFlowLines } from "@/renderers/layers/draw-flows";
+import { drawScaleBar } from "@/renderers/layers/draw-scalebar";
+import { sizeHalo } from "@/renderers/layers/draw-states";
+import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
+import { FrameView } from "@/renderers/layers/frame/draw-frame";
+import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
+import { Layers } from "@/renderers/layers/layers";
 import { type View, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
-import type { Point } from "@/types/global";
+import type { Point, Region } from "@/types/global";
 import { showError } from "@/ui/error-dialog";
 import { toast } from "@/ui/toasts";
 import { unique } from "@/utils/array-utils";
@@ -25,7 +27,7 @@ import { getCoordinates } from "@/utils/common-utils";
 import { downloadFile, getBase64 } from "@/utils/file-utils";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
-import { ensureEl, findEl } from "@/utils/node-utils";
+import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { getIsolines } from "@/utils/path-utils";
 import { errorText } from "@/utils/string-utils";
@@ -54,16 +56,6 @@ interface GetMapURLOptions {
   region?: Region;
   hidden?: string; // selector of what to leave out
   noViewbox?: boolean; // accepted by some callers (view-3d); currently unused here
-}
-
-/** A map-space box drawn into an image of the given pixel size */
-export interface Region {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  width: number;
-  height: number;
 }
 
 async function exportToSvg(): Promise<void> {
@@ -379,6 +371,7 @@ function setZoomSizes(root: ParentNode, scale: number): void {
       .find(root)
       ?.setAttribute("font-size", `${zoomFontSize(layer, scale)}px`);
   }
+  sizeHalo(Layers.get("states").find(root, "statesHalo"), scale);
   const rulers = Layers.get("rulers").find(root);
   rulers?.style.setProperty("--px", `${1 / scale}px`);
   for (const points of rulers?.querySelectorAll<SVGGElement>(".rulerPoints") ?? [])
@@ -400,7 +393,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
   } = config;
   const { width, height } = options.map.graph;
   const isFramed = !noVignette && (!fullMap || type === "svg"); // not the tiles of the map or its picture on the 3D ground
-  const border = isFramed ? getFrameCover() : 0; // the frame goes around the whole map
+  const border = isFramed ? FrameView.getCover() : 0; // the frame goes around the whole map
   const whole = { x: border, y: border, scale: 1, width: width + border * 2, height: height + border * 2 };
   // the whole map, a part of it or what is on screen
   const view = fullMap ? whole : region ? fitRegion(region) : viewport;
@@ -413,7 +406,8 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     if (fullMap || region) setZoomSizes(cloneEl, view.scale);
     const frame = Layers.get("frame");
     if (!isFramed) frame.find(cloneEl)?.remove();
-    else if (fullMap) drawFrame(frame, cloneEl, view.width, view.height);
+    else if (fullMap) FrameView.draw(frame, cloneEl, view.width, view.height);
+    if (fullMap) CompassView.place(Layers.get("compass"), cloneEl, options.map.graph); // nothing is cut off here
     if (fullMap && !noScaleBar) drawScaleBar(cloneEl, 1, view.width, view.height); // keeps clear of the frame title
 
     const cloneDefs = cloneEl.getElementsByTagName("defs")[0];
@@ -427,7 +421,6 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     if (hidden) clone.selectAll(hidden).remove();
     if (noLabels) {
       clone.selectAll('[data-layer="labels"] [data-label-type]').remove();
-      clone.selectAll("#textPaths [data-label-type]").remove();
       clone.selectAll('[data-layer="burgIcons"] [data-group="icons"]').remove();
     }
     if (noWater) {
@@ -469,20 +462,8 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
       symbols[i].remove();
     }
 
-    // viewport layers only keep visible emblems live; full-map rendering materializes all of them into the clone
-    const cloneEmblems = Layers.get("emblems").find(cloneEl)?.querySelectorAll("use") ?? [];
-    if (Layers.isOn("emblems") && cloneEmblems.length) {
-      const releaseDefinitions = await renderEmblemDefinitions(cloneEl);
-      cloneEmblems.forEach(el => {
-        const href = el.getAttribute("href") || el.getAttribute("xlink:href");
-        if (!href) return;
-        const id = href.slice(1);
-        const emblem = findEl(id);
-        if (!emblem) return;
-        cloneEl.getElementById(id)?.remove();
-        cloneDefs.append(emblem.cloneNode(true));
-      });
-      releaseDefinitions(); // the clone owns its copies now, so the map keeps only the emblems it shows
+    if (Layers.get("emblems").find(cloneEl)?.querySelector("use")) {
+      await MapEmblems.copyDrawings(cloneEl, cloneDefs);
     } else {
       cloneDefs.querySelector("#defs-emblems")?.remove();
     }
@@ -520,12 +501,6 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
       }
     }
 
-    // add wind rose
-    if (Layers.get("compass").find(cloneEl)) {
-      const rose = svgDefs.getElementById("defs-compass-rose");
-      if (rose) cloneDefs.appendChild(rose.cloneNode(true));
-    }
-
     // add journey markers
     if (Layers.get("journeys").find(cloneEl)?.hasChildNodes()) {
       for (const id of ["journey-start", "journey-arrow"]) {
@@ -545,8 +520,6 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
 
     const fogMask = cloneEl.getElementById("fog");
     if (!fogMask?.querySelector("path")) fogMask?.remove(); // the fog mask is unused until an area is revealed
-    if (!Layers.get("states").find(cloneEl)) cloneEl.getElementById("statePaths")?.remove(); // removed unused statePaths
-    if (!Layers.get("labels").find(cloneEl)) cloneEl.getElementById("textPaths")?.remove(); // removed unused textPaths
 
     // add military style
     if (Layers.get("military").find(cloneEl)) {

@@ -1,7 +1,6 @@
 // The map box a picture of the map shows: around an entity or a given box, in the picture's proportions
 
-import type { Region } from "@/services/io/export";
-import type { Point } from "@/types/global";
+import type { Point, Region } from "@/types/global";
 import { getBounds } from "@/utils/path-utils";
 
 const MIN_SPAN = 80; // map units shown around a point-like entity

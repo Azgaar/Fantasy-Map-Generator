@@ -2,7 +2,7 @@
 import { select } from "d3";
 import { Controllers } from "@/controllers";
 import { Options } from "@/model/options/options-model";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Services } from "@/services";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
@@ -120,6 +120,10 @@ const TEMPLATE = /* html */ `
       <button data-action="jsonGridCells" data-tip="${t("Download map metadata and grid cells data in JSON")}">${t("Grid cells")}</button>
     </div>
     <p>${t("Export in JSON format can be used as an API replacement.")}</p>
+    <div style="margin: 1em 0 0.3em; font-weight: bold">${t("Export to Markdown")}</div>
+    <div>
+      <button data-action="obsidianVault" data-tip="${t("Download the map and its data as linked notes, a folder ready to open in Obsidian")}">${t("Obsidian Vault")}</button>
+    </div>
   </div>
 
   <div id="saveMapData" style="display: none" class="dialog">
@@ -230,6 +234,7 @@ const ACTIONS: Record<string, (event: MouseEvent) => void> = {
   jsonMinimal: () => Services.ExportJson.exportToJson("Minimal"),
   jsonPackCells: () => Services.ExportJson.exportToJson("PackCells"),
   jsonGridCells: () => Services.ExportJson.exportToJson("GridCells"),
+  obsidianVault: () => Services.ExportVault.exportToObsidian(),
   saveToMachine: event => Services.Save.toMachine(event.shiftKey, isViewOnlyCopy()),
   saveToDropbox: () => Services.Save.toDropbox(isViewOnlyCopy()),
   saveToStorage: () => Services.Save.toStorage(),

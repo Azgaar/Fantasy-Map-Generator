@@ -56,6 +56,7 @@ Terms every `sv.json` string uses the same way. Rules for all catalogs are in
 | submap                          | delkarta                         |                                               |
 | neutrals / wildlands            | not translated                   | map content                                   |
 | frame / band / trim (map border) | Ram / Band / Kantlist | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Spetsar / Kompasslinjer / Fransk lilja | |
 
 ## Politics, military, economy
 

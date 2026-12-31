@@ -196,7 +196,8 @@ Inside the two large role folders, `model/` and `controllers/`, files are groupe
 
 - An entity gets its own folder inside a domain once it has **three or more files** there.
 - A module that serves the whole map rather than one domain stays at the role's root.
-- The other role folders stay flat, with a subject folder only for a cluster of files.
+- The other role folders stay flat, with a subject folder only for a cluster of files. In `renderers/`, all
+  that draws the map layers is in `layers/`, what canvas layers share in `canvas/`, and the 3D view in `view-3d/`.
 - A feature that spans layers is split by role: its data, generator, editor and renderer each stay
   under their own folder, in the same domain.
 
@@ -285,7 +286,7 @@ See [Migrations](./module-guide.md#migrations) for how to add one.
 ## Map layers
 
 A layer is one slot in the map's z-order: an element, the code that draws it, and whether it is on.
-All layers are declared once, in one ordered registry (`src/renderers/layers.ts`), which owns their identity,
+All layers are declared once, in one ordered registry (`src/renderers/layers/layers.ts`), which owns their identity,
 order and visibility; that order is also the draw order. Layers are application state: neither style nor
 world data. Most are SVG; the ones that repeat many drawings or paint large pictures are on a canvas. Code
 reaches a layer through the registry, never by element id. See [map-layers.md](./map-layers.md).

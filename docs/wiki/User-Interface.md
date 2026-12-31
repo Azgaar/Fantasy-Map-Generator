@@ -189,6 +189,17 @@ There are several buttons for downloading data in GeoJSON format: cells, routes,
 
 There are several buttons for downloading some data in JSON formats.
 
+### Export to Markdown
+
+**Obsidian Vault** downloads the map as a .zip of linked Markdown files. Unzip it, choose _Open folder as vault_ in [Obsidian](https://obsidian.md) and then _Trust author and enable plugins_. The README inside explains the rest.
+
+- The map opens beside the pages: click a state, a burg or another name to open its page, and open a page to move the map there. This needs a computer and an internet connection.
+- Every state, province, burg, culture, religion, marker and event of the history gets a page with its data as properties and its note as the text. Rivers, routes and other elements get one only if they have a note.
+- Tables of the states, burgs and others are `.base` files: they need the Bases core plugin of Obsidian.
+- Pictures embedded in notes go to the _Attachments_ folder.
+
+The export goes one way: changes made in Obsidian don't come back to the map. Unzip a new export to a new folder, otherwise it overwrites your pages.
+
 ## Save
 
 Saving a file in .map format, which contains the current state of the map, so that we can load it in the future using the load button.
@@ -267,6 +278,8 @@ Religion, Cultures, States, and Temperature are generally semi-opaque overlays a
 
 **Winds** and **Currents** are animated: moving trails show where the wind blows and how the sea currents run. Winds, Currents, Temperature and Precipitation show the map's current date by default, or the year or any month, picked under **Month** in the Style panel of any of them; of a current only the drift with the wind changes with the month. The line at the bottom says what each value is for: _Year_, a month or the date. The colour tells what a flow carries: a wind is wet (it brings rain) or dry, a current warm or cold for its latitude, or neutral where it is neither; the colours are set in the Style panel, where **Color by** can also colour the winds by their force. **Shading** in the Currents style also shades the sea in these colours, deeper the more the currents change it; it is off by default. **Shading** in the Winds style shades the stormiest parts of the map, storms and hurricanes each in its own colour, and the calm seas in a third; it is on by default. While Winds is on, the line at the bottom names the wind under the pointer: where it comes from and its force on the Beaufort scale, and with the shading on also _Storms_, _Hurricanes_ or _Calms_ over a shaded place. The animation pauses in the 3D view and while a map is edited, and exported images show the flows as lines with arrows. To see the arrows on screen instead of the animation, set **Display** to **Arrows** in the Style panel of each layer. The four _Climate_ presets show Temperature, Precipitation, Winds and Currents one at a time.
 
+**Plates** shows the tectonic plates, what they do at their borders and where they drift. Tools → **Plates** lists and edits them, see [Tectonics](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Tectonics).
+
 These layers are drawn on the entire map, but they do not completely hide the above 3 layers, and they can work with each other without full hiding.
 
 ## Presets
@@ -275,7 +288,7 @@ A dropdown that displays a set of predefined layers.
 
 For example, the group of layers called "political map", contains (and toggle) the layers of the states, borders, rivers, etc.
 
-Available presets: Political map, Cultural map, Religions map, Provinces map, Heightmap, Physical map, Climate: Köppen classes, Climate: Biomes, Climate: Temperature, Climate: Precipitation, Climate: Winds, Climate: Currents, Places of interest, Goods and production, Trade map, Military map, Emblems and Pure landmass.
+Available presets: Political map, Cultural map, Religions map, Provinces map, Heightmap, Physical map, Tectonic plates, Climate: Köppen classes, Climate: Biomes, Climate: Temperature, Climate: Precipitation, Climate: Winds, Climate: Currents, Places of interest, Goods and production, Trade map, Military map, Emblems and Pure landmass.
 
 ## Biomes
 
@@ -304,6 +317,8 @@ Biomes, their colors, habitability and movement cost can be edited in the Biomes
 Hills, mountains and any other relief placed by elevation follow the relief rules, opened with the mountain button in the Biomes Editor or the Relief Editor. Each rule has a height range, an optional temperature range in °C (an empty bound is open), the biomes it applies to (all by default, so e.g. desert hills can differ from forest hills), an icon size that grows with height, and its own relief pool. A land cell takes the first rule it matches, top to bottom (drag a rule by its handle to reorder); a cell no rule claims takes its biome's pool. Click a rule's relief to edit its pool, the size of each entry and the rule's size range; its sample grows the icons from the rule's lowest height on the left to its highest on the right. Rules are kept when a new map is generated. Editing them changes nothing on the map until you press the re-place button, which re-places the relief on every cell a rule claims.
 
 In general, the biomes are derived from the topographical map (which can be edited in tools or options), and from the temperature and precipitation (which can be edited in the Climate Editor: Options → Configure → Climate). The **Biome Rules** button of the Biomes Editor opens the rules of each biome: the land it is given when biomes are generated. A biome has one or more rules and is given the land that meets any of them. A rule can ask for Köppen climate classes, a height range, a temperature range in °C a precipitation range in mm a year (an empty bound is open) and water the cell touches: an ocean or a lake beside it or a river through it, any of those you pick. The land must meet all the rule asks for. For example, a mangrove biome can ask for hot, low and wet land by the ocean, and a floodplain for low land with a river. Press the plus on the last line of a biome to add one more rule and the bin to remove one: so a biome can ask for more rain in a warmer climate. By default each biome has the climate classes that suit it, and the grass, rainforest and wetland biomes also a precipitation range, so the biomes follow the climate and its dry and wet ends differ. Where land meets the rules of several biomes, the rule that asks the most wins (so wetland, which asks for low, wet and unfrozen ground, beats the forest of that climate), and of equals the later one, so a custom biome beats a default one that asks for as much. Land that meets none becomes grassland, and a biome without rules is never generated: you can only paint it. Give a custom biome rules to have it generated. Editing the rules changes nothing on the map until you press Apply, which re-defines the biomes of all cells. The rules are saved with the map and kept for the next one.
+
+The trash button of the Biomes Editor removes a biome, default or custom. Its cells get the biomes the rules of the others give them, the rest of the map keeps its biomes, and the rural population is regenerated. The relief stays as it is until you re-place it. The last land biome and the last water biome cannot be removed. The restore button brings the default biomes back.
 
 Turn on the **Köppen** layer to see the Köppen climate class of the land. Tools → **Köppen** opens the Köppen Classes Overview, which lists the classes with their cells, area and population and has buttons for the legend, percentages and CSV export. The classes follow the standard Köppen–Geiger definitions and cannot be edited: they are a way to look at the climate, and what the biome rules read.
 
@@ -574,7 +589,6 @@ Below the map settings, the Options tab holds settings that apply immediately an
 - Zoom extent: minimal and maximal zoom levels, `[1, 20]` by default.
 - Performance: a rendering preset, _Quality_, _Balance_ or _Speed_, trading visual quality for speed. The cog button next to it opens the Performance Settings, where each parameter is set on its own; the preset then reads _Custom_ unless the parameters happen to match one:
   - Shape rendering: a browser hint for drawing edges. The effect varies by browser; _Optimize speed_ does not guarantee faster rendering, and _Crisp edges_ can remove edge smoothing.
-  - State halos: the blurred glow along state borders. It is an SVG blur filter, which is costly on big maps.
   - Redraw on zoom: when labels, icons and relief are redrawn during a zoom or pan. _After zoom_ redraws once per gesture: faster on big maps, but new content appears all at once.
 - Language: the interface language: English, Russian, Ukrainian, German, French, Spanish, Portuguese (Portugal and Brazil), Italian, Dutch, Polish, Czech, Hungarian, Swedish, Danish, Afrikaans, Turkish, Indonesian, Vietnamese, Thai, Chinese (Simplified), Japanese and Korean. It follows the browser's language until you pick one, and applies after a reload, so save unsaved changes first. Only the interface is translated; map content is not changed.
 

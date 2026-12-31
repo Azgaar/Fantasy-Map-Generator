@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { generate } from "@/app/lifecycle";
 import { GenerationPipeline } from "@/model/generation-pipeline";
 import { Pins } from "@/model/options/pins";
-import { drawHeights } from "@/renderers/heightmap/draw-heightmap";
+import { drawHeights } from "@/renderers/layers/heightmap/draw-heightmap";
 import "@/model/graph/grid-generator";
 import "@/model/physical/heightmap-generator";
 import { Grid } from "@/model/graph/grid-generator";
@@ -26,7 +26,7 @@ vi.mock("@/data/heightmap-templates", () => ({
   heightmapTemplates: { test: { name: "Test", probability: 1, template: "Hill 1 40 75-75 75-75" } }
 }));
 vi.mock("@/data/precreated-heightmaps", () => ({ precreatedHeightmaps: {} }));
-vi.mock("@/renderers/heightmap/draw-heightmap", () => ({
+vi.mock("@/renderers/layers/heightmap/draw-heightmap", () => ({
   drawHeightmap: vi.fn(),
   drawHeights: vi.fn(() => "data:image/png;base64,")
 }));
@@ -81,4 +81,54 @@ it.each([
   const generated = grid.cells.h;
   expect(Array.from(generated)).toEqual(previewHeights);
   expect(Math.max(...generated)).toBeGreaterThan(0);
+});
+
+it("generates the Tectonics map it previewed, and a changed setting is kept for it", async () => {
+  options.generation.graph = { width: 800, height: 600, density: 2, sampling: "square", jitter: 0.9 };
+  options.generation.tectonics = null;
+  selection.HeightmapSelection.open();
+  expect(document.getElementById("tectonicsHeights")!.hasAttribute("src")).toBe(true);
+  vi.useFakeTimers();
+  const land = document.querySelector<HTMLInputElement>('[data-setting="land"]')!;
+  land.value = "20";
+  land.dispatchEvent(new Event("input", { bubbles: true }));
+  vi.runAllTimers();
+  vi.useRealTimers();
+
+  const previewHeights = Array.from(vi.mocked(drawHeights).mock.calls.at(-1)![0].heights);
+  dialogButton("New Map", "heightmapSelection").click();
+  expect(options.generation.template).toBe("tectonics");
+  expect(options.generation.tectonics).toMatchObject({ land: 0.2 });
+
+  await generate(regenerate.mock.calls.at(-1)![0]);
+  expect(Array.from(grid.cells.h)).toEqual(previewHeights);
+});
+
+it("generates the world of a dragged plate", async () => {
+  options.generation.graph = { width: 800, height: 600, density: 2, sampling: "square", jitter: 0.9 };
+  options.generation.tectonics = null;
+  selection.HeightmapSelection.open();
+  const heights = () => Array.from(vi.mocked(drawHeights).mock.calls.at(-1)![0].heights);
+  document.querySelector<HTMLElement>(".tectonics .regeneratePreview")!.click();
+  const rolled = heights();
+
+  const canvas = document.getElementById("tectonicsPlates") as HTMLCanvasElement;
+  Object.defineProperties(canvas, { clientWidth: { value: 400 }, clientHeight: { value: 300 } });
+  canvas.setPointerCapture = () => {};
+  const point = (type: string, x: number, y: number) =>
+    canvas.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }));
+
+  point("pointerdown", 200, 150);
+  point("pointerup", 200, 150);
+  expect(document.querySelector<HTMLInputElement>("#tectonicsRandom")!.checked).toBe(true); // a click moves nothing
+
+  point("pointerdown", 200, 150);
+  point("pointermove", 260, 190);
+  point("pointerup", 260, 190);
+  const dragged = heights();
+  expect(dragged).not.toEqual(rolled);
+
+  dialogButton("New Map", "heightmapSelection").click();
+  await generate(regenerate.mock.calls.at(-1)![0]);
+  expect(Array.from(grid.cells.h)).toEqual(dragged);
 });

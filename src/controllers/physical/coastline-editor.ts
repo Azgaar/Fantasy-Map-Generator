@@ -3,9 +3,9 @@ import { FEATURE_SUBTYPE_LABELS } from "@/data/id-labels";
 import { Coastline, type CoastlineSettings, type FractalizedShape } from "@/model/physical/coastline-generator";
 import type { Feature } from "@/model/physical/features-generator";
 import { Features } from "@/model/physical/features-generator";
-import { drawFeaturePath } from "@/renderers/draw-landmass";
-import { ReliefIcons } from "@/renderers/icons/relief-icons";
-import { Layers } from "@/renderers/layers";
+import { drawFeaturePath } from "@/renderers/layers/draw-landmass";
+import { ReliefIcons } from "@/renderers/layers/icons/relief-icons";
+import { Layers } from "@/renderers/layers/layers";
 import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";
 

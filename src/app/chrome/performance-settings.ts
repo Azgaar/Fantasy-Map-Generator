@@ -35,15 +35,6 @@ const SETTINGS: Setting[] = [
     ]
   },
   {
-    key: "stateHalos",
-    label: t("State halos"),
-    tip: t("Blurred glow along state borders. It is an SVG blur filter, which is costly on big maps"),
-    choices: [
-      { value: "true", label: t("Shown") },
-      { value: "false", label: t("Hidden") }
-    ]
-  },
-  {
     key: "viewportRedraw",
     label: t("Redraw on zoom"),
     tip: t(
@@ -89,10 +80,8 @@ function render(): void {
   }
 }
 
-/** A select carries strings; the field decides what the string means */
-function update(key: keyof Settings, raw: string): void {
-  if (key === "stateHalos") MapPerformance.set(key, raw === "true");
-  else MapPerformance.set(key, raw as Settings[typeof key]);
+function update(key: keyof Settings, value: string): void {
+  MapPerformance.set(key, value as Settings[typeof key]);
 }
 
 /** The dialog is a view of options.app.performance, whoever wrote it */

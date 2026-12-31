@@ -1,7 +1,7 @@
 import { viewport } from "@/renderers/viewport/viewport";
 
 const IS_FIREFOX = navigator.userAgent.includes("Firefox");
-const MASKS = "mask#land, mask#water, mask#sea";
+const MASKS = "mask#land, mask#water, mask#sea, mask#stateBordersMask";
 
 /** Firefox drops oversized masks at high zoom (the ocean turns white), so there they end with the view */
 class FeatureMaskFitter {

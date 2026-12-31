@@ -79,8 +79,14 @@ export class GoodsModule {
     const { cells } = pack;
     const methods = `{${Object.keys(this.getMethods()).join(", ")}}`;
     const spread = new Function(methods, `return ${good.distribution}`);
-    const free = (cellId: number) =>
-      !cells.good[cellId] && !(cells.h[cellId] >= 20 && options.map.biomes[cells.biome[cellId]]?.habitability === 0); // not on dead land: glaciers
+    const named = new Set(
+      Array.from(good.distribution!.matchAll(/\bbiome\(([^)]*)\)/g), ([, ids]) => ids.split(",").map(Number)).flat()
+    );
+    const isDead = (cellId: number) => {
+      const biome = cells.biome[cellId];
+      return cells.h[cellId] >= 20 && options.map.biomes[biome]?.habitability === 0 && !named.has(biome);
+    };
+    const free = (cellId: number) => !cells.good[cellId] && !isDead(cellId); // not on dead land, as glaciers, unless the rule names its biome
     let current = 0;
     const cellMethods = this.getMethods(() => current); // one set for all cells: they read `current`
     const fits = (cellId: number) => {

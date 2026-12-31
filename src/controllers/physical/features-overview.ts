@@ -12,7 +12,7 @@ import {
 import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
 import { getArea, getAreaUnit } from "@/model/units";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Csv } from "@/services/io/csv";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteIcon } from "@/ui/dialog/dialog-helpers";

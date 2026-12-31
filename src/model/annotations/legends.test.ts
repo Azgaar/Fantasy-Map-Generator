@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { Options } from "@/model/options/options-model";
 import type { LegendItem } from "@/types/legend";
 import { Legends } from "./legends";
 
@@ -7,6 +8,7 @@ const zones: LegendItem[] = [["zone1", "#0000ff", "Gamma, delta"]];
 
 beforeEach(() => {
   globalThis.pack = {} as typeof pack;
+  options = Options.getDefaultOptions();
   Legends.initiate();
 });
 

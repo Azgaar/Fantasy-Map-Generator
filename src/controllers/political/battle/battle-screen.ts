@@ -65,9 +65,9 @@ import {
   type Trails
 } from "@/renderers/battle/draw-battle-scene";
 import { BattleWeatherView } from "@/renderers/battle/draw-battle-weather";
-import { getRegimentStep, moveRegiment } from "@/renderers/draw-military";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
-import { Layers } from "@/renderers/layers";
+import { getRegimentStep, moveRegiment } from "@/renderers/layers/draw-military";
+import { Layers } from "@/renderers/layers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { VERSION } from "@/services/versioning";
 import type { Point } from "@/types/global";

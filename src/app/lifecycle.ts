@@ -15,7 +15,7 @@ import { updateClimate } from "@/model/physical/climate/update-climate";
 import { Ice } from "@/model/physical/ice-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Hatches } from "@/renderers/hatches";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { undraw } from "@/renderers/undraw";
 import { is3dView } from "@/renderers/view-mode";
 import { viewport } from "@/renderers/viewport/viewport";

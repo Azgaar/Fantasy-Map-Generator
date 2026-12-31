@@ -52,7 +52,7 @@ Criteria and types of randomly added markers are defined in the generator and ca
 * Dances: These events take place in towns with a moderately sized population.
 * Dungeons: Isolated and sparsely populated regions often feature these hidden or abandoned places.
 * Hill Monsters: These creatures are found in highland areas where there is some population present.
-* Hot Springs: Located in elevated regions, these natural thermal baths are found in hilly or mountainous areas.
+* Hot Springs: Natural thermal baths in hilly or mountainous areas, most often near colliding or parting tectonic plates.
 * Inns: These rest stops appear along busy roads in well-populated areas, more often in busy markets.
 * Jousts: Held in larger towns, especially in places with a robust population.
 * Lake Monsters: Found in freshwater lakes, representing mythical creatures.
@@ -70,7 +70,7 @@ Criteria and types of randomly added markers are defined in the generator and ca
 * Sacred Pineries: These are located in cultural areas within boreal forests.
 * Sea Monsters: Mythical creatures found in the ocean along busy sea routes.
 * Statues: These monuments appear in low to mid-elevation regions.
-* Volcanoes: Found in very high mountain regions, representing active or dormant volcanic activity.
+* Volcanoes: Found along colliding and parting tectonic plates and, rarely, on other very high mountains, representing active or dormant volcanic activity.
 * Waterfalls: Located in hilly or mountainous areas with rivers, especially where there’s a sharp drop in terrain nearby.
 * Water sources: cells above height 30 that have a river.
 * Libraries: burgs with a culture and a noticeable population.

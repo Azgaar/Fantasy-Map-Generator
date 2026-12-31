@@ -397,18 +397,6 @@ describe("a file describes its map", () => {
       expect(options.app.emblems.shape).toBe("spanish");
       expect(options.app.zoomExtent).toEqual({ min: 2, max: 30 });
     });
-
-    it("resets the options alone: the pins are a store of their own, cleared by whoever wipes them", () => {
-      Pins.set("statesNumber", 3);
-      Options.reset();
-
-      expect(options.generation.states.limit).toBe(Options.getDefaultOptions().generation.states.limit);
-      expect(Pins.has("statesNumber")).toBe(true); // cleanupData clears the pin store itself
-
-      Pins.clearAll();
-      Options.randomize();
-      expect(options.generation.states.limit).not.toBe(3);
-    });
   });
 
   describe("the pin store", () => {

@@ -9,8 +9,8 @@ import { Relief } from "@/model/physical/relief-generator";
 import { Styles } from "@/model/styles/styles";
 import { stylesSchema } from "@/model/styles/styles-schema";
 import { getHeightUnitRatio, heightToMeters } from "@/model/units";
-import { getContourInterval } from "@/renderers/heightmap/heightmap-contours";
-import { type LayerId, Layers } from "@/renderers/layers";
+import { getContourInterval } from "@/renderers/layers/heightmap/heightmap-contours";
+import { type LayerId, Layers } from "@/renderers/layers/layers";
 import type { StylesData } from "@/types/styles";
 import { toColorHex } from "@/utils/color-utils";
 import { isImageIcon } from "@/utils/file-utils";
@@ -44,7 +44,7 @@ const PRESET_ROUTES: Record<string, PresetRoute> = {
   "#gridOverlay": { path: ["grid"], options: { type: "type", scale: "scale", dx: "dx", dy: "dy" } },
   "#coordinates": { path: ["coordinates"], rename: { "data-size": "font-size" }, drop: ["font-size"] },
   "#compass": { path: ["compass"], drop: ["shape-rendering"] },
-  "#compass > use": { path: ["compass", "groups", "compassRose"] },
+  "#compass > use": { path: ["compass", "groups", "compassRose"], options: { transform: "transform" } },
   "#rivers": { path: ["rivers", "groups", "regular"] },
   "#freshwater": { path: ["lakes", "groups", "freshwater"] },
   "#salt": { path: ["lakes", "groups", "salt"] },
@@ -589,8 +589,7 @@ class StylesUpdateService {
         "font-style": this.oneOf(bag["font-style"], FONT_STYLE_VALUES),
         "font-weight": this.oneOf(this.numOr(bag["font-weight"], null), FONT_WEIGHTS),
         "text-decoration": this.oneOf(bag["text-decoration"], TEXT_DECORATION_VALUES),
-        style: this.labelStyleFromLegacy(bag),
-        filter: this.strOr(bag.filter, null)
+        style: this.labelStyleFromLegacy(bag)
       }
     };
   }
@@ -792,6 +791,7 @@ class StylesUpdateService {
     if (military?.attrs) delete military.attrs["font-size"];
     const labels = this.asNode(root.labels);
     if (labels) delete labels.attrs; // the zoom sets the layer font the groups size from
+    for (const group of Object.values(labels?.groups ?? {})) delete this.asNode(group)?.attrs?.filter; // a canvas has none
     toAttr(root.coordinates, "fontSize", "font-size", px);
     toAttr(root.rulers, "fontSize", "font-size", px);
     toAttr(root.legend, "fontSize", "font-size", px);
@@ -817,6 +817,7 @@ class StylesUpdateService {
     if (marketAttrs) for (const attr of ["fill", "opacity"]) delete marketAttrs[attr];
     const compassAttrs = this.asNode(root.compass)?.attrs;
     if (compassAttrs) delete compassAttrs["shape-rendering"];
+    this.placeCompassRose(root);
     const landHeights = this.asNode(this.asNode(this.asNode(root.heightmap)?.groups)?.landHeights);
     if (landHeights?.options) delete landHeights.options.render;
     this.groupRiverStyles(root);
@@ -868,6 +869,20 @@ class StylesUpdateService {
     Object.assign(groups.regular.attrs!, rivers.attrs);
     rivers.groups = groups;
     delete rivers.attrs;
+  }
+
+  /** v1.165.0 places the compass rose from a corner of the map; it was a transform, from the top left one */
+  placeCompassRose(record: unknown): void {
+    const compass = this.asNode(this.asNode(record)?.compass);
+    const rose = this.asNode(this.asNode(compass?.groups)?.compassRose);
+    if (!compass || !rose) return;
+    const transform = rose.attrs?.transform ?? rose.options?.transform;
+    delete rose.attrs;
+    delete rose.options?.transform;
+    const match = String(transform).match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\) scale\(([\d.]+)\)/);
+    if (!match) return;
+    const [x, y, size] = match.slice(1).map(Number);
+    compass.options = { corner: "top-left", x, y, size };
   }
 
   private asNode(value: unknown): ShapeNode | undefined {

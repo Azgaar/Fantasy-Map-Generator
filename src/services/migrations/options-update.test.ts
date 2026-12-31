@@ -33,6 +33,16 @@ const A_UNIT = { ...BASE, ...TRAITS, icon: "glyph-78" }; // and its icon text be
 const A_BURG_GROUP = { name: "My Ports", order: 1, active: true };
 const A_LABEL_GROUP = { name: "My States", type: "state", zoom: { min: 2, max: null } };
 
+it("moves the legend positions from the dialog state, once", () => {
+  const dragged = { x: 40, y: 40, dragged: true };
+  seed({ "fmg-options": "{}", "fmg-dialog-state": JSON.stringify({ legend: { legend: { States: dragged } } }) });
+  expect(boot("1.163.0").options.app.legends).toEqual({ States: dragged });
+
+  options.app.legends = {};
+  Options.persist();
+  expect(boot("1.163.0").options.app.legends).toEqual({});
+});
+
 describe("the options kept under keys of their own, before v1.152.0", () => {
   it("leaves a browser that never had them alone", () => {
     seed({ "fmg-options": "{}", "fmg-locks": "{}", preset: "political" });

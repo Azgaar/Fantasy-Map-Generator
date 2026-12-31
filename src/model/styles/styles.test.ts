@@ -58,12 +58,7 @@ describe("attr formats", () => {
     ["strokeDasharray", ["none", "5", ".5 1", "0 4 10 4", "3 1.2 0.5 1.2"], ["", "5,2", "5 px", "inherit"]],
     ["fontSizePercent", ["22%", "1.5%"], ["", "22 %", "8px", "18", "-2%"]],
     ["fontSizePx", ["8px", "100px", "1.5px"], ["", "8 px", "22%", "18", "-2px"]],
-    ["percentage", ["0.3%", "-5%", "99.6%"], ["", "5", "5px", "5 %"]],
-    [
-      "compassTransform",
-      ["translate(80 80) scale(0.25)", "translate(80 80) scale(.25)", "translate(-1 2) scale(1)"],
-      ["", "translate(80 80)", "scale(1) translate(1 1)", "translate(1, 1) scale(1)"]
-    ]
+    ["percentage", ["0.3%", "-5%", "99.6%"], ["", "5", "5px", "5 %"]]
   ];
   test.each(cases)("%s accepts its format and rejects the rest", (_name, valid, invalid) => {
     const format = FORMATS[_name];

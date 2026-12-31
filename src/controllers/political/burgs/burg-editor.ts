@@ -14,9 +14,9 @@ import { Dates } from "@/model/story/dates";
 import { Lore } from "@/model/story/lore";
 import { Tags } from "@/model/tags";
 import { convertTemperature, getHeight } from "@/model/units";
-import { removeEmblem } from "@/renderers/draw-emblems";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
-import { Layers } from "@/renderers/layers";
+import { MapEmblems } from "@/renderers/layers/emblems/map-emblems";
+import { Layers } from "@/renderers/layers/layers";
 import type { Burg } from "@/types/burg";
 import type { Market } from "@/types/economy";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -800,7 +800,7 @@ function removeSelectedBurg(): void {
       onConfirm: () => {
         Burgs.remove(burgId);
         closeEntityDialogs();
-        removeEmblem("burg", burgId);
+        MapEmblems.redraw();
         Layers.draw("burgIcons", "labels", "goods", "trade");
         Dialog.close("burgEditor");
       }

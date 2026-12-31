@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { stylesSchema } from "@/model/styles/styles-schema";
-import type { LayerId } from "@/renderers/layers";
+import type { LayerId } from "@/renderers/layers/layers";
 
 /** The controls the form engine ships; a caller registers more under its own names */
 export type StandardControl = "checkbox" | "select" | "slider" | "number" | "text" | "color" | "percent" | "px";
@@ -28,7 +28,6 @@ export type StyleControl =
   | "font"
   | "blur"
   | "dash"
-  | "transform"
   | "labelStyle"
   | "scheme"
   | "texture"
@@ -39,7 +38,7 @@ export type StyleControl =
 export type StyleEffect =
   | "write" // the one attr onto its element, nothing redrawn
   | "draw" // redraw the element's layer; an attr is written first
-  | "zoom" // re-run the active zooming, which derives what it writes from the attr; the attr is written first
+  | "zoom" // settle the camera anew, which derives sizes from the value
   | "regenerateRelief"; // place the relief icons anew
 
 export type StyleMeta = FieldMeta<StyleControl> & { effect?: StyleEffect };
@@ -47,6 +46,7 @@ export type StyleMeta = FieldMeta<StyleControl> & { effect?: StyleEffect };
 /** The `styles` global: one entry per style element, each a tree of attrs, options and groups */
 export type StylesData = z.infer<typeof stylesSchema>;
 export type FrameStyle = StylesData["frame"];
+export type CompassRose = StylesData["compass"]["groups"]["compassRose"]["options"];
 
 /** A map layer's style, or `map` for the whole-map filter */
 export type StyleElement = keyof StylesData;

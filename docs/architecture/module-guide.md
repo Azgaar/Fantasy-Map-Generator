@@ -11,7 +11,8 @@ Pick the layer by responsibility, then the domain folder inside it ([architectur
 | Layer                     | Holds                                                          |
 | ------------------------- | -------------------------------------------------------------- |
 | `src/model/`              | world data definitions, generators, model classes, options     |
-| `src/renderers/`          | code that draws SVG layers, the layers registry                |
+| `src/renderers/`          | code that draws the map and pictures of it                     |
+| `src/renderers/layers/`   | the map layers: their registry and what draws each             |
 | `src/renderers/overlays/` | transient feedback that removes itself (highlight, fog)        |
 | `src/ui/`                 | shared UI: dialog toolkit, tooltips, elements, map interaction |
 | `src/controllers/`        | map UI you open and close: editors, tools, overviews           |
@@ -40,10 +41,10 @@ The less obvious cases:
 - Mutates world state from user input (an editor) or presents it read-only in a dialog (an overview) →
   `controllers/<domain>/`
 - Generates, simulates or defines world data → `model/<domain>/`; map options → `model/options/`
-- Draws a layer, incl. stateful animation engines like `trade-animation` → `renderers/`, with the layer itself
-  declared in the registry in `renderers/layers.ts`
+- Draws a layer, incl. stateful animation engines like `trade-animation` → `renderers/layers/`, with the layer itself
+  declared in the registry in `renderers/layers/layers.ts`
 - Turns coordinates into path data for one layer, or derives data only that drawing needs →
-  `renderers/<subject>.ts`, no `draw-` prefix (`heightmap-contours.ts`, `lake-ripples.ts`). It is not a `util`: it
+  `renderers/layers/<subject>.ts`, no `draw-` prefix (`heightmap-contours.ts`, `lake-ripples.ts`). It is not a `util`: it
   has one consumer and emits SVG
 - Shared interaction with the map canvas (zoom, brush, map modes) → `ui/map/`; a dialog helper → `ui/dialog/`;
   an element with no map knowledge → `ui/elements/`
@@ -176,14 +177,14 @@ constant read through it at module top level can be caught mid-way through a cir
 ### Renderer
 
 ```ts
-// src/renderers/draw-module.ts
+// src/renderers/layers/draw-module.ts
 // a pure projection of state → markup. Same state ⇒ same output; reads only
 export function drawModule(layer: Layer): void {
   layer.getEl().innerHTML = buildModule(pack);
 }
 ```
 
-The layer itself is declared in the registry in `renderers/layers.ts`, which calls the draw function with
+The layer itself is declared in the registry in `renderers/layers/layers.ts`, which calls the draw function with
 it. See [map-layers.md](./map-layers.md#reaching-a-layer) for how renderers reach their layer group.
 
 ### Controller

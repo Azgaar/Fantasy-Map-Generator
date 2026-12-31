@@ -1,8 +1,8 @@
 import { select } from "d3";
 import { Controllers } from "@/controllers";
 import { type EntityRef, MapEntities } from "@/model/map-entities";
-import type { LayerId } from "@/renderers/layers";
-import { Layers } from "@/renderers/layers";
+import type { LayerId } from "@/renderers/layers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
 import { Camera } from "@/ui/map/camera";
@@ -36,7 +36,7 @@ function zoomToFit([x0, y0, x1, y1]: Box, maxScale: number, zoom: RevealOptions[
     ((right - left) * 0.65) / Math.max(1, x1 - x0),
     (viewport.height * 0.65) / Math.max(1, y1 - y0)
   );
-  const scale = Math.max(zoom.min ?? 1, Math.min(zoom.max ?? 20, Math.max(1, fit)));
+  const scale = Math.max(zoom.min ?? Camera.minScale, Math.min(zoom.max ?? 20, fit));
   const shift = (viewport.width / 2 - (left + right) / 2) / scale; // zoomTo centres on the whole width
   Camera.zoomTo((x0 + x1) / 2 + shift, (y0 + y1) / 2, scale, 1500);
   return scale;

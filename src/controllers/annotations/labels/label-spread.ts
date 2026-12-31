@@ -1,11 +1,10 @@
 import Alea from "alea";
 import type { LabelType } from "@/model/annotations/labels-generator";
-import { BurgIcons } from "@/renderers/icons/burg-icons";
-import { getGroupStyle, writeGroupStyle } from "@/renderers/labels/label-groups";
-import { createLabelElements } from "@/renderers/labels/label-markup";
-import type { LabelData } from "@/renderers/labels/labels";
-import { getVisibleLabels } from "@/renderers/labels/labels-renderer";
-import { Layers } from "@/renderers/layers";
+import { BurgIcons } from "@/renderers/layers/icons/burg-icons";
+import { getGroupMarkup, getLabelMarkup } from "@/renderers/layers/labels/label-markup";
+import type { LabelData } from "@/renderers/layers/labels/labels";
+import { MapLabels } from "@/renderers/layers/labels/map-labels";
+import { Layers } from "@/renderers/layers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import type { Point } from "@/types/global";
@@ -132,7 +131,7 @@ const END_TEMPERATURE = OVERLAP_WEIGHT * 0.01;
 const CONFLICTED_ITEM_BIAS = 0.75;
 
 export async function calculateLabelSpread(): Promise<LabelSpreadResult> {
-  const visibleLabels = getVisibleLabels();
+  const visibleLabels = MapLabels.getVisible();
   if (!visibleLabels.length) return emptyResult();
 
   let sandbox: LabelMeasurementSandbox | undefined;
@@ -455,8 +454,7 @@ class LabelMeasurementSandbox {
     const pathLength = path?.getTotalLength() ?? 0;
     const upright = path ? isPathTextUpright(path, textLength, label.startOffset ?? 50) : true;
     const measurement = this.read(text, textLength, pathLength, upright);
-    text.remove();
-    path?.remove();
+    text.parentElement!.replaceChildren();
     return measurement;
   }
 
@@ -478,8 +476,7 @@ class LabelMeasurementSandbox {
         measurements.set(startOffset, this.read(text, textLength, pathLength, true));
       }
     }
-    text.remove();
-    path?.remove();
+    text.parentElement!.replaceChildren();
     return measurements;
   }
 
@@ -490,10 +487,8 @@ class LabelMeasurementSandbox {
   private attach(label: LabelData) {
     const group = this.groups.get(label.group);
     if (!group) throw new Error(`Cannot measure missing Label Group: ${label.group}`);
-    const elements = createLabelElements({ ...label, id: `labelSpreadMeasurement${this.counter++}` }, document);
-    if (elements.path) group.appendChild(elements.path);
-    group.appendChild(elements.text);
-    return elements;
+    group.innerHTML = getLabelMarkup({ ...label, id: `labelSpreadMeasurement${this.counter++}` });
+    return { text: group.querySelector("text")!, path: group.querySelector("path") };
   }
 
   private read(text: SVGTextElement, textLength: number, pathLength: number, upright: boolean): Measurement {
@@ -511,10 +506,8 @@ class LabelMeasurementSandbox {
   private createGroup(groupName: string): SVGGElement {
     const groupOptions = options.map.labels.groups.find(group => group.name === groupName);
     if (!groupOptions) throw new Error(`Label Group not found: ${groupName}`);
-    const group = document.createElementNS(SVG_NS, "g");
-    writeGroupStyle(group, getGroupStyle(groupOptions));
-    this.root.appendChild(group);
-    return group;
+    this.root.insertAdjacentHTML("beforeend", getGroupMarkup(groupOptions, []));
+    return this.root.lastElementChild as SVGGElement;
   }
 }
 

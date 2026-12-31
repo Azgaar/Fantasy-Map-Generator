@@ -9,9 +9,9 @@ import {
   type LabelType
 } from "@/model/annotations/labels-generator";
 import { Options } from "@/model/options/options-model";
-import { getLabelsIndex } from "@/renderers/labels/label-data";
-import { getGroupStyle } from "@/renderers/labels/label-groups";
-import { Layers } from "@/renderers/layers";
+import { getLabelsIndex } from "@/renderers/layers/labels/label-data";
+import { getGroupStyle } from "@/renderers/layers/labels/label-groups";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
 import { toast } from "@/ui/toasts";

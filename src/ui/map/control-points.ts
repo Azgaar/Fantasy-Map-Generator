@@ -1,6 +1,6 @@
 // Editing handles on #controls: the path editors' draggable #controlPoints and the #controlCells their path crosses
 import { select } from "d3";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 
 const controls = () => select(Layers.get("controls").find());
 

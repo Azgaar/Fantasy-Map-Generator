@@ -7,16 +7,18 @@ import { Armoria } from "@/model/political/armoria";
 import { Emblems } from "@/model/political/emblems-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import type { State } from "@/model/political/states-generator";
-import { type EmblemType, redrawEmblem, subscribeToEmblemReconciliation } from "@/renderers/draw-emblems";
 import { colors } from "@/renderers/emblems/colors";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
-import { Layers } from "@/renderers/layers";
+import { type EmblemType, MapEmblems } from "@/renderers/layers/emblems/map-emblems";
+import { Layers } from "@/renderers/layers/layers";
 import { cloneEmblem, emblemURL, loadEmblemIcons } from "@/services/io/emblem-image";
 import { getFileName } from "@/services/io/file-name";
 import type { Burg } from "@/types/burg";
 import type { Emblem, EmblemCharge, HeraldicEmblem } from "@/types/emblems";
+import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";
 import { highlightEmblemElement } from "@/ui/map/highlight";
+import { getMapPoint, getMapTarget } from "@/ui/map/map-pointer";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { openURL } from "@/utils/common-utils";
@@ -78,7 +80,6 @@ interface EmblemEl {
 let currentType: EmblemType;
 let currentId: string;
 let currentEl: EmblemEl;
-let unsubscribeFromReconciliation: (() => void) | undefined;
 /** an emblem open in Armoria: its updates apply in order */
 interface ArmoriaTarget {
   type: EmblemType;
@@ -118,8 +119,6 @@ function open(type?: EmblemType, id?: string, el?: EmblemEntity, target?: SVGEle
   renderDialog();
 
   makeEmblemsDraggable();
-  unsubscribeFromReconciliation?.();
-  unsubscribeFromReconciliation = subscribeToEmblemReconciliation(makeEmblemsDraggable);
 
   updateElementSelectors();
 
@@ -451,7 +450,7 @@ function changeShape(): void {
   releasePicture(coa);
   findEl(currentId)?.remove();
   void EmblemRenderer.trigger(currentId, currentEl.coa);
-  redrawEmblem(currentType, currentEl.i);
+  MapEmblems.redraw();
   updateEmblemData();
 }
 
@@ -551,7 +550,7 @@ function changeSize(ev: Event): void {
 
   const { x, y } = currentEl.coa;
   Emblems.place(`${currentType}:${currentEl.i}`, x ?? null, y ?? null, size);
-  redrawEmblem(currentType, currentEl.i);
+  MapEmblems.redraw();
 }
 
 function regenerate(): void {
@@ -559,7 +558,7 @@ function regenerate(): void {
   Emblems.regenerateOne(`${currentType}:${currentEl.i}`);
   releasePicture(previous);
   EmblemRenderer.trigger(currentId, currentEl.coa);
-  redrawEmblem(currentType, currentEl.i);
+  MapEmblems.redraw();
   updateEmblemData();
 }
 
@@ -632,7 +631,7 @@ async function applyInput(type: EmblemType, id: number, coa: HeraldicEmblem, svg
     void EmblemRenderer.trigger(currentId, entity.coa);
     updateEmblemData();
   }
-  redrawEmblem(type, id);
+  MapEmblems.redraw();
 }
 
 /** the Armoria picture an emblem shows, when no other slot uses it */
@@ -696,7 +695,7 @@ function pickPicture(use: "charge" | "whole"): void {
       }
       releasePicture(coa);
       void EmblemRenderer.trigger(id, entity.coa);
-      redrawEmblem(type, entity.i);
+      MapEmblems.redraw();
       if (isEditing(type, entity.i)) updateEmblemData();
     }
   });
@@ -878,33 +877,38 @@ async function renderAllEmblems(states: State[], provinces: Province[], burgs: B
   StatusLine.unpin("emblemsDownload");
 }
 
-type EmblemDragEvent = D3DragEvent<SVGUseElement, unknown, unknown>;
+type EmblemDragEvent = D3DragEvent<SVGElement, unknown, unknown>;
 
-function dragEmblem(this: SVGUseElement, event: EmblemDragEvent): void {
-  const x = Number(this.getAttribute("x")) - event.x;
-  const y = Number(this.getAttribute("y")) - event.y;
+function dragEmblem(event: EmblemDragEvent): void {
+  const { type, i } = getDragged(event.sourceEvent)!;
+  const element = getMapTarget(event.sourceEvent)!;
+  const [startX, startY] = getMapPoint(event);
+  const place = MapEmblems.getPlace(type, i);
+  if (!place) return;
+  let moved: Point | null = null;
+  element.classList.add("drag"); // it stands wherever the pointer goes
 
-  event.on("drag", function (this: SVGUseElement, dragEvent: EmblemDragEvent) {
-    this.setAttribute("x", String(x + dragEvent.x));
-    this.setAttribute("y", String(y + dragEvent.y));
-  });
-
-  event.on("end", function (this: SVGUseElement, endEvent: EmblemDragEvent) {
-    const categotySize = Number((this.parentNode as SVGElement).getAttribute("font-size"));
-    const size = Number.parseFloat(this.getAttribute("width") || "1");
-    const shift = (categotySize * size) / 2;
-
-    const type = getEmblemType(this.parentElement?.dataset.group);
-    const i = Number(this.dataset.i);
-    const entity = type && Number.isInteger(i) ? getEmblemEntity(type, i) : undefined;
-    if (!type || !entity) return;
-
+  event.on("drag", (dragEvent: EmblemDragEvent) => {
     const { width, height } = options.map.graph;
-    const cx = minmax(rn(x + endEvent.x + shift, 2), 0, width);
-    const cy = minmax(rn(y + endEvent.y + shift, 2), 0, height);
-    Emblems.place(`${type}:${i}`, cx, cy, entity.coa.size ?? null);
-    redrawEmblem(type, i);
+    const [x, y] = getMapPoint(dragEvent);
+    moved = [minmax(rn(place[0] + x - startX, 2), 0, width), minmax(rn(place[1] + y - startY, 2), 0, height)];
+    MapEmblems.move(type, i, moved);
   });
+
+  event.on("end", () => {
+    element.classList.remove("drag");
+    const entity = getEmblemEntity(type, i);
+    if (!moved || !entity) return;
+    Emblems.place(`${type}:${i}`, ...moved, entity.coa.size ?? null);
+    MapEmblems.redraw();
+  });
+}
+
+/** The emblem under the pointer */
+function getDragged(event: Event): { type: EmblemType; i: number } | null {
+  const element = getMapTarget(event)?.closest<SVGElement>("[data-layer=emblems] use");
+  const type = getEmblemType(element?.parentElement?.dataset.group);
+  return element && type ? { type, i: Number(element.dataset.i) } : null;
 }
 
 function getEmblemType(groupId: string | undefined): EmblemType | undefined {
@@ -929,16 +933,17 @@ function setCurrentEmblem(type: EmblemType, i: number): boolean {
 }
 
 function makeEmblemsDraggable(): void {
-  select(Layers.get("emblems").find())
-    .selectAll<SVGUseElement, unknown>("use")
-    .call(drag<SVGUseElement, unknown>().on("drag", dragEmblem))
-    .classed("draggable", true);
+  Layers.get("emblems").getEl().classList.add("draggable");
+  select<SVGElement, unknown>("#viewbox").call(
+    drag<SVGElement, unknown>()
+      .filter(event => !event.ctrlKey && !event.button && getDragged(event) !== null) // or it pans the map
+      .on("start", dragEmblem)
+  );
 }
 
 function closeEmblemEditor(): void {
-  unsubscribeFromReconciliation?.();
-  unsubscribeFromReconciliation = undefined;
-  select(Layers.get("emblems").find()).selectAll<SVGUseElement, unknown>("use").on(".drag", null).attr("class", null);
+  Layers.get("emblems").getEl().classList.remove("draggable");
+  select("#viewbox").on(".drag", null);
   currentEl = null!;
   Dialog.destroy("emblemEditor");
 }

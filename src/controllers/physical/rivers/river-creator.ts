@@ -2,7 +2,7 @@ import { select } from "d3";
 import { Controllers } from "@/controllers";
 import { Pack } from "@/model/graph/pack-generator";
 import { Rivers } from "@/model/physical/river-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { addControlCells } from "@/ui/map/control-points";
 import { getMapPoint } from "@/ui/map/map-pointer";

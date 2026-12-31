@@ -5,9 +5,9 @@ import { Taxes } from "@/model/economy/taxes";
 import type { Point } from "@/model/graph/voronoi";
 import { Icons } from "@/model/icons";
 import { formatPrice } from "@/model/units";
-import { goodBadge } from "@/renderers/draw-goods";
-import { clearHighlight, highlight } from "@/renderers/draw-trade-animation";
-import { TradeAnimation } from "@/renderers/trade-animation";
+import { goodBadge } from "@/renderers/layers/draw-goods";
+import { TradeAnimation } from "@/renderers/layers/trade/trade-animation";
+import { TradeMarkers } from "@/renderers/layers/trade/trade-markers";
 import type { Deal } from "@/types/economy";
 import { Dialog } from "@/ui/dialog/dialog";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
@@ -140,7 +140,7 @@ function open(deal: Deal): void {
 
   renderDialog();
   tradeDetailsTable.reset();
-  highlight(path.points);
+  TradeMarkers.highlight(path.points);
 
   const names = { burg: burg.name, market: Markets.getName(market), state: pack.states[burg.state || 0]?.name };
   Dialog.open(dialogId, {
@@ -294,7 +294,7 @@ function renderTradeDetailsPage(view: TableView<TradeDetailRow>): void {
 }
 
 function closeTradeDetails(): void {
-  clearHighlight();
+  TradeMarkers.clearHighlight();
   activeFlow = null;
   activePoints = [];
   Dialog.destroy(dialogId);

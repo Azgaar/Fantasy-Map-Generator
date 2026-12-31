@@ -7,8 +7,8 @@ import { Biomes } from "@/model/physical/biomes-generator";
 import type { ReliefPool } from "@/model/physical/relief-generator";
 import { Relief } from "@/model/physical/relief-generator";
 import { getHeight } from "@/model/units";
-import { ReliefIcons } from "@/renderers/icons/relief-icons";
-import { Layers } from "@/renderers/layers";
+import { ReliefIcons } from "@/renderers/layers/icons/relief-icons";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { toast } from "@/ui/toasts";

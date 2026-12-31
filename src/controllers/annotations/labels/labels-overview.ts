@@ -2,9 +2,9 @@ import { Controllers } from "@/controllers";
 import { calculateLabelSpread, type LabelSpreadPatch } from "@/controllers/annotations/labels/label-spread";
 import { LABEL_TYPE_LABELS } from "@/data/id-labels";
 import { LABEL_TYPES, type Label, Labels, type LabelType } from "@/model/annotations/labels-generator";
-import { getLabelsData, getLabelsIndex } from "@/renderers/labels/label-data";
-import type { LabelData } from "@/renderers/labels/labels";
-import { Layers } from "@/renderers/layers";
+import { getLabelsData, getLabelsIndex } from "@/renderers/layers/labels/label-data";
+import type { LabelData } from "@/renderers/layers/labels/labels";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
@@ -304,7 +304,7 @@ function getLineLabel(element: HTMLElement): LabelData | undefined {
 }
 
 function highlightLabel(element: HTMLElement, id?: string): void {
-  const labelEl = id && findEl(id);
+  const labelEl = id && Layers.findElement(id);
   if (labelEl) highlightElement(labelEl, 2);
   else {
     const label = getLineLabel(element);

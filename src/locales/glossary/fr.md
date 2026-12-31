@@ -59,6 +59,7 @@ Terms every `fr.json` string uses the same way. Rules for all catalogs are in
 | submap                          | sous-carte                            |                                        |
 | neutrals / wildlands            | not translated                        | map content                            |
 | frame / band / trim (map border) | Cadre / Bande / Liseré | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Branches / Rhumbs / Fleur de lys | |
 
 ## Politics, military, economy
 

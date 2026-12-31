@@ -347,6 +347,18 @@ describe("normalizeStyles", () => {
     expect(stylesSchema.safeParse(doc).success).toBe(true);
   });
 
+  test("the compass rose stays where the transform of an old preset had it", () => {
+    const transform = "translate(300 200.5) scale(.4)";
+    const doc = structuredClone(Styles.defaults) as any;
+    delete doc.compass.options;
+    doc.compass.groups.compassRose = { attrs: { transform } };
+    for (const preset of [doc, { "#compass > use": { transform } }]) {
+      const { compass } = StylesUpdate.readPreset(preset)!;
+      expect(compass.options).toEqual({ corner: "top-left", x: 300, y: 200.5, size: 0.4 });
+      expect(compass.groups).toEqual(Styles.defaults.compass.groups);
+    }
+  });
+
   test("a pre-v1.154 record folds its mirrored fields into the attrs", () => {
     const doc = structuredClone(Styles.defaults) as any;
     doc.map = { attrs: { filter: null }, options: { dataFilter: "sepia" } };

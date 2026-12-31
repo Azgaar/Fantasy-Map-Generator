@@ -1,7 +1,7 @@
 import { Controllers } from "@/controllers";
 import type { Route } from "@/model/economy/routes-generator";
 import { Routes } from "@/model/economy/routes-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { toast } from "@/ui/toasts";

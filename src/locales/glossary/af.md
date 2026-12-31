@@ -69,6 +69,7 @@ Terms every `af.json` string uses the same way. Rules for all catalogs are in
 | cult / heresy                 | kultus / kettery                   |                                       |
 | neutrals / wildlands          | not translated                     | map content                           |
 | frame / band / trim (map border) | Raam / Band / Sierrand | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Punte / Kompaslyne / Franse lelie | |
 
 ## Politics, military, economy
 

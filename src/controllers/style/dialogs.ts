@@ -1,18 +1,18 @@
 // Every dialog the Style tab opens
 import { interpolateRgb, interpolateRgbBasis, scaleSequential } from "d3";
 import { Controllers } from "@/controllers";
-import { FRAME_PRESETS } from "@/data/frame-presets";
+import { CompassRoses } from "@/model/compass-roses";
 import { Grid } from "@/model/graph/grid-generator";
-import { stylesSchema } from "@/model/styles/styles-schema";
-import { getFrameTitle } from "@/renderers/frame/draw-frame-title";
-import { type FramePart, type FramePlace, getFrameParts } from "@/renderers/frame/frame-parts";
-import { drawHeights } from "@/renderers/heightmap/draw-heightmap";
-import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
-import { Layers } from "@/renderers/layers";
+import { MapFrames } from "@/model/map-frames";
+import { CompassView } from "@/renderers/layers/draw-compass";
+import { FrameView } from "@/renderers/layers/frame/draw-frame";
+import { drawHeights } from "@/renderers/layers/heightmap/draw-heightmap";
+import { HeightmapColorSchemes } from "@/renderers/layers/heightmap/heightmap-color-schemes";
+import { Layers } from "@/renderers/layers/layers";
 import { addGoogleFont, addLocalFont, addWebFont, fonts } from "@/services/fonts";
 import { StylePresetsService, SYSTEM_PRESETS } from "@/services/style-presets";
 import { VERSION } from "@/services/versioning";
-import type { FrameStyle, StyleElement, StyleSelection } from "@/types/styles";
+import type { CompassRose, FrameStyle, StyleElement, StyleSelection } from "@/types/styles";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { toast } from "@/ui/toasts";
@@ -22,7 +22,6 @@ import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, htmlEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
 import { groupEntriesFor, hasGroups, listElements } from "./elements";
-import { getFrameStyle } from "./frames";
 
 const controlDialogs = new Set<string>(); // opened by a form control: they go with the form
 
@@ -303,30 +302,58 @@ export class PresetSelector {
   }
 }
 
-const FRAMES_ID = "frameSelector";
+/** What the gallery needs of the owner of the looks */
+type LooksModel<Look> = {
+  readonly presets: Readonly<Record<string, Look>>;
+  readonly preset: string | undefined; // the one that is on
+  set(look: Look): void;
+  shuffle(): void;
+};
 
-/** A corner of every ready-made frame. Picking one leaves the gallery open, to try them one after another */
-export class FrameSelector {
-  private looks = new Map<string, string>(); // the frames as they are stored, to tell which one is on
+type Looks<Look> = {
+  id: string;
+  title: string;
+  shuffleTip: string;
+  model: LooksModel<Look>;
+  preview: (look: Look, name: string) => string; // svg markup
+};
 
-  constructor(private readonly onPick: (preset: FrameStyle) => void) {}
+/** Every ready-made look of an element, and random ones. Picking one leaves the gallery open, to try them one after another */
+export class LookSelector<Look> {
+  constructor(
+    private readonly params: Looks<Look>,
+    private readonly onChange: () => void
+  ) {}
+
+  get shuffleTip(): string {
+    return this.params.shuffleTip;
+  }
+
+  shuffle(): void {
+    this.params.model.shuffle();
+    this.onChange();
+  }
 
   open(): void {
-    const dialog = findEl(FRAMES_ID) ?? htmlEl("div", { id: FRAMES_ID, className: "dialog", style: "display: none" });
-    const frames = Object.entries(FRAME_PRESETS).map(([name, preset]) => [name, getFrameStyle(preset)] as const);
-    this.looks = new Map(frames.map(([name, frame]) => [name, this.print(frame)]));
-    const cards = frames.map(([name, frame]) => this.card(name, frame)).join("");
-    dialog.innerHTML = /* html */ `<style>${getGalleryStyle(FRAMES_ID, 4)}</style><div class="grid">${cards}</div>`;
+    const { id, title, model, preview } = this.params;
+    const dialog = findEl(id) ?? htmlEl("div", { id, className: "dialog", style: "display: none" });
+    const cards = Object.entries(model.presets).map(
+      ([name, look]) =>
+        /* html */ `<div class="pc" data-name="${name}"><div class="img">${preview(look, name)}</div></div>`
+    );
+    dialog.innerHTML = /* html */ `<style>${getGalleryStyle(id, 4)}</style><div class="grid">${cards.join("")}</div>`;
     ensureEl("dialogs").append(dialog);
 
     dialog.querySelector(".grid")!.addEventListener("click", event => {
       const name = (event.target as Element).closest<HTMLElement>(".pc")?.dataset.name;
-      if (name) this.onPick(FRAME_PRESETS[name]);
+      if (!name) return;
+      model.set(model.presets[name]);
+      this.onChange();
     });
     this.refresh();
 
-    Dialog.open(FRAMES_ID, {
-      title: t("Frame presets"),
+    Dialog.open(id, {
+      title,
       width: 640,
       maxHeight: Math.round(window.innerHeight * 0.75),
       position: { my: "left top", at: "right+10 top", of: "#options" },
@@ -334,38 +361,34 @@ export class FrameSelector {
     });
   }
 
-  /** Outline the frame that is on now, if it is one of these */
+  /** Outline the look that is on now, if it is one of these */
   refresh(): void {
-    const current = this.print(styles.frame);
-    for (const card of findEl(FRAMES_ID)?.querySelectorAll<HTMLElement>(".pc") ?? [])
-      card.classList.toggle("on", this.looks.get(card.dataset.name!) === current);
+    const cards = findEl(this.params.id)?.querySelectorAll<HTMLElement>(".pc");
+    if (!cards) return;
+    const { preset } = this.params.model;
+    for (const card of cards) card.classList.toggle("on", card.dataset.name === preset);
   }
 
   close(): void {
-    this.looks.clear();
-    Dialog.destroy(FRAMES_ID);
-  }
-
-  /** The parsed style has its keys in one order */
-  private print(frame: FrameStyle): string {
-    return JSON.stringify(stylesSchema.shape.frame.parse(frame));
-  }
-
-  private card(name: string, frame: FrameStyle): string {
-    const place = { width: 900, height: 600, title: getFrameTitle(), id: `preview-${name}` };
-    return /* html */ `<div class="pc" data-name="${name}"><div class="img">${getFramePreview(frame, place)}</div></div>`;
+    Dialog.destroy(this.params.id);
   }
 }
 
-/** The top left corner of a frame over the color of the sea */
-function getFramePreview(frame: FrameStyle, place: FramePlace): string {
-  const parts = Object.entries(getFrameParts(frame, place)).map(([part, content]) => {
-    const attrs = Object.entries(part === "paper" ? {} : frame.groups[part as Exclude<FramePart, "paper">].attrs);
-    const written = attrs.filter(([, value]) => value !== null).map(([name, value]) => `${name}="${value}"`);
-    return `<g ${written.join(" ")}>${content}</g>`;
-  });
-  return `<svg viewBox="0 0 208 130" style="background: #a9c6cf">${parts.join("")}</svg>`;
-}
+export const FRAME_LOOKS: Looks<FrameStyle> = {
+  id: "frameSelector",
+  title: t("Frame presets"),
+  shuffleTip: t("Generate a random frame"),
+  model: MapFrames,
+  preview: (frame, name) => FrameView.getPicture(frame, `preview-${name}`)
+};
+
+export const COMPASS_LOOKS: Looks<CompassRose> = {
+  id: "compassSelector",
+  title: t("Compass presets"),
+  shuffleTip: t("Generate a random compass"),
+  model: CompassRoses,
+  preview: rose => CompassView.getPicture(rose)
+};
 
 // --- the controls' dialogs --------------------------------------------------------------------------
 

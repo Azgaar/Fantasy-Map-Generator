@@ -56,6 +56,7 @@ Terms every `nl.json` string uses the same way. Rules for all catalogs are in
 | submap                          | deelkaart                        |                                               |
 | neutrals / wildlands            | not translated                   | map content                                   |
 | frame / band / trim (map border) | Kader / Band / Sierrand | |
+| points / rhumb lines / fleur-de-lis (compass rose) | Punten / Kompaslijnen / Franse lelie | |
 
 ## Politics, military, economy
 

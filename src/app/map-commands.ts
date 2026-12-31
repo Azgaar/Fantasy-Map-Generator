@@ -31,8 +31,8 @@ import { Cultures } from "@/model/society/cultures-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import { Population } from "@/model/society/population-generator";
 import { Religions } from "@/model/society/religions-generator";
-import type { LayerId } from "@/renderers/layers";
-import { Layers } from "@/renderers/layers";
+import type { LayerId } from "@/renderers/layers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { unfog } from "@/renderers/overlays/fogging";
 import { Services } from "@/services";
 import { toggleSaveReminder } from "@/services/autosave";
@@ -196,6 +196,13 @@ export const MAP_COMMANDS: MapCommand[] = [
     link: true,
     aliases: "islands lakes oceans landmasses water bodies continents",
     run: () => Controllers.FeaturesOverview.open()
+  },
+  {
+    id: "editPlatesButton",
+    name: t("Plates Editor"),
+    link: true,
+    aliases: "tectonics tectonic plates drift",
+    run: () => Controllers.PlatesEditor.open()
   },
   {
     id: "overviewKoppenButton",
@@ -693,6 +700,12 @@ export const MAP_COMMANDS: MapCommand[] = [
     name: `${t("Export to JSON")}: ${t("Grid cells")}`,
     aliases: "download data",
     run: () => Services.ExportJson.exportToJson("GridCells")
+  },
+  {
+    id: "exportObsidianVault",
+    name: `${t("Export to Markdown")}: ${t("Obsidian Vault")}`,
+    aliases: "download notes wiki md bases",
+    run: () => Services.ExportVault.exportToObsidian()
   },
   {
     id: "exportGeoJsonCells",

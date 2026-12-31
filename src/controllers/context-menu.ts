@@ -1,7 +1,7 @@
 import { Controllers } from "@/controllers";
 import { Pack } from "@/model/graph/pack-generator";
 import { type EntityRef, MapEntities } from "@/model/map-entities";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import * as Connection from "@/services/assistant/provider/connection";
 import { getMapPoint } from "@/ui/map/map-pointer";
 import { resolveTarget } from "@/ui/map/map-targets";

@@ -10,8 +10,8 @@ It is a **presentation-only** feature: nothing it does ever mutates map data. It
 
 Implementation lives in [src/controllers/view-3d.ts](../../src/controllers/view-3d.ts),
 reached through `Controllers.View3d`. The erosion bake and satellite texture pipelines are
-separate modules: [src/renderers/erosion-bake.ts](../../src/renderers/erosion-bake.ts) and
-[src/renderers/draw-satellite-texture.ts](../../src/renderers/draw-satellite-texture.ts).
+separate modules: [src/renderers/view-3d/erosion-bake.ts](../../src/renderers/view-3d/erosion-bake.ts) and
+[src/renderers/view-3d/draw-satellite-texture.ts](../../src/renderers/view-3d/draw-satellite-texture.ts).
 
 ## Entry points
 
@@ -74,9 +74,23 @@ Key points for users and future work:
   result instead of re-baking.
 - **Fallback**: if the GPU bake fails (very old/limited GPUs, context loss), the view silently
   falls back to the classic mesh with a warning tip — nothing crashes.
-- 3D labels and burg icons sample the baked height field directly (not raycasting) when the
-  eroded mesh is active, since the dense mesh has no BVH to raycast efficiently.
+- Labels, burg icons and map lines take their height from a grid read once from the terrain mesh
+  ([surface-height.ts](../../src/renderers/view-3d/surface-height.ts)). Never raycast per point: it scans every triangle.
 - OBJ export of the eroded mesh works but produces large files (tens of MB).
+
+### Rivers, borders and routes
+
+These layers are geometry laid on the terrain, not a part of its texture, so they stay sharp up close.
+[map-lines.ts](../../src/renderers/view-3d/map-lines.ts) collects the lines and their styles from the map,
+[draped-lines.ts](../../src/renderers/view-3d/draped-lines.ts) makes a mesh of any lines.
+
+- Width, color, opacity, dashes and line caps follow the layer style. Svg filters, masks and the
+  river outline are not drawn.
+- A line is at least a pixel wide and fades instead of getting thinner.
+- Layers above the lines in the stack (labels, icons, emblems) are drawn into a second, transparent
+  texture over them. There is none when no such layer is on.
+- Not drawn on the satellite texture, which has its own rivers, in wireframe, on the globe and while
+  the heightmap is edited.
 
 ### Satellite texture
 
@@ -112,6 +126,7 @@ river drops).
 - **"Show labels as sprites"**: renders state and burg name labels as billboard sprites floating above
   the terrain (using the same fonts/sizes/colors as the 2D label styling), plus small burg
   icon markers with connector lines down to the terrain surface.
+- A label is drawn on its own canvas texture when it first comes within its visible distance.
 
 ### Export
 

@@ -7,11 +7,12 @@ import { OPTIONS_STORAGE_KEY, readStoredOptions } from "@/model/options/options-
 import { Coastline } from "@/model/physical/coastline-generator";
 import { Relief } from "@/model/physical/relief-generator";
 import { getDefaultMilitaryUnits, getUnitPower } from "@/model/political/military-units";
-import type { LayerId } from "@/renderers/layers";
+import type { LayerId } from "@/renderers/layers/layers";
 import { compareVersions, VERSION } from "@/services/versioning";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
 import { deepMerge } from "@/utils/object-utils";
+import { safeParseJSON } from "@/utils/string-utils";
 import { StylesUpdate } from "./styles-update";
 
 type OldMapOptions = {
@@ -170,6 +171,7 @@ class OptionsUpdateService {
       if (isOlderThan("1.154.0")) this.adoptUnitImages(map);
       if (isOlderThan("1.155.0")) delete map.viewOnly; // v1.155.0 keeps view-only with the loaded file, out of the browser
     }
+    if (isOlderThan("1.165.0")) this.adoptLegendPositions(stored);
     localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(stored));
   }
 
@@ -282,6 +284,14 @@ class OptionsUpdateService {
 
     // v1.163.2 lets a coastline be drawn with other curves
     if (isOlderThan("1.163.2") && this.isRecord(coastline)) coastline.curve ??= "default";
+  }
+
+  /** v1.165.0 keeps where the legend boxes sit in the options, not with the dialogs */
+  private adoptLegendPositions(stored: Record<string, unknown>): void {
+    const positions = safeParseJSON(localStorage.getItem("fmg-dialog-state") ?? "")?.legend?.legend;
+    if (!this.isRecord(positions)) return;
+    stored.app ??= {};
+    (stored.app as Record<string, unknown>).legends ??= positions;
   }
 
   /** The options kept under keys of their own, as one options object in the shape of their day; the keys are removed */

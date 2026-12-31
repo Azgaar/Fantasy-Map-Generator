@@ -1,18 +1,17 @@
-// Quality traded for speed: three independent settings, and the presets that name common combinations
+// Quality traded for speed: two independent settings, and the presets that name common combinations
 
 import { Options } from "@/model/options/options-model";
 import type { OptionsData } from "@/model/options/options-schema";
-import { Layers } from "@/renderers/layers";
-import { OceanCanvas } from "@/renderers/ocean/ocean-canvas";
+import { OceanCanvas } from "@/renderers/layers/ocean/ocean-canvas";
 import { findEl } from "@/utils/node-utils";
 
 export type PerformanceSettings = OptionsData["app"]["performance"];
 type PerformancePreset = keyof typeof PERFORMANCE_PRESETS;
 
 export const PERFORMANCE_PRESETS = {
-  quality: { shapeRendering: "geometricPrecision", stateHalos: true, viewportRedraw: "continuous" },
-  balance: { shapeRendering: "optimizeSpeed", stateHalos: false, viewportRedraw: "continuous" },
-  speed: { shapeRendering: "optimizeSpeed", stateHalos: false, viewportRedraw: "settled" }
+  quality: { shapeRendering: "geometricPrecision", viewportRedraw: "continuous" },
+  balance: { shapeRendering: "optimizeSpeed", viewportRedraw: "continuous" },
+  speed: { shapeRendering: "optimizeSpeed", viewportRedraw: "settled" }
 } as const satisfies Record<string, PerformanceSettings>;
 
 class MapPerformanceSettings {
@@ -43,17 +42,11 @@ class MapPerformanceSettings {
 
   /** Put the settings onto the map on screen. `viewportRedraw` needs nothing: the camera reads it live */
   apply(): void {
-    const { shapeRendering, stateHalos } = options.app.performance;
+    const { shapeRendering } = options.app.performance;
     const viewbox = findEl("viewbox");
-    if (viewbox && viewbox.style.shapeRendering !== shapeRendering) {
-      viewbox.style.shapeRendering = shapeRendering;
-      OceanCanvas.redraw();
-    }
-
-    const halo = Layers.get("states").find(document, "statesHalo");
-    if (!halo) return;
-    halo.style.display = stateHalos ? "" : "none";
-    if (stateHalos && pack.cells && !halo.childElementCount) Layers.draw("states");
+    if (!viewbox || viewbox.style.shapeRendering === shapeRendering) return;
+    viewbox.style.shapeRendering = shapeRendering;
+    OceanCanvas.retake();
   }
 
   private change(write: (o: OptionsData) => void): void {

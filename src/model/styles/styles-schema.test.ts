@@ -13,7 +13,6 @@ const CUSTOM: Exclude<StyleControl, StandardControl>[] = [
   "font",
   "blur",
   "dash",
-  "transform",
   "labelStyle",
   "scheme",
   "texture",

@@ -72,6 +72,23 @@ it("refuses rules for a removed biome, an unknown class and an inverted range", 
   expect(options.map.biomes[4]).toEqual(getDefaultBiomes()[4]);
 });
 
+it("gives the cells of a removed biome to the other rules, and leaves the rest as painted", () => {
+  place("ET");
+  Object.assign(pack.cells, {
+    h: [30, 30, 10],
+    g: [0, 0, 0],
+    c: [[], [], []],
+    f: [0, 0, 0],
+    r: [0, 0, 0],
+    biome: Uint8Array.from([9, 4, 0])
+  });
+  Biomes.remove(9);
+  expect([...pack.cells.biome]).toEqual([10, 4, 0]);
+
+  Biomes.remove(10); // no rule is left for the class: the first land biome
+  expect([...pack.cells.biome]).toEqual([1, 4, 0]);
+});
+
 it("drops the rules of a removed biome", () => {
   place("ET");
   const custom = addBiome();

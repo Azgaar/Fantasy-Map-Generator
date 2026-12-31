@@ -16,7 +16,7 @@ vi.mock("@/controllers", () => ({
     }
   }
 }));
-vi.mock("@/renderers/emblems/renderer", () => ({ EmblemRenderer: { trigger: vi.fn() } }));
+vi.mock("@/renderers/emblems/renderer", () => ({ EmblemRenderer: { trigger: vi.fn(), subscribe: vi.fn() } }));
 // the map: a placement waits until the test clicks it
 const placement = vi.hoisted(() => ({ click: null as ((event: MouseEvent) => void) | null, stop: () => {} }));
 vi.mock("@/ui/map/map-placement", () => ({

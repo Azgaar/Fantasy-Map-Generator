@@ -1,5 +1,5 @@
 // The layers the Layers tab lists, with their translated button labels and hotkeys; the style editor names elements by these
-import type { LayerId } from "@/renderers/layers";
+import type { LayerId } from "@/renderers/layers/layers";
 import { t } from "@/utils/i18n";
 
 interface LayerButton {
@@ -12,6 +12,7 @@ interface LayerButton {
 export const LAYER_TOGGLES = new Map<LayerId, LayerButton>([
   ["texture", { label: t("Texture"), shortcut: "KeyX" }],
   ["heightmap", { label: t("Heightmap"), shortcut: "KeyH" }],
+  ["plates", { label: t("Plates") }],
   ["lakes", { label: t("Lakes"), shortcut: "KeyQ" }],
   ["koppen", { label: t("Köppen") }],
   ["biomes", { label: t("Biomes"), shortcut: "KeyB" }],

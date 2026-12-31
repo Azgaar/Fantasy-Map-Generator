@@ -1,0 +1,38 @@
+.fmg-view {
+  position: relative;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.fmg-view webview {
+  width: 100%;
+  height: 100%;
+}
+
+/* the Generator has its own controls while the map is edited */
+.fmg-view.is-editing .canvas-controls {
+  display: none;
+}
+
+.fmg-cover {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-cover);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-4-4);
+  background-color: var(--background-primary);
+  color: var(--text-muted);
+}
+
+/* what page previews are placed by */
+.fmg-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}

@@ -1,7 +1,7 @@
 import { Controllers } from "@/controllers";
 import { Icons } from "@/model/icons";
 import { Markers } from "@/model/story/markers-generator";
-import { Layers } from "@/renderers/layers";
+import { Layers } from "@/renderers/layers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { t } from "@/utils/i18n";

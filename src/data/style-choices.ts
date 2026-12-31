@@ -55,6 +55,28 @@ export const MAP_FILTERS = {
   "url(#filter-tint)": t("Tint")
 };
 
+export const COMPASS_POINTS = [4, 8, 16] as const;
+export const COMPASS_SHAPES = {
+  straight: t("Straight"),
+  curved: t("Curved"),
+  wavy: t("Waves"),
+  ornate: t("Flourish")
+};
+export const COMPASS_RINGS = {
+  none: t("None"),
+  single: t("Single"),
+  double: t("Double"),
+  band: t("Band"),
+  bands: t("Double band"),
+  bars: t("Scale bars"),
+  ticks: t("Ruler ticks"),
+  dots: t("Dots")
+};
+export const COMPASS_CENTERS = { none: t("None"), disc: t("Round"), circles: t("Circles") };
+export const COMPASS_LINES = { none: t("None"), solid: t("Solid"), dotted: t("Solid and dotted") };
+/** The letters are the map's own text, so they stay English */
+export const COMPASS_LETTERS = { none: t("None"), north: "N", cardinal: "N, E, S, W", all: "N, NE, E, SE…" };
+
 export const FRAME_CORNERS = {
   square: t("Square"),
   round: t("Round"),
@@ -165,6 +187,12 @@ export const FRAME_TITLE_SHAPES = {
   ribbon: t("Ribbon"),
   banner: t("Banner"),
   scroll: t("Scroll")
+};
+export const COMPASS_CORNERS = {
+  "top-left": t("Top left"),
+  "top-right": t("Top right"),
+  "bottom-left": t("Bottom left"),
+  "bottom-right": t("Bottom right")
 };
 export const FRAME_TITLE_POSITIONS = {
   "top-left": t("Top left"),

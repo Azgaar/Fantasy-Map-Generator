@@ -153,7 +153,9 @@ class AtlasExporterController {
   private listEntities(id?: number): void {
     const { type } = this;
     const filter = ensureEl<HTMLSelectElement>("atlasPageState");
-    const states = pack.states.filter(({ removed }) => !removed);
+    const states = pack.states
+      .filter(({ removed }) => !removed)
+      .sort((a, b) => Number(!b.i) - Number(!a.i) || a.name.localeCompare(b.name)); // neutrals first
     const state = type === "state" ? undefined : states.find(({ i }) => filter.value === String(i))?.i;
     filter.replaceChildren(
       new Option(t("All states"), ""),

@@ -83,12 +83,6 @@ const OPTION_BINDINGS: Record<string, OptionBinding> = {
     parse: String,
     pin: "template"
   }),
-  resolveDepressionsSteps: option({
-    read: o => o.generation.resolveDepressionsSteps,
-    write: (o, value) => (o.generation.resolveDepressionsSteps = value),
-    parse: Number,
-    pin: "resolveDepressionsSteps"
-  }),
   lakeElevationLimit: option({
     read: o => o.generation.lakeElevationLimit,
     write: (o, value) => (o.generation.lakeElevationLimit = value),
@@ -598,10 +592,12 @@ function syncOption(key: string, source?: HTMLElement): void {
   }
 }
 
+const getHeightmapName = (id: string): string => heightmapTemplates[id]?.name || precreatedHeightmaps[id]?.name || id;
+
 export function syncOptionInputs(): void {
   const template = optionInputs<HTMLSelectElement>("template")[0];
   const id = options.generation.template;
-  if (template && id) applyOption(template, id, heightmapTemplates[id]?.name || precreatedHeightmaps[id]?.name || id);
+  if (template && id) applyOption(template, id, getHeightmapName(id));
 
   for (const key of Object.keys(OPTION_BINDINGS)) syncOption(key);
   syncManors();
@@ -959,8 +955,7 @@ const defaultUiSize = (): number => minmax(rn(window.innerWidth / 1280, 1), 1, m
 export function restoreUi(): void {
   const template = options.generation.template;
   if (template) {
-    const name = heightmapTemplates[template]?.name || precreatedHeightmaps[template]?.name || template;
-    applyOption(optionInput("template"), template, name);
+    applyOption(optionInput("template"), template, getHeightmapName(template));
   }
 
   bindPinIcons(ensureEl("options"), currentValue);
