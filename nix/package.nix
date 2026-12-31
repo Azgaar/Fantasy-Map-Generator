@@ -23,6 +23,8 @@ buildNpmPackage {
       ../docs/updates
       ../docs/wiki
       ../electron
+      # bundled into the vault export via ?raw imports
+      ../obsidian-plugin
       ../package.json
       ../package-lock.json
       ../public
