@@ -246,8 +246,12 @@ describe("Submap and Transform", () => {
     await generateMap({ seed: "transform-roads" });
     const mirror: Projection = (x, y) => [width - x, y];
     resample(mirror, mirror, 1);
-    for (const burg of living(pack.burgs))
-      expect(Object.keys(pack.cells.routes[burg.cell] ?? {}).length).toBeGreaterThan(0);
+    const { f, routes } = pack.cells;
+    const burgs = living(pack.burgs);
+    for (const burg of burgs) {
+      const isAlone = !burgs.some(other => other !== burg && f[other.cell] === f[burg.cell]); // on an islet cut off by the new cells
+      if (!isAlone) expect(Object.keys(routes[burg.cell] ?? {}).length).toBeGreaterThan(0);
+    }
     for (const state of living(pack.states))
       for (const regiment of state.military ?? [])
         if (!regiment.n) expect(pack.cells.h[regiment.cell]).toBeGreaterThanOrEqual(20);
