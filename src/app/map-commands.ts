@@ -702,6 +702,12 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Services.ExportJson.exportToJson("GridCells")
   },
   {
+    id: "exportObsidianVault",
+    name: `${t("Export to Markdown")}: ${t("Obsidian Vault")}`,
+    aliases: "download notes wiki md bases",
+    run: () => Services.ExportVault.exportToObsidian()
+  },
+  {
     id: "exportGeoJsonCells",
     name: `${t("Export to GeoJSON")}: ${t("Cells")}`,
     aliases: "download gis",

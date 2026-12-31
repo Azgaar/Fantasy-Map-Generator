@@ -78,6 +78,10 @@ class MapCamera {
     this.behavior.scaleBy(this.map, factor);
   }
 
+  get minScale(): number {
+    return this.behavior.scaleExtent()[0];
+  }
+
   setScaleExtent(min: number, max: number): void {
     this.behavior.scaleExtent([min, max]);
   }

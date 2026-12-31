@@ -12,7 +12,7 @@ Check out [Dev board](https://github.com/users/Azgaar/projects/3/views/1?sumFiel
 
 Current version of the Fantasy Map Generator is the latest `master` branch. You can download it here: https://github.com/Azgaar/Fantasy-Map-Generator/archive/refs/heads/master.zip. Also see [the wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Q&A#can-i-use-the-generator-offline).
 
-**[1.165.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.165.0) - 2026-12-30**:
+**[1.165.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.165.0) - 2026-12-31**:
 
 - Tectonics: heightmap source that builds heightmap from drifting plates
 - Labels, Emblems and Trade animation: rendered on the GPU for faster zoom and pan
@@ -23,11 +23,12 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 - Layer: tectonic plates with their borders and drift
 - Plates Editor: move and turn the plates of a map to reshape its land
 - Volcanoes, hot springs, faults, earthquakes and tsunamis follow tectonic plates
+- Export to Obsidian: the map pane with map data working in FMG Obsidian plugin
 - Submap and Transform: draw a box around the area to select
 - River generator: rivers no longer stop inland in depressions
-- River generator: fewer rivers on new maps, closer to the number before the climate update
-- Settlemaker previews and links now carry the burg’s Köppen climate class and original biome name separately
-- Autosave now reconnects if the browser closes the database connection
+- River generator: fewer rivers on new maps
+- Settlemaker carries Köppen climate class and biome separately
+- Autosave reconnects if the browser closes the connection
 
 **[1.164.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.164.0) - 2026-12-26**:
 

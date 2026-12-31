@@ -25,6 +25,7 @@ const searchParams = () => new URL(window.location.href).searchParams;
 /** Decide what to put on screen on start-up: a linked map, a stored map, or a fresh one */
 export async function checkLoadParameters(): Promise<void> {
   const params = searchParams();
+  if (params.get("app") === "obsidian") return Services.Obsidian.start();
 
   // a linked map is generated at the size the link asks for, whatever the window measures
   const size = getRequestedMapSize(params);

@@ -189,6 +189,17 @@ There are several buttons for downloading data in GeoJSON format: cells, routes,
 
 There are several buttons for downloading some data in JSON formats.
 
+### Export to Markdown
+
+**Obsidian Vault** downloads the map as a .zip of linked Markdown files. Unzip it, choose _Open folder as vault_ in [Obsidian](https://obsidian.md) and then _Trust author and enable plugins_. The README inside explains the rest.
+
+- The map opens beside the pages: click a state, a burg or another name to open its page, and open a page to move the map there. This needs a computer and an internet connection.
+- Every state, province, burg, culture, religion, marker and event of the history gets a page with its data as properties and its note as the text. Rivers, routes and other elements get one only if they have a note.
+- Tables of the states, burgs and others are `.base` files: they need the Bases core plugin of Obsidian.
+- Pictures embedded in notes go to the _Attachments_ folder.
+
+The export goes one way: changes made in Obsidian don't come back to the map. Unzip a new export to a new folder, otherwise it overwrites your pages.
+
 ## Save
 
 Saving a file in .map format, which contains the current state of the map, so that we can load it in the future using the load button.
