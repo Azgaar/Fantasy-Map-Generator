@@ -306,7 +306,7 @@ class OptionsModel {
     const map = this.getDefaultOptions().map;
     map.seed = previous.seed;
     map.style = previous.style;
-    map.burgs.groups = previous.burgs.groups;
+    map.burgs = previous.burgs;
     map.labels.groups = previous.labels.groups;
     map.military.units = previous.military.units;
     map.transports = previous.transports;

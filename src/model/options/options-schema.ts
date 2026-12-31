@@ -23,6 +23,20 @@ export const AUTO_BURG_LIMIT = 1000;
 /** how the points of a coastline are joined */
 export const COASTLINE_CURVES = ["default", "bundle", "catmullRom", "linear"] as const;
 
+export const settlemakerTheme = z.enum([
+  "medieval",
+  "natural",
+  "classic",
+  "parchment",
+  "blueprint",
+  "bw",
+  "ink",
+  "night",
+  "ancient",
+  "colour",
+  "simple"
+]);
+
 export const customIcon = z.strictObject({
   id: z.string().regex(/^custom-[\w-]+$/),
   kind: z.enum(["svg", "image"]),
@@ -210,6 +224,7 @@ export const mapSchema = z.strictObject({
   units,
   style: z.strictObject({ preset: z.string().min(1) }),
   burgs: z.strictObject({
+    settlemakerTheme: settlemakerTheme.optional().catch(undefined),
     groups: z.array(
       z.strictObject({
         name: z.string(),

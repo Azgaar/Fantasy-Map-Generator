@@ -14,11 +14,14 @@ vi.mock("@/ui/dialog/dialog-helpers", async importActual => {
 });
 
 import { Production } from "@/model/economy/production-generator";
+import { Options } from "@/model/options/options-model";
 import { Climate } from "@/model/physical/climate/climate";
 import { Koppen } from "@/model/physical/climate/koppen";
 import { BurgPreview, PREVIEW_GENERATORS, type Preview } from "@/model/political/burg-preview/burg-preview";
+import { Burgs } from "@/model/political/burgs-generator";
 import { Dialog } from "@/ui/dialog/dialog";
 import { BurgEditor } from "./burg-editor";
+import { BurgGroupEditor } from "./burg-group-editor";
 
 const show = (generator: string, link: string): Preview => ({
   link,
@@ -31,6 +34,7 @@ const frame = () => document.querySelector<HTMLIFrameElement>("#burgPreviewObjec
 
 afterEach(() => {
   Dialog.close("burgEditor");
+  Dialog.close("burgGroupsEditor");
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   document.body.innerHTML = "";
@@ -39,10 +43,11 @@ afterEach(() => {
 beforeEach(() => {
   document.body.innerHTML = '<div id="dialogs"></div><svg id="labels"></svg><svg id="burgIcons"></svg>';
   options.app.mode = null;
+  vi.stubGlobal("options", { ...options, map: { ...options.map, burgs: { groups: Burgs.getDefaultGroups() } } });
   vi.stubGlobal("grid", { cells: { temp: [20] } });
   vi.stubGlobal("pack", {
     burgs: [
-      null,
+      { i: 0 },
       { i: 1, cell: 0, state: 0, name: "Polmabas", group: "city", population: 10 },
       { i: 2, cell: 0, state: 0, name: "Harbridge", group: "city", population: 111.4 }
     ],
@@ -109,4 +114,58 @@ it("ignores the preview of a burg that is no longer shown", async () => {
   requests[2](watabou);
   await Promise.resolve();
   expect(frame()).toBeNull();
+});
+
+it("changes the Settlemaker style for the map and immediately reloads the preview", async () => {
+  const save = vi.spyOn(Options, "save").mockImplementation(() => {});
+  const night = show("settlemaker", "https://settlemaker.com/fmg?theme=night#i=abc");
+  vi.spyOn(BurgPreview, "get").mockResolvedValueOnce(settlemaker).mockResolvedValue(night);
+  BurgGroupEditor.open();
+  BurgEditor.open(1);
+  await vi.waitFor(() => expect(frame()?.src).toBe(settlemaker.frame));
+  const style = document.querySelector<HTMLSelectElement>("#burgPreviewStyle")!;
+  expect(style.hidden).toBe(false);
+  expect(style.value).toBe("");
+  style.value = "night";
+  style.dispatchEvent(new Event("change"));
+  await vi.waitFor(() => expect(frame()?.src).toBe(night.frame));
+  expect(options.map.burgs.settlemakerTheme).toBe("night");
+  expect(save).toHaveBeenCalled();
+  const groupStyle = document.querySelector<HTMLSelectElement>("#burgGroupsStyle")!;
+  expect(groupStyle.value).toBe("night");
+
+  BurgEditor.open(2);
+  const nextStyle = document.querySelector<HTMLSelectElement>("#burgPreviewStyle")!;
+  expect(nextStyle.value).toBe("night");
+  await vi.waitFor(() => expect(frame()?.src).toBe(night.frame));
+  groupStyle.value = "";
+  document.querySelector<HTMLFormElement>("#burgGroupsForm")!.requestSubmit();
+  expect(nextStyle.value).toBe("");
+  expect(options.map.burgs.settlemakerTheme).toBeUndefined();
+});
+
+it("hides the map style for other generators and custom Settlemaker links", async () => {
+  vi.spyOn(BurgPreview, "get").mockResolvedValueOnce(watabou).mockResolvedValue(settlemaker);
+  pack.burgs[2].link = settlemaker.link;
+  for (const id of [1, 2]) {
+    BurgEditor.open(id);
+    await vi.waitFor(() => expect(frame()).not.toBeNull());
+    expect(document.querySelector<HTMLSelectElement>("#burgPreviewStyle")!.hidden).toBe(true);
+  }
+});
+
+it("applies a style alone without reassigning burgs and discards cancelled changes", () => {
+  vi.spyOn(Options, "save").mockImplementation(() => {});
+  const assign = vi.spyOn(Burgs, "defineGroup");
+  const style = () => document.querySelector<HTMLSelectElement>("#burgGroupsStyle")!;
+  BurgGroupEditor.open();
+  style().value = "natural";
+  document.querySelector<HTMLFormElement>("#burgGroupsForm")!.requestSubmit();
+  expect(options.map.burgs.settlemakerTheme).toBe("natural");
+  expect(assign).not.toHaveBeenCalled();
+  BurgGroupEditor.open();
+  expect(style().value).toBe("natural");
+  style().value = "";
+  Dialog.close("burgGroupsEditor");
+  expect(options.map.burgs.settlemakerTheme).toBe("natural");
 });

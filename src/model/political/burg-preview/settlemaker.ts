@@ -21,7 +21,8 @@ class SettlemakerGenerator implements PreviewGenerator {
   /** From 0.5 KB inland to 25 KB on a broken coast. The part after # is not sent to any server */
   async getLink(burg: Burg): Promise<string> {
     const payload = { v: 1, geometryEncoding: "xy-tuples", burg: this.describe(burg), seed: this.getSeed(burg) };
-    return `https://${this.site}#i=${await this.compress(JSON.stringify(payload))}`;
+    const theme = options.map.burgs.settlemakerTheme;
+    return `https://${this.site}${theme ? `?theme=${theme}` : ""}#i=${await this.compress(JSON.stringify(payload))}`;
   }
 
   getFrameLink(link: string): string {

@@ -15,6 +15,7 @@ import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { isValidJSON } from "@/utils/string-utils";
+import { readSettlemakerStyle, settlemakerStyleSelect } from "./settlemaker-style";
 
 const GROUP_NAME_REGEXP = /^[\p{L}_][\p{L}\p{N}_-]*$/u;
 
@@ -22,7 +23,6 @@ function editBurgGroups(): void {
   if (options.app.mode) return;
   Dialog.closeAll(".stable");
   renderDialog();
-  addRows();
 
   Dialog.open("burgGroupsEditor", {
     title: t("Configure burg groups"),
@@ -47,6 +47,7 @@ function editBurgGroups(): void {
         label: t("Restore"),
         onClick: () => {
           // restore the form only, the changes are applied on Apply, so Cancel still discards them
+          ensureEl<HTMLSelectElement>("burgGroupsStyle").value = "";
           addRows(Burgs.getDefaultGroups());
         }
       },
@@ -65,6 +66,9 @@ function renderDialog(): void {
 
   const html = /* html */ `<div id="burgGroupsEditor" class="dialog stable">
     <form id="burgGroupsForm">
+      <label style="display: block; margin-bottom: 0.5em">
+        ${t("Settlemaker map style")} ${settlemakerStyleSelect("burgGroupsStyle")}
+      </label>
       <table class="table">
         <thead>
           <tr>
@@ -103,9 +107,11 @@ function renderDialog(): void {
 
   ensureEl("dialogs").insertAdjacentHTML("beforeend", html);
 
+  addRows();
+  const initialGroups = JSON.stringify(readGroups());
   const form = ensureEl("burgGroupsForm");
   form.addEventListener("change", validateForm);
-  form.addEventListener("submit", submitForm as EventListener);
+  form.addEventListener("submit", event => submitForm(event, initialGroups));
   ensureEl("burgGroupsBody").addEventListener("click", (ev: Event) => {
     const el = ev.target as HTMLElement;
     const row = el.closest("tr");
@@ -306,7 +312,7 @@ function removeRow(row: HTMLElement): void {
 function validateForm(): boolean {
   const form = ensureEl<HTMLFormElement>("burgGroupsForm");
 
-  const nameField = form.name as unknown as HTMLInputElement & RadioNodeList;
+  const nameField = form.elements.namedItem("name") as HTMLInputElement & RadioNodeList;
   if (nameField.length) {
     const names = Array.from(nameField).map(input => (input as HTMLInputElement).value);
     (nameField as unknown as NodeListOf<HTMLInputElement>).forEach(nameInput => {
@@ -333,7 +339,7 @@ function validateForm(): boolean {
     nameField.setCustomValidity(message);
   }
 
-  const activeField = form.active as unknown as HTMLInputElement & RadioNodeList;
+  const activeField = form.elements.namedItem("active") as HTMLInputElement & RadioNodeList;
   if (activeField.length) {
     const active = Array.from(activeField).map(input => (input as HTMLInputElement).checked);
     (activeField[0] as HTMLInputElement).setCustomValidity(
@@ -343,7 +349,7 @@ function validateForm(): boolean {
     activeField.setCustomValidity(activeField.checked ? "" : t("At least one group should be active"));
   }
 
-  const isDefaultField = form.isDefault as unknown as HTMLInputElement & RadioNodeList;
+  const isDefaultField = form.elements.namedItem("isDefault") as HTMLInputElement & RadioNodeList;
   if (isDefaultField.length) {
     const checked = Array.from(isDefaultField).map(input => (input as HTMLInputElement).checked);
     (isDefaultField[0] as HTMLInputElement).setCustomValidity(
@@ -398,17 +404,31 @@ function getFeatures(value: string): Record<string, boolean> | undefined {
   return Object.keys(features).length ? features : undefined;
 }
 
-function submitForm(event: Event): void {
+function readGroups(): BurgGroup[] {
+  return Array.from(ensureEl("burgGroupsBody").children, rowToGroup);
+}
+
+function submitForm(event: Event, initialGroups: string): void {
   event.preventDefault();
   if (!validateForm()) return;
 
-  const rows = Array.from(ensureEl("burgGroupsBody").children);
-  if (!rows.length) {
+  const groups = readGroups();
+  if (!groups.length) {
     toast(t("At least one group should be defined"), "error");
     return;
   }
 
-  options.map.burgs.groups = rows.map(rowToGroup);
+  const theme = readSettlemakerStyle("burgGroupsStyle");
+  const styleOnly = theme !== options.map.burgs.settlemakerTheme && JSON.stringify(groups) === initialGroups;
+  options.map.burgs.settlemakerTheme = theme;
+  if (styleOnly) {
+    Options.save();
+    Dialog.refresh("burgEditor");
+    Dialog.close("burgGroupsEditor");
+    return;
+  }
+
+  options.map.burgs.groups = groups;
   Options.save(); // the set is this map's, and what the next map starts from
 
   // put burgs to new groups

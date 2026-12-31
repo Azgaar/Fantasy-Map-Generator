@@ -28,7 +28,11 @@ The burg goes as deflated JSON after `#`, so it never reaches the server. The co
 [Settlemaker docs](https://github.com/barrulus/settlemaker/tree/master/docs) (`url-api.md`, `water-context-v1.md`): send
 only what it reads. The `group` field selects the main building for `fort`, `monastery`, `caravanserai` and `trading_post`.
 
-For an Atlas page, `getAtlasLink` adds `?atlas=1` and keeps the survey fragment. The Atlas loads the viewer in a hidden
+The Burg Editor and Burg Groups share one map style for generated Settlemaker links. An explicit choice adds
+`?theme=<name>` before the survey fragment. Leaving `options.map.burgs.settlemakerTheme` unset follows Settlemaker's
+default (currently Medieval). Natural uses `theme=natural`. Custom burg links keep their own appearance.
+
+For an Atlas page, `getAtlasLink` adds `atlas=1` and keeps the theme and survey fragment. The Atlas loads the viewer in a hidden
 frame and requests the drawing with `settlemaker:export-svg`. It accepts a `settlemaker:svg` reply only from that frame
 and origin, then converts the SVG blob to the same JPEG format as other previews. The viewer renders the survey in
 the browser, so FMG needs no cross-origin HTTP read permission.

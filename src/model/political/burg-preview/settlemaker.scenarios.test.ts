@@ -81,3 +81,19 @@ it("draws the same town once the map is loaded, though the file does not keep ri
   pack.cells.h = loaded;
   expect(await getLinks()).toEqual(links);
 });
+
+it("keeps the survey unchanged across styles, Atlas exports and custom links", async () => {
+  await generateMap({ seed: "settlemaker-1", template: "archipelago", points: 2000 });
+  const burg = { ...living(pack.burgs)[0], group: "town" };
+  const original = (await BurgPreview.get(burg))!.link;
+  const { hash, search } = new URL(original);
+  expect(search).toBe("");
+  for (const theme of ["medieval", "natural", "night"] as const) {
+    options.map.burgs.settlemakerTheme = theme;
+    const page = (await BurgPreview.get(burg))!;
+    expect(page.frame).toBe(page.link);
+    expect(page.link).toBe(`https://settlemaker.com/fmg?theme=${theme}${hash}`);
+    expect(Settlemaker.getAtlasLink(page.frame)).toBe(`https://settlemaker.com/fmg?theme=${theme}&atlas=1${hash}`);
+    expect((await BurgPreview.get({ ...burg, link: original }))!.frame).toBe(original);
+  }
+});
