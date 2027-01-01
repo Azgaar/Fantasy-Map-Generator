@@ -20,10 +20,12 @@ describe("compass roses", () => {
       { width: 1000, height: 600 },
       { width: 3000, height: 2000 }
     ]) {
-      styles.compass.options = { corner: "top-left", x: 80, y: 90, size: 0.3 };
-      expect(CompassRoses.getPlace(map)).toEqual({ x: 80, y: 90, size: 0.3 });
+      styles.compass.options = { corner: "top-left", x: 80, y: 90, size: 0.3, rotation: 0 };
+      expect(CompassRoses.getPlace(map)).toEqual({ x: 80, y: 90, size: 0.3, rotation: 0 });
       styles.compass.options.corner = "bottom-right";
-      expect(CompassRoses.getPlace(map)).toEqual({ x: map.width - 80, y: map.height - 90, size: 0.3 });
+      expect(CompassRoses.getPlace(map)).toEqual({ x: map.width - 80, y: map.height - 90, size: 0.3, rotation: 0 });
+      styles.compass.options.rotation = 45;
+      expect(CompassRoses.getPlace(map).rotation).toBe(45);
     }
   });
 

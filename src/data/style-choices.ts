@@ -55,7 +55,7 @@ export const MAP_FILTERS = {
   "url(#filter-tint)": t("Tint")
 };
 
-export const COMPASS_POINTS = [4, 8, 16] as const;
+export const COMPASS_POINTS = [4, 8, 16, 32] as const;
 export const COMPASS_SHAPES = {
   straight: t("Straight"),
   curved: t("Curved"),

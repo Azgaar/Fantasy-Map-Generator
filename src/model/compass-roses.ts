@@ -13,10 +13,10 @@ const SCHEMA = stylesSchema.shape.compass.shape.groups.shape.compassRose.shape.o
 
 // what random roses are made of
 const SHAPES: Record<Shape, { points: CompassRose["points"][]; widths: number[] }> = {
-  straight: { points: [4, 8, 8, 16, 16, 16], widths: [0.14, 0.17, 0.2, 0.25] },
-  curved: { points: [4, 8, 8, 16, 16, 16], widths: [0.22, 0.28, 0.34] },
-  wavy: { points: [8], widths: [0.17, 0.2, 0.25] },
-  ornate: { points: [8, 16], widths: [0.2, 0.25] }
+  straight: { points: [4, 8, 8, 16, 16, 16, 32], widths: [0.14, 0.17, 0.2, 0.25] },
+  curved: { points: [4, 8, 8, 16, 16, 16, 32], widths: [0.22, 0.28, 0.34] },
+  wavy: { points: [8, 16, 32], widths: [0.17, 0.2, 0.25] },
+  ornate: { points: [8, 16, 32], widths: [0.2, 0.25] }
 };
 const RINGS: Ring[] = ["none", "single", "double", "band", "bands", "bars", "ticks", "dots"];
 const PLAIN_RINGS: Ring[] = ["single", "double", "ticks", "bars"]; // four points alone need one of these
@@ -32,9 +32,19 @@ class CompassRosesModule {
   }
 
   /** The point the rose is at on a map of the given size, and its own size there */
-  getPlace({ width, height }: { width: number; height: number }): { x: number; y: number; size: number } {
-    const { corner, x, y, size } = styles.compass.options;
-    return { x: corner.endsWith("right") ? width - x : x, y: corner.startsWith("bottom") ? height - y : y, size };
+  getPlace({ width, height }: { width: number; height: number }): {
+    x: number;
+    y: number;
+    size: number;
+    rotation: number;
+  } {
+    const { corner, x, y, size, rotation } = styles.compass.options;
+    return {
+      x: corner.endsWith("right") ? width - x : x,
+      y: corner.startsWith("bottom") ? height - y : y,
+      size,
+      rotation
+    };
   }
 
   /** The name of the preset the rose on the map is, if it is one */
@@ -74,6 +84,9 @@ class CompassRosesModule {
       letters: ra(["none", "north", "cardinal", "cardinal", ring === "none" ? "cardinal" : "all"] as const),
       hatching: P(0.25),
       "font-family": ra(FONTS),
+      pointWeight: ra([0.8, 1.1, 1.1, 1.5]),
+      lineWeight: ra([0.8, 1.1, 1.1, 1.5]),
+      ringWeight: ra([0.8, 1.1, 1.1, 1.5]),
       ...this.getColors()
     };
   }

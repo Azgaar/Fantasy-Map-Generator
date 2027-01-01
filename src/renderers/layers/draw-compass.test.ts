@@ -16,6 +16,19 @@ test("a compass rose of any set of parts is drawn", () => {
         }
 });
 
+test("individual compass weights and 32-point roses are rendered", () => {
+  const rose = {
+    ...CompassRoses.presets.engraved,
+    points: 32 as const,
+    pointWeight: 2.5,
+    lineWeight: 3,
+    ringWeight: 1.8
+  };
+  const picture = CompassView.getPicture(rose);
+  expect(picture).toContain('stroke-width="2.5"');
+  expect(picture).not.toMatch(/NaN|undefined|Infinity/);
+});
+
 test("a frame cuts off the bottom of a map as wide as the window, so a corner is counted from what is left", () => {
   const map = { width: 1280, height: 720 };
   viewport.resize(1280, 720);

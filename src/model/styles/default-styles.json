@@ -459,6 +459,7 @@
       "corner": "top-left",
       "x": 80,
       "y": 80,
+      "rotation": 0,
       "size": 0.25
     },
     "groups": {
@@ -469,6 +470,9 @@
           "width": 0.25,
           "overhang": 0,
           "smallPoints": 0.8,
+          "pointWeight": 1.1,
+          "lineWeight": 1.1,
+          "ringWeight": 1.1,
           "center": "circles",
           "ring": "band",
           "lines": "solid",
