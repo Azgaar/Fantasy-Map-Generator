@@ -15,7 +15,7 @@ import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { isValidJSON } from "@/utils/string-utils";
-import { readSettlemakerStyle, settlemakerStyleSelect } from "./settlemaker-style";
+import { previewSelects, previewStyleOptions } from "./preview-style";
 
 const GROUP_NAME_REGEXP = /^[\p{L}_][\p{L}\p{N}_-]*$/u;
 
@@ -47,7 +47,6 @@ function editBurgGroups(): void {
         label: t("Restore"),
         onClick: () => {
           // restore the form only, the changes are applied on Apply, so Cancel still discards them
-          ensureEl<HTMLSelectElement>("burgGroupsStyle").value = "";
           addRows(Burgs.getDefaultGroups());
         }
       },
@@ -66,15 +65,13 @@ function renderDialog(): void {
 
   const html = /* html */ `<div id="burgGroupsEditor" class="dialog stable">
     <form id="burgGroupsForm">
-      <label style="display: block; margin-bottom: 0.5em">
-        ${t("Settlemaker map style")} ${settlemakerStyleSelect("burgGroupsStyle")}
-      </label>
       <table class="table">
         <thead>
           <tr>
             <th data-tip="${t("Rendering order: higher values are rendered on top")}">${t("Order")}</th>
             <th data-tip="${t("Group name")}">${t("Name")}</th>
             <th data-tip="${t("Burg preview generator")}">${t("Preview generator")}</th>
+            <th>${t("Preview style")}</th>
             <th data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}" colspan="3">${t("Population")}</th>
             <th data-tip="${t("Select allowed Köppen classes")}">${t("Köppen")}</th>
             <th data-tip="${t("Select allowed states")}">${t("States")}</th>
@@ -108,15 +105,21 @@ function renderDialog(): void {
   ensureEl("dialogs").insertAdjacentHTML("beforeend", html);
 
   addRows();
-  const initialGroups = JSON.stringify(readGroups());
+  const initialRules = groupRules(readGroups());
   const form = ensureEl("burgGroupsForm");
-  form.addEventListener("change", validateForm);
-  form.addEventListener("submit", event => submitForm(event, initialGroups));
+  form.addEventListener("change", event => {
+    const select = event.target as HTMLSelectElement;
+    if (select.name === "preview")
+      select.closest("tr")!.querySelector(".previewStyle")!.innerHTML = styleControls(select.value);
+    validateForm();
+  });
+  form.addEventListener("submit", event => submitForm(event, initialRules));
   ensureEl("burgGroupsBody").addEventListener("click", (ev: Event) => {
     const el = ev.target as HTMLElement;
     const row = el.closest("tr");
     if (!row) return;
 
+    if (el.getAttribute("name") === "applyPreviewStyle") return applyPreviewStyle(row);
     if (el.getAttribute("name") === "koppen") return selectKoppen(el);
     if (el.getAttribute("name") === "states") return selectLimitation(el, pack.states);
     if (el.getAttribute("name") === "cultures") return selectLimitation(el, pack.cultures);
@@ -161,6 +164,7 @@ function createRow(group: BurgGroup): string {
             .join("")}
         </select>
       </td>
+      <td class="previewStyle" style="white-space: nowrap">${styleControls(group.preview, group.previewStyle)}</td>
       <td data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}"><input type="number" name="min" min="0" step="any" value="${group.min || ""}" /></td>
       <td data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}"><input type="number" name="max" min="0" step="any" value="${group.max || ""}" /></td>
       <td data-tip="${t("Set population percentile: 0-100, where 90 means the burg must have a population higher than 90% of all burgs")}"><input type="number" name="percentile" min="0" max="100" step="any" value="${group.percentile || ""}" /></td>
@@ -191,6 +195,24 @@ function createRow(group: BurgGroup): string {
       <td data-tip="${t("Assignment order: move group up or down")}"><button type="button" style="width: 100%" name="down" class="icon-down-big"></button></td>
       <td data-tip="${t("Remove")}"><button type="button" style="width: 100%" name="remove" class="icon-trash"></button></td>
     </tr>`;
+}
+
+function styleControls(preview = "", style?: string): string {
+  const generator = PREVIEW_GENERATORS[preview];
+  const disabled = generator?.styles ? "" : "disabled";
+  const apply = t("Apply this style to all groups using the same preview generator");
+  return /* html */ `<select name="previewStyle" aria-label="${t("Preview style")}" style="width: 10em" ${disabled}>
+    ${previewStyleOptions(generator, style)}
+  </select>
+  <button type="button" class="icon-clone" name="applyPreviewStyle" data-tip="${apply}" aria-label="${apply}" ${disabled}></button>`;
+}
+
+function applyPreviewStyle(row: HTMLTableRowElement): void {
+  const source = previewSelects(row);
+  for (const target of ensureEl<HTMLTableSectionElement>("burgGroupsBody").rows) {
+    const { generator, style } = previewSelects(target);
+    if (generator.value === source.generator.value) style.value = source.style.value;
+  }
 }
 
 function selectLimitation(el: HTMLElement, items: LimitationItem[]): void {
@@ -365,6 +387,7 @@ function validateForm(): boolean {
 }
 
 function rowToGroup(row: Element): BurgGroup {
+  const { generator, style } = previewSelects(row);
   const input = (name: string) => row.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
 
   // empty and zero numeric constraints mean "no constraint"
@@ -384,7 +407,8 @@ function rowToGroup(row: Element): BurgGroup {
     order: input("order").valueAsNumber,
     active: input("active").checked,
     isDefault: input("isDefault").checked,
-    preview: row.querySelector<HTMLSelectElement>('select[name="preview"]')!.value || undefined,
+    preview: generator.value || undefined,
+    previewStyle: style.value || undefined,
     min: getConstraint("min"),
     max: getConstraint("max"),
     percentile: getConstraint("percentile"),
@@ -408,7 +432,11 @@ function readGroups(): BurgGroup[] {
   return Array.from(ensureEl("burgGroupsBody").children, rowToGroup);
 }
 
-function submitForm(event: Event, initialGroups: string): void {
+function groupRules(groups: BurgGroup[]): string {
+  return JSON.stringify(groups.map(({ preview, previewStyle, ...rules }) => rules));
+}
+
+function submitForm(event: Event, initialRules: string): void {
   event.preventDefault();
   if (!validateForm()) return;
 
@@ -418,10 +446,15 @@ function submitForm(event: Event, initialGroups: string): void {
     return;
   }
 
-  const theme = readSettlemakerStyle("burgGroupsStyle");
-  const styleOnly = theme !== options.map.burgs.settlemakerTheme && JSON.stringify(groups) === initialGroups;
-  options.map.burgs.settlemakerTheme = theme;
-  if (styleOnly) {
+  // Preview changes leave manually assigned burgs and labels alone.
+  const previewsChanged = groups.some(({ preview, previewStyle }, i) => {
+    const current = options.map.burgs.groups[i];
+    return preview !== current?.preview || previewStyle !== current?.previewStyle;
+  });
+  if (previewsChanged && groupRules(groups) === initialRules) {
+    groups.forEach(({ preview, previewStyle }, i) => {
+      Object.assign(options.map.burgs.groups[i], { preview, previewStyle });
+    });
     Options.save();
     Dialog.refresh("burgEditor");
     Dialog.close("burgGroupsEditor");

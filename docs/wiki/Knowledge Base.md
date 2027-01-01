@@ -1154,6 +1154,12 @@ Yes. Click on a burg to open the Burg Editor - it shows a live preview of the to
 
 To use another generator, click the gear next to Group, pick one under Preview generator (Settlemaker, Watabou's City, Village and Dwelling generators or Magna Urbis) and press Apply. Magna Urbis takes longer to draw than the others, 5 to 12 seconds for most towns, and its towns are not shown on exported Atlas pages. Saved maps keep the generators they had. The browser remembers burg groups too, so if you used the Generator before v1.164.0, new maps still use Watabou until you pick Settlemaker there. Restore and then Apply also brings Settlemaker back, but resets all burg groups to the default ones. A custom link set for a burg goes before the generator of its group
 
+### How do I change the style of a burg preview?
+
+Choose a style above the preview in the Burg Editor. This changes the style for every burg in the same group. To set several groups at once, click the gear next to Group and use the Preview style column. The copy button beside a style applies it to all groups using the same generator. Press Apply to save the changes.
+
+Settlemaker, Watabou City and Watabou Village each offer their own styles. Burgs with custom links keep their own appearance.
+
 ### How do I save my own map style?
 
 Open the Style tab and click on the plus button next to the preset select to save the current style as a custom preset. The Style Saver dialog also lets you download the style as a .json file and load a style file back, so styles can be reused and shared between maps

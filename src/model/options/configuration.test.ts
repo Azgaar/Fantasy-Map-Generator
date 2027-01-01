@@ -52,13 +52,13 @@ it.each(["ancient", "fmgStyle_custom"])("keeps the %s style preset across genera
   }
 });
 
-it("keeps a Settlemaker style on regeneration and lets an unstyled file use the site default", () => {
-  load(savedFile(map => (map.burgs.settlemakerTheme = "natural")));
-  expect(options.map.burgs.settlemakerTheme).toBe("natural");
+it("keeps preview styles with their burg groups and opens older files without overrides", () => {
+  load(savedFile(map => (map.burgs.groups[0].previewStyle = "natural")));
+  expect(options.map.burgs.groups[0].previewStyle).toBe("natural");
   Options.randomize();
-  expect(options.map.burgs.settlemakerTheme).toBe("natural");
+  expect(options.map.burgs.groups[0].previewStyle).toBe("natural");
   load(savedFile(() => {}));
-  expect(options.map.burgs.settlemakerTheme).toBeUndefined();
+  expect(options.map.burgs.groups[0].previewStyle).toBeUndefined();
 });
 
 it("never carries a loaded file's view-only flag into the next session", () => {

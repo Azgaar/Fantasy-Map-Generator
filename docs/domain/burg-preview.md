@@ -22,15 +22,23 @@ Burg Editor, Burgs Overview, Atlas  →  BurgPreview.get(burg)  →  PreviewGene
 | `magna-urbis.ts` | A link with the buildings, climate and culture, and the ways of the shore, river and roads, about 1 KB |
 | `water-survey.ts`| The sea, lakes and rivers round a burg as the map draws them, in metres          |
 
+## Preview styles
+
+Each generator can list the styles its links accept. Burg Groups stores the choice as `previewStyle` beside the group's
+`preview` generator. The copy button applies the style to all groups using that generator. The Burg Editor changes the
+style of the current group immediately. Custom links keep their own appearance.
+
+An absent or unrecognized style keeps the usual behaviour. Watabou City uses Natural and Watabou Village chooses
+by climate. Both take explicit choices through `style`.
+
 ## Settlemaker
 
 The burg goes as deflated JSON after `#`, so it never reaches the server. The contract is in the
 [Settlemaker docs](https://github.com/barrulus/settlemaker/tree/master/docs) (`url-api.md`, `water-context-v1.md`): send
 only what it reads. The `group` field selects the main building for `fort`, `monastery`, `caravanserai` and `trading_post`.
 
-The Burg Editor and Burg Groups share one map style for generated Settlemaker links. An explicit choice adds
-`?theme=<name>` before the survey fragment. Leaving `options.map.burgs.settlemakerTheme` unset follows Settlemaker's
-default (currently Medieval). Natural uses `theme=natural`. Custom burg links keep their own appearance.
+An explicit choice adds `?theme=<name>` before the survey fragment. Without a theme, Settlemaker picks its
+default (currently Medieval). Natural uses `theme=natural`.
 
 For an Atlas page, `getAtlasLink` adds `atlas=1` and keeps the theme and survey fragment. The Atlas loads the viewer in a hidden
 frame and requests the drawing with `settlemaker:export-svg`. It accepts a `settlemaker:svg` reply only from that frame

@@ -15,4 +15,5 @@ export type BurgGroup = {
   cultures?: number[];
   religions?: number[];
   preview?: string;
+  previewStyle?: string;
 };

@@ -116,36 +116,43 @@ it("ignores the preview of a burg that is no longer shown", async () => {
   expect(frame()).toBeNull();
 });
 
-it("changes the Settlemaker style for the map and immediately reloads the preview", async () => {
+const group = (name: string) => options.map.burgs.groups.find(group => group.name === name)!;
+const select = (name: string, field = "previewStyle") =>
+  document.querySelector<HTMLSelectElement>(`#burgGroupsBody tr[name="${name}"] select[name="${field}"]`)!;
+const change = (select: HTMLSelectElement, value: string) => {
+  select.value = value;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+};
+const apply = () => document.querySelector<HTMLFormElement>("#burgGroupsForm")!.requestSubmit();
+
+it("changes the current group's style and keeps the preview and group editor in sync", async () => {
   const save = vi.spyOn(Options, "save").mockImplementation(() => {});
   const night = show("settlemaker", "https://settlemaker.com/fmg?theme=night#i=abc");
-  vi.spyOn(BurgPreview, "get").mockResolvedValueOnce(settlemaker).mockResolvedValue(night);
+  vi.spyOn(PREVIEW_GENERATORS.settlemaker, "getLink").mockImplementation((_, style) =>
+    style === "night" ? night.link : settlemaker.link
+  );
   BurgGroupEditor.open();
   BurgEditor.open(1);
   await vi.waitFor(() => expect(frame()?.src).toBe(settlemaker.frame));
   const style = document.querySelector<HTMLSelectElement>("#burgPreviewStyle")!;
   expect(style.hidden).toBe(false);
   expect(style.value).toBe("");
-  style.value = "night";
-  style.dispatchEvent(new Event("change"));
+  change(style, "night");
   await vi.waitFor(() => expect(frame()?.src).toBe(night.frame));
-  expect(options.map.burgs.settlemakerTheme).toBe("night");
+  expect(group("city").previewStyle).toBe("night");
+  expect(group("town").previewStyle).toBeUndefined();
   expect(save).toHaveBeenCalled();
-  const groupStyle = document.querySelector<HTMLSelectElement>("#burgGroupsStyle")!;
-  expect(groupStyle.value).toBe("night");
-
-  BurgEditor.open(2);
-  const nextStyle = document.querySelector<HTMLSelectElement>("#burgPreviewStyle")!;
-  expect(nextStyle.value).toBe("night");
-  await vi.waitFor(() => expect(frame()?.src).toBe(night.frame));
-  groupStyle.value = "";
-  document.querySelector<HTMLFormElement>("#burgGroupsForm")!.requestSubmit();
-  expect(nextStyle.value).toBe("");
-  expect(options.map.burgs.settlemakerTheme).toBeUndefined();
+  expect(select("city").value).toBe("night");
+  change(select("city"), "");
+  apply();
+  await vi.waitFor(() => expect(frame()?.src).toBe(settlemaker.frame));
+  expect(style.value).toBe("");
+  expect(group("city").previewStyle).toBeUndefined();
 });
 
-it("hides the map style for other generators and custom Settlemaker links", async () => {
-  vi.spyOn(BurgPreview, "get").mockResolvedValueOnce(watabou).mockResolvedValue(settlemaker);
+it("hides the style selector for unsupported generators and custom Settlemaker links", async () => {
+  group("city").preview = "watabou-dwelling";
+  vi.spyOn(PREVIEW_GENERATORS["watabou-dwelling"], "getLink").mockReturnValue("https://watabou.github.io/dwellings/");
   pack.burgs[2].link = settlemaker.link;
   for (const id of [1, 2]) {
     BurgEditor.open(id);
@@ -154,18 +161,31 @@ it("hides the map style for other generators and custom Settlemaker links", asyn
   }
 });
 
-it("applies a style alone without reassigning burgs and discards cancelled changes", () => {
+it("resets styles on generator changes and copies only to matching groups without reassigning burgs", () => {
   vi.spyOn(Options, "save").mockImplementation(() => {});
   const assign = vi.spyOn(Burgs, "defineGroup");
-  const style = () => document.querySelector<HTMLSelectElement>("#burgGroupsStyle")!;
   BurgGroupEditor.open();
-  style().value = "natural";
-  document.querySelector<HTMLFormElement>("#burgGroupsForm")!.requestSubmit();
-  expect(options.map.burgs.settlemakerTheme).toBe("natural");
+  change(select("village"), "medieval");
+  change(select("village", "preview"), "watabou-village");
+  expect(select("village").value).toBe("");
+  expect(Array.from(select("village").options, option => option.value)).not.toContain("medieval");
+  change(select("village"), "sand");
+  change(select("fort", "preview"), "magna-urbis");
+  expect(select("fort").disabled).toBe(true);
+  change(select("city"), "night");
+  document.querySelector<HTMLButtonElement>('tr[name="city"] button[name="applyPreviewStyle"]')!.click();
+  expect(select("town").value).toBe("night");
+  expect(select("village").value).toBe("sand");
+  expect(group("town").previewStyle).toBeUndefined();
+  apply();
   expect(assign).not.toHaveBeenCalled();
+  expect(group("town").previewStyle).toBe("night");
+  expect(group("village")).toMatchObject({ preview: "watabou-village", previewStyle: "sand" });
+  expect(group("fort").previewStyle).toBeUndefined();
+
   BurgGroupEditor.open();
-  expect(style().value).toBe("natural");
-  style().value = "";
+  expect(select("village").value).toBe("sand");
+  change(select("town"), "natural");
   Dialog.close("burgGroupsEditor");
-  expect(options.map.burgs.settlemakerTheme).toBe("natural");
+  expect(group("town").previewStyle).toBe("night");
 });

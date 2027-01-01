@@ -14,7 +14,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 
 **Unreleased**
 
-- Choose a map style for all Settlemaker previews in the Burg Editor or Burg Groups
+- Choose a preview style per burg group for Settlemaker, Watabou City and Watabou Village
 
 **[1.165.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.165.0) - 2026-12-31**:
 

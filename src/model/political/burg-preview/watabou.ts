@@ -21,8 +21,10 @@ abstract class WatabouGenerator implements PreviewGenerator {
 
   protected abstract getParams(burg: Burg): Params;
 
-  getLink(burg: Burg): string {
-    const query = Object.entries(this.getParams(burg)).map(([name, value]) => [name, String(value)]);
+  getLink(burg: Burg, style?: string): string {
+    const params = this.getParams(burg);
+    if (style) params.style = style;
+    const query = Object.entries(params).map(([name, value]) => [name, String(value)]);
     return `https://${this.site}/${this.page}/?${new URLSearchParams(query)}`;
   }
 
@@ -42,6 +44,9 @@ abstract class WatabouGenerator implements PreviewGenerator {
 }
 
 class CityGenerator extends WatabouGenerator {
+  readonly defaultStyle = "natural";
+  readonly styles = ["default", "ink", "bw", "vivid", "natural", "modern"];
+
   protected getParams(burg: Burg): Params {
     const { name, cell, port } = burg;
     const coast = Boolean(port && pack.cells.haven[cell]); // a river port inland has no coast
@@ -53,7 +58,7 @@ class CityGenerator extends WatabouGenerator {
       population: Burgs.getPeople(burg),
       seed: burg.MFCG || this.getSeed(burg),
       tags: tags.join(","),
-      style: "natural",
+      style: this.defaultStyle,
       ...(coast && { sea: this.getSeaDirection(cell) })
     };
   }
@@ -92,6 +97,8 @@ class CityGenerator extends WatabouGenerator {
 }
 
 class VillageGenerator extends WatabouGenerator {
+  readonly styles = ["default", "sand", "cold", "night", "bw", "minimal"];
+
   protected getParams(burg: Burg): Params {
     const people = Burgs.getPeople(burg);
     const width = this.getWidth(people);

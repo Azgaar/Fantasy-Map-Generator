@@ -1,4 +1,5 @@
 import type { Burg } from "@/types/burg";
+import type { BurgGroup } from "@/types/burg-groups";
 import type { PreviewGenerator } from "@/types/burg-preview";
 import { MagnaUrbis } from "./magna-urbis";
 import { Settlemaker } from "./settlemaker";
@@ -23,15 +24,16 @@ export const PREVIEW_GENERATORS: Record<string, PreviewGenerator> = {
 class BurgPreviewModule {
   async get(burg: Burg): Promise<Preview | null> {
     if (burg.link) return { link: burg.link, frame: burg.link, generator: this.findBySite(burg.link) };
-    const generator = this.getGenerator(burg);
+    const group = this.getGroup(burg);
+    const generator = PREVIEW_GENERATORS[group?.preview ?? ""];
     if (!generator) return null;
-    const link = await generator.getLink(burg);
+    const style = generator.styles?.find(style => style === group?.previewStyle);
+    const link = await generator.getLink(burg, style);
     return { link, frame: generator.getFrameLink(link), generator };
   }
 
-  private getGenerator(burg: Burg): PreviewGenerator | undefined {
-    const group = options.map.burgs.groups.find(({ name }) => name === burg.group);
-    return PREVIEW_GENERATORS[group?.preview ?? ""];
+  getGroup(burg: Burg): BurgGroup | undefined {
+    return options.map.burgs.groups.find(({ name }) => name === burg.group);
   }
 
   private findBySite(link: string): PreviewGenerator | undefined {
