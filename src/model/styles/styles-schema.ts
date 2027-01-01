@@ -602,6 +602,12 @@ export const stylesSchema = z.strictObject({
         step: 1,
         tip: t("Shift by y axis in pixels")
       }),
+      rotation: range(-180, 180, {
+        group: t("Placement"),
+        label: t("Rotation"),
+        step: 1,
+        tip: t("Rotate the compass around its center")
+      }),
       size: number({
         group: t("Placement"),
         label: t("Size"),
@@ -628,6 +634,24 @@ export const stylesSchema = z.strictObject({
               label: t("Small points"),
               tip: t("Length of the small points compared to the main ones"),
               step: 0.05
+            }),
+            pointWeight: range(0.5, 4, {
+              group: t("Stroke"),
+              label: t("Point weight"),
+              tip: t("Thickness of point outlines"),
+              step: 0.1
+            }),
+            lineWeight: range(0.5, 4, {
+              group: t("Stroke"),
+              label: t("Line weight"),
+              tip: t("Thickness of rhumb lines"),
+              step: 0.1
+            }),
+            ringWeight: range(0.5, 4, {
+              group: t("Stroke"),
+              label: t("Ring weight"),
+              tip: t("Thickness of ring and center outlines"),
+              step: 0.1
             }),
             center: choice(COMPASS_CENTERS, { label: t("Center", { context: "middle" }) }),
             ring: choice(COMPASS_RINGS, { label: t("Ring") }),
