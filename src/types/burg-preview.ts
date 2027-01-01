@@ -7,8 +7,7 @@ export interface PreviewGenerator {
   readonly canvas?: true; // its page is drawn on a canvas, which goes blank when resized
   readonly noAtlas?: true; // its page gives no picture to an Atlas page, which would wait for it in vain
   readonly resetMessage?: object; // its page zooms and pans by itself, and shows the whole burg on this message
-  readonly styles?: readonly string[];
-  readonly defaultStyle?: string; // no fixed default if the choice depends on the burg
+  readonly styles?: readonly string[]; // the first style is used when the group has no preference
   getLink(burg: Burg, style?: string): string | Promise<string>;
   /** The same page as shown in a frame */
   getFrameLink(link: string): string;

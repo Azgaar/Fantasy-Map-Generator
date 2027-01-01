@@ -90,7 +90,7 @@ it("keeps the survey unchanged across styles, Atlas exports and custom links", a
   const city = { ...burg, group: "city" };
   const cityLink = (await BurgPreview.get(city))!.link;
   const { hash, search } = new URL(original);
-  expect(search).toBe("");
+  expect(search).toBe("?theme=natural");
   for (const theme of ["medieval", "natural", "night"] as const) {
     town.previewStyle = theme;
     const page = (await BurgPreview.get(burg))!;

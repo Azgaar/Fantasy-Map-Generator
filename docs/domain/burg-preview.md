@@ -28,8 +28,8 @@ Each generator can list the styles its links accept. Burg Groups stores the choi
 `preview` generator. The copy button applies the style to all groups using that generator. The Burg Editor changes the
 style of the current group immediately. Custom links keep their own appearance.
 
-An absent or unrecognized style keeps the usual behaviour. Watabou City uses Natural and Watabou Village chooses
-by climate. Both take explicit choices through `style`.
+The first style in each list, Natural, is used when the group has no recognized choice. Watabou City calls it
+`style=natural` and Watabou Village calls it `style=default`.
 
 ## Settlemaker
 
@@ -37,8 +37,8 @@ The burg goes as deflated JSON after `#`, so it never reaches the server. The co
 [Settlemaker docs](https://github.com/barrulus/settlemaker/tree/master/docs) (`url-api.md`, `water-context-v1.md`): send
 only what it reads. The `group` field selects the main building for `fort`, `monastery`, `caravanserai` and `trading_post`.
 
-An explicit choice adds `?theme=<name>` before the survey fragment. Without a theme, Settlemaker picks its
-default (currently Medieval). Natural uses `theme=natural`.
+Generated links include `?theme=<name>` before the survey fragment. FMG sends `theme=natural` for Natural
+because Settlemaker uses Medieval when the theme is omitted.
 
 For an Atlas page, `getAtlasLink` adds `atlas=1` and keeps the theme and survey fragment. The Atlas loads the viewer in a hidden
 frame and requests the drawing with `settlemaker:export-svg`. It accepts a `settlemaker:svg` reply only from that frame

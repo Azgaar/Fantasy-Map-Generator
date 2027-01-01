@@ -2,7 +2,7 @@ import { Controllers } from "@/controllers";
 import type { KoppenClass } from "@/data/koppen";
 import { Labels } from "@/model/annotations/labels-generator";
 import { Options } from "@/model/options/options-model";
-import { PREVIEW_GENERATORS } from "@/model/political/burg-preview/burg-preview";
+import { BurgPreview, PREVIEW_GENERATORS } from "@/model/political/burg-preview/burg-preview";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers/layers";
 import { StylePresetsService } from "@/services/style-presets";
@@ -449,7 +449,7 @@ function submitForm(event: Event, initialRules: string): void {
   // Preview changes leave manually assigned burgs and labels alone.
   const previewsChanged = groups.some(({ preview, previewStyle }, i) => {
     const current = options.map.burgs.groups[i];
-    return preview !== current?.preview || previewStyle !== current?.previewStyle;
+    return preview !== current?.preview || previewStyle !== BurgPreview.getStyle(current);
   });
   if (previewsChanged && groupRules(groups) === initialRules) {
     groups.forEach(({ preview, previewStyle }, i) => {

@@ -1158,7 +1158,7 @@ To use another generator, click the gear next to Group, pick one under Preview g
 
 Choose a style above the preview in the Burg Editor. This changes the style for every burg in the same group. To set several groups at once, click the gear next to Group and use the Preview style column. The copy button beside a style applies it to all groups using the same generator. Press Apply to save the changes.
 
-Settlemaker, Watabou City and Watabou Village each offer their own styles. Burgs with custom links keep their own appearance.
+Settlemaker, Watabou City and Watabou Village start with Natural and each offer their own styles. Burgs with custom links keep their own appearance.
 
 ### How do I save my own map style?
 

@@ -53,6 +53,9 @@ describe("river and coast", () => {
     const page = (await BurgPreview.get(burg))!;
     expect(new URL(page.link).searchParams.get("style")).toBe(style);
     expect(new URL(page.frame).searchParams.get("style")).toBe(style);
+    grid.cells.temp[0] = -10;
+    group.previewStyle = "natural";
+    expect(new URL((await BurgPreview.get(burg))!.link).searchParams.get("style")).toBe(fallback);
     group.previewStyle = "medieval";
     expect(new URL((await BurgPreview.get(burg))!.link).searchParams.get("style")).toBe(fallback);
   });

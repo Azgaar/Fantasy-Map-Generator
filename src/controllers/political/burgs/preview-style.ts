@@ -4,14 +4,12 @@ import { capitalize } from "@/utils/string-utils";
 
 export function previewStyleOptions(generator?: PreviewGenerator, selected?: string): string {
   if (!generator?.styles) return '<option value="">—</option>';
-  const automatic = generator.defaultStyle
-    ? t("Default ({{style}})", { style: capitalize(generator.defaultStyle) })
-    : t("Automatic");
-  const choices = generator.styles.map(style => {
-    const name = style === "bw" ? t("Black and white") : capitalize(style);
-    return `<option value="${style}" ${style === selected ? "selected" : ""}>${name}</option>`;
-  });
-  return `<option value="">${automatic}</option>${choices.join("")}`;
+  return generator.styles
+    .map(style => {
+      const name = style === "bw" ? t("Black and white") : capitalize(style);
+      return `<option value="${style}" ${style === selected ? "selected" : ""}>${name}</option>`;
+    })
+    .join("");
 }
 
 export function previewSelects(row: Element) {

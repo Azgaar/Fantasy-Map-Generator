@@ -27,13 +27,17 @@ class BurgPreviewModule {
     const group = this.getGroup(burg);
     const generator = PREVIEW_GENERATORS[group?.preview ?? ""];
     if (!generator) return null;
-    const style = generator.styles?.find(style => style === group?.previewStyle);
-    const link = await generator.getLink(burg, style);
+    const link = await generator.getLink(burg, this.getStyle(group));
     return { link, frame: generator.getFrameLink(link), generator };
   }
 
   getGroup(burg: Burg): BurgGroup | undefined {
     return options.map.burgs.groups.find(({ name }) => name === burg.group);
+  }
+
+  getStyle(group?: BurgGroup): string | undefined {
+    const styles = PREVIEW_GENERATORS[group?.preview ?? ""]?.styles;
+    return styles?.find(style => style === group?.previewStyle) ?? styles?.[0];
   }
 
   private findBySite(link: string): PreviewGenerator | undefined {

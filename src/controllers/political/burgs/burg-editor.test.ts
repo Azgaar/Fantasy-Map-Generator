@@ -29,7 +29,7 @@ const show = (generator: string, link: string): Preview => ({
   generator: PREVIEW_GENERATORS[generator]
 });
 const watabou = show("watabou-city", "https://watabou.github.io/city-generator/?seed=1&size=55&preview=1");
-const settlemaker = show("settlemaker", "https://settlemaker.com/fmg#i=abc");
+const settlemaker = show("settlemaker", "https://settlemaker.com/fmg?theme=natural#i=abc");
 const frame = () => document.querySelector<HTMLIFrameElement>("#burgPreviewObject iframe");
 
 afterEach(() => {
@@ -136,18 +136,18 @@ it("changes the current group's style and keeps the preview and group editor in 
   await vi.waitFor(() => expect(frame()?.src).toBe(settlemaker.frame));
   const style = document.querySelector<HTMLSelectElement>("#burgPreviewStyle")!;
   expect(style.hidden).toBe(false);
-  expect(style.value).toBe("");
+  expect(style.value).toBe("natural");
   change(style, "night");
   await vi.waitFor(() => expect(frame()?.src).toBe(night.frame));
   expect(group("city").previewStyle).toBe("night");
   expect(group("town").previewStyle).toBeUndefined();
   expect(save).toHaveBeenCalled();
   expect(select("city").value).toBe("night");
-  change(select("city"), "");
+  change(select("city"), "natural");
   apply();
   await vi.waitFor(() => expect(frame()?.src).toBe(settlemaker.frame));
-  expect(style.value).toBe("");
-  expect(group("city").previewStyle).toBeUndefined();
+  expect(style.value).toBe("natural");
+  expect(group("city").previewStyle).toBe("natural");
 });
 
 it("hides the style selector for unsupported generators and custom Settlemaker links", async () => {
@@ -161,13 +161,22 @@ it("hides the style selector for unsupported generators and custom Settlemaker l
   }
 });
 
+it.each(["settlemaker", "watabou-city", "watabou-village"])("starts %s at Natural with only named styles", preview => {
+  group("town").preview = preview;
+  BurgGroupEditor.open();
+  const style = select("town");
+  expect(style.value).toBe("natural");
+  expect(style.selectedOptions[0].text).toBe("Natural");
+  expect(style.textContent).not.toMatch(/Default|Automatic/);
+});
+
 it("resets styles on generator changes and copies only to matching groups without reassigning burgs", () => {
   vi.spyOn(Options, "save").mockImplementation(() => {});
   const assign = vi.spyOn(Burgs, "defineGroup");
   BurgGroupEditor.open();
   change(select("village"), "medieval");
   change(select("village", "preview"), "watabou-village");
-  expect(select("village").value).toBe("");
+  expect(select("village").value).toBe("natural");
   expect(Array.from(select("village").options, option => option.value)).not.toContain("medieval");
   change(select("village"), "sand");
   change(select("fort", "preview"), "magna-urbis");

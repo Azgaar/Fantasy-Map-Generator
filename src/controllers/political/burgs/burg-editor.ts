@@ -64,7 +64,7 @@ function open(id: number | string): void {
       const burg = pack.burgs[selectedId];
       if (!burg || burg.removed || burg.link) return;
       const group = BurgPreview.getGroup(burg);
-      if (style.dataset.generator !== (group?.preview ?? "") || style.value !== (group?.previewStyle ?? ""))
+      if (style.dataset.generator !== (group?.preview ?? "") || style.value !== (BurgPreview.getStyle(group) ?? ""))
         void updateBurgPreview();
     },
     position: { my: "left top", at: "left+10 top+10", of: "svg" }
@@ -672,7 +672,8 @@ function changePreviewStyle(this: HTMLSelectElement): void {
   const row = Array.from(rows).find(row => row.getAttribute("name") === group.name);
   if (row) {
     const { generator, style } = previewSelects(row);
-    if (generator.value === group.preview && style.value === (group.previewStyle ?? "")) style.value = this.value;
+    if (generator.value === group.preview && style.value === (BurgPreview.getStyle(group) ?? ""))
+      style.value = this.value;
   }
 
   group.previewStyle = this.value || undefined;
