@@ -22,7 +22,8 @@ The map opens on the right in a few seconds. It needs an internet connection.
 ## Good to know
 
 - Write anything you like in the pages. Your text stays here and does not change the map.
-- Changes made on the map are not saved by themselves. Save the map as a file, put it here in place of `{{map}}.map` and choose **Reload the map from its file** in the ⋯ menu above the map.
+- Changes made on the map are not saved by themselves. Choose **Save the map to the vault** in the ⋯ menu above the map, or save as usual while editing. This updates `{{map}}.map` and keeps the version before it as `{{map}}.map.bak`. To go back, delete the first file and remove `.bak` from the name of the second.
+- Changes made on the map do not change the pages.
 - Unzip a new export to a new folder, otherwise it overwrites your pages.
 - On a phone you can read and edit the pages, but the map does not open.
 

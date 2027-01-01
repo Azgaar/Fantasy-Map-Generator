@@ -7,6 +7,7 @@ import { type EntityRef, type EntityType, MapEntities } from "@/model/map-entiti
 import { mapHistory } from "@/model/map-history";
 import { type LayerId, Layers } from "@/renderers/layers/layers";
 import { Services } from "@/services";
+import { Save } from "@/services/io/save";
 import { App } from "@/ui/app-commands";
 import { Camera } from "@/ui/map/camera";
 import { getMapPoint, getMapTarget } from "@/ui/map/map-pointer";
@@ -44,7 +45,7 @@ interface Entity {
 
 type MapInfo = { id: number; name: string };
 type Message =
-  | { type: "ready" | "press" }
+  | { type: "ready" | "press" | "save" }
   | { type: "click"; map: number; entity: Entity; keys: Partial<MouseEvent> }
   | { type: "menu"; map: number; entities: Entity[]; x: number; y: number }
   | { type: "hover"; map: number; key: string | null; x?: number; y?: number };
@@ -147,10 +148,15 @@ function leave(): void {
   hover(null);
 }
 
+/** Editing may have replaced the map */
+function updateLock(): void {
+  if (lock.map !== options.map) lock = { map: options.map, viewOnly: options.map.viewOnly };
+}
+
 /** Browsing hides the Generator's own controls and leaves clicks to the pages */
 function setBrowsing(value: boolean): void {
   isBrowsing = value;
-  if (lock.map !== options.map) lock = { map: options.map, viewOnly: options.map.viewOnly };
+  updateLock();
   options.map.viewOnly = value || lock.viewOnly;
   document.body.classList.toggle("obsidian", value);
   if (value) StatusLine.clear();
@@ -166,6 +172,24 @@ async function load(data: string, name: string): Promise<MapInfo | null> {
   setBrowsing(isBrowsing); // the loaded map has its own view-only setting
   zoom(0);
   return getMap();
+}
+
+/** The plugin can save to the vault: send it the Generator's saves. Older plugins never call this */
+function takeSaves(): void {
+  Save.setHost(() => send({ type: "save" }));
+}
+
+/** The map as the text of its file; null when it is view-only or in the middle of an edit */
+function getFile(): (MapInfo & { data: string }) | null {
+  updateLock();
+  if (!mapHistory.length || options.app.mode || lock.viewOnly) return null;
+  const { viewOnly } = options.map;
+  options.map.viewOnly = lock.viewOnly; // browsing is not a setting of the map
+  try {
+    return { ...getMap(), data: Save.prepareMapData() };
+  } finally {
+    options.map.viewOnly = viewOnly;
+  }
 }
 
 /** Make a random map */
@@ -256,6 +280,8 @@ export const Obsidian = {
   start,
   getMap,
   load,
+  takeSaves,
+  getFile,
   generate,
   leave,
   setBrowsing,

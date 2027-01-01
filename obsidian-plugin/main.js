@@ -50,6 +50,7 @@ class MapView extends ItemView {
   navigation = false; // a note opened from the file list does not replace the map
   isBrowsing = true;
   map = null; // the id and name of the map on screen
+  source = null; // the path and time of its file when last loaded or saved
 
   constructor(leaf, plugin) {
     super(leaf);
@@ -117,6 +118,12 @@ class MapView extends ItemView {
     );
     menu.addItem(item =>
       item
+        .setTitle("Save the map to the vault")
+        .setIcon("save")
+        .onClick(() => this.map && this.saveToVault())
+    );
+    menu.addItem(item =>
+      item
         .setTitle("Reload the map from its file")
         .setIcon("refresh-cw")
         .onClick(() => this.map && this.loadFromVault(this.map.id, () => confirmReplacing(this.app)))
@@ -152,6 +159,7 @@ class MapView extends ItemView {
     this.showCover("Loading the map…");
     this.sendTheme();
     this.call("setBrowsing", this.isBrowsing);
+    this.call("takeSaves").catch(() => {}); // a Generator older than the plugin saves by itself
     const map = await this.plugin.chooseMap();
     if (!map || !(await this.loadFromVault(map))) {
       if (!map) new Notice("The vault has no .map file, so this is a new random map");
@@ -166,17 +174,41 @@ class MapView extends ItemView {
   async loadFromVault(id, confirm = () => true) {
     const file = this.plugin.findMapFile(id)?.file;
     if (!file) {
-      new Notice("The vault has no .map file of this map. Save the map in the Generator and put the file into the vault");
+      new Notice("The vault has no .map file of this map. Put the file into the vault");
       return false;
     }
     if (!(await confirm())) return false;
     this.showCover("Loading the map…");
+    const source = await this.plugin.getSource(file.path); // before reading: a later change is then noticed
     const data = Buffer.from(await this.app.vault.readBinary(file)).toString("base64");
     const map = await this.call("load", data, file.name);
-    if (map) this.update(map);
-    else new Notice(`${file.name} did not load. Click the pencil above the map to see the Generator's message`);
+    if (map) {
+      this.source = source;
+      this.update(map);
+    } else new Notice(`${file.name} did not load. Click the pencil above the map to see the Generator's message`);
     this.cover.hide();
     return Boolean(map);
+  }
+
+  /** Save the map on screen over its file in the vault */
+  async saveToVault() {
+    if (this.isSaving) return;
+    this.isSaving = true;
+    try {
+      const saved = await this.call("getFile");
+      if (saved) {
+        this.update({ id: saved.id, name: saved.name }); // editing may have replaced it
+        const source = await this.plugin.writeMap(saved, this.source);
+        if (!source) return;
+        this.source = source;
+        new Notice(`The map is saved to ${source.path}`);
+      } else new Notice("The map is not saved: it is view-only, or an edit on it is not complete");
+    } catch (error) {
+      console.error(error);
+      new Notice(`The map is not saved: ${error.message}`);
+    } finally {
+      this.isSaving = false;
+    }
   }
 
   /** Take over the map on screen */
@@ -225,6 +257,7 @@ class MapView extends ItemView {
       this.menu?.hide(); // clicks in the page do not reach Obsidian
       if (this.isBrowsing) setTimeout(() => this.frame.blur(), 300); // hotkeys stay Obsidian's
     }
+    if (type === "save") this.saveToVault();
     if (type === "click") this.plugin.openEntity(map, entity, new MouseEvent("click", keys));
     if (type === "menu") this.openEntitiesMenu(map, entities, x, y);
     if (type === "hover") this.preview(map, key, x, y);
@@ -324,6 +357,17 @@ module.exports = class FantasyMapPlugin extends Plugin {
       }
     });
     this.addCommand({
+      id: "save-map",
+      name: "Save the map to the vault",
+      icon: "save",
+      checkCallback: isCheck => {
+        const view = this.mapLeaf?.view;
+        if (!view?.map) return false;
+        if (!isCheck) view.saveToVault();
+        return true;
+      }
+    });
+    this.addCommand({
       id: "show-on-map",
       name: "Show this page on the map",
       icon: "map-pin",
@@ -410,6 +454,29 @@ module.exports = class FantasyMapPlugin extends Plugin {
     return null;
   }
 
+  /** The path of a file and when it was last changed, as the disk tells: Obsidian may not have noticed yet */
+  async getSource(path) {
+    return { path, mtime: (await this.app.vault.adapter.stat(path))?.mtime };
+  }
+
+  /** Write the map over its latest file, which is kept as .bak, or to a new file. Asks first if that file is not as
+   * it was at `source`; returns the new source, null when the user cancels */
+  async writeMap({ id, name, data }, source) {
+    const { vault } = this.app;
+    const file = this.findMapFile(id)?.file;
+    if (file?.extension === "map") {
+      const { path, mtime } = await this.getSource(file.path);
+      if ((path !== source?.path || mtime !== source.mtime) && !(await confirmOverwriting(this.app, path))) return null;
+      await vault.adapter.writeBinary(`${file.path}.bak`, await vault.readBinary(file));
+      await vault.modify(file, data);
+      return this.getSource(path);
+    }
+    // a compressed file stays as it is: the new one beside it is later, so it is the one to load
+    const path = this.getFreePath(file?.parent.path ?? "", file?.basename.replace(/\.map$/i, "") ?? name, "map");
+    await vault.create(path, data);
+    return this.getSource(path);
+  }
+
   /** The map a new pane is to show: of the page to be shown, of the open page, or the latest saved */
   async chooseMap() {
     const { workspace } = this.app;
@@ -465,15 +532,19 @@ module.exports = class FantasyMapPlugin extends Plugin {
   }
 
   /** The name comes from a web page: only what is safe in a file name is kept */
+  getFreePath(folder, name, extension) {
+    const base = name.replace(/[\\/:*?"<>|#^[\]\p{Cc}]/gu, " ").replace(/^[\s.]+|[\s.]+$/g, "").slice(0, 100) || "Map";
+    const getPath = title => `${folder}/${title}.${extension}`.replace(/^\/+/, "");
+    let path = getPath(base);
+    for (let copy = 1; this.app.vault.getAbstractFileByPath(path); copy++) path = getPath(`${base} ${copy}`);
+    return path;
+  }
+
   async createPage(map, { key, type, name }, event) {
     const { fileManager, vault, workspace } = this.app;
     const folder = fileManager.getNewFileParent(workspace.getActiveFile()?.path ?? "").path;
-    const base = name.replace(/[\\/:*?"<>|#^[\]\p{Cc}]/gu, " ").replace(/^[\s.]+|[\s.]+$/g, "").slice(0, 100) || type;
-    const isTaken = title => vault.getAbstractFileByPath(`${folder}/${title}.md`.replace(/^\/+/, ""));
-    let title = base;
-    for (let copy = 1; isTaken(title); copy++) title = `${base} ${copy}`;
     const properties = `type: ${type}\nfmg_id: ${key.replace(":", "-")}\nfmg_map: ${map}\n`;
-    const file = await vault.create(`${folder}/${title}.md`.replace(/^\/+/, ""), `---\n${properties}---\n`);
+    const file = await vault.create(this.getFreePath(folder, name || type, "md"), `---\n${properties}---\n`);
     await this.openPage(file, event);
   }
 
@@ -622,16 +693,28 @@ function readMapId(path) {
 }
 
 /** Ask before the map in the pane is replaced: it may have changes that are not saved */
-function confirmReplacing(app) {
+const confirmReplacing = app =>
+  confirm(app, "Replace the map?", "Changes made to the map in the pane since it was saved will be lost.", "Replace");
+
+/** Ask before a save over a file that is not the one the pane has loaded or saved */
+const confirmOverwriting = (app, path) =>
+  confirm(
+    app,
+    "Overwrite the file?",
+    `${path} has changed since the map in the pane was loaded or saved. It will be kept as ${path}.bak until the next save.`,
+    "Overwrite"
+  );
+
+function confirm(app, title, text, action) {
   return new Promise(resolve => {
     const modal = new Modal(app);
-    modal.setTitle("Replace the map?");
-    modal.setContent("Changes made to the map in the pane since it was saved will be lost.");
+    modal.setTitle(title);
+    modal.setContent(text);
     modal.onClose = () => resolve(false); // after an answer it changes nothing
     new Setting(modal.contentEl)
       .addButton(button =>
         button
-          .setButtonText("Replace")
+          .setButtonText(action)
           .setCta()
           .onClick(() => {
             resolve(true);
