@@ -338,9 +338,12 @@ are replaced) and `getPolygon(cellId)`. Each takes an optional graph, defaulting
 ## `Population` — [`population-generator.ts`](../../src/model/society/population-generator.ts)
 
 `rankCells()` is the `rankCells` step: it scores every land cell — biome habitability, river flux,
-elevation, what it is coastal to and the goods around it — into `cells.s`. Everything placed by habitability score (cultures, burgs, states) reads it, so it has to run after `biomes` and `goods` and before `cultures`.
+elevation, what it is coastal to and the goods around it — into `cells.s`. Everything placed by
+habitability score (cultures, burgs, states) reads it, so it has to run after `biomes` and `goods`
+and before `cultures`.
 
 It runs outside the pipeline too:
 `Burgs.regenerate()` and `Population.regenerate()` re-rank the cells before replacing burgs.
 
-Actual populations are determined based on cultures, along with the habitability score serving as a population *density*.
+Actual populations are determined using the habitability score to determine population *density*,
+along with culture-specific population factors.
