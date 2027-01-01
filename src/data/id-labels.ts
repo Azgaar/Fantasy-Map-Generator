@@ -162,6 +162,25 @@ export const STYLE_PRESET_LABELS: Record<string, string> = {
   starlight: t("Starlight")
 };
 
+export const PREVIEW_STYLE_LABELS: Record<string, string> = {
+  natural: t("Natural"),
+  medieval: t("Medieval"),
+  classic: t("Classic"),
+  parchment: t("Parchment"),
+  blueprint: t("Blueprint"),
+  bw: t("Monochrome"),
+  ink: t("Ink"),
+  night: t("Night"),
+  ancient: t("Ancient"),
+  colour: t("Color"),
+  simple: t("Simple"),
+  vivid: t("Vivid"),
+  modern: t("Modern"),
+  sand: t("Sand"),
+  cold: t("Cold", { context: "style" }),
+  minimal: t("Minimal", { context: "style" })
+};
+
 export const ATLAS_LABELS: Record<AtlasPart, string> = {
   note: t("Note"),
   arms: t("Coats of arms"),
