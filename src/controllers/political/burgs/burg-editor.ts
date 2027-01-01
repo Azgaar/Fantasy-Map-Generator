@@ -3,6 +3,7 @@ import { Controllers } from "@/controllers";
 import { offerNamesIn } from "@/controllers/society/named-places";
 import { Markets } from "@/model/economy/markets-generator";
 import { Prosperity } from "@/model/economy/prosperity";
+import { Options } from "@/model/options/options-model";
 import { Climate } from "@/model/physical/climate/climate";
 import { Koppen } from "@/model/physical/climate/koppen";
 import { BurgPreview, type Preview } from "@/model/political/burg-preview/burg-preview";
@@ -29,10 +30,11 @@ import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { openURL } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
-import { ensureEl } from "@/utils/node-utils";
+import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { MAX_ZOOM, PAN_ZOOM_IDENTITY, type PanZoom, panBy, zoomAt } from "@/utils/pan-zoom-utils";
 import { errorText } from "@/utils/string-utils";
+import { previewSelects, previewStyleOptions } from "./preview-style";
 
 let selectedId = 0;
 let previewTransform: PanZoom = { ...PAN_ZOOM_IDENTITY };
@@ -56,7 +58,15 @@ function open(id: number | string): void {
   Dialog.open("burgEditor", {
     title: t("Edit Burg"),
     onClose: closeBurgEditor,
-    onRefresh: showClimate, // the temperature follows the current date
+    onRefresh: () => {
+      showClimate();
+      const style = ensureEl<HTMLSelectElement>("burgPreviewStyle");
+      const burg = pack.burgs[selectedId];
+      if (!burg || burg.removed || burg.link) return;
+      const group = BurgPreview.getGroup(burg);
+      if (style.dataset.generator !== (group?.preview ?? "") || style.value !== (BurgPreview.getStyle(group) ?? ""))
+        void updateBurgPreview();
+    },
     position: { my: "left top", at: "left+10 top+10", of: "svg" }
   });
   updateBurgValues(); // after opening: moving a loading iframe into the window would restart its navigation
@@ -70,6 +80,7 @@ function renderDialog(): void {
         #burgBody div.label { display: inline-block; width: 6.5em; }
         #burgBody select,
         #burgBody input { width: 9em; }
+        #burgBody #burgPreviewStyle { width: auto; max-width: 60%; }
         #burgEditor .burgFeature { padding: 1px; }
         #burgPreviewObject > iframe { position: absolute; border: none; pointer-events: none; transform-origin: 0 0; }
         #burgEditor .burgFeature.inactive { color: #ddd }
@@ -202,8 +213,9 @@ function renderDialog(): void {
           </div>
         </div>
         <div id="burgPreviewSection" data-tip="${t("Burg map preview: scroll to zoom, drag to pan")}" style="display: flex; flex-direction: column">
-          <div style="display: flex; justify-content: space-between">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5em">
             <span>${t("Burg preview")}:</span>
+            <select id="burgPreviewStyle" hidden aria-label="${t("Preview style")}" data-tip="${t("Change the preview style for all burgs in this group")}"></select>
             <div style="display: flex; gap: 0.5em">
               <i id="burgPreviewReset" data-tip="${t("Reset preview zoom")}" class="icon-ccw pointer"></i>
               <i id="burgLinkOpen" data-tip="${t("Open burg map in a new tab")}" class="icon-link-ext pointer"></i>
@@ -269,6 +281,7 @@ function renderDialog(): void {
     .querySelectorAll<HTMLElement>(".burgFeature")
     .forEach(el => void el.addEventListener("click", toggleFeature));
   ensureEl("burgLinkOpen").addEventListener("click", openBurgLink);
+  ensureEl("burgPreviewStyle").addEventListener("change", changePreviewStyle);
   ensureEl("burgPreviewReset").addEventListener("click", resetPreview);
   ensureEl("burgPreviewObject").addEventListener("wheel", onPreviewWheel as EventListener, { passive: false });
   ensureEl("burgPreviewObject").addEventListener("dblclick", onPreviewDoubleClick as EventListener);
@@ -649,14 +662,39 @@ function getPreviewTextureBudgetK(): number {
   return getGlMaxTextureSize() / 2 / (devicePixelRatio * paneMax);
 }
 
+function changePreviewStyle(this: HTMLSelectElement): void {
+  const burg = pack.burgs[selectedId];
+  const group = BurgPreview.getGroup(burg);
+  if (!group || burg.link || group.preview !== this.dataset.generator) return;
+
+  // Keep a pending change in the group editor until the user applies or cancels it.
+  const rows = findEl("burgGroupsBody")?.querySelectorAll("tr") ?? [];
+  const row = Array.from(rows).find(row => row.getAttribute("name") === group.name);
+  if (row) {
+    const { generator, style } = previewSelects(row);
+    if (generator.value === group.preview && style.value === (BurgPreview.getStyle(group) ?? ""))
+      style.value = this.value;
+  }
+
+  group.previewStyle = this.value || undefined;
+  Options.save();
+  void updateBurgPreview();
+}
+
 async function updateBurgPreview(): Promise<void> {
   if (!selectedId) return;
-  const request = BurgPreview.get(pack.burgs[selectedId]);
+  const burg = pack.burgs[selectedId];
+  const request = BurgPreview.get(burg);
   previewRequest = request;
   const page = await request;
   if (request !== previewRequest) return; // the burg is changed or the editor is closed
   previewPage = page;
 
+  const style = ensureEl<HTMLSelectElement>("burgPreviewStyle");
+  const group = BurgPreview.getGroup(burg);
+  style.hidden = !!burg.link || !page?.generator?.styles;
+  style.dataset.generator = group?.preview ?? "";
+  style.innerHTML = previewStyleOptions(page?.generator, group?.previewStyle);
   ensureEl("burgPreviewSection").style.display = page ? "block" : "none";
   const container = ensureEl("burgPreviewObject");
   if (!page) return container.replaceChildren();

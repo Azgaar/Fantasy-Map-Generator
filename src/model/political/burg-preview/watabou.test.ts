@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Routes } from "@/model/economy/routes-generator";
 import { Koppen } from "@/model/physical/climate/koppen";
 import type { Burg } from "@/types/burg";
+import { BurgPreview } from "./burg-preview";
 import { WatabouCity, WatabouVillage } from "./watabou";
 
 describe("river and coast", () => {
@@ -41,6 +42,23 @@ describe("river and coast", () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["watabou-city", "modern", "natural"],
+    ["watabou-village", "cold", "default"]
+  ])("uses only styles offered by %s and keeps the default otherwise", async (preview, style, fallback) => {
+    const burg = { i: 1, x: 0, y: 0, cell: 0, population: 1, group: "test" };
+    const group = { name: "test", order: 1, preview, previewStyle: style };
+    options.map.burgs = { groups: [group] };
+    const page = (await BurgPreview.get(burg))!;
+    expect(new URL(page.link).searchParams.get("style")).toBe(style);
+    expect(new URL(page.frame).searchParams.get("style")).toBe(style);
+    grid.cells.temp[0] = -10;
+    group.previewStyle = "natural";
+    expect(new URL((await BurgPreview.get(burg))!.link).searchParams.get("style")).toBe(fallback);
+    group.previewStyle = "medieval";
+    expect(new URL((await BurgPreview.get(burg))!.link).searchParams.get("style")).toBe(fallback);
+  });
 
   it.each([
     { name: "coastal port before the river mouth", cell: 1, port: 3, water: ["river", "coast"] },

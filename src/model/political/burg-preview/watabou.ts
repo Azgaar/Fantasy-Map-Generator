@@ -19,10 +19,11 @@ abstract class WatabouGenerator implements PreviewGenerator {
     private readonly page: string
   ) {}
 
-  protected abstract getParams(burg: Burg): Params;
+  protected abstract getParams(burg: Burg, style?: string): Params;
 
-  getLink(burg: Burg): string {
-    const query = Object.entries(this.getParams(burg)).map(([name, value]) => [name, String(value)]);
+  getLink(burg: Burg, style?: string): string {
+    const params = this.getParams(burg, style);
+    const query = Object.entries(params).map(([name, value]) => [name, String(value)]);
     return `https://${this.site}/${this.page}/?${new URLSearchParams(query)}`;
   }
 
@@ -42,7 +43,9 @@ abstract class WatabouGenerator implements PreviewGenerator {
 }
 
 class CityGenerator extends WatabouGenerator {
-  protected getParams(burg: Burg): Params {
+  readonly styles = ["natural", "ink", "bw", "vivid", "modern"];
+
+  protected getParams(burg: Burg, style = this.styles[0]): Params {
     const { name, cell, port } = burg;
     const coast = Boolean(port && pack.cells.haven[cell]); // a river port inland has no coast
     const tags = this.getTags(burg);
@@ -53,7 +56,7 @@ class CityGenerator extends WatabouGenerator {
       population: Burgs.getPeople(burg),
       seed: burg.MFCG || this.getSeed(burg),
       tags: tags.join(","),
-      style: "natural",
+      style,
       ...(coast && { sea: this.getSeaDirection(cell) })
     };
   }
@@ -92,7 +95,9 @@ class CityGenerator extends WatabouGenerator {
 }
 
 class VillageGenerator extends WatabouGenerator {
-  protected getParams(burg: Burg): Params {
+  readonly styles = ["natural", "sand", "cold", "night", "bw", "minimal"];
+
+  protected getParams(burg: Burg, style = this.styles[0]): Params {
     const people = Burgs.getPeople(burg);
     const width = this.getWidth(people);
     return {
@@ -101,7 +106,7 @@ class VillageGenerator extends WatabouGenerator {
       seed: this.getSeed(burg),
       width,
       height: rn(width / 2.05),
-      style: this.getStyle(burg.cell),
+      style: style === "natural" ? "default" : style,
       tags: this.getTags(burg, people).join(",")
     };
   }
@@ -142,12 +147,6 @@ class VillageGenerator extends WatabouGenerator {
     if (people > 200) return 800;
     if (people > 100) return 600;
     return 400;
-  }
-
-  private getStyle(cell: number): string {
-    if (Koppen.is(cell, "BW")) return "sand";
-    if (grid.cells.temp[pack.cells.g[cell]] <= 5) return "snow";
-    return "default";
   }
 }
 

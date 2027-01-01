@@ -15,13 +15,26 @@ const RELIEF = 40; // metres, a smaller change of height is flat
  * The contract: https://github.com/barrulus/settlemaker/blob/master/docs/url-api.md */
 class SettlemakerGenerator implements PreviewGenerator {
   readonly name = "Settlemaker";
+  readonly styles = [
+    "natural",
+    "medieval",
+    "classic",
+    "parchment",
+    "blueprint",
+    "bw",
+    "ink",
+    "night",
+    "ancient",
+    "colour",
+    "simple"
+  ];
   readonly site = "settlemaker.com/fmg";
   readonly resetMessage = { type: "settlemaker:reset-camera" };
 
   /** From 0.5 KB inland to 25 KB on a broken coast. The part after # is not sent to any server */
-  async getLink(burg: Burg): Promise<string> {
+  async getLink(burg: Burg, theme = this.styles[0]): Promise<string> {
     const payload = { v: 1, geometryEncoding: "xy-tuples", burg: this.describe(burg), seed: this.getSeed(burg) };
-    return `https://${this.site}#i=${await this.compress(JSON.stringify(payload))}`;
+    return `https://${this.site}?theme=${theme}#i=${await this.compress(JSON.stringify(payload))}`;
   }
 
   getFrameLink(link: string): string {

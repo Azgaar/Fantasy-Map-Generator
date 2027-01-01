@@ -225,7 +225,8 @@ export const mapSchema = z.strictObject({
         states: ids,
         cultures: ids,
         religions: ids,
-        preview: z.string().optional()
+        preview: z.string().optional(),
+        previewStyle: z.string().optional().catch(undefined)
       })
     )
   }),

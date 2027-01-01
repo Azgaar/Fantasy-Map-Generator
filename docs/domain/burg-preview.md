@@ -22,13 +22,25 @@ Burg Editor, Burgs Overview, Atlas  →  BurgPreview.get(burg)  →  PreviewGene
 | `magna-urbis.ts` | A link with the buildings, climate and culture, and the ways of the shore, river and roads, about 1 KB |
 | `water-survey.ts`| The sea, lakes and rivers round a burg as the map draws them, in metres          |
 
+## Preview styles
+
+Each generator can list the styles its links accept. Burg Groups stores the choice as `previewStyle` beside the group's
+`preview` generator. The copy button applies the style to all groups using that generator. The Burg Editor changes the
+style of the current group immediately. Custom links keep their own appearance.
+
+The first style in each list, Natural, is used when the group has no recognized choice. Watabou City calls it
+`style=natural` and Watabou Village calls it `style=default`.
+
 ## Settlemaker
 
 The burg goes as deflated JSON after `#`, so it never reaches the server. The contract is in the
 [Settlemaker docs](https://github.com/barrulus/settlemaker/tree/master/docs) (`url-api.md`, `water-context-v1.md`): send
 only what it reads. The `group` field selects the main building for `fort`, `monastery`, `caravanserai` and `trading_post`.
 
-For an Atlas page, `getAtlasLink` adds `?atlas=1` and keeps the survey fragment. The Atlas loads the viewer in a hidden
+Generated links include `?theme=<name>` before the survey fragment. FMG sends `theme=natural` for Natural
+because Settlemaker uses Medieval when the theme is omitted.
+
+For an Atlas page, `getAtlasLink` adds `atlas=1` and keeps the theme and survey fragment. The Atlas loads the viewer in a hidden
 frame and requests the drawing with `settlemaker:export-svg`. It accepts a `settlemaker:svg` reply only from that frame
 and origin, then converts the SVG blob to the same JPEG format as other previews. The viewer renders the survey in
 the browser, so FMG needs no cross-origin HTTP read permission.

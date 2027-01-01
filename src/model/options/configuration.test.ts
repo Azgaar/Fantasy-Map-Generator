@@ -52,6 +52,15 @@ it.each(["ancient", "fmgStyle_custom"])("keeps the %s style preset across genera
   }
 });
 
+it("keeps preview styles with their burg groups and opens older files without overrides", () => {
+  load(savedFile(map => (map.burgs.groups[0].previewStyle = "natural")));
+  expect(options.map.burgs.groups[0].previewStyle).toBe("natural");
+  Options.randomize();
+  expect(options.map.burgs.groups[0].previewStyle).toBe("natural");
+  load(savedFile(() => {}));
+  expect(options.map.burgs.groups[0].previewStyle).toBeUndefined();
+});
+
 it("never carries a loaded file's view-only flag into the next session", () => {
   load(savedFile(file => (file.viewOnly = true)));
   Options.persist();
