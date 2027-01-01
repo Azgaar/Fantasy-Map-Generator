@@ -15,17 +15,17 @@ const LINE_REACH = 20000; // past the edge of any map
 /** Each ring and the radius it leaves to the points; its divisions are a multiple of the points, never between them */
 const RINGS: Record<CompassRose["ring"], { room: number; draw: (rose: CompassRose) => string }> = {
   none: { room: RADIUS, draw: () => "" },
-  single: { room: RADIUS - 5, draw: ({ ringWeight }) => circle(RADIUS, ringWeight * 4 / HAIRLINE) },
+  single: { room: RADIUS - 5, draw: ({ ringWeight }) => circle(RADIUS, (ringWeight * 4) / HAIRLINE) },
   double: {
     room: RADIUS - 13,
     draw: ({ ringWeight }) =>
-      circle(RADIUS, ringWeight * 4 / HAIRLINE) + circle(RADIUS - 9, ringWeight * 1.5 / HAIRLINE)
+      circle(RADIUS, (ringWeight * 4) / HAIRLINE) + circle(RADIUS - 9, (ringWeight * 1.5) / HAIRLINE)
   },
   band: {
     room: RADIUS - 8,
     draw: ({ ringColor, ringWeight }) =>
-      circle(RADIUS, ringWeight * 8 / HAIRLINE) +
-      circle(RADIUS - 1, ringWeight * 8 / HAIRLINE, `stroke="${ringColor}"`) +
+      circle(RADIUS, (ringWeight * 8) / HAIRLINE) +
+      circle(RADIUS - 1, (ringWeight * 8) / HAIRLINE, `stroke="${ringColor}"`) +
       circle(RADIUS - 5, ringWeight)
   },
   bands: {
@@ -33,20 +33,20 @@ const RINGS: Record<CompassRose["ring"], { room: number; draw: (rose: CompassRos
     draw: ({ ringColor, ringWeight }) => {
       const color = `stroke="${ringColor}"`;
       return (
-        circle(RADIUS - 9, ringWeight * 20 / HAIRLINE) +
-        circle(RADIUS - 4.5, ringWeight * 7.5 / HAIRLINE, color) +
-        circle(RADIUS - 13.5, ringWeight * 7.5 / HAIRLINE, color)
+        circle(RADIUS - 9, (ringWeight * 20) / HAIRLINE) +
+        circle(RADIUS - 4.5, (ringWeight * 7.5) / HAIRLINE, color) +
+        circle(RADIUS - 13.5, (ringWeight * 7.5) / HAIRLINE, color)
       );
     }
   },
   bars: { room: RADIUS - 15, draw: drawBars },
-  ticks: { room: RADIUS - 17, draw: rose => circle(RADIUS, rose.ringWeight * 3 / HAIRLINE) + drawTicks(rose) },
+  ticks: { room: RADIUS - 17, draw: rose => circle(RADIUS, (rose.ringWeight * 3) / HAIRLINE) + drawTicks(rose) },
   dots: {
     room: RADIUS - 20,
     draw: ({ ringColor, ringWeight }) => {
       const dots = around(32, angle => `M${at(angle, RADIUS - 8)}h0`); // a line of no length is a dot
-      const attrs = `stroke="${ringColor}" stroke-width="${ringWeight * 6 / HAIRLINE}" stroke-linecap="round"`;
-      return `${circle(RADIUS, ringWeight * 3 / HAIRLINE)}${circle(RADIUS - 16, ringWeight * 1.5 / HAIRLINE)}<path ${attrs} d="${dots}"/>`;
+      const attrs = `stroke="${ringColor}" stroke-width="${(ringWeight * 6) / HAIRLINE}" stroke-linecap="round"`;
+      return `${circle(RADIUS, (ringWeight * 3) / HAIRLINE)}${circle(RADIUS - 16, (ringWeight * 1.5) / HAIRLINE)}<path ${attrs} d="${dots}"/>`;
     }
   }
 };
@@ -54,8 +54,7 @@ const RINGS: Record<CompassRose["ring"], { room: number; draw: (rose: CompassRos
 /** What covers the place where the points meet, for the size they leave to it */
 const CENTERS: Record<CompassRose["center"], (rose: CompassRose, size: number) => string> = {
   none: () => "",
-  disc: ({ light, dark, ringWeight }, size) =>
-    disc(size, light, ringWeight) + disc(size * 0.35, dark, ringWeight),
+  disc: ({ light, dark, ringWeight }, size) => disc(size, light, ringWeight) + disc(size * 0.35, dark, ringWeight),
   circles: ({ light, ringColor, ringWeight }, size) =>
     disc(size, light, ringWeight) + disc(size * 0.72, ringColor, ringWeight) + disc(size * 0.35, light, ringWeight)
 };
@@ -122,7 +121,7 @@ class CompassRenderer {
 
   private getRose(rose: CompassRose, lineWidth = HAIRLINE): string {
     const sizes = this.getSizes(rose);
-    const lines = this.drawLines(rose, lineWidth * rose.lineWeight / HAIRLINE);
+    const lines = this.drawLines(rose, (lineWidth * rose.lineWeight) / HAIRLINE);
     const points = rose.shape === "ornate" ? this.drawOrnate(rose, sizes) : this.drawStar(rose, rose.shape, sizes);
     const marks = this.drawFleur(rose, sizes) + this.drawLetters(rose, sizes); // the outermost
     return `<g stroke="${rose.stroke}" stroke-width="${rose.pointWeight}">${lines}${points}${marks}</g>`;
@@ -175,7 +174,11 @@ class CompassRenderer {
       RINGS[rose.ring].draw(rose),
       points === 32 ? draw(16, smallTip * 0.78, other, accent) : "",
       points === 32 ? draw(8, smallTip, shape, accent) : points === 16 ? draw(8, smallTip * 0.78, other, accent) : "",
-      points === 16 ? draw(4, smallTip, shape, accent) : points > 4 && points !== 32 ? draw(4, smallTip, shape, accent) : "",
+      points === 16
+        ? draw(4, smallTip, shape, accent)
+        : points > 4 && points !== 32
+          ? draw(4, smallTip, shape, accent)
+          : "",
       draw(points >= 32 ? 8 : 4, tip, points > 4 ? other : shape, dark, 0),
       CENTERS[rose.center](rose, shoulder * 0.62)
     ].join("");
@@ -194,9 +197,9 @@ class CompassRenderer {
 
     const main = Math.min(points, 8);
     return [
-      center === "none" ? "" : circle(9, rose.ringWeight * 8 / HAIRLINE, `fill="${stroke}" stroke="${dark}"`),
+      center === "none" ? "" : circle(9, (rose.ringWeight * 8) / HAIRLINE, `fill="${stroke}" stroke="${dark}"`),
       center === "circles"
-        ? circle(75, rose.ringWeight * 8 / HAIRLINE, `stroke="${ringColor}" ${film}`) +
+        ? circle(75, (rose.ringWeight * 8) / HAIRLINE, `stroke="${ringColor}" ${film}`) +
           circle(71, rose.ringWeight) +
           circle(79, rose.ringWeight)
         : "",
@@ -252,14 +255,14 @@ function drawBars({ points, light, ringColor, ringWeight }: CompassRose): string
     );
     return `<path fill="${fill}" d="${bars}"/>`;
   };
-  const edges = circle(outer, ringWeight * 2 / HAIRLINE) + circle(inner, ringWeight * 2 / HAIRLINE); // for the bars that are of the sea's color
+  const edges = circle(outer, (ringWeight * 2) / HAIRLINE) + circle(inner, (ringWeight * 2) / HAIRLINE); // for the bars that are of the sea's color
   return draw(light, 2 * half) + draw(ringColor, 0) + edges;
 }
 
 function drawTicks({ ringWeight }: CompassRose): string {
   const getLength = (angle: number) => (angle % 45 === 0 ? 14 : angle % 15 === 0 ? 9 : 5);
   const ticks = around(72, angle => `M${at(angle, RADIUS)}L${at(angle, RADIUS - getLength(angle))}`);
-  return `<path stroke-width="${ringWeight * 2 / HAIRLINE}" d="${ticks}"/>`;
+  return `<path stroke-width="${(ringWeight * 2) / HAIRLINE}" d="${ticks}"/>`;
 }
 
 /** Thin lines over a side that is already drawn, in a drawing of the given scale */

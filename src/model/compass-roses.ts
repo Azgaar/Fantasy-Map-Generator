@@ -32,7 +32,12 @@ class CompassRosesModule {
   }
 
   /** The point the rose is at on a map of the given size, and its own size there */
-  getPlace({ width, height }: { width: number; height: number }): { x: number; y: number; size: number; rotation: number } {
+  getPlace({ width, height }: { width: number; height: number }): {
+    x: number;
+    y: number;
+    size: number;
+    rotation: number;
+  } {
     const { corner, x, y, size, rotation } = styles.compass.options;
     return {
       x: corner.endsWith("right") ? width - x : x,
