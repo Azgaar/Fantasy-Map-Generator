@@ -139,6 +139,7 @@ Cultures (races, language zones) data is stored as an array of objects with stri
 - `code`: `string` - culture name abbreviation. Used to render cultures tree
 - `color`: `string` - color in hex (e.g. `#45ff12`) or link to hatching pattern (e.g. `url(#hatch7)`)
 - `expansionism`: `number` - culture growth multiplier. Used mainly during cultures generation to spread cultures not uniformly
+- `popFactor`: `number` - culture population factor, used to scale rural and urban population
 - `development`: `number` - technological development at the culture center, 1–100, before its type's adjustment. Set from the predefined culture; `33` when none
 - `type`: `string` - culture type, see [culture types](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Culture-types)
 - `area`: `number` - culture area in pixels
