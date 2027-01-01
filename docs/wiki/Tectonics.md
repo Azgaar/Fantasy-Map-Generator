@@ -38,6 +38,10 @@ To change a plate:
 
 - **Drag the dot** of its arrow to move it. Its land moves with it
 - **Drag the tip** of its arrow to change where and how fast it drifts, or type the values in the table
+- **Click the layers icon** of a line to split the plate in two. The halves drift alike, so the land stays as it is until you change one of them
+- **Click the trash icon** to merge the plate into the one it has the longest border with. Ranges between the two wear down
+
+A map can have up to 20 plates, and merging stops at 3. To set their number for a new map, use the **Plates** slider [described below](#settings).
 
 The map shows the new land at once, but nothing is changed until you press **Apply**. The return button drops the changes, and so does saving the map, as it closes the editor.
 
