@@ -933,13 +933,13 @@ describe("restoreDevelopment", () => {
   it("keeps painted levels on their cells, generates new land and settles a burg moved to empty land", () => {
     vi.stubGlobal(
       "pack",
-      graph({ cells: { ...lineCells([30, 30, 30, 30, 10]), s: [1, 1, 1, 1, 0], burg: [0, 0, 0, 1, 0] } })
+      graph({ cells: { ...lineCells([30, 30, 30, 30, 10]), pop: [1, 1, 1, 1, 0], burg: [0, 0, 0, 1, 0] } })
     );
     vi.spyOn(Development, "generate").mockImplementation(() => {
       pack.cells.development = Uint8Array.from([7, 7, 7, 7, 0]);
     });
     const parent = graph({
-      cells: { development: Uint8Array.from([40, 0, 25, 3, 0]), s: [1, 1, 1, 1, 0], burg: [0, 0, 0, 0, 0] }
+      cells: { development: Uint8Array.from([40, 0, 25, 3, 0]), pop: [1, 1, 1, 1, 0], burg: [0, 0, 0, 0, 0] }
     });
 
     internals.restoreDevelopment(parent, links([0, 1, -1, 3, 4]));
@@ -949,11 +949,11 @@ describe("restoreDevelopment", () => {
   });
 
   it("generates land newly peopled where the snapshot had nobody", () => {
-    vi.stubGlobal("pack", graph({ cells: { ...lineCells([30, 30]), s: [1, 1], burg: [0, 0] } }));
+    vi.stubGlobal("pack", graph({ cells: { ...lineCells([30, 30]), pop: [1, 1], burg: [0, 0] } }));
     vi.spyOn(Development, "generate").mockImplementation(() => {
       pack.cells.development = Uint8Array.from([7, 7]);
     });
-    const parent = graph({ cells: { development: Uint8Array.from([0, 20]), s: [0, 1], burg: [0, 0] } });
+    const parent = graph({ cells: { development: Uint8Array.from([0, 20]), pop: [0, 1], burg: [0, 0] } });
 
     internals.restoreDevelopment(parent, links([0, 1]));
 

@@ -16,7 +16,7 @@ function stubMap() {
       r: new Array(n).fill(0),
       harbor: new Array(n).fill(0),
       burg: new Array(n).fill(0),
-      s: [1, 1, 1, 1, 1, 1, 0]
+      pop: [1, 1, 1, 1, 1, 1, 0]
     },
     cultures: [
       { i: 0, name: "Wildlands", base: 1, type: "Generic" },
@@ -71,8 +71,7 @@ it("averages development by the people of each state, townspeople included", () 
   vi.stubGlobal("pack", {
     cells: {
       h: [30, 30, 30, 30, 10],
-      s: [1, 1, 0, 0, 0],
-      pop: [1, 1, 0, 0, 0], // Needed for averages
+      pop: [1, 1, 0, 0, 0],
       burg: [0, 1, 0, 0, 0],
       development: Uint8Array.from([10, 40, 20, 30, 0])
     },
@@ -89,7 +88,7 @@ it("averages development by the people of each state, townspeople included", () 
 
 it("settles a burg founded later at the best level around, at least 5, and clears a cell it leaves", () => {
   stubMap();
-  pack.cells.s[3] = 0;
+  pack.cells.pop[3] = 0;
   Development.generate();
   pack.cells.development!.set([20, 20, 2, 0, 30, 2, 0]);
   Development.settle(3);
@@ -107,7 +106,7 @@ it("resettles land after the people moved: new land takes its neighbors' best, e
   Development.generate();
   pack.cells.development!.set([20, 0, 30, 0, 25, 20, 0]);
   const wasPeopled = [true, true, true, false, true, true, false]; // cell 1 was painted to no development
-  pack.cells.s = Float32Array.from([1, 1, 0, 1, 1, 1, 0]);
+  pack.cells.pop = Float32Array.from([1, 1, 0, 1, 1, 1, 0]);
   Development.resettle(wasPeopled);
   expect([...pack.cells.development!]).toEqual([20, 0, 0, 25, 25, 20, 0]);
 });
@@ -123,8 +122,8 @@ it("gives a water cell the best development of its shore", () => {
 it("gives none to land nobody lives on, and generated burgs at least 5", () => {
   stubMap();
   pack.cultures[1].development = 1;
-  pack.cells.s[3] = 0;
-  pack.cells.s[5] = 0;
+  pack.cells.pop[3] = 0;
+  pack.cells.pop[5] = 0;
   pack.cells.burg[5] = 1;
   Development.generate();
   expect(pack.cells.development![3]).toBe(0);
@@ -135,7 +134,7 @@ it("gives none to land nobody lives on, and generated burgs at least 5", () => {
 it("paints peopled cells, burgs included, to the level given, 0 for none", () => {
   stubMap();
   pack.cells.burg[5] = 1;
-  pack.cells.s[3] = 0;
+  pack.cells.pop[3] = 0;
   Development.generate();
   Development.setCells(1, [3, 5]);
   expect(pack.cells.development![3]).toBe(0);
