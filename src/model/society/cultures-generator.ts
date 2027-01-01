@@ -40,7 +40,7 @@ export interface Culture {
   color?: string;
   type: CultureType;
   expansionism?: number;
-  popfactor?: number; // Multiplicative scale for rural and urban populations
+  popFactor?: number; // Multiplicative scale for rural and urban populations
   development?: number; // technological development, 0–100, at its center
   origins?: (number | null)[];
   removed?: boolean;
@@ -1858,7 +1858,7 @@ class CulturesGenerator {
       center,
       i,
       expansionism: 1,
-      popfactor: 1.0,
+      popFactor: 1.0,
       development: development ?? DEFAULT_DEVELOPMENT,
       type: DEFAULT_CULTURE_TYPE,
       cells: 0,
@@ -2004,14 +2004,14 @@ class CulturesGenerator {
   }
 
   getPopFactor(cultureId: number): number {
-    return this.living(cultureId).popfactor ?? 1.0;
+    return this.living(cultureId).popFactor ?? 1.0;
   }
 
   /** Set a culture's population scaling factor, a positive number */
   setPopFactor(cultureId: number, popFactor: number): void {
     if (!Number.isFinite(popFactor) || popFactor <= +0)
       throw new Error("The population factor must be a positive number");
-    this.living(cultureId).popfactor = popFactor;
+    this.living(cultureId).popFactor = popFactor;
   }
 
   /** Redraw culture borders from their centers, types and expansionism; burgs take their cell's culture */
