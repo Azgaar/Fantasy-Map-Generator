@@ -88,9 +88,9 @@ Edited plates ([`PlateDraft`](../../src/model/physical/tectonics/plate-draft.ts)
 | Name bases & lore        | `nameBases`, `cultureNames`, `lore`             | loads the name bases the cultures use, before anything is named; names of the cultures drawn without one; `options.map.lore`: map name and era |
 | Water names              | `riversSpecify`, `featureNames`                 | river and feature (island, ocean, lake) names, which burgs are named after      |
 | Settlement               | `burgs`                                         | `pack.burgs` with capitals named
-| Development              | `development`                                   | `cells.development` (see [development](../domain/development.md))               |
 | Population               | `populateCells`                                 | `cells.pop`
 | Settlement & politics    | `states`, `routes`                              | `pack.states` with names from burgs, `pack.routes` |
+| Development              | `development`                                   | `cells.development` (see [development](../domain/development.md))               |
 | Religions                | `religions`                                     | `pack.religions`                                                                |
 | Specification            | `burgsSpecify`, `routeNames`, `stateStatistics`, `stateForms` | burg types and groups, then burg names, which say what a burg's group is, and route names after them; state stats and forms (tribal titles read `cells.development`) |
 | Provinces                | `provinces`, `provincePoles`                    | `pack.provinces`                                                                |
@@ -98,7 +98,7 @@ Edited plates ([`PlateDraft`](../../src/model/physical/tectonics/plate-draft.ts)
 | Overlays                 | `military`, `markers`, `zones`, `addedLabels`   | regiments, markers, zones, labels                                               |
 | Finalise                 | `journeys`, `legends`                           | journeys, empty legend boxes                                                    |
 
-Three constraints are easy to break when replicating a slice of this:
+Two constraints are easy to break when replicating a slice of this:
 
 - **Goods depend on nothing pack-side** but must exist before `markets`. `Goods.generate()` keeps an
   existing catalogue (it restores the defaults only when `options.map.goods` is empty) and places deposits
@@ -107,7 +107,6 @@ Three constraints are easy to break when replicating a slice of this:
   `state.provinces`, `cells.biome`, `cells.pop`, `cells.market` and `pack.routes`. Anything that
   rebuilds burgs, states or provinces must rebuild the economy too, or markets, deals and treasuries
   reference stale or removed entities. See [`economy.md`](../domain/economy.md).
-- **Population depends on development, and development depends on burgs.** Cell habitability must be ranked in order to place cultures and burgs. Once these are placed, development can be determined. Development is then used to determine rural population and also burg population, during the second `specify` stage of burg development. Population is also needed to generate states for the `generateDiplomacy` sub-step; if this was separated, it could be pushed past state generation.
 
 ```mermaid
 flowchart TD
@@ -137,18 +136,18 @@ flowchart TD
     bases["nameBases + cultureNames + lore<br/><i>loads name bases; writes: options.map.lore</i>"]
     names["riversSpecify + featureNames"]
     burgs["burgs<br/><i>writes: pack.burgs</i>"]
-    dev["development<br/><i>writes: cells.development</i>"]
     populate["populateCells<br/><i>writes: cells.pop</i>"]
     states["states<br/><i>writes: pack.states</i>"]
     routes["routes<br/><i>writes: pack.routes</i>"]
     relig["religions<br/><i>writes: pack.religions</i>"]
     spec["burgsSpecify + routeNames + stateStatistics + stateForms"]
     prov["provinces + provincePoles<br/><i>writes: pack.provinces</i>"]
+    dev["development<br/><i>writes: cells.development</i>"]
     econ["markets + production + taxes<br/><i>writes: pack.markets, deals, cells.market</i>"]
     mil["military + markers + zones + addedLabels"]
     journeys["journeys + legends"]
 
-    gg --> hm --> mg --> lakes --> coord --> winds --> climate --> repack --> ruler --> rivers --> biomes --> fg --> ice --> goods --> rank --> cult --> bases --> names --> burgs --> dev --> populate --> states --> routes --> relig --> spec --> prov --> econ --> mil --> journeys
+    gg --> hm --> mg --> lakes --> coord --> winds --> climate --> repack --> ruler --> rivers --> biomes --> fg --> ice --> goods --> rank --> cult --> bases --> names --> burgs --> populate --> states --> routes --> dev --> relig --> spec --> prov --> econ --> mil --> journeys
 
     %% cross-step (non-adjacent) global dependencies
     hm -. "grid.cells.h" .-> climate
@@ -162,13 +161,11 @@ flowchart TD
     repack -. "pack.*" .-> rank
     biomes -. "cells.biome" .-> rank
     biomes -. "cells.biome" .-> econ
-    rank -. "cells.s" .-> cult
     rank -. "cells.s" .-> burgs
     rank -. "cells.s" .-> populate
     cult -. "pack.cultures" .-> burgs
     cult -. "pack.cultures" .-> populate
     cult -. "pack.cultures" .-> states
-    burgs -. "pack.burgs" .-> populate
     burgs -. "pack.burgs" .-> states
     burgs -. "pack.burgs" .-> routes
     burgs -. "pack.burgs" .-> econ
@@ -346,4 +343,4 @@ elevation, what it is coastal to and the goods around it — into `cells.s`. Eve
 It runs outside the pipeline too:
 `Burgs.regenerate()` and `Population.regenerate()` re-rank the cells before replacing burgs.
 
-Actual populations are determined based on cultures and development levels, along with the habitability score serving as a population *density*.
+Actual populations are determined based on cultures, along with the habitability score serving as a population *density*.

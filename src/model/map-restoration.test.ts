@@ -955,7 +955,7 @@ describe("restoreDevelopment", () => {
     });
     const parent = graph({ cells: { development: Uint8Array.from([0, 20]), s: [0, 1], burg: [0, 0] } });
 
-    internals.restoreDevelopment(parent, links([-1, 1]));
+    internals.restoreDevelopment(parent, links([0, 1]));
 
     expect([...pack.cells.development!]).toEqual([7, 20]);
   });

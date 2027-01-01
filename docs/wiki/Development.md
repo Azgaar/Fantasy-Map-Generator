@@ -51,36 +51,6 @@ Land nobody lives on has no development.
 
 # What it does
 
-## Population density
-
-Development eras can scale the rural and urban population. Based on historical trends, this is divided into three broad regimes. There is a steep increase in population density early in development, corresponding to the emergence of agriculture. Population density then increases modestly across development eras from the early farmers to the industrial revolution. Finally, there is another steep increase in population density following industrialization.
-
-Notably, during the historical period from the iron age through the late middle ages, population densities fluctuated up and down quite a bit. For example, in many parts of Europe, population density was substantially higher in the classical age (of the Roman empire) and declined quite a bit in the early middle ages. These fluctuations are specific to individual regions and are not modeled in historical trends.
-
-| Level | Era                   | Relative population density |
-|-------|-----------------------|-----------------------|
-| 1     | Paleolithic           | 0.005 |
-| 3     | Mesolithic            | 0.02  |
-| 6     | Neolithic             | 0.1   |
-| 9     | Copper Age            | 0.2   |
-| 12    | Bronze Age            | 0.4   |
-| 15    | Late Bronze Age       | 0.7   |
-| 18    | Iron Age              | 0.75  |
-| 21    | Classical Age         | 0.80  |
-| 24    | Late Antiquity        | 0.85  |
-| 27    | Early Middle Ages     | 0.90  |
-| 30    | High Middle Ages      | 0.95  |
-| 33    | Commercial Revolution | 1.0   |
-| 36    | Late Middle Ages      | 1.2   |
-| 40    | Renaissance           | 1.4   |
-| 45    | Age of Discovery      | 1.6   |
-| 50    | Scientific Revolution | 1.8   |
-| 60    | Enlightenment         | 2.0   |
-| 70    | Industrial Revolution | 4.0   |
-| 80    | Machine Age           | 8.0   |
-| 90    | Space Age             | 16.0  |
-| 100   | Post-human            | 32.0  |
-
 ## What a region can produce
 
 Goods need development to be gathered or made. A region below a good's level produces none of it, so it sells its raw goods and buys what it cannot make:

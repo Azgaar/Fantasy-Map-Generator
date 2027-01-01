@@ -282,13 +282,7 @@ export const mapSchema = z.strictObject({
   /** absent in older maps, which take the defaults */
   eras: z.preprocess(
     value => value ?? [],
-    z.array(
-      z.strictObject({
-        level: z.number().int().min(1).max(100),
-        name: z.string().min(1),
-        popfactor: z.number().positive().default(1.0)
-      })
-    )
+    z.array(z.strictObject({ level: z.number().int().min(1).max(100), name: z.string().min(1) }))
   ),
   /** a broken icon is dropped on its own, so it never costs the map its other icons; absent in older maps */
   customIcons: z.preprocess(value => {

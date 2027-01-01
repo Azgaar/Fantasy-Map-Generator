@@ -160,8 +160,8 @@ class MapRestorationModule {
     this.restoreZones(parent, links); // before any route is laid: new ones go around the impassable zones
     this.restoreRoutes(parent, projection, features); // before the states: a new capital connects to the roads
     this.restoreCultures(parent, projection);
+    pack.cells.development = new Uint8Array(pack.cells.i.length); // founded capitals settle it before it is generated
     const strayed = this.restoreBurgs(parent, projection, scale);
-    this.restoreDevelopment(parent, links);
     this.restorePopulation(parent, links, scale);
     this.restoreStates(parent, projection, strayed);
     this.restoreProvinces(parent, projection, strayed);
@@ -179,6 +179,7 @@ class MapRestorationModule {
       this.restoreRiverData(parent, links, projection);
     }
     Features.defineNames();
+    this.restoreDevelopment(parent, links);
     this.restoreEconomy(parent);
   }
 
@@ -523,7 +524,6 @@ class MapRestorationModule {
 
     cells.biome = new Uint8Array(n);
     cells.s = new Int16Array(n);
-    cells.development = new Uint8Array(n);
     cells.pop = new Float32Array(n);
     cells.culture = new Uint16Array(n);
     cells.state = new Uint16Array(n);

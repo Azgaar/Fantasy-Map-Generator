@@ -23,7 +23,7 @@ class DevelopmentGenerator {
   }
 
   getDefaultEras(): Era[] {
-    return DEFAULT_ERAS.map(era => ({ ...era, popfactor: 1.0 }));
+    return DEFAULT_ERAS.map(era => ({ ...era }));
   }
 
   /** Make development again from the cultures and land; custom levels are lost */
@@ -62,10 +62,6 @@ class DevelopmentGenerator {
 
   getEra(level: number): string {
     return this.eras[this.getEraIndex(level)].name;
-  }
-
-  getPopFactor(level: number): number {
-    return this.eras[this.getEraIndex(level)].popfactor;
   }
 
   /** A level and its era as shown, as "34, Commercial Revolution" */

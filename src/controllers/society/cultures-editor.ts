@@ -382,6 +382,7 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
           data-base="${c.base}"
           data-type=""
           data-expansionism=""
+          data-pop-factor=""
           data-emblems="${c.shield}"
         >
           <svg width="11" height="11" class="placeholder" data-col="color"></svg>
@@ -403,7 +404,7 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
           </div>
           <div data-col="expansionism">
             <span class="icon-resize-full placeholder"></span>
-            <input class="culturePopFactor" type="number" />
+            <input class="cultureExpan placeholder" type="number" />
           </div>
           <div data-col="area">
             <span data-tip="${t("Culture area")}" class="icon-map-o"></span>
@@ -415,7 +416,7 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
           </div>
           ${renderDevelopmentCell(c)}
           <div data-col="popfactor">
-              <input class="cultureExpan placeholder" type="number" />
+              <input class="culturePopFactor placeholder" type="number" />
           </div>
           <div data-col="emblems">${getShapeOptions(Emblems.isDiversiform, c.shield)}</div>
           <div data-col="tags"></div>

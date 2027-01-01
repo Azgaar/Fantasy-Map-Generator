@@ -77,9 +77,8 @@ class PopulationModule {
     for (const i of cells.i) {
       // cell rural population is suitability adjusted by cell area, culture, and development
       const baseline = cells.s[i] > 0 ? (cells.s[i] * cells.area[i]) / meanArea : 0;
-      const culture_factor = Cultures.getPopFactor(cells.culture[i]);
-      const development_factor = Development.getPopFactor(cells.development[i]);
-      cells.pop[i] = baseline * culture_factor * development_factor;
+      const cultureFactor = Cultures.getPopFactor(cells.culture[i]);
+      cells.pop[i] = baseline * cultureFactor;
     }
   }
 
