@@ -23,7 +23,7 @@ const SIZE_STEP = Math.log(1.15); // what a size may be off by
 const MEASURE_SIZE = 200; // px
 const SHEET_HEIGHT = 512; // px, half a page: a letter takes two pictures of it at most
 const UNDERLINE = { top: 0.05, height: 0.1 }; // em, from the baseline; as Chrome has it
-export const JOINED_SCRIPTS = /[\u0590-\u109f\u1780-\u18af\ufb1d-\ufefc]/; // a letter alone does not look as it does in a word
+export const JOINED_SCRIPTS = /[\u0590-\u109f\u1780-\u18af\ufb1d-\ufdff\ufe70-\ufefc]/; // a letter alone does not look as it does in a word
 
 const askedFonts = new Set<string>(); // with the texts they were asked for
 

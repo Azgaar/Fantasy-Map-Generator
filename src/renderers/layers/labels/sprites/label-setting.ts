@@ -21,7 +21,8 @@ interface Run extends Place {
   to: number;
 }
 
-const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufefc]/;
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/; // without the emoji selector, \ufe0f
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const LEVEL_RUN = 1e4; // map units to each side of a label without a path
 
 /** Good for any font size */
@@ -84,7 +85,7 @@ function setLines(text: string, ink: LabelInk, baseline: number): Line[] {
     .display(text)
     .split("|")
     .map((line, i, { length }) => {
-      const characters = line.match(JOINED_SCRIPTS.test(line) ? /\S+|\s+/g : /\P{M}\p{M}*/gu) ?? []; // each keeps its accents
+      const characters = splitLine(line);
       if (RIGHT_TO_LEFT.test(line)) characters.reverse();
       let read = "";
       let width = 0;
@@ -97,6 +98,12 @@ function setLines(text: string, ink: LabelInk, baseline: number): Line[] {
       });
       return { y: i - (length - 1) / 2 + baseline, width, count: characters.length, letters };
     });
+}
+
+/** Words of a joined script, else characters with their accents and whole emoji */
+function splitLine(line: string): string[] {
+  if (JOINED_SCRIPTS.test(line)) return line.match(/\S+|\s+/g) ?? [];
+  return Array.from(GRAPHEMES.segment(line), ({ segment }) => segment);
 }
 
 function getLevelRun({ anchor: [x, y] }: LabelData): Point[] {

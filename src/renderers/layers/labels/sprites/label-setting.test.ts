@@ -24,3 +24,11 @@ test("the lines of a label are centered on its anchor, letters spaced and moved 
     ["D", 104.5, 59.5]
   ]);
 });
+
+test("emoji stay whole and do not turn a label right to left", () => {
+  const label = { text: "a b⚒️👨‍🌾", anchor: [0, 0] } as unknown as LabelData;
+  const letters: string[] = [];
+  new LabelSetting(label, ink).place(10, [0, 0], ({ text }) => letters.push(text));
+
+  expect(letters).toEqual(["A", "B", "⚒️", "👨‍🌾"]);
+});
