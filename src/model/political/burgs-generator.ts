@@ -637,10 +637,7 @@ class BurgModule {
 
   regenerate(): void {
     const { cells, burgs, states, provinces } = pack;
-    const { pop } = cells;
     Population.rankCells();
-    Population.populateCells();
-    cells.pop = pop; // only burgs are regenerated, rural population stays
 
     const newBurgs: Burg[] = [0 as unknown as Burg];
     const burgsTree = quadtree<[number, number]>();
