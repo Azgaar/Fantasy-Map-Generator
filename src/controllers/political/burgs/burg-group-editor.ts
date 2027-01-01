@@ -1,4 +1,5 @@
 import { Controllers } from "@/controllers";
+import { PREVIEW_STYLE_LABELS } from "@/data/id-labels";
 import type { KoppenClass } from "@/data/koppen";
 import { Labels } from "@/model/annotations/labels-generator";
 import { Options } from "@/model/options/options-model";
@@ -15,7 +16,6 @@ import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { isValidJSON } from "@/utils/string-utils";
-import { previewSelects, previewStyleOptions } from "./preview-style";
 
 const GROUP_NAME_REGEXP = /^[\p{L}_][\p{L}\p{N}_-]*$/u;
 
@@ -198,13 +198,23 @@ function createRow(group: BurgGroup): string {
 }
 
 function styleControls(preview = "", style?: string): string {
-  const generator = PREVIEW_GENERATORS[preview];
-  const disabled = generator?.styles ? "" : "disabled";
+  const styles = PREVIEW_GENERATORS[preview]?.styles;
+  const disabled = styles ? "" : "disabled";
   const apply = t("Apply this style to all groups using the same preview generator");
   return /* html */ `<select name="previewStyle" aria-label="${t("Preview style")}" style="width: 10em" ${disabled}>
-    ${previewStyleOptions(generator, style)}
+    ${
+      styles
+        ?.map(id => `<option value="${id}" ${id === style ? "selected" : ""}>${PREVIEW_STYLE_LABELS[id]}</option>`)
+        .join("") ?? '<option value="">—</option>'
+    }
   </select>
   <button type="button" class="icon-clone" name="applyPreviewStyle" data-tip="${apply}" aria-label="${apply}" ${disabled}></button>`;
+}
+
+function previewSelects(row: Element) {
+  const generator = row.querySelector<HTMLSelectElement>('select[name="preview"]')!;
+  const style = row.querySelector<HTMLSelectElement>('select[name="previewStyle"]')!;
+  return { generator, style };
 }
 
 function applyPreviewStyle(row: HTMLTableRowElement): void {
@@ -446,25 +456,24 @@ function submitForm(event: Event, initialRules: string): void {
     return;
   }
 
-  // Preview changes leave manually assigned burgs and labels alone.
+  // a change of previews alone leaves manually assigned burgs and labels as they are
   const previewsChanged = groups.some(({ preview, previewStyle }, i) => {
     const current = options.map.burgs.groups[i];
     return preview !== current?.preview || previewStyle !== BurgPreview.getStyle(current);
   });
-  if (previewsChanged && groupRules(groups) === initialRules) {
-    groups.forEach(({ preview, previewStyle }, i) => {
-      Object.assign(options.map.burgs.groups[i], { preview, previewStyle });
-    });
-    Options.save();
-    Dialog.refresh("burgEditor");
-    Dialog.close("burgGroupsEditor");
-    return;
-  }
+  const onlyPreviews = previewsChanged && groupRules(groups) === initialRules;
 
   options.map.burgs.groups = groups;
   Options.save(); // the set is this map's, and what the next map starts from
 
-  // put burgs to new groups
+  if (onlyPreviews) Dialog.refresh("burgEditor");
+  else reassignBurgs();
+
+  Dialog.close("burgGroupsEditor");
+}
+
+/** Put burgs to new groups */
+function reassignBurgs(): void {
   const validBurgs = pack.burgs.filter(b => b.i && !b.removed);
   const populations = validBurgs.map(b => b.population!).sort((a, b) => a - b);
   validBurgs.forEach(burg => void Burgs.defineGroup(burg, populations));
@@ -474,8 +483,6 @@ function submitForm(event: Event, initialRules: string): void {
   Layers.draw("burgIcons");
   Layers.draw("labels");
   refreshEditors();
-
-  Dialog.close("burgGroupsEditor");
 }
 
 export const BurgGroupEditor = { open: editBurgGroups };
