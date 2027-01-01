@@ -485,7 +485,7 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
         </div>
         ${renderDevelopmentCell(c)}
         <div data-col="popfactor">
-          <input data-tip="${t("Population factor")}" class="culturePopFactor" type="number" min="0.001" value="${rn(c.popfactor ?? 1.0, 3)}" />
+          <input data-tip="${sentences(t("Population factor"), t("Changed factors apply once population is regenerated"))}" class="culturePopFactor" type="number" min="0" value="${rn(c.popfactor ?? 1.0, 3)}" />
         </div>
         <div data-col="emblems">${getShapeOptions(Emblems.isDiversiform, c.shield)}</div>
         <div data-col="tags">
