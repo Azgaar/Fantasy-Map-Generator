@@ -34,6 +34,8 @@ import { minmax, rn, si } from "@/utils/number-utils";
 const DIALOG_ID = "platesEditor";
 const HANDLES_ID = "plateHandles";
 const MIN_LAND_CELLS = 200; // as in the Heightmap Editor
+const PLATES = { min: 3, max: 20 }; // as in the Tectonics generator
+const MIN_SPLIT_CELLS = 20;
 const POSITION = { my: "right top", at: "right-10 top+10", of: "svg" };
 const BORDER_LABELS: Record<BorderType, string> = {
   colliding: t("Colliding"),
@@ -68,7 +70,8 @@ const COLUMNS: EditorColumn<Row>[] = [
       sortBy: row => getBorderShare(row, type)
     })
   ),
-  { key: "actions", width: "1.4em", permanent: true }
+  { key: "split", width: "1.4em", permanent: true },
+  { key: "merge", width: "1.4em", permanent: true }
 ];
 
 class PlatesEditorController {
@@ -142,6 +145,7 @@ class PlatesEditorController {
     body.addEventListener("mouseover", event => this.highlight(getRowId(event.target as HTMLElement)));
     body.addEventListener("mouseleave", () => this.highlight(0));
     body.addEventListener("change", this.changeDrift);
+    body.addEventListener("click", this.changeCount);
     ensureEl(`${DIALOG_ID}Apply`).addEventListener("click", this.askMode);
     ensureEl(`${DIALOG_ID}Restore`).addEventListener("click", this.restart);
     ensureEl(`${DIALOG_ID}Style`).addEventListener("click", () => void Controllers.StyleEditor.open("plates"));
@@ -168,6 +172,8 @@ class PlatesEditorController {
 
   private render(view: TableView<Row>): void {
     const unit = getAreaUnit();
+    const canSplit = ({ cells }: Row) => view.all.length < PLATES.max && cells >= MIN_SPLIT_CELLS;
+    const canMerge = view.all.length > PLATES.min;
     ensureEl(`${DIALOG_ID}Body`).innerHTML = view.rows
       .map(row => {
         const borders = BORDER_TYPES.map(type => `<div data-col="${type}">${getBorderShare(row, type)}%</div>`);
@@ -186,6 +192,8 @@ class PlatesEditorController {
             <input type="number" data-field="speed" min="${MIN_SPEED * 100}" max="100" step="1" value="${rn(row.speed * 100)}" />
           </div>
           ${borders.join("")}
+          <span data-col="split" data-tip="${t("Split the plate in two. The halves drift alike until you change one of them")}" class="icon-layer-group ${canSplit(row) ? "pointer" : "placeholder"}"></span>
+          <span data-col="merge" data-tip="${t("Merge the plate into the one it has the longest border with")}" class="icon-trash-empty ${canMerge ? "pointer" : "placeholder"}"></span>
         </div>`;
       })
       .join("");
@@ -338,6 +346,16 @@ class PlatesEditorController {
       update(moved.x, moved.y);
       this.commit();
     });
+  };
+
+  /** split or merge the plate of the clicked line */
+  private changeCount = (event: Event): void => {
+    const button = (event.target as HTMLElement).closest(".icon-layer-group.pointer, .icon-trash-empty.pointer");
+    if (!button) return;
+    const plate = getRowId(button as HTMLElement) - 1;
+    if (button.classList.contains("icon-layer-group")) this.draft!.split(plate);
+    else this.draft!.merge(plate);
+    this.commit();
   };
 
   private changeDrift = (event: Event): void => {
