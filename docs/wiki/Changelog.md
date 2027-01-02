@@ -15,6 +15,7 @@ Current version of the Fantasy Map Generator is the latest `master` branch. You 
 **Unreleased**
 
 - Choose a preview style per burg group for Settlemaker, Watabou City and Watabou Village
+- Culture-specific population scaling factor, applied for rural and urban populations
 
 **[1.165.0](https://github.com/Azgaar/Fantasy-Map-Generator/releases/tag/v1.165.0) - 2026-12-31**:
 

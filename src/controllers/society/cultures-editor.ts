@@ -87,6 +87,7 @@ const CSV_COLUMNS = [
   "Cells",
   "Expansionism",
   "Development",
+  "Population Factor",
   "Type",
   "Area",
   "Population",
@@ -169,6 +170,15 @@ const columns: EditorColumn<Culture>[] = [
     mobileHidden: true,
     tip: t("Development at the culture's center, 1–100; the heartland and the people's average in the tip"),
     sortBy: culture => (culture.i ? (culture.development ?? DEFAULT_DEVELOPMENT) : (development[0] ?? -1))
+  },
+  {
+    key: "popFactor",
+    label: t("Pop. Factor"),
+    width: "7.5em",
+    hidden: true,
+    mobileHidden: true,
+    tip: t("Population scaling factor"),
+    sortBy: culture => (culture.i ? (culture.popFactor ?? 1.0) : 1.0)
   },
   {
     key: "emblems",
@@ -372,6 +382,7 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
           data-base="${c.base}"
           data-type=""
           data-expansionism=""
+          data-pop-factor="${c.popFactor}"
           data-emblems="${c.shield}"
         >
           <svg width="11" height="11" class="placeholder" data-col="color"></svg>
@@ -404,6 +415,9 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
             <div data-tip="${populationTip}" class="culturePopulation pointer">${si(population)}</div>
           </div>
           ${renderDevelopmentCell(c)}
+          <div data-col="popFactor">
+            <input data-tip="${sentences(t("Population factor"), t("Changed factors apply once population is regenerated"))}" class="culturePopFactor" type="number" min="0" value="${rn(c.popFactor ?? 1.0, 3)}" />
+          </div>
           <div data-col="emblems">${getShapeOptions(Emblems.isDiversiform, c.shield)}</div>
           <div data-col="tags"></div>
           <div data-col="note"></div>
@@ -426,6 +440,7 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
         data-base="${c.base}"
         data-type="${c.type}"
         data-expansionism="${c.expansionism}"
+        data-pop-factor="${c.popFactor}"
         data-emblems="${c.shield}"
       >
         <fill-box fill="${c.color}" data-col="color"></fill-box>
@@ -470,6 +485,9 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
           <div data-tip="${populationTip}" class="culturePopulation pointer">${si(population)}</div>
         </div>
         ${renderDevelopmentCell(c)}
+        <div data-col="popFactor">
+          <input data-tip="${sentences(t("Population factor"), t("Changed factors apply once population is regenerated"))}" class="culturePopFactor" type="number" min="0" value="${rn(c.popFactor ?? 1.0, 3)}" />
+        </div>
         <div data-col="emblems">${getShapeOptions(Emblems.isDiversiform, c.shield)}</div>
         <div data-col="tags">
           <input data-tip="${sentences(t("Culture tags"), t("Click and type to change"))}" class="cultureTags"
@@ -524,6 +542,9 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
   ensureEl("culturesBody")
     .querySelectorAll("div > input.cultureDevelopment")
     .forEach($el => void $el.addEventListener("change", cultureChangeDevelopment));
+  ensureEl("culturesBody")
+    .querySelectorAll("div > input.culturePopFactor")
+    .forEach($el => void $el.addEventListener("change", cultureChangePopFactor));
   ensureEl("culturesBody")
     .querySelectorAll("div > select.cultureType")
     .forEach($el => void $el.addEventListener("change", cultureChangeType));
@@ -735,6 +756,18 @@ function cultureChangeDevelopment(this: HTMLInputElement): void {
   const level = Math.round(+this.value);
   if (level >= 1 && level <= 100) Cultures.setDevelopment(culture.i, level);
   this.value = String(culture.development ?? DEFAULT_DEVELOPMENT); // an invalid value goes back
+}
+
+function cultureChangePopFactor(this: HTMLInputElement): void {
+  const culture = pack.cultures[+(this.closest(".states") as HTMLElement).dataset.id!];
+  const popFactor = +this.value;
+  if (!Number.isFinite(popFactor) || popFactor <= +0) {
+    this.value = rn(culture.popFactor ?? 1.0, 3).toString();
+    toast(t("Population scaling factor must be positive"), "error");
+    return;
+  }
+  Cultures.setPopFactor(culture.i, popFactor);
+  this.value = String(rn(culture.popFactor ?? 1.0, 3));
 }
 
 function cultureChangeType(this: HTMLSelectElement): void {
@@ -1123,6 +1156,7 @@ function downloadCulturesCsv(): void {
       c.cells || 0,
       c.i ? c.expansionism || 0 : "",
       c.i ? (c.development ?? DEFAULT_DEVELOPMENT) : "",
+      c.i ? (c.popFactor ?? 1.0) : 1.0,
       c.i ? c.type : "",
       area,
       population,
@@ -1169,6 +1203,7 @@ async function uploadCulturesCsv(text: string): Promise<void> {
       row.apply("Color", color => Cultures.recolor(id, color), culture.color);
       row.apply("Expansionism", value => Cultures.setExpansionism(id, +value), culture.expansionism);
       row.apply("Development", value => Cultures.setDevelopment(id, +value), culture.development);
+      row.apply("Population Factor", value => Cultures.setPopFactor(id, +value), culture.popFactor);
       row.apply("Type", type => Cultures.setType(id, type), culture.type);
       row.apply(
         "Namesbase",

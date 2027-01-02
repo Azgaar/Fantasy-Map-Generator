@@ -13,6 +13,7 @@ import { Rivers } from "@/model/physical/river-generator";
 import { Emblems } from "@/model/political/emblems-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import type { State } from "@/model/political/states-generator";
+import { Cultures } from "@/model/society/cultures-generator";
 import { Development } from "@/model/society/development-generator";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { Population } from "@/model/society/population-generator";
@@ -366,7 +367,8 @@ class BurgModule {
 
   definePopulation(burg: Burg) {
     const cellId = burg.cell;
-    let population = pack.cells.s[cellId] / 5;
+    const cultureFactor = Cultures.getPopFactor(pack.cells.culture[cellId]);
+    let population = (pack.cells.s[cellId] / 5) * cultureFactor;
     if (burg.capital) population *= 1.5;
     const connectivityRate = Routes.getConnectivityRate(cellId);
     if (connectivityRate) population *= connectivityRate;
@@ -635,9 +637,7 @@ class BurgModule {
 
   regenerate(): void {
     const { cells, burgs, states, provinces } = pack;
-    const { pop } = cells;
     Population.rankCells();
-    cells.pop = pop; // only burgs are regenerated, rural population stays
 
     const newBurgs: Burg[] = [0 as unknown as Burg];
     const burgsTree = quadtree<[number, number]>();

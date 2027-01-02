@@ -83,10 +83,13 @@ Edited plates ([`PlateDraft`](../../src/model/physical/tectonics/plate-draft.ts)
 | Rivers & biomes          | `rivers`, `biomes`, `featureGroups`             | `pack.rivers`, `cells.r/fl/conf`, `cells.biome`                                 |
 | Climate art              | `ice`                                           | `pack.ice`                                                                      |
 | Goods catalogue          | `goods`                                         | `options.map.goods`, `cells.good`                                    |
-| Ranking & cultures       | `rankCells`, `cultures`, `culturesExpand`       | `cells.s`, `cells.pop`, `pack.cultures`, `cells.culture`                        |
+| Ranking habitability     | `rankCells`                                     | `cells.s`                        |
+| Cultures                 | `cultures`, `culturesExpand`                    | `pack.cultures`, `cells.culture`                        |
 | Name bases & lore        | `nameBases`, `cultureNames`, `lore`             | loads the name bases the cultures use, before anything is named; names of the cultures drawn without one; `options.map.lore`: map name and era |
 | Water names              | `riversSpecify`, `featureNames`                 | river and feature (island, ocean, lake) names, which burgs are named after      |
-| Settlement & politics    | `burgs`, `states`, `routes`                     | `pack.burgs` with capitals named, `pack.states` named after them, `pack.routes` |
+| Settlement               | `burgs`                                         | `pack.burgs` with capitals named
+| Population               | `populateCells`                                 | `cells.pop`
+| Settlement & politics    | `states`, `routes`                              | `pack.states` with names from burgs, `pack.routes` |
 | Development              | `development`                                   | `cells.development` (see [development](../domain/development.md))               |
 | Religions                | `religions`                                     | `pack.religions`                                                                |
 | Specification            | `burgsSpecify`, `routeNames`, `stateStatistics`, `stateForms` | burg types and groups, then burg names, which say what a burg's group is, and route names after them; state stats and forms (tribal titles read `cells.development`) |
@@ -128,11 +131,12 @@ flowchart TD
     fg["featureGroups"]
     ice["ice"]
     goods["goods<br/><i>writes: cells.good</i>"]
-    rank["rankCells<br/><i>writes: cells.s, cells.pop</i>"]
+    rank["rankCells<br/><i>writes: cells.s</i>"]
     cult["cultures + culturesExpand<br/><i>writes: pack.cultures, cells.culture</i>"]
     bases["nameBases + cultureNames + lore<br/><i>loads name bases; writes: options.map.lore</i>"]
     names["riversSpecify + featureNames"]
     burgs["burgs<br/><i>writes: pack.burgs</i>"]
+    populate["populateCells<br/><i>writes: cells.pop</i>"]
     states["states<br/><i>writes: pack.states</i>"]
     routes["routes<br/><i>writes: pack.routes</i>"]
     relig["religions<br/><i>writes: pack.religions</i>"]
@@ -143,7 +147,7 @@ flowchart TD
     mil["military + markers + zones + addedLabels"]
     journeys["journeys + legends"]
 
-    gg --> hm --> mg --> lakes --> coord --> winds --> climate --> repack --> ruler --> rivers --> biomes --> fg --> ice --> goods --> rank --> cult --> bases --> names --> burgs --> states --> routes --> dev --> relig --> spec --> prov --> econ --> mil --> journeys
+    gg --> hm --> mg --> lakes --> coord --> winds --> climate --> repack --> ruler --> rivers --> biomes --> fg --> ice --> goods --> rank --> cult --> bases --> names --> burgs --> populate --> states --> routes --> dev --> relig --> spec --> prov --> econ --> mil --> journeys
 
     %% cross-step (non-adjacent) global dependencies
     hm -. "grid.cells.h" .-> climate
@@ -157,9 +161,10 @@ flowchart TD
     repack -. "pack.*" .-> rank
     biomes -. "cells.biome" .-> rank
     biomes -. "cells.biome" .-> econ
-    rank -. "cells.s / cells.pop" .-> cult
-    rank -. "cells.pop" .-> burgs
+    rank -. "cells.s" .-> burgs
+    rank -. "cells.s" .-> populate
     cult -. "pack.cultures" .-> burgs
+    cult -. "pack.cultures" .-> populate
     cult -. "pack.cultures" .-> states
     burgs -. "pack.burgs" .-> states
     burgs -. "pack.burgs" .-> routes
@@ -333,9 +338,12 @@ are replaced) and `getPolygon(cellId)`. Each takes an optional graph, defaulting
 ## `Population` — [`population-generator.ts`](../../src/model/society/population-generator.ts)
 
 `rankCells()` is the `rankCells` step: it scores every land cell — biome habitability, river flux,
-elevation, what it is coastal to and the goods around it — into `cells.s`, then turns that score into
-rural population in `cells.pop`. Everything placed by population (cultures, burgs, states) reads it,
-so it has to run after `biomes` and `goods` and before `cultures`.
+elevation, what it is coastal to and the goods around it — into `cells.s`. Everything placed by
+habitability score (cultures, burgs, states) reads it, so it has to run after `biomes` and `goods`
+and before `cultures`.
 
 It runs outside the pipeline too:
 `Burgs.regenerate()` and `Population.regenerate()` re-rank the cells before replacing burgs.
+
+Actual populations are determined using the habitability score to determine population *density*,
+along with culture-specific population factors.

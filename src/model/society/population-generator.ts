@@ -2,6 +2,7 @@ import { mean, sum } from "d3";
 import { Pack } from "@/model/graph/pack-generator";
 import { MIN_FLUX_TO_FORM_RIVER } from "@/model/physical/river-generator";
 import { Burgs } from "@/model/political/burgs-generator";
+import { Cultures } from "@/model/society/cultures-generator";
 import { Development } from "@/model/society/development-generator";
 import type { Burg } from "@/types/burg";
 import { isWater } from "@/utils/height-utils";
@@ -31,9 +32,7 @@ class PopulationModule {
     const { cells, features } = pack;
     const biomes = options.map.biomes;
     cells.s = new Int16Array(cells.i.length); // cell suitability array
-    cells.pop = new Float32Array(cells.i.length); // cell population array
 
-    const meanArea = mean(cells.area)!; // to adjust population by cell area
     const goodScores: number[] = [];
     for (const { i, value } of options.map.goods)
       goodScores[i] = Math.min(GOOD_SCORE * Math.log2(1 + Math.max(value, 0)), MAX_GOOD_SCORE);
@@ -66,9 +65,20 @@ class PopulationModule {
         const land = MIN_GOOD_LAND + (1 - MIN_GOOD_LAND) * Math.min(biomes[cells.biome[i]].habitability / 100, 1);
         cells.s[i] += goods * land;
       }
+    }
+  }
 
-      // cell rural population is suitability adjusted by cell area
-      cells.pop[i] = cells.s[i] > 0 ? (cells.s[i] * cells.area[i]) / meanArea : 0;
+  /** assign population to cells based on suitability and scaled for area **/
+  populateCells(): void {
+    const { cells } = pack;
+    const meanArea = mean(cells.area)!; // to adjust population by cell area
+    cells.pop = new Float32Array(cells.i.length); // cell population array
+
+    for (const i of cells.i) {
+      // cell rural population is suitability adjusted by cell area, culture, and development
+      const baseline = cells.s[i] > 0 ? (cells.s[i] * cells.area[i]) / meanArea : 0;
+      const cultureFactor = Cultures.getPopFactor(cells.culture[i]);
+      cells.pop[i] = baseline * cultureFactor;
     }
   }
 
@@ -77,6 +87,7 @@ class PopulationModule {
     const wasPeopled = Array.from(pack.cells.i, cell => Development.isPeopled(cell));
     this.rankCells();
     Development.resettle(wasPeopled);
+    this.populateCells();
 
     for (const burg of pack.burgs) if (burg.i && !burg.removed && !burg.lock) Burgs.definePopulation(burg);
   }

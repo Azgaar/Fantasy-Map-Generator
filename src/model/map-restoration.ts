@@ -162,6 +162,7 @@ class MapRestorationModule {
     this.restoreCultures(parent, projection);
     pack.cells.development = new Uint8Array(pack.cells.i.length); // founded capitals settle it before it is generated
     const strayed = this.restoreBurgs(parent, projection, scale);
+    this.restorePopulation(parent, links, scale);
     this.restoreStates(parent, projection, strayed);
     this.restoreProvinces(parent, projection, strayed);
     this.reconnectBurgs();
@@ -557,13 +558,12 @@ class MapRestorationModule {
     if (!unlinked.length) return;
 
     // land far from the snapshot land is ranked as generation does
-    const { s, pop } = cells;
+    const { s } = cells;
     Population.rankCells();
-    const [ranked, rankedPop] = [cells.s, cells.pop];
-    [cells.s, cells.pop] = [s, pop];
+    const ranked = cells.s;
+    cells.s = s;
     for (const cell of unlinked) {
       cells.s[cell] = ranked[cell];
-      cells.pop[cell] = rankedPop[cell];
     }
   }
 
@@ -1007,6 +1007,19 @@ class MapRestorationModule {
       if (!parent.cells.pop[source] && !parent.cells.burg[source]) continue; // its 0 is no people, not a painted level
       cells.development[cell] = from[source];
       if (cells.burg[cell] && !parent.cells.burg[source]) Development.settle(cell);
+    }
+  }
+
+  /** Restores rural populations: scale parent population by area ratio if linked, otherwise generated */
+  private restorePopulation(parent: PackedGraph, links: CellLinks, scale: number) {
+    Population.populateCells();
+    const from = parent.cells;
+    const { cells } = pack;
+    for (const cell of cells.i) {
+      const source = links.sameType[cell];
+      const ratio = cells.area[cell] / (from.area[source] || 1) / scale;
+      if (source === -1 || !Development.isPeopled(cell)) continue;
+      cells.pop[cell] = from.pop[source] * ratio;
     }
   }
 

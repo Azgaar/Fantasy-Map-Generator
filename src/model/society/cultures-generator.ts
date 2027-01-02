@@ -40,6 +40,7 @@ export interface Culture {
   color?: string;
   type: CultureType;
   expansionism?: number;
+  popFactor?: number; // Multiplicative scale for rural and urban populations
   development?: number; // technological development, 0–100, at its center
   origins?: (number | null)[];
   removed?: boolean;
@@ -1857,6 +1858,7 @@ class CulturesGenerator {
       center,
       i,
       expansionism: 1,
+      popFactor: 1.0,
       development: development ?? DEFAULT_DEVELOPMENT,
       type: DEFAULT_CULTURE_TYPE,
       cells: 0,
@@ -1944,7 +1946,7 @@ class CulturesGenerator {
         if (totalCost > maxExpansionCost) return;
 
         if (!cost[neibCellId] || totalCost < cost[neibCellId]) {
-          if (cells.pop[neibCellId] > 0) cells.culture[neibCellId] = cultureId; // assign culture to populated cell
+          if (cells.s[neibCellId] > 0) cells.culture[neibCellId] = cultureId; // assign culture to populated cell
           cost[neibCellId] = totalCost;
           queue.push({ cellId: neibCellId, cultureId, priority: totalCost }, totalCost);
         }
@@ -1999,6 +2001,17 @@ class CulturesGenerator {
     if (!Number.isInteger(development) || development < 1 || development > 100)
       throw new Error("The development must be a whole number from 1 to 100");
     this.living(cultureId).development = development;
+  }
+
+  getPopFactor(cultureId: number): number {
+    return this.living(cultureId).popFactor ?? 1.0;
+  }
+
+  /** Set a culture's population scaling factor, a positive number */
+  setPopFactor(cultureId: number, popFactor: number): void {
+    if (!Number.isFinite(popFactor) || popFactor <= +0)
+      throw new Error("The population factor must be a positive number");
+    this.living(cultureId).popFactor = popFactor;
   }
 
   /** Redraw culture borders from their centers, types and expansionism; burgs take their cell's culture */
